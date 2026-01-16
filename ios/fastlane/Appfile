@@ -1,0 +1,14 @@
+# Appfile for Vihi iOS
+# https://docs.fastlane.tools/advanced/Appfile/
+
+app_identifier("com.neosenth.vihi")
+
+# Apple ID email (for pilot/deliver)
+# apple_id("your-apple-id@example.com")
+
+# Team ID (if you have multiple teams)
+# team_id("XXXXXXXXXX")
+
+# For App Store Connect API (recommended over Apple ID)
+# The API key is configured in the Fastfile via environment variables
+

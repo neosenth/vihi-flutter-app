@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/screens/language_screen.dart';
+import '../../features/auth/presentation/screens/otp_screen.dart';
+import '../../features/auth/presentation/screens/phone_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/onboarding/presentation/screens/date_of_birth_screen.dart';
+import '../../features/onboarding/presentation/screens/follow_suggestions_screen.dart';
+import '../../features/onboarding/presentation/screens/name_screen.dart';
+import '../../features/onboarding/presentation/screens/permissions_screen.dart';
+import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
+import '../../features/feed/presentation/screens/feed_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../shared/providers/auth_state_provider.dart';
+
+/// Route names
+class AppRoutes {
+  static const String splash = '/';
+  static const String language = '/language';
+  static const String phone = '/phone';
+  static const String otp = '/otp';
+  
+  // Onboarding routes
+  static const String onboardingName = '/onboarding/name';
+  static const String onboardingDob = '/onboarding/dob';
+  static const String onboardingProfile = '/onboarding/profile';
+  static const String onboardingPermissions = '/onboarding/permissions';
+  static const String onboardingFollow = '/onboarding/follow';
+  
+  // Main app routes
+  static const String feed = '/feed';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+}
+
+/// Custom slide transition that respects navigation direction
+/// Forward: slides in from right
+/// Back: slides out to right (reverse)
+CustomTransitionPage<T> buildSlideTransition<T>({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<T>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      // This page's animation (entering/leaving)
+      // Forward (push): animation goes 0 -> 1, slides from right to center
+      // Backward (pop): animation goes 1 -> 0, slides from center to right
+      final slideAnimation = Tween<Offset>(
+        begin: const Offset(1.0, 0.0), // Start from right
+        end: Offset.zero,               // End at center
+      ).animate(CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ));
+
+      // When this page is being covered by another page (secondary)
+      // or when coming back from being covered
+      final secondarySlideAnimation = Tween<Offset>(
+        begin: Offset.zero,
+        end: const Offset(-0.3, 0.0), // Slight parallax to left
+      ).animate(CurvedAnimation(
+        parent: secondaryAnimation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ));
+
+      return SlideTransition(
+        position: secondarySlideAnimation,
+        child: SlideTransition(
+          position: slideAnimation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// App router provider
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authStateProvider);
+
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    debugLogDiagnostics: true,
+    redirect: (context, state) {
+      final status = authState.status;
+      final currentPath = state.uri.path;
+
+      // Don't redirect while checking auth status
+      if (status == AuthStatus.initial) {
+        return null;
+      }
+
+      // Auth flow routes
+      final isAuthRoute = currentPath == AppRoutes.splash ||
+          currentPath == AppRoutes.language ||
+          currentPath == AppRoutes.phone ||
+          currentPath == AppRoutes.otp;
+
+      // Onboarding routes
+      final isOnboardingRoute = currentPath.startsWith('/onboarding');
+
+      // If unauthenticated, only allow auth routes
+      if (status == AuthStatus.unauthenticated) {
+        if (!isAuthRoute) {
+          return AppRoutes.splash;
+        }
+        return null;
+      }
+
+      // If in onboarding, only allow onboarding routes
+      if (status == AuthStatus.onboarding) {
+        if (!isOnboardingRoute && !isAuthRoute) {
+          return AppRoutes.onboardingName;
+        }
+        if (isAuthRoute && currentPath != AppRoutes.splash) {
+          return AppRoutes.onboardingName;
+        }
+        return null;
+      }
+
+      // If authenticated, redirect away from auth/onboarding routes
+      if (status == AuthStatus.authenticated) {
+        if (isAuthRoute || isOnboardingRoute) {
+          return AppRoutes.feed;
+        }
+        return null;
+      }
+
+      return null;
+    },
+    routes: [
+      // Auth routes - Splash has no transition
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.language,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const LanguageScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.phone,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PhoneScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.otp,
+        pageBuilder: (context, state) {
+          final phone = state.extra as String? ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: OtpScreen(phoneNumber: phone),
+          );
+        },
+      ),
+
+      // Onboarding routes
+      GoRoute(
+        path: AppRoutes.onboardingName,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const NameScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingDob,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const DateOfBirthScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingProfile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProfilePictureScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingPermissions,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PermissionsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingFollow,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const FollowSuggestionsScreen(),
+        ),
+      ),
+
+      // Main app routes
+      GoRoute(
+        path: AppRoutes.feed,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const FeedScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProfileScreen(),
+        ),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: Text('Page not found: ${state.uri.path}'),
+      ),
+    ),
+  );
+});

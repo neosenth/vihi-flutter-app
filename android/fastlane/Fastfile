@@ -1,0 +1,61 @@
+# Fastfile for Vihi Android
+# https://docs.fastlane.tools
+
+default_platform(:android)
+
+platform :android do
+  desc "Deploy to Google Play Store (Internal Track)"
+  lane :deploy do
+    # Upload to Play Store internal track
+    upload_to_play_store(
+      track: "internal",
+      aab: "../build/app/outputs/bundle/release/app-release.aab",
+      json_key: "fastlane/play-store-credentials.json",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      release_status: "draft"  # Change to "completed" for auto-publish
+    )
+    
+    UI.success("✅ Successfully uploaded to Google Play Internal Track!")
+  end
+
+  desc "Deploy to Google Play Store (Production)"
+  lane :deploy_production do
+    upload_to_play_store(
+      track: "production",
+      aab: "../build/app/outputs/bundle/release/app-release.aab",
+      json_key: "fastlane/play-store-credentials.json",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      release_status: "completed"
+    )
+    
+    UI.success("✅ Successfully deployed to Google Play Production!")
+  end
+
+  desc "Promote internal build to production"
+  lane :promote_to_production do
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: "production",
+      json_key: "fastlane/play-store-credentials.json",
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+    
+    UI.success("✅ Successfully promoted to Production!")
+  end
+
+  desc "Build release AAB (local)"
+  lane :build do
+    Dir.chdir("..") do
+      sh("flutter", "build", "appbundle", "--release")
+    end
+    UI.success("✅ AAB built successfully!")
+  end
+end
+

@@ -1,0 +1,88 @@
+{
+  "@@locale": "hi",
+  
+  "appName": "ViHi",
+  
+  "continueButton": "जारी रखें",
+  "cancel": "रद्द करें",
+  "skip": "छोड़ें",
+  "save": "सहेजें",
+  "done": "हो गया",
+  "next": "अगला",
+  "back": "वापस",
+  "search": "खोजें",
+  "retry": "पुनः प्रयास करें",
+  
+  "chooseLanguageTitle": "अपनी भाषा\nचुनें",
+  "chooseLanguageSubtitle": "कृपया जारी रखने के लिए अपनी पसंदीदा भाषा चुनें। इससे ऐप की सामग्री अपडेट होगी।",
+  "searchLanguage": "भाषा खोजें",
+  
+  "phoneScreenTitle": "अपना फ़ोन नंबर\nदर्ज करें",
+  "phoneScreenSubtitle": "हम आपको एक सत्यापन कोड भेजेंगे",
+  
+  "otpTitle": "OTP दर्ज करें",
+  "otpSubtitle": "आपके फ़ोन पर 6 अंकों का कोड आया होगा",
+  "resendCode": "कोड पुनः भेजें",
+  "resendCodeIn": "{seconds} सेकंड में पुनः भेजें",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "didNotReceiveCode": "कोड नहीं मिला?",
+  
+  "splashTitle": "ViHi में आपका स्वागत है",
+  "splashSubtitle": "जुड़ें, साझा करें, प्रेरित करें",
+  "getStarted": "शुरू करें",
+  
+  "onboardingNameTitle": "आपका नाम क्या है?",
+  "onboardingNameSubtitle": "अपना नाम जोड़ें ताकि अन्य लोग आपको ढूंढ सकें",
+  "firstName": "पहला नाम",
+  "lastName": "उपनाम",
+  
+  "onboardingDobTitle": "आपका जन्मदिन कब है?",
+  "onboardingDobSubtitle": "आपका जन्मदिन आपके अनुभव को अनुकूलित करने में मदद करता है",
+  "selectDate": "तारीख चुनें",
+  
+  "onboardingProfileTitle": "अपनी प्रोफाइल सेट करें",
+  "onboardingProfileSubtitle": "अपनी प्रोफाइल पूरी करने के लिए फोटो और यूज़रनेम जोड़ें",
+  "username": "यूज़रनेम",
+  "usernameAvailable": "यूज़रनेम उपलब्ध है",
+  "usernameTaken": "यूज़रनेम पहले से लिया गया है",
+  "addPhoto": "फोटो जोड़ें",
+  "changePhoto": "फोटो बदलें",
+  
+  "onboardingPermissionsTitle": "अनुमतियाँ सक्षम करें",
+  "onboardingPermissionsSubtitle": "ये अनुमतियाँ हमें बेहतर अनुभव प्रदान करने में मदद करती हैं",
+  "cameraPermission": "कैमरा",
+  "cameraPermissionDesc": "फोटो और वीडियो लें",
+  "microphonePermission": "माइक्रोफ़ोन",
+  "microphonePermissionDesc": "वीडियो के लिए ऑडियो रिकॉर्ड करें",
+  "notificationPermission": "सूचनाएं",
+  "notificationPermissionDesc": "नवीनतम गतिविधि से अपडेट रहें",
+  "allowAll": "सभी को अनुमति दें",
+  
+  "onboardingFollowTitle": "जिन्हें आप जानते हों",
+  "onboardingFollowSubtitle": "शुरू करने के लिए कुछ खातों को फॉलो करें",
+  "follow": "फॉलो करें",
+  "following": "फॉलो कर रहे हैं",
+  
+  "profileTitle": "प्रोफाइल",
+  "settings": "सेटिंग्स",
+  "helpSupport": "मदद और सहायता",
+  "about": "जानकारी",
+  "welcomeToVihi": "ViHi में आपका स्वागत है!",
+  
+  "logout": "लॉग आउट",
+  "logoutConfirmTitle": "लॉग आउट",
+  "logoutConfirmMessage": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
+  
+  "feedFollowing": "फॉलोइंग",
+  "feedJobs": "नौकरियां",
+  "bid": "बोली लगाएं",
+  
+  "errorGeneric": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
+  "errorNetwork": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।",
+  "errorInvalidOtp": "अमान्य OTP। कृपया पुनः प्रयास करें।"
+}
+

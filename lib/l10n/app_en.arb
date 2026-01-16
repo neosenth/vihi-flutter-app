@@ -1,0 +1,88 @@
+{
+  "@@locale": "en",
+  
+  "appName": "ViHi",
+  
+  "continueButton": "Continue",
+  "cancel": "Cancel",
+  "skip": "Skip",
+  "save": "Save",
+  "done": "Done",
+  "next": "Next",
+  "back": "Back",
+  "search": "Search",
+  "retry": "Retry",
+  
+  "chooseLanguageTitle": "Choose your\nlanguage",
+  "chooseLanguageSubtitle": "Please choose your preferred language to continue. This will update app's content.",
+  "searchLanguage": "Search Language",
+  
+  "phoneScreenTitle": "Enter your\nphone number",
+  "phoneScreenSubtitle": "We will send you a verification code",
+  
+  "otpTitle": "Enter OTP",
+  "otpSubtitle": "You would've received a 6 digit code on your phone",
+  "resendCode": "Resend Code",
+  "resendCodeIn": "Resend code in {seconds}s",
+  "@resendCodeIn": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "didNotReceiveCode": "Didn't receive the code?",
+  
+  "splashTitle": "Welcome to ViHi",
+  "splashSubtitle": "Connect, Share, Inspire",
+  "getStarted": "Get Started",
+  
+  "onboardingNameTitle": "What's your name?",
+  "onboardingNameSubtitle": "Add your name so others can find you",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  
+  "onboardingDobTitle": "When's your birthday?",
+  "onboardingDobSubtitle": "Your birthday helps us customize your experience",
+  "selectDate": "Select Date",
+  
+  "onboardingProfileTitle": "Set up your profile",
+  "onboardingProfileSubtitle": "Add a photo and username to complete your profile",
+  "username": "Username",
+  "usernameAvailable": "Username is available",
+  "usernameTaken": "Username is already taken",
+  "addPhoto": "Add Photo",
+  "changePhoto": "Change Photo",
+  
+  "onboardingPermissionsTitle": "Enable permissions",
+  "onboardingPermissionsSubtitle": "These permissions help us provide a better experience",
+  "cameraPermission": "Camera",
+  "cameraPermissionDesc": "Take photos and videos",
+  "microphonePermission": "Microphone",
+  "microphonePermissionDesc": "Record audio for videos",
+  "notificationPermission": "Notifications",
+  "notificationPermissionDesc": "Stay updated with latest activity",
+  "allowAll": "Allow All",
+  
+  "onboardingFollowTitle": "People you may know",
+  "onboardingFollowSubtitle": "Follow some accounts to get started",
+  "follow": "Follow",
+  "following": "Following",
+  
+  "profileTitle": "Profile",
+  "settings": "Settings",
+  "helpSupport": "Help & Support",
+  "about": "About",
+  "welcomeToVihi": "Welcome to ViHi!",
+  
+  "logout": "Logout",
+  "logoutConfirmTitle": "Logout",
+  "logoutConfirmMessage": "Are you sure you want to logout?",
+  
+  "feedFollowing": "Following",
+  "feedJobs": "Jobs",
+  "bid": "Bid",
+  
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "Connection error. Please check your internet.",
+  "errorInvalidOtp": "Invalid OTP. Please try again."
+}
+

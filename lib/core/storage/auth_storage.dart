@@ -1,0 +1,184 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+/// Keys for secure storage
+class AuthStorageKeys {
+  static const String accessToken = 'access_token';
+  static const String refreshToken = 'refresh_token';
+  static const String userId = 'user_id';
+  static const String username = 'username';
+  static const String displayName = 'display_name';
+  static const String avatarUrl = 'avatar_url';
+  static const String expiresAt = 'expires_at';
+  static const String isNewUser = 'is_new_user';
+  static const String onboardingCompleted = 'onboarding_completed';
+}
+
+/// Secure storage for auth tokens and user data
+class AuthStorage {
+  final FlutterSecureStorage _storage;
+
+  AuthStorage(this._storage);
+
+  // Access Token
+  Future<String?> getAccessToken() async {
+    return await _storage.read(key: AuthStorageKeys.accessToken);
+  }
+
+  Future<void> setAccessToken(String token) async {
+    await _storage.write(key: AuthStorageKeys.accessToken, value: token);
+  }
+
+  // Refresh Token
+  Future<String?> getRefreshToken() async {
+    return await _storage.read(key: AuthStorageKeys.refreshToken);
+  }
+
+  Future<void> setRefreshToken(String token) async {
+    await _storage.write(key: AuthStorageKeys.refreshToken, value: token);
+  }
+
+  // User ID
+  Future<String?> getUserId() async {
+    return await _storage.read(key: AuthStorageKeys.userId);
+  }
+
+  Future<void> setUserId(String userId) async {
+    await _storage.write(key: AuthStorageKeys.userId, value: userId);
+  }
+
+  // Username
+  Future<String?> getUsername() async {
+    return await _storage.read(key: AuthStorageKeys.username);
+  }
+
+  Future<void> setUsername(String username) async {
+    await _storage.write(key: AuthStorageKeys.username, value: username);
+  }
+
+  // Display Name
+  Future<String?> getDisplayName() async {
+    return await _storage.read(key: AuthStorageKeys.displayName);
+  }
+
+  Future<void> setDisplayName(String displayName) async {
+    await _storage.write(key: AuthStorageKeys.displayName, value: displayName);
+  }
+
+  // Avatar URL
+  Future<String?> getAvatarUrl() async {
+    return await _storage.read(key: AuthStorageKeys.avatarUrl);
+  }
+
+  Future<void> setAvatarUrl(String avatarUrl) async {
+    await _storage.write(key: AuthStorageKeys.avatarUrl, value: avatarUrl);
+  }
+
+  // Token Expiry
+  Future<DateTime?> getExpiresAt() async {
+    final value = await _storage.read(key: AuthStorageKeys.expiresAt);
+    if (value == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(int.parse(value));
+  }
+
+  Future<void> setExpiresAt(DateTime expiresAt) async {
+    await _storage.write(
+      key: AuthStorageKeys.expiresAt,
+      value: expiresAt.millisecondsSinceEpoch.toString(),
+    );
+  }
+
+  // Is New User flag
+  Future<bool> getIsNewUser() async {
+    final value = await _storage.read(key: AuthStorageKeys.isNewUser);
+    return value == 'true';
+  }
+
+  Future<void> setIsNewUser(bool isNewUser) async {
+    await _storage.write(
+      key: AuthStorageKeys.isNewUser,
+      value: isNewUser.toString(),
+    );
+  }
+
+  // Onboarding completed flag
+  Future<bool> getOnboardingCompleted() async {
+    final value = await _storage.read(key: AuthStorageKeys.onboardingCompleted);
+    return value == 'true';
+  }
+
+  Future<void> setOnboardingCompleted(bool completed) async {
+    await _storage.write(
+      key: AuthStorageKeys.onboardingCompleted,
+      value: completed.toString(),
+    );
+  }
+
+  // Save all auth data at once
+  Future<void> saveAuthData({
+    required String accessToken,
+    required String refreshToken,
+    required String userId,
+    required int expiresAt,
+    required bool isNewUser,
+    String? username,
+    String? displayName,
+    String? avatarUrl,
+  }) async {
+    await Future.wait([
+      setAccessToken(accessToken),
+      setRefreshToken(refreshToken),
+      setUserId(userId),
+      setExpiresAt(DateTime.fromMillisecondsSinceEpoch(expiresAt * 1000)),
+      setIsNewUser(isNewUser),
+      if (username != null) setUsername(username),
+      if (displayName != null) setDisplayName(displayName),
+      if (avatarUrl != null) setAvatarUrl(avatarUrl),
+    ]);
+  }
+
+  // Update user profile data
+  Future<void> updateUserProfile({
+    String? username,
+    String? displayName,
+    String? avatarUrl,
+  }) async {
+    await Future.wait([
+      if (username != null) setUsername(username),
+      if (displayName != null) setDisplayName(displayName),
+      if (avatarUrl != null) setAvatarUrl(avatarUrl),
+    ]);
+  }
+
+  // Check if user is logged in
+  Future<bool> isLoggedIn() async {
+    final token = await getAccessToken();
+    if (token == null) return false;
+
+    final expiresAt = await getExpiresAt();
+    if (expiresAt == null) return false;
+
+    // Check if token is expired
+    return expiresAt.isAfter(DateTime.now());
+  }
+
+  // Clear all auth data
+  Future<void> clearAll() async {
+    await _storage.deleteAll();
+  }
+}
+
+/// Provider for FlutterSecureStorage
+final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
+  return const FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
+});
+
+/// Provider for AuthStorage
+final authStorageProvider = Provider<AuthStorage>((ref) {
+  final storage = ref.watch(secureStorageProvider);
+  return AuthStorage(storage);
+});
+
