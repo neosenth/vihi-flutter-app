@@ -24,15 +24,15 @@ class AppConfig {
   /// Development configuration
   static const AppConfig development = AppConfig(
     environment: Environment.development,
-    apiBaseUrl: 'http://localhost:8000',
-    appName: 'ViHi Dev',
+    apiBaseUrl: 'https://dev-api.vihi.neosenth.com',
+    appName: 'ViHi',
     enableLogging: true,
   );
 
   /// Staging configuration
   static const AppConfig staging = AppConfig(
     environment: Environment.staging,
-    apiBaseUrl: 'https://staging-api.vihi.app',
+    apiBaseUrl: 'https://staging-api.vihi.neosenth.com',
     appName: 'ViHi Staging',
     enableLogging: true,
   );
@@ -40,7 +40,7 @@ class AppConfig {
   /// Production configuration
   static const AppConfig production = AppConfig(
     environment: Environment.production,
-    apiBaseUrl: 'https://api.vihi.app',
+    apiBaseUrl: 'https://api.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: false,
   );

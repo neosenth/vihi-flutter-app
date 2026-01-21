@@ -70,8 +70,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       }
     });
 
+    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
+
     return Scaffold(
       backgroundColor: AppColors.background,
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
@@ -80,27 +83,32 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Illustration placeholder
-              Container(
-                height: 120,
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundSecondary,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.sms,
-                    size: 48,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+              // Illustration placeholder - hidden when keyboard is visible
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                child: isKeyboardVisible
+                    ? const SizedBox.shrink()
+                    : Container(
+                        height: 120,
+                        margin: const EdgeInsets.only(bottom: AppSpacing.xl),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundSecondary,
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.sms,
+                            size: 48,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
               ),
-              const SizedBox(height: AppSpacing.xl),
               // Title
               Text(
                 context.l10n.otpTitle,
@@ -230,7 +238,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       }
                     : null,
               ),
-              const Spacer(),
+              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),
