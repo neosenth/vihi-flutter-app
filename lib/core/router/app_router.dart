@@ -7,7 +7,6 @@ import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/date_of_birth_screen.dart';
-import '../../features/onboarding/presentation/screens/follow_suggestions_screen.dart';
 import '../../features/onboarding/presentation/screens/name_screen.dart';
 import '../../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
@@ -27,7 +26,7 @@ class AppRoutes {
   static const String onboardingDob = '/onboarding/dob';
   static const String onboardingProfile = '/onboarding/profile';
   static const String onboardingPermissions = '/onboarding/permissions';
-  static const String onboardingFollow = '/onboarding/follow';
+  // onboardingFollow removed - not used in current flow
   
   // Main app routes
   static const String feed = '/feed';
@@ -83,14 +82,45 @@ CustomTransitionPage<T> buildSlideTransition<T>({
   );
 }
 
+/// A ChangeNotifier that notifies listeners when the auth status changes.
+/// This bridges Riverpod's state management with GoRouter's refreshListenable.
+class GoRouterRefreshStream extends ChangeNotifier {
+  AuthStatus _status;
+
+  GoRouterRefreshStream(this._status);
+
+  /// Update the status and notify listeners if changed
+  void updateStatus(AuthStatus newStatus) {
+    if (_status != newStatus) {
+      _status = newStatus;
+      notifyListeners();
+    }
+  }
+}
+
 /// App router provider
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // Create a listenable that triggers when auth state changes
+  // This bridges Riverpod's state management with GoRouter's refresh mechanism
+  final initialStatus = ref.read(authStateProvider).status;
+  final refreshNotifier = GoRouterRefreshStream(initialStatus);
+
+  // Listen to auth state changes and update the notifier
+  // Using listen instead of watch prevents provider recreation
+  ref.listen<AuthState>(authStateProvider, (previous, next) {
+    refreshNotifier.updateStatus(next.status);
+  });
+
+  // Ensure the notifier is disposed when the provider is disposed
+  ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
     debugLogDiagnostics: true,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      // Read auth state inside redirect to get latest value
+      final authState = ref.read(authStateProvider);
       final status = authState.status;
       final currentPath = state.uri.path;
 
@@ -121,7 +151,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         if (!isOnboardingRoute && !isAuthRoute) {
           return AppRoutes.onboardingName;
         }
-        if (isAuthRoute && currentPath != AppRoutes.splash) {
+        if (isAuthRoute) {
           return AppRoutes.onboardingName;
         }
         return null;
@@ -204,14 +234,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           child: const PermissionsScreen(),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.onboardingFollow,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const FollowSuggestionsScreen(),
-        ),
-      ),
+      // Follow suggestions route removed - not used in current flow
 
       // Main app routes
       GoRoute(

@@ -314,7 +314,7 @@ packages:
     source: hosted
     version: "0.9.3+5"
   fixnum:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: fixnum
       sha256: b6dc7065e46c974bc7c5f143080a6764ec7a4be6da1285ececdc37be96de53be
@@ -1294,11 +1294,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.26"
-      resolved-ref: "94f23c795d39ceb8d219fe9edfea2b41358bada1"
+      ref: "v0.0.30"
+      resolved-ref: "220afd92e33624e1f8913b3303170e51164673a3"
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.26"
+    version: "0.0.30"
   vm_service:
     dependency: transitive
     description:

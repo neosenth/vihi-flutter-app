@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Vihi needs access to your camera to take profile pictures and create videos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Vihi needs access to your photo library to select profile pictures and videos.</string>
 </dict>
 </plist>

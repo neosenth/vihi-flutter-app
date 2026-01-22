@@ -23,6 +23,7 @@ class VihiTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final FocusNode? focusNode;
   final String? errorText;
+  final InputDecoration? decoration;
 
   const VihiTextField({
     super.key,
@@ -44,10 +45,27 @@ class VihiTextField extends StatelessWidget {
     this.inputFormatters,
     this.focusNode,
     this.errorText,
+    this.decoration,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Use custom decoration if provided, otherwise build default
+    final inputDecoration = decoration ?? InputDecoration(
+      labelText: label,
+      hintText: hint,
+      errorText: errorText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      counterText: '',
+    );
+
+    // If custom decoration is provided but suffixIcon is also provided separately,
+    // merge them (custom decoration takes precedence)
+    final finalDecoration = decoration != null && suffixIcon != null
+        ? inputDecoration.copyWith(suffixIcon: suffixIcon)
+        : inputDecoration;
+
     return TextFormField(
       controller: controller,
       validator: validator,
@@ -66,14 +84,7 @@ class VihiTextField extends StatelessWidget {
         fontSize: 16,
         color: AppColors.textPrimary,
       ),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        errorText: errorText,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
-        counterText: '',
-      ),
+      decoration: finalDecoration,
     );
   }
 }

@@ -61,6 +61,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   final AuthStorage _storage;
 
   AuthStateNotifier(this._storage) : super(const AuthState()) {
+    print('DEBUG: AuthStateNotifier CONSTRUCTED');
     _checkAuthStatus();
   }
 
@@ -77,8 +78,14 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     final username = await _storage.getUsername();
     final displayName = await _storage.getDisplayName();
     final avatarUrl = await _storage.getAvatarUrl();
+    
+    // Check if user needs onboarding (new user OR incomplete profile)
+    // We use display name OR username emptiness as proxy for incomplete profile
+    final hasIncompleteProfile = (displayName == null || displayName.isEmpty) || 
+                               (username == null || username.isEmpty);
+    final needsOnboarding = (isNewUser || hasIncompleteProfile) && !onboardingCompleted;
 
-    if (isNewUser && !onboardingCompleted) {
+    if (needsOnboarding) {
       state = state.copyWith(
         status: AuthStatus.onboarding,
         isNewUser: true,
@@ -107,7 +114,16 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         .where((s) => s.isNotEmpty)
         .join(' ');
 
-    if (isNewUser) {
+    // Check if user needs onboarding (new user OR incomplete profile)
+    // We consider profile incomplete if first name OR username is missing
+    final needsOnboarding = isNewUser || user.firstName.isEmpty || user.username.isEmpty;
+
+    if (needsOnboarding) {
+      // Ensure storage reflects "new user" status so next launch works correctly
+      if (!isNewUser) {
+        await _storage.setIsNewUser(true);
+      }
+      
       state = state.copyWith(
         status: AuthStatus.onboarding,
         user: user,
@@ -118,6 +134,11 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         onboardingCompleted: false,
       );
     } else {
+      // Ensure storage reflects "not new user" status
+      if (isNewUser) {
+        await _storage.setIsNewUser(false);
+      }
+
       state = state.copyWith(
         status: AuthStatus.authenticated,
         user: user,
@@ -159,8 +180,15 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    print('DEBUG: AuthStateNotifier.logout called');
     await _storage.clearAll();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  @override
+  void dispose() {
+    print('DEBUG: AuthStateNotifier DISPOSED');
+    super.dispose();
   }
 
   void setError(String message) {

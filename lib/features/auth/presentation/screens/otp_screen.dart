@@ -40,6 +40,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     _resendSeconds = 30;
     _resendTimer?.cancel();
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       setState(() {
         if (_resendSeconds > 0) {
           _resendSeconds--;
@@ -63,6 +67,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final phoneAuthState = ref.watch(phoneAuthProvider);
 
     ref.listen<AuthState>(authStateProvider, (previous, next) {
+      if (!mounted) return;
       if (next.status == AuthStatus.authenticated) {
         context.go(AppRoutes.feed);
       } else if (next.status == AuthStatus.onboarding) {

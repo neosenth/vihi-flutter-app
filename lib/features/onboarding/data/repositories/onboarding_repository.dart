@@ -1,5 +1,7 @@
+import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -176,6 +178,86 @@ class OnboardingRepository {
       return OnboardingResult.failure(e.message);
     } catch (e) {
       return OnboardingResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Upload avatar image
+  Future<OnboardingResult<ConfirmAvatarUploadResponse>> uploadAvatar(
+    dynamic imageFile, // File from dart:io
+  ) async {
+    try {
+      final file = imageFile as io.File;
+      final String path = file.path;
+      final String filename = path.split('/').last;
+      
+      // 1. Read file bytes
+      final bytes = await file.readAsBytes();
+      final length = bytes.length;
+      final mimeType = _getMimeType(filename);
+
+      // 2. Initiate Upload
+      final initReq = InitiateAvatarUploadRequest(
+        filename: filename,
+        fileSize: Int64(length),
+        contentType: mimeType,
+      );
+      
+      final initResp = await _userService.initiateAvatarUpload(initReq);
+
+      // 3. Upload to S3 (using dart:io HttpClient to avoid extra dependencies)
+      final client = io.HttpClient();
+      final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
+      
+      // Add required headers (including Content-Type etc)
+      initResp.headers.forEach((key, value) {
+        request.headers.set(key, value);
+      });
+      
+      // Write body
+      request.add(bytes);
+      
+      final uploadResponse = await request.close();
+      
+      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+        return OnboardingResult.failure(
+          'Upload failed with status: ${uploadResponse.statusCode}',
+        );
+      }
+      
+      // Get ETag
+      final etag = uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+
+      // 4. Confirm Upload
+      final confirmReq = ConfirmAvatarUploadRequest(
+        uploadId: initResp.uploadId,
+        etag: etag,
+      );
+      
+      final confirmResp = await _userService.confirmAvatarUpload(confirmReq);
+      return OnboardingResult.success(confirmResp);
+
+    } on ConnectException catch (e) {
+      return OnboardingResult.failure(e.message);
+    } catch (e) {
+      return OnboardingResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  String _getMimeType(String filename) {
+    // Simple mimetype detection
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'gif':
+        return 'image/gif';
+      default:
+        return 'application/octet-stream';
     }
   }
 

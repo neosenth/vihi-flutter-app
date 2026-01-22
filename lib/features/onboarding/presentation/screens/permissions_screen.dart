@@ -8,8 +8,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
-import '../../../../shared/widgets/vihi_progress_indicator.dart';
 import '../providers/onboarding_provider.dart';
+import '../widgets/onboarding_progress_bar.dart';
 
 class PermissionsScreen extends ConsumerStatefulWidget {
   const PermissionsScreen({super.key});
@@ -19,195 +19,244 @@ class PermissionsScreen extends ConsumerStatefulWidget {
 }
 
 class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
-  bool _showNotificationDialog = true;
-  bool _showContactsDialog = false;
+  bool _isLoading = false;
 
   Future<void> _requestNotificationPermission() async {
-    await Permission.notification.request();
-    setState(() {
-      _showNotificationDialog = false;
-      _showContactsDialog = true;
-    });
+    setState(() => _isLoading = true);
+
+    try {
+      final status = await Permission.notification.request();
+      
+      if (status.isGranted || status.isLimited) {
+        // Permission granted, complete onboarding
+        await _completeOnboarding();
+      } else if (status.isPermanentlyDenied) {
+        // Show dialog to open settings
+        if (mounted) {
+          final openSettings = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Notifications Disabled'),
+              content: const Text(
+                'Notifications are permanently disabled. Please enable them in Settings to receive updates about new content and messages.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Skip'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Open Settings'),
+                ),
+              ],
+            ),
+          );
+
+          if (openSettings == true) {
+            await openAppSettings();
+          }
+        }
+        // Still complete onboarding even if denied
+        await _completeOnboarding();
+      } else {
+        // Permission denied but not permanently - still complete
+        await _completeOnboarding();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
-  Future<void> _requestContactsPermission() async {
-    await Permission.contacts.request();
-    _navigateToFollow();
+  Future<void> _completeOnboarding() async {
+    await ref.read(onboardingProvider.notifier).completeOnboarding();
+    if (mounted) {
+      context.go(AppRoutes.feed);
+    }
   }
 
-  void _skipNotification() {
-    setState(() {
-      _showNotificationDialog = false;
-      _showContactsDialog = true;
-    });
+  Future<void> _skipPermission() async {
+    await _completeOnboarding();
   }
 
-  void _skipContacts() {
-    _navigateToFollow();
-  }
+  /// Show in-app explanation dialog before requesting system permission
+  Future<void> _showPermissionExplanation() async {
+    final shouldRequest = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Icon
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.notifications_active,
+                  size: 40,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              // Title
+              const Text(
+                'Stay Updated!',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              // Description
+              const Text(
+                'Enable notifications to know when someone likes your videos, follows you, or sends you a message.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              // Allow button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Allow Notifications',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Skip button
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text(
+                  'Maybe Later',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
-  void _navigateToFollow() {
-    ref.read(onboardingProvider.notifier).skipPermissions();
-    context.push(AppRoutes.onboardingFollow);
+    if (shouldRequest == true) {
+      await _requestNotificationPermission();
+    } else {
+      await _skipPermission();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-        title: VihiProgressIndicator(
-          totalSteps: 5,
-          currentStep: 3,
-        ),
-      ),
       body: SafeArea(
-        child: Stack(
-          children: [
-            // Background content (blurred/dimmed when dialog is shown)
-            Container(
-              color: AppColors.background,
-              child: Center(
-                child: Container(
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundSecondary,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.person_outline,
-                      size: 48,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Permission dialogs
-            if (_showNotificationDialog || _showContactsDialog)
-              Container(
-                color: Colors.black.withValues(alpha: 0.5),
-              ),
-
-            // Notification dialog
-            if (_showNotificationDialog)
-              Center(
-                child: _PermissionDialog(
-                  icon: Icons.notifications_outlined,
-                  title: context.l10n.notificationPermission,
-                  allowText: context.l10n.allowAll,
-                  skipText: context.l10n.skip,
-                  onAllow: _requestNotificationPermission,
-                  onNotNow: _skipNotification,
-                ),
-              ),
-
-            // Contacts dialog
-            if (_showContactsDialog)
-              Center(
-                child: _PermissionDialog(
-                  icon: Icons.contacts_outlined,
-                  title: context.l10n.onboardingPermissionsTitle,
-                  allowText: context.l10n.allowAll,
-                  skipText: context.l10n.skip,
-                  onAllow: _requestContactsPermission,
-                  onNotNow: _skipContacts,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PermissionDialog extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String allowText;
-  final String skipText;
-  final VoidCallback onAllow;
-  final VoidCallback onNotNow;
-
-  const _PermissionDialog({
-    required this.icon,
-    required this.title,
-    required this.allowText,
-    required this.skipText,
-    required this.onAllow,
-    required this.onNotNow,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: AppColors.backgroundSecondary,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 32,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
+          child: Column(
             children: [
-              Expanded(
-                child: VihiButton(
-                  text: allowText,
-                  onPressed: onAllow,
+              const SizedBox(height: AppSpacing.md),
+              // Progress bar
+              const OnboardingProgressBar(
+                currentStep: 3,
+                totalSteps: 4,
+              ),
+              const Spacer(flex: 1),
+              // Illustration
+              Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.notifications_outlined,
+                  size: 80,
+                  color: AppColors.primary,
                 ),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: VihiButton(
-                  text: skipText,
-                  variant: VihiButtonVariant.outlined,
-                  onPressed: onNotNow,
+              const SizedBox(height: AppSpacing.xxl),
+              // Title
+              Text(
+                context.l10n.onboardingPermissionsTitle,
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              // Subtitle
+              const Text(
+                'Get notified when someone interacts with your content, follows you, or sends you a message.',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.textSecondary,
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const Spacer(flex: 2),
+              // Allow button
+              VihiButton(
+                text: 'Enable Notifications',
+                isLoading: _isLoading,
+                onPressed: _showPermissionExplanation,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              // Skip button
+              TextButton(
+                onPressed: _isLoading ? null : _skipPermission,
+                child: Text(
+                  context.l10n.skip,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 16,
+                  ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.xl),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
-

@@ -4,13 +4,12 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../data/repositories/onboarding_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
-/// Onboarding step
+/// Onboarding step (4 steps total)
 enum OnboardingStep {
   name,
   dateOfBirth,
   profilePicture,
   permissions,
-  followSuggestions,
 }
 
 /// Onboarding state
@@ -142,16 +141,31 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   /// Save profile picture and username
   Future<bool> saveProfilePicture({
     required String username,
-    String? avatarUrl,
+    dynamic imageFile, // File from dart:io
   }) async {
     state = state.copyWith(
       isLoading: true,
       error: null,
       username: username,
-      avatarUrl: avatarUrl,
     );
 
-    // Update username
+    String? newAvatarUrl;
+
+    // 1. Upload avatar if provided
+    if (imageFile != null) {
+      final uploadResult = await _repository.uploadAvatar(imageFile);
+      if (!uploadResult.isSuccess) {
+        state = state.copyWith(
+          isLoading: false,
+          error: uploadResult.error,
+        );
+        return false;
+      }
+      newAvatarUrl = uploadResult.data!.avatarUrl;
+      state = state.copyWith(avatarUrl: newAvatarUrl);
+    }
+
+    // 2. Update username
     final usernameResult = await _repository.updateUsername(username);
     if (!usernameResult.isSuccess) {
       state = state.copyWith(
@@ -161,22 +175,10 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       return false;
     }
 
-    // Update avatar if provided
-    if (avatarUrl != null) {
-      final profileResult = await _repository.updateProfile(avatarUrl: avatarUrl);
-      if (!profileResult.isSuccess) {
-        state = state.copyWith(
-          isLoading: false,
-          error: profileResult.error,
-        );
-        return false;
-      }
-    }
-
     // Update auth state with username and avatar
     await _authStateNotifier.updateUserProfile(
       username: username,
-      avatarUrl: avatarUrl,
+      avatarUrl: newAvatarUrl,
     );
 
     state = state.copyWith(
@@ -186,43 +188,8 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     return true;
   }
 
-  /// Skip permissions and proceed
-  void skipPermissions() {
-    state = state.copyWith(currentStep: OnboardingStep.followSuggestions);
-  }
 
-  /// Load follow suggestions
-  Future<void> loadSuggestions() async {
-    state = state.copyWith(isLoading: true);
-
-    // For now, we'll use a search with empty query
-    // In production, you'd have a dedicated suggestions endpoint
-    final result = await _repository.searchUsers('');
-
-    if (result.isSuccess && result.data != null) {
-      state = state.copyWith(
-        isLoading: false,
-        suggestions: result.data!.users,
-      );
-    } else {
-      state = state.copyWith(isLoading: false);
-    }
-  }
-
-  /// Toggle follow for a user
-  Future<void> toggleFollow(String userId) async {
-    final currentFollowed = Set<String>.from(state.followedIds);
-
-    if (currentFollowed.contains(userId)) {
-      currentFollowed.remove(userId);
-      await _repository.unfollowUser(userId);
-    } else {
-      currentFollowed.add(userId);
-      await _repository.followUser(userId);
-    }
-
-    state = state.copyWith(followedIds: currentFollowed);
-  }
+  // skipPermissions removed - permissions screen now completes onboarding
 
   /// Check username availability
   Future<bool> checkUsername(String username) async {

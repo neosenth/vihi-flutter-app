@@ -7,9 +7,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
-import '../../../../shared/widgets/vihi_progress_indicator.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/onboarding_provider.dart';
+import '../widgets/onboarding_progress_bar.dart';
 
 class NameScreen extends ConsumerStatefulWidget {
   const NameScreen({super.key});
@@ -37,10 +37,12 @@ class _NameScreenState extends ConsumerState<NameScreen> {
   @override
   Widget build(BuildContext context) {
     final onboardingState = ref.watch(onboardingProvider);
+    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     ref.listen<OnboardingState>(onboardingProvider, (previous, next) {
+      if (!mounted) return;
       if (next.currentStep == OnboardingStep.dateOfBirth) {
-        context.push(AppRoutes.onboardingDob);
+        context.go(AppRoutes.onboardingDob);
       }
       if (next.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -51,28 +53,24 @@ class _NameScreenState extends ConsumerState<NameScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            // Can't go back from onboarding
-          },
-        ),
-        title: VihiProgressIndicator(
-          totalSteps: 5,
-          currentStep: 0,
-        ),
-      ),
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
+          ),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.md),
+                // Progress bar
+                const OnboardingProgressBar(
+                  currentStep: 0,
+                  totalSteps: 4,
+                ),
+                const SizedBox(height: AppSpacing.xxl),
                 // Title
                 Text(
                   context.l10n.onboardingNameTitle,
@@ -83,7 +81,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: AppSpacing.xxl),
+                SizedBox(height: isKeyboardVisible ? AppSpacing.xl : AppSpacing.xxl),
                 // First name
                 VihiClearableTextField(
                   label: context.l10n.firstName,
@@ -112,7 +110,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     return null;
                   },
                 ),
-                const Spacer(),
+                SizedBox(height: isKeyboardVisible ? AppSpacing.xl : MediaQuery.of(context).size.height * 0.25),
                 // Continue button
                 VihiButton(
                   text: context.l10n.continueButton,
@@ -137,4 +135,3 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     );
   }
 }
-

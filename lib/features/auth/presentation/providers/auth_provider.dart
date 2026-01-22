@@ -50,6 +50,7 @@ class PhoneAuthNotifier extends StateNotifier<PhoneAuthState> {
       isLoading: true,
       error: null,
       phoneNumber: phoneNumber,
+      otpSent: false, // Reset otpSent to prevent immediate redirect if retrying
     );
 
     final result = await _repository.sendPhoneLoginOTP(phoneNumber);
@@ -113,7 +114,7 @@ class PhoneAuthNotifier extends StateNotifier<PhoneAuthState> {
 
 /// Provider for phone auth
 final phoneAuthProvider =
-    StateNotifierProvider<PhoneAuthNotifier, PhoneAuthState>((ref) {
+    StateNotifierProvider.autoDispose<PhoneAuthNotifier, PhoneAuthState>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   final authStateNotifier = ref.watch(authStateProvider.notifier);
   return PhoneAuthNotifier(repository, authStateNotifier);
