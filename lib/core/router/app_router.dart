@@ -1,0 +1,328 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/screens/language_screen.dart';
+import '../../features/auth/presentation/screens/otp_screen.dart';
+import '../../features/auth/presentation/screens/phone_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/onboarding/presentation/screens/date_of_birth_screen.dart';
+import '../../features/onboarding/presentation/screens/name_screen.dart';
+import '../../features/onboarding/presentation/screens/permissions_screen.dart';
+import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
+import '../../features/feed/presentation/screens/feed_screen.dart';
+import '../../features/search/presentation/screens/user_search_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
+import '../../features/profile/presentation/screens/profile_screen_own.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/job_history_screen.dart';
+import '../../features/profile/presentation/screens/bid_history_screen.dart';
+import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
+import '../../features/alerts/presentation/screens/alerts_screen.dart';
+
+import '../../shared/providers/auth_state_provider.dart';
+
+/// Route names
+class AppRoutes {
+  static const String splash = '/';
+  static const String language = '/language';
+  static const String phone = '/phone';
+  static const String otp = '/otp';
+  
+  // Onboarding routes
+  static const String onboardingName = '/onboarding/name';
+  static const String onboardingDob = '/onboarding/dob';
+  static const String onboardingProfile = '/onboarding/profile';
+  static const String onboardingPermissions = '/onboarding/permissions';
+  // onboardingFollow removed - not used in current flow
+  
+  // Main app routes
+  static const String feed = '/feed';
+  static const String search = '/search';
+  static const String alerts = '/alerts';
+  static const String profile = '/profile';
+  static const String profileOwn = '/profileOwn';
+  static const String profileViewer = '/profileViewer';
+  static const String settings = '/settings';
+  static const String editProfile = '/editProfile';
+  static const String jobHistory = '/jobHistory';
+  static const String bidHistory = '/bidHistory';
+  static const String blockedAccounts = '/blockedAccounts';
+}
+
+/// Custom slide transition that respects navigation direction
+/// Forward: slides in from right
+/// Back: slides out to right (reverse)
+CustomTransitionPage<T> buildSlideTransition<T>({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<T>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      // This page's animation (entering/leaving)
+      // Forward (push): animation goes 0 -> 1, slides from right to center
+      // Backward (pop): animation goes 1 -> 0, slides from center to right
+      final slideAnimation = Tween<Offset>(
+        begin: const Offset(1.0, 0.0), // Start from right
+        end: Offset.zero,               // End at center
+      ).animate(CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ));
+
+      // When this page is being covered by another page (secondary)
+      // or when coming back from being covered
+      final secondarySlideAnimation = Tween<Offset>(
+        begin: Offset.zero,
+        end: const Offset(-0.3, 0.0), // Slight parallax to left
+      ).animate(CurvedAnimation(
+        parent: secondaryAnimation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ));
+
+      return SlideTransition(
+        position: secondarySlideAnimation,
+        child: SlideTransition(
+          position: slideAnimation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// A ChangeNotifier that notifies listeners when the auth status changes.
+/// This bridges Riverpod's state management with GoRouter's refreshListenable.
+class GoRouterRefreshStream extends ChangeNotifier {
+  AuthStatus _status;
+
+  GoRouterRefreshStream(this._status);
+
+  /// Update the status and notify listeners if changed
+  void updateStatus(AuthStatus newStatus) {
+    if (_status != newStatus) {
+      _status = newStatus;
+      notifyListeners();
+    }
+  }
+}
+
+/// App router provider
+final appRouterProvider = Provider<GoRouter>((ref) {
+  // Create a listenable that triggers when auth state changes
+  // This bridges Riverpod's state management with GoRouter's refresh mechanism
+  final initialStatus = ref.read(authStateProvider).status;
+  final refreshNotifier = GoRouterRefreshStream(initialStatus);
+
+  // Listen to auth state changes and update the notifier
+  // Using listen instead of watch prevents provider recreation
+  ref.listen<AuthState>(authStateProvider, (previous, next) {
+    refreshNotifier.updateStatus(next.status);
+  });
+
+  // Ensure the notifier is disposed when the provider is disposed
+  ref.onDispose(refreshNotifier.dispose);
+
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    debugLogDiagnostics: true,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      // Read auth state inside redirect to get latest value
+      final authState = ref.read(authStateProvider);
+      final status = authState.status;
+      final currentPath = state.uri.path;
+
+      // Don't redirect while checking auth status
+      if (status == AuthStatus.initial) {
+        return null;
+      }
+
+      // Auth flow routes
+      final isAuthRoute = currentPath == AppRoutes.splash ||
+          currentPath == AppRoutes.language ||
+          currentPath == AppRoutes.phone ||
+          currentPath == AppRoutes.otp;
+
+      // Onboarding routes
+      final isOnboardingRoute = currentPath.startsWith('/onboarding');
+
+      // If unauthenticated, only allow auth routes
+      if (status == AuthStatus.unauthenticated) {
+        if (!isAuthRoute) {
+          return AppRoutes.splash;
+        }
+        return null;
+      }
+
+      // If in onboarding, only allow onboarding routes
+      if (status == AuthStatus.onboarding) {
+        if (!isOnboardingRoute && !isAuthRoute) {
+          return AppRoutes.onboardingName;
+        }
+        if (isAuthRoute) {
+          return AppRoutes.onboardingName;
+        }
+        return null;
+      }
+
+      // If authenticated, redirect away from auth/onboarding routes
+      if (status == AuthStatus.authenticated) {
+        if (isAuthRoute || isOnboardingRoute) {
+          return AppRoutes.feed;
+        }
+        return null;
+      }
+
+      return null;
+    },
+    routes: [
+      // Auth routes - Splash has no transition
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.language,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const LanguageScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.phone,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PhoneScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.otp,
+        pageBuilder: (context, state) {
+          final phone = state.extra as String? ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: OtpScreen(phoneNumber: phone),
+          );
+        },
+      ),
+
+      // Onboarding routes
+      GoRoute(
+        path: AppRoutes.onboardingName,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const NameScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingDob,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const DateOfBirthScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingProfile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProfilePictureScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingPermissions,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PermissionsScreen(),
+        ),
+      ),
+      // Follow suggestions route removed - not used in current flow
+
+      // Main app routes - No transition to keep bottom nav fixed
+      GoRoute(
+        path: AppRoutes.feed,
+        builder: (context, state) => const FeedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const UserSearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.alerts,
+        builder: (context, state) => const AlertsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileOwn,
+        builder: (context, state) => const ProfileScreenOwn(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileViewer,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProfileScreenViewer(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.jobHistory,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const JobHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bidHistory,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BidHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedAccounts,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BlockedAccountsScreen(),
+        ),
+      ),
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: Text('Page not found: ${state.uri.path}'),
+      ),
+    ),
+  );
+});

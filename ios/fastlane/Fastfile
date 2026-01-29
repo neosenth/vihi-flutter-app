@@ -1,0 +1,105 @@
+# Fastfile for Vihi iOS
+# https://docs.fastlane.tools
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Deploy to App Store Connect (TestFlight)"
+  lane :deploy do
+    # Set up App Store Connect API key
+    app_store_connect_api_key(
+      key_id: ENV["APP_STORE_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_API_ISSUER_ID"],
+      key_filepath: "fastlane/AuthKey.p8",
+      duration: 1200,
+      in_house: false
+    )
+
+    # Build the IPA
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "Runner.ipa",
+      clean: true,
+      export_options: {
+        provisioningProfiles: {
+          "com.neosenth.vihi" => "Vihi App Store Distribution"  # Update with your profile name
+        }
+      }
+    )
+
+    # Upload to TestFlight
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+      skip_submission: false,
+      distribute_external: false,
+      notify_external_testers: false,
+      changelog: "Build #{ENV['VERSION_NAME']} (#{ENV['VERSION_CODE']})"
+    )
+
+    UI.success("✅ Successfully uploaded to TestFlight!")
+  end
+
+  desc "Deploy to App Store (Production)"
+  lane :deploy_production do
+    app_store_connect_api_key(
+      key_id: ENV["APP_STORE_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_API_ISSUER_ID"],
+      key_filepath: "fastlane/AuthKey.p8",
+      duration: 1200,
+      in_house: false
+    )
+
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "Runner.ipa",
+      clean: true
+    )
+
+    upload_to_app_store(
+      skip_screenshots: true,
+      skip_metadata: true,
+      submit_for_review: false,  # Set to true for auto-submit
+      automatic_release: false,
+      force: true
+    )
+
+    UI.success("✅ Successfully uploaded to App Store!")
+  end
+
+  desc "Build release IPA (local)"
+  lane :build do
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "Runner.ipa",
+      clean: true
+    )
+    UI.success("✅ IPA built successfully!")
+  end
+
+  desc "Register new devices"
+  lane :register_device do |options|
+    device_name = options[:name]
+    device_udid = options[:udid]
+
+    register_devices(
+      devices: {
+        device_name => device_udid
+      }
+    )
+
+    UI.success("✅ Device registered: #{device_name}")
+  end
+end
+
