@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax/iconsax.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -43,10 +44,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Colors.brown.shade300,
-                  Colors.brown.shade600,
-                ],
+                colors: [Colors.brown.shade300, Colors.brown.shade600],
               ),
             ),
             child: const Center(
@@ -70,10 +68,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                   SizedBox(height: 8),
                   Text(
                     'Connect to backend to load videos',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),
@@ -98,7 +93,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                   dividerColor: Colors.transparent,
                   indicator: BoxDecoration(
                     color: Colors.white24,
-                    borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.buttonRadius,
+                    ),
                   ),
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white70,
@@ -110,6 +107,28 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                     Tab(text: context.l10n.feedFollowing),
                     Tab(text: context.l10n.feedJobs),
                   ],
+                ),
+              ),
+            ),
+          ),
+
+          // Message Icon (Top Right)
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 20,
+            right: 8,
+            child: GestureDetector(
+              onTap: () {
+                // Navigate to inbox
+                context.push(AppRoutes.inbox);
+              },
+              child: Container(
+                height: 40,
+                width: 40,
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.message_outlined,
+                  color: Colors.white,
+                  size: 28,
                 ),
               ),
             ),
@@ -127,17 +146,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                   onTap: () {},
                 ),
                 const SizedBox(height: 16),
-                _ActionButton(
-                  icon: Icons.comment,
-                  label: '5.4K',
-                  onTap: () {},
-                ),
+                _ActionButton(icon: Icons.comment, label: '5.4K', onTap: () {}),
                 const SizedBox(height: 16),
-                _ActionButton(
-                  icon: Icons.share,
-                  label: '1.1K',
-                  onTap: () {},
-                ),
+                _ActionButton(icon: Icons.share, label: '1.1K', onTap: () {}),
               ],
             ),
           ),
@@ -174,10 +185,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                 const SizedBox(height: 8),
                 const Text(
                   'This is an ultra smooth UI in action! #uidesign #smooth #modern',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.white, fontSize: 14),
                 ),
                 const SizedBox(height: 12),
                 // Bid button
@@ -186,7 +194,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.buttonRadius,
+                    ),
                   ),
                   child: Center(
                     child: Text(
@@ -205,8 +215,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
         ],
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.black,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, -5),
+            ),
+          ],
         ),
         child: SafeArea(
           child: Padding(
@@ -215,12 +232,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _BottomNavItem(
-                  icon: Icons.home,
+                  icon: Iconsax.home_15,
+                  label: 'Home',
                   isSelected: _currentBottomNavIndex == 0,
                   onTap: () => setState(() => _currentBottomNavIndex = 0),
                 ),
                 _BottomNavItem(
-                  icon: Icons.search,
+                  icon: Iconsax.search_normal,
+                  label: 'Discover',
                   isSelected: _currentBottomNavIndex == 1,
                   onTap: () => setState(() => _currentBottomNavIndex = 1),
                 ),
@@ -229,22 +248,25 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                   width: 48,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.primary, width: 2),
                   ),
                   child: const Icon(
-                    Icons.add,
-                    color: Colors.white,
+                    Iconsax.add,
+                    color: AppColors.primary,
                     size: 24,
                   ),
                 ),
                 _BottomNavItem(
-                  icon: Icons.message_outlined,
+                  icon: Iconsax.notification,
+                  label: 'Alert',
                   isSelected: _currentBottomNavIndex == 3,
                   onTap: () => setState(() => _currentBottomNavIndex = 3),
                 ),
                 _BottomNavItem(
-                  icon: Icons.person_outline,
+                  icon: Iconsax.user,
+                  label: 'Profile',
                   isSelected: _currentBottomNavIndex == 4,
                   onTap: () => context.push(AppRoutes.profile),
                 ),
@@ -274,18 +296,11 @@ class _ActionButton extends StatelessWidget {
       onTap: onTap,
       child: Column(
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 32,
-          ),
+          Icon(icon, color: Colors.white, size: 32),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
         ],
       ),
@@ -295,11 +310,13 @@ class _ActionButton extends StatelessWidget {
 
 class _BottomNavItem extends StatelessWidget {
   final IconData icon;
+  final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _BottomNavItem({
     required this.icon,
+    required this.label,
     required this.isSelected,
     required this.onTap,
   });
@@ -308,12 +325,25 @@ class _BottomNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Icon(
-        icon,
-        color: isSelected ? AppColors.primary : Colors.white54,
-        size: 28,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: isSelected ? AppColors.primary : Colors.grey.shade400,
+            size: 24,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? AppColors.primary : Colors.grey.shade400,
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
-
