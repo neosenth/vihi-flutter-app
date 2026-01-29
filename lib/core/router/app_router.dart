@@ -14,6 +14,15 @@ import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
+import '../../features/search/presentation/screens/user_search_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
+import '../../features/profile/presentation/screens/profile_screen_own.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/job_history_screen.dart';
+import '../../features/profile/presentation/screens/bid_history_screen.dart';
+import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
+import '../../features/alerts/presentation/screens/alerts_screen.dart';
+
 import '../../shared/providers/auth_state_provider.dart';
 
 /// Route names
@@ -22,7 +31,6 @@ class AppRoutes {
   static const String language = '/language';
   static const String phone = '/phone';
   static const String otp = '/otp';
-
   // Onboarding routes
   static const String onboardingName = '/onboarding/name';
   static const String onboardingDob = '/onboarding/dob';
@@ -36,6 +44,14 @@ class AppRoutes {
   static const String settings = '/settings';
   static const String chat = '/chat';
   static const String inbox = '/inbox';
+  static const String search = '/search';
+  static const String alerts = '/alerts';
+  static const String profileOwn = '/profileOwn';
+  static const String profileViewer = '/profileViewer';
+  static const String editProfile = '/editProfile';
+  static const String jobHistory = '/jobHistory';
+  static const String bidHistory = '/bidHistory';
+  static const String blockedAccounts = '/blockedAccounts';
 }
 
 /// Custom slide transition that respects navigation direction
@@ -244,13 +260,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Follow suggestions route removed - not used in current flow
 
-      // Main app routes
+      // Main app routes - No transition to keep bottom nav fixed
       GoRoute(
         path: AppRoutes.feed,
+        builder: (context, state) => const FeedScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (context, state) => const UserSearchScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.alerts,
+        builder: (context, state) => const AlertsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileOwn,
+        builder: (context, state) => const ProfileScreenOwn(),
+      ),
+      GoRoute(
+        path: AppRoutes.profileViewer,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const FeedScreen(),
+          child: const ProfileScreenViewer(),
         ),
       ),
       GoRoute(
@@ -281,6 +313,38 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const InboxScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.jobHistory,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const JobHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bidHistory,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BidHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedAccounts,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BlockedAccountsScreen(),
         ),
       ),
     ],

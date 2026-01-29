@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iconsax/iconsax.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -214,66 +214,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _BottomNavItem(
-                  icon: Iconsax.home_15,
-                  label: 'Home',
-                  isSelected: _currentBottomNavIndex == 0,
-                  onTap: () => setState(() => _currentBottomNavIndex = 0),
-                ),
-                _BottomNavItem(
-                  icon: Iconsax.search_normal,
-                  label: 'Discover',
-                  isSelected: _currentBottomNavIndex == 1,
-                  onTap: () => setState(() => _currentBottomNavIndex = 1),
-                ),
-                // Center add button
-                Container(
-                  width: 48,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primary, width: 2),
-                  ),
-                  child: const Icon(
-                    Iconsax.add,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
-                ),
-                _BottomNavItem(
-                  icon: Iconsax.notification,
-                  label: 'Alert',
-                  isSelected: _currentBottomNavIndex == 3,
-                  onTap: () => setState(() => _currentBottomNavIndex = 3),
-                ),
-                _BottomNavItem(
-                  icon: Iconsax.user,
-                  label: 'Profile',
-                  isSelected: _currentBottomNavIndex == 4,
-                  onTap: () => context.push(AppRoutes.profile),
-                ),
-              ],
-            ),
-          ),
-        ),
+      bottomNavigationBar: const PersistentBottomNavBar(
+        currentIndex: 0, // Feed is index 0
       ),
     );
   }
@@ -301,46 +243,6 @@ class _ActionButton extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(color: Colors.white, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BottomNavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _BottomNavItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: isSelected ? AppColors.primary : Colors.grey.shade400,
-            size: 24,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? AppColors.primary : Colors.grey.shade400,
-              fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            ),
           ),
         ],
       ),

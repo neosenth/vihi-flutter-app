@@ -17,7 +17,6 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
   // TEMP: Clear storage
   // ignore: unused_local_variable
   // const storage = FlutterSecureStorage(

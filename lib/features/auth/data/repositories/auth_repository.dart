@@ -13,13 +13,9 @@ class AuthResult<T> {
   final String? error;
   final bool isSuccess;
 
-  AuthResult.success(this.data)
-      : error = null,
-        isSuccess = true;
+  AuthResult.success(this.data) : error = null, isSuccess = true;
 
-  AuthResult.failure(this.error)
-      : data = null,
-        isSuccess = false;
+  AuthResult.failure(this.error) : data = null, isSuccess = false;
 }
 
 /// Auth repository for handling authentication operations
@@ -79,9 +75,10 @@ class AuthRepository {
       final response = await _userService.verifyPhoneLoginOTP(request);
 
       // Build display name from first + last name
-      final displayName = [response.user.firstName, response.user.lastName]
-          .where((s) => s.isNotEmpty)
-          .join(' ');
+      final displayName = [
+        response.user.firstName,
+        response.user.lastName,
+      ].where((s) => s.isNotEmpty).join(' ');
 
       // Save auth data including user profile
       await _storage.saveAuthData(
@@ -90,9 +87,13 @@ class AuthRepository {
         userId: response.user.id,
         expiresAt: response.expiresAt.toInt(),
         isNewUser: response.isNewUser,
-        username: response.user.username.isNotEmpty ? response.user.username : null,
+        username: response.user.username.isNotEmpty
+            ? response.user.username
+            : null,
         displayName: displayName.isNotEmpty ? displayName : null,
-        avatarUrl: response.user.avatarUrl.isNotEmpty ? response.user.avatarUrl : null,
+        avatarUrl: response.user.avatarUrl.isNotEmpty
+            ? response.user.avatarUrl
+            : null,
       );
 
       return AuthResult.success(response);
@@ -118,9 +119,10 @@ class AuthRepository {
       final response = await _userService.googleAuth(request);
 
       // Build display name from first + last name
-      final displayName = [response.user.firstName, response.user.lastName]
-          .where((s) => s.isNotEmpty)
-          .join(' ');
+      final displayName = [
+        response.user.firstName,
+        response.user.lastName,
+      ].where((s) => s.isNotEmpty).join(' ');
 
       // Save auth data including user profile
       await _storage.saveAuthData(
@@ -129,9 +131,13 @@ class AuthRepository {
         userId: response.user.id,
         expiresAt: response.expiresAt.toInt(),
         isNewUser: response.isNewUser,
-        username: response.user.username.isNotEmpty ? response.user.username : null,
+        username: response.user.username.isNotEmpty
+            ? response.user.username
+            : null,
         displayName: displayName.isNotEmpty ? displayName : null,
-        avatarUrl: response.user.avatarUrl.isNotEmpty ? response.user.avatarUrl : null,
+        avatarUrl: response.user.avatarUrl.isNotEmpty
+            ? response.user.avatarUrl
+            : null,
       );
 
       return AuthResult.success(response);

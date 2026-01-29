@@ -2,6 +2,7 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -14,13 +15,9 @@ class OnboardingResult<T> {
   final String? error;
   final bool isSuccess;
 
-  OnboardingResult.success(this.data)
-      : error = null,
-        isSuccess = true;
+  OnboardingResult.success(this.data) : error = null, isSuccess = true;
 
-  OnboardingResult.failure(this.error)
-      : data = null,
-        isSuccess = false;
+  OnboardingResult.failure(this.error) : data = null, isSuccess = false;
 }
 
 /// Onboarding repository for handling user profile updates
@@ -96,7 +93,7 @@ class OnboardingRepository {
 
   /// Check username availability
   Future<OnboardingResult<CheckUsernameAvailabilityResponse>>
-      checkUsernameAvailability(String username) async {
+  checkUsernameAvailability(String username) async {
     try {
       final request = CheckUsernameAvailabilityRequest(username: username);
       final response = await _userService.checkUsernameAvailability(request);
@@ -169,9 +166,14 @@ class OnboardingRepository {
   }
 
   /// Search users for follow suggestions
-  Future<OnboardingResult<SearchUsersResponse>> searchUsers(String query) async {
+  Future<OnboardingResult<SearchUsersResponse>> searchUsers(
+    String query,
+  ) async {
     try {
-      final request = SearchUsersRequest(query: query);
+      final request = SearchUsersRequest(
+        query: query,
+        pagination: common.PaginationRequest(page: 1, pageSize: 20),
+      );
       final response = await _userService.searchUsers(request);
       return OnboardingResult.success(response);
     } on ConnectException catch (e) {
@@ -189,7 +191,7 @@ class OnboardingRepository {
       final file = imageFile as io.File;
       final String path = file.path;
       final String filename = path.split('/').last;
-      
+
       // 1. Read file bytes
       final bytes = await file.readAsBytes();
       final length = bytes.length;
@@ -201,41 +203,41 @@ class OnboardingRepository {
         fileSize: Int64(length),
         contentType: mimeType,
       );
-      
+
       final initResp = await _userService.initiateAvatarUpload(initReq);
 
       // 3. Upload to S3 (using dart:io HttpClient to avoid extra dependencies)
       final client = io.HttpClient();
       final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
-      
+
       // Add required headers (including Content-Type etc)
       initResp.headers.forEach((key, value) {
         request.headers.set(key, value);
       });
-      
+
       // Write body
       request.add(bytes);
-      
+
       final uploadResponse = await request.close();
-      
+
       if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
         return OnboardingResult.failure(
           'Upload failed with status: ${uploadResponse.statusCode}',
         );
       }
-      
+
       // Get ETag
-      final etag = uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+      final etag =
+          uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
 
       // 4. Confirm Upload
       final confirmReq = ConfirmAvatarUploadRequest(
         uploadId: initResp.uploadId,
         etag: etag,
       );
-      
+
       final confirmResp = await _userService.confirmAvatarUpload(confirmReq);
       return OnboardingResult.success(confirmResp);
-
     } on ConnectException catch (e) {
       return OnboardingResult.failure(e.message);
     } catch (e) {
