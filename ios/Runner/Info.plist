@@ -49,5 +49,9 @@
 	<string>Vihi needs access to your camera to take profile pictures and create videos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Vihi needs access to your photo library to select profile pictures and videos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Vihi needs access to your microphone to record audio for videos.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Vihi needs access to your location to share it in chat.</string>
 </dict>
 </plist>

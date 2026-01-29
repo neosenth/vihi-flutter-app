@@ -32,6 +32,18 @@ class AuthRepository {
   /// Create a new UserServiceClient for API calls
   UserServiceClient get _userService => UserServiceClient(_transport);
 
+  /// Update FCM Token
+  Future<AuthResult<void>> updateFcmToken(String token) async {
+    try {
+      print('DEBUG: Saving FCM Token to server: $token');
+      // TODO: Call actual API when available, e.g.:
+      // await _userService.updateUser(UpdateUserRequest(fcmToken: token));
+      return AuthResult.success(null);
+    } catch (e) {
+      return AuthResult.failure(e.toString());
+    }
+  }
+
   /// Send OTP to phone number
   Future<AuthResult<SendPhoneLoginOTPResponse>> sendPhoneLoginOTP(
     String phoneNumber,

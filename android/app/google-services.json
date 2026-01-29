@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1002261460703",
+    "project_id": "vihi-1d3e5",
+    "storage_bucket": "vihi-1d3e5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1002261460703:android:fc505a5383949772689b6a",
+        "android_client_info": {
+          "package_name": "com.neosenth.vihi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDGs4luyAnIGlC5n4Xf3A2rk3Q5dzKHsas"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

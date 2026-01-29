@@ -12,6 +12,8 @@ import '../../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../shared/providers/auth_state_provider.dart';
 
 /// Route names
@@ -20,18 +22,20 @@ class AppRoutes {
   static const String language = '/language';
   static const String phone = '/phone';
   static const String otp = '/otp';
-  
+
   // Onboarding routes
   static const String onboardingName = '/onboarding/name';
   static const String onboardingDob = '/onboarding/dob';
   static const String onboardingProfile = '/onboarding/profile';
   static const String onboardingPermissions = '/onboarding/permissions';
   // onboardingFollow removed - not used in current flow
-  
+
   // Main app routes
   static const String feed = '/feed';
   static const String profile = '/profile';
   static const String settings = '/settings';
+  static const String chat = '/chat';
+  static const String inbox = '/inbox';
 }
 
 /// Custom slide transition that respects navigation direction
@@ -51,32 +55,35 @@ CustomTransitionPage<T> buildSlideTransition<T>({
       // This page's animation (entering/leaving)
       // Forward (push): animation goes 0 -> 1, slides from right to center
       // Backward (pop): animation goes 1 -> 0, slides from center to right
-      final slideAnimation = Tween<Offset>(
-        begin: const Offset(1.0, 0.0), // Start from right
-        end: Offset.zero,               // End at center
-      ).animate(CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      ));
+      final slideAnimation =
+          Tween<Offset>(
+            begin: const Offset(1.0, 0.0), // Start from right
+            end: Offset.zero, // End at center
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            ),
+          );
 
       // When this page is being covered by another page (secondary)
       // or when coming back from being covered
-      final secondarySlideAnimation = Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-0.3, 0.0), // Slight parallax to left
-      ).animate(CurvedAnimation(
-        parent: secondaryAnimation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      ));
+      final secondarySlideAnimation =
+          Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(-0.3, 0.0), // Slight parallax to left
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            ),
+          );
 
       return SlideTransition(
         position: secondarySlideAnimation,
-        child: SlideTransition(
-          position: slideAnimation,
-          child: child,
-        ),
+        child: SlideTransition(position: slideAnimation, child: child),
       );
     },
   );
@@ -130,7 +137,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       // Auth flow routes
-      final isAuthRoute = currentPath == AppRoutes.splash ||
+      final isAuthRoute =
+          currentPath == AppRoutes.splash ||
           currentPath == AppRoutes.language ||
           currentPath == AppRoutes.phone ||
           currentPath == AppRoutes.otp;
@@ -253,11 +261,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           child: const ProfileScreen(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.chat,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatScreen(
+              userName: extra?['userName'],
+              userAvatar: extra?['userAvatar'],
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.inbox,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const InboxScreen(),
+        ),
+      ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Text('Page not found: ${state.uri.path}'),
-      ),
+      body: Center(child: Text('Page not found: ${state.uri.path}')),
     ),
   );
 });

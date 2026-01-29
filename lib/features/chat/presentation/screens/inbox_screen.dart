@@ -1,0 +1,425 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/router/app_router.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+
+class InboxScreen extends StatefulWidget {
+  const InboxScreen({super.key});
+
+  @override
+  State<InboxScreen> createState() => _InboxScreenState();
+}
+
+class _InboxScreenState extends State<InboxScreen> {
+  // Tab state
+  bool _isBidsSelected = true;
+
+  // Search state
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  // Data
+  final List<Map<String, dynamic>> _bidsMessages = [
+    {
+      'name': 'David K.',
+      'message': 'I will be at your place...',
+      'time': '2m',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/boy?username=david',
+      'isOnline': true,
+      'isActive': true,
+    },
+    {
+      'name': 'Alexa',
+      'message': 'Are you going to be there?',
+      'time': '1hr',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/girl?username=alexa',
+    },
+    {
+      'name': 'Marcus',
+      'message': 'Thanks!',
+      'time': '2hr',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/boy?username=marcus',
+    },
+    {
+      'name': 'Shweta',
+      'message': 'Are you available?',
+      'time': '1d',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/girl?username=shweta',
+    },
+  ];
+
+  final List<Map<String, dynamic>> _supportMessages = [
+    {
+      'name': 'Support Team',
+      'message': 'How can we help with your order?',
+      'time': '10m',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/job/operator/male',
+      'isOnline': true,
+    },
+    {
+      'name': 'Home Services Inc',
+      'message': 'Your cleaning is scheduled.',
+      'time': '3hr',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/job/doctor/female',
+    },
+    {
+      'name': 'Tech Fixers',
+      'message': 'Parts have arrived for your laptop.',
+      'time': '1d',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/job/police/male',
+    },
+    {
+      'name': 'Garden Pro',
+      'message': 'Quote for landscaping updated.',
+      'time': '2d',
+      'avatarUrl': 'https://avatar.iran.liara.run/public/job/farmer/male',
+    },
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.toLowerCase();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Filter logic
+    final currentList = _isBidsSelected ? _bidsMessages : _supportMessages;
+    final filteredList = currentList.where((msg) {
+      final name = msg['name'].toString().toLowerCase();
+      final message = msg['message'].toString().toLowerCase();
+      return name.contains(_searchQuery) || message.contains(_searchQuery);
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          onPressed: () => context.pop(),
+        ),
+        title: const Text(
+          'Inbox',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          // Search Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: TextField(
+                controller: _searchController,
+                decoration: const InputDecoration(
+                  hintText: 'Search inbox...',
+                  hintStyle: TextStyle(color: AppColors.textTertiary),
+                  prefixIcon: Icon(Icons.search, color: AppColors.textTertiary),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 15),
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
+          // Custom Tab Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _isBidsSelected = true;
+                          _searchController
+                              .clear(); // Clear search on tab switch
+                        });
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: _isBidsSelected
+                              ? AppColors.surface
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: _isBidsSelected
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Bids',
+                          style: TextStyle(
+                            color: _isBidsSelected
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _isBidsSelected = false;
+                          _searchController
+                              .clear(); // Clear search on tab switch
+                        });
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: !_isBidsSelected
+                              ? AppColors.surface
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: !_isBidsSelected
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Messages',
+                          style: TextStyle(
+                            color: !_isBidsSelected
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: AppSpacing.md),
+
+          // Message List
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemCount: filteredList.length,
+              itemBuilder: (context, index) {
+                final msg = filteredList[index];
+                return _buildMessageItem(
+                  context,
+                  name: msg['name'] as String,
+                  message: msg['message'] as String,
+                  time: msg['time'] as String,
+                  avatarUrl: msg['avatarUrl'] as String,
+                  isOnline: msg['isOnline'] as bool? ?? false,
+                  isActive: msg['isActive'] as bool? ?? false,
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMessageItem(
+    BuildContext context, {
+    required String name,
+    required String message,
+    required String time,
+    required String avatarUrl,
+    bool isOnline = false,
+    bool isActive = false,
+  }) {
+    return GestureDetector(
+      onTap: () {
+        context.push(
+          AppRoutes.chat,
+          extra: {'userName': name, 'userAvatar': avatarUrl},
+        );
+      },
+      child: Container(
+        color: isActive
+            ? AppColors.primary.withOpacity(0.08)
+            : Colors.transparent,
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              // Active Indicator Bar
+              if (isActive)
+                Container(width: 4, color: AppColors.primary)
+              else
+                const SizedBox(width: 4),
+
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      // Avatar with Online Status
+                      Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: AppColors.divider,
+                            child: Text(
+                              name.isNotEmpty ? name[0].toUpperCase() : '?',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                          if (isOnline)
+                            Positioned(
+                              right: 2,
+                              bottom: 2,
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: AppColors.success,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.surface,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      // Text Content
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  name,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      time,
+                                      style: TextStyle(
+                                        color: isActive
+                                            ? AppColors.primary
+                                            : AppColors.textSecondary,
+                                        fontSize: 12,
+                                        fontWeight: isActive
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    if (isActive) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        width: 8,
+                                        height: 8,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.primary,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              message,
+                              style: TextStyle(
+                                color: isActive
+                                    ? AppColors.textPrimary
+                                    : AppColors.textSecondary,
+                                fontWeight: isActive
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                                fontSize: 14,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
