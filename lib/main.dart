@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'package:media_kit/media_kit.dart';
 import 'app.dart';
 import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  MediaKit.ensureInitialized();
   await Firebase.initializeApp();
   await NotificationService().initialize();
 

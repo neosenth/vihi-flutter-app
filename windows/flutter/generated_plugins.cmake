@@ -10,6 +10,8 @@ list(APPEND FLUTTER_PLUGIN_LIST
   media_kit_libs_windows_video
   media_kit_video
   permission_handler_windows
+  pro_video_editor
+  record_windows
   url_launcher_windows
 )
 

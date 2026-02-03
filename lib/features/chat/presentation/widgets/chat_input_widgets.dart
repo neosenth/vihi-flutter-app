@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:iconsax/iconsax.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+
+class ChatInputField extends StatelessWidget {
+  final TextEditingController controller;
+  final Function(String) onSendMessage;
+  final VoidCallback onToggleAttachments;
+  final VoidCallback onCameraTap;
+  final bool isTyping;
+  final bool showAttachments;
+
+  const ChatInputField({
+    super.key,
+    required this.controller,
+    required this.onSendMessage,
+    required this.onToggleAttachments,
+    required this.onCameraTap,
+    required this.isTyping,
+    required this.showAttachments,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          // Attachment Icon
+          GestureDetector(
+            onTap: onToggleAttachments,
+            child: Icon(
+              Iconsax.paperclip,
+              color: showAttachments
+                  ? AppColors.primary
+                  : AppColors.textPrimary,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+
+          // Text Input
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: TextField(
+                controller: controller,
+                decoration: InputDecoration(
+                  hintText: 'Type a message...',
+                  hintStyle: const TextStyle(
+                    color: AppColors.textTertiary,
+                    fontSize: 14,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  suffixIcon: !isTyping
+                      ? const Icon(
+                          Iconsax.send_2,
+                          color: AppColors.textTertiary,
+                          size: 20,
+                        )
+                      : null,
+                ),
+                onSubmitted: onSendMessage,
+              ),
+            ),
+          ),
+
+          const SizedBox(width: AppSpacing.md),
+
+          if (isTyping) ...[
+            // Orange Send Button when typing
+            GestureDetector(
+              onTap: () => onSendMessage(controller.text),
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Iconsax.send_2,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+            ),
+          ] else ...[
+            // Camera Icon
+            GestureDetector(
+              onTap: onCameraTap,
+              child: const Icon(
+                Iconsax.camera,
+                color: AppColors.textPrimary,
+                size: 24,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class AttachmentMenu extends StatelessWidget {
+  final VoidCallback onMediaTap;
+  final VoidCallback onCameraTap;
+  final VoidCallback onLocationTap;
+  final VoidCallback onDocumentTap;
+
+  const AttachmentMenu({
+    super.key,
+    required this.onMediaTap,
+    required this.onCameraTap,
+    required this.onLocationTap,
+    required this.onDocumentTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildAttachmentOption(
+            iconWidget: const Icon(
+              Iconsax.gallery5,
+              color: AppColors.success,
+              size: 28,
+            ),
+            label: 'Media',
+            onTap: onMediaTap,
+          ),
+          _buildAttachmentOption(
+            iconWidget: const Icon(
+              Iconsax.camera5,
+              color: AppColors.iconSecondary,
+              size: 28,
+            ),
+            label: 'Camera',
+            onTap: onCameraTap,
+          ),
+          _buildAttachmentOption(
+            iconWidget: const Icon(
+              Iconsax.location5,
+              color: AppColors.success,
+              size: 28,
+            ),
+            label: 'Location',
+            onTap: onLocationTap,
+          ),
+          _buildAttachmentOption(
+            iconWidget: const Icon(
+              Iconsax.document5,
+              color: AppColors.info,
+              size: 28,
+            ),
+            label: 'Document',
+            onTap: onDocumentTap,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAttachmentOption({
+    required Widget iconWidget,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: iconWidget,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

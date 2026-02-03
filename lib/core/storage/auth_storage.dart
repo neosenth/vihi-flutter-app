@@ -12,6 +12,7 @@ class AuthStorageKeys {
   static const String expiresAt = 'expires_at';
   static const String isNewUser = 'is_new_user';
   static const String onboardingCompleted = 'onboarding_completed';
+  static const String mediaToken = 'media_token';
 }
 
 /// Secure storage for auth tokens and user data
@@ -112,6 +113,15 @@ class AuthStorage {
       key: AuthStorageKeys.onboardingCompleted,
       value: completed.toString(),
     );
+  }
+
+  // Media Playback Token (vihi_media_token)
+  Future<String?> getMediaToken() async {
+    return await _storage.read(key: AuthStorageKeys.mediaToken);
+  }
+
+  Future<void> setMediaToken(String token) async {
+    await _storage.write(key: AuthStorageKeys.mediaToken, value: token);
   }
 
   // Save all auth data at once

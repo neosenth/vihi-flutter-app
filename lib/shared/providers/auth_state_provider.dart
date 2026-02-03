@@ -67,7 +67,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
   Future<void> _checkAuthStatus() async {
     final isLoggedIn = await _storage.isLoggedIn();
-    
+
     if (!isLoggedIn) {
       state = state.copyWith(status: AuthStatus.unauthenticated);
       return;
@@ -75,20 +75,29 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
 
     final onboardingCompleted = await _storage.getOnboardingCompleted();
     final isNewUser = await _storage.getIsNewUser();
+    final userId = await _storage.getUserId();
     final username = await _storage.getUsername();
     final displayName = await _storage.getDisplayName();
     final avatarUrl = await _storage.getAvatarUrl();
-    
+
+    print('DEBUG: AuthState stored userId: $userId');
+
+    final user = userId != null
+        ? User(id: userId, username: username ?? '', avatarUrl: avatarUrl ?? '')
+        : null;
+    print('DEBUG: AuthState user object: $user');
+
     // Check if user needs onboarding (new user OR incomplete profile)
     // We use display name OR username emptiness as proxy for incomplete profile
     final hasIncompleteProfile = (displayName == null || displayName.isEmpty) || 
-                               (username == null || username.isEmpty);
+        (username == null || username.isEmpty);
     final needsOnboarding = (isNewUser || hasIncompleteProfile) && !onboardingCompleted;
 
     if (needsOnboarding) {
       state = state.copyWith(
         status: AuthStatus.onboarding,
         isNewUser: true,
+        user: user,
         onboardingCompleted: false,
         username: username,
         displayName: displayName,
@@ -98,6 +107,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(
         status: AuthStatus.authenticated,
         onboardingCompleted: true,
+        user: user,
         username: username,
         displayName: displayName,
         avatarUrl: avatarUrl,
@@ -123,7 +133,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       if (!isNewUser) {
         await _storage.setIsNewUser(true);
       }
-      
+
       state = state.copyWith(
         status: AuthStatus.onboarding,
         user: user,

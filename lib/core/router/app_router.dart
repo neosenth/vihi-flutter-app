@@ -22,6 +22,10 @@ import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
+import '../../features/create_post/presentation/screens/add_post_screen.dart';
+import '../../features/create_post/presentation/screens/edit_post_screen.dart';
+import '../../features/create_post/presentation/screens/new_job_post_screen.dart';
+import 'package:photo_manager/photo_manager.dart';
 
 import '../../shared/providers/auth_state_provider.dart';
 
@@ -52,6 +56,9 @@ class AppRoutes {
   static const String jobHistory = '/jobHistory';
   static const String bidHistory = '/bidHistory';
   static const String blockedAccounts = '/blockedAccounts';
+  static const String addPost = '/addPost';
+  static const String editPost = '/editPost';
+  static const String newJobPost = '/newJobPost';
 }
 
 /// Custom slide transition that respects navigation direction
@@ -346,6 +353,63 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const BlockedAccountsScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.addPost,
+        pageBuilder: (context, state) {
+          bool isPicker = false;
+          bool isTask = false;
+          if (state.extra is Map) {
+            final map = state.extra as Map;
+            isPicker = map['isPicker'] ?? false;
+            isTask = map['isTask'] ?? false;
+          } else if (state.extra is bool) {
+            isPicker = state.extra as bool;
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: AddPostScreen(isPicker: isPicker, isTask: isTask),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.editPost,
+        pageBuilder: (context, state) {
+          AssetEntity? asset;
+          bool isTask = false;
+          if (state.extra is AssetEntity) {
+            asset = state.extra as AssetEntity;
+          } else if (state.extra is Map) {
+            final map = state.extra as Map;
+            asset = map['asset'] as AssetEntity?;
+            isTask = map['isTask'] ?? false;
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: EditPostScreen(asset: asset!, isTask: isTask),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.newJobPost,
+        pageBuilder: (context, state) {
+          Object? extra;
+          bool isTask = false;
+          if (state.extra is Map) {
+            final map = state.extra as Map;
+            extra = map['extra'];
+            isTask = map['isTask'] ?? false;
+          } else {
+            extra = state.extra;
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: NewJobPostScreen(extra: extra!, isTask: isTask),
+          );
+        },
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
