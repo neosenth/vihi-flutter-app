@@ -1,79 +1,41 @@
 import 'package:flutter/material.dart';
-import '../../../../../core/constants/app_colors.dart';
 
-class ReportDialog extends StatelessWidget {
-  final VoidCallback onReport;
+import '../../../../../app.dart';
+import '../../../../../shared/widgets/dialogs/app_alert_dialog.dart';
 
-  const ReportDialog({super.key, required this.onReport});
+class ReportDialog {
+  ReportDialog._();
 
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Report User'),
-      content: const Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Please select the reason for reporting this user:'),
-          SizedBox(height: 16),
-          // Add options here if needed
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Cancel',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            onReport();
-            Navigator.pop(context);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Report'),
-        ),
-      ],
+  static Future<void> show(
+    BuildContext context, {
+    required VoidCallback onReport,
+  }) async {
+    await AppAlertDialog.show(
+      context,
+      title: context.l10n.reportUser,
+      message: context.l10n.reportUserMessage,
+      confirmLabel: context.l10n.report,
+      cancelLabel: context.l10n.cancel,
+      onConfirm: onReport,
     );
   }
 }
 
-class BlockDialog extends StatelessWidget {
-  final VoidCallback onBlock;
+class BlockDialog {
+  BlockDialog._();
 
-  const BlockDialog({super.key, required this.onBlock});
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Block User'),
-      content: const Text(
-        'Are you sure you want to block this user? You will no longer receive messages from them.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Cancel',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            onBlock();
-            Navigator.pop(context);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.error,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Block'),
-        ),
-      ],
+  static Future<void> show(
+    BuildContext context, {
+    required VoidCallback onBlock,
+  }) async {
+    await AppAlertDialog.show(
+      context,
+      title: context.l10n.blockUser,
+      message: context.l10n.blockUserMessage,
+      confirmLabel: context.l10n.block,
+      cancelLabel: context.l10n.cancel,
+      isDestructive: true,
+      onConfirm: onBlock,
     );
   }
 }

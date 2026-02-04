@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 /// Filter for job history list
 enum JobHistoryFilter { all, thisMonth, completed }
@@ -95,12 +95,12 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => context.go(AppRoutes.profile),
+          onPressed: () => context.go(AppRoutes.settings),
         ),
         centerTitle: true,
-        title: const Text(
-          'Job History',
-          style: TextStyle(
+        title: Text(
+          context.l10n.jobHistory,
+          style: const TextStyle(
             fontSize: 18,
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
@@ -185,9 +185,6 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4, // Profile tab (came from Settings)
       ),
     );
   }

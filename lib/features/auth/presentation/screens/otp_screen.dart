@@ -28,16 +28,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Timer? _resendTimer;
   int _resendSeconds = 30;
   bool _canResend = false;
+  bool _timerInitialized = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _startResendTimer();
-  }
-
-  void _startResendTimer() {
+  void _startResendTimer({int? initialSeconds}) {
     _canResend = false;
-    _resendSeconds = 30;
+    _resendSeconds = initialSeconds ?? 30;
     _resendTimer?.cancel();
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -65,6 +60,14 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final phoneAuthState = ref.watch(phoneAuthProvider);
+
+    // Start resend timer once with retry_after_seconds from send OTP response (or 30 default)
+    if (!_timerInitialized) {
+      _timerInitialized = true;
+      final seconds = phoneAuthState.retryAfterSeconds ?? 30;
+      _resendSeconds = seconds;
+      _startResendTimer(initialSeconds: seconds);
+    }
 
     ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
       if (!mounted) return;
@@ -207,11 +210,15 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ),
                   if (_canResend)
                     GestureDetector(
-                      onTap: () {
-                        ref
+                      onTap: () async {
+                        await ref
                             .read(phoneAuthProvider.notifier)
                             .sendOtp(widget.phoneNumber);
-                        _startResendTimer();
+                        if (!mounted) return;
+                        final seconds = ref
+                            .read(phoneAuthProvider)
+                            .retryAfterSeconds ?? 30;
+                        _startResendTimer(initialSeconds: seconds);
                       },
                       child: Text(
                         context.l10n.resendCode,

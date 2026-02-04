@@ -27,7 +27,15 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final phoneAuthState = ref.watch(phoneAuthProvider);
 
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
-      if (next.otpSent && _phoneNumber != null) {
+      // Only push to OTP when we're on the phone screen and otpSent just became true (after sendOtp success).
+      // When user is on OTP screen (resend), the top route is /otp, so we don't push again.
+      final config = ref.read(appRouterProvider).routerDelegate.currentConfiguration;
+      final topMatch = config.matches.isNotEmpty ? config.matches.last : null;
+      final topPath = topMatch?.matchedLocation ?? '';
+      final isOnPhoneScreen = topPath == AppRoutes.phone || topPath == '${AppRoutes.phone}/';
+      if (isOnPhoneScreen &&
+          (previous?.otpSent != true && next.otpSent == true) &&
+          _phoneNumber != null) {
         context.push(AppRoutes.otp, extra: _phoneNumber!.completeNumber);
       }
       if (next.error != null) {
@@ -100,7 +108,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               // Phone input
               IntlPhoneField(
                 decoration: InputDecoration(
-                  labelText: 'Phone Number',
+                  labelText: context.l10n.phoneNumber,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     borderSide: const BorderSide(color: AppColors.border),
@@ -141,23 +149,23 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               // Or divider
-              const Row(
+              Row(
                 children: [
-                  Expanded(child: Divider()),
+                  const Expanded(child: Divider()),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      'Or',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      context.l10n.or,
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ),
-                  Expanded(child: Divider()),
+                  const Expanded(child: Divider()),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
               // Google Sign In
               VihiSocialButton(
-                text: 'Sign with Google',
+                text: context.l10n.signWithGoogle,
                 icon: Image.network(
                   'https://www.google.com/favicon.ico',
                   width: 24,

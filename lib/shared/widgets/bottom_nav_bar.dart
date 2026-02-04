@@ -1,13 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/constants/app_animations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/router/app_router.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 
-class PersistentBottomNavBar extends StatelessWidget {
+class BottomNavBar extends StatelessWidget {
   final int currentIndex;
 
-  const PersistentBottomNavBar({super.key, required this.currentIndex});
+  /// When set (e.g. from ShellRoute), tab taps use this instead of context.go.
+  /// Index is the nav bar index: 0=feed, 1=search, 3=alerts, 4=profile (2=add button).
+  final void Function(int index)? onTabTap;
+
+  const BottomNavBar({
+    super.key,
+    required this.currentIndex,
+    this.onTabTap,
+  });
+
+  void _onTap(int index) {
+    if (index == 2) return;
+    HapticFeedback.lightImpact();
+    if (onTabTap != null) {
+      onTabTap!(index);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,23 +40,26 @@ class PersistentBottomNavBar extends StatelessWidget {
               _BottomNavItem(
                 icon: Icons.home,
                 isSelected: currentIndex == 0,
-                onTap: () => context.go(AppRoutes.feed),
+                onTap: () => onTabTap != null
+                    ? _onTap(0)
+                    : context.go(AppRoutes.feed),
               ),
               _BottomNavItem(
                 icon: Icons.search,
                 isSelected: currentIndex == 1,
-                onTap: () => context.go(AppRoutes.search),
+                onTap: () => onTabTap != null
+                    ? _onTap(1)
+                    : context.go(AppRoutes.search),
               ),
-              // Center add button
               InkWell(
                 onTap: () {
-                  debugPrint('Add button tapped');
+                  HapticFeedback.lightImpact();
                   CreatePostDialog.show(context);
                 },
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  width: 56, // Increased width
-                  height: 36, // Increased height
+                  width: 56,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(8),
@@ -49,12 +70,16 @@ class PersistentBottomNavBar extends StatelessWidget {
               _BottomNavItem(
                 icon: Icons.notifications,
                 isSelected: currentIndex == 3,
-                onTap: () => context.go(AppRoutes.alerts),
+                onTap: () => onTabTap != null
+                    ? _onTap(3)
+                    : context.go(AppRoutes.alerts),
               ),
               _BottomNavItem(
                 icon: Icons.person_outline,
                 isSelected: currentIndex == 4,
-                onTap: () => context.go(AppRoutes.profileOwn),
+                onTap: () => onTabTap != null
+                    ? _onTap(4)
+                    : context.go(AppRoutes.profile),
               ),
             ],
           ),
@@ -80,10 +105,25 @@ class _BottomNavItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Icon(
-        icon,
-        color: isSelected ? AppColors.primary : Colors.white54,
-        size: 28,
+      child: AnimatedScale(
+        scale: isSelected ? 1.1 : 1.0,
+        duration: AppAnimations.microInteraction,
+        curve: AppAnimations.dialogCurve,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(
+            begin: Colors.white54,
+            end: isSelected ? AppColors.primary : Colors.white54,
+          ),
+          duration: AppAnimations.microInteraction,
+          curve: AppAnimations.dialogCurve,
+          builder: (context, color, child) {
+            return Icon(
+              icon,
+              color: color ?? Colors.white54,
+              size: 28,
+            );
+          },
+        ),
       ),
     );
   }

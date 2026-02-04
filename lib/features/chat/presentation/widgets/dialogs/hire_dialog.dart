@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
-import '../../screens/confirm_hiring_screen.dart';
+import '../../../../../core/router/app_router.dart';
 
 class HireDialog extends StatelessWidget {
   final String engineerName;
@@ -32,9 +34,9 @@ class HireDialog extends StatelessWidget {
               child: const Icon(Icons.check, color: Colors.white, size: 28),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Confirm Hiring?',
-              style: TextStyle(
+            Text(
+              context.l10n.confirmHiringQuestion,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textPrimary,
@@ -42,7 +44,7 @@ class HireDialog extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Are you sure you want to hire\n$engineerName?',
+              context.l10n.areYouSureWantToHire(engineerName),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,
@@ -56,12 +58,12 @@ class HireDialog extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: () async {
                   Navigator.pop(context); // Close confirm dialog
-                  final result = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          ConfirmHiringScreen(engineerName: engineerName),
-                    ),
+                  final result = await context.push<bool>(
+                    AppRoutes.confirmHiring,
+                    extra: {
+                      'engineerName': engineerName,
+                      'isJobSeeker': false,
+                    },
                   );
 
                   if (result == true) {
@@ -77,8 +79,8 @@ class HireDialog extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Yes, hire',
+child: Text(
+                context.l10n.yesHire,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),

@@ -7,7 +7,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
+import '../../../../shared/widgets/dialogs/app_alert_dialog.dart';
 import '../../../auth/data/repositories/auth_repository.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -22,12 +22,12 @@ class ProfileScreen extends ConsumerWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => context.go(AppRoutes.profileOwn),
+          onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
-        title: const Text(
-          'Settings',
-          style: TextStyle(
+        title: Text(
+          context.l10n.settings,
+          style: const TextStyle(
             fontSize: 18,
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
@@ -53,93 +53,93 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
-                  children: const [
+                  children: [
                     Expanded(
                       child: Text(
-                        'Search',
-                        style: TextStyle(
+                        context.l10n.search,
+                        style: const TextStyle(
                           fontSize: 16,
                           color: AppColors.textSecondary,
                         ),
                       ),
                     ),
-                    Icon(Icons.search, color: AppColors.textSecondary),
+                    const Icon(Icons.search, color: AppColors.textSecondary),
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
 
               // Account
-              const _SettingsSectionTitle('Account'),
+              _SettingsSectionTitle(context.l10n.account),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
                 icon: Icons.history,
-                title: 'Job History',
+                title: context.l10n.jobHistory,
                 onTap: () => context.push(AppRoutes.jobHistory),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.account_balance_wallet_outlined,
-                title: 'Bid History',
+                title: context.l10n.bidHistory,
                 onTap: () => context.push(AppRoutes.bidHistory),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.star_border,
-                title: 'Ratings & Reviews',
+                title: context.l10n.ratingsAndReviews,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.block,
-                title: 'Blocked Accounts',
+                title: context.l10n.blockedAccounts,
                 onTap: () => context.push(AppRoutes.blockedAccounts),
               ),
 
               const SizedBox(height: AppSpacing.lg),
 
               // Preferences
-              const _SettingsSectionTitle('Preferences'),
+              _SettingsSectionTitle(context.l10n.preferences),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
                 icon: Icons.notifications_none,
-                title: 'Notification Settings',
+                title: context.l10n.notificationSettings,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.language,
-                title: 'Language',
+                title: context.l10n.language,
                 subtitle: 'English',
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.location_on_outlined,
-                title: 'Location Settings',
+                title: context.l10n.locationSettings,
                 onTap: () {},
               ),
 
               const SizedBox(height: AppSpacing.lg),
 
               // Support
-              const _SettingsSectionTitle('Support'),
+              _SettingsSectionTitle(context.l10n.support),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
                 icon: Icons.help_outline,
-                title: 'Help & Support',
+                title: context.l10n.helpSupport,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.report_problem_outlined,
-                title: 'Report Problem',
+                title: context.l10n.reportProblem,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Icons.privacy_tip_outlined,
-                title: 'Terms & Privacy Policy',
+                title: context.l10n.termsAndPrivacyPolicy,
                 onTap: () {},
               ),
 
@@ -151,46 +151,30 @@ class ProfileScreen extends ConsumerWidget {
               // Logout
               _SettingsRow(
                 icon: Icons.logout,
-                title: 'Log out',
+                title: context.l10n.logout,
                 textColor: AppColors.error,
                 showChevron: false,
                 onTap: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (dialogContext) => AlertDialog(
-                      title: Text(context.l10n.logoutConfirmTitle),
-                      content: Text(context.l10n.logoutConfirmMessage),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext, false),
-                          child: Text(context.l10n.cancel),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext, true),
-                          child: Text(
-                            context.l10n.logout,
-                            style: const TextStyle(color: AppColors.error),
-                          ),
-                        ),
-                      ],
-                    ),
+                  await AppAlertDialog.show(
+                    context,
+                    title: context.l10n.logoutConfirmTitle,
+                    message: context.l10n.logoutConfirmMessage,
+                    confirmLabel: context.l10n.logout,
+                    cancelLabel: context.l10n.cancel,
+                    isDestructive: true,
+                    onConfirm: () async {
+                      await ref.read(authRepositoryProvider).logout();
+                      ref.read(authStateProvider.notifier).logout();
+                      if (context.mounted) {
+                        context.go(AppRoutes.splash);
+                      }
+                    },
                   );
-
-                  if (confirmed == true) {
-                    await ref.read(authRepositoryProvider).logout();
-                    ref.read(authStateProvider.notifier).logout();
-                    if (context.mounted) {
-                      context.go(AppRoutes.splash);
-                    }
-                  }
                 },
               ),
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4, // Profile tab
       ),
     );
   }

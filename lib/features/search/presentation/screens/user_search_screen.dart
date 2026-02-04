@@ -10,7 +10,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 import '../providers/user_search_provider.dart';
 
 class UserSearchScreen extends ConsumerStatefulWidget {
@@ -100,10 +99,6 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
         ),
       ),
       body: _buildBody(searchState),
-      // Bottom Navigation Bar
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 1, // Search is index 1
-      ),
     );
   }
 
@@ -198,8 +193,7 @@ class _UserTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        // TODO: Navigate to user profile
-        context.push(AppRoutes.profileViewer);
+        context.push(AppRoutes.viewProfileWithUser(user.id));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

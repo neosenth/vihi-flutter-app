@@ -151,6 +151,7 @@ class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
     final authStateNotifier = ref.read(authStateProvider.notifier);
 
     try {
+      // Native account picker (existing Google accounts on device); no web redirect on Android/iOS
       final account = await googleSignIn.authenticate(
         scopeHint: ['email', 'profile'],
       );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -113,9 +114,9 @@ class _InboxScreenState extends State<InboxScreen> {
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Inbox',
-          style: TextStyle(
+        title: Text(
+          context.l10n.inbox,
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -138,8 +139,8 @@ class _InboxScreenState extends State<InboxScreen> {
               ),
               child: TextField(
                 controller: _searchController,
-                decoration: const InputDecoration(
-                  hintText: 'Search inbox...',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchInbox,
                   hintStyle: TextStyle(color: AppColors.textTertiary),
                   prefixIcon: Icon(Icons.search, color: AppColors.textTertiary),
                   border: InputBorder.none,

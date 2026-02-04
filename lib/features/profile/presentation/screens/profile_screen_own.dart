@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 class ProfileScreenOwn extends StatelessWidget {
   const ProfileScreenOwn({super.key});
@@ -36,7 +35,7 @@ class ProfileScreenOwn extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.menu),
                     onPressed: () {
-                      context.push(AppRoutes.profile);
+                      context.push(AppRoutes.settings);
                     },
                   ),
                 ],
@@ -229,10 +228,6 @@ class ProfileScreenOwn extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      // Bottom Navigation Bar
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4, // Profile is index 4
       ),
     );
   }

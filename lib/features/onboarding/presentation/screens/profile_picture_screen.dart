@@ -11,6 +11,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/onboarding_provider.dart';
@@ -138,150 +139,22 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
     }
   }
 
-  /// Shows in-app dialog explaining why permission is needed, then requests system permission
+  /// Shows in-app explanation then requests system permission via shared PermissionFlow.
   Future<bool> _requestPermissionWithDialog(ImageSource source) async {
-    final permission = source == ImageSource.camera
-        ? Permission.camera
-        : Permission.photos;
-
-    // Check current status
-    final status = await permission.status;
-    if (status.isGranted || status.isLimited) {
-      return true;
-    }
-    if (!context.mounted) return false;
+    final kind = source == ImageSource.camera
+        ? PermissionKind.camera
+        : PermissionKind.photos;
+    final status = kind == PermissionKind.camera
+        ? await Permission.camera.status
+        : await Permission.photos.status;
+    if (status.isGranted || status.isLimited) return true;
+    if (!mounted) return false;
     final ctx = context;
-
-    // Show in-app explanation dialog first
-    final shouldRequest = await showDialog<bool>(
-      context: ctx,
-      barrierDismissible: false,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Icon
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  source == ImageSource.camera ? Icons.camera_alt : Icons.photo_library,
-                  size: 40,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Title
-              Text(
-                source == ImageSource.camera ? 'Camera Access' : 'Photo Library Access',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              // Description
-              Text(
-                source == ImageSource.camera
-                    ? 'Vihi needs camera access to take your profile picture. This helps others recognize you.'
-                    : 'Vihi needs access to your photos to select a profile picture. This helps others recognize you.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              // Allow button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Allow Access',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Cancel button
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text(
-                  'Not Now',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return await PermissionFlow.show(
+      ctx,
+      kind: kind,
+      onGranted: () {},
     );
-
-    if (shouldRequest != true || !context.mounted) return false;
-
-    // Request actual system permission
-    final result = await permission.request();
-
-    if (!context.mounted) return result.isGranted || result.isLimited;
-    final settingsCtx = context;
-    if (result.isPermanentlyDenied) {
-      // Show dialog to open settings
-      final openSettings = await showDialog<bool>(
-        context: settingsCtx,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(source == ImageSource.camera ? 'Camera Disabled' : 'Photos Disabled'),
-          content: Text(
-            source == ImageSource.camera
-                ? 'Camera access is disabled. Please enable it in Settings to take photos.'
-                : 'Photo library access is disabled. Please enable it in Settings to select photos.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Open Settings'),
-            ),
-          ],
-        ),
-      );
-
-      if (openSettings == true) {
-        await openAppSettings();
-      }
-      return false;
-    }
-
-    return result.isGranted || result.isLimited;
   }
 
   void _onUsernameChanged(String value) {

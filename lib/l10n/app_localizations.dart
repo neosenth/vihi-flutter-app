@@ -481,6 +481,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid OTP. Please try again.'**
   String get errorInvalidOtp;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFound;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumber;
+
+  /// No description provided for @or.
+  ///
+  /// In en, this message translates to:
+  /// **'Or'**
+  String get or;
+
+  /// No description provided for @signWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign with Google'**
+  String get signWithGoogle;
+
+  /// No description provided for @wrongCodeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong Code, please try again'**
+  String get wrongCodeTryAgain;
+
+  /// No description provided for @failedToGetIdToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get ID token'**
+  String get failedToGetIdToken;
+
+  /// No description provided for @phoneNumberNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number not set'**
+  String get phoneNumberNotSet;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked Accounts'**
+  String get blockedAccounts;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get editProfile;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get fullName;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get gender;
+
+  /// No description provided for @bioAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio / About'**
+  String get bioAbout;
+
+  /// No description provided for @phoneNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone no.'**
+  String get phoneNo;
+
+  /// No description provided for @jobHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Job History'**
+  String get jobHistory;
+
+  /// No description provided for @bidHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid History'**
+  String get bidHistory;
+
+  /// No description provided for @postUploadedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Post uploaded successfully!'**
+  String get postUploadedSuccess;
+
+  /// No description provided for @videoFeedComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Feed Coming Soon'**
+  String get videoFeedComingSoon;
+
+  /// No description provided for @connectBackendToLoadVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to backend to load videos'**
+  String get connectBackendToLoadVideos;
+
+  /// No description provided for @addAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Audio'**
+  String get addAudio;
+
+  /// No description provided for @royaltyFreeMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Royalty Free Music'**
+  String get royaltyFreeMusic;
+
+  /// No description provided for @browseBuiltInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse our built-in library'**
+  String get browseBuiltInLibrary;
+
+  /// No description provided for @yourMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Music'**
+  String get yourMusic;
+
+  /// No description provided for @pickFromDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick from your device'**
+  String get pickFromDevice;
+
+  /// No description provided for @recordVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Voice'**
+  String get recordVoice;
+
+  /// No description provided for @recordYourOwnNarration.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your own narration'**
+  String get recordYourOwnNarration;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @segmentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment removed'**
+  String get segmentRemoved;
+
+  /// No description provided for @segmentAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Segment added!'**
+  String get segmentAdded;
+
+  /// No description provided for @audioRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio removed'**
+  String get audioRemoved;
+
+  /// No description provided for @exportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Error'**
+  String get exportError;
+
+  /// No description provided for @failedToRenderVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to render video'**
+  String get failedToRenderVideo;
+
+  /// No description provided for @processingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing Video...'**
+  String get processingVideo;
+
+  /// No description provided for @exporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting...'**
+  String get exporting;
+
+  /// No description provided for @failedToDownloadMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to download music. Try again.'**
+  String get failedToDownloadMusic;
+
+  /// No description provided for @libraryMusicApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Library Music Applied'**
+  String get libraryMusicApplied;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @cameraAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera Access'**
+  String get cameraAccess;
+
+  /// No description provided for @photoLibraryAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo Library Access'**
+  String get photoLibraryAccess;
+
+  /// No description provided for @cameraAccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Vihi needs camera access to take your profile picture. This helps others recognize you.'**
+  String get cameraAccessMessage;
+
+  /// No description provided for @photoLibraryAccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Vihi needs access to your photos to select a profile picture. This helps others recognize you.'**
+  String get photoLibraryAccessMessage;
+
+  /// No description provided for @allowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Access'**
+  String get allowAccess;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Now'**
+  String get notNow;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get openSettings;
+
+  /// No description provided for @cameraDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera Disabled'**
+  String get cameraDisabled;
+
+  /// No description provided for @photosDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos Disabled'**
+  String get photosDisabled;
+
+  /// No description provided for @cameraDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is disabled. Please enable it in Settings to take photos.'**
+  String get cameraDisabledMessage;
+
+  /// No description provided for @photosDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo library access is disabled. Please enable it in Settings to select photos.'**
+  String get photosDisabledMessage;
+
+  /// No description provided for @allowVihiCameraGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Vihi to access this device\'s camera and gallery?'**
+  String get allowVihiCameraGallery;
+
+  /// No description provided for @allowAllTheTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow all the time'**
+  String get allowAllTheTime;
+
+  /// No description provided for @allowOnlyWhileUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow only while using the app'**
+  String get allowOnlyWhileUsing;
+
+  /// No description provided for @deny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get deny;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get inbox;
+
+  /// No description provided for @searchInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Search inbox...'**
+  String get searchInbox;
+
+  /// No description provided for @typeAMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message...'**
+  String get typeAMessage;
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @noChatsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get noChatsYet;
+
+  /// No description provided for @noChatsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When you connect with someone, your conversations will appear here.'**
+  String get noChatsDescription;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @connectionRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Request'**
+  String get connectionRequest;
+
+  /// No description provided for @viewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View Profile'**
+  String get viewProfile;
+
+  /// No description provided for @hired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get hired;
+
+  /// No description provided for @confirmHiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Hiring'**
+  String get confirmHiring;
+
+  /// No description provided for @confirmHiringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re about to hire'**
+  String get confirmHiringTitle;
+
+  /// No description provided for @addPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Post'**
+  String get addPost;
+
+  /// No description provided for @newPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New Post'**
+  String get newPost;
+
+  /// No description provided for @createJobPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Job Post'**
+  String get createJobPost;
+
+  /// No description provided for @selectMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Media'**
+  String get selectMedia;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextStep;
+
+  /// No description provided for @alerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get alerts;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotifications;
+
+  /// No description provided for @noNotificationsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When you get notifications, they\'ll show up here.'**
+  String get noNotificationsDescription;
+
+  /// No description provided for @ratingsAndReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings & Reviews'**
+  String get ratingsAndReviews;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Settings'**
+  String get notificationSettings;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @locationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Settings'**
+  String get locationSettings;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Problem'**
+  String get reportProblem;
+
+  /// No description provided for @termsAndPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Privacy Policy'**
+  String get termsAndPrivacyPolicy;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
+  /// No description provided for @continueToChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to chat'**
+  String get continueToChat;
+
+  /// No description provided for @youAreHired.
+  ///
+  /// In en, this message translates to:
+  /// **'You are Hired!'**
+  String get youAreHired;
+
+  /// No description provided for @hiredExclamation.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired!'**
+  String get hiredExclamation;
+
+  /// No description provided for @youHaveBeenHiredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been hired by {name}!\nTime to get to work.'**
+  String youHaveBeenHiredBy(String name);
+
+  /// No description provided for @hiringOfConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiring of {name} is confirmed!\nHelp is on the way.'**
+  String hiringOfConfirmed(String name);
+
+  /// No description provided for @yesHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, hire'**
+  String get yesHire;
+
+  /// No description provided for @confirmHiringQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Hiring?'**
+  String get confirmHiringQuestion;
+
+  /// No description provided for @areYouSureWantToHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to hire\n{name}?'**
+  String areYouSureWantToHire(String name);
+
+  /// No description provided for @notificationsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications Disabled'**
+  String get notificationsDisabled;
+
+  /// No description provided for @notificationsDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are disabled. Please enable them in Settings to receive updates.'**
+  String get notificationsDisabledMessage;
+
+  /// No description provided for @locationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Disabled'**
+  String get locationDisabled;
+
+  /// No description provided for @locationDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is disabled. Please enable it in Settings to use this feature.'**
+  String get locationDisabledMessage;
+
+  /// No description provided for @reportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Report User'**
+  String get reportUser;
+
+  /// No description provided for @reportUserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select the reason for reporting this user.'**
+  String get reportUserMessage;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block User'**
+  String get blockUser;
+
+  /// No description provided for @blockUserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this user? You will no longer receive messages from them.'**
+  String get blockUserMessage;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @tapAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to Exit'**
+  String get tapAgainToExit;
 }
 
 class _AppLocalizationsDelegate

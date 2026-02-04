@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 
@@ -139,7 +141,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                 child: Column(
                   children: [
                     Text(
-                      widget.isJobSeeker ? 'You are Hired!' : 'Hired!',
+                      widget.isJobSeeker ? context.l10n.youAreHired : context.l10n.hiredExclamation,
                       style: const TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -149,8 +151,8 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                     const SizedBox(height: 16),
                     Text(
                       widget.isJobSeeker
-                          ? 'You have been hired by ${widget.engineerName}!\nTime to get to work.'
-                          : 'Hiring of ${widget.engineerName} is confirmed!\nHelp is on the way.',
+                          ? context.l10n.youHaveBeenHiredBy(widget.engineerName)
+                          : context.l10n.hiringOfConfirmed(widget.engineerName),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 16,
@@ -175,7 +177,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => Navigator.pop(context, true),
+                    onPressed: () => context.pop(true),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -189,8 +191,8 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       ),
                       elevation: 0,
                     ),
-                    child: const Text(
-                      'Continue to chat',
+child: Text(
+                    context.l10n.continueToChat,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

@@ -6,7 +6,6 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 import '../../../../shared/widgets/posting_dialog.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
@@ -44,8 +43,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       if (previous?.isUploading == true && next.isUploading == false) {
         if (next.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Post uploaded successfully!'),
+            SnackBar(
+              content: Text(context.l10n.postUploadedSuccess),
               backgroundColor: Colors.green,
             ),
           );
@@ -66,7 +65,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       body: Stack(
         children: [
           // Feed Content (Placeholder for now)
-          _buildFeedContent(),
+          _buildFeedContent(context),
 
           // Upload Overlay
           if (uploadState.isUploading || uploadState.isProcessing)
@@ -78,11 +77,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             ),
         ],
       ),
-      bottomNavigationBar: const PersistentBottomNavBar(currentIndex: 0),
     );
   }
 
-  Widget _buildFeedContent() {
+  Widget _buildFeedContent(BuildContext context) {
     return Stack(
       children: [
         // Video placeholder
@@ -94,28 +92,28 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
               colors: [Colors.brown.shade300, Colors.brown.shade600],
             ),
           ),
-          child: const Center(
+          child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.play_circle_outline,
                   size: 80,
                   color: Colors.white54,
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
-                  'Video Feed Coming Soon',
-                  style: TextStyle(
+                  context.l10n.videoFeedComingSoon,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
-                  'Connect to backend to load videos',
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                  context.l10n.connectBackendToLoadVideos,
+                  style: const TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],
             ),

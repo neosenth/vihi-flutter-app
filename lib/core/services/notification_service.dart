@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -36,6 +38,35 @@ class NotificationService {
   /// Callback to handle token updates (e.g. save to backend)
   Function(String)? onTokenRefresh;
 
+  /// Pending message when app was opened from terminated state (tap on notification).
+  RemoteMessage? _pendingInitialMessage;
+
+  /// Called when user taps a notification (background/terminated). Register from app
+  /// once GoRouter is available; use [message.data] to build path and call router.go().
+  void Function(RemoteMessage)? _onNotificationTap;
+
+  /// Called when user taps a local notification (foreground). Payload is JSON string of data map.
+  void Function(String?)? _onLocalNotificationPayload;
+
+  /// Register handler for notification taps. Call from app (e.g. VihiApp) when router is ready.
+  /// [onTap] handles FCM notification tap (background/terminated).
+  /// [onPayloadTap] handles local notification tap (foreground); receives JSON payload from [message.data].
+  void setNavigationHandler(
+    void Function(RemoteMessage) onTap, {
+    void Function(String? payload)? onPayloadTap,
+  }) {
+    _onNotificationTap = onTap;
+    _onLocalNotificationPayload = onPayloadTap;
+    if (_pendingInitialMessage != null) {
+      final message = _pendingInitialMessage!;
+      _pendingInitialMessage = null;
+      onTap(message);
+    }
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      _onNotificationTap?.call(message);
+    });
+  }
+
   Future<void> initialize() async {
     // 0. Initialize Local Notifications
     await _flutterLocalNotificationsPlugin
@@ -63,6 +94,11 @@ class NotificationService {
 
     await _flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        if (response.payload != null && response.payload!.isNotEmpty) {
+          _onLocalNotificationPayload?.call(response.payload);
+        }
+      },
     );
 
     // 1. Initialize Firebase App (if not already handled in main, but good to handle)
@@ -129,21 +165,18 @@ class NotificationService {
               icon: android.smallIcon,
             ),
           ),
+          payload:
+              message.data.isNotEmpty ? jsonEncode(message.data) : null,
         );
       }
     });
 
-    // 6. Message Opened App (Background -> Open)
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      debugPrint('A new onMessageOpenedApp event was published!');
-      // TODO: Navigate to specific screen
-    });
+    // 6. Message Opened App (Background -> Open) — handled in setNavigationHandler()
 
-    // 7. Initial Message (Terminated -> Open)
-    RemoteMessage? initialMessage = await _messaging.getInitialMessage();
-    if (initialMessage != null) {
+    // 7. Initial Message (Terminated -> Open) — stored for setNavigationHandler()
+    _pendingInitialMessage = await _messaging.getInitialMessage();
+    if (_pendingInitialMessage != null) {
       debugPrint('App opened from terminated state via notification');
-      // TODO: Handle navigation based on initialMessage
     }
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 class BlockedAccountEntry {
   final String id;
@@ -73,12 +73,12 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => context.go(AppRoutes.profile),
+          onPressed: () => context.go(AppRoutes.settings),
         ),
         centerTitle: true,
-        title: const Text(
-          'Blocked Accounts',
-          style: TextStyle(
+        title: Text(
+          context.l10n.blockedAccounts,
+          style: const TextStyle(
             fontSize: 18,
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w500,
@@ -117,7 +117,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                         controller: _searchController,
                         focusNode: _searchFocusNode,
                         decoration: InputDecoration(
-                          hintText: 'Search',
+                          hintText: context.l10n.search,
                           hintStyle: TextStyle(
                             color: _searchPlaceholder,
                             fontFamily: 'Nunito Sans',
@@ -180,9 +180,6 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4, // Profile tab (came from Settings)
       ),
     );
   }
@@ -286,7 +283,7 @@ class _BlockedAccountCard extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'Unblock',
+                context.l10n.unblock,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color.fromRGBO(241, 109, 52, 1),

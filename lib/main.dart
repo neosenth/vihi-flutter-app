@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 // import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,11 +16,16 @@ void main() async {
   await Firebase.initializeApp();
   await NotificationService().initialize();
 
-  // Google Sign-In 7.x: initialize before use (serverClientId required on Android; use --dart-define=SERVER_CLIENT_ID=...)
-  const serverClientId = String.fromEnvironment(
-    'SERVER_CLIENT_ID',
-    defaultValue: '',
-  );
+  // Load .env (optional; copy .env.example to .env and set SERVER_CLIENT_ID)
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {
+    // .env missing; use --dart-define=SERVER_CLIENT_ID=... or add .env
+  }
+
+  // Google Sign-In: serverClientId from .env (SERVER_CLIENT_ID) or --dart-define
+  final serverClientId = dotenv.env['SERVER_CLIENT_ID']?.trim() ??
+      const String.fromEnvironment('SERVER_CLIENT_ID', defaultValue: '');
   if (serverClientId.isNotEmpty) {
     await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
   }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -58,12 +58,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-          onPressed: () => context.go(AppRoutes.profileOwn),
+          onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(
+        title: Text(
+          context.l10n.editProfile,
+          style: const TextStyle(
             fontFamily: 'Poppins',
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -123,9 +123,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.sm),
-                    const Text(
-                      'Change Photo',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.changePhoto,
+                      style: const TextStyle(
                         fontFamily: 'Nunito Sans',
                         fontSize: 18,
                         color: Color(0xFF0C1014),
@@ -137,8 +137,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     // Full name
                     TextFormField(
                       controller: _fullNameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Full Name',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.fullName,
                         prefixIcon: Icon(Icons.person_outline),
                         labelStyle: TextStyle(
                           fontSize: 14,
@@ -151,8 +151,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     // Username
                     TextFormField(
                       controller: _usernameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Username',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.username,
                         prefixIcon: Icon(Icons.alternate_email),
                         labelStyle: TextStyle(
                           fontSize: 14,
@@ -165,8 +165,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     // Gender
                     TextFormField(
                       controller: _genderController,
-                      decoration: const InputDecoration(
-                        labelText: 'Gender',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.gender,
                         prefixIcon: Icon(Icons.wc),
                         labelStyle: TextStyle(
                           fontSize: 14,
@@ -202,8 +202,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         // Counter is already shown above; hide the default one.
                         return const SizedBox.shrink();
                       },
-                      decoration: const InputDecoration(
-                        labelText: 'Bio / About',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.bioAbout,
                         alignLabelWithHint: true,
                         prefixIcon: Icon(Icons.info_outline),
                         labelStyle: TextStyle(
@@ -218,8 +218,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     TextFormField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone no.',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.phoneNo,
                         prefixIcon: Icon(Icons.phone),
                         labelStyle: TextStyle(
                           fontSize: 14,
@@ -248,7 +248,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () => context.go(AppRoutes.profileOwn),
+                        onPressed: () => context.go(AppRoutes.profile),
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           backgroundColor: const Color(0xFFCED4DA),
@@ -256,9 +256,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             borderRadius: BorderRadius.circular(1000),
                           ),
                         ),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.cancel,
+                          style: const TextStyle(
                             fontFamily: 'Montserrat',
                             fontSize: 16,
                             color: Colors.white,
@@ -271,7 +271,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           // TODO: Save profile changes
-                          context.go(AppRoutes.profileOwn);
+                          context.go(AppRoutes.profile);
                         },
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
@@ -280,9 +280,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             borderRadius: BorderRadius.circular(28),
                           ),
                         ),
-                        child: const Text(
-                          'Save',
-                          style: TextStyle(
+                        child: Text(
+                          context.l10n.save,
+                          style: const TextStyle(
                             fontFamily: 'Nunito Sans',
                             fontSize: 16,
                             color: Colors.white,
@@ -296,9 +296,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ],
         ),
-      ),
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4,
       ),
     );
   }

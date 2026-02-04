@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import 'confirm_hiring_screen.dart';
+import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax/iconsax.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/chat_message.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
@@ -376,15 +377,12 @@ class _ChatScreenState extends State<ChatScreen> {
         onAccept: () async {
           Navigator.pop(context); // Close offer dialog
 
-          // Show the premium Hiring Animation screen
-          final confirmed = await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ConfirmHiringScreen(
-                engineerName: _engineerName,
-                isJobSeeker: true,
-              ),
-            ),
+          final confirmed = await context.push<bool>(
+            AppRoutes.confirmHiring,
+            extra: {
+              'engineerName': _engineerName,
+              'isJobSeeker': true,
+            },
           );
 
           if (confirmed == true && mounted) {
@@ -419,41 +417,28 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (context) => CancelJobBottomSheet(
         onCancelJob: (reason) {
           setState(() => _isHired = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Job cancelled successfully'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          AppSnackbar.show(context, message: 'Job cancelled successfully');
         },
       ),
     );
   }
 
   void _showReportDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => ReportDialog(
-        onReport: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('User reported successfully')),
-          );
-        },
-      ),
+    ReportDialog.show(
+      context,
+      onReport: () {
+        AppSnackbar.show(context, message: 'User reported successfully');
+      },
     );
   }
 
   void _showBlockDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => BlockDialog(
-        onBlock: () {
-          context.pop(); // Go back from chat
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text('User blocked')));
-        },
-      ),
+    BlockDialog.show(
+      context,
+      onBlock: () {
+        context.pop(); // Go back from chat
+        AppSnackbar.show(context, message: 'User blocked');
+      },
     );
   }
 

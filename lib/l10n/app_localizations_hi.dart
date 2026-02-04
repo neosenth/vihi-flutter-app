@@ -207,4 +207,332 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorInvalidOtp => 'अमान्य OTP। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get pageNotFound => 'पृष्ठ नहीं मिला';
+
+  @override
+  String get phoneNumber => 'फ़ोन नंबर';
+
+  @override
+  String get or => 'या';
+
+  @override
+  String get signWithGoogle => 'Google से साइन इन करें';
+
+  @override
+  String get wrongCodeTryAgain => 'गलत कोड, कृपया पुनः प्रयास करें';
+
+  @override
+  String get failedToGetIdToken => 'ID टोकन प्राप्त करने में विफल';
+
+  @override
+  String get phoneNumberNotSet => 'फ़ोन नंबर सेट नहीं है';
+
+  @override
+  String get blockedAccounts => 'ब्लॉक किए गए खाते';
+
+  @override
+  String get unblock => 'अनब्लॉक करें';
+
+  @override
+  String get editProfile => 'प्रोफाइल संपादित करें';
+
+  @override
+  String get fullName => 'पूरा नाम';
+
+  @override
+  String get gender => 'लिंग';
+
+  @override
+  String get bioAbout => 'बायो / के बारे में';
+
+  @override
+  String get phoneNo => 'फ़ोन नं.';
+
+  @override
+  String get jobHistory => 'नौकरी का इतिहास';
+
+  @override
+  String get bidHistory => 'बोली का इतिहास';
+
+  @override
+  String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';
+
+  @override
+  String get videoFeedComingSoon => 'वीडियो फ़ीड जल्द आ रहा है';
+
+  @override
+  String get connectBackendToLoadVideos =>
+      'वीडियो लोड करने के लिए बैकएंड से कनेक्ट करें';
+
+  @override
+  String get addAudio => 'ऑडियो जोड़ें';
+
+  @override
+  String get royaltyFreeMusic => 'रॉयल्टी फ्री म्यूज़िक';
+
+  @override
+  String get browseBuiltInLibrary => 'हमारी लाइब्रेरी ब्राउज़ करें';
+
+  @override
+  String get yourMusic => 'आपका संगीत';
+
+  @override
+  String get pickFromDevice => 'डिवाइस से चुनें';
+
+  @override
+  String get recordVoice => 'वॉयस रिकॉर्ड करें';
+
+  @override
+  String get recordYourOwnNarration => 'अपनी कहानी रिकॉर्ड करें';
+
+  @override
+  String get add => 'जोड़ें';
+
+  @override
+  String get segmentRemoved => 'सेगमेंट हटाया गया';
+
+  @override
+  String get segmentAdded => 'सेगमेंट जोड़ा गया!';
+
+  @override
+  String get audioRemoved => 'ऑडियो हटाया गया';
+
+  @override
+  String get exportError => 'एक्सपोर्ट त्रुटि';
+
+  @override
+  String get failedToRenderVideo => 'वीडियो रेंडर करने में विफल';
+
+  @override
+  String get processingVideo => 'वीडियो प्रोसेस हो रहा है...';
+
+  @override
+  String get exporting => 'एक्सपोर्ट हो रहा है...';
+
+  @override
+  String get failedToDownloadMusic =>
+      'संगीत डाउनलोड करने में विफल। पुनः प्रयास करें।';
+
+  @override
+  String get libraryMusicApplied => 'लाइब्रेरी संगीत लागू किया गया';
+
+  @override
+  String get camera => 'कैमरा';
+
+  @override
+  String get gallery => 'गैलरी';
+
+  @override
+  String get cameraAccess => 'कैमरा एक्सेस';
+
+  @override
+  String get photoLibraryAccess => 'फोटो लाइब्रेरी एक्सेस';
+
+  @override
+  String get cameraAccessMessage =>
+      'प्रोफाइल फोटो लेने के लिए ViHi को कैमरे की पहुंच चाहिए। इससे दूसरे आपको पहचान सकते हैं।';
+
+  @override
+  String get photoLibraryAccessMessage =>
+      'प्रोफाइल फोटो चुनने के लिए ViHi को आपके फोटो की पहुंच चाहिए। इससे दूसरे आपको पहचान सकते हैं।';
+
+  @override
+  String get allowAccess => 'एक्सेस की अनुमति दें';
+
+  @override
+  String get notNow => 'अभी नहीं';
+
+  @override
+  String get openSettings => 'सेटिंग्स खोलें';
+
+  @override
+  String get cameraDisabled => 'कैमरा अक्षम';
+
+  @override
+  String get photosDisabled => 'फोटो अक्षम';
+
+  @override
+  String get cameraDisabledMessage =>
+      'कैमरा एक्सेस अक्षम है। फोटो लेने के लिए सेटिंग्स में सक्षम करें।';
+
+  @override
+  String get photosDisabledMessage =>
+      'फोटो लाइब्रेरी एक्सेस अक्षम है। फोटो चुनने के लिए सेटिंग्स में सक्षम करें।';
+
+  @override
+  String get allowVihiCameraGallery =>
+      'ViHi को इस डिवाइस के कैमरे और गैलरी तक पहुंच की अनुमति दें?';
+
+  @override
+  String get allowAllTheTime => 'हर समय अनुमति दें';
+
+  @override
+  String get allowOnlyWhileUsing => 'ऐप इस्तेमाल करते समय ही अनुमति दें';
+
+  @override
+  String get deny => 'अस्वीकार करें';
+
+  @override
+  String get ok => 'ठीक है';
+
+  @override
+  String get inbox => 'इनबॉक्स';
+
+  @override
+  String get searchInbox => 'इनबॉक्स खोजें...';
+
+  @override
+  String get typeAMessage => 'संदेश लिखें...';
+
+  @override
+  String get messages => 'संदेश';
+
+  @override
+  String get noChatsYet => 'अभी तक कोई चैट नहीं';
+
+  @override
+  String get noChatsDescription =>
+      'जब आप किसी से जुड़ेंगे, तो बातचीत यहां दिखेगी।';
+
+  @override
+  String get accept => 'स्वीकार करें';
+
+  @override
+  String get decline => 'अस्वीकार करें';
+
+  @override
+  String get connectionRequest => 'कनेक्शन अनुरोध';
+
+  @override
+  String get viewProfile => 'प्रोफाइल देखें';
+
+  @override
+  String get hired => 'नियुक्त';
+
+  @override
+  String get confirmHiring => 'नियुक्ति की पुष्टि करें';
+
+  @override
+  String get confirmHiringTitle => 'आप नियुक्त करने जा रहे हैं';
+
+  @override
+  String get addPost => 'पोस्ट जोड़ें';
+
+  @override
+  String get newPost => 'नई पोस्ट';
+
+  @override
+  String get createJobPost => 'नौकरी पोस्ट बनाएं';
+
+  @override
+  String get selectMedia => 'मीडिया चुनें';
+
+  @override
+  String get nextStep => 'अगला';
+
+  @override
+  String get alerts => 'अलर्ट';
+
+  @override
+  String get noNotifications => 'अभी तक कोई सूचना नहीं';
+
+  @override
+  String get noNotificationsDescription =>
+      'जब आपको सूचनाएं मिलेंगी, वे यहां दिखेंगी।';
+
+  @override
+  String get ratingsAndReviews => 'रेटिंग और समीक्षाएं';
+
+  @override
+  String get notificationSettings => 'सूचना सेटिंग्स';
+
+  @override
+  String get language => 'भाषा';
+
+  @override
+  String get locationSettings => 'लोकेशन सेटिंग्स';
+
+  @override
+  String get reportProblem => 'समस्या रिपोर्ट करें';
+
+  @override
+  String get termsAndPrivacyPolicy => 'नियम और गोपनीयता नीति';
+
+  @override
+  String get account => 'खाता';
+
+  @override
+  String get preferences => 'प्राथमिकताएं';
+
+  @override
+  String get support => 'सहायता';
+
+  @override
+  String get continueToChat => 'चैट पर जारी रखें';
+
+  @override
+  String get youAreHired => 'आप नियुक्त हैं!';
+
+  @override
+  String get hiredExclamation => 'नियुक्त!';
+
+  @override
+  String youHaveBeenHiredBy(String name) {
+    return 'आपको $name ने नियुक्त किया!\nकाम शुरू करने का समय।';
+  }
+
+  @override
+  String hiringOfConfirmed(String name) {
+    return '$name की नियुक्ति की पुष्टि!\nमदद रास्ते में है।';
+  }
+
+  @override
+  String get yesHire => 'हां, नियुक्त करें';
+
+  @override
+  String get confirmHiringQuestion => 'नियुक्ति की पुष्टि करें?';
+
+  @override
+  String areYouSureWantToHire(String name) {
+    return 'क्या आप वाकई नियुक्त करना चाहते हैं\n$name?';
+  }
+
+  @override
+  String get notificationsDisabled => 'सूचनाएं अक्षम';
+
+  @override
+  String get notificationsDisabledMessage =>
+      'सूचनाएं अक्षम हैं। अपडेट प्राप्त करने के लिए सेटिंग्स में सक्षम करें।';
+
+  @override
+  String get locationDisabled => 'लोकेशन अक्षम';
+
+  @override
+  String get locationDisabledMessage =>
+      'लोकेशन एक्सेस अक्षम है। इस सुविधा का उपयोग करने के लिए सेटिंग्स में सक्षम करें।';
+
+  @override
+  String get reportUser => 'उपयोगकर्ता रिपोर्ट करें';
+
+  @override
+  String get reportUserMessage =>
+      'कृपया इस उपयोगकर्ता को रिपोर्ट करने का कारण चुनें।';
+
+  @override
+  String get report => 'रिपोर्ट';
+
+  @override
+  String get blockUser => 'उपयोगकर्ता ब्लॉक करें';
+
+  @override
+  String get blockUserMessage =>
+      'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।';
+
+  @override
+  String get block => 'ब्लॉक';
+
+  @override
+  String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
 }

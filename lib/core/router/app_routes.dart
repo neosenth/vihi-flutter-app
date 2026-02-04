@@ -1,0 +1,47 @@
+/// Centralized route path constants for the app.
+/// Use these with GoRouter's context.go / context.push.
+class AppRoutes {
+  AppRoutes._();
+
+  // Auth flow
+  static const String splash = '/';
+  static const String language = '/language';
+  static const String phone = '/phone';
+  static const String otp = '/otp';
+
+  // Onboarding
+  static const String onboardingName = '/onboarding/name';
+  static const String onboardingDob = '/onboarding/dob';
+  static const String onboardingProfile = '/onboarding/profile';
+  static const String onboardingPermissions = '/onboarding/permissions';
+
+  // Main tabs (shell)
+  static const String feed = '/feed';
+  static const String search = '/search';
+  static const String alerts = '/alerts';
+  static const String profile = '/profile';
+
+  // Profile & settings
+  static const String settings = '/settings';
+  static const String viewProfile = '/viewProfile';
+  /// Path pattern for deep link: view user profile. Use [viewProfileWithUser] to build.
+  static const String viewProfilePath = '/viewProfile/:userId';
+  static String viewProfileWithUser(String userId) => '/viewProfile/$userId';
+  static const String editProfile = '/editProfile';
+  static const String jobHistory = '/jobHistory';
+  static const String bidHistory = '/bidHistory';
+  static const String blockedAccounts = '/blockedAccounts';
+
+  // Chat
+  static const String chat = '/chat';
+  /// Path pattern for deep link: open chat with user. Use [chatWithUser] to build.
+  static const String chatPath = '/chat/:userId';
+  static String chatWithUser(String userId) => '/chat/$userId';
+  static const String inbox = '/inbox';
+  static const String confirmHiring = '/chat/confirmHiring';
+
+  // Create post
+  static const String addPost = '/addPost';
+  static const String editPost = '/editPost';
+  static const String newJobPost = '/newJobPost';
+}

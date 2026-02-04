@@ -1,125 +1,190 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class ProfileScreenViewer extends StatefulWidget {
-  const ProfileScreenViewer({super.key});
+import '../../../../app.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
+import '../../domain/entities/viewer_profile_data.dart';
+import '../providers/viewer_profile_provider.dart';
+
+class ProfileScreenViewer extends ConsumerStatefulWidget {
+  const ProfileScreenViewer({super.key, this.userId});
+
+  final String? userId;
 
   @override
-  State<ProfileScreenViewer> createState() => _ProfileScreenViewerState();
+  ConsumerState<ProfileScreenViewer> createState() =>
+      _ProfileScreenViewerState();
 }
 
-class _ProfileScreenViewerState extends State<ProfileScreenViewer> {
+class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
   bool _isFollowing = false;
   int _currentReviewIndex = 0;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final userId = widget.userId;
+
+    if (userId == null || userId.isEmpty) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.pop(),
+          ),
+        ),
+        body: Center(
+          child: Text(
+            context.l10n.pageNotFound,
+            style: theme.textTheme.bodyLarge,
+          ),
+        ),
+      );
+    }
+
+    final profileAsync = ref.watch(viewerProfileProvider(userId));
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top app bar row (back, title, menu)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () {
-                      Navigator.of(context).maybePop();
-                    },
-                  ),
-                  Text(
-                    'Profile Viewer',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.more_vert),
-                    onPressed: () {
-                      _showProfileActionsSheet(context);
-                    },
-                  ),
-                ],
+        child: profileAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => _buildErrorContent(context, theme),
+          data: (data) {
+            if (data == null) {
+              return _buildErrorContent(context, theme);
+            }
+            return _buildProfileContent(context, theme, data);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorContent(BuildContext context, ThemeData theme) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.pop(),
               ),
-            ),
-            // Profile header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
+            ],
+          ),
+        ),
+        const Expanded(
+          child: Center(
+            child: Text('User not found'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProfileContent(
+    BuildContext context,
+    ThemeData theme,
+    ViewerProfileData profile,
+  ) {
+    return Column(
+      children: [
+        // Top app bar row (back, title, menu)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => context.pop(),
+              ),
+              Text(
+                context.l10n.viewProfile,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.more_vert),
+                onPressed: () {
+                  _showProfileActionsSheet(context, profile.userId);
+                },
+              ),
+            ],
+          ),
+        ),
+        // Profile header
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const CircleAvatar(
-                        radius: 40,
-                        backgroundColor: Color(0xFFE0E0E0),
-                        child: Icon(
-                          Icons.person,
-                          size: 40,
-                          color: Colors.white,
+                  _buildAvatar(profile.avatarUrl),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          profile.displayName,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Rahul Singh',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Trusted local electrician, I like fixing problems',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  // Stats row with vertical dividers (match own profile)
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: const [
-                        _ProfileStat(
-                          value: '24',
-                          label: 'Posts',
-                        ),
-                        _VerticalDividerStat(),
-                        _ProfileStat(
-                          value: '2.1k',
-                          label: 'Followers',
-                        ),
-                        _VerticalDividerStat(),
-                        _ProfileStat(
-                          value: '4.5',
-                          label: 'Ratings',
-                          showStar: true,
-                        ),
-                        _VerticalDividerStat(),
-                        _ProfileStat(
-                          value: '20',
-                          label: 'Jobs Done',
+                        const SizedBox(height: 4),
+                        Text(
+                          profile.bio ?? '',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[600],
+                          ),
                         ),
                       ],
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              // Stats row with vertical dividers (match own profile)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _ProfileStat(
+                      value: profile.postsCount,
+                      label: 'Posts',
+                    ),
+                    const _VerticalDividerStat(),
+                    _ProfileStat(
+                      value: profile.followersCount,
+                      label: 'Followers',
+                    ),
+                    const _VerticalDividerStat(),
+                    _ProfileStat(
+                      value: profile.rating,
+                      label: 'Ratings',
+                      showStar: true,
+                    ),
+                    const _VerticalDividerStat(),
+                    _ProfileStat(
+                      value: profile.jobsDone,
+                      label: 'Jobs Done',
+                    ),
+                  ],
+                ),
+              ),
                   const SizedBox(height: 20),
                   // Follow / Message buttons (match sizing/colors of own profile)
                   Row(
@@ -154,7 +219,9 @@ class _ProfileScreenViewerState extends State<ProfileScreenViewer> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                _isFollowing ? 'Following' : 'Follow',
+                                _isFollowing
+                                    ? context.l10n.following
+                                    : context.l10n.follow,
                                 style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 14,
@@ -169,7 +236,9 @@ class _ProfileScreenViewerState extends State<ProfileScreenViewer> {
                         width: 172,
                         height: 34,
                         child: OutlinedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            context.push(AppRoutes.chatWithUser(profile.userId));
+                          },
                           style: OutlinedButton.styleFrom(
                             backgroundColor: const Color(0xFFE9ECEF),
                             side: BorderSide.none,
@@ -180,13 +249,13 @@ class _ProfileScreenViewerState extends State<ProfileScreenViewer> {
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: const [
-                              Icon(Icons.message_outlined,
+                            children: [
+                              const Icon(Icons.message_outlined,
                                   size: 18, color: Colors.black),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
-                                'Message',
-                                style: TextStyle(
+                                context.l10n.messages,
+                                style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 14,
                                 ),
@@ -286,98 +355,70 @@ class _ProfileScreenViewerState extends State<ProfileScreenViewer> {
               ),
             ),
           ],
-        ),
-      ),
-      // Bottom Navigation Bar
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 4, // Profile is index 4
-      ),
     );
   }
 
-  void _showProfileActionsSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: false,
-      builder: (context) {
-        return Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(28),
-              topRight: Radius.circular(28),
+  Widget _buildAvatar(String? avatarUrl) {
+    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+      return CircleAvatar(
+        radius: 40,
+        backgroundColor: const Color(0xFFE0E0E0),
+        backgroundImage: CachedNetworkImageProvider(avatarUrl),
+      );
+    }
+    return const CircleAvatar(
+      radius: 40,
+      backgroundColor: Color(0xFFE0E0E0),
+      child: Icon(Icons.person, size: 40, color: Colors.white),
+    );
+  }
+
+  void _showProfileActionsSheet(BuildContext context, String userId) {
+    AppModalBottomSheet.show<void>(
+      context,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _BottomSheetActionRow(
+              label: 'Report',
+              color: const Color(0xFFDC3545),
+              onTap: () {
+                Navigator.of(context).pop();
+                // TODO: Implement report logic
+              },
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Color.fromRGBO(0, 0, 0, 0.3),
-                offset: Offset(0, 1),
-                blurRadius: 3,
-              ),
-            ],
-            color: Colors.white,
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Drag handle
-                  Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      color: const Color(0xFF495057),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Report
-                  _BottomSheetActionRow(
-                    label: 'Report',
-                    color: const Color(0xFFDC3545),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      // TODO: Implement report logic
-                    },
-                  ),
-                  const Divider(
-                    color: Color(0xFFE9ECEF),
-                    thickness: 1,
-                    height: 32,
-                  ),
-                  // Block
-                  _BottomSheetActionRow(
-                    label: 'Block',
-                    color: const Color(0xFFDC3545),
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      // TODO: Implement block logic
-                    },
-                  ),
-                  const Divider(
-                    color: Color(0xFFE9ECEF),
-                    thickness: 1,
-                    height: 32,
-                  ),
-                  // Share
-                  _BottomSheetActionRow(
-                    label: 'Share this profile',
-                    color: Colors.black,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      // TODO: Implement share logic
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                ],
-              ),
+            const Divider(
+              color: Color(0xFFE9ECEF),
+              thickness: 1,
+              height: 32,
             ),
-          ),
-        );
-      },
+            _BottomSheetActionRow(
+              label: 'Block',
+              color: const Color(0xFFDC3545),
+              onTap: () {
+                Navigator.of(context).pop();
+                // TODO: Implement block logic
+              },
+            ),
+            const Divider(
+              color: Color(0xFFE9ECEF),
+              thickness: 1,
+              height: 32,
+            ),
+            _BottomSheetActionRow(
+              label: 'Share this profile',
+              color: Colors.black,
+              onTap: () {
+                Navigator.of(context).pop();
+                // TODO: Implement share logic
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
     );
   }
 }

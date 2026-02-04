@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../shared/widgets/persistent_bottom_nav_bar.dart';
 
 enum AlertType { bid, like, comment }
 
@@ -179,7 +179,7 @@ class _AlertsScreenState extends State<AlertsScreen>
           onPressed: () => context.pushReplacement(AppRoutes.feed),
         ),
         title: Text(
-          'Alerts',
+          context.l10n.alerts,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w600,
             color: Colors.black,
@@ -245,9 +245,6 @@ class _AlertsScreenState extends State<AlertsScreen>
           ),
         ],
       ),
-      bottomNavigationBar: const PersistentBottomNavBar(
-        currentIndex: 3,
-      ),
     );
   }
 
@@ -255,7 +252,7 @@ class _AlertsScreenState extends State<AlertsScreen>
     if (alerts.isEmpty) {
       return Center(
         child: Text(
-          'No alerts',
+          context.l10n.noNotifications,
           style: TextStyle(color: Colors.grey[600], fontSize: 16),
         ),
       );

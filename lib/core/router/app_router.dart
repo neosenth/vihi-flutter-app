@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../shared/providers/auth_state_provider.dart';
+import '../../shared/widgets/bottom_nav_bar.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
@@ -15,6 +16,7 @@ import '../../features/onboarding/presentation/screens/profile_picture_screen.da
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/search/presentation/screens/user_search_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
@@ -29,37 +31,12 @@ import '../../features/create_post/presentation/screens/edit_post_screen.dart';
 import '../../features/create_post/presentation/screens/new_job_post_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-/// Route names
-class AppRoutes {
-  static const String splash = '/';
-  static const String language = '/language';
-  static const String phone = '/phone';
-  static const String otp = '/otp';
-  // Onboarding routes
-  static const String onboardingName = '/onboarding/name';
-  static const String onboardingDob = '/onboarding/dob';
-  static const String onboardingProfile = '/onboarding/profile';
-  static const String onboardingPermissions = '/onboarding/permissions';
-  // onboardingFollow removed - not used in current flow
+import '../../l10n/app_localizations.dart';
 
-  // Main app routes
-  static const String feed = '/feed';
-  static const String profile = '/profile';
-  static const String settings = '/settings';
-  static const String chat = '/chat';
-  static const String inbox = '/inbox';
-  static const String search = '/search';
-  static const String alerts = '/alerts';
-  static const String profileOwn = '/profileOwn';
-  static const String profileViewer = '/profileViewer';
-  static const String editProfile = '/editProfile';
-  static const String jobHistory = '/jobHistory';
-  static const String bidHistory = '/bidHistory';
-  static const String blockedAccounts = '/blockedAccounts';
-  static const String addPost = '/addPost';
-  static const String editPost = '/editPost';
-  static const String newJobPost = '/newJobPost';
-}
+export 'app_routes.dart';
+
+import '../constants/app_animations.dart';
+import 'app_routes.dart';
 
 /// Custom slide transition that respects navigation direction
 /// Forward: slides in from right
@@ -72,8 +49,8 @@ CustomTransitionPage<T> buildSlideTransition<T>({
   return CustomTransitionPage<T>(
     key: state.pageKey,
     child: child,
-    transitionDuration: const Duration(milliseconds: 300),
-    reverseTransitionDuration: const Duration(milliseconds: 300),
+    transitionDuration: AppAnimations.pageTransition,
+    reverseTransitionDuration: AppAnimations.pageTransition,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
       // This page's animation (entering/leaving)
       // Forward (push): animation goes 0 -> 1, slides from right to center
@@ -85,8 +62,8 @@ CustomTransitionPage<T> buildSlideTransition<T>({
           ).animate(
             CurvedAnimation(
               parent: animation,
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
+              curve: AppAnimations.pageCurve,
+              reverseCurve: AppAnimations.pageReverseCurve,
             ),
           );
 
@@ -99,8 +76,8 @@ CustomTransitionPage<T> buildSlideTransition<T>({
           ).animate(
             CurvedAnimation(
               parent: secondaryAnimation,
-              curve: Curves.easeOutCubic,
-              reverseCurve: Curves.easeInCubic,
+              curve: AppAnimations.pageCurve,
+              reverseCurve: AppAnimations.pageReverseCurve,
             ),
           );
 
@@ -263,39 +240,146 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Follow suggestions route removed - not used in current flow
 
-      // Main app routes - No transition to keep bottom nav fixed
-      GoRoute(
-        path: AppRoutes.feed,
-        builder: (context, state) => const FeedScreen(),
+      // Main app shell with bottom nav (feed, search, alerts, profile)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
+          // Back handling is done at app level via WidgetsBindingObserver
+          final branchIndex = navigationShell.currentIndex;
+          final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
+          return Scaffold(
+            body: navigationShell,
+            bottomNavigationBar: BottomNavBar(
+              currentIndex: barIndex,
+              onTabTap: (navIndex) {
+                final branch = navIndex <= 1 ? navIndex : navIndex - 1;
+                navigationShell.goBranch(branch);
+              },
+            ),
+          );
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.feed,
+                builder: (context, state) => const FeedScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.inbox,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const InboxScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.search,
+                builder: (context, state) => const UserSearchScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.viewProfilePath,
+                pageBuilder: (context, state) {
+                  final userId = state.pathParameters['userId'];
+                  return buildSlideTransition(
+                    context: context,
+                    state: state,
+                    child: ProfileScreenViewer(userId: userId),
+                  );
+                },
+              ),
+              GoRoute(
+                path: AppRoutes.viewProfile,
+                pageBuilder: (context, state) {
+                  final userId = state.uri.queryParameters['userId'];
+                  return buildSlideTransition(
+                    context: context,
+                    state: state,
+                    child: ProfileScreenViewer(userId: userId),
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.alerts,
+                builder: (context, state) => const AlertsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) => const ProfileScreenOwn(),
+              ),
+              GoRoute(
+                path: AppRoutes.settings,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const ProfileScreen(),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.editProfile,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const EditProfileScreen(),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.jobHistory,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const JobHistoryScreen(),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.bidHistory,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const BidHistoryScreen(),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes.blockedAccounts,
+                pageBuilder: (context, state) => buildSlideTransition(
+                  context: context,
+                  state: state,
+                  child: const BlockedAccountsScreen(),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
+      // Full-screen overlay routes (outside shell)
+      // Deep-link: /chat/:userId (e.g. from notification tap)
       GoRoute(
-        path: AppRoutes.search,
-        builder: (context, state) => const UserSearchScreen(),
+        path: AppRoutes.chatPath,
+        pageBuilder: (context, state) {
+          final q = state.uri.queryParameters;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatScreen(
+              userName: q['userName'],
+              userAvatar: q['userAvatar'],
+            ),
+          );
+        },
       ),
-      GoRoute(
-        path: AppRoutes.alerts,
-        builder: (context, state) => const AlertsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.profileOwn,
-        builder: (context, state) => const ProfileScreenOwn(),
-      ),
-      GoRoute(
-        path: AppRoutes.profileViewer,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const ProfileScreenViewer(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.profile,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const ProfileScreen(),
-        ),
-      ),
+      // In-app: /chat with extra (userName, userAvatar)
       GoRoute(
         path: AppRoutes.chat,
         pageBuilder: (context, state) {
@@ -311,44 +395,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.inbox,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const InboxScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.editProfile,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const EditProfileScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.jobHistory,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const JobHistoryScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.bidHistory,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const BidHistoryScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.blockedAccounts,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const BlockedAccountsScreen(),
-        ),
+        path: AppRoutes.confirmHiring,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final engineerName = extra['engineerName'] as String? ?? '';
+          final isJobSeeker = extra['isJobSeeker'] as bool? ?? false;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ConfirmHiringScreen(
+              engineerName: engineerName,
+              isJobSeeker: isJobSeeker,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.addPost,
@@ -408,8 +468,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text('Page not found: ${state.uri.path}')),
-    ),
+    errorBuilder: (context, state) {
+      final l10n = AppLocalizations.of(context);
+      final message = l10n?.pageNotFound ?? 'Page not found';
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(message),
+              if (state.uri.path.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    state.uri.path,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 });
