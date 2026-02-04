@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -44,7 +45,7 @@ class PermissionRequestDialog extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.image, color: Colors.white, size: 28),
+              child: const Icon(Iconsax.image_copy, color: Colors.white, size: 28),
             ),
             const SizedBox(height: 24),
             const Text(

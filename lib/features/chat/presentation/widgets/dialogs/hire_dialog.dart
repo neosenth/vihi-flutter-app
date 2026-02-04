@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../../app.dart';
 import '../../../../../core/constants/app_colors.dart';
@@ -31,7 +32,7 @@ class HireDialog extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.check, color: Colors.white, size: 28),
+              child: const Icon(Iconsax.check_copy, color: Colors.white, size: 28),
             ),
             const SizedBox(height: 16),
             Text(

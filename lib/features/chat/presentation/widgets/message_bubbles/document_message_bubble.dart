@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../domain/entities/chat_message.dart';
 
@@ -30,7 +30,7 @@ class DocumentMessageBubble extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Iconsax.document5, color: AppColors.primary),
+            child: const Icon(Iconsax.document_copy, color: AppColors.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

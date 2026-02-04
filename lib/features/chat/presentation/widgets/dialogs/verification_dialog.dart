@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class VerificationDialog extends StatefulWidget {
@@ -44,7 +44,7 @@ class _VerificationDialogState extends State<VerificationDialog>
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 500),
               child: Icon(
-                isVerifiedLocal ? Icons.check_circle : Iconsax.shield_tick5,
+                isVerifiedLocal ? Iconsax.tick_circle_copy : Iconsax.shield_tick_copy,
                 key: ValueKey(isVerifiedLocal),
                 color: isVerifiedLocal
                     ? const Color(0xFF4CAF50)
@@ -148,7 +148,7 @@ class _VerificationDialogState extends State<VerificationDialog>
                         scale: isVerifiedLocal ? 1.0 : 0.9,
                         child: isVerifiedLocal
                             ? const Icon(
-                                Icons.check_circle,
+                                Iconsax.tick_circle_copy,
                                 size: 100,
                                 color: Color(0xFF4CAF50),
                               )
@@ -156,7 +156,7 @@ class _VerificationDialogState extends State<VerificationDialog>
                                 alignment: Alignment.center,
                                 children: [
                                   Icon(
-                                    Iconsax.user,
+                                    Iconsax.user_copy,
                                     size: 80,
                                     color: Colors.blue.shade200,
                                   ),
@@ -170,7 +170,7 @@ class _VerificationDialogState extends State<VerificationDialog>
                                         shape: BoxShape.circle,
                                       ),
                                       child: const Icon(
-                                        Icons.check_circle,
+                                        Iconsax.tick_circle_copy,
                                         color: Color(0xFF4CAF50),
                                         size: 28,
                                       ),
@@ -225,7 +225,7 @@ class _VerificationDialogState extends State<VerificationDialog>
                 child: const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Iconsax.camera, size: 20),
+                    Icon(Iconsax.camera_copy, size: 20),
                     SizedBox(width: 10),
                     Text(
                       'Open camera',

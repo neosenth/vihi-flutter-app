@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class RatingDialog extends StatefulWidget {
@@ -100,7 +101,7 @@ class _RatingDialogState extends State<RatingDialog> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Icon(
-                        Icons.star_rounded,
+                        Iconsax.star_copy,
                         color: index < _rating
                             ? const Color(0xFFFFC107)
                             : const Color(0xFFE0E0E0),
@@ -143,7 +144,7 @@ class _RatingDialogState extends State<RatingDialog> {
                 child: TextButton.icon(
                   onPressed: () {},
                   icon: const Icon(
-                    Icons.add_photo_alternate_outlined,
+                    Iconsax.gallery_add_copy,
                     size: 20,
                     color: AppColors.primary,
                   ),

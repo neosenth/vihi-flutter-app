@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -79,7 +80,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
           onPressed: () => context.pop(),
         ),
         title: const Text(
@@ -103,7 +104,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   if (_albums.isNotEmpty)
                     DropdownButton<AssetPathEntity>(
                       value: _selectedAlbum,
-                      icon: const Icon(Icons.keyboard_arrow_down),
+                      icon: const Icon(Iconsax.arrow_down_copy),
                       underline: const SizedBox(),
                       style: const TextStyle(
                         color: Colors.black,
@@ -235,7 +236,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+            child: const Icon(Iconsax.camera_copy, color: Colors.white, size: 20),
           ),
         ),
       ),
@@ -264,7 +265,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
             errorBuilder: (context, error, stackTrace) {
               return Container(
                 color: Colors.grey.shade300,
-                child: const Icon(Icons.error),
+                child: const Icon(Iconsax.danger_copy),
               );
             },
           ),
@@ -276,7 +277,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
               right: 5,
               child: Row(
                 children: [
-                  const Icon(Icons.videocam, size: 12, color: Colors.white),
+                  const Icon(Iconsax.video_copy, size: 12, color: Colors.white),
                   const SizedBox(width: 2),
                   Text(
                     _formatDuration(asset.duration),
@@ -303,7 +304,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),
               child: isSelected
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  ? const Icon(Iconsax.check_copy, size: 16, color: Colors.white)
                   : null,
             ),
           ),

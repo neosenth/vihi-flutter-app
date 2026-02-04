@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
@@ -94,7 +95,7 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
           onPressed: () => context.go(AppRoutes.settings),
         ),
         centerTitle: true,
@@ -396,7 +397,7 @@ class _BidHistoryCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      Icons.arrow_forward_ios,
+                      Iconsax.arrow_right_copy,
                       size: 12,
                       color: orangeAccent,
                     ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
@@ -88,7 +89,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: const Icon(Iconsax.arrow_left_copy),
           onPressed: () => context.pop(),
         ),
       ),
@@ -112,7 +113,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         ),
                         child: const Center(
                           child: Icon(
-                            Icons.sms,
+                            Iconsax.sms_copy,
                             size: 48,
                             color: AppColors.textSecondary,
                           ),

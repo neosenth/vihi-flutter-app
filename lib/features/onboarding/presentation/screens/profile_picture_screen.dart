@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -94,7 +95,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                     color: AppColors.backgroundSecondary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.camera_alt, color: AppColors.primary),
+                  child: const Icon(Iconsax.camera_copy, color: AppColors.primary),
                 ),
                 title: const Text('Camera', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
@@ -107,7 +108,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                     color: AppColors.backgroundSecondary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.photo_library, color: AppColors.primary),
+                  child: const Icon(Iconsax.gallery_copy, color: AppColors.primary),
                 ),
                 title: const Text('Gallery', style: TextStyle(fontWeight: FontWeight.w500)),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
@@ -256,7 +257,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                         ),
                         child: _selectedImage == null
                             ? const Icon(
-                                Icons.person_outline,
+                                Iconsax.user_copy,
                                 size: 48,
                                 color: AppColors.textSecondary,
                               )
@@ -277,7 +278,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                             ),
                           ),
                           child: const Icon(
-                            Icons.edit,
+                            Iconsax.edit_copy,
                             size: 18,
                             color: Colors.white,
                           ),
@@ -335,8 +336,8 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                       : _usernameController.text.isNotEmpty
                           ? Icon(
                               _isUsernameAvailable
-                                  ? Icons.check_circle
-                                  : Icons.cancel,
+                                  ? Iconsax.tick_circle_copy
+                                  : Iconsax.close_circle_copy,
                               color: _isUsernameAvailable
                                   ? AppColors.success
                                   : AppColors.error,

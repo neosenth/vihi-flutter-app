@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 
@@ -42,7 +43,7 @@ void showAudioPickerMenu(
                 _buildAudioOptionItem(
                   title: "Royalty Free Music",
                   subtitle: "Browse our built-in library",
-                  icon: Icons.library_music,
+                  icon: Iconsax.music_square_copy,
                   color: AppColors.primary,
                   onTap: () {
                     Navigator.pop(context);
@@ -56,7 +57,7 @@ void showAudioPickerMenu(
                 _buildAudioOptionItem(
                   title: "Your Music",
                   subtitle: "Pick from your device",
-                  icon: Icons.file_upload,
+                  icon: Iconsax.document_upload_copy,
                   color: Colors.blue,
                   onTap: () async {
                     Navigator.pop(context);
@@ -74,7 +75,7 @@ void showAudioPickerMenu(
                 _buildAudioOptionItem(
                   title: "Record Voice",
                   subtitle: "Record your own narration",
-                  icon: Icons.mic,
+                  icon: Iconsax.microphone_copy,
                   color: Colors.red,
                   onTap: () {
                     Navigator.pop(context);
@@ -140,7 +141,7 @@ Widget _buildAudioOptionItem({
               ],
             ),
           ),
-          Icon(Icons.chevron_right, color: Colors.grey.shade400),
+          Icon(Iconsax.arrow_right_copy, color: Colors.grey.shade400),
         ],
       ),
     ),

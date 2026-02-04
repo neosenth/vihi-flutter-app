@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
 
@@ -111,6 +112,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final initialStatus = authAsync.value?.status ?? AuthStatus.initial;
   final refreshNotifier = GoRouterRefreshStream(initialStatus);
 
+  // Pre-loaded auth status from main() - use for initial route
+  final preloadedStatus = ref.read(initialAuthStatusProvider);
+
   ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
     final status = next.value?.status;
     if (status != null) refreshNotifier.updateStatus(status);
@@ -119,8 +123,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Ensure the notifier is disposed when the provider is disposed
   ref.onDispose(refreshNotifier.dispose);
 
+  // Determine initial location based on pre-loaded auth status
+  final String initialLocation;
+  switch (preloadedStatus) {
+    case AuthStatus.authenticated:
+      initialLocation = AppRoutes.feed;
+    case AuthStatus.onboarding:
+      initialLocation = AppRoutes.onboardingName;
+    case AuthStatus.unauthenticated:
+    case AuthStatus.initial:
+      initialLocation = AppRoutes.splash;
+  }
+
   return GoRouter(
-    initialLocation: AppRoutes.splash,
+    initialLocation: initialLocation,
     debugLogDiagnostics: true,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
@@ -145,6 +161,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // If unauthenticated, only allow auth routes
       if (status == AuthStatus.unauthenticated) {
         if (!isAuthRoute) {
+          // Always show splash first for unauthenticated users
           return AppRoutes.splash;
         }
         return null;

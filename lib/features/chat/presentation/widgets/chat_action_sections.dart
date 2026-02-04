@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 
@@ -46,7 +47,7 @@ class QuickChatSection extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.bolt,
+                    Iconsax.electricity_copy,
                     color: AppColors.primary,
                     size: AppSpacing.iconSm,
                   ),
@@ -99,7 +100,7 @@ class QuickChatSection extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             const Icon(
-              Icons.send_outlined,
+              Iconsax.send_2_copy,
               color: AppColors.iconSecondary,
               size: 18,
             ),

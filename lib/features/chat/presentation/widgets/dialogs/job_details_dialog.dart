@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class JobDetailsDialog extends StatelessWidget {
@@ -46,7 +46,7 @@ class JobDetailsDialog extends StatelessWidget {
                     constraints: const BoxConstraints(),
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(
-                      Icons.close,
+                      Iconsax.close_circle_copy,
                       color: AppColors.textPrimary,
                       size: 20,
                     ),
@@ -79,7 +79,7 @@ class JobDetailsDialog extends StatelessWidget {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.error, color: Colors.white, size: 10),
+                        Icon(Iconsax.danger_copy, color: Colors.white, size: 10),
                         SizedBox(width: 4),
                         Text(
                           'Urgent',
@@ -116,7 +116,7 @@ class JobDetailsDialog extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.play_arrow,
+                            Iconsax.play_copy,
                             color: Colors.white,
                             size: 18,
                           ),
@@ -132,7 +132,7 @@ class JobDetailsDialog extends StatelessWidget {
                         Row(
                           children: [
                             const Icon(
-                              Iconsax.clock,
+                              Iconsax.clock_copy,
                               size: 16,
                               color: AppColors.textPrimary,
                             ),
@@ -175,13 +175,13 @@ class JobDetailsDialog extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _buildInfoChip(
-                      Iconsax.location,
+                      Iconsax.location_copy,
                       'Green Park, New Delhi',
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildInfoChip(Iconsax.clock, 'Today, 10:00 AM'),
+                    child: _buildInfoChip(Iconsax.clock_copy, 'Today, 10:00 AM'),
                   ),
                 ],
               ),
@@ -198,7 +198,7 @@ class JobDetailsDialog extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Iconsax.wallet_3, color: AppColors.success, size: 14),
+                    Icon(Iconsax.wallet_3_copy, color: AppColors.success, size: 14),
                     SizedBox(width: 6),
                     Text(
                       '₹1000',

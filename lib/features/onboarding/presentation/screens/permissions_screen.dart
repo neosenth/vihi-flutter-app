@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -104,7 +105,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.notifications_active,
+                  Iconsax.notification_bing_copy,
                   size: 40,
                   color: AppColors.primary,
                 ),
@@ -206,7 +207,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Icons.notifications_outlined,
+                  Iconsax.notification_copy,
                   size: 80,
                   color: AppColors.primary,
                 ),

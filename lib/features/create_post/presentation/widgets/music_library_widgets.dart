@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../domain/entities/post_metadata.dart';
 
@@ -42,7 +43,7 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(Iconsax.close_circle_copy),
                 ),
               ],
             ),
@@ -72,7 +73,7 @@ class MusicLibraryBottomSheet extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
-                              Icons.music_note_rounded,
+                              Iconsax.musicnote_copy,
                               color: AppColors.primary,
                             ),
                           ),
@@ -187,7 +188,7 @@ class AudioOptionTile extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: Colors.grey.shade400),
+            Icon(Iconsax.arrow_right_copy, color: Colors.grey.shade400),
           ],
         ),
       ),

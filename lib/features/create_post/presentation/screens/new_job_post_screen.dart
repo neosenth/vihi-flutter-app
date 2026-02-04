@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -337,7 +338,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   return ListTile(
                     dense: true,
                     leading: const Icon(
-                      Icons.location_on,
+                      Iconsax.location_copy,
                       color: AppColors.primary,
                       size: 20,
                     ),
@@ -407,7 +408,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
           onPressed: () => context.pop(),
         ),
         title: const Text(
@@ -476,7 +477,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                                         ),
                                         padding: const EdgeInsets.all(12),
                                         child: const Icon(
-                                          Icons.play_arrow,
+                                          Iconsax.play_copy,
                                           color: Colors.white,
                                           size: 32,
                                         ),
@@ -653,7 +654,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                                   ),
                                 ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.edit, color: Colors.white, size: 16),
+                          const Icon(Iconsax.edit_copy, color: Colors.white, size: 16),
                         ],
                       ),
                     ),
@@ -758,7 +759,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                 children: [
                   UrgencyButton(
                     label: 'Urgent',
-                    icon: Icons.error_outline,
+                    icon: Iconsax.danger_copy,
                     value: 'urgent',
                     color: const Color(0xFFFF4444),
                     isSelected: _selectedUrgency == 'urgent',
@@ -767,7 +768,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   const SizedBox(width: 12),
                   UrgencyButton(
                     label: 'High Priority',
-                    icon: Icons.bolt,
+                    icon: Iconsax.electricity_copy,
                     value: 'high_priority',
                     color: const Color(0xFF00BCD4),
                     isSelected: _selectedUrgency == 'high_priority',
@@ -777,7 +778,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   const SizedBox(width: 12),
                   UrgencyButton(
                     label: 'Custom',
-                    icon: Icons.edit_outlined,
+                    icon: Iconsax.edit_2_copy,
                     value: 'custom',
                     color: AppColors.primary,
                     isSelected: _selectedUrgency == 'custom',

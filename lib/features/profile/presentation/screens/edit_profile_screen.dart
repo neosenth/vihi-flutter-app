@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -57,7 +58,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
@@ -97,7 +98,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           child: const Center(
                             child: Icon(
-                              Icons.person,
+                              Iconsax.user_copy,
                               size: 60,
                               color: AppColors.textSecondary,
                             ),
@@ -114,7 +115,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               color: AppColors.primary,
                             ),
                             child: const Icon(
-                              Icons.camera_alt,
+                              Iconsax.camera_copy,
                               size: 18,
                               color: Colors.white,
                             ),
@@ -139,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       controller: _fullNameController,
                       decoration: InputDecoration(
                         labelText: context.l10n.fullName,
-                        prefixIcon: Icon(Icons.person_outline),
+                        prefixIcon: Icon(Iconsax.user_copy),
                         labelStyle: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF6C757D),
@@ -153,7 +154,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       controller: _usernameController,
                       decoration: InputDecoration(
                         labelText: context.l10n.username,
-                        prefixIcon: Icon(Icons.alternate_email),
+                        prefixIcon: Icon(Iconsax.sms_copy),
                         labelStyle: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF6C757D),
@@ -167,7 +168,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       controller: _genderController,
                       decoration: InputDecoration(
                         labelText: context.l10n.gender,
-                        prefixIcon: Icon(Icons.wc),
+                        prefixIcon: Icon(Iconsax.user_copy),
                         labelStyle: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF6C757D),
@@ -205,7 +206,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       decoration: InputDecoration(
                         labelText: context.l10n.bioAbout,
                         alignLabelWithHint: true,
-                        prefixIcon: Icon(Icons.info_outline),
+                        prefixIcon: Icon(Iconsax.info_circle_copy),
                         labelStyle: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF6C757D),
@@ -220,7 +221,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         labelText: context.l10n.phoneNo,
-                        prefixIcon: Icon(Icons.phone),
+                        prefixIcon: Icon(Iconsax.call_copy),
                         labelStyle: TextStyle(
                           fontSize: 14,
                           color: Color(0xFF6C757D),

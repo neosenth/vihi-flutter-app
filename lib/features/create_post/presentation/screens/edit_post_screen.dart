@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path_provider/path_provider.dart';
@@ -158,13 +159,13 @@ class _EditPostScreenState extends State<EditPostScreen> {
               elevation: 0,
               leading: IconButton(
                 onPressed: editor.closeEditor,
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
                 tooltip: 'Back',
               ),
               actions: [
                 IconButton(
                   onPressed: editor.doneEditing,
-                  icon: const Icon(Icons.arrow_forward, color: Colors.white),
+                  icon: const Icon(Iconsax.arrow_right_copy, color: Colors.white),
                   tooltip: 'Next',
                 ),
                 const SizedBox(width: 8),
@@ -268,7 +269,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                   AudioOptionTile(
                     title: "Royalty Free Music",
                     subtitle: "Browse our built-in library",
-                    icon: Icons.library_music,
+                    icon: Iconsax.music_square_copy,
                     color: AppColors.primary,
                     onTap: () {
                       Navigator.pop(context);
@@ -279,7 +280,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                   AudioOptionTile(
                     title: "Your Music",
                     subtitle: "Pick from your device",
-                    icon: Icons.file_upload,
+                    icon: Iconsax.document_upload_copy,
                     color: Colors.blue,
                     onTap: () async {
                       Navigator.pop(context);
@@ -520,7 +521,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.add_rounded,
+                                Iconsax.add_copy,
                                 color: AppColors.primary,
                                 size: 28,
                               ),
@@ -607,7 +608,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.music_note, size: 16, color: AppColors.primary),
+            const Icon(Iconsax.musicnote_copy, size: 16, color: AppColors.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -634,7 +635,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                   ),
                 );
               },
-              child: const Icon(Icons.close, size: 20, color: Colors.white54),
+              child: const Icon(Iconsax.close_circle_copy, size: 20, color: Colors.white54),
             ),
           ],
         ),
@@ -1552,7 +1553,7 @@ class _TrimmerSliderState extends State<_TrimmerSlider> {
                   color: Colors.red,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close, size: 12, color: Colors.white),
+                child: const Icon(Iconsax.close_circle_copy, size: 12, color: Colors.white),
               ),
             ),
           ),
@@ -1661,7 +1662,7 @@ class _TrimmerSliderState extends State<_TrimmerSlider> {
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.add, size: 16, color: Colors.black),
+              child: const Icon(Iconsax.add_copy, size: 16, color: Colors.black),
             ),
           ),
         ),

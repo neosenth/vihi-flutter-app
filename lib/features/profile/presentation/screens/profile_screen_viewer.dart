@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,7 +36,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
         appBar: AppBar(
           backgroundColor: Colors.white,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: const Icon(Iconsax.arrow_left_copy),
             onPressed: () => context.pop(),
           ),
         ),
@@ -75,7 +76,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back),
+                icon: const Icon(Iconsax.arrow_left_copy),
                 onPressed: () => context.pop(),
               ),
             ],
@@ -104,7 +105,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back),
+                icon: const Icon(Iconsax.arrow_left_copy),
                 onPressed: () => context.pop(),
               ),
               Text(
@@ -114,7 +115,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(Iconsax.more_2_copy),
                 onPressed: () {
                   _showProfileActionsSheet(context, profile.userId);
                 },
@@ -212,8 +213,8 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                             children: [
                               Icon(
                                 _isFollowing
-                                    ? Icons.check
-                                    : Icons.person_add_alt_1,
+                                    ? Iconsax.check_copy
+                                    : Iconsax.user_add_copy,
                                 size: 18,
                                 color: Colors.black,
                               ),
@@ -250,7 +251,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.message_outlined,
+                              const Icon(Iconsax.message_copy,
                                   size: 18, color: Colors.black),
                               const SizedBox(width: 6),
                               Text(
@@ -369,7 +370,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
     return const CircleAvatar(
       radius: 40,
       backgroundColor: Color(0xFFE0E0E0),
-      child: Icon(Icons.person, size: 40, color: Colors.white),
+      child: Icon(Iconsax.user_copy, size: 40, color: Colors.white),
     );
   }
 
@@ -488,7 +489,7 @@ class _ProfileStat extends StatelessWidget {
             if (showStar) ...[
               const SizedBox(width: 4),
               const Icon(
-                Icons.star,
+                Iconsax.star_copy,
                 size: 14,
                 color: Color(0xFFFFC107),
               ),
@@ -546,7 +547,7 @@ class _ReviewCard extends StatelessWidget {
             radius: 20,
             backgroundColor: Color(0xFFE0E0E0),
             child: Icon(
-              Icons.person,
+              Iconsax.user_copy,
               size: 20,
               color: Colors.white,
             ),
@@ -593,7 +594,7 @@ class _ReviewCard extends StatelessWidget {
                       children: List.generate(
                         5,
                         (_) => const Icon(
-                          Icons.star,
+                          Iconsax.star_copy,
                           size: 16,
                           color: Color(0xFFFFC107),
                         ),
@@ -693,7 +694,7 @@ class _PostPager extends StatelessWidget {
                     ),
                     const Center(
                       child: Icon(
-                        Icons.play_circle_outline,
+                        Iconsax.play_circle_copy,
                         size: 80,
                         color: Colors.white70,
                       ),
@@ -714,7 +715,7 @@ class _PostPager extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
-                              Icons.play_arrow,
+                              Iconsax.play_copy,
                               size: 16,
                               color: Colors.white,
                             ),
@@ -800,7 +801,7 @@ class _PostsGrid extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.play_circle_fill,
+                          Iconsax.play_circle_copy,
                           size: 14,
                           color: Colors.white,
                         ),

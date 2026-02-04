@@ -109,6 +109,29 @@ flutter test
 flutter analyze
 ```
 
+## App Icon & Branding
+
+### Regenerate Launcher Icons
+
+The app uses [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons) to generate Android and iOS launcher icons from a single source image.
+
+**Source image:** `assets/images/vihi-logo-1024px.png` (1024×1024 px recommended)
+
+**Regenerate icons after changing the logo:**
+
+```bash
+flutter pub get
+dart run flutter_launcher_icons
+```
+
+**To see the new icon on a device:** Uninstall the app and reinstall, or do a full rebuild. Launcher icons are not updated by hot reload.
+
+**iOS App Store:** If the generator warns about alpha channel, add this under `flutter_launcher_icons` in `pubspec.yaml` and run the command again:
+
+```yaml
+remove_alpha_ios: true
+```
+
 ## Project Structure
 
 ```

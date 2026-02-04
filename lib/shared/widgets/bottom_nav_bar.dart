@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/constants/app_animations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/router/app_router.dart';
@@ -13,11 +14,7 @@ class BottomNavBar extends StatelessWidget {
   /// Index is the nav bar index: 0=feed, 1=search, 3=alerts, 4=profile (2=add button).
   final void Function(int index)? onTabTap;
 
-  const BottomNavBar({
-    super.key,
-    required this.currentIndex,
-    this.onTabTap,
-  });
+  const BottomNavBar({super.key, required this.currentIndex, this.onTabTap});
 
   void _onTap(int index) {
     if (index == 2) return;
@@ -38,18 +35,16 @@ class BottomNavBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _BottomNavItem(
-                icon: Icons.home,
+                icon: Iconsax.home_copy,
                 isSelected: currentIndex == 0,
-                onTap: () => onTabTap != null
-                    ? _onTap(0)
-                    : context.go(AppRoutes.feed),
+                onTap: () =>
+                    onTabTap != null ? _onTap(0) : context.go(AppRoutes.feed),
               ),
               _BottomNavItem(
-                icon: Icons.search,
+                icon: Iconsax.search_normal_copy,
                 isSelected: currentIndex == 1,
-                onTap: () => onTabTap != null
-                    ? _onTap(1)
-                    : context.go(AppRoutes.search),
+                onTap: () =>
+                    onTabTap != null ? _onTap(1) : context.go(AppRoutes.search),
               ),
               InkWell(
                 onTap: () {
@@ -64,18 +59,17 @@ class BottomNavBar extends StatelessWidget {
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.add, color: Colors.white, size: 28),
+                  child: const Icon(Iconsax.add_copy, color: Colors.white, size: 28),
                 ),
               ),
               _BottomNavItem(
-                icon: Icons.notifications,
+                icon: Iconsax.alarm_copy,
                 isSelected: currentIndex == 3,
-                onTap: () => onTabTap != null
-                    ? _onTap(3)
-                    : context.go(AppRoutes.alerts),
+                onTap: () =>
+                    onTabTap != null ? _onTap(3) : context.go(AppRoutes.alerts),
               ),
               _BottomNavItem(
-                icon: Icons.person_outline,
+                icon: Iconsax.user_copy,
                 isSelected: currentIndex == 4,
                 onTap: () => onTabTap != null
                     ? _onTap(4)
@@ -117,11 +111,7 @@ class _BottomNavItem extends StatelessWidget {
           duration: AppAnimations.microInteraction,
           curve: AppAnimations.dialogCurve,
           builder: (context, color, child) {
-            return Icon(
-              icon,
-              color: color ?? Colors.white54,
-              size: 28,
-            );
+            return Icon(icon, color: color ?? Colors.white54, size: 28);
           },
         ),
       ),

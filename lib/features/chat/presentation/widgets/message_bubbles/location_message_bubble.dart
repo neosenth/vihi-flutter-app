@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../domain/entities/chat_message.dart';
 
@@ -67,7 +67,7 @@ class LocationMessageBubble extends StatelessWidget {
                     ],
                   ),
                   child: const Icon(
-                    Iconsax.location,
+                    Iconsax.location_copy,
                     color: Colors.white,
                     size: 20,
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../core/constants/app_colors.dart';
 
@@ -51,14 +52,16 @@ class VihiTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Use custom decoration if provided, otherwise build default
-    final inputDecoration = decoration ?? InputDecoration(
-      labelText: label,
-      hintText: hint,
-      errorText: errorText,
-      prefixIcon: prefixIcon,
-      suffixIcon: suffixIcon,
-      counterText: '',
-    );
+    final inputDecoration =
+        decoration ??
+        InputDecoration(
+          labelText: label,
+          hintText: hint,
+          errorText: errorText,
+          prefixIcon: prefixIcon,
+          suffixIcon: suffixIcon,
+          counterText: '',
+        );
 
     // If custom decoration is provided but suffixIcon is also provided separately,
     // merge them (custom decoration takes precedence)
@@ -80,10 +83,7 @@ class VihiTextField extends StatelessWidget {
       maxLines: maxLines,
       inputFormatters: inputFormatters,
       focusNode: focusNode,
-      style: const TextStyle(
-        fontSize: 16,
-        color: AppColors.textPrimary,
-      ),
+      style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
       decoration: finalDecoration,
     );
   }
@@ -157,7 +157,7 @@ class _VihiClearableTextFieldState extends State<VihiClearableTextField> {
       errorText: widget.errorText,
       suffixIcon: _showClear
           ? IconButton(
-              icon: const Icon(Icons.cancel, size: 20),
+              icon: const Icon(Iconsax.close_circle_copy, size: 20),
               onPressed: () {
                 _controller.clear();
                 widget.onChanged?.call('');
@@ -167,4 +167,3 @@ class _VihiClearableTextFieldState extends State<VihiClearableTextField> {
     );
   }
 }
-

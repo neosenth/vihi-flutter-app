@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/router/app_router.dart';
 
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -379,10 +379,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
           final confirmed = await context.push<bool>(
             AppRoutes.confirmHiring,
-            extra: {
-              'engineerName': _engineerName,
-              'isJobSeeker': true,
-            },
+            extra: {'engineerName': _engineerName, 'isJobSeeker': true},
           );
 
           if (confirmed == true && mounted) {
@@ -453,7 +450,10 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.iconPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.iconPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         title: Row(
@@ -496,7 +496,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: AppColors.iconPrimary),
+            icon: const Icon(Iconsax.more_2_copy, color: AppColors.iconPrimary),
             onSelected: (value) {
               if (value == 'report') {
                 _showReportDialog();
@@ -509,7 +509,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 value: 'report',
                 child: Row(
                   children: [
-                    Icon(Iconsax.flag, color: AppColors.textPrimary, size: 20),
+                    Icon(
+                      Iconsax.flag_copy,
+                      color: AppColors.textPrimary,
+                      size: 20,
+                    ),
                     SizedBox(width: 8),
                     Text('Report'),
                   ],
@@ -519,7 +523,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 value: 'block',
                 child: Row(
                   children: [
-                    Icon(Iconsax.forbidden_2, color: AppColors.error, size: 20),
+                    Icon(Iconsax.forbidden_2_copy, color: AppColors.error, size: 20),
                     SizedBox(width: 8),
                     Text('Block', style: TextStyle(color: AppColors.error)),
                   ],

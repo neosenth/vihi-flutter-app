@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/constants/app_colors.dart';
 
@@ -59,7 +60,7 @@ class _HappyCodeDialogState extends State<HappyCodeDialog> {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.close, color: Colors.grey, size: 20),
+                child: const Icon(Iconsax.close_circle_copy, color: Colors.grey, size: 20),
               ),
             ],
           ),

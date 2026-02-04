@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -97,7 +98,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(
-                  Icons.play_circle_outline,
+                  Iconsax.play_circle_copy,
                   size: 80,
                   color: Colors.white54,
                 ),
@@ -169,7 +170,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
               width: 40,
               alignment: Alignment.center,
               child: const Icon(
-                Icons.message_outlined,
+                Iconsax.message_copy,
                 color: Colors.white,
                 size: 28,
               ),
@@ -183,11 +184,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
           bottom: 100,
           child: Column(
             children: [
-              _ActionButton(icon: Icons.favorite, label: '1.2M', onTap: () {}),
+              _ActionButton(icon: Iconsax.heart_copy, label: '1.2M', onTap: () {}),
               const SizedBox(height: 16),
-              _ActionButton(icon: Icons.comment, label: '5.4K', onTap: () {}),
+              _ActionButton(icon: Iconsax.message_copy, label: '5.4K', onTap: () {}),
               const SizedBox(height: 16),
-              _ActionButton(icon: Icons.share, label: '1.1K', onTap: () {}),
+              _ActionButton(icon: Iconsax.share_copy, label: '1.1K', onTap: () {}),
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -78,7 +79,7 @@ class CreatePostDialog extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               _buildOption(
-                icon: Icons.videocam,
+                icon: Iconsax.video_copy,
                 iconColor: Colors.blue,
                 iconBgColor: Colors.blue.withValues(alpha: 0.2),
                 title: 'Normal Post',
@@ -87,7 +88,7 @@ class CreatePostDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _buildOption(
-                icon: Icons.shopping_bag_outlined,
+                icon: Iconsax.bag_copy,
                 iconColor: AppColors.primary,
                 iconBgColor: AppColors.primary.withValues(alpha: 0.2),
                 title: 'Task Post',
@@ -161,7 +162,7 @@ class CreatePostDialog extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.play_arrow, color: AppColors.primary, size: 24),
+            const Icon(Iconsax.play_copy, color: AppColors.primary, size: 24),
           ],
         ),
       ),

@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +9,7 @@ import 'l10n/app_localizations.dart';
 
 import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
+import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
@@ -26,20 +25,17 @@ class VihiApp extends ConsumerStatefulWidget {
 class _VihiAppState extends ConsumerState<VihiApp> {
   static bool _notificationHandlerRegistered = false;
 
-  // Double-tap to exit state
-  DateTime? _lastBackTime;
-  Timer? _exitTimer;
-  static const Duration _exitTimeout = Duration(seconds: 2);
-
-  // Shell root paths (exact match = root of that tab)
-  static const Set<String> _shellRootPaths = {'/feed', '/search', '/alerts', '/profile'};
+  late final AppBackButtonDispatcher _backDispatcher;
 
   @override
   void initState() {
     super.initState();
 
-    // Intercept back button at platform level (requires android:enableOnBackInvokedCallback="false")
-    SystemChannels.navigation.setMethodCallHandler(_handleNavigationInvocation);
+    // Initialize custom back button dispatcher
+    _backDispatcher = AppBackButtonDispatcher(
+      getRouter: () => ref.read(appRouterProvider),
+      onShowExitSnackbar: _showExitSnackbar,
+    );
 
     // Set the global logout callback for token refresh service
     setGlobalLogoutCallback(() async {
@@ -49,68 +45,8 @@ class _VihiAppState extends ConsumerState<VihiApp> {
 
   @override
   void dispose() {
-    _exitTimer?.cancel();
-    SystemChannels.navigation.setMethodCallHandler(null);
+    _backDispatcher.dispose();
     super.dispose();
-  }
-
-  /// Handles platform navigation method calls (including back button).
-  Future<dynamic> _handleNavigationInvocation(MethodCall methodCall) async {
-    if (methodCall.method == 'popRoute') {
-      final handled = await _handleBackPress();
-      if (handled) return;
-
-      // Not handled - use GoRouter's pop for nested routes
-      final router = ref.read(appRouterProvider);
-      if (router.canPop()) {
-        router.pop();
-      } else {
-        SystemNavigator.pop();
-      }
-    }
-  }
-
-  static String _normalizePath(String path) {
-    if (path.endsWith('/') && path.length > 1) {
-      return path.substring(0, path.length - 1);
-    }
-    return path;
-  }
-
-  /// Handles back button press. Returns true if handled, false to let default handling occur.
-  Future<bool> _handleBackPress() async {
-    final router = ref.read(appRouterProvider);
-    final path = _normalizePath(router.routerDelegate.currentConfiguration.uri.path);
-
-    // Only intercept on shell tab roots
-    if (!_shellRootPaths.contains(path)) {
-      return false;
-    }
-
-    // On feed root: double-tap to exit
-    if (path == '/feed') {
-      final now = DateTime.now();
-      final withinWindow = _lastBackTime != null &&
-          now.difference(_lastBackTime!).inMilliseconds <= _exitTimeout.inMilliseconds;
-
-      if (withinWindow) {
-        SystemNavigator.pop();
-        return true;
-      }
-
-      _lastBackTime = now;
-      _showExitSnackbar();
-
-      _exitTimer?.cancel();
-      _exitTimer = Timer(_exitTimeout, () {
-        if (mounted) setState(() => _lastBackTime = null);
-      });
-      return true;
-    }
-
-    // On search/alerts/profile root: go to feed
-    router.go('/feed');
-    return true;
   }
 
   void _showExitSnackbar() {
@@ -145,11 +81,15 @@ class _VihiAppState extends ConsumerState<VihiApp> {
       });
     }
 
+    // Use individual router parameters to inject custom backButtonDispatcher
     return MaterialApp.router(
       title: 'ViHi',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      routerConfig: router,
+      routerDelegate: router.routerDelegate,
+      routeInformationParser: router.routeInformationParser,
+      routeInformationProvider: router.routeInformationProvider,
+      backButtonDispatcher: _backDispatcher,
       locale: localeState?.locale ?? const Locale('en'),
       supportedLocales: supportedLocales,
       localizationsDelegates: const [

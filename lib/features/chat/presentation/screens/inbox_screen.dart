@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
@@ -111,7 +112,7 @@ class _InboxScreenState extends State<InboxScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -142,7 +143,7 @@ class _InboxScreenState extends State<InboxScreen> {
                 decoration: InputDecoration(
                   hintText: context.l10n.searchInbox,
                   hintStyle: TextStyle(color: AppColors.textTertiary),
-                  prefixIcon: Icon(Icons.search, color: AppColors.textTertiary),
+                  prefixIcon: Icon(Iconsax.search_normal_copy, color: AppColors.textTertiary),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,

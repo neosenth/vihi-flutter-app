@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -49,7 +50,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.go(AppRoutes.feed),
         ),
         title: Container(
@@ -71,14 +72,14 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
                 fontSize: 16,
               ),
               prefixIcon: const Icon(
-                Icons.search,
+                Iconsax.search_normal_copy,
                 color: AppColors.textSecondary,
                 size: 20,
               ),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       icon: const Icon(
-                        Icons.clear,
+                        Iconsax.close_circle_copy,
                         color: AppColors.textSecondary,
                         size: 20,
                       ),
@@ -209,7 +210,7 @@ class _UserTile extends StatelessWidget {
                 border: Border.all(color: AppColors.border, width: 1),
               ),
               child: const Icon(
-                Icons.person,
+                Iconsax.user_copy,
                 size: 28,
                 color: AppColors.textSecondary,
               ),

@@ -11,6 +11,12 @@ class AppAnimations {
   static const Duration microInteraction = Duration(milliseconds: 150);
   static const Duration barrierFade = Duration(milliseconds: 150);
 
+  // Splash screen animations
+  static const Duration splashBgFade = Duration(milliseconds: 500);
+  static const Duration splashLogoSlide = Duration(milliseconds: 600);
+  static const Duration splashButtonFade = Duration(milliseconds: 400);
+  static const Curve splashCurve = Curves.easeOutCubic;
+
   // Curves
   static const Curve pageCurve = Curves.easeOutCubic;
   static const Curve pageReverseCurve = Curves.easeInCubic;

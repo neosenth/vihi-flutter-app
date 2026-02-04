@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
@@ -72,7 +73,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
           onPressed: () => context.go(AppRoutes.settings),
         ),
         centerTitle: true,
@@ -107,7 +108,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.search,
+                      Iconsax.search_normal_copy,
                       size: 20,
                       color: _searchPlaceholder,
                     ),
@@ -140,7 +141,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                     GestureDetector(
                       onTap: () => _searchController.clear(),
                       child: Icon(
-                        Icons.close,
+                        Iconsax.close_circle_copy,
                         size: 20,
                         color: _searchClearIcon,
                       ),
@@ -227,7 +228,7 @@ class _BlockedAccountCard extends StatelessWidget {
                     ),
                   )
                 : Icon(
-                    Icons.person,
+                    Iconsax.user_copy,
                     size: 32,
                     color: AppColors.textTertiary,
                   ),

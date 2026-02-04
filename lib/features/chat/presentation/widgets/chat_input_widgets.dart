@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 
@@ -36,7 +36,7 @@ class ChatInputField extends StatelessWidget {
           GestureDetector(
             onTap: onToggleAttachments,
             child: Icon(
-              Iconsax.paperclip,
+              Iconsax.attach_circle_copy,
               color: showAttachments
                   ? AppColors.primary
                   : AppColors.textPrimary,
@@ -70,7 +70,7 @@ class ChatInputField extends StatelessWidget {
                   ),
                   suffixIcon: !isTyping
                       ? const Icon(
-                          Iconsax.send_2,
+                          Iconsax.send_2_copy,
                           color: AppColors.textTertiary,
                           size: 20,
                         )
@@ -95,7 +95,7 @@ class ChatInputField extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
-                  Iconsax.send_2,
+                  Iconsax.send_2_copy,
                   color: Colors.white,
                   size: 24,
                 ),
@@ -106,7 +106,7 @@ class ChatInputField extends StatelessWidget {
             GestureDetector(
               onTap: onCameraTap,
               child: const Icon(
-                Iconsax.camera,
+                Iconsax.camera_copy,
                 color: AppColors.textPrimary,
                 size: 24,
               ),
@@ -141,7 +141,7 @@ class AttachmentMenu extends StatelessWidget {
         children: [
           _buildAttachmentOption(
             iconWidget: const Icon(
-              Iconsax.gallery5,
+              Iconsax.gallery_copy,
               color: AppColors.success,
               size: 28,
             ),
@@ -150,7 +150,7 @@ class AttachmentMenu extends StatelessWidget {
           ),
           _buildAttachmentOption(
             iconWidget: const Icon(
-              Iconsax.camera5,
+              Iconsax.camera_copy,
               color: AppColors.iconSecondary,
               size: 28,
             ),
@@ -159,7 +159,7 @@ class AttachmentMenu extends StatelessWidget {
           ),
           _buildAttachmentOption(
             iconWidget: const Icon(
-              Iconsax.location5,
+              Iconsax.location_copy,
               color: AppColors.success,
               size: 28,
             ),
@@ -168,7 +168,7 @@ class AttachmentMenu extends StatelessWidget {
           ),
           _buildAttachmentOption(
             iconWidget: const Icon(
-              Iconsax.document5,
+              Iconsax.document_copy,
               color: AppColors.info,
               size: 28,
             ),

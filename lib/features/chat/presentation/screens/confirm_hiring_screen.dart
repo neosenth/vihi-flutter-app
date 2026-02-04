@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../../app.dart';
@@ -123,7 +124,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                Icons.check,
+                                Iconsax.check_copy,
                                 color: Colors.white,
                                 size: 70,
                               ),

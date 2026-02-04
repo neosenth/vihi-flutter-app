@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -34,7 +34,7 @@ class VerificationSuccessBubble extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               const Icon(
-                Icons.check_circle_outline,
+                Iconsax.tick_circle_copy,
                 color: Colors.black,
                 size: 20,
               ),
@@ -83,7 +83,7 @@ class HappyCodeBubble extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Iconsax.lock_1, color: Color(0xFFFF5722), size: 20),
+              const Icon(Iconsax.lock_1_copy, color: Color(0xFFFF5722), size: 20),
             ],
           ),
           const SizedBox(height: 8),

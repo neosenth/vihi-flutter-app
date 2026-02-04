@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -186,7 +187,7 @@ class _SelectionIndicator extends StatelessWidget {
       ),
       child: isSelected
           ? const Icon(
-              Icons.check,
+              Iconsax.check_copy,
               color: Colors.white,
               size: 16,
             )

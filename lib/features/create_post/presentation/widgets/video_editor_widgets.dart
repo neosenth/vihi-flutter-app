@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -48,8 +49,8 @@ class VideoControlBar extends StatelessWidget {
                       ),
                       child: Icon(
                         isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
+                            ? Iconsax.pause_copy
+                            : Iconsax.play_copy,
                         color: Colors.white,
                         size: 28,
                       ),
@@ -76,7 +77,7 @@ class VideoControlBar extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.undo_rounded,
+                        Iconsax.undo_copy,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -94,7 +95,7 @@ class VideoControlBar extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.redo_rounded,
+                        Iconsax.redo_copy,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -132,31 +133,31 @@ class EditorToolsBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           _ToolPillButton(
-            icon: Icons.text_fields_rounded,
+            icon: Iconsax.text_copy,
             label: 'Text',
             onTap: () => editor.openTextEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
-            icon: Icons.cut_rounded,
+            icon: Iconsax.scissor_copy,
             label: 'Edit',
             onTap: () => editor.openCropRotateEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
-            icon: Icons.music_note_rounded,
+            icon: Iconsax.musicnote_copy,
             label: 'Audio',
             onTap: onPickAudio,
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
-            icon: Icons.auto_fix_high_rounded,
+            icon: Iconsax.magicpen_copy,
             label: 'Filter',
             onTap: () => editor.openFilterEditor(),
           ),
           const SizedBox(width: AppSpacing.sm),
           _ToolPillButton(
-            icon: Icons.add_rounded,
+            icon: Iconsax.add_copy,
             label: 'Add Clips',
             onTap: onAddClip,
           ),

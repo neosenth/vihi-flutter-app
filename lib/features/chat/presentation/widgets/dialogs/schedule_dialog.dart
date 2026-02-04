@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import '../../../../../core/constants/app_colors.dart';
 
@@ -31,7 +31,7 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
               children: [
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.close, color: AppColors.textPrimary),
+                  child: const Icon(Iconsax.close_circle_copy, color: AppColors.textPrimary),
                 ),
               ],
             ),
@@ -75,7 +75,7 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                 child: Row(
                   children: [
                     const Icon(
-                      Iconsax.calendar_1,
+                      Iconsax.calendar_1_copy,
                       color: AppColors.textPrimary,
                     ),
                     const SizedBox(width: 12),
@@ -125,7 +125,7 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Iconsax.clock, color: AppColors.textPrimary),
+                    const Icon(Iconsax.clock_copy, color: AppColors.textPrimary),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

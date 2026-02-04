@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/router/app_router.dart';
 
 class ProfileScreenOwn extends StatelessWidget {
@@ -21,7 +22,7 @@ class ProfileScreenOwn extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back),
+                    icon: const Icon(Iconsax.arrow_left_copy),
                     onPressed: () {
                       context.pushReplacement(AppRoutes.feed);
                     },
@@ -33,7 +34,7 @@ class ProfileScreenOwn extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.menu),
+                    icon: const Icon(Iconsax.menu_copy),
                     onPressed: () {
                       context.push(AppRoutes.settings);
                     },
@@ -54,7 +55,7 @@ class ProfileScreenOwn extends StatelessWidget {
                         radius: 40,
                         backgroundColor: Color(0xFFE0E0E0),
                         child: Icon(
-                          Icons.person,
+                          Iconsax.user_copy,
                           size: 40,
                           color: Colors.white,
                         ),
@@ -135,7 +136,7 @@ class ProfileScreenOwn extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Icons.edit,
+                              Icon(Iconsax.edit_copy,
                                   size: 18, color: Colors.black),
                               SizedBox(width: 6),
                               Text(
@@ -166,7 +167,7 @@ class ProfileScreenOwn extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Icons.ios_share,
+                              Icon(Iconsax.share_copy,
                                   size: 18, color: Colors.black),
                               SizedBox(width: 6),
                               Text(
@@ -268,7 +269,7 @@ class _ProfileStat extends StatelessWidget {
             if (showStar) ...[
               const SizedBox(width: 4),
               const Icon(
-                Icons.star,
+                Iconsax.star_copy,
                 size: 14,
                 color: Color(0xFFFFC107),
               ),
@@ -334,7 +335,7 @@ class _PostPager extends StatelessWidget {
                     ),
                     const Center(
                       child: Icon(
-                        Icons.play_circle_outline,
+                        Iconsax.play_circle_copy,
                         size: 80,
                         color: Colors.white70,
                       ),
@@ -355,7 +356,7 @@ class _PostPager extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(
-                              Icons.play_arrow,
+                              Iconsax.play_copy,
                               size: 16,
                               color: Colors.white,
                             ),
@@ -441,7 +442,7 @@ class _PostsGrid extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.play_circle_fill,
+                          Iconsax.play_circle_copy,
                           size: 14,
                           color: Colors.white,
                         ),

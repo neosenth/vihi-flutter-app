@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../domain/entities/chat_message.dart';
 
@@ -45,7 +45,7 @@ class ScheduleMessageBubble extends StatelessWidget {
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Iconsax.clock, color: Colors.white, size: 30),
+            child: const Icon(Iconsax.clock_copy, color: Colors.white, size: 30),
           ),
           const SizedBox(height: 16),
           Text(

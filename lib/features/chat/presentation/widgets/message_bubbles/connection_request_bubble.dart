@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 
@@ -51,7 +51,7 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onBlock,
                 child: const Row(
                   children: [
-                    Icon(Iconsax.forbidden_2, color: AppColors.error, size: 20),
+                    Icon(Iconsax.forbidden_2_copy, color: AppColors.error, size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Block',
@@ -69,7 +69,7 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onAllow,
                 child: const Row(
                   children: [
-                    Icon(Icons.check, color: AppColors.success, size: 20),
+                    Icon(Iconsax.check_copy, color: AppColors.success, size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Allow',

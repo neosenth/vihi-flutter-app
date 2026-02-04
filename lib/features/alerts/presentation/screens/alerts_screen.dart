@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -175,7 +176,7 @@ class _AlertsScreenState extends State<AlertsScreen>
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
           onPressed: () => context.pushReplacement(AppRoutes.feed),
         ),
         title: Text(
@@ -439,7 +440,7 @@ class _BidCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      Icons.check_circle,
+                      Iconsax.tick_circle_copy,
                       color: Colors.green,
                       size: 20,
                     ),
@@ -483,7 +484,7 @@ class _BidCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cancel, color: Colors.red, size: 20),
+                    const Icon(Iconsax.close_circle_copy, color: Colors.red, size: 20),
                     const SizedBox(width: 6),
                     Text(
                       'Denied',
@@ -603,7 +604,7 @@ class _LikeCard extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: Colors.grey[300],
-            child: const Icon(Icons.person, color: Colors.white),
+            child: const Icon(Iconsax.user_copy, color: Colors.white),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -659,7 +660,7 @@ class _CommentCard extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: Colors.grey[300],
-            child: const Icon(Icons.person, color: Colors.white),
+            child: const Icon(Iconsax.user_copy, color: Colors.white),
           ),
           const SizedBox(width: 12),
           Expanded(

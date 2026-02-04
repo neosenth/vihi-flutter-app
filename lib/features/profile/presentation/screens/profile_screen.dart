@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -21,7 +22,7 @@ class ProfileScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
@@ -63,7 +64,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const Icon(Icons.search, color: AppColors.textSecondary),
+                    const Icon(Iconsax.search_normal_copy, color: AppColors.textSecondary),
                   ],
                 ),
               ),
@@ -73,25 +74,25 @@ class ProfileScreen extends ConsumerWidget {
               _SettingsSectionTitle(context.l10n.account),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
-                icon: Icons.history,
+                icon: Iconsax.clock_copy,
                 title: context.l10n.jobHistory,
                 onTap: () => context.push(AppRoutes.jobHistory),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.account_balance_wallet_outlined,
+                icon: Iconsax.wallet_copy,
                 title: context.l10n.bidHistory,
                 onTap: () => context.push(AppRoutes.bidHistory),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.star_border,
+                icon: Iconsax.star_copy,
                 title: context.l10n.ratingsAndReviews,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.block,
+                icon: Iconsax.forbidden_2_copy,
                 title: context.l10n.blockedAccounts,
                 onTap: () => context.push(AppRoutes.blockedAccounts),
               ),
@@ -102,20 +103,20 @@ class ProfileScreen extends ConsumerWidget {
               _SettingsSectionTitle(context.l10n.preferences),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
-                icon: Icons.notifications_none,
+                icon: Iconsax.notification_copy,
                 title: context.l10n.notificationSettings,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.language,
+                icon: Iconsax.language_circle_copy,
                 title: context.l10n.language,
                 subtitle: 'English',
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.location_on_outlined,
+                icon: Iconsax.location_copy,
                 title: context.l10n.locationSettings,
                 onTap: () {},
               ),
@@ -126,19 +127,19 @@ class ProfileScreen extends ConsumerWidget {
               _SettingsSectionTitle(context.l10n.support),
               const SizedBox(height: AppSpacing.sm),
               _SettingsRow(
-                icon: Icons.help_outline,
+                icon: Iconsax.info_circle_copy,
                 title: context.l10n.helpSupport,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.report_problem_outlined,
+                icon: Iconsax.danger_copy,
                 title: context.l10n.reportProblem,
                 onTap: () {},
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
-                icon: Icons.privacy_tip_outlined,
+                icon: Iconsax.shield_tick_copy,
                 title: context.l10n.termsAndPrivacyPolicy,
                 onTap: () {},
               ),
@@ -150,7 +151,7 @@ class ProfileScreen extends ConsumerWidget {
 
               // Logout
               _SettingsRow(
-                icon: Icons.logout,
+                icon: Iconsax.logout_copy,
                 title: context.l10n.logout,
                 textColor: AppColors.error,
                 showChevron: false,
@@ -255,7 +256,7 @@ class _SettingsRow extends StatelessWidget {
               ),
             ),
             if (showChevron)
-              const Icon(Icons.chevron_right, color: AppColors.iconSecondary),
+              const Icon(Iconsax.arrow_right_copy, color: AppColors.iconSecondary),
           ],
         ),
       ),
