@@ -226,7 +226,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   final name = [user.firstName, user.lastName].join(' ');
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                       child: Text(
                         user.username.isNotEmpty
                             ? user.username[0].toUpperCase()
@@ -398,7 +398,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
   @override
   Widget build(BuildContext context) {
     final postState = ref.watch(videoPostProvider);
-    final authState = ref.watch(authStateProvider);
+    final authState = ref.watch(authStateProvider).value;
     final isUploading = postState.isUploading;
 
     return Scaffold(
@@ -433,7 +433,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -624,7 +624,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
+                            color: Colors.black.withValues(alpha: 0.2),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -822,7 +822,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                     child: ElevatedButton(
                       onPressed: isUploading
                           ? null
-                          : () => _handlePost(authState.username ?? ''),
+                          : () => _handlePost(authState?.username ?? ''),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFF16D34), // Orange
                         elevation: 0,

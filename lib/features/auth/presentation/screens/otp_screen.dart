@@ -66,11 +66,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Widget build(BuildContext context) {
     final phoneAuthState = ref.watch(phoneAuthProvider);
 
-    ref.listen<AuthState>(authStateProvider, (previous, next) {
+    ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
       if (!mounted) return;
-      if (next.status == AuthStatus.authenticated) {
+      final s = next.value;
+      if (s == null) return;
+      if (s.status == AuthStatus.authenticated) {
         context.go(AppRoutes.feed);
-      } else if (next.status == AuthStatus.onboarding) {
+      } else if (s.status == AuthStatus.onboarding) {
         context.go(AppRoutes.onboardingName);
       }
     });

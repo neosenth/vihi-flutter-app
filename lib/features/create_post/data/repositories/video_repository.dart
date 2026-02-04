@@ -52,12 +52,13 @@ class VideoRepository {
       }
       if (urgency != null && urgency.isNotEmpty) {
         String urgencyLabel = urgency;
-        if (urgency == 'urgent')
+        if (urgency == 'urgent') {
           urgencyLabel = '🔴 Urgent';
-        else if (urgency == 'high_priority')
+        } else if (urgency == 'high_priority') {
           urgencyLabel = '⚡ High Priority';
-        else if (urgency == 'custom')
+        } else if (urgency == 'custom') {
           urgencyLabel = '✏️ Custom';
+        }
         finalDescription += '\n🚨 Urgency: $urgencyLabel';
       }
 

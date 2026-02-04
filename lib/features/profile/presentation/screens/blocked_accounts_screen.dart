@@ -158,7 +158,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                   bottom: AppSpacing.xl,
                 ),
                 itemCount: _blocked.length,
-                separatorBuilder: (_, __) => Divider(
+                separatorBuilder: (_, _) => Divider(
                   height: 1,
                   thickness: 1,
                   color: _dividerColor,

@@ -29,15 +29,14 @@ class _VihiAppState extends ConsumerState<VihiApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
-    final localeState = ref.watch(localeProvider);
+    final localeState = ref.watch(localeProvider).value;
 
     return MaterialApp.router(
       title: 'ViHi',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       routerConfig: router,
-      // Localization
-      locale: localeState.locale,
+      locale: localeState?.locale ?? const Locale('en'),
       supportedLocales: supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

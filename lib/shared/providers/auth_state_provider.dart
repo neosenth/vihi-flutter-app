@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
@@ -56,21 +57,17 @@ class AuthState {
   }
 }
 
-/// Auth state notifier
-class AuthStateNotifier extends StateNotifier<AuthState> {
-  final AuthStorage _storage;
+/// Auth state notifier (Riverpod 3 AsyncNotifier – async initial load from storage)
+class AuthStateNotifier extends AsyncNotifier<AuthState> {
+  AuthStorage get _storage => ref.read(authStorageProvider);
 
-  AuthStateNotifier(this._storage) : super(const AuthState()) {
-    print('DEBUG: AuthStateNotifier CONSTRUCTED');
-    _checkAuthStatus();
-  }
-
-  Future<void> _checkAuthStatus() async {
+  @override
+  Future<AuthState> build() async {
+    debugPrint('DEBUG: AuthStateNotifier build() loading');
     final isLoggedIn = await _storage.isLoggedIn();
 
     if (!isLoggedIn) {
-      state = state.copyWith(status: AuthStatus.unauthenticated);
-      return;
+      return const AuthState(status: AuthStatus.unauthenticated);
     }
 
     final onboardingCompleted = await _storage.getOnboardingCompleted();
@@ -80,21 +77,20 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     final displayName = await _storage.getDisplayName();
     final avatarUrl = await _storage.getAvatarUrl();
 
-    print('DEBUG: AuthState stored userId: $userId');
+    debugPrint('DEBUG: AuthState stored userId: $userId');
 
     final user = userId != null
         ? User(id: userId, username: username ?? '', avatarUrl: avatarUrl ?? '')
         : null;
-    print('DEBUG: AuthState user object: $user');
+    debugPrint('DEBUG: AuthState user object: $user');
 
-    // Check if user needs onboarding (new user OR incomplete profile)
-    // We use display name OR username emptiness as proxy for incomplete profile
-    final hasIncompleteProfile = (displayName == null || displayName.isEmpty) || 
+    final hasIncompleteProfile = (displayName == null || displayName.isEmpty) ||
         (username == null || username.isEmpty);
-    final needsOnboarding = (isNewUser || hasIncompleteProfile) && !onboardingCompleted;
+    final needsOnboarding =
+        (isNewUser || hasIncompleteProfile) && !onboardingCompleted;
 
     if (needsOnboarding) {
-      state = state.copyWith(
+      return AuthState(
         status: AuthStatus.onboarding,
         isNewUser: true,
         user: user,
@@ -104,7 +100,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         avatarUrl: avatarUrl,
       );
     } else {
-      state = state.copyWith(
+      return AuthState(
         status: AuthStatus.authenticated,
         onboardingCompleted: true,
         user: user,
@@ -119,22 +115,18 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     required User user,
     required bool isNewUser,
   }) async {
-    // Build display name from first + last name
     final displayName = [user.firstName, user.lastName]
         .where((s) => s.isNotEmpty)
         .join(' ');
 
-    // Check if user needs onboarding (new user OR incomplete profile)
-    // We consider profile incomplete if first name OR username is missing
-    final needsOnboarding = isNewUser || user.firstName.isEmpty || user.username.isEmpty;
+    final needsOnboarding =
+        isNewUser || user.firstName.isEmpty || user.username.isEmpty;
 
     if (needsOnboarding) {
-      // Ensure storage reflects "new user" status so next launch works correctly
       if (!isNewUser) {
         await _storage.setIsNewUser(true);
       }
-
-      state = state.copyWith(
+      state = AsyncValue.data(state.value!.copyWith(
         status: AuthStatus.onboarding,
         user: user,
         username: user.username,
@@ -142,14 +134,12 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
         isNewUser: true,
         onboardingCompleted: false,
-      );
+      ));
     } else {
-      // Ensure storage reflects "not new user" status
       if (isNewUser) {
         await _storage.setIsNewUser(false);
       }
-
-      state = state.copyWith(
+      state = AsyncValue.data(state.value!.copyWith(
         status: AuthStatus.authenticated,
         user: user,
         username: user.username,
@@ -157,11 +147,10 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
         isNewUser: false,
         onboardingCompleted: true,
-      );
+      ));
     }
   }
 
-  /// Update user profile after onboarding
   Future<void> updateUserProfile({
     String? username,
     String? displayName,
@@ -172,47 +161,38 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       displayName: displayName,
       avatarUrl: avatarUrl,
     );
-    state = state.copyWith(
+    state = AsyncValue.data(state.value!.copyWith(
       username: username,
       displayName: displayName,
       avatarUrl: avatarUrl,
-    );
+    ));
   }
 
   Future<void> completeOnboarding() async {
     await _storage.setOnboardingCompleted(true);
     await _storage.setIsNewUser(false);
-    state = state.copyWith(
+    state = AsyncValue.data(state.value!.copyWith(
       status: AuthStatus.authenticated,
       onboardingCompleted: true,
       isNewUser: false,
-    );
+    ));
   }
 
   Future<void> logout() async {
-    print('DEBUG: AuthStateNotifier.logout called');
+    debugPrint('DEBUG: AuthStateNotifier.logout called');
     await _storage.clearAll();
-    state = const AuthState(status: AuthStatus.unauthenticated);
-  }
-
-  @override
-  void dispose() {
-    print('DEBUG: AuthStateNotifier DISPOSED');
-    super.dispose();
+    state = const AsyncValue.data(AuthState(status: AuthStatus.unauthenticated));
   }
 
   void setError(String message) {
-    state = state.copyWith(errorMessage: message);
+    state = AsyncValue.data(state.value!.copyWith(errorMessage: message));
   }
 
   void clearError() {
-    state = state.copyWith(errorMessage: null);
+    state = AsyncValue.data(state.value!.copyWith(errorMessage: null));
   }
 }
 
-/// Provider for auth state
-final authStateProvider = StateNotifierProvider<AuthStateNotifier, AuthState>((ref) {
-  final storage = ref.watch(authStorageProvider);
-  return AuthStateNotifier(storage);
-});
-
+/// Provider for auth state (exposes AsyncValue of AuthState)
+final authStateProvider =
+    AsyncNotifierProvider<AuthStateNotifier, AuthState>(AuthStateNotifier.new);

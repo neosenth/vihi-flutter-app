@@ -37,23 +37,21 @@ class PhoneAuthState {
   }
 }
 
-/// Phone auth notifier
-class PhoneAuthNotifier extends StateNotifier<PhoneAuthState> {
-  final AuthRepository _repository;
-  final AuthStateNotifier _authStateNotifier;
-
-  PhoneAuthNotifier(this._repository, this._authStateNotifier)
-      : super(const PhoneAuthState());
+/// Phone auth notifier (Riverpod 3 Notifier; provider is autoDispose)
+class PhoneAuthNotifier extends Notifier<PhoneAuthState> {
+  @override
+  PhoneAuthState build() => const PhoneAuthState();
 
   Future<bool> sendOtp(String phoneNumber) async {
     state = state.copyWith(
       isLoading: true,
       error: null,
       phoneNumber: phoneNumber,
-      otpSent: false, // Reset otpSent to prevent immediate redirect if retrying
+      otpSent: false,
     );
 
-    final result = await _repository.sendPhoneLoginOTP(phoneNumber);
+    final repository = ref.read(authRepositoryProvider);
+    final result = await repository.sendPhoneLoginOTP(phoneNumber);
 
     if (result.isSuccess) {
       state = state.copyWith(
@@ -79,20 +77,20 @@ class PhoneAuthNotifier extends StateNotifier<PhoneAuthState> {
 
     state = state.copyWith(isLoading: true, error: null);
 
-    final result = await _repository.verifyPhoneLoginOTP(
+    final repository = ref.read(authRepositoryProvider);
+    final authStateNotifier = ref.read(authStateProvider.notifier);
+
+    final result = await repository.verifyPhoneLoginOTP(
       phoneNumber: state.phoneNumber!,
       code: code,
     );
 
     if (result.isSuccess && result.data != null) {
       state = state.copyWith(isLoading: false);
-      
-      // Update auth state
-      await _authStateNotifier.setAuthenticated(
+      await authStateNotifier.setAuthenticated(
         user: result.data!.user,
         isNewUser: result.data!.isNewUser,
       );
-      
       return true;
     } else {
       state = state.copyWith(
@@ -114,17 +112,12 @@ class PhoneAuthNotifier extends StateNotifier<PhoneAuthState> {
 
 /// Provider for phone auth
 final phoneAuthProvider =
-    StateNotifierProvider.autoDispose<PhoneAuthNotifier, PhoneAuthState>((ref) {
-  final repository = ref.watch(authRepositoryProvider);
-  final authStateNotifier = ref.watch(authStateProvider.notifier);
-  return PhoneAuthNotifier(repository, authStateNotifier);
-});
+    NotifierProvider.autoDispose<PhoneAuthNotifier, PhoneAuthState>(
+        PhoneAuthNotifier.new);
 
-/// Google Sign-In provider
+/// Google Sign-In provider (google_sign_in 7.x uses singleton; call GoogleSignIn.instance.initialize(serverClientId: ...) at app startup)
 final googleSignInProvider = Provider<GoogleSignIn>((ref) {
-  return GoogleSignIn(
-    scopes: ['email', 'profile'],
-  );
+  return GoogleSignIn.instance;
 });
 
 /// Google auth state
@@ -145,29 +138,23 @@ class GoogleAuthState {
   }
 }
 
-/// Google auth notifier
-class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
-  final GoogleSignIn _googleSignIn;
-  final AuthRepository _repository;
-  final AuthStateNotifier _authStateNotifier;
-
-  GoogleAuthNotifier(
-    this._googleSignIn,
-    this._repository,
-    this._authStateNotifier,
-  ) : super(const GoogleAuthState());
+/// Google auth notifier (Riverpod 3 Notifier)
+class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
+  @override
+  GoogleAuthState build() => const GoogleAuthState();
 
   Future<bool> signIn() async {
     state = state.copyWith(isLoading: true, error: null);
 
-    try {
-      final account = await _googleSignIn.signIn();
-      if (account == null) {
-        state = state.copyWith(isLoading: false);
-        return false; // User cancelled
-      }
+    final googleSignIn = ref.read(googleSignInProvider);
+    final repository = ref.read(authRepositoryProvider);
+    final authStateNotifier = ref.read(authStateProvider.notifier);
 
-      final auth = await account.authentication;
+    try {
+      final account = await googleSignIn.authenticate(
+        scopeHint: ['email', 'profile'],
+      );
+      final auth = account.authentication;
       final idToken = auth.idToken;
 
       if (idToken == null) {
@@ -178,16 +165,14 @@ class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
         return false;
       }
 
-      final result = await _repository.googleAuth(idToken);
+      final result = await repository.googleAuth(idToken);
 
       if (result.isSuccess && result.data != null) {
         state = state.copyWith(isLoading: false);
-        
-        await _authStateNotifier.setAuthenticated(
+        await authStateNotifier.setAuthenticated(
           user: result.data!.user,
           isNewUser: result.data!.isNewUser,
         );
-        
         return true;
       } else {
         state = state.copyWith(
@@ -196,7 +181,7 @@ class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
         );
         return false;
       }
-    } catch (e) {
+    } on Exception catch (e) {
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -212,10 +197,4 @@ class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
 
 /// Provider for Google auth
 final googleAuthProvider =
-    StateNotifierProvider<GoogleAuthNotifier, GoogleAuthState>((ref) {
-  final googleSignIn = ref.watch(googleSignInProvider);
-  final repository = ref.watch(authRepositoryProvider);
-  final authStateNotifier = ref.watch(authStateProvider.notifier);
-  return GoogleAuthNotifier(googleSignIn, repository, authStateNotifier);
-});
-
+    NotifierProvider<GoogleAuthNotifier, GoogleAuthState>(GoogleAuthNotifier.new);

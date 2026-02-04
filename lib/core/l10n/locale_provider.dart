@@ -9,7 +9,7 @@ class LanguageOption {
   final String code;
   final String name;
   final String nativeName;
-  final String script; // The character to show in circle (e.g., 'E' for English, 'हि' for Hindi)
+  final String script;
 
   const LanguageOption({
     required this.code,
@@ -67,38 +67,28 @@ class LocaleState {
   }
 }
 
-/// Locale notifier with persistence
-class LocaleNotifier extends StateNotifier<LocaleState> {
-  LocaleNotifier() : super(const LocaleState(locale: Locale('en'))) {
-    _loadSavedLocale();
-  }
-
-  Future<void> _loadSavedLocale() async {
-    state = state.copyWith(isLoading: true);
+/// Locale notifier (Riverpod 3 AsyncNotifier – loads saved locale in build())
+class LocaleNotifier extends AsyncNotifier<LocaleState> {
+  @override
+  Future<LocaleState> build() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString(_localeKey);
-      if (code != null && supportedLocales.any((l) => l.languageCode == code)) {
-        state = LocaleState(locale: Locale(code), isLoading: false);
-      } else {
-        state = state.copyWith(isLoading: false);
+      if (code != null &&
+          supportedLocales.any((l) => l.languageCode == code)) {
+        return LocaleState(locale: Locale(code), isLoading: false);
       }
-    } catch (e) {
-      state = state.copyWith(isLoading: false);
-    }
+    } catch (_) {}
+    return const LocaleState(locale: Locale('en'), isLoading: false);
   }
 
   Future<void> setLocale(Locale locale) async {
     if (!supportedLocales.contains(locale)) return;
-
-    state = state.copyWith(locale: locale);
-
+    state = AsyncValue.data(state.value!.copyWith(locale: locale));
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_localeKey, locale.languageCode);
-    } catch (e) {
-      // Silently fail - locale is already updated in memory
-    }
+    } catch (_) {}
   }
 
   void setLocaleByCode(String code) {
@@ -106,13 +96,11 @@ class LocaleNotifier extends StateNotifier<LocaleState> {
   }
 }
 
-/// Provider for locale state
-final localeProvider = StateNotifierProvider<LocaleNotifier, LocaleState>((ref) {
-  return LocaleNotifier();
-});
+/// Provider for locale state (`AsyncValue<LocaleState>`)
+final localeProvider =
+    AsyncNotifierProvider<LocaleNotifier, LocaleState>(LocaleNotifier.new);
 
-/// Convenience provider for just the locale
+/// Convenience provider for just the locale (handles AsyncValue unwrap)
 final currentLocaleProvider = Provider<Locale>((ref) {
-  return ref.watch(localeProvider).locale;
+  return ref.watch(localeProvider).value?.locale ?? const Locale('en');
 });
-

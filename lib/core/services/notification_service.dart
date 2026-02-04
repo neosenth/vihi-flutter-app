@@ -61,7 +61,9 @@ class NotificationService {
           iOS: initializationSettingsDarwin,
         );
 
-    await _flutterLocalNotificationsPlugin.initialize(initializationSettings);
+    await _flutterLocalNotificationsPlugin.initialize(
+      settings: initializationSettings,
+    );
 
     // 1. Initialize Firebase App (if not already handled in main, but good to handle)
     // Assuming Firebase.initializeApp() is called in main, but strictly for notifications setup:
@@ -116,16 +118,15 @@ class NotificationService {
       // local notification to show to users using the created channel.
       if (notification != null && android != null) {
         _flutterLocalNotificationsPlugin.show(
-          notification.hashCode,
-          notification.title,
-          notification.body,
-          NotificationDetails(
+          id: notification.hashCode,
+          title: notification.title,
+          body: notification.body,
+          notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               _channel.id,
               _channel.name,
               channelDescription: _channel.description,
               icon: android.smallIcon,
-              // other properties...
             ),
           ),
         );

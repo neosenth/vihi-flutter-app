@@ -19,26 +19,25 @@ dependencies:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
       ref: v0.0.45 # Updated to include InitiateVideoUpload and ConfirmVideoUpload APIs
 
-  # State Management
-  flutter_riverpod: ^2.6.1
-  riverpod_annotation: ^2.6.1
+  # State Management (Riverpod 3, no code gen)
+  flutter_riverpod: ^3.2.1
 
   # Navigation
-  go_router: ^14.8.1
+  go_router: ^17.1.0
 
   # Storage
-  flutter_secure_storage: ^9.2.4
+  flutter_secure_storage: ^10.0.0
   shared_preferences: ^2.3.5
 
   # Authentication
-  google_sign_in: ^6.2.2
+  google_sign_in: ^7.2.0
 
   # UI Components
   pin_code_fields: ^8.0.1
   intl_phone_field: ^3.2.0
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
-  permission_handler: ^11.3.1
+  permission_handler: ^12.0.1
 
   # Video
 
@@ -52,7 +51,7 @@ dependencies:
   media_kit_libs_video: ^1.0.7
   firebase_core: ^4.4.0
   firebase_messaging: ^16.1.1
-  flutter_local_notifications: ^19.5.0
+  flutter_local_notifications: ^20.0.0
   firebase_in_app_messaging: ^0.9.0+6
   firebase_analytics: ^12.1.1
   firebase_app_installations: ^0.4.0+6
@@ -63,18 +62,17 @@ dependencies:
   photo_manager: ^3.8.3
   video_player: ^2.10.1
   path_provider: ^2.1.5
-  pro_video_editor: ^1.3.0
-  pro_image_editor: ^11.18.3
-  just_audio: ^0.9.40
-  audio_session: ^0.1.21
-  record: ^6.1.2
+  pro_video_editor: ^1.4.1
+  pro_image_editor: ^11.21.0
+  just_audio: ^0.10.5
+  audio_session: ^0.2.2
+  record: ^6.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  riverpod_generator: ^2.6.3
-  build_runner: ^2.4.15
+  build_runner: ^2.10.5
 
 flutter:
   generate: true

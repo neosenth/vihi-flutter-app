@@ -286,7 +286,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
               ),
             ),
 
-          if (isSelected) Container(color: Colors.black.withOpacity(0.3)),
+          if (isSelected) Container(color: Colors.black.withValues(alpha: 0.3)),
 
           Positioned(
             top: 8,

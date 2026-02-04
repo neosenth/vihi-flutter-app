@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/providers/auth_state_provider.dart';
+
 import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
@@ -26,8 +28,6 @@ import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/edit_post_screen.dart';
 import '../../features/create_post/presentation/screens/new_job_post_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
-
-import '../../shared/providers/auth_state_provider.dart';
 
 /// Route names
 class AppRoutes {
@@ -130,15 +130,13 @@ class GoRouterRefreshStream extends ChangeNotifier {
 
 /// App router provider
 final appRouterProvider = Provider<GoRouter>((ref) {
-  // Create a listenable that triggers when auth state changes
-  // This bridges Riverpod's state management with GoRouter's refresh mechanism
-  final initialStatus = ref.read(authStateProvider).status;
+  final authAsync = ref.read(authStateProvider);
+  final initialStatus = authAsync.value?.status ?? AuthStatus.initial;
   final refreshNotifier = GoRouterRefreshStream(initialStatus);
 
-  // Listen to auth state changes and update the notifier
-  // Using listen instead of watch prevents provider recreation
-  ref.listen<AuthState>(authStateProvider, (previous, next) {
-    refreshNotifier.updateStatus(next.status);
+  ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
+    final status = next.value?.status;
+    if (status != null) refreshNotifier.updateStatus(status);
   });
 
   // Ensure the notifier is disposed when the provider is disposed
@@ -149,12 +147,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     debugLogDiagnostics: true,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
-      // Read auth state inside redirect to get latest value
-      final authState = ref.read(authStateProvider);
-      final status = authState.status;
+      final authState = ref.read(authStateProvider).value;
+      final status = authState?.status ?? AuthStatus.initial;
       final currentPath = state.uri.path;
 
-      // Don't redirect while checking auth status
       if (status == AuthStatus.initial) {
         return null;
       }

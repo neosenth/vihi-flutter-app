@@ -72,6 +72,7 @@ class PermissionRequestDialog extends StatelessWidget {
                   await PhotoManager.requestPermissionExtend();
               final isCameraGranted = await Permission.camera.isGranted;
 
+              if (!context.mounted) return;
               if (galleryPs.isAuth || isCameraGranted) {
                 Navigator.of(context).pop();
                 onAllowed();
@@ -93,6 +94,7 @@ class PermissionRequestDialog extends StatelessWidget {
                   await PhotoManager.requestPermissionExtend();
               final isCameraGranted = await Permission.camera.isGranted;
 
+              if (!context.mounted) return;
               if (galleryPs.isAuth || isCameraGranted) {
                 Navigator.of(context).pop();
                 onAllowed();

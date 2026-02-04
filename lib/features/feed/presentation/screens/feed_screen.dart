@@ -21,7 +21,6 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _currentBottomNavIndex = 0;
 
   @override
   void initState() {
@@ -38,7 +37,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   @override
   Widget build(BuildContext context) {
     final uploadState = ref.watch(videoPostProvider);
-    final authState = ref.watch(authStateProvider);
+    final authState = ref.watch(authStateProvider).value;
 
     // Show success/error snackbars
     ref.listen(videoPostProvider, (previous, next) {
@@ -74,7 +73,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             Container(
               color: Colors.black54,
               child: Center(
-                child: PostingDialog(username: authState.username ?? 'user'),
+                child: PostingDialog(username: authState?.username ?? 'user'),
               ),
             ),
         ],

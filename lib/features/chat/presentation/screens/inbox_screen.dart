@@ -185,7 +185,7 @@ class _InboxScreenState extends State<InboxScreen> {
                           boxShadow: _isBidsSelected
                               ? [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
+                                    color: Colors.black.withValues(alpha: 0.1),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -225,7 +225,7 @@ class _InboxScreenState extends State<InboxScreen> {
                           boxShadow: !_isBidsSelected
                               ? [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
+                                    color: Colors.black.withValues(alpha: 0.1),
                                     blurRadius: 4,
                                     offset: const Offset(0, 2),
                                   ),
@@ -295,7 +295,7 @@ class _InboxScreenState extends State<InboxScreen> {
       },
       child: Container(
         color: isActive
-            ? AppColors.primary.withOpacity(0.08)
+            ? AppColors.primary.withValues(alpha: 0.08)
             : Colors.transparent,
         child: IntrinsicHeight(
           child: Row(

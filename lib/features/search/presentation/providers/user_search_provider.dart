@@ -44,13 +44,11 @@ class UserSearchState {
   }
 }
 
-/// Notifier for managing user search
-class UserSearchNotifier extends StateNotifier<UserSearchState> {
-  final OnboardingRepository _repository;
+/// Notifier for managing user search (Riverpod 3 Notifier)
+class UserSearchNotifier extends Notifier<UserSearchState> {
+  @override
+  UserSearchState build() => const UserSearchState();
 
-  UserSearchNotifier(this._repository) : super(const UserSearchState());
-
-  /// Perform a search for users.
   Future<void> search(String query) async {
     final trimmed = query.trim();
 
@@ -71,12 +69,11 @@ class UserSearchNotifier extends StateNotifier<UserSearchState> {
       hasSearched: true,
     );
 
-    final result = await _repository.searchUsers(trimmed);
+    final repository = ref.read(onboardingRepositoryProvider);
+    final result = await repository.searchUsers(trimmed);
 
     if (result.isSuccess && result.data != null) {
-      // We expect SearchUsersResponse to expose a `users` list.
       final users = result.data!.users;
-
       state = state.copyWith(isLoading: false, results: users, error: null);
     } else {
       state = state.copyWith(
@@ -86,7 +83,6 @@ class UserSearchNotifier extends StateNotifier<UserSearchState> {
     }
   }
 
-  /// Follow/unfollow a user and update local state.
   Future<void> toggleFollow(PublicUser user) async {
     final userId = user.id;
     final isCurrentlyFollowing = state.followingIds.contains(userId);
@@ -96,9 +92,11 @@ class UserSearchNotifier extends StateNotifier<UserSearchState> {
       error: null,
     );
 
+    final repository = ref.read(onboardingRepositoryProvider);
+
     try {
       if (isCurrentlyFollowing) {
-        final result = await _repository.unfollowUser(userId);
+        final result = await repository.unfollowUser(userId);
         if (result.isSuccess) {
           final updated = Set<String>.from(state.followingIds)..remove(userId);
           state = state.copyWith(followingIds: updated);
@@ -106,7 +104,7 @@ class UserSearchNotifier extends StateNotifier<UserSearchState> {
           state = state.copyWith(error: result.error);
         }
       } else {
-        final result = await _repository.followUser(userId);
+        final result = await repository.followUser(userId);
         if (result.isSuccess) {
           final updated = Set<String>.from(state.followingIds)..add(userId);
           state = state.copyWith(followingIds: updated);
@@ -128,7 +126,4 @@ class UserSearchNotifier extends StateNotifier<UserSearchState> {
 
 /// Provider for the user search notifier
 final userSearchProvider =
-    StateNotifierProvider<UserSearchNotifier, UserSearchState>((ref) {
-      final repository = ref.watch(onboardingRepositoryProvider);
-      return UserSearchNotifier(repository);
-    });
+    NotifierProvider<UserSearchNotifier, UserSearchState>(UserSearchNotifier.new);

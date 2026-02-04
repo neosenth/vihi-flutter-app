@@ -35,10 +35,10 @@ class VideoPostState {
   }
 }
 
-class VideoPostNotifier extends StateNotifier<VideoPostState> {
-  final VideoRepository _repository;
-
-  VideoPostNotifier(this._repository) : super(const VideoPostState());
+/// Video post notifier (Riverpod 3 Notifier)
+class VideoPostNotifier extends Notifier<VideoPostState> {
+  @override
+  VideoPostState build() => const VideoPostState();
 
   Future<bool> createPost({
     required io.File file,
@@ -53,7 +53,8 @@ class VideoPostNotifier extends StateNotifier<VideoPostState> {
   }) async {
     state = state.copyWith(isUploading: true, isProcessing: false, error: null);
 
-    final result = await _repository.createVideoPost(
+    final repository = ref.read(videoRepositoryProvider);
+    final result = await repository.createVideoPost(
       file: file,
       description: description,
       locationName: locationName,
@@ -73,21 +74,18 @@ class VideoPostNotifier extends StateNotifier<VideoPostState> {
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
-      // Start Polling for Status
       bool isReady = false;
       int attempts = 0;
-      const maxAttempts = 15; // Wait up to 30 seconds (2s x 15)
+      const maxAttempts = 15;
 
       while (!isReady && attempts < maxAttempts) {
         attempts++;
         await Future.delayed(const Duration(seconds: 2));
 
-        final statusResult = await _repository.getVideo(videoId);
+        final statusResult = await repository.getVideo(videoId);
         if (statusResult.isSuccess) {
           final video = statusResult.data!.video;
-          print('DEBUG: Polling Video Object: $video');
           final status = video.status;
-          print('DEBUG: Polling Video Status (Attempt $attempts): $status');
 
           if (status == VideoStatus.VIDEO_STATUS_READY) {
             isReady = true;
@@ -104,9 +102,8 @@ class VideoPostNotifier extends StateNotifier<VideoPostState> {
       state = state.copyWith(
         isProcessing: false,
         isSuccess: true,
-        processingMessage: isReady
-            ? 'Video is live!'
-            : 'Video uploaded and processing...',
+        processingMessage:
+            isReady ? 'Video is live!' : 'Video uploaded and processing...',
       );
       return true;
     } else {
@@ -125,7 +122,4 @@ class VideoPostNotifier extends StateNotifier<VideoPostState> {
 }
 
 final videoPostProvider =
-    StateNotifierProvider<VideoPostNotifier, VideoPostState>((ref) {
-      final repository = ref.watch(videoRepositoryProvider);
-      return VideoPostNotifier(repository);
-    });
+    NotifierProvider<VideoPostNotifier, VideoPostState>(VideoPostNotifier.new);

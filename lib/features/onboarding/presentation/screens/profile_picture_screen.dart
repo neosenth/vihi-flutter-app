@@ -149,10 +149,12 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
     if (status.isGranted || status.isLimited) {
       return true;
     }
+    if (!context.mounted) return false;
+    final ctx = context;
 
     // Show in-app explanation dialog first
     final shouldRequest = await showDialog<bool>(
-      context: context,
+      context: ctx,
       barrierDismissible: false,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
@@ -242,16 +244,18 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
       ),
     );
 
-    if (shouldRequest != true || !mounted) return false;
+    if (shouldRequest != true || !context.mounted) return false;
 
     // Request actual system permission
     final result = await permission.request();
 
-    if (result.isPermanentlyDenied && mounted) {
+    if (!context.mounted) return result.isGranted || result.isLimited;
+    final settingsCtx = context;
+    if (result.isPermanentlyDenied) {
       // Show dialog to open settings
       final openSettings = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
+        context: settingsCtx,
+        builder: (dialogContext) => AlertDialog(
           title: Text(source == ImageSource.camera ? 'Camera Disabled' : 'Photos Disabled'),
           content: Text(
             source == ImageSource.camera
@@ -260,11 +264,11 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('Cancel'),
             ),
             TextButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('Open Settings'),
             ),
           ],

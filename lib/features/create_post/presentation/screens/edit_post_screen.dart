@@ -29,7 +29,7 @@ class EditPostScreen extends StatefulWidget {
 }
 
 class _EditPostScreenState extends State<EditPostScreen> {
-  GlobalKey<ProImageEditorState> _editorKey = GlobalKey<ProImageEditorState>();
+  final GlobalKey<ProImageEditorState> _editorKey = GlobalKey<ProImageEditorState>();
   String _taskId = '';
 
   // Video State
@@ -53,7 +53,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
   double _endValue = 0.0;
   double _totalDuration = 0.0;
 
-  bool _isMuted = false;
+  final bool _isMuted = false;
   bool _isTransitioning = false;
   final List<TextTrackData> _textTracks = [];
   bool _isExporting = false;
@@ -175,6 +175,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
         tools: const [
           SubEditorMode.paint,
           SubEditorMode.text,
+          SubEditorMode.cropRotate,
           SubEditorMode.tune,
           SubEditorMode.filter,
           SubEditorMode.blur,
@@ -182,9 +183,9 @@ class _EditPostScreenState extends State<EditPostScreen> {
           SubEditorMode.sticker,
         ],
       ),
-      textEditor: const TextEditorConfigs(enabled: true, initFontSize: 24.0),
+      textEditor: const TextEditorConfigs(initFontSize: 24.0),
       designMode: ImageEditorDesignMode.material,
-      cropRotateEditor: const CropRotateEditorConfigs(enabled: true),
+      cropRotateEditor: const CropRotateEditorConfigs(),
       videoEditor: const VideoEditorConfigs(
         initialMuted: false,
         initialPlay: true,
@@ -290,7 +291,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
                         });
                         // Audio will be mixed during export only
                         debugPrint('Custom audio selected: $_customAudioPath');
-                        if (mounted) {
+                        if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -602,7 +603,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-        color: AppColors.primary.withOpacity(0.1),
+        color: AppColors.primary.withValues(alpha: 0.1),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -645,7 +646,7 @@ class _EditPostScreenState extends State<EditPostScreen> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 8),
-        color: AppColors.primary.withOpacity(0.1),
+        color: AppColors.primary.withValues(alpha: 0.1),
         alignment: Alignment.center,
         child: const Text(
           "+ Add Audio",

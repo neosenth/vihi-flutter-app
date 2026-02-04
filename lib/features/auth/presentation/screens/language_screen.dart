@@ -14,8 +14,8 @@ class LanguageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final localeState = ref.watch(localeProvider);
-    final selectedCode = localeState.locale.languageCode;
+    final localeState = ref.watch(localeProvider).value;
+    final selectedCode = localeState?.locale.languageCode ?? 'en';
 
     return Scaffold(
       backgroundColor: AppColors.background,

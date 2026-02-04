@@ -17,15 +17,13 @@ class OnboardingState {
   final OnboardingStep currentStep;
   final bool isLoading;
   final String? error;
-  
-  // User data being collected
+
   final String? firstName;
   final String? lastName;
   final String? dateOfBirth;
   final String? username;
   final String? avatarUrl;
-  
-  // Follow suggestions
+
   final List<User> suggestions;
   final Set<String> followedIds;
 
@@ -72,15 +70,11 @@ class OnboardingState {
   int get totalSteps => OnboardingStep.values.length;
 }
 
-/// Onboarding notifier
-class OnboardingNotifier extends StateNotifier<OnboardingState> {
-  final OnboardingRepository _repository;
-  final AuthStateNotifier _authStateNotifier;
+/// Onboarding notifier (Riverpod 3 Notifier)
+class OnboardingNotifier extends Notifier<OnboardingState> {
+  @override
+  OnboardingState build() => const OnboardingState();
 
-  OnboardingNotifier(this._repository, this._authStateNotifier)
-      : super(const OnboardingState());
-
-  /// Save name and proceed
   Future<bool> saveName(String firstName, String lastName) async {
     state = state.copyWith(
       isLoading: true,
@@ -89,16 +83,17 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       lastName: lastName,
     );
 
-    final result = await _repository.updateProfile(
+    final repository = ref.read(onboardingRepositoryProvider);
+    final authStateNotifier = ref.read(authStateProvider.notifier);
+
+    final result = await repository.updateProfile(
       firstName: firstName,
       lastName: lastName,
     );
 
     if (result.isSuccess) {
-      // Update auth state with display name
       final displayName = '$firstName $lastName'.trim();
-      await _authStateNotifier.updateUserProfile(displayName: displayName);
-
+      await authStateNotifier.updateUserProfile(displayName: displayName);
       state = state.copyWith(
         isLoading: false,
         currentStep: OnboardingStep.dateOfBirth,
@@ -113,7 +108,6 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     }
   }
 
-  /// Save date of birth and proceed
   Future<bool> saveDateOfBirth(String dob) async {
     state = state.copyWith(
       isLoading: true,
@@ -121,7 +115,8 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       dateOfBirth: dob,
     );
 
-    final result = await _repository.updateProfile(dateOfBirth: dob);
+    final repository = ref.read(onboardingRepositoryProvider);
+    final result = await repository.updateProfile(dateOfBirth: dob);
 
     if (result.isSuccess) {
       state = state.copyWith(
@@ -138,10 +133,9 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     }
   }
 
-  /// Save profile picture and username
   Future<bool> saveProfilePicture({
     required String username,
-    dynamic imageFile, // File from dart:io
+    dynamic imageFile,
   }) async {
     state = state.copyWith(
       isLoading: true,
@@ -149,11 +143,13 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       username: username,
     );
 
+    final repository = ref.read(onboardingRepositoryProvider);
+    final authStateNotifier = ref.read(authStateProvider.notifier);
+
     String? newAvatarUrl;
 
-    // 1. Upload avatar if provided
     if (imageFile != null) {
-      final uploadResult = await _repository.uploadAvatar(imageFile);
+      final uploadResult = await repository.uploadAvatar(imageFile);
       if (!uploadResult.isSuccess) {
         state = state.copyWith(
           isLoading: false,
@@ -165,8 +161,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       state = state.copyWith(avatarUrl: newAvatarUrl);
     }
 
-    // 2. Update username
-    final usernameResult = await _repository.updateUsername(username);
+    final usernameResult = await repository.updateUsername(username);
     if (!usernameResult.isSuccess) {
       state = state.copyWith(
         isLoading: false,
@@ -175,8 +170,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       return false;
     }
 
-    // Update auth state with username and avatar
-    await _authStateNotifier.updateUserProfile(
+    await authStateNotifier.updateUserProfile(
       username: username,
       avatarUrl: newAvatarUrl,
     );
@@ -188,18 +182,14 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
     return true;
   }
 
-
-  // skipPermissions removed - permissions screen now completes onboarding
-
-  /// Check username availability
   Future<bool> checkUsername(String username) async {
-    final result = await _repository.checkUsernameAvailability(username);
+    final repository = ref.read(onboardingRepositoryProvider);
+    final result = await repository.checkUsernameAvailability(username);
     return result.isSuccess && result.data?.available == true;
   }
 
-  /// Complete onboarding
   Future<void> completeOnboarding() async {
-    await _authStateNotifier.completeOnboarding();
+    await ref.read(authStateProvider.notifier).completeOnboarding();
   }
 
   void clearError() {
@@ -209,9 +199,4 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
 
 /// Provider for onboarding
 final onboardingProvider =
-    StateNotifierProvider<OnboardingNotifier, OnboardingState>((ref) {
-  final repository = ref.watch(onboardingRepositoryProvider);
-  final authStateNotifier = ref.watch(authStateProvider.notifier);
-  return OnboardingNotifier(repository, authStateNotifier);
-});
-
+    NotifierProvider<OnboardingNotifier, OnboardingState>(OnboardingNotifier.new);
