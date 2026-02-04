@@ -64,10 +64,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
             focusNode: _focusNode,
             autofocus: true,
             onChanged: _onQueryChanged,
-            style: const TextStyle(
-              fontSize: 16,
-              color: AppColors.textPrimary,
-            ),
+            style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: context.l10n.search,
               hintStyle: const TextStyle(
@@ -114,9 +111,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
     // Loading state
     if (searchState.isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.primary,
-        ),
+        child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
 
@@ -125,10 +120,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
       return const Center(
         child: Text(
           'Search for users',
-          style: TextStyle(
-            fontSize: 16,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
         ),
       );
     }
@@ -155,10 +147,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
       return const Center(
         child: Text(
           'No users found',
-          style: TextStyle(
-            fontSize: 16,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
         ),
       );
     }
@@ -187,7 +176,7 @@ class _UserSearchScreenState extends ConsumerState<UserSearchScreen> {
 
 /// Instagram-style user tile
 class _UserTile extends StatelessWidget {
-  final User user;
+  final PublicUser user;
   final bool isFollowing;
   final bool isLoading;
   final VoidCallback onFollowTap;
@@ -202,9 +191,10 @@ class _UserTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final username = user.username;
-    final fullName = [user.firstName, user.lastName]
-        .where((s) => s.isNotEmpty)
-        .join(' ');
+    final fullName = [
+      user.firstName,
+      user.lastName,
+    ].where((s) => s.isNotEmpty).join(' ');
 
     return InkWell(
       onTap: () {
@@ -212,10 +202,7 @@ class _UserTile extends StatelessWidget {
         context.push(AppRoutes.profileViewer);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             // Avatar
@@ -225,10 +212,7 @@ class _UserTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.backgroundSecondary,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.border,
-                  width: 1,
-                ),
+                border: Border.all(color: AppColors.border, width: 1),
               ),
               child: const Icon(
                 Icons.person,
@@ -314,4 +298,3 @@ class _UserTile extends StatelessWidget {
     );
   }
 }
-

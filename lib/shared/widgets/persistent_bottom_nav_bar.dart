@@ -2,21 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/router/app_router.dart';
+import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 
 class PersistentBottomNavBar extends StatelessWidget {
   final int currentIndex;
 
-  const PersistentBottomNavBar({
-    super.key,
-    required this.currentIndex,
-  });
+  const PersistentBottomNavBar({super.key, required this.currentIndex});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.black,
-      ),
+      decoration: const BoxDecoration(color: Colors.black),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -34,17 +30,20 @@ class PersistentBottomNavBar extends StatelessWidget {
                 onTap: () => context.go(AppRoutes.search),
               ),
               // Center add button
-              Container(
-                width: 48,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.add,
-                  color: Colors.white,
-                  size: 24,
+              InkWell(
+                onTap: () {
+                  debugPrint('Add button tapped');
+                  CreatePostDialog.show(context);
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: 56, // Increased width
+                  height: 36, // Increased height
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.add, color: Colors.white, size: 28),
                 ),
               ),
               _BottomNavItem(

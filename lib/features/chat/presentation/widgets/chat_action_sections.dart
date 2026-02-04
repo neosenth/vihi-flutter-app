@@ -1,0 +1,178 @@
+import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+
+class QuickChatSection extends StatelessWidget {
+  final bool isJobSeeker;
+  final Function(String) onSendMessage;
+
+  const QuickChatSection({
+    super.key,
+    required this.isJobSeeker,
+    required this.onSendMessage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final questions = isJobSeeker
+        ? [
+            'I have reached the location',
+            'When should I arrive?',
+            'Please share the exact address',
+          ]
+        : [
+            'Can you fix my sink?',
+            'Can you come tomorrow?',
+            'Have you done similar work before?',
+          ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+        decoration: BoxDecoration(
+          color: AppColors.backgroundSecondary,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.bolt,
+                    color: AppColors.primary,
+                    size: AppSpacing.iconSm,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Text(
+                  'Quick Chat',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            ...questions.map(
+              (q) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: _buildQuickQuestion(q),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickQuestion(String text) {
+    return GestureDetector(
+      onTap: () => onSendMessage(text),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 12,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textPrimary,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.send_outlined,
+              color: AppColors.iconSecondary,
+              size: 18,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ActionChipsSection extends StatelessWidget {
+  final bool isJobSeeker;
+  final Function(String) onSendMessage;
+  final VoidCallback onSendLocation;
+  final VoidCallback onScheduleTiming;
+
+  const ActionChipsSection({
+    super.key,
+    required this.isJobSeeker,
+    required this.onSendMessage,
+    required this.onSendLocation,
+    required this.onScheduleTiming,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Row(
+        children: isJobSeeker
+            ? [
+                _buildActionChip(
+                  'When should I arrive?',
+                  onTap: () => onSendMessage('When should I arrive?'),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _buildActionChip(
+                  'Please share the exact address',
+                  onTap: () => onSendMessage('Please share the exact address'),
+                ),
+              ]
+            : [
+                _buildActionChip(
+                  'Send Current Location',
+                  onTap: onSendLocation,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                _buildActionChip('Schedule timing', onTap: onScheduleTiming),
+              ],
+      ),
+    );
+  }
+
+  Widget _buildActionChip(String label, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}

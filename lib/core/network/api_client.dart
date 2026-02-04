@@ -64,6 +64,7 @@ final transportProvider = Provider<Transport>((ref) {
       getAccessToken: () => storage.getAccessToken(),
       tokenRefreshService: tokenRefreshService,
     ),
+    _createCookieInterceptor(storage),
   ];
 
   if (config.enableLogging) {
@@ -78,6 +79,29 @@ final transportProvider = Provider<Transport>((ref) {
     interceptors: interceptors,
   );
 });
+
+/// Interceptor to capture media tokens from Set-Cookie headers
+Interceptor _createCookieInterceptor(AuthStorage storage) {
+  return <I extends Object, O extends Object>(AnyFn<I, O> next) {
+    return (Request<I, O> req) async {
+      final response = await next(req);
+      final setCookie = response.headers['set-cookie'];
+
+      if (setCookie != null && setCookie.contains('vihi_media_token=')) {
+        // Extract token using regex or split
+        final match = RegExp(r'vihi_media_token=([^;]+)').firstMatch(setCookie);
+        if (match != null) {
+          final token = match.group(1);
+          if (token != null) {
+            // Store it for video player to use
+            storage.setMediaToken(token);
+          }
+        }
+      }
+      return response;
+    };
+  };
+}
 
 /// Provider for creating a typed service client
 /// Usage: final userService = UserServiceClient(ref.watch(transportProvider));

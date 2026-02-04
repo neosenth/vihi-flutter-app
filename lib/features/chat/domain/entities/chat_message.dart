@@ -1,0 +1,63 @@
+enum MessageType {
+  text,
+  image,
+  location,
+  document,
+  schedule,
+  happyCode,
+  verificationSuccess,
+  connectionRequest,
+  hired,
+  jobCompleted,
+}
+
+class ChatMessage {
+  final String? text;
+  final bool isMe;
+  final DateTime time;
+  final MessageType type;
+  final Map<String, dynamic>? data;
+
+  ChatMessage({
+    this.text,
+    required this.isMe,
+    required this.time,
+    this.type = MessageType.text,
+    this.data,
+  });
+
+  factory ChatMessage.fromMap(Map<String, dynamic> map) {
+    return ChatMessage(
+      text: map['text'] as String?,
+      isMe: map['isMe'] as bool? ?? false,
+      time: map['time'] as DateTime? ?? DateTime.now(),
+      type: _typeFromString(map['type'] as String?),
+      data: map['data'] as Map<String, dynamic>?,
+    );
+  }
+
+  static MessageType _typeFromString(String? type) {
+    switch (type) {
+      case 'image':
+        return MessageType.image;
+      case 'location':
+        return MessageType.location;
+      case 'document':
+        return MessageType.document;
+      case 'schedule':
+        return MessageType.schedule;
+      case 'happy_code':
+        return MessageType.happyCode;
+      case 'verification_success':
+        return MessageType.verificationSuccess;
+      case 'connection_request':
+        return MessageType.connectionRequest;
+      case 'hired':
+        return MessageType.hired;
+      case 'job_completed':
+        return MessageType.jobCompleted;
+      default:
+        return MessageType.text;
+    }
+  }
+}

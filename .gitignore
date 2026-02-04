@@ -61,6 +61,10 @@ ios/fastlane/AuthKey*.p8
 ios/*.mobileprovision
 ios/*.p12
 
+# Firebase Configuration
+**/GoogleService-Info.plist
+**/google-services.json
+
 # Fastlane local files
 android/fastlane/report.xml
 android/fastlane/Preview.html
