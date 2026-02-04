@@ -80,3 +80,6 @@ ios/fastlane/README.md
 .bundle/
 vendor/bundle/
 Gemfile.lock
+
+# Environment files
+.env
