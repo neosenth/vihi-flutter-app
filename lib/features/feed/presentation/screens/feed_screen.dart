@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +9,9 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/posting_dialog.dart';
+import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 
@@ -21,15 +25,36 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Timer? _notificationPromptTimer;
+  bool _notificationPromptScheduled = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _scheduleNotificationPermissionPrompt();
+  }
+
+  void _scheduleNotificationPermissionPrompt() {
+    if (_notificationPromptScheduled) return;
+    _notificationPromptScheduled = true;
+    _notificationPromptTimer = Timer(const Duration(seconds: 4), () {
+      _notificationPromptTimer?.cancel();
+      _notificationPromptTimer = null;
+      if (!mounted) return;
+      final ctx = context;
+      PermissionService.requestPermission(
+        ctx,
+        kind: PermissionKind.notification,
+        onGranted: () {},
+        onDenied: () {},
+      );
+    });
   }
 
   @override
   void dispose() {
+    _notificationPromptTimer?.cancel();
     _tabController.dispose();
     super.dispose();
   }

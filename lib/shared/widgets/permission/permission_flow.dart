@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../../core/storage/permission_preferences.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../app.dart';
 import '../dialogs/app_alert_dialog.dart';
 
@@ -12,12 +14,33 @@ enum PermissionKind {
   cameraAndGallery,
   notification,
   location,
+  microphone,
 }
 
 /// Shared flow: show in-app explanation first, then request system permission;
 /// if permanently denied, show "Open Settings" dialog.
+/// Respects 24h cooldown and persistence (same as PermissionService).
 class PermissionFlow {
   PermissionFlow._();
+
+  static const Duration _cooldown = Duration(hours: 24);
+
+  static String _storageKey(PermissionKind kind) {
+    switch (kind) {
+      case PermissionKind.notification:
+        return 'notification';
+      case PermissionKind.location:
+        return 'location';
+      case PermissionKind.camera:
+        return 'camera';
+      case PermissionKind.photos:
+        return 'photos';
+      case PermissionKind.cameraAndGallery:
+        return 'camera_and_gallery';
+      case PermissionKind.microphone:
+        return 'microphone';
+    }
+  }
 
   static String _titleForKind(BuildContext context, PermissionKind kind) {
     final l10n = context.l10n;
@@ -32,6 +55,8 @@ class PermissionFlow {
         return l10n.notificationPermission;
       case PermissionKind.location:
         return l10n.locationSettings;
+      case PermissionKind.microphone:
+        return l10n.microphonePermission;
     }
   }
 
@@ -48,6 +73,8 @@ class PermissionFlow {
         return l10n.notificationPermissionDesc;
       case PermissionKind.location:
         return l10n.locationSettings;
+      case PermissionKind.microphone:
+        return l10n.microphonePermissionDesc;
     }
   }
 
@@ -64,6 +91,8 @@ class PermissionFlow {
         return l10n.notificationsDisabled;
       case PermissionKind.location:
         return l10n.locationDisabled;
+      case PermissionKind.microphone:
+        return l10n.microphonePermission;
     }
   }
 
@@ -80,10 +109,12 @@ class PermissionFlow {
         return l10n.notificationsDisabledMessage;
       case PermissionKind.location:
         return l10n.locationDisabledMessage;
+      case PermissionKind.microphone:
+        return l10n.microphonePermissionDesc;
     }
   }
 
-  /// Runs the flow: explanation dialog → system request → optional "Open Settings" if permanently denied.
+  /// Runs the flow: check status/cooldown → explanation dialog → system request → optional "Open Settings" if permanently denied.
   static Future<bool> show(
     BuildContext context, {
     required PermissionKind kind,
@@ -95,6 +126,23 @@ class PermissionFlow {
     void Function()? onDenied,
   }) async {
     if (!context.mounted) return false;
+    final status = await _statusForKind(kind);
+    if (status != null && (status.isGranted || status.isLimited)) {
+      if (kind == PermissionKind.notification) {
+        await NotificationService().requestPermissionAndRefreshToken();
+      }
+      onGranted();
+      return true;
+    }
+    final storageKey = _storageKey(kind);
+    final canAsk = await PermissionPreferences.canAskAgain(
+      storageKey,
+      cooldown: _cooldown,
+    );
+    if (status != null && status.isDenied && !canAsk) {
+      onDenied?.call();
+      return false;
+    }
     final effectiveTitle = title ?? _titleForKind(context, kind);
     final effectiveMessage = message ?? _messageForKind(context, kind);
 
@@ -117,14 +165,19 @@ class PermissionFlow {
 
     final granted = await _requestSystemPermission(context, kind);
     if (granted) {
+      if (kind == PermissionKind.notification) {
+        await NotificationService().requestPermissionAndRefreshToken();
+      }
       onGranted();
       return true;
     }
 
+    await PermissionPreferences.setLastDeniedAt(storageKey);
+
     if (!context.mounted) return false;
     final ctx = context;
-    final status = await _statusForKind(kind);
-    if (status != null && status.isPermanentlyDenied && ctx.mounted) {
+    final newStatus = await _statusForKind(kind);
+    if (newStatus != null && newStatus.isPermanentlyDenied && ctx.mounted) {
       await AppAlertDialog.show(
         ctx,
         title: deniedTitle ?? _deniedTitleForKind(ctx, kind),
@@ -153,6 +206,8 @@ class PermissionFlow {
         return await Permission.notification.status;
       case PermissionKind.location:
         return await Permission.location.status;
+      case PermissionKind.microphone:
+        return await Permission.microphone.status;
     }
   }
 
@@ -181,6 +236,9 @@ class PermissionFlow {
         return result.isGranted || result.isLimited;
       case PermissionKind.location:
         final result = await Permission.location.request();
+        return result.isGranted || result.isLimited;
+      case PermissionKind.microphone:
+        final result = await Permission.microphone.request();
         return result.isGranted || result.isLimited;
     }
   }

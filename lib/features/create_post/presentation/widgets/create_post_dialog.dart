@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 
 class CreatePostDialog extends StatelessWidget {
@@ -22,7 +23,7 @@ class CreatePostDialog extends StatelessWidget {
       if (result['granted'] == true) {
         context.push(AppRoutes.addPost, extra: {'isTask': isTask});
       } else if (result['check_permission'] == true) {
-        await PermissionFlow.show(
+        await PermissionService.requestPermission(
           context,
           kind: PermissionKind.cameraAndGallery,
           onGranted: () {
@@ -30,6 +31,7 @@ class CreatePostDialog extends StatelessWidget {
               context.push(AppRoutes.addPost, extra: {'isTask': isTask});
             }
           },
+          onDenied: () {},
         );
       }
     }

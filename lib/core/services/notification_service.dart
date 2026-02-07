@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_app_installations/firebase_app_installations.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 // Background handler must be top-level function
 @pragma('vm:entry-point')
@@ -101,22 +102,6 @@ class NotificationService {
       },
     );
 
-    // 1. Initialize Firebase App (if not already handled in main, but good to handle)
-    // Assuming Firebase.initializeApp() is called in main, but strictly for notifications setup:
-
-    // 2. Request Permissions
-    NotificationSettings settings = await _messaging.requestPermission(
-      alert: true,
-      announcement: false,
-      badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
-      sound: true,
-    );
-
-    debugPrint('User granted permission: ${settings.authorizationStatus}');
-
     // Enable foreground notifications (Show banner even when app is open)
     await _messaging.setForegroundNotificationPresentationOptions(
       alert: true,
@@ -124,22 +109,29 @@ class NotificationService {
       sound: true,
     );
 
-    // 3. Set up Background Handler
+    // Set up Background Handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-    // 4. Get FCM Token
-    try {
-      String? token = await _messaging.getToken();
-      debugPrint('FCM Token: $token');
-      if (token != null) {
-        onTokenRefresh?.call(token);
+    // Get FCM token only if notification permission already granted (e.g. from a previous session).
+    // Otherwise token is fetched after user grants via PermissionService (requestPermissionAndRefreshToken).
+    final notificationStatus = await Permission.notification.status;
+    if (notificationStatus.isGranted || notificationStatus.isLimited) {
+      try {
+        final String? token = await _messaging.getToken();
+        debugPrint('FCM Token: $token');
+        if (token != null) {
+          onTokenRefresh?.call(token);
+        }
+      } catch (e) {
+        debugPrint('Error getting FCM token: $e');
       }
+    }
 
-      // Get Installation ID for In-App Messaging Test
+    try {
       final fid = await FirebaseInstallations.instance.getId();
       debugPrint('Firebase Installation ID (FID): $fid');
     } catch (e) {
-      debugPrint('Error getting tokens: $e');
+      debugPrint('Error getting FID: $e');
     }
 
     // 5. Foreground Messages
@@ -173,10 +165,42 @@ class NotificationService {
 
     // 6. Message Opened App (Background -> Open) — handled in setNavigationHandler()
 
-    // 7. Initial Message (Terminated -> Open) — stored for setNavigationHandler()
+    // Initial Message (Terminated -> Open) — stored for setNavigationHandler()
     _pendingInitialMessage = await _messaging.getInitialMessage();
     if (_pendingInitialMessage != null) {
       debugPrint('App opened from terminated state via notification');
+    }
+  }
+
+  /// Call after the user has granted notification permission (e.g. via PermissionService).
+  /// Syncs with Firebase, gets FCM token, and invokes [onTokenRefresh] so the app can send it to the backend.
+  /// Does not show any dialog; caller is responsible for requesting permission in the UI.
+  Future<void> requestPermissionAndRefreshToken() async {
+    final status = await Permission.notification.status;
+    if (!status.isGranted && !status.isLimited) {
+      return;
+    }
+    // On iOS, Firebase may need requestPermission() once for FCM; if already granted it typically does not show again.
+    final settings = await _messaging.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+    if (settings.authorizationStatus == AuthorizationStatus.denied) {
+      return;
+    }
+    try {
+      final String? token = await _messaging.getToken();
+      debugPrint('FCM Token (after grant): $token');
+      if (token != null) {
+        onTokenRefresh?.call(token);
+      }
+    } catch (e) {
+      debugPrint('Error getting FCM token after grant: $e');
     }
   }
 }

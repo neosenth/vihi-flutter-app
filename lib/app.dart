@@ -13,6 +13,7 @@ import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/data/repositories/auth_repository.dart';
 import 'shared/providers/auth_state_provider.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
@@ -41,6 +42,11 @@ class _VihiAppState extends ConsumerState<VihiApp> {
     setGlobalLogoutCallback(() async {
       ref.read(authStateProvider.notifier).logout();
     });
+
+    // Send FCM token to backend when obtained or refreshed (e.g. after user grants notification)
+    NotificationService().onTokenRefresh = (String token) {
+      ref.read(authRepositoryProvider).updateFcmToken(token);
+    };
   }
 
   @override

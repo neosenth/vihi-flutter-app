@@ -396,7 +396,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      // In-app: /chat with extra (userName, userAvatar)
+      // In-app: /chat with extra (userName, userAvatar, conversationId, otherUserId)
       GoRoute(
         path: AppRoutes.chat,
         pageBuilder: (context, state) {
@@ -407,6 +407,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             child: ChatScreen(
               userName: extra?['userName'],
               userAvatar: extra?['userAvatar'],
+              conversationId: extra?['conversationId'],
+              otherUserId: extra?['otherUserId'],
             ),
           );
         },

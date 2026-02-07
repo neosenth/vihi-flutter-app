@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
@@ -140,22 +140,21 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
     }
   }
 
-  /// Shows in-app explanation then requests system permission via shared PermissionFlow.
+  /// Shows in-app explanation then requests system permission via PermissionService (with 24h cooldown).
   Future<bool> _requestPermissionWithDialog(ImageSource source) async {
     final kind = source == ImageSource.camera
         ? PermissionKind.camera
         : PermissionKind.photos;
-    final status = kind == PermissionKind.camera
-        ? await Permission.camera.status
-        : await Permission.photos.status;
-    if (status.isGranted || status.isLimited) return true;
     if (!mounted) return false;
     final ctx = context;
-    return await PermissionFlow.show(
+    bool granted = false;
+    await PermissionService.requestPermission(
       ctx,
       kind: kind,
-      onGranted: () {},
+      onGranted: () => granted = true,
+      onDenied: () => granted = false,
     );
+    return granted;
   }
 
   void _onUsernameChanged(String value) {

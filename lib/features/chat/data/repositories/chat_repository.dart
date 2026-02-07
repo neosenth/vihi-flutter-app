@@ -1,0 +1,158 @@
+import 'package:connectrpc/connect.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart';
+import 'package:vihi_api/chat/v1/chat.connect.client.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+
+import '../../../../core/network/api_client.dart';
+
+/// Result wrapper for chat operations
+class ChatResult<T> {
+  final T? data;
+  final String? error;
+  final bool isSuccess;
+
+  ChatResult.success(this.data) : error = null, isSuccess = true;
+  ChatResult.failure(this.error) : data = null, isSuccess = false;
+}
+
+/// Repository for chat conversations and messages (chat.v1.ChatService).
+/// Requires vihi_api to export chat/v1 (see vihi-gen-dart).
+class ChatRepository {
+  final Transport _transport;
+
+  ChatRepository(this._transport);
+
+  ChatServiceClient get _client => ChatServiceClient(_transport);
+
+  /// Fetch conversations for the current user (gateway sets X-User-ID from JWT).
+  Future<ChatResult<GetConversationsResponse>> getConversations({
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    try {
+      final req = GetConversationsRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _client.getConversations(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Get or create a direct conversation with [otherUserId].
+  Future<ChatResult<GetOrCreateConversationResponse>> getOrCreateConversation(
+    String otherUserId,
+  ) async {
+    try {
+      final req = GetOrCreateConversationRequest(otherUserId: otherUserId);
+      final response = await _client.getOrCreateConversation(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Load messages for a conversation.
+  Future<ChatResult<GetMessagesResponse>> getMessages(
+    String conversationId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final req = GetMessagesRequest(
+        conversationId: conversationId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _client.getMessages(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Send a text message.
+  Future<ChatResult<SendMessageResponse>> sendMessage({
+    required String conversationId,
+    required String content,
+    MessageType messageType = MessageType.MESSAGE_TYPE_TEXT,
+    String? mediaUrl,
+    String? mediaThumbnailUrl,
+  }) async {
+    try {
+      final req = SendMessageRequest(
+        conversationId: conversationId,
+        content: content,
+        messageType: messageType,
+        mediaUrl: mediaUrl ?? '',
+        mediaThumbnailUrl: mediaThumbnailUrl ?? '',
+      );
+      final response = await _client.sendMessage(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Mark messages as read.
+  Future<ChatResult<MarkAsReadResponse>> markAsRead({
+    required String conversationId,
+    String? messageId,
+  }) async {
+    try {
+      final req = MarkAsReadRequest(
+        conversationId: conversationId,
+        messageId: messageId ?? '',
+      );
+      final response = await _client.markAsRead(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Unread counts per conversation.
+  Future<ChatResult<GetUnreadCountsResponse>> getUnreadCounts() async {
+    try {
+      final req = GetUnreadCountsRequest();
+      final response = await _client.getUnreadCounts(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Delete a conversation for the current user.
+  Future<ChatResult<DeleteConversationResponse>> deleteConversation(
+    String conversationId,
+  ) async {
+    try {
+      final req = DeleteConversationRequest(conversationId: conversationId);
+      final response = await _client.deleteConversation(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+}
+
+/// Provider for ChatRepository
+final chatRepositoryProvider = Provider<ChatRepository>((ref) {
+  final transport = ref.watch(transportProvider);
+  return ChatRepository(transport);
+});

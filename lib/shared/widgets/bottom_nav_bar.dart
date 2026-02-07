@@ -41,7 +41,7 @@ class BottomNavBar extends StatelessWidget {
                     onTabTap != null ? _onTap(0) : context.go(AppRoutes.feed),
               ),
               _BottomNavItem(
-                icon: Iconsax.search_normal_copy,
+                icon: Iconsax.discover_1_copy,
                 isSelected: currentIndex == 1,
                 onTap: () =>
                     onTabTap != null ? _onTap(1) : context.go(AppRoutes.search),
@@ -59,11 +59,15 @@ class BottomNavBar extends StatelessWidget {
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Iconsax.add_copy, color: Colors.white, size: 28),
+                  child: const Icon(
+                    Iconsax.add_copy,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
               ),
               _BottomNavItem(
-                icon: Iconsax.alarm_copy,
+                icon: Iconsax.notification_copy,
                 isSelected: currentIndex == 3,
                 onTap: () =>
                     onTabTap != null ? _onTap(3) : context.go(AppRoutes.alerts),

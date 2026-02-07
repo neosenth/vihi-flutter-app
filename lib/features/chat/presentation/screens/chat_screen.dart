@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -12,7 +14,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../domain/entities/chat_message.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
@@ -33,21 +37,32 @@ import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/misc_message_bubbles.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/repositories/chat_repository.dart';
 
-class ChatScreen extends StatefulWidget {
+class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
   final String? userAvatar;
+  final String? conversationId;
+  final String? otherUserId;
 
-  const ChatScreen({super.key, this.userName, this.userAvatar});
+  const ChatScreen({
+    super.key,
+    this.userName,
+    this.userAvatar,
+    this.conversationId,
+    this.otherUserId,
+  });
 
   @override
-  State<ChatScreen> createState() => _ChatScreenState();
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
+  bool _loadedFromApi = false;
 
   late String _engineerName;
   bool _showAttributes = false;
@@ -64,7 +79,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _engineerName = widget.userName ?? 'Moreca';
     _isJobSeeker = _engineerName == 'Shweta' || _engineerName == 'Lorenzo';
 
-    if (_engineerName == 'Shweta') {
+    if (widget.conversationId == null && _engineerName == 'Shweta') {
       _messages.add(
         ChatMessage(
           text: 'Hey!',
@@ -73,7 +88,7 @@ class _ChatScreenState extends State<ChatScreen> {
           type: MessageType.text,
         ),
       );
-    } else if (_engineerName == 'Lorenzo') {
+    } else if (widget.conversationId == null && _engineerName == 'Lorenzo') {
       _messages.addAll([
         ChatMessage(
           text: 'My sink is broken.',
@@ -115,6 +130,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.trim().isEmpty && data == null) return;
 
     final isFirstMessageSent = !_messages.any((m) => m.isMe);
+    final conversationId = widget.conversationId;
 
     setState(() {
       _messages.add(
@@ -133,14 +149,25 @@ class _ChatScreenState extends State<ChatScreen> {
 
     _scrollToBottom();
 
-    // Show Accept Offer Dialog if first message sent by Job Seeker
-    if (isFirstMessageSent && _isJobSeeker) {
+    if (conversationId != null) {
+      ref.read(chatRepositoryProvider).sendMessage(
+        conversationId: conversationId,
+        content: text,
+      ).then((result) {
+        if (!result.isSuccess && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(result.error ?? 'Failed to send')),
+          );
+        }
+      });
+    }
+
+    if (conversationId == null && isFirstMessageSent && _isJobSeeker) {
       _showAcceptOfferDialog();
     }
 
-    // Mock replies for demo
-    if (text.toLowerCase().contains('fix') ||
-        text.toLowerCase().contains('sink')) {
+    if (conversationId == null && (text.toLowerCase().contains('fix') ||
+        text.toLowerCase().contains('sink'))) {
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
         setState(() {
@@ -194,29 +221,33 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Future<void> _handleLocation() async {
+  Future<void> _sendCurrentLocation() async {
     try {
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.whileInUse ||
-          permission == LocationPermission.always) {
-        Position position = await Geolocator.getCurrentPosition();
-        _sendMessage(
-          'My current location',
-          type: MessageType.location,
-          data: {
-            'lat': position.latitude,
-            'lon': position.longitude,
-            'address': 'Current Location',
-            'mapUrl': 'https://tile.openstreetmap.org/15/16373/10896.png',
-          },
-        );
-      }
+      final position = await Geolocator.getCurrentPosition();
+      _sendMessage(
+        'My current location',
+        type: MessageType.location,
+        data: {
+          'lat': position.latitude,
+          'lon': position.longitude,
+          'address': 'Current Location',
+          'mapUrl': 'https://tile.openstreetmap.org/15/16373/10896.png',
+        },
+      );
     } catch (e) {
       debugPrint('Error getting location: $e');
     }
+  }
+
+  Future<void> _handleLocation() async {
+    if (!mounted) return;
+    final ctx = context;
+    await PermissionService.requestPermission(
+      ctx,
+      kind: PermissionKind.location,
+      onGranted: _sendCurrentLocation,
+      onDenied: () {},
+    );
   }
 
   Future<void> _handleDocument() async {
@@ -439,8 +470,34 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  void _loadMessagesFromApi() {
+    final cid = widget.conversationId;
+    if (cid == null || _loadedFromApi) return;
+    _loadedFromApi = true;
+    final repo = ref.read(chatRepositoryProvider);
+    final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+    repo.getMessages(cid).then((result) {
+      if (!mounted || !result.isSuccess || result.data == null) return;
+      final list = result.data!.messages;
+      setState(() {
+        _messages.clear();
+        for (final chatpb.Message m in list) {
+          final ms = m.createdAt.toInt();
+          _messages.add(ChatMessage(
+            text: m.content,
+            isMe: m.senderId == currentUserId,
+            time: DateTime.fromMillisecondsSinceEpoch(ms),
+            type: MessageType.text,
+          ));
+        }
+      });
+      _scrollToBottom();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.conversationId != null) _loadMessagesFromApi();
     final bool hasMessages = _messages.isNotEmpty;
 
     return Scaffold(
