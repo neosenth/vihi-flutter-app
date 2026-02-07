@@ -67,8 +67,11 @@ final transportProvider = Provider<Transport>((ref) {
     _createCookieInterceptor(storage),
   ];
 
-  if (config.enableLogging) {
-    interceptors.add(createLoggingInterceptor());
+  if (config.enableLogging || config.enableApiRequestLogging) {
+    interceptors.add(createLoggingInterceptor(
+      enabled: true,
+      logRequestResponse: config.enableApiRequestLogging,
+    ));
   }
 
   // Create transport with Connect protocol

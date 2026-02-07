@@ -8,7 +8,9 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/viewer_profile_data.dart';
+import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/viewer_profile_provider.dart';
 
 class ProfileScreenViewer extends ConsumerStatefulWidget {
@@ -23,6 +25,7 @@ class ProfileScreenViewer extends ConsumerStatefulWidget {
 
 class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
   bool _isFollowing = false;
+  bool _followLoading = false;
   int _currentReviewIndex = 0;
 
   @override
@@ -66,6 +69,22 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
         ),
       ),
     );
+  }
+
+  Future<void> _toggleFollow(BuildContext context, String userId) async {
+    if (_followLoading || userId.isEmpty) return;
+    setState(() => _followLoading = true);
+    final repo = ref.read(onboardingRepositoryProvider);
+    final result = _isFollowing
+        ? await repo.unfollowUser(userId)
+        : await repo.followUser(userId);
+    if (!mounted) return;
+    setState(() => _followLoading = false);
+    if (result.isSuccess) {
+      setState(() => _isFollowing = !_isFollowing);
+    } else {
+      AppSnackbar.show(context, message: result.error ?? 'Something went wrong');
+    }
   }
 
   Widget _buildErrorContent(BuildContext context, ThemeData theme) {
@@ -195,11 +214,9 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                         width: 172,
                         height: 34,
                         child: OutlinedButton(
-                          onPressed: () {
-                            setState(() {
-                              _isFollowing = !_isFollowing;
-                            });
-                          },
+                          onPressed: _followLoading
+                              ? null
+                              : () => _toggleFollow(context, profile.userId),
                           style: OutlinedButton.styleFrom(
                             backgroundColor: const Color(0xFFE9ECEF),
                             side: BorderSide.none,
@@ -208,28 +225,37 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                             ),
                             padding: EdgeInsets.zero,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                _isFollowing
-                                    ? Iconsax.check_copy
-                                    : Iconsax.user_add_copy,
-                                size: 18,
-                                color: Colors.black,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                _isFollowing
-                                    ? context.l10n.following
-                                    : context.l10n.follow,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
+                          child: _followLoading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.black54,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      _isFollowing
+                                          ? Iconsax.check_copy
+                                          : Iconsax.user_add_copy,
+                                      size: 18,
+                                      color: Colors.black,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _isFollowing
+                                          ? context.l10n.following
+                                          : context.l10n.follow,
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                       const SizedBox(width: 12),

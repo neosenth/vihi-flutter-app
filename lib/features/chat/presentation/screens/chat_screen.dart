@@ -64,6 +64,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final List<ChatMessage> _messages = [];
   bool _loadedFromApi = false;
 
+  /// Resolved from getOrCreateConversation when opening by otherUserId (e.g. from profile).
+  String? _resolvedConversationId;
+  bool _resolveConversationInProgress = false;
+  String? _resolveConversationError;
+
   late String _engineerName;
   bool _showAttributes = false;
   bool _isTyping = false;
@@ -73,40 +78,56 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isConnectionAccepted = false;
   bool _isJobCompleted = false;
 
+  /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
+  String? get _effectiveConversationId =>
+      widget.conversationId ?? _resolvedConversationId;
+
   @override
   void initState() {
     super.initState();
-    _engineerName = widget.userName ?? 'Moreca';
-    _isJobSeeker = _engineerName == 'Shweta' || _engineerName == 'Lorenzo';
-
-    if (widget.conversationId == null && _engineerName == 'Shweta') {
-      _messages.add(
-        ChatMessage(
-          text: 'Hey!',
-          isMe: false,
-          time: DateTime.now().subtract(const Duration(minutes: 5)),
-          type: MessageType.text,
-        ),
-      );
-    } else if (widget.conversationId == null && _engineerName == 'Lorenzo') {
-      _messages.addAll([
-        ChatMessage(
-          text: 'My sink is broken.',
-          isMe: false,
-          time: DateTime.now().subtract(const Duration(minutes: 10)),
-          type: MessageType.text,
-        ),
-        ChatMessage(
-          text: 'Ok, I understood.',
-          isMe: true,
-          time: DateTime.now().subtract(const Duration(minutes: 5)),
-          type: MessageType.text,
-        ),
-      ]);
-      _isConnectionAccepted = true;
-    }
+    _engineerName = widget.userName?.isNotEmpty == true
+        ? widget.userName!
+        : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
 
     _textController.addListener(_onTextChanged);
+
+    if (widget.conversationId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadMessagesFromApi();
+      });
+    } else if (widget.otherUserId != null &&
+        widget.otherUserId!.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _resolveConversationAndLoadMessages();
+      });
+    }
+  }
+
+  Future<void> _resolveConversationAndLoadMessages() async {
+    final otherUserId = widget.otherUserId!.trim();
+    if (_resolveConversationInProgress || otherUserId.isEmpty) return;
+    setState(() {
+      _resolveConversationInProgress = true;
+      _resolveConversationError = null;
+    });
+    final repo = ref.read(chatRepositoryProvider);
+    final result = await repo.getOrCreateConversation(otherUserId);
+    if (!mounted) return;
+    if (result.isSuccess && result.data != null) {
+      final cid = result.data!.conversation.id;
+      setState(() {
+        _resolvedConversationId = cid;
+        _resolveConversationInProgress = false;
+        _resolveConversationError = null;
+      });
+      _loadMessagesFromApi();
+    } else {
+      setState(() {
+        _resolveConversationInProgress = false;
+        _resolveConversationError =
+            result.error ?? 'Could not start conversation';
+      });
+    }
   }
 
   void _onTextChanged() {
@@ -130,7 +151,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (text.trim().isEmpty && data == null) return;
 
     final isFirstMessageSent = !_messages.any((m) => m.isMe);
-    final conversationId = widget.conversationId;
+    final conversationId = _effectiveConversationId;
 
     setState(() {
       _messages.add(
@@ -166,14 +187,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _showAcceptOfferDialog();
     }
 
-    if (conversationId == null && (text.toLowerCase().contains('fix') ||
-        text.toLowerCase().contains('sink'))) {
+    // Demo auto-reply only when not in a real API conversation
+    if (conversationId == null &&
+        (text.toLowerCase().contains('fix') ||
+            text.toLowerCase().contains('sink'))) {
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
         setState(() {
           _messages.add(
             ChatMessage(
-              text: 'I can definitely help with that. When are you available?',
+              text:
+                  'I can definitely help with that. When are you available?',
               isMe: false,
               time: DateTime.now(),
               type: MessageType.text,
@@ -471,7 +495,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _loadMessagesFromApi() {
-    final cid = widget.conversationId;
+    final cid = _effectiveConversationId;
     if (cid == null || _loadedFromApi) return;
     _loadedFromApi = true;
     final repo = ref.read(chatRepositoryProvider);
@@ -492,13 +516,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
       });
       _scrollToBottom();
+      // Mark conversation as read when user has opened and loaded messages.
+      repo.markAsRead(conversationId: cid);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.conversationId != null) _loadMessagesFromApi();
     final bool hasMessages = _messages.isNotEmpty;
+    final showResolveError = _resolveConversationError != null;
+    final showResolveLoading = _resolveConversationInProgress;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -590,10 +617,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: [
-          if (hasMessages)
-            ChatBanner(
+          Column(
+            children: [
+              if (showResolveError)
+                Material(
+                  color: AppColors.error.withValues(alpha: 0.15),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _resolveConversationError!,
+                            style: const TextStyle(
+                              color: AppColors.error,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setState(() {
+                              _resolveConversationError = null;
+                              _resolveConversationInProgress = false;
+                            });
+                            _resolveConversationAndLoadMessages();
+                          },
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (hasMessages)
+                ChatBanner(
               isJobCompleted: _isJobCompleted,
               jobInProgress: _jobInProgress,
               isHired: _isHired,
@@ -738,6 +800,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ],
             ),
           ),
+        ],
+      ),
+          if (showResolveLoading)
+        Positioned.fill(
+          child: Container(
+            color: Colors.black.withValues(alpha: 0.3),
+            child: const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+          ),
+        ),
         ],
       ),
     );

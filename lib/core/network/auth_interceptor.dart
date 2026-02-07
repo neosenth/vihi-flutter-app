@@ -40,8 +40,23 @@ Interceptor createAuthInterceptor({
   };
 }
 
-/// Logging interceptor for debugging
-Interceptor createLoggingInterceptor({bool enabled = true}) {
+/// Max length for logged request/response body (avoids log spam).
+const int _kMaxLogBodyLength = 2000;
+
+String _bodySummary(Object? message) {
+  if (message == null) return 'null';
+  final s = message.toString();
+  if (s.length <= _kMaxLogBodyLength) return s;
+  return '${s.substring(0, _kMaxLogBodyLength)}... (${s.length} chars)';
+}
+
+/// Logging interceptor for debugging.
+/// [enabled]: if false, no logging.
+/// [logRequestResponse]: when true, log request and response bodies (procedure + duration always logged when enabled).
+Interceptor createLoggingInterceptor({
+  bool enabled = true,
+  bool logRequestResponse = false,
+}) {
   return <I extends Object, O extends Object>(AnyFn<I, O> next) {
     return (Request<I, O> req) async {
       if (!enabled) return await next(req);
@@ -49,12 +64,20 @@ Interceptor createLoggingInterceptor({bool enabled = true}) {
       final startTime = DateTime.now();
       // ignore: avoid_print
       print('[API] → ${req.spec.procedure}');
+      if (logRequestResponse && req is UnaryRequest<I, O>) {
+        // ignore: avoid_print
+        print('[API]   request: ${_bodySummary(req.message)}');
+      }
 
       try {
         final response = await next(req);
         final duration = DateTime.now().difference(startTime).inMilliseconds;
         // ignore: avoid_print
         print('[API] ← ${req.spec.procedure} (${duration}ms)');
+        if (logRequestResponse && response is UnaryResponse<I, O>) {
+          // ignore: avoid_print
+          print('[API]   response: ${_bodySummary(response.message)}');
+        }
         return response;
       } catch (e) {
         final duration = DateTime.now().difference(startTime).inMilliseconds;

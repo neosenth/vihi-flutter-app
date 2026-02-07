@@ -36,6 +36,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get search => 'खोजें';
 
   @override
+  String get discover => 'अन्वेषण';
+
+  @override
   String get retry => 'पुनः प्रयास करें';
 
   @override

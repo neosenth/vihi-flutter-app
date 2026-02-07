@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

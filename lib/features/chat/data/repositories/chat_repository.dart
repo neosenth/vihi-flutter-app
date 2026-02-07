@@ -78,6 +78,8 @@ class ChatRepository {
     }
   }
 
+  static const int maxMessageContentLength = 4000;
+
   /// Send a text message.
   Future<ChatResult<SendMessageResponse>> sendMessage({
     required String conversationId,
@@ -87,9 +89,12 @@ class ChatRepository {
     String? mediaThumbnailUrl,
   }) async {
     try {
+      final safeContent = content.length > maxMessageContentLength
+          ? content.substring(0, maxMessageContentLength)
+          : content;
       final req = SendMessageRequest(
         conversationId: conversationId,
-        content: content,
+        content: safeContent,
         messageType: messageType,
         mediaUrl: mediaUrl ?? '',
         mediaThumbnailUrl: mediaThumbnailUrl ?? '',

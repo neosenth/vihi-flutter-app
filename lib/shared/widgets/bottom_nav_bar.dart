@@ -11,7 +11,7 @@ class BottomNavBar extends StatelessWidget {
   final int currentIndex;
 
   /// When set (e.g. from ShellRoute), tab taps use this instead of context.go.
-  /// Index is the nav bar index: 0=feed, 1=search, 3=alerts, 4=profile (2=add button).
+  /// Index is the nav bar index: 0=feed, 1=discover, 3=alerts, 4=profile (2=add button).
   final void Function(int index)? onTabTap;
 
   const BottomNavBar({super.key, required this.currentIndex, this.onTabTap});

@@ -12,3 +12,13 @@ final conversationsProvider = FutureProvider.autoDispose<GetConversationsRespons
   }
   return result.data!;
 });
+
+/// Unread counts per conversation (conversationId -> count). Use for inbox/tab badge.
+final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
+  final repo = ref.watch(chatRepositoryProvider);
+  final result = await repo.getUnreadCounts();
+  if (!result.isSuccess || result.data == null) {
+    return {};
+  }
+  return Map<String, int>.from(result.data!.unreadCounts);
+});

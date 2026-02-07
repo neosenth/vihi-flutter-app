@@ -19,7 +19,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
-import '../../features/search/presentation/screens/user_search_screen.dart';
+import '../../features/search/presentation/screens/discover_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
 import '../../features/profile/presentation/screens/profile_screen_own.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
@@ -296,7 +296,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.search,
-                builder: (context, state) => const UserSearchScreen(),
+                builder: (context, state) => const DiscoverScreen(),
               ),
               GoRoute(
                 path: AppRoutes.viewProfilePath,
@@ -385,11 +385,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.chatPath,
         pageBuilder: (context, state) {
+          final pathParams = state.pathParameters;
           final q = state.uri.queryParameters;
           return buildSlideTransition(
             context: context,
             state: state,
             child: ChatScreen(
+              otherUserId: pathParams['userId'],
               userName: q['userName'],
               userAvatar: q['userAvatar'],
             ),

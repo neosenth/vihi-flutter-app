@@ -18,70 +18,9 @@ class InboxScreen extends ConsumerStatefulWidget {
 }
 
 class _InboxScreenState extends ConsumerState<InboxScreen> {
-  // Tab state
-  bool _isBidsSelected = true;
-
   // Search state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-
-  // Data
-  final List<Map<String, dynamic>> _bidsMessages = [
-    {
-      'name': 'David K.',
-      'message': 'I will be at your place...',
-      'time': '2m',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/boy?username=david',
-      'isOnline': true,
-      'isActive': true,
-    },
-    {
-      'name': 'Alexa',
-      'message': 'Are you going to be there?',
-      'time': '1hr',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/girl?username=alexa',
-    },
-    {
-      'name': 'Marcus',
-      'message': 'Thanks!',
-      'time': '2hr',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/boy?username=marcus',
-    },
-    {
-      'name': 'Shweta',
-      'message': 'Are you available?',
-      'time': '1d',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/girl?username=shweta',
-    },
-  ];
-
-  final List<Map<String, dynamic>> _supportMessages = [
-    {
-      'name': 'Support Team',
-      'message': 'How can we help with your order?',
-      'time': '10m',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/job/operator/male',
-      'isOnline': true,
-    },
-    {
-      'name': 'Home Services Inc',
-      'message': 'Your cleaning is scheduled.',
-      'time': '3hr',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/job/doctor/female',
-    },
-    {
-      'name': 'Tech Fixers',
-      'message': 'Parts have arrived for your laptop.',
-      'time': '1d',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/job/police/male',
-    },
-    {
-      'name': 'Garden Pro',
-      'message': 'Quote for landscaping updated.',
-      'time': '2d',
-      'avatarUrl': 'https://avatar.iran.liara.run/public/job/farmer/male',
-    },
-  ];
 
   @override
   void initState() {
@@ -102,57 +41,134 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   @override
   Widget build(BuildContext context) {
     final conversationsAsync = ref.watch(conversationsProvider);
+    final unreadCountsAsync = ref.watch(unreadCountsProvider);
+    final unreadCounts = unreadCountsAsync.value ?? <String, int>{};
 
-    // Messages tab: use API conversations when available
-    final bool useApiConversations = !_isBidsSelected;
-
-    return buildBody(context, conversationsAsync, useApiConversations);
+    return conversationsAsync.when(
+      data: (response) {
+        final list = response.conversations;
+        final filtered = list.where((c) {
+          final name = _otherParticipantName(c).toLowerCase();
+          final msg = (c.lastMessage.content).toLowerCase();
+          return name.contains(_searchQuery) || msg.contains(_searchQuery);
+        }).toList();
+        return _buildScaffold(
+          context,
+          _conversationsToListItems(filtered),
+          unreadCounts: unreadCounts,
+        );
+      },
+      loading: () => _buildScaffold(context, [], isLoading: true),
+      error: (e, st) => _buildScaffoldWithError(context, e, st),
+    );
   }
 
-  Widget buildBody(
+  Widget _buildScaffoldWithError(
     BuildContext context,
-    AsyncValue<GetConversationsResponse> conversationsAsync,
-    bool useApiConversations,
+    Object error,
+    StackTrace? stackTrace,
   ) {
-    if (useApiConversations) {
-      return conversationsAsync.when(
-        data: (response) {
-          final list = response.conversations;
-          final filtered = list.where((c) {
-            final name = _otherParticipantName(c).toLowerCase();
-            final msg = (c.lastMessage?.content ?? '').toLowerCase();
-            return name.contains(_searchQuery) || msg.contains(_searchQuery);
-          }).toList();
-          return _buildScaffold(context, _conversationsToListItems(filtered));
-        },
-        loading: () => _buildScaffold(context, []),
-        error: (e, st) => _buildScaffold(context, _supportMessages),
-      );
-    }
-
-    final currentList = _bidsMessages;
-    final filteredList = currentList.where((msg) {
-      final name = msg['name'].toString().toLowerCase();
-      final message = msg['message'].toString().toLowerCase();
-      return name.contains(_searchQuery) || message.contains(_searchQuery);
-    }).toList();
-    return _buildScaffold(context, filteredList);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          context.l10n.inbox,
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                'Could not load conversations',
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                error.toString(),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              FilledButton(
+                onPressed: () {
+                  ref.invalidate(conversationsProvider);
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   String _otherParticipantName(Conversation c) {
     if (c.participants.isEmpty) return '';
-    return c.participants.first.username;
+    final p = c.participants.first;
+    return _participantDisplayName(
+      p.firstName,
+      p.lastName,
+      p.username,
+      p.userId,
+    );
+  }
+
+  /// Prefer first name + last name; else username; else short userId or "User".
+  String _participantDisplayName(
+    String? firstName,
+    String? lastName,
+    String? username,
+    String? userId,
+  ) {
+    final fullName = [firstName, lastName]
+        .where((s) => s != null && s.isNotEmpty)
+        .join(' ')
+        .trim();
+    if (fullName.isNotEmpty) return fullName;
+    if (username != null && username.isNotEmpty) return username;
+    if (userId == null || userId.isEmpty) return 'User';
+    return userId.length > 12 ? '${userId.substring(0, 8)}…' : userId;
   }
 
   List<Map<String, dynamic>> _conversationsToListItems(List<Conversation> list) {
     return list.map((c) {
       final other = c.participants.isNotEmpty ? c.participants.first : null;
       final last = c.lastMessage;
-      final createdAt = last?.createdAt;
-      final int? ms = createdAt != null ? createdAt.toInt() : null;
+      final createdAt = last.createdAt;
+      final int? ms = createdAt != 0 ? createdAt.toInt() : null;
       return {
-        'name': other?.username ?? 'Unknown',
-        'message': last?.content ?? '',
+        'name': _participantDisplayName(
+          other?.firstName,
+          other?.lastName,
+          other?.username,
+          other?.userId,
+        ),
+        'message': last.content,
         'time': _formatMessageTime(ms),
         'avatarUrl': (other != null && other.avatarUrl.isNotEmpty) ? other.avatarUrl : 'https://avatar.iran.liara.run/public',
         'conversationId': c.id,
@@ -172,7 +188,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     return '${(diff.inDays / 7).floor()}w';
   }
 
-  Widget _buildScaffold(BuildContext context, List<Map<String, dynamic>> list) {
+  Widget _buildScaffold(
+    BuildContext context,
+    List<Map<String, dynamic>> list, {
+    bool isLoading = false,
+    Map<String, int> unreadCounts = const {},
+  }) {
+    final totalUnread =
+        unreadCounts.values.fold<int>(0, (sum, count) => sum + count);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -183,13 +206,37 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
-        title: Text(
-          context.l10n.inbox,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              context.l10n.inbox,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (totalUnread > 0) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  totalUnread > 99 ? '99+' : totalUnread.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         centerTitle: true,
       ),
@@ -225,115 +272,23 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
           const SizedBox(height: AppSpacing.md),
 
-          // Custom Tab Bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _isBidsSelected = true;
-                          _searchController
-                              .clear(); // Clear search on tab switch
-                        });
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: _isBidsSelected
-                              ? AppColors.surface
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: _isBidsSelected
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Bids',
-                          style: TextStyle(
-                            color: _isBidsSelected
-                                ? AppColors.textPrimary
-                                : AppColors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _isBidsSelected = false;
-                          _searchController
-                              .clear(); // Clear search on tab switch
-                        });
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: !_isBidsSelected
-                              ? AppColors.surface
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: !_isBidsSelected
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Messages',
-                          style: TextStyle(
-                            color: !_isBidsSelected
-                                ? AppColors.textPrimary
-                                : AppColors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: AppSpacing.md),
-
           // Message List
           Expanded(
-            child: list.isEmpty
-                ? Center(child: Text(context.l10n.noChatsYet))
-                : ListView.builder(
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : list.isEmpty
+                    ? Center(child: Text(context.l10n.noChatsYet))
+                    : ListView.builder(
                     padding: EdgeInsets.zero,
                     itemCount: list.length,
                     itemBuilder: (context, index) {
                       final msg = list[index];
                       final conversationId = msg['conversationId'] as String?;
                       final otherUserId = msg['otherUserId'] as String?;
+                      final unreadCount =
+                          conversationId != null
+                              ? (unreadCounts[conversationId] ?? 0)
+                              : 0;
                       return _buildMessageItem(
                         context,
                         name: msg['name'] as String,
@@ -344,6 +299,21 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                         isActive: msg['isActive'] as bool? ?? false,
                         conversationId: conversationId,
                         otherUserId: otherUserId,
+                        unreadCount: unreadCount,
+                        onTap: () async {
+                          await context.push(
+                            AppRoutes.chat,
+                            extra: {
+                              'userName': msg['name'],
+                              'userAvatar': msg['avatarUrl'],
+                              if (conversationId != null) 'conversationId': conversationId,
+                              if (otherUserId != null) 'otherUserId': otherUserId,
+                            },
+                          );
+                          if (context.mounted) {
+                            ref.invalidate(unreadCountsProvider);
+                          }
+                        },
                       );
                     },
                   ),
@@ -363,23 +333,29 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     bool isActive = false,
     String? conversationId,
     String? otherUserId,
+    int unreadCount = 0,
+    VoidCallback? onTap,
   }) {
+    final hasUnread = unreadCount > 0;
     return GestureDetector(
-      onTap: () {
-        context.push(
-          AppRoutes.chat,
-          extra: {
-            'userName': name,
-            'userAvatar': avatarUrl,
-            if (conversationId != null) 'conversationId': conversationId,
-            if (otherUserId != null) 'otherUserId': otherUserId,
+      onTap: onTap ??
+          () {
+            context.push(
+              AppRoutes.chat,
+              extra: {
+                'userName': name,
+                'userAvatar': avatarUrl,
+                if (conversationId != null) 'conversationId': conversationId,
+                if (otherUserId != null) 'otherUserId': otherUserId,
+              },
+            );
           },
-        );
-      },
       child: Container(
-        color: isActive
-            ? AppColors.primary.withValues(alpha: 0.08)
-            : Colors.transparent,
+        color: hasUnread
+            ? AppColors.primary.withValues(alpha: 0.06)
+            : (isActive
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : Colors.transparent),
         child: IntrinsicHeight(
           child: Row(
             children: [
@@ -449,20 +425,48 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                   ),
                                 ),
                                 Row(
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
                                       time,
                                       style: TextStyle(
-                                        color: isActive
+                                        color: (isActive || hasUnread)
                                             ? AppColors.primary
                                             : AppColors.textSecondary,
                                         fontSize: 12,
-                                        fontWeight: isActive
+                                        fontWeight: (isActive || hasUnread)
                                             ? FontWeight.bold
                                             : FontWeight.normal,
                                       ),
                                     ),
-                                    if (isActive) ...[
+                                    if (hasUnread) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        constraints: const BoxConstraints(
+                                          minWidth: 20,
+                                          minHeight: 20,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary,
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          unreadCount > 99
+                                              ? '99+'
+                                              : unreadCount.toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ] else if (isActive) ...[
                                       const SizedBox(width: 6),
                                       Container(
                                         width: 8,
@@ -481,10 +485,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                             Text(
                               message,
                               style: TextStyle(
-                                color: isActive
+                                color: (isActive || hasUnread)
                                     ? AppColors.textPrimary
                                     : AppColors.textSecondary,
-                                fontWeight: isActive
+                                fontWeight: (isActive || hasUnread)
                                     ? FontWeight.w600
                                     : FontWeight.normal,
                                 fontSize: 14,

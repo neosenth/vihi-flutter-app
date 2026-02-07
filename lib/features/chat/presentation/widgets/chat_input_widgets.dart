@@ -55,7 +55,9 @@ class ChatInputField extends StatelessWidget {
               ),
               child: TextField(
                 controller: controller,
+                maxLength: 4000,
                 decoration: InputDecoration(
+                  counterText: '',
                   hintText: 'Type a message...',
                   hintStyle: const TextStyle(
                     color: AppColors.textTertiary,

@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
+  String get discover => 'Discover';
+
+  @override
   String get retry => 'Retry';
 
   @override

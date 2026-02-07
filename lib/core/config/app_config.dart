@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Environment configuration
@@ -13,12 +14,15 @@ class AppConfig {
   final String apiBaseUrl;
   final String appName;
   final bool enableLogging;
+  /// When true, log request and response bodies for all API calls (env: LOG_API_REQUESTS, default false).
+  final bool enableApiRequestLogging;
 
   const AppConfig({
     required this.environment,
     required this.apiBaseUrl,
     required this.appName,
     required this.enableLogging,
+    this.enableApiRequestLogging = false,
   });
 
   /// Development configuration
@@ -27,6 +31,7 @@ class AppConfig {
     apiBaseUrl: 'https://dev-api.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: true,
+    enableApiRequestLogging: false,
   );
 
   /// Staging configuration
@@ -35,6 +40,7 @@ class AppConfig {
     apiBaseUrl: 'https://staging-api.vihi.neosenth.com',
     appName: 'ViHi Staging',
     enableLogging: true,
+    enableApiRequestLogging: false,
   );
 
   /// Production configuration
@@ -43,6 +49,7 @@ class AppConfig {
     apiBaseUrl: 'https://api.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: false,
+    enableApiRequestLogging: false,
   );
 
   bool get isDevelopment => environment == Environment.development;
@@ -50,8 +57,29 @@ class AppConfig {
   bool get isProduction => environment == Environment.production;
 }
 
+/// Parses LOG_API_REQUESTS from env: "1", "true", "yes" (case-insensitive) → true; default false.
+bool _parseLogApiRequestsFromEnv() {
+  final fromDotenv = dotenv.env['LOG_API_REQUESTS']?.trim().toLowerCase();
+  if (fromDotenv == '1' || fromDotenv == 'true' || fromDotenv == 'yes') {
+    return true;
+  }
+  final fromDefine = String.fromEnvironment(
+    'LOG_API_REQUESTS',
+    defaultValue: '',
+  ).trim().toLowerCase();
+  return fromDefine == '1' || fromDefine == 'true' || fromDefine == 'yes';
+}
+
 /// Provider for app configuration
 final appConfigProvider = Provider<AppConfig>((ref) {
   // TODO: Switch based on build flavor or environment variables
-  return AppConfig.development;
+  final base = AppConfig.development;
+  final enableApiRequestLogging = _parseLogApiRequestsFromEnv();
+  return AppConfig(
+    environment: base.environment,
+    apiBaseUrl: base.apiBaseUrl,
+    appName: base.appName,
+    enableLogging: base.enableLogging,
+    enableApiRequestLogging: enableApiRequestLogging,
+  );
 });

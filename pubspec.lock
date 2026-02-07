@@ -1790,11 +1790,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.46"
-      resolved-ref: fe272e81e2a8c009fdfb61286520a57f31b2bb52
+      ref: "v0.0.51"
+      resolved-ref: "34c070ffb7f939f9012c28d1e1458cbc416bfad6"
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.46"
+    version: "0.0.51"
   vm_service:
     dependency: transitive
     description:
