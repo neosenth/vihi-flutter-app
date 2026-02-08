@@ -14,6 +14,7 @@ import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
+import 'features/chat/presentation/providers/chat_providers.dart';
 import 'shared/providers/auth_state_provider.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
@@ -23,7 +24,7 @@ class VihiApp extends ConsumerStatefulWidget {
   ConsumerState<VihiApp> createState() => _VihiAppState();
 }
 
-class _VihiAppState extends ConsumerState<VihiApp> {
+class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   static bool _notificationHandlerRegistered = false;
 
   late final AppBackButtonDispatcher _backDispatcher;
@@ -31,6 +32,7 @@ class _VihiAppState extends ConsumerState<VihiApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     // Initialize custom back button dispatcher
     _backDispatcher = AppBackButtonDispatcher(
@@ -51,8 +53,25 @@ class _VihiAppState extends ConsumerState<VihiApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _backDispatcher.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final connection = ref.read(chatStreamConnectionProvider);
+    if (connection == null) return;
+    switch (state) {
+      case AppLifecycleState.paused:
+        connection.pause();
+        break;
+      case AppLifecycleState.resumed:
+        connection.resume();
+        break;
+      default:
+        break;
+    }
   }
 
   void _showExitSnackbar() {
@@ -61,7 +80,9 @@ class _VihiAppState extends ConsumerState<VihiApp> {
     if (ctx != null && ctx.mounted) {
       ScaffoldMessenger.of(ctx).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(ctx)?.tapAgainToExit ?? 'Tap again to exit'),
+          content: Text(
+            AppLocalizations.of(ctx)?.tapAgainToExit ?? 'Tap again to exit',
+          ),
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -73,6 +94,9 @@ class _VihiAppState extends ConsumerState<VihiApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
+    // Keep chat stream connection alive when logged in so MessageStream is registered
+    // and the user receives real-time messages (inbox + chat screen).
+    ref.watch(chatStreamConnectionProvider);
 
     // Register notification tap handler once (router is ready after first frame)
     if (!_notificationHandlerRegistered) {

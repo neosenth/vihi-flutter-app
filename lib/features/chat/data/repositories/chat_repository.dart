@@ -154,6 +154,12 @@ class ChatRepository {
       return ChatResult.failure(e.toString());
     }
   }
+
+  /// Opens the bidirectional MessageStream. Pass an input stream (e.g. empty or broadcast for receive-only).
+  /// Returns the server stream of ChatEvents. Caller must listen and handle reconnection.
+  Stream<ChatEvent> openMessageStream(Stream<ChatEvent> request) {
+    return _client.messageStream(request);
+  }
 }
 
 /// Provider for ChatRepository

@@ -1,7 +1,5 @@
-import 'dart:io' as io;
-
 import 'package:connectrpc/connect.dart';
-import 'package:connectrpc/io.dart';
+import 'package:connectrpc/http2.dart';
 import 'package:connectrpc/protobuf.dart';
 import 'package:connectrpc/protocol/connect.dart' as protocol;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +21,7 @@ void setGlobalLogoutCallback(Future<void> Function() callback) {
 final baseTransportProvider = Provider<Transport>((ref) {
   final config = ref.watch(appConfigProvider);
 
-  final httpClient = createHttpClient(io.HttpClient());
+  final httpClient = createHttpClient();
 
   return protocol.Transport(
     baseUrl: config.apiBaseUrl,
@@ -55,8 +53,8 @@ final transportProvider = Provider<Transport>((ref) {
   final storage = ref.watch(authStorageProvider);
   final tokenRefreshService = ref.watch(tokenRefreshServiceProvider);
 
-  // Create HTTP client
-  final httpClient = createHttpClient(io.HttpClient());
+  // Create HTTP/2 client (required for bidi streaming e.g. MessageStream)
+  final httpClient = createHttpClient();
 
   // Create interceptors
   final interceptors = <Interceptor>[

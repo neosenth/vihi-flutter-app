@@ -8,7 +8,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../providers/chat_providers.dart';
+import '../providers/inbox_state_notifier.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
@@ -40,27 +40,36 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final conversationsAsync = ref.watch(conversationsProvider);
-    final unreadCountsAsync = ref.watch(unreadCountsProvider);
-    final unreadCounts = unreadCountsAsync.value ?? <String, int>{};
+    final mergedAsync = ref.watch(inboxMergedProvider);
 
-    return conversationsAsync.when(
-      data: (response) {
-        final list = response.conversations;
+    return mergedAsync.when(
+      data: (merged) {
+        final list = merged.sortedConversations;
+        final overrides = merged.lastMessageOverrides;
+        final unreadCounts = merged.unreadCounts;
         final filtered = list.where((c) {
           final name = _otherParticipantName(c).toLowerCase();
-          final msg = (c.lastMessage.content).toLowerCase();
+          final msg = (_lastContent(c, overrides)).toLowerCase();
           return name.contains(_searchQuery) || msg.contains(_searchQuery);
         }).toList();
         return _buildScaffold(
           context,
-          _conversationsToListItems(filtered),
+          _conversationsToListItems(filtered, unreadCounts, overrides),
           unreadCounts: unreadCounts,
+          isRefreshing: merged.isRefreshing,
+          onRefresh: () =>
+              ref.read(inboxStateNotifierProvider.notifier).refresh(),
         );
       },
-      loading: () => _buildScaffold(context, [], isLoading: true),
+      loading: () => _buildScaffold(context, [], isLoading: false),
       error: (e, st) => _buildScaffoldWithError(context, e, st),
     );
+  }
+
+  String _lastContent(Conversation c, Map<String, LastMessageDelta> overrides) {
+    final delta = overrides[c.id];
+    if (delta != null) return delta.content;
+    return c.lastMessage.content;
   }
 
   Widget _buildScaffoldWithError(
@@ -116,7 +125,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               const SizedBox(height: AppSpacing.lg),
               FilledButton(
                 onPressed: () {
-                  ref.invalidate(conversationsProvider);
+                  ref.read(inboxStateNotifierProvider.notifier).refresh();
                 },
                 child: const Text('Retry'),
               ),
@@ -155,12 +164,21 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     return userId.length > 12 ? '${userId.substring(0, 8)}…' : userId;
   }
 
-  List<Map<String, dynamic>> _conversationsToListItems(List<Conversation> list) {
+  List<Map<String, dynamic>> _conversationsToListItems(
+    List<Conversation> list,
+    Map<String, int> unreadCounts,
+    Map<String, LastMessageDelta> overrides,
+  ) {
     return list.map((c) {
       final other = c.participants.isNotEmpty ? c.participants.first : null;
-      final last = c.lastMessage;
-      final createdAt = last.createdAt;
-      final int? ms = createdAt != 0 ? createdAt.toInt() : null;
+      final delta = overrides[c.id];
+      final String messageContent =
+          delta?.content ?? c.lastMessage.content;
+      final int? ms = delta != null
+          ? delta.createdAt
+          : (c.lastMessage.createdAt != 0
+              ? c.lastMessage.createdAt.toInt()
+              : null);
       return {
         'name': _participantDisplayName(
           other?.firstName,
@@ -168,7 +186,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           other?.username,
           other?.userId,
         ),
-        'message': last.content,
+        'message': messageContent,
         'time': _formatMessageTime(ms),
         'avatarUrl': (other != null && other.avatarUrl.isNotEmpty) ? other.avatarUrl : 'https://avatar.iran.liara.run/public',
         'conversationId': c.id,
@@ -192,7 +210,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     BuildContext context,
     List<Map<String, dynamic>> list, {
     bool isLoading = false,
+    bool isRefreshing = false,
     Map<String, int> unreadCounts = const {},
+    Future<void> Function()? onRefresh,
   }) {
     final totalUnread =
         unreadCounts.values.fold<int>(0, (sum, count) => sum + count);
@@ -206,6 +226,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
           onPressed: () => context.pop(),
         ),
+        bottom: isRefreshing
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: LinearProgressIndicator(
+                  backgroundColor: Colors.transparent,
+                ),
+              )
+            : null,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -276,9 +304,17 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           Expanded(
             child: isLoading
                 ? const Center(child: CircularProgressIndicator())
-                : list.isEmpty
-                    ? Center(child: Text(context.l10n.noChatsYet))
-                    : ListView.builder(
+                : RefreshIndicator(
+                    onRefresh: onRefresh ?? () async {},
+                    child: list.isEmpty
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              const SizedBox(height: 300),
+                              Center(child: Text(context.l10n.noChatsYet)),
+                            ],
+                          )
+                        : ListView.builder(
                     padding: EdgeInsets.zero,
                     itemCount: list.length,
                     itemBuilder: (context, index) {
@@ -311,12 +347,13 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                             },
                           );
                           if (context.mounted) {
-                            ref.invalidate(unreadCountsProvider);
+                            ref.read(inboxStateNotifierProvider.notifier).refresh();
                           }
                         },
                       );
                     },
                   ),
+                ),
           ),
         ],
       ),

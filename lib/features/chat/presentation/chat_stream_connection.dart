@@ -1,0 +1,249 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
+
+import '../data/repositories/chat_repository.dart';
+import '../domain/entities/chat_message.dart';
+
+/// Connection state for the real-time message stream (for UI indicators).
+enum ChatStreamConnectionState {
+  connecting,
+  connected,
+  reconnecting,
+  disconnected,
+}
+
+/// Event emitted when a message is received via the real-time stream.
+class ChatStreamMessageEvent {
+  final String conversationId;
+  final chatv1.Message message;
+  final bool isFromMe;
+
+  const ChatStreamMessageEvent({
+    required this.conversationId,
+    required this.message,
+    required this.isFromMe,
+  });
+}
+
+/// Converts a stream Message to a domain ChatMessage.
+ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe) {
+  final ms = m.createdAt.toInt();
+  MessageType type = MessageType.text;
+  if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_IMAGE) {
+    type = MessageType.image;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_LOCATION) {
+    type = MessageType.location;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
+    type = MessageType.document;
+  }
+  return ChatMessage(
+    id: m.id.isEmpty ? null : m.id,
+    text: m.content,
+    isMe: isMe,
+    time: DateTime.fromMillisecondsSinceEpoch(ms),
+    type: type,
+    data: m.mediaUrl.isNotEmpty
+        ? {'path': m.mediaUrl, 'thumbnail': m.mediaThumbnailUrl}
+        : null,
+  );
+}
+
+/// Callback when a message is received: (conversationId, content, createdAtMs, isFromMe).
+/// Used for optimized inbox updates (apply delta without refetch).
+typedef OnMessageReceived = void Function(
+  String conversationId,
+  String content,
+  int createdAtMs,
+  bool isFromMe,
+);
+
+/// Holds the real-time message stream connection and broadcasts incoming
+/// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
+///
+/// Reconnects automatically on any disconnect: network loss, server close, timeout, EOF, etc.
+/// Uses exponential backoff with jitter; resets backoff after connection is stable.
+class ChatStreamConnection {
+  ChatStreamConnection({
+    required this.currentUserId,
+    required this.onMessageReceived,
+  });
+
+  final String currentUserId;
+  final OnMessageReceived onMessageReceived;
+  final StreamController<ChatStreamMessageEvent> _eventController =
+      StreamController<ChatStreamMessageEvent>.broadcast();
+  final StreamController<void> _reconnectedController =
+      StreamController<void>.broadcast();
+
+  StreamSubscription<chatv1.ChatEvent>? _subscription;
+  StreamController<chatv1.ChatEvent>? _requestController;
+  Timer? _stableConnectionTimer;
+  bool _active = true;
+  int _backoffMs = 1000;
+  static const int _maxBackoffMs = 30000;
+  static const int _stableConnectionDelayMs = 5000;
+  static const double _backoffJitterFraction = 0.2;
+  ChatRepository? _repo;
+
+  final ValueNotifier<ChatStreamConnectionState> _connectionStateNotifier =
+      ValueNotifier(ChatStreamConnectionState.disconnected);
+
+  /// Stream of incoming message events (for the chat screen to subscribe by conversation).
+  Stream<ChatStreamMessageEvent> get events => _eventController.stream;
+
+  /// Fires once each time the stream reconnects (e.g. after error/done). Chat screen can refetch messages.
+  Stream<void> get reconnected => _reconnectedController.stream;
+
+  /// Current connection state (for UI: show "Reconnecting…" when [ChatStreamConnectionState.reconnecting]).
+  ValueListenable<ChatStreamConnectionState> get connectionState =>
+      _connectionStateNotifier;
+
+  /// Starts the MessageStream and listens for events. Calls [onMessageReceived]
+  /// on each message_sent so the inbox can apply deltas in place.
+  /// Reconnects automatically on disconnect (network, server close, etc.).
+  void start(ChatRepository repo) {
+    _repo = repo;
+    _active = true;
+    _runLoop(repo);
+  }
+
+  /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
+  void pause() {
+    _active = false;
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+    _subscription?.cancel();
+    _subscription = null;
+    _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
+  }
+
+  /// Resumes the stream after [pause] (e.g. app foregrounded).
+  void resume() {
+    if (_repo == null) return;
+    _active = true;
+    _runLoop(_repo!);
+  }
+
+  void _setState(ChatStreamConnectionState state) {
+    if (_connectionStateNotifier.value != state) {
+      _connectionStateNotifier.value = state;
+    }
+  }
+
+  /// Backoff delay with jitter to avoid thundering herd on reconnect.
+  int _backoffDelayMs() {
+    final jitter = _backoffMs * _backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
+    return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
+  }
+
+  Future<void> _runLoop(ChatRepository repo) async {
+    while (_active) {
+      _setState(ChatStreamConnectionState.connecting);
+      _stableConnectionTimer?.cancel();
+      _stableConnectionTimer = null;
+      // Keep request stream open so the server stays in Receive() loop. Using
+      // Stream.empty() would close the request immediately and cause server EOF.
+      _requestController = StreamController<chatv1.ChatEvent>.broadcast();
+      try {
+        final responseStream =
+            repo.openMessageStream(_requestController!.stream);
+        _subscription = responseStream.listen(
+          _handleEvent,
+          onError: (Object e, StackTrace st) {
+            if (kDebugMode) {
+              debugPrint('ChatStream error: $e');
+            }
+          },
+          onDone: () {
+            if (_active) {
+              if (kDebugMode) {
+                debugPrint('ChatStream done, reconnecting in ${_backoffMs}ms');
+              }
+            }
+          },
+          cancelOnError: false,
+        );
+        // Consider connection stable after a delay; reset backoff so next disconnect doesn't use long delay.
+        _stableConnectionTimer = Timer(
+          const Duration(milliseconds: _stableConnectionDelayMs),
+          () {
+            if (_active && _subscription != null) {
+              _setState(ChatStreamConnectionState.connected);
+              _backoffMs = 1000;
+            }
+            _stableConnectionTimer = null;
+          },
+        );
+        await _subscription!.asFuture();
+      } catch (e, st) {
+        if (kDebugMode) {
+          debugPrint('ChatStream exception: $e $st');
+        }
+      }
+      _stableConnectionTimer?.cancel();
+      _stableConnectionTimer = null;
+      if (!_active) break;
+      _subscription = null;
+      await _requestController?.close();
+      _requestController = null;
+
+      _setState(ChatStreamConnectionState.reconnecting);
+      final delayMs = _backoffDelayMs();
+      if (kDebugMode) {
+        debugPrint('ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)');
+      }
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+      if (!_active) break;
+      if (!_reconnectedController.isClosed) {
+        _reconnectedController.add(null);
+      }
+      if (_backoffMs < _maxBackoffMs) {
+        _backoffMs = (_backoffMs * 2).clamp(0, _maxBackoffMs);
+      }
+    }
+    _setState(ChatStreamConnectionState.disconnected);
+  }
+
+  void _handleEvent(chatv1.ChatEvent event) {
+    if (!event.hasMessageSent()) return;
+    final message = event.messageSent.message;
+    final conversationId = message.conversationId;
+    if (conversationId.isEmpty) return;
+    final isFromMe = message.senderId == currentUserId;
+    _backoffMs = 1000;
+    _setState(ChatStreamConnectionState.connected);
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+
+    if (!_eventController.isClosed) {
+      _eventController.add(ChatStreamMessageEvent(
+        conversationId: conversationId,
+        message: message,
+        isFromMe: isFromMe,
+      ));
+    }
+
+    onMessageReceived(
+      conversationId,
+      message.content,
+      message.createdAt.toInt(),
+      isFromMe,
+    );
+  }
+
+  void dispose() {
+    _active = false;
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+    _subscription?.cancel();
+    _subscription = null;
+    _requestController?.close();
+    _requestController = null;
+    _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
+    _eventController.close();
+    _reconnectedController.close();
+  }
+}

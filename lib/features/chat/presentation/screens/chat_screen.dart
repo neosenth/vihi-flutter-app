@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +20,7 @@ import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../domain/entities/chat_message.dart';
+import '../chat_stream_connection.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
 import '../widgets/chat_input_widgets.dart';
@@ -31,8 +34,9 @@ import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 import '../widgets/dialogs/verification_dialog.dart';
-import '../widgets/message_bubbles/connection_request_bubble.dart';
 import '../widgets/message_bubbles/document_message_bubble.dart';
+import '../providers/chat_providers.dart';
+import '../providers/inbox_state_notifier.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/misc_message_bubbles.dart';
@@ -63,6 +67,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
   bool _loadedFromApi = false;
+  bool _isLoadingMessagesInBackground = false;
+  StreamSubscription<ChatStreamMessageEvent>? _streamSubscription;
+  StreamSubscription<void>? _reconnectedSubscription;
 
   /// Resolved from getOrCreateConversation when opening by otherUserId (e.g. from profile).
   String? _resolvedConversationId;
@@ -75,12 +82,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isHired = false;
   bool _jobInProgress = false;
   bool _isJobSeeker = false;
-  bool _isConnectionAccepted = false;
   bool _isJobCompleted = false;
 
   /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
   String? get _effectiveConversationId =>
       widget.conversationId ?? _resolvedConversationId;
+
+  /// Cache key for messages: conversationId or "user:$otherUserId" before resolve.
+  String? get _effectiveCacheKey {
+    final cid = _effectiveConversationId;
+    if (cid != null) return cid;
+    final uid = widget.otherUserId?.trim();
+    if (uid != null && uid.isNotEmpty) return 'user:$uid';
+    return null;
+  }
 
   @override
   void initState() {
@@ -93,7 +108,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     if (widget.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _loadMessagesFromApi();
+        _hydrateFromCacheThenLoad();
       });
     } else if (widget.otherUserId != null &&
         widget.otherUserId!.trim().isNotEmpty) {
@@ -103,9 +118,37 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  /// Show cached messages immediately, then fetch in background (instant UI).
+  void _hydrateFromCacheThenLoad() {
+    final key = _effectiveCacheKey;
+    if (key != null && mounted) {
+      final cached = ref.read(conversationMessagesProvider(key));
+      if (cached.isNotEmpty) {
+        setState(() {
+          _messages.clear();
+          _messages.addAll(cached);
+        });
+        _scrollToBottom(animated: false);
+      }
+    }
+    _loadMessagesFromApi();
+  }
+
   Future<void> _resolveConversationAndLoadMessages() async {
     final otherUserId = widget.otherUserId!.trim();
     if (_resolveConversationInProgress || otherUserId.isEmpty) return;
+    // Hydrate from cache for "user:$otherUserId" so we show previous state immediately.
+    final userKey = 'user:$otherUserId';
+    if (mounted) {
+      final cached = ref.read(conversationMessagesProvider(userKey));
+      if (cached.isNotEmpty) {
+        setState(() {
+          _messages.clear();
+          _messages.addAll(cached);
+        });
+        _scrollToBottom(animated: false);
+      }
+    }
     setState(() {
       _resolveConversationInProgress = true;
       _resolveConversationError = null;
@@ -115,6 +158,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
       final cid = result.data!.conversation.id;
+      ref.read(chatMessagesCacheProvider.notifier).copyKey(userKey, cid);
       setState(() {
         _resolvedConversationId = cid;
         _resolveConversationInProgress = false;
@@ -138,9 +182,37 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _streamSubscription?.cancel();
+    _reconnectedSubscription?.cancel();
     _textController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _refetchMessagesAfterReconnect() {
+    if (_effectiveConversationId == null) return;
+    _loadedFromApi = false;
+    _loadMessagesFromApi();
+  }
+
+  void _onStreamMessage(ChatStreamMessageEvent event) {
+    if (event.conversationId != _effectiveConversationId) return;
+    if (event.message.id.isNotEmpty &&
+        _messages.any((m) => m.id == event.message.id)) {
+      return;
+    }
+    if (!mounted) return;
+    final msg = chatMessageFromProto(event.message, event.isFromMe);
+    setState(() {
+      _messages.add(msg);
+    });
+    ref.read(chatMessagesCacheProvider.notifier).appendMessage(event.conversationId, msg);
+    _scrollToBottom();
+    if (!event.isFromMe) {
+      ref.read(chatRepositoryProvider).markAsRead(
+            conversationId: event.conversationId,
+          );
+    }
   }
 
   void _sendMessage(
@@ -152,21 +224,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final isFirstMessageSent = !_messages.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
+    final sentMessage = ChatMessage(
+      text: text,
+      isMe: true,
+      time: DateTime.now(),
+      type: type,
+      data: data,
+    );
 
     setState(() {
-      _messages.add(
-        ChatMessage(
-          text: text,
-          isMe: true,
-          time: DateTime.now(),
-          type: type,
-          data: data,
-        ),
-      );
+      _messages.add(sentMessage);
       _textController.clear();
       _isTyping = false;
       _showAttributes = false;
     });
+    final cacheKey = _effectiveCacheKey;
+    if (cacheKey != null) {
+      ref.read(chatMessagesCacheProvider.notifier).appendMessage(cacheKey, sentMessage);
+    }
 
     _scrollToBottom();
 
@@ -209,16 +284,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
+  /// [animated] false: jump to bottom immediately (use when opening chat so list doesn't scroll from top).
+  void _scrollToBottom({bool animated = true}) {
+    void doScroll() {
+      if (!_scrollController.hasClients) return;
+      final extent = _scrollController.position.maxScrollExtent;
+      if (animated) {
         _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
+          extent,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
+      } else {
+        _scrollController.jumpTo(extent);
       }
-    });
+    }
+
+    if (animated) {
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted) doScroll();
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) doScroll();
+      });
+    }
   }
 
   Future<void> _handleMedia() async {
@@ -439,7 +529,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           if (confirmed == true && mounted) {
             setState(() {
-              _isConnectionAccepted = true;
               _isHired = true;
               // Add the Hired bubble to the chat
               _messages.add(
@@ -488,6 +577,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     BlockDialog.show(
       context,
       onBlock: () {
+        ref.read(inboxStateNotifierProvider.notifier).refresh();
         context.pop(); // Go back from chat
         AppSnackbar.show(context, message: 'User blocked');
       },
@@ -498,31 +588,60 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final cid = _effectiveConversationId;
     if (cid == null || _loadedFromApi) return;
     _loadedFromApi = true;
+    if (_messages.isNotEmpty) {
+      setState(() => _isLoadingMessagesInBackground = true);
+    }
     final repo = ref.read(chatRepositoryProvider);
     final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
     repo.getMessages(cid).then((result) {
-      if (!mounted || !result.isSuccess || result.data == null) return;
+      if (!mounted) return;
+      setState(() => _isLoadingMessagesInBackground = false);
+      if (!result.isSuccess || result.data == null) return;
       final list = result.data!.messages;
+      final domainList = <ChatMessage>[];
+      for (final chatpb.Message m in list) {
+        final ms = m.createdAt.toInt();
+        domainList.add(ChatMessage(
+          id: m.id.isEmpty ? null : m.id,
+          text: m.content,
+          isMe: m.senderId == currentUserId,
+          time: DateTime.fromMillisecondsSinceEpoch(ms),
+          type: MessageType.text,
+        ));
+      }
+      ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, domainList);
       setState(() {
         _messages.clear();
-        for (final chatpb.Message m in list) {
-          final ms = m.createdAt.toInt();
-          _messages.add(ChatMessage(
-            text: m.content,
-            isMe: m.senderId == currentUserId,
-            time: DateTime.fromMillisecondsSinceEpoch(ms),
-            type: MessageType.text,
-          ));
-        }
+        _messages.addAll(domainList);
       });
-      _scrollToBottom();
-      // Mark conversation as read when user has opened and loaded messages.
+      _scrollToBottom(animated: false);
       repo.markAsRead(conversationId: cid);
+    });
+  }
+
+  void _ensureSubscribedToStream(ChatStreamConnection? connection) {
+    if (connection == null || _streamSubscription != null || !mounted) return;
+    _streamSubscription = connection.events.listen(_onStreamMessage);
+    _reconnectedSubscription?.cancel();
+    _reconnectedSubscription = connection.reconnected.listen((_) {
+      _refetchMessagesAfterReconnect();
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final connection = ref.watch(chatStreamConnectionProvider);
+    // Subscribe when we have a connection and no subscription (first open or after navigate back).
+    // ref.listen doesn't fire for initial value or when value is unchanged, so we use watch + callback.
+    if (connection != null && _streamSubscription == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final c = ref.read(chatStreamConnectionProvider);
+        if (c != null && _streamSubscription == null) {
+          _ensureSubscribedToStream(c);
+        }
+      });
+    }
     final bool hasMessages = _messages.isNotEmpty;
     final showResolveError = _resolveConversationError != null;
     final showResolveLoading = _resolveConversationInProgress;
@@ -533,12 +652,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         titleSpacing: 0,
         backgroundColor: AppColors.surface,
         elevation: 0,
+        bottom: (showResolveLoading || _isLoadingMessagesInBackground)
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: LinearProgressIndicator(
+                  backgroundColor: Colors.transparent,
+                ),
+              )
+            : null,
         leading: IconButton(
           icon: const Icon(
             Iconsax.arrow_left_copy,
             color: AppColors.iconPrimary,
           ),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            ref.read(inboxStateNotifierProvider.notifier).refresh();
+            context.pop();
+          },
         ),
         title: Row(
           children: [
@@ -749,14 +879,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (!_isConnectionAccepted && hasMessages)
-                  ConnectionRequestBubble(
-                    onAllow: () => setState(() => _isConnectionAccepted = true),
-                    onBlock: _showBlockDialog,
-                  ),
-
-                if ((_isConnectionAccepted && !_isJobCompleted) ||
-                    !hasMessages) ...[
+                if (!_isJobCompleted) ...[
                   if (_showAttributes)
                     AttachmentMenu(
                       onMediaTap: _handleMedia,
@@ -783,8 +906,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   const SizedBox(height: AppSpacing.md),
                 ],
 
-                if (_isConnectionAccepted || !hasMessages)
-                  ChatInputField(
+                ChatInputField(
                     controller: _textController,
                     onSendMessage: (text) => _sendMessage(text),
                     onToggleAttachments: () =>
@@ -802,15 +924,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ],
       ),
-          if (showResolveLoading)
-        Positioned.fill(
-          child: Container(
-            color: Colors.black.withValues(alpha: 0.3),
-            child: const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-          ),
-        ),
         ],
       ),
     );
