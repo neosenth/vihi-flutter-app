@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/safe_url.dart';
 import '../providers/inbox_state_notifier.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
@@ -44,17 +46,28 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     return mergedAsync.when(
       data: (merged) {
-        final list = merged.sortedConversations;
-        final overrides = merged.lastMessageOverrides;
         final unreadCounts = merged.unreadCounts;
-        final filtered = list.where((c) {
-          final name = _otherParticipantName(c).toLowerCase();
-          final msg = (_lastContent(c, overrides)).toLowerCase();
-          return name.contains(_searchQuery) || msg.contains(_searchQuery);
-        }).toList();
+        final List<Map<String, dynamic>> listItems;
+        if (merged.restoredListItems != null && merged.restoredListItems!.isNotEmpty) {
+          final filtered = merged.restoredListItems!.where((item) {
+            final name = (item['name'] as String? ?? '').toLowerCase();
+            final msg = (item['message'] as String? ?? '').toLowerCase();
+            return name.contains(_searchQuery) || msg.contains(_searchQuery);
+          }).toList();
+          listItems = filtered;
+        } else {
+          final list = merged.sortedConversations;
+          final overrides = merged.lastMessageOverrides;
+          final filtered = list.where((c) {
+            final name = _otherParticipantName(c).toLowerCase();
+            final msg = (_lastContent(c, overrides)).toLowerCase();
+            return name.contains(_searchQuery) || msg.contains(_searchQuery);
+          }).toList();
+          listItems = _conversationsToListItems(filtered, unreadCounts, overrides);
+        }
         return _buildScaffold(
           context,
-          _conversationsToListItems(filtered, unreadCounts, overrides),
+          listItems,
           unreadCounts: unreadCounts,
           isRefreshing: merged.isRefreshing,
           onRefresh: () =>
@@ -113,7 +126,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                error.toString(),
+                kDebugMode ? error.toString() : 'Something went wrong. Please try again.',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 14,
@@ -188,7 +201,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ),
         'message': messageContent,
         'time': _formatMessageTime(ms),
-        'avatarUrl': (other != null && other.avatarUrl.isNotEmpty) ? other.avatarUrl : 'https://avatar.iran.liara.run/public',
+        'avatarUrl': SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ?? 'https://avatar.iran.liara.run/public',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
       };

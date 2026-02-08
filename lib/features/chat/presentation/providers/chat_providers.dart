@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/chat/v1/chat.pb.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../core/network/media_url.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
+import '../media/chat_media_cache_manager.dart';
 import 'inbox_state_notifier.dart';
 
 /// Max conversation keys to keep in memory (evict oldest when over).
 const int _kMaxCachedConversations = 20;
+
+/// Max messages per conversation in cache to avoid unbounded growth in long-running chats.
+const int _kMaxMessagesPerConversation = 500;
 
 /// In-memory cache of messages per conversation (and per "user:$otherUserId" for unresolved).
 /// Survives navigation so chat screen can show previous state instantly.
@@ -19,6 +26,40 @@ class ChatMessagesCacheNotifier extends Notifier<Map<String, List<ChatMessage>>>
   @override
   Map<String, List<ChatMessage>> build() => {};
 
+  Set<String> _allMediaCacheKeys(Map<String, List<ChatMessage>> cache) {
+    final keys = <String>{};
+    for (final entry in cache.entries) {
+      for (final m in entry.value) {
+        if (m.type != MessageType.image && m.type != MessageType.video && m.type != MessageType.file) continue;
+        final data = m.data;
+        if (data == null) continue;
+        final p = data['path'];
+        if (p is String && (p.startsWith('http://') || p.startsWith('https://'))) {
+          keys.add(stableMediaCacheKey(p));
+        }
+        final t = data['thumbnail'];
+        if (t is String && (t.startsWith('http://') || t.startsWith('https://'))) {
+          keys.add(stableMediaCacheKey(t));
+        }
+      }
+    }
+    return keys;
+  }
+
+  void _reconcileMediaDiskCache({
+    required Map<String, List<ChatMessage>> before,
+    required Map<String, List<ChatMessage>> after,
+  }) {
+    final beforeKeys = _allMediaCacheKeys(before);
+    final afterKeys = _allMediaCacheKeys(after);
+    final removed = beforeKeys.difference(afterKeys);
+    if (removed.isEmpty) return;
+    for (final k in removed) {
+      // Fire-and-forget: eviction should never block UI.
+      unawaited(ChatMediaCacheManager.instance.removeFile(k));
+    }
+  }
+
   /// Returns key to evict if over limit.
   String? _touchKey(String key) {
     _keyOrder.remove(key);
@@ -28,37 +69,51 @@ class ChatMessagesCacheNotifier extends Notifier<Map<String, List<ChatMessage>>>
   }
 
   void setMessages(String key, List<ChatMessage> messages) {
+    final before = state;
     final evict = _touchKey(key);
-    state = Map<String, List<ChatMessage>>.from(state)
+    final next = Map<String, List<ChatMessage>>.from(state)
       ..remove(evict)
       ..[key] = List<ChatMessage>.from(messages);
+    state = next;
+    _reconcileMediaDiskCache(before: before, after: next);
   }
 
   void appendMessage(String key, ChatMessage message) {
+    final before = state;
     final evict = _touchKey(key);
     final list = List<ChatMessage>.from(state[key] ?? []);
     if (message.id != null && list.any((m) => m.id == message.id)) return;
     list.add(message);
-    state = Map<String, List<ChatMessage>>.from(state)
+    final trimmed = list.length > _kMaxMessagesPerConversation
+        ? list.sublist(list.length - _kMaxMessagesPerConversation)
+        : list;
+    final next = Map<String, List<ChatMessage>>.from(state)
       ..remove(evict)
-      ..[key] = list;
+      ..[key] = trimmed;
+    state = next;
+    _reconcileMediaDiskCache(before: before, after: next);
   }
 
   /// Copy messages from one key to another (e.g. user:xyz -> conversationId when resolved).
   void copyKey(String fromKey, String toKey) {
     final list = state[fromKey];
     if (list == null || list.isEmpty) return;
+    final before = state;
     final evict = _touchKey(toKey);
-    state = Map<String, List<ChatMessage>>.from(state)
+    final next = Map<String, List<ChatMessage>>.from(state)
       ..remove(evict)
       ..[toKey] = List<ChatMessage>.from(list);
+    state = next;
+    _reconcileMediaDiskCache(before: before, after: next);
   }
 
   void clearKey(String key) {
     if (!state.containsKey(key)) return;
+    final before = state;
     _keyOrder.remove(key);
     final next = Map<String, List<ChatMessage>>.from(state)..remove(key);
     state = next;
+    _reconcileMediaDiskCache(before: before, after: next);
   }
 }
 
@@ -75,7 +130,7 @@ final conversationMessagesProvider =
 });
 
 /// Fetches conversations from the chat API for the inbox.
-final conversationsProvider = FutureProvider.autoDispose<GetConversationsResponse>((ref) async {
+final conversationsProvider = FutureProvider.autoDispose<chatpb.GetConversationsResponse>((ref) async {
   final repo = ref.watch(chatRepositoryProvider);
   final result = await repo.getConversations(page: 1, pageSize: 50);
   if (!result.isSuccess) {

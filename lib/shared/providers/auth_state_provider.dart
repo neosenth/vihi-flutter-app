@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../core/storage/auth_storage.dart';
+import '../../core/storage/inbox_cache_preferences.dart';
 
 /// Authentication state
 enum AuthStatus {
@@ -181,6 +182,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
   Future<void> logout() async {
     debugPrint('DEBUG: AuthStateNotifier.logout called');
     await _storage.clearAll();
+    await InboxCachePreferences.clear();
     state = const AsyncValue.data(AuthState(status: AuthStatus.unauthenticated));
   }
 

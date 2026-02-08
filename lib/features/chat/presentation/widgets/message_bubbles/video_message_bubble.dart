@@ -1,0 +1,162 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/network/media_url.dart';
+import '../../media/chat_media_cache_manager.dart';
+import '../../../domain/entities/chat_message.dart';
+
+/// Video message bubble: shows thumbnail (or placeholder) with play icon.
+/// Tap opens WhatsApp-like media gallery (handled by parent).
+class VideoMessageBubble extends StatelessWidget {
+  final ChatMessage message;
+  final VoidCallback? onTap;
+  final VoidCallback? onRetry;
+  final String? mediaToken;
+
+  const VideoMessageBubble({
+    super.key,
+    required this.message,
+    this.onTap,
+    this.onRetry,
+    this.mediaToken,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final data = message.data;
+    final String? path = data?['path'];
+    final String? thumbnailUrl = data?['thumbnail'];
+    final uploading = data?['uploading'] == true;
+    final sendFailed = data?['sendFailed'] == true;
+    final uploadFailed = data?['uploadFailed'] == true;
+    final showRetry = sendFailed || uploadFailed;
+
+    return GestureDetector(
+      onTap: showRetry ? null : onTap,
+      child: Container(
+        width: 240,
+        height: 320,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: Colors.black87,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (path != null && path.isNotEmpty) _buildThumbnail(path, thumbnailUrl),
+              if (path == null || path.isEmpty)
+                const Center(
+                  child: Icon(Iconsax.video, color: Colors.white54, size: 48),
+                ),
+              if (!uploading && !showRetry)
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.black45,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(
+                      Iconsax.play,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                ),
+              if (uploading)
+                Container(
+                  color: Colors.black38,
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  ),
+                ),
+              if (showRetry && onRetry != null)
+                Container(
+                  color: Colors.black45,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.error_outline, color: Colors.white70, size: 32),
+                        const SizedBox(height: 8),
+                        TextButton.icon(
+                          onPressed: onRetry,
+                          icon: const Icon(Icons.refresh, color: Colors.white, size: 20),
+                          label: Text(
+                            uploadFailed ? 'Retry upload' : 'Retry send',
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail(String path, String? thumbnailUrl) {
+    // Prefer explicit thumbnail (local or remote) when available.
+    if (thumbnailUrl != null && thumbnailUrl.isNotEmpty) {
+      final isThumbUrl = thumbnailUrl.startsWith('http://') || thumbnailUrl.startsWith('https://');
+      if (!isThumbUrl) {
+        final f = File(thumbnailUrl);
+        if (f.existsSync()) {
+          return Image.file(f, fit: BoxFit.cover);
+        }
+      }
+    }
+
+    final isUrl = path.startsWith('http://') || path.startsWith('https://');
+    if (isUrl) {
+      final raw = thumbnailUrl ?? path;
+      // If no real image thumbnail is available, don't try to decode the video as an image.
+      if (thumbnailUrl == null || thumbnailUrl.isEmpty || looksLikeVideoUrl(raw)) {
+        return _placeholder();
+      }
+      // Don't fetch CDN media without token (can cache HTML/401 bodies as "images").
+      if (isMediaCdnUrl(raw) && (mediaToken == null || mediaToken!.isEmpty)) {
+        return _placeholder();
+      }
+      final resolved = addMediaTokenToCdnUrl(raw, mediaToken);
+      final cacheKey = stableMediaCacheKey(raw);
+      return CachedNetworkImage(
+        imageUrl: resolved,
+        cacheKey: cacheKey,
+        cacheManager: ChatMediaCacheManager.instance,
+        useOldImageOnUrlChange: true,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => _placeholder(),
+        errorWidget: (context, url, error) => _placeholder(),
+      );
+    }
+    final file = File(path);
+    if (file.existsSync()) {
+      // Video local file cannot be decoded as image; show placeholder.
+      return _placeholder();
+    }
+    return _placeholder();
+  }
+
+  Widget _placeholder() {
+    return Container(
+      color: AppColors.border,
+      child: const Center(
+        child: Icon(Iconsax.video, color: Colors.white54, size: 48),
+      ),
+    );
+  }
+}

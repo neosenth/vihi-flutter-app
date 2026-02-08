@@ -17,6 +17,8 @@ import '../../features/onboarding/presentation/screens/profile_picture_screen.da
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/chat/presentation/screens/chat_media_preview_screen.dart';
+import '../../features/chat/presentation/screens/chat_location_picker_screen.dart';
 import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
@@ -381,6 +383,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Full-screen overlay routes (outside shell)
+      // Media preview must be before /chat/:userId so /chat/media-preview is not matched as userId
+      GoRoute(
+        path: AppRoutes.chatLocationPicker,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ChatLocationPickerScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.chatMediaPreview,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          final mediaItems = ChatMediaPreviewScreen.mediaItemsFromExtra(extra) ?? [];
+          final initialIndex = ChatMediaPreviewScreen.initialIndexFromExtra(extra);
+          final mediaToken = ChatMediaPreviewScreen.mediaTokenFromExtra(extra);
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatMediaPreviewScreen(
+              mediaItems: mediaItems,
+              initialIndex: initialIndex,
+              mediaToken: mediaToken,
+            ),
+          );
+        },
+      ),
       // Deep-link: /chat/:userId (e.g. from notification tap)
       GoRoute(
         path: AppRoutes.chatPath,

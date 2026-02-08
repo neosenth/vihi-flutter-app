@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
+import '../../../../core/storage/inbox_cache_preferences.dart';
 import '../../data/repositories/chat_repository.dart';
 
 /// Last-message override from a stream event (no API refetch).
@@ -19,6 +20,8 @@ class InboxState {
   final Map<String, int> unreadDeltas;
   /// True while a refresh is in progress (stale-while-revalidate); list stays visible.
   final bool isRefreshing;
+  /// Cold-start: list items from disk (name, message, time, avatarUrl, conversationId, otherUserId, unreadCount).
+  final List<Map<String, dynamic>>? restoredSnapshot;
 
   const InboxState({
     this.baseConversations,
@@ -26,6 +29,7 @@ class InboxState {
     this.lastMessageDeltas = const {},
     this.unreadDeltas = const {},
     this.isRefreshing = false,
+    this.restoredSnapshot,
   });
 
   InboxState copyWith({
@@ -34,6 +38,7 @@ class InboxState {
     Map<String, LastMessageDelta>? lastMessageDeltas,
     Map<String, int>? unreadDeltas,
     bool? isRefreshing,
+    List<Map<String, dynamic>>? restoredSnapshot,
   }) {
     return InboxState(
       baseConversations: baseConversations ?? this.baseConversations,
@@ -41,32 +46,46 @@ class InboxState {
       lastMessageDeltas: lastMessageDeltas ?? this.lastMessageDeltas,
       unreadDeltas: unreadDeltas ?? this.unreadDeltas,
       isRefreshing: isRefreshing ?? this.isRefreshing,
+      restoredSnapshot: restoredSnapshot ?? this.restoredSnapshot,
     );
   }
 }
 
 /// Merged data for the inbox UI: sorted list + unread counts + overrides for last message.
+/// When [restoredListItems] is non-null, use it directly (cold-start from disk).
 class MergedInboxData {
   final List<Conversation> sortedConversations;
   final Map<String, int> unreadCounts;
   final Map<String, LastMessageDelta> lastMessageOverrides;
   final bool isRefreshing;
+  /// When set, inbox screen uses this instead of building from sortedConversations.
+  final List<Map<String, dynamic>>? restoredListItems;
 
   const MergedInboxData({
     required this.sortedConversations,
     required this.unreadCounts,
     required this.lastMessageOverrides,
     this.isRefreshing = false,
+    this.restoredListItems,
   });
 }
+
+/// Max delta keys to keep so long-running sessions don't grow unbounded.
+const int _kMaxDeltaKeys = 100;
 
 /// Notifier that holds base inbox data (from API) and applies stream deltas in place
 /// so the inbox updates without refetching on every message (Approach B).
 class InboxStateNotifier extends AsyncNotifier<InboxState> {
+  final List<String> _deltaKeyOrder = [];
+
   @override
   Future<InboxState> build() async {
     // Show empty state immediately; load in background (no full-screen loader).
     state = const AsyncValue.data(InboxState());
+    final restored = await InboxCachePreferences.load();
+    if (restored != null && restored.isNotEmpty) {
+      state = AsyncValue.data(InboxState(restoredSnapshot: restored));
+    }
     await _loadBase();
     return state.whenOrNull(data: (v) => v) ?? const InboxState();
   }
@@ -91,7 +110,9 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       baseUnreadCounts: unreadCounts,
       lastMessageDeltas: {},
       unreadDeltas: {},
+      restoredSnapshot: null,
     ));
+    _persistInbox(state.whenOrNull(data: (v) => v));
   }
 
   /// Refreshes base data from API. Keeps current list visible (no loading() clear); sets isRefreshing for subtle indicator.
@@ -116,10 +137,74 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       unreadDeltas: {},
       isRefreshing: false,
     ));
+    _persistInbox(state.whenOrNull(data: (v) => v));
+  }
+
+  void _persistInbox(InboxState? s) {
+    if (s == null || s.baseConversations == null || s.baseConversations!.isEmpty) return;
+    final items = _stateToListItems(s);
+    if (items.isNotEmpty) {
+      InboxCachePreferences.save(items);
+    }
+  }
+
+  static List<Map<String, dynamic>> _stateToListItems(InboxState s) {
+    final base = s.baseConversations!;
+    final baseUnread = s.baseUnreadCounts ?? {};
+    final overrides = s.lastMessageDeltas;
+    final unreadDeltas = s.unreadDeltas;
+    int lastCreatedAt(Conversation c) {
+      final delta = overrides[c.id];
+      if (delta != null) return delta.createdAt;
+      return c.lastMessage.createdAt.toInt();
+    }
+    final sorted = List<Conversation>.from(base)
+      ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
+    return sorted.map((c) {
+      final other = c.participants.isNotEmpty ? c.participants.first : null;
+      final delta = overrides[c.id];
+      final content = delta?.content ?? c.lastMessage.content;
+      final ms = delta != null ? delta.createdAt : c.lastMessage.createdAt.toInt();
+      final name = _participantName(other);
+      final unread = (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
+      return <String, dynamic>{
+        'name': name,
+        'message': content,
+        'time': _formatTime(ms),
+        'avatarUrl': (other != null && other.avatarUrl.isNotEmpty) ? other.avatarUrl : 'https://avatar.iran.liara.run/public',
+        'conversationId': c.id,
+        'otherUserId': other?.userId ?? '',
+        'unreadCount': unread,
+      };
+    }).toList();
+  }
+
+  static String _participantName(dynamic p) {
+    if (p == null) return '';
+    final first = p.firstName ?? '';
+    final last = p.lastName ?? '';
+    final full = [first, last].where((s) => s.toString().isNotEmpty).join(' ').trim();
+    if (full.isNotEmpty) return full;
+    final username = p.username?.toString() ?? '';
+    if (username.isNotEmpty) return username;
+    final userId = p.userId?.toString() ?? '';
+    return userId.isEmpty ? 'User' : (userId.length > 12 ? '${userId.substring(0, 8)}…' : userId);
+  }
+
+  static String _formatTime(int ms) {
+    if (ms == 0) return '';
+    final dt = DateTime.fromMillisecondsSinceEpoch(ms);
+    final now = DateTime.now();
+    final diff = now.difference(dt);
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+    if (diff.inHours < 24) return '${diff.inHours}hr';
+    if (diff.inDays < 7) return '${diff.inDays}d';
+    return '${(diff.inDays / 7).floor()}w';
   }
 
   /// Applies a message_sent from the stream: update last message for the conversation
   /// and increment unread if we are the recipient. No API call.
+  /// Evicts oldest delta keys when over [_kMaxDeltaKeys] to avoid unbounded growth.
   void applyMessageSent({
     required String conversationId,
     required String content,
@@ -133,6 +218,13 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final newUnreadDeltas = Map<String, int>.from(current.unreadDeltas);
     if (!isFromMe) {
       newUnreadDeltas[conversationId] = (newUnreadDeltas[conversationId] ?? 0) + 1;
+    }
+    _deltaKeyOrder.remove(conversationId);
+    _deltaKeyOrder.add(conversationId);
+    while (_deltaKeyOrder.length > _kMaxDeltaKeys) {
+      final evict = _deltaKeyOrder.removeAt(0);
+      newDeltas.remove(evict);
+      newUnreadDeltas.remove(evict);
     }
     state = AsyncValue.data(current.copyWith(
       lastMessageDeltas: newDeltas,
@@ -152,6 +244,21 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((r
   final asyncState = ref.watch(inboxStateNotifierProvider);
   return asyncState.when(
     data: (s) {
+      if (s.restoredSnapshot != null && s.restoredSnapshot!.isNotEmpty) {
+        final unreadCounts = <String, int>{};
+        for (final item in s.restoredSnapshot!) {
+          final cid = item['conversationId'] as String?;
+          final count = item['unreadCount'];
+          if (cid != null && count != null) unreadCounts[cid] = count is int ? count : 0;
+        }
+        return AsyncValue.data(MergedInboxData(
+          sortedConversations: const [],
+          unreadCounts: unreadCounts,
+          lastMessageOverrides: const {},
+          isRefreshing: false,
+          restoredListItems: s.restoredSnapshot,
+        ));
+      }
       final base = s.baseConversations ?? [];
       final baseUnread = s.baseUnreadCounts ?? {};
       final overrides = s.lastMessageDeltas;

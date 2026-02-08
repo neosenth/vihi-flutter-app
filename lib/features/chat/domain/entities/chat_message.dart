@@ -1,8 +1,9 @@
 enum MessageType {
   text,
   image,
+  video,
   location,
-  document,
+  file,
   schedule,
   happyCode,
   verificationSuccess,
@@ -43,10 +44,12 @@ class ChatMessage {
     switch (type) {
       case 'image':
         return MessageType.image;
+      case 'video':
+        return MessageType.video;
       case 'location':
         return MessageType.location;
-      case 'document':
-        return MessageType.document;
+      case 'file':
+        return MessageType.file;
       case 'schedule':
         return MessageType.schedule;
       case 'happy_code':

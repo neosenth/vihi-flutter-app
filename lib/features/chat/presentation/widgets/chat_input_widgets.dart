@@ -121,17 +121,17 @@ class ChatInputField extends StatelessWidget {
 }
 
 class AttachmentMenu extends StatelessWidget {
-  final VoidCallback onMediaTap;
+  final VoidCallback onGalleryTap;
   final VoidCallback onCameraTap;
   final VoidCallback onLocationTap;
-  final VoidCallback onDocumentTap;
+  final VoidCallback onFileTap;
 
   const AttachmentMenu({
     super.key,
-    required this.onMediaTap,
+    required this.onGalleryTap,
     required this.onCameraTap,
     required this.onLocationTap,
-    required this.onDocumentTap,
+    required this.onFileTap,
   });
 
   @override
@@ -147,8 +147,8 @@ class AttachmentMenu extends StatelessWidget {
               color: AppColors.success,
               size: 28,
             ),
-            label: 'Media',
-            onTap: onMediaTap,
+            label: 'Gallery',
+            onTap: onGalleryTap,
           ),
           _buildAttachmentOption(
             iconWidget: const Icon(
@@ -174,8 +174,8 @@ class AttachmentMenu extends StatelessWidget {
               color: AppColors.info,
               size: 28,
             ),
-            label: 'Document',
-            onTap: onDocumentTap,
+            label: 'File',
+            onTap: onFileTap,
           ),
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../storage/auth_storage.dart';
 import 'auth_interceptor.dart';
+import 'media_token_provider.dart';
 import 'token_refresh_service.dart';
 
 // Global callback for logout - will be set by the app
@@ -62,7 +63,10 @@ final transportProvider = Provider<Transport>((ref) {
       getAccessToken: () => storage.getAccessToken(),
       tokenRefreshService: tokenRefreshService,
     ),
-    _createCookieInterceptor(storage),
+    _createCookieInterceptor(
+      storage,
+      onToken: (t) => ref.read(mediaTokenProvider.notifier).setToken(t),
+    ),
   ];
 
   if (config.enableLogging || config.enableApiRequestLogging) {
@@ -82,7 +86,7 @@ final transportProvider = Provider<Transport>((ref) {
 });
 
 /// Interceptor to capture media tokens from Set-Cookie headers
-Interceptor _createCookieInterceptor(AuthStorage storage) {
+Interceptor _createCookieInterceptor(AuthStorage storage, {required void Function(String token) onToken}) {
   return <I extends Object, O extends Object>(AnyFn<I, O> next) {
     return (Request<I, O> req) async {
       final response = await next(req);
@@ -96,6 +100,7 @@ Interceptor _createCookieInterceptor(AuthStorage storage) {
           if (token != null) {
             // Store it for video player to use
             storage.setMediaToken(token);
+            onToken(token);
           }
         }
       }

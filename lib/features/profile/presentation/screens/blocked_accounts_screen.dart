@@ -6,6 +6,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/util/safe_url.dart';
 
 class BlockedAccountEntry {
   final String id;
@@ -201,6 +202,7 @@ class _BlockedAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeAvatarUrl = SafeUrl.sanitizeNetworkUrl(entry.avatarUrl);
     // Row height ~80px to match design (380 x 80)
     return Container(
       height: 80,
@@ -219,13 +221,10 @@ class _BlockedAccountCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(100),
               color: AppColors.backgroundSecondary,
             ),
-            child: entry.avatarUrl != null
+            child: safeAvatarUrl != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(100),
-                    child: Image.network(
-                      entry.avatarUrl!,
-                      fit: BoxFit.cover,
-                    ),
+                    child: Image.network(safeAvatarUrl, fit: BoxFit.cover),
                   )
                 : Icon(
                     Iconsax.user_copy,

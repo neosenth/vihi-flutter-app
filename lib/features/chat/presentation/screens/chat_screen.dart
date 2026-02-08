@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,16 +12,22 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:map_launcher/map_launcher.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/services/permission_service.dart';
+import '../../../../core/network/media_url.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
-import '../../../../shared/widgets/permission/permission_flow.dart';
+import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
+import '../media/chat_media_cache_manager.dart';
+import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
 import '../widgets/chat_input_widgets.dart';
@@ -34,15 +41,17 @@ import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 import '../widgets/dialogs/verification_dialog.dart';
-import '../widgets/message_bubbles/document_message_bubble.dart';
+import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_providers.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/misc_message_bubbles.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
+import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
+import '../../../../core/network/media_token_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
@@ -63,11 +72,17 @@ class ChatScreen extends ConsumerStatefulWidget {
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
+  /// Max messages kept in view to avoid unbounded growth in long-running chats.
+  static const int _kMaxMessagesInView = 500;
+
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final List<ChatMessage> _messages = [];
   bool _loadedFromApi = false;
   bool _isLoadingMessagesInBackground = false;
+  int _olderPageLoaded = 1;
+  bool _hasMoreOlder = true;
+  bool _isLoadingOlder = false;
   StreamSubscription<ChatStreamMessageEvent>? _streamSubscription;
   StreamSubscription<void>? _reconnectedSubscription;
 
@@ -81,8 +96,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isTyping = false;
   bool _isHired = false;
   bool _jobInProgress = false;
-  bool _isJobSeeker = false;
+  final bool _isJobSeeker = false;
   bool _isJobCompleted = false;
+
+  /// True while one or more media uploads are in progress.
+  bool _isSendingMedia = false;
+  int _sendingMediaCurrent = 0;
+  int _sendingMediaTotal = 0;
+
+  // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
+  static String? _normalizeMediaUrl(String? url) {
+    if (url == null || url.isEmpty) return url;
+    if (url.startsWith('https://https://')) return 'https://${url.substring('https://https://'.length)}';
+    if (url.startsWith('http://http://')) return 'http://${url.substring('http://http://'.length)}';
+    return url;
+  }
 
   /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
   String? get _effectiveConversationId =>
@@ -105,6 +133,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
 
     _textController.addListener(_onTextChanged);
+    _scrollController.addListener(_onScroll);
 
     if (widget.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -182,6 +211,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _streamSubscription?.cancel();
     _reconnectedSubscription?.cancel();
     _textController.dispose();
@@ -189,11 +219,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
+  void _onScroll() {
+    if (!_hasMoreOlder || _isLoadingOlder || _effectiveConversationId == null) return;
+    if (_scrollController.hasClients && _scrollController.position.pixels < 80) {
+      _loadOlderMessages();
+    }
+  }
+
   void _refetchMessagesAfterReconnect() {
     if (_effectiveConversationId == null) return;
     _loadedFromApi = false;
     _loadMessagesFromApi();
   }
+
+  /// Match our optimistic message (no server id) for stream echo replacement.
+  static const int _kStreamEchoTimeWindowMs = 30000;
 
   void _onStreamMessage(ChatStreamMessageEvent event) {
     if (event.conversationId != _effectiveConversationId) return;
@@ -203,8 +243,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     if (!mounted) return;
     final msg = chatMessageFromProto(event.message, event.isFromMe);
+
+    // Phase 1: When server echoes our own message, replace the optimistic bubble instead of appending.
+    if (event.isFromMe) {
+      final proto = event.message;
+      final serverTimeMs = proto.createdAt.toInt();
+      for (int i = _messages.length - 1; i >= 0; i--) {
+        final m = _messages[i];
+        if (!m.isMe || m.id != null) continue;
+        if (m.type != msg.type) continue;
+        final mTimeMs = m.time.millisecondsSinceEpoch;
+        if ((serverTimeMs - mTimeMs).abs() > _kStreamEchoTimeWindowMs) continue;
+        final contentMatch = proto.content == (m.text ?? '');
+        final mediaMatch = proto.mediaUrl.isNotEmpty &&
+            (m.data?['path'] == proto.mediaUrl || (m.text ?? '') == proto.content);
+        if (msg.type == MessageType.text ? contentMatch : (mediaMatch || contentMatch)) {
+          setState(() => _messages[i] = msg);
+          final cacheKey = _effectiveCacheKey;
+          if (cacheKey != null) {
+            ref.read(chatMessagesCacheProvider.notifier).setMessages(
+                  cacheKey,
+                  List<ChatMessage>.from(_messages),
+                );
+          }
+          _scrollToBottom();
+          return;
+        }
+      }
+    }
+
     setState(() {
       _messages.add(msg);
+      if (_messages.length > _kMaxMessagesInView) {
+        _messages.removeRange(0, _messages.length - _kMaxMessagesInView);
+      }
     });
     ref.read(chatMessagesCacheProvider.notifier).appendMessage(event.conversationId, msg);
     _scrollToBottom();
@@ -215,21 +287,42 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  static chatpb.MessageType _toProtoMessageType(MessageType t) {
+    switch (t) {
+      case MessageType.image:
+        return chatpb.MessageType.MESSAGE_TYPE_IMAGE;
+      case MessageType.video:
+        return chatpb.MessageType.MESSAGE_TYPE_VIDEO;
+      case MessageType.file:
+        return chatpb.MessageType.MESSAGE_TYPE_DOCUMENT;
+      case MessageType.location:
+        return chatpb.MessageType.MESSAGE_TYPE_LOCATION;
+      default:
+        return chatpb.MessageType.MESSAGE_TYPE_TEXT;
+    }
+  }
+
   void _sendMessage(
     String text, {
     MessageType type = MessageType.text,
     Map<String, dynamic>? data,
+    String? mediaUrl,
+    String? mediaThumbnailUrl,
   }) {
-    if (text.trim().isEmpty && data == null) return;
+    if (text.trim().isEmpty && data == null && mediaUrl == null) return;
 
     final isFirstMessageSent = !_messages.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
+    final normalizedMediaUrl = _normalizeMediaUrl(mediaUrl);
+    final normalizedThumbUrl = _normalizeMediaUrl(mediaThumbnailUrl);
+    final messageData =
+        data ?? (normalizedMediaUrl != null ? {'path': normalizedMediaUrl, 'thumbnail': normalizedThumbUrl} : null);
     final sentMessage = ChatMessage(
       text: text,
       isMe: true,
       time: DateTime.now(),
       type: type,
-      data: data,
+      data: messageData,
     );
 
     setState(() {
@@ -249,6 +342,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ref.read(chatRepositoryProvider).sendMessage(
         conversationId: conversationId,
         content: text,
+        messageType: _toProtoMessageType(type),
+        mediaUrl: normalizedMediaUrl,
+        mediaThumbnailUrl: normalizedThumbUrl,
       ).then((result) {
         if (!result.isSuccess && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -311,72 +407,788 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  Future<void> _handleMedia() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      _sendMessage(
-        'Image',
-        type: MessageType.image,
-        data: {'path': image.path},
+  /// Build list of image/video media items from current messages (for gallery).
+  List<ChatMediaItem> _buildMediaItems() {
+    final items = <ChatMediaItem>[];
+    for (final m in _messages) {
+      if (m.type != MessageType.image && m.type != MessageType.video) continue;
+      final path = m.data?['path'] as String?;
+      if (path == null || path.isEmpty) continue;
+      items.add(ChatMediaItem(
+        path: path,
+        isVideo: m.type == MessageType.video,
+        thumbnailPath: m.data?['thumbnail'] as String?,
+      ));
+    }
+    return items;
+  }
+
+  Future<void> _openFile(ChatMessage msg) async {
+    final data = msg.data;
+    final path = data?['path'];
+    if (path is! String || path.isEmpty) return;
+
+    // Optimistic document (local file) -> open directly.
+    final isUrl = path.startsWith('http://') || path.startsWith('https://');
+    if (!isUrl) {
+      await OpenFilex.open(path);
+      return;
+    }
+
+    // Remote document -> download to chat cache, then open local file.
+    final token = ref.read(mediaTokenProvider);
+    final resolved = addMediaTokenToCdnUrl(path, token);
+    final key = stableMediaCacheKey(path);
+    try {
+      final file = await ChatMediaCacheManager.instance.getSingleFile(resolved, key: key);
+      await OpenFilex.open(file.path);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to open file: $e')),
       );
     }
+  }
+
+  void _retrySendMediaMessage(ChatMessage msg) {
+    if (msg.data?['sendFailed'] != true) return;
+    final cid = _effectiveConversationId;
+    if (cid == null) return;
+    final path = msg.data?['path'] as String?;
+    if (path == null || path.isEmpty) return;
+    final idx = _messages.indexWhere((m) => m == msg);
+    if (idx < 0) return;
+    ref.read(chatRepositoryProvider).sendMessage(
+      conversationId: cid,
+      content: msg.text ?? '',
+      messageType: _toProtoMessageType(msg.type),
+      mediaUrl: path,
+      mediaThumbnailUrl: msg.data?['thumbnail'] as String?,
+    ).then((result) {
+      if (!mounted || idx >= _messages.length) return;
+      if (result.isSuccess) {
+        final existing = _messages[idx];
+        final updated = ChatMessage(
+          id: existing.id,
+          text: existing.text,
+          isMe: true,
+          time: existing.time,
+          type: existing.type,
+          data: (existing.data != null ? Map<String, dynamic>.from(existing.data!) : <String, dynamic>{})
+            ..remove('sendFailed'),
+        );
+        setState(() => _messages[idx] = updated);
+        final cacheKey = _effectiveCacheKey;
+        if (cacheKey != null) {
+          ref.read(chatMessagesCacheProvider.notifier).setMessages(
+                cacheKey,
+                List<ChatMessage>.from(_messages),
+              );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.error ?? 'Failed to send')),
+        );
+      }
+    });
+  }
+
+  void _openMediaPreview(ChatMessage msg) {
+    if (msg.type != MessageType.image && msg.type != MessageType.video) return;
+    final items = _buildMediaItems();
+    if (items.isEmpty) return;
+    int index = 0;
+    for (int i = 0; i < _messages.length; i++) {
+      if (_messages[i] == msg) {
+        int count = 0;
+        for (int j = 0; j <= i; j++) {
+          if (_messages[j].type == MessageType.image || _messages[j].type == MessageType.video) count++;
+        }
+        index = count - 1;
+        break;
+      }
+    }
+    if (index < 0) index = 0;
+    if (index >= items.length) index = items.length - 1;
+    final mediaToken = ref.read(mediaTokenProvider);
+    context.push(
+      AppRoutes.chatMediaPreview,
+      extra: {
+        'mediaItems': items.map((e) => e.toJson()).toList(),
+        'initialIndex': index,
+        'mediaToken': mediaToken,
+      },
+    );
+  }
+
+  /// Upload result: success with URLs or failure with reason (Phase 3).
+  Future<({String? mediaUrl, String? thumbnailUrl, String? error})> _uploadMediaFile({
+    required String filePath,
+    required String filename,
+    required String contentType,
+    required MessageType messageType,
+  }) async {
+    final file = File(filePath);
+    if (!file.existsSync()) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
+    }
+    final fileSize = await file.length();
+    final repo = ref.read(chatRepositoryProvider);
+    final initResult = await repo.initiateMediaUpload(
+      filename: filename,
+      fileSize: fileSize,
+      contentType: contentType,
+      messageType: _toProtoMessageType(messageType),
+    );
+    if (!initResult.isSuccess || initResult.data == null) {
+      return (mediaUrl: null, thumbnailUrl: null, error: initResult.error ?? 'Upload not allowed');
+    }
+    final uploadId = initResult.data!.uploadId;
+    final uploadUrl = initResult.data!.uploadUrl;
+    final headers = initResult.data!.headers;
+    if (uploadUrl.isEmpty) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
+    }
+
+    try {
+      final client = HttpClient();
+      try {
+        final req = await client.putUrl(Uri.parse(uploadUrl));
+        if (headers.isNotEmpty) {
+          for (final e in headers.entries) {
+            req.headers.set(e.key, e.value);
+          }
+        }
+        req.contentLength = fileSize;
+        await req.addStream(file.openRead());
+        final response = await req.close();
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return (mediaUrl: null, thumbnailUrl: null, error: 'Upload failed (${response.statusCode})');
+        }
+        var etag = response.headers.value('etag') ?? response.headers.value('Etag') ?? '';
+        etag = etag.replaceAll('"', '');
+        if (etag.isEmpty) {
+          return (mediaUrl: null, thumbnailUrl: null, error: 'Upload response invalid');
+        }
+        final confirmResult = await repo.confirmMediaUpload(uploadId: uploadId, etag: etag);
+        if (!confirmResult.isSuccess || confirmResult.data == null) {
+          return (mediaUrl: null, thumbnailUrl: null, error: confirmResult.error ?? 'Confirm failed');
+        }
+        return (
+          mediaUrl: confirmResult.data!.mediaUrl,
+          thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty ? confirmResult.data!.thumbnailUrl : null,
+          error: null,
+        );
+      } finally {
+        client.close();
+      }
+    } catch (e) {
+      return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
+    }
+  }
+
+  Future<String?> _generateVideoThumbnailJpeg(String videoPath) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final thumb = await VideoThumbnail.thumbnailFile(
+        video: videoPath,
+        thumbnailPath: dir.path,
+        imageFormat: ImageFormat.JPEG,
+        maxWidth: 480,
+        quality: 75,
+      );
+      if (thumb == null || thumb.isEmpty) return null;
+      final f = File(thumb);
+      if (!f.existsSync()) return null;
+      return thumb;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _generateImageThumbnailJpeg(String imagePath) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final target = '${dir.path}/thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
+      final out = await FlutterImageCompress.compressAndGetFile(
+        imagePath,
+        target,
+        format: CompressFormat.jpeg,
+        quality: 75,
+        minWidth: 480,
+        minHeight: 480,
+        // Do not preserve EXIF (privacy + smaller files).
+        keepExif: false,
+      );
+      if (out == null) return null;
+      final f = File(out.path);
+      if (!f.existsSync()) return null;
+      return f.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool _looksLikeVideoPath(String pathOrName) {
+    final p = pathOrName.toLowerCase();
+    return p.endsWith('.mp4') ||
+        p.endsWith('.mov') ||
+        p.endsWith('.m4v') ||
+        p.endsWith('.webm') ||
+        p.endsWith('.mkv') ||
+        p.endsWith('.avi');
+  }
+
+  static String _contentTypeFromPath(String pathOrName, {required bool isVideo}) {
+    if (!isVideo) return 'image/jpeg';
+    final p = pathOrName.toLowerCase();
+    if (p.endsWith('.mov')) return 'video/quicktime';
+    if (p.endsWith('.webm')) return 'video/webm';
+    return 'video/mp4';
+  }
+
+  static String _preferredExtensionForContentType(String contentType) {
+    switch (contentType) {
+      case 'image/jpeg':
+        return '.jpg';
+      case 'image/png':
+        return '.png';
+      case 'image/gif':
+        return '.gif';
+      case 'image/webp':
+        return '.webp';
+      case 'image/heic':
+        return '.heic';
+      case 'video/mp4':
+        return '.mp4';
+      case 'video/quicktime':
+        return '.mov';
+      case 'video/webm':
+        return '.webm';
+      default:
+        return '';
+    }
+  }
+
+  static String _normalizeFilenameExtension(String name, String contentType) {
+    final ext = _preferredExtensionForContentType(contentType);
+    if (ext.isEmpty) return name;
+    final lower = name.toLowerCase();
+    if (lower.endsWith(ext)) return name;
+    // Accept .jpeg as equivalent to .jpg for image/jpeg.
+    if (contentType == 'image/jpeg' && lower.endsWith('.jpeg')) return name;
+    final dot = name.lastIndexOf('.');
+    final base = dot > 0 ? name.substring(0, dot) : name;
+    return '$base$ext';
+  }
+
+  /// Gallery: open gallery only for photos and videos; add optimistic bubble with loader, then upload.
+  Future<void> _handleGallery() async {
+    if (_effectiveConversationId == null) return;
+    final ImagePicker picker = ImagePicker();
+    final List<XFile> files = await picker.pickMultipleMedia();
+    if (files.isEmpty) return;
+    const kMaxBatch = 30;
+    final toSend = files.take(kMaxBatch).toList();
+    if (files.length > kMaxBatch && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sending first $kMaxBatch of ${files.length}')),
+      );
+    }
+    for (int i = 0; i < toSend.length; i++) {
+      if (!mounted) break;
+      final x = toSend[i];
+      final sniffed = await ChatFileSniffer.sniff(filePath: x.path, filename: x.name);
+      if (sniffed.kind != SniffedFileKind.image && sniffed.kind != SniffedFileKind.video) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Unsupported media type: ${x.name}')),
+          );
+        }
+        continue;
+      }
+      final isVideo = sniffed.kind == SniffedFileKind.video;
+      final mimeType = sniffed.contentType;
+      final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
+          ? _preferredExtensionForContentType(mimeType)
+          : (isVideo ? '.mp4' : '.jpg');
+      final rawName = x.name.isNotEmpty ? x.name : '${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}$ext';
+      final name = _normalizeFilenameExtension(rawName, mimeType);
+      final uploadKey = 'upload_${x.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+      String? localThumb;
+      if (isVideo) {
+        localThumb = await _generateVideoThumbnailJpeg(x.path);
+      } else {
+        localThumb = await _generateImageThumbnailJpeg(x.path);
+      }
+      _addOptimisticMediaMessage(
+        type: isVideo ? MessageType.video : MessageType.image,
+        localPath: x.path,
+        text: name,
+        uploadKey: uploadKey,
+        extraData: {
+          ...?(localThumb == null ? null : {'thumbnail': localThumb}),
+        },
+      );
+      _scrollToBottom();
+      _uploadAndUpdateMediaMessage(
+        filePath: x.path,
+        filename: name,
+        contentType: mimeType,
+        messageType: isVideo ? MessageType.video : MessageType.image,
+        uploadKey: uploadKey,
+      );
+    }
+  }
+
+  void _addOptimisticMediaMessage({
+    required MessageType type,
+    required String localPath,
+    required String text,
+    required String uploadKey,
+    Map<String, dynamic>? extraData,
+  }) {
+    final sentMessage = ChatMessage(
+      text: text,
+      isMe: true,
+      time: DateTime.now(),
+      type: type,
+      data: {
+        'path': localPath,
+        'thumbnail': null,
+        'uploading': true,
+        'uploadKey': uploadKey,
+        ...?extraData,
+      },
+    );
+    setState(() => _messages.add(sentMessage));
+    final cacheKey = _effectiveCacheKey;
+    if (cacheKey != null) {
+      ref.read(chatMessagesCacheProvider.notifier).appendMessage(cacheKey, sentMessage);
+    }
+  }
+
+  Future<void> _uploadAndUpdateMediaMessage({
+    required String filePath,
+    required String filename,
+    required String contentType,
+    required MessageType messageType,
+    required String uploadKey,
+  }) async {
+    // Safety: if something looks like a video, force correct type/contentType.
+    if (messageType == MessageType.image && _looksLikeVideoPath(filePath)) {
+      messageType = MessageType.video;
+      contentType = _contentTypeFromPath(filename.isNotEmpty ? filename : filePath, isVideo: true);
+    }
+
+    // Generate/upload thumbnails client-side for images & videos.
+    String? localThumbPath;
+    if (messageType == MessageType.video || messageType == MessageType.image) {
+      final idx0 = _messages.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
+      String? existingThumb;
+      if (idx0 >= 0) {
+        final d = _messages[idx0].data;
+        final t = d != null ? d['thumbnail'] : null;
+        if (t is String) existingThumb = t;
+      }
+      if (existingThumb != null && existingThumb.isNotEmpty && !existingThumb.startsWith('http')) {
+        localThumbPath = existingThumb;
+      } else {
+        localThumbPath = messageType == MessageType.video
+            ? await _generateVideoThumbnailJpeg(filePath)
+            : await _generateImageThumbnailJpeg(filePath);
+      }
+    }
+
+    final result = await _uploadMediaFile(
+      filePath: filePath,
+      filename: filename,
+      contentType: contentType,
+      messageType: messageType,
+    );
+    if (!mounted) return;
+    final idx = _messages.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
+    if (idx < 0) return;
+    if (result.error == null && result.mediaUrl != null) {
+      final normalizedMediaUrl = _normalizeMediaUrl(result.mediaUrl!) ?? result.mediaUrl!;
+      String? uploadedThumbUrl;
+      if (localThumbPath != null && localThumbPath.isNotEmpty && File(localThumbPath).existsSync()) {
+        final thumbName = 'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg';
+        final thumbUpload = await _uploadMediaFile(
+          filePath: localThumbPath,
+          filename: thumbName,
+          contentType: 'image/jpeg',
+          messageType: MessageType.image,
+        );
+        if (thumbUpload.error == null && thumbUpload.mediaUrl != null) {
+          uploadedThumbUrl = thumbUpload.mediaUrl;
+        }
+      }
+
+      // Prefer separately uploaded thumbnail; fall back safely.
+      String? normalizedThumbUrl = _normalizeMediaUrl(uploadedThumbUrl);
+      if (normalizedThumbUrl == null || normalizedThumbUrl.isEmpty) {
+        if (messageType == MessageType.image) {
+          normalizedThumbUrl = normalizedMediaUrl; // image is safe fallback
+        } else {
+          normalizedThumbUrl = null; // never use mp4 as thumbnail
+        }
+      }
+      final existingData = _messages[idx].data;
+      final nextData = <String, dynamic>{
+        'path': normalizedMediaUrl,
+        'thumbnail': normalizedThumbUrl,
+        if (messageType == MessageType.file) ...{
+          'name': (existingData?['name'] as String?) ?? filename,
+          if (existingData?['size'] != null) 'size': existingData?['size'],
+        },
+      };
+      final updated = ChatMessage(
+        id: _messages[idx].id,
+        text: _messages[idx].text,
+        isMe: true,
+        time: _messages[idx].time,
+        type: messageType,
+        data: nextData,
+      );
+      setState(() => _messages[idx] = updated);
+      final cacheKey = _effectiveCacheKey;
+      if (cacheKey != null) {
+        ref.read(chatMessagesCacheProvider.notifier).setMessages(cacheKey, List<ChatMessage>.from(_messages));
+      }
+      final cid = _effectiveConversationId;
+      if (cid != null) {
+        ref.read(chatRepositoryProvider).sendMessage(
+          conversationId: cid,
+          content: filename,
+          messageType: _toProtoMessageType(messageType),
+          mediaUrl: normalizedMediaUrl,
+          mediaThumbnailUrl: normalizedThumbUrl,
+        ).then((sendResult) {
+          if (!mounted) return;
+          if (!sendResult.isSuccess && idx < _messages.length) {
+            final existing = _messages[idx];
+            final updated = ChatMessage(
+              id: existing.id,
+              text: existing.text,
+              isMe: true,
+              time: existing.time,
+              type: messageType,
+              data: {
+                ...?existing.data,
+                'path': normalizedMediaUrl,
+                'thumbnail': normalizedThumbUrl,
+                'sendFailed': true,
+              },
+            );
+            setState(() => _messages[idx] = updated);
+            final cacheKey = _effectiveCacheKey;
+            if (cacheKey != null) {
+              ref.read(chatMessagesCacheProvider.notifier).setMessages(
+                    cacheKey,
+                    List<ChatMessage>.from(_messages),
+                  );
+            }
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(sendResult.error ?? 'Message failed to send')),
+            );
+          }
+        });
+      }
+    } else {
+      // Phase 3: Keep message, mark upload failed, show reason + Retry.
+      final existing = _messages[idx];
+      final existingData = existing.data;
+      final updated = ChatMessage(
+        id: existing.id,
+        text: existing.text,
+        isMe: true,
+        time: existing.time,
+        type: messageType,
+        data: {
+          'path': filePath,
+          'thumbnail': null,
+          'uploadKey': uploadKey,
+          'uploadFailed': true,
+          'uploadError': result.error ?? 'Upload failed',
+          'uploadFilename': filename,
+          'uploadContentType': contentType,
+          if (messageType == MessageType.file) ...{
+            'name': (existingData?['name'] as String?) ?? filename,
+            if (existingData?['size'] != null) 'size': existingData?['size'],
+          },
+        },
+      );
+      setState(() => _messages[idx] = updated);
+      final cacheKey = _effectiveCacheKey;
+      if (cacheKey != null) {
+        ref.read(chatMessagesCacheProvider.notifier).setMessages(cacheKey, List<ChatMessage>.from(_messages));
+      }
+      final errorReason = result.error ?? 'Upload failed';
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Upload failed: $errorReason'),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _retryUploadMediaMessage(uploadKey),
+            ),
+          ),
+        );
+      }
+    }
+    _scrollToBottom();
+  }
+
+  void _retryUploadMediaMessage(String uploadKey) {
+    final idx = _messages.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
+    if (idx < 0) return;
+    final msg = _messages[idx];
+    final existingData = msg.data;
+    final filePath = msg.data?['path'] as String?;
+    final filename = msg.data?['uploadFilename'] as String?;
+    final contentType = msg.data?['uploadContentType'] as String?;
+    if (filePath == null || filename == null || contentType == null) return;
+    final updated = ChatMessage(
+      id: msg.id,
+      text: msg.text,
+      isMe: true,
+      time: msg.time,
+      type: msg.type,
+      data: {
+        'path': filePath,
+        'thumbnail': null,
+        'uploading': true,
+        'uploadKey': uploadKey,
+        if (msg.type == MessageType.file) ...{
+          'name': (existingData?['name'] as String?) ?? filename,
+          if (existingData?['size'] != null) 'size': existingData?['size'],
+        },
+      },
+    );
+    setState(() => _messages[idx] = updated);
+    final cacheKey = _effectiveCacheKey;
+    if (cacheKey != null) {
+      ref.read(chatMessagesCacheProvider.notifier).setMessages(cacheKey, List<ChatMessage>.from(_messages));
+    }
+    _uploadAndUpdateMediaMessage(
+      filePath: filePath,
+      filename: filename,
+      contentType: contentType,
+      messageType: msg.type,
+      uploadKey: uploadKey,
+    );
   }
 
   Future<void> _handleCamera() async {
+    if (_effectiveConversationId == null) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Iconsax.camera),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.pop(ctx, 'photo'),
+            ),
+            ListTile(
+              leading: const Icon(Iconsax.video),
+              title: const Text('Record video'),
+              onTap: () => Navigator.pop(ctx, 'video'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
     final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.camera);
-    if (image != null) {
-      _sendMessage(
-        'Camera Image',
-        type: MessageType.image,
-        data: {'path': image.path},
-      );
+    XFile? file;
+    final isVideo = choice == 'video';
+    if (isVideo) {
+      file = await picker.pickVideo(source: ImageSource.camera);
+    } else {
+      file = await picker.pickImage(source: ImageSource.camera);
     }
+    if (file == null || !mounted) return;
+    final expectedVideo = isVideo;
+    final sniffed = await ChatFileSniffer.sniff(filePath: file.path, filename: file.name);
+    if (sniffed.kind != SniffedFileKind.image && sniffed.kind != SniffedFileKind.video) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unsupported media type')),
+      );
+      return;
+    }
+    final actualIsVideo = sniffed.kind == SniffedFileKind.video;
+    // If user chose "Take photo" but we got video (or vice versa), treat as unsupported to avoid confusion.
+    if (expectedVideo != actualIsVideo) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(expectedVideo ? 'Expected video, got photo' : 'Expected photo, got video')),
+      );
+      return;
+    }
+    final mimeType = sniffed.contentType;
+    final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
+        ? _preferredExtensionForContentType(mimeType)
+        : (actualIsVideo ? '.mp4' : '.jpg');
+    final rawName = file.name.isNotEmpty ? file.name : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
+    final name = _normalizeFilenameExtension(rawName, mimeType);
+    final uploadKey = 'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}';
+    String? localThumb;
+    if (actualIsVideo) {
+      localThumb = await _generateVideoThumbnailJpeg(file.path);
+    } else {
+      localThumb = await _generateImageThumbnailJpeg(file.path);
+    }
+    _addOptimisticMediaMessage(
+      type: actualIsVideo ? MessageType.video : MessageType.image,
+      localPath: file.path,
+      text: name,
+      uploadKey: uploadKey,
+      extraData: {
+        ...?(localThumb == null ? null : {'thumbnail': localThumb}),
+      },
+    );
+    _scrollToBottom();
+    _uploadAndUpdateMediaMessage(
+      filePath: file.path,
+      filename: name,
+      contentType: mimeType,
+      messageType: actualIsVideo ? MessageType.video : MessageType.image,
+      uploadKey: uploadKey,
+    );
   }
 
-  Future<void> _sendCurrentLocation() async {
-    try {
-      final position = await Geolocator.getCurrentPosition();
-      _sendMessage(
-        'My current location',
-        type: MessageType.location,
-        data: {
-          'lat': position.latitude,
-          'lon': position.longitude,
-          'address': 'Current Location',
-          'mapUrl': 'https://tile.openstreetmap.org/15/16373/10896.png',
-        },
-      );
-    } catch (e) {
-      debugPrint('Error getting location: $e');
+  static String _geoUrl(double lat, double lng, {String? label}) {
+    final q = (label == null || label.trim().isEmpty) ? '' : '?q=${Uri.encodeComponent(label.trim())}';
+    return 'geo:$lat,$lng$q';
+  }
+
+  static ({double? lat, double? lng, String? label}) _parseGeoUrl(String? geo) {
+    if (geo == null || geo.isEmpty) return (lat: null, lng: null, label: null);
+    if (!geo.startsWith('geo:')) return (lat: null, lng: null, label: null);
+    final noScheme = geo.substring('geo:'.length);
+    final parts = noScheme.split('?');
+    final coords = parts.first.split(',');
+    if (coords.length < 2) return (lat: null, lng: null, label: null);
+    final lat = double.tryParse(coords[0]);
+    final lng = double.tryParse(coords[1]);
+    String? label;
+    if (parts.length > 1) {
+      final qp = Uri.splitQueryString(parts.sublist(1).join('?'));
+      label = qp['q'];
     }
+    return (lat: lat, lng: lng, label: label);
+  }
+
+  Future<void> _sendPickedLocation(Map<String, dynamic> picked) async {
+    final lat = (picked['lat'] as num?)?.toDouble();
+    final lng = (picked['lng'] as num?)?.toDouble();
+    if (lat == null || lng == null) return;
+    final name = picked['name'] as String?;
+    final address = picked['address'] as String?;
+    final placeId = picked['placeId'] as String?;
+    final thumbPath = picked['thumbPath'] as String?;
+
+    String? thumbUrl;
+    if (thumbPath != null && thumbPath.isNotEmpty && File(thumbPath).existsSync()) {
+      final up = await _uploadMediaFile(
+        filePath: thumbPath,
+        filename: 'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg',
+        contentType: 'image/jpeg',
+        messageType: MessageType.image,
+      );
+      if (up.error == null && up.mediaUrl != null) {
+        thumbUrl = _normalizeMediaUrl(up.mediaUrl) ?? up.mediaUrl;
+      }
+    }
+
+    final label = (name != null && name.trim().isNotEmpty) ? name : (address ?? 'Location');
+    final geo = _geoUrl(lat, lng, label: label);
+
+    _sendMessage(
+      address?.isNotEmpty == true ? address! : label,
+      type: MessageType.location,
+      data: {
+        'lat': lat,
+        'lon': lng,
+        'name': name,
+        'address': address ?? label,
+        'placeId': placeId,
+        'geo': geo,
+        'thumbnail': thumbUrl,
+      },
+      mediaUrl: geo,
+      mediaThumbnailUrl: thumbUrl,
+    );
   }
 
   Future<void> _handleLocation() async {
     if (!mounted) return;
-    final ctx = context;
-    await PermissionService.requestPermission(
-      ctx,
-      kind: PermissionKind.location,
-      onGranted: _sendCurrentLocation,
-      onDenied: () {},
-    );
+    final picked = await context.push<Map<String, dynamic>>(AppRoutes.chatLocationPicker);
+    if (!mounted || picked == null) return;
+    await _sendPickedLocation(picked);
   }
 
-  Future<void> _handleDocument() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
-    if (result != null) {
-      PlatformFile file = result.files.first;
-      _sendMessage(
-        file.name,
-        type: MessageType.document,
-        data: {
+  Future<void> _handleFile() async {
+    if (_effectiveConversationId == null) return;
+    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+    if (result == null || result.files.isEmpty) return;
+    const kMaxBatch = 10;
+    final files = result.files.where((f) => f.path != null && f.path!.isNotEmpty).take(kMaxBatch).toList();
+    if (files.isEmpty) return;
+    setState(() {
+      _isSendingMedia = true;
+      _sendingMediaTotal = files.length;
+      _sendingMediaCurrent = 0;
+    });
+    for (int i = 0; i < files.length; i++) {
+      if (!mounted) break;
+      setState(() => _sendingMediaCurrent = i + 1);
+      final file = files[i];
+      final path = file.path!;
+      final sniffed = await ChatFileSniffer.sniff(
+        filePath: path,
+        filename: file.name,
+        // File attachment should always be a file message in chat UI.
+        forceMessageType: MessageType.file,
+      );
+      final contentType = sniffed.contentType;
+      if (!ChatFileSniffer.allowedContentTypes.contains(contentType)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Unsupported file type: ${file.name}')),
+          );
+        }
+        continue;
+      }
+      final uploadKey = 'upload_doc_${path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+      final sizeLabel = '${(file.size / 1024).toStringAsFixed(1)} KB';
+      _addOptimisticMediaMessage(
+        type: MessageType.file,
+        localPath: path,
+        text: file.name,
+        uploadKey: uploadKey,
+        extraData: {
           'name': file.name,
-          'size': '${(file.size / 1024).toStringAsFixed(1)} KB',
+          'size': sizeLabel,
+          'uploadFilename': file.name,
+          'uploadContentType': contentType,
         },
       );
+      _scrollToBottom();
+      _uploadAndUpdateMediaMessage(
+        filePath: path,
+        filename: file.name,
+        contentType: contentType,
+        messageType: MessageType.file,
+        uploadKey: uploadKey,
+      );
     }
+    if (mounted) setState(() => _isSendingMedia = false);
   }
 
   void _showJobDetailsDialog() {
@@ -600,23 +1412,59 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final list = result.data!.messages;
       final domainList = <ChatMessage>[];
       for (final chatpb.Message m in list) {
-        final ms = m.createdAt.toInt();
-        domainList.add(ChatMessage(
-          id: m.id.isEmpty ? null : m.id,
-          text: m.content,
-          isMe: m.senderId == currentUserId,
-          time: DateTime.fromMillisecondsSinceEpoch(ms),
-          type: MessageType.text,
-        ));
+        domainList.add(chatMessageFromProto(m, m.senderId == currentUserId));
       }
-      ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, domainList);
+      // API returns newest-first (ORDER BY created_at DESC); reverse so UI is oldest at top, newest at bottom.
+      final ordered = domainList.reversed.toList();
+      ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, ordered);
       setState(() {
         _messages.clear();
-        _messages.addAll(domainList);
+        _messages.addAll(ordered);
+        if (ordered.length < 50) _hasMoreOlder = false;
       });
       _scrollToBottom(animated: false);
       repo.markAsRead(conversationId: cid);
     });
+  }
+
+  Future<void> _loadOlderMessages() async {
+    final cid = _effectiveConversationId;
+    if (cid == null || _isLoadingOlder || !_hasMoreOlder) return;
+    _isLoadingOlder = true;
+    setState(() {});
+    final repo = ref.read(chatRepositoryProvider);
+    final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+    final nextPage = _olderPageLoaded + 1;
+    final result = await repo.getMessages(cid, page: nextPage, pageSize: 50);
+    if (!mounted) return;
+    _isLoadingOlder = false;
+    if (!result.isSuccess || result.data == null) {
+      setState(() {});
+      return;
+    }
+    final list = result.data!.messages;
+    final olderList = <ChatMessage>[];
+    for (final chatpb.Message m in list) {
+      olderList.add(chatMessageFromProto(m, m.senderId == currentUserId));
+    }
+    if (olderList.length < 50) _hasMoreOlder = false;
+    _olderPageLoaded = nextPage;
+    setState(() {
+      for (var i = olderList.length - 1; i >= 0; i--) {
+        _messages.insert(0, olderList[i]);
+      }
+      if (_messages.length > _kMaxMessagesInView) {
+        _messages.removeRange(0, _messages.length - _kMaxMessagesInView);
+      }
+    });
+    ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, _messages);
+    if (_scrollController.hasClients && olderList.isNotEmpty) {
+      final estimatedItemHeight = 80.0;
+      final addedHeight = olderList.length * estimatedItemHeight;
+      _scrollController.jumpTo(
+        (_scrollController.offset + addedHeight).clamp(0.0, _scrollController.position.maxScrollExtent),
+      );
+    }
   }
 
   void _ensureSubscribedToStream(ChatStreamConnection? connection) {
@@ -750,6 +1598,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       body: Stack(
         children: [
           Column(
+            mainAxisSize: MainAxisSize.max,
             children: [
               if (showResolveError)
                 Material(
@@ -802,73 +1651,97 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         style: TextStyle(color: AppColors.textTertiary),
                       ),
                     )
-                  : ListView.builder(
+                  : CustomScrollView(
                       controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.md,
-                      ),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) {
-                        final msg = _messages[index];
-                        final bool isSystemMessage = _isSystemMessage(msg.type);
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
-                          child: Column(
-                            crossAxisAlignment: isSystemMessage
-                                ? CrossAxisAlignment.center
-                                : msg.isMe
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: isSystemMessage
-                                    ? MainAxisAlignment.center
-                                    : msg.isMe
-                                    ? MainAxisAlignment.end
-                                    : MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (!msg.isMe && !isSystemMessage) ...[
-                                    CircleAvatar(
-                                      backgroundColor: AppColors.divider,
-                                      radius: 16,
-                                      child: Text(
-                                        _engineerName.isNotEmpty
-                                            ? _engineerName[0].toUpperCase()
-                                            : '?',
-                                        style: const TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.textPrimary,
-                                        ),
+                      cacheExtent: 200,
+                      slivers: [
+                        if (_hasMoreOlder)
+                          SliverToBoxAdapter(
+                            child: _isLoadingOlder
+                                ? const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 12),
+                                    child: Center(
+                                      child: SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
                                       ),
                                     ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                  Flexible(child: _buildMessageBubble(msg)),
-                                ],
-                              ),
-                              if (!isSystemMessage)
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    top: 4,
-                                    left: msg.isMe ? 0 : 40,
-                                    right: msg.isMe ? 8 : 0,
-                                  ),
-                                  child: Text(
-                                    DateFormat('h:mm a').format(msg.time),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: AppColors.textTertiary,
-                                    ),
-                                  ),
-                                ),
-                            ],
+                                  )
+                                : const SizedBox(height: 8),
                           ),
-                        );
-                      },
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.md,
+                          ),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                final msg = _messages[index];
+                                final bool isSystemMessage = _isSystemMessage(msg.type);
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 24),
+                                  child: Column(
+                                    crossAxisAlignment: isSystemMessage
+                                        ? CrossAxisAlignment.center
+                                        : msg.isMe
+                                        ? CrossAxisAlignment.end
+                                        : CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: isSystemMessage
+                                            ? MainAxisAlignment.center
+                                            : msg.isMe
+                                            ? MainAxisAlignment.end
+                                            : MainAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          if (!msg.isMe && !isSystemMessage) ...[
+                                            CircleAvatar(
+                                              backgroundColor: AppColors.divider,
+                                              radius: 16,
+                                              child: Text(
+                                                _engineerName.isNotEmpty
+                                                    ? _engineerName[0].toUpperCase()
+                                                    : '?',
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.textPrimary,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                          ],
+                                          Flexible(child: _buildMessageBubble(msg)),
+                                        ],
+                                      ),
+                                      if (!isSystemMessage)
+                                        Padding(
+                                          padding: EdgeInsets.only(
+                                            top: 4,
+                                            left: msg.isMe ? 0 : 40,
+                                            right: msg.isMe ? 8 : 0,
+                                          ),
+                                          child: Text(
+                                            DateFormat('h:mm a').format(msg.time),
+                                            style: const TextStyle(
+                                              fontSize: 10,
+                                              color: AppColors.textTertiary,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              childCount: _messages.length,
+                              addAutomaticKeepAlives: false,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
             ),
           ),
@@ -882,10 +1755,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 if (!_isJobCompleted) ...[
                   if (_showAttributes)
                     AttachmentMenu(
-                      onMediaTap: _handleMedia,
+                      onGalleryTap: _handleGallery,
                       onCameraTap: _handleCamera,
                       onLocationTap: _handleLocation,
-                      onDocumentTap: _handleDocument,
+                      onFileTap: _handleFile,
                     ),
 
                   const SizedBox(height: AppSpacing.md),
@@ -922,8 +1795,28 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ],
             ),
           ),
-        ],
-      ),
+          ],
+          ),
+          if (_isSendingMedia)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Material(
+                color: Colors.black54,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: Text(
+                        'Sending $_sendingMediaCurrent of $_sendingMediaTotal',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -937,6 +1830,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Widget _buildMessageBubble(ChatMessage msg) {
+    final mediaToken = ref.watch(mediaTokenProvider);
     switch (msg.type) {
       case MessageType.text:
         return Container(
@@ -968,24 +1862,94 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         );
       case MessageType.image:
-        return ImageMessageBubble(message: msg);
+        return ImageMessageBubble(
+          message: msg,
+          onTap: () => _openMediaPreview(msg),
+          onRetry: msg.isMe && (msg.data?['sendFailed'] == true || msg.data?['uploadFailed'] == true)
+              ? (msg.data?['sendFailed'] == true
+                  ? () => _retrySendMediaMessage(msg)
+                  : () => _retryUploadMediaMessage(msg.data!['uploadKey'] as String))
+              : null,
+          mediaToken: mediaToken,
+        );
+      case MessageType.video:
+        return VideoMessageBubble(
+          message: msg,
+          onTap: () => _openMediaPreview(msg),
+          onRetry: msg.isMe && (msg.data?['sendFailed'] == true || msg.data?['uploadFailed'] == true)
+              ? (msg.data?['sendFailed'] == true
+                  ? () => _retrySendMediaMessage(msg)
+                  : () => _retryUploadMediaMessage(msg.data!['uploadKey'] as String))
+              : null,
+          mediaToken: mediaToken,
+        );
       case MessageType.location:
         return LocationMessageBubble(
           message: msg,
+          mediaToken: mediaToken,
           onTap: () async {
-            final lat = msg.data?['lat'];
-            final lon = msg.data?['lon'];
-            if (lat != null && lon != null) {
-              final url =
-                  'https://www.google.com/maps/search/?api=1&query=$lat,$lon';
+            final data = msg.data;
+            final geo = data?['geo'] as String? ?? data?['path'] as String?;
+            final parsed = _parseGeoUrl(geo);
+            final lat = (data?['lat'] as num?)?.toDouble() ?? parsed.lat;
+            final lon = (data?['lon'] as num?)?.toDouble() ?? parsed.lng;
+            if (lat == null || lon == null) return;
+            final title = (data?['name'] as String?) ?? parsed.label ?? (data?['address'] as String?) ?? 'Location';
+            try {
+              final maps = await MapLauncher.installedMaps;
+              if (maps.isEmpty) {
+                final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lon';
+                if (await canLaunchUrl(Uri.parse(url))) {
+                  await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                }
+                return;
+              }
+              if (!mounted) return;
+              await showModalBottomSheet<void>(
+                context: context,
+                builder: (ctx) => SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final m in maps)
+                        ListTile(
+                          leading: Image.asset(
+                            m.icon,
+                            package: 'map_launcher',
+                            width: 28,
+                            height: 28,
+                          ),
+                          title: Text(m.mapName),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            await m.showMarker(
+                              coords: Coords(lat, lon),
+                              title: title,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            } catch (_) {
+              final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lon';
               if (await canLaunchUrl(Uri.parse(url))) {
-                await launchUrl(Uri.parse(url));
+                await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
               }
             }
           },
         );
-      case MessageType.document:
-        return DocumentMessageBubble(message: msg);
+      case MessageType.file:
+        return FileMessageBubble(
+          message: msg,
+          onTap: () => _openFile(msg),
+          onRetry: msg.isMe && (msg.data?['sendFailed'] == true || msg.data?['uploadFailed'] == true)
+              ? (msg.data?['sendFailed'] == true
+                  ? () => _retrySendMediaMessage(msg)
+                  : () => _retryUploadMediaMessage(msg.data!['uploadKey'] as String))
+              : null,
+        );
       case MessageType.schedule:
         return ScheduleMessageBubble(
           message: msg,

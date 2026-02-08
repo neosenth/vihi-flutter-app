@@ -1,5 +1,6 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 import 'package:vihi_api/chat/v1/chat.connect.client.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
@@ -159,6 +160,49 @@ class ChatRepository {
   /// Returns the server stream of ChatEvents. Caller must listen and handle reconnection.
   Stream<ChatEvent> openMessageStream(Stream<ChatEvent> request) {
     return _client.messageStream(request);
+  }
+
+  /// Request a presigned URL for uploading chat media (image, video, file).
+  /// Returns upload_id, upload_url, headers, and expires_at. Call [confirmMediaUpload] after PUT.
+  Future<ChatResult<InitiateMediaUploadResponse>> initiateMediaUpload({
+    required String filename,
+    required int fileSize,
+    required String contentType,
+    required MessageType messageType,
+  }) async {
+    try {
+      final req = InitiateMediaUploadRequest(
+        filename: filename,
+        fileSize: Int64(fileSize),
+        contentType: contentType,
+        messageType: messageType,
+      );
+      final response = await _client.initiateMediaUpload(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
+  /// Confirm a completed upload and get the public media URL. Call after PUT to presigned URL.
+  Future<ChatResult<ConfirmMediaUploadResponse>> confirmMediaUpload({
+    required String uploadId,
+    required String etag,
+  }) async {
+    try {
+      final req = ConfirmMediaUploadRequest(
+        uploadId: uploadId,
+        etag: etag,
+      );
+      final response = await _client.confirmMediaUpload(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
   }
 }
 

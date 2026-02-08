@@ -10,6 +10,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/video_search_result.dart';
@@ -381,8 +382,11 @@ class _UserTile extends StatelessWidget {
   }
 
   Widget _buildAvatar() {
-    final avatarUrl = user.avatarUrl;
-    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+    final rawUrl = user.avatarUrl;
+    final avatarUrl = rawUrl != null && rawUrl.isNotEmpty
+        ? SafeUrl.sanitizeNetworkUrl(rawUrl)
+        : null;
+    if (avatarUrl != null) {
       return Container(
         width: 50,
         height: 50,
@@ -436,6 +440,7 @@ class _VideoTile extends StatelessWidget {
         ? '${video.description.substring(0, 80)}...'
         : video.description;
 
+    final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -445,9 +450,9 @@ class _VideoTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: video.thumbnailUrl != null && video.thumbnailUrl!.isNotEmpty
+              child: thumbUrl != null
                   ? CachedNetworkImage(
-                      imageUrl: video.thumbnailUrl!,
+                      imageUrl: thumbUrl,
                       width: 80,
                       height: 80,
                       fit: BoxFit.cover,

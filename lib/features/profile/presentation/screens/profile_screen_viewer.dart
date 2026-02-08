@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/viewer_profile_data.dart';
@@ -386,11 +387,12 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
   }
 
   Widget _buildAvatar(String? avatarUrl) {
-    if (avatarUrl != null && avatarUrl.isNotEmpty) {
+    final safeUrl = SafeUrl.sanitizeNetworkUrl(avatarUrl);
+    if (safeUrl != null) {
       return CircleAvatar(
         radius: 40,
         backgroundColor: const Color(0xFFE0E0E0),
-        backgroundImage: CachedNetworkImageProvider(avatarUrl),
+        backgroundImage: CachedNetworkImageProvider(safeUrl),
       );
     }
     return const CircleAvatar(

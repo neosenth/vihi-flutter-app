@@ -98,17 +98,23 @@ class JobDetailsDialog extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                  Container(
+                    width: 80,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.6),
+                          AppColors.primary.withValues(alpha: 0.3),
+                        ],
+                      ),
+                    ),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        Image.network(
-                          'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=160',
-                          width: 80,
-                          height: 100,
-                          fit: BoxFit.cover,
-                        ),
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(

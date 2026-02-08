@@ -29,15 +29,57 @@ class ChatStreamMessageEvent {
 }
 
 /// Converts a stream Message to a domain ChatMessage.
+String? _normalizeMediaUrl(String? url) {
+  if (url == null || url.isEmpty) return url;
+  if (url.startsWith('https://https://')) return 'https://${url.substring('https://https://'.length)}';
+  if (url.startsWith('http://http://')) return 'http://${url.substring('http://http://'.length)}';
+  return url;
+}
+
 ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe) {
   final ms = m.createdAt.toInt();
   MessageType type = MessageType.text;
   if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_IMAGE) {
     type = MessageType.image;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_VIDEO) {
+    type = MessageType.video;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_LOCATION) {
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
-    type = MessageType.document;
+    type = MessageType.file;
+  }
+  Map<String, dynamic>? data;
+  if (type == MessageType.location) {
+    final geo = _normalizeMediaUrl(m.mediaUrl);
+    double? lat;
+    double? lon;
+    String? label;
+    if (geo != null && geo.startsWith('geo:')) {
+      final noScheme = geo.substring('geo:'.length);
+      final parts = noScheme.split('?');
+      final coords = parts.first.split(',');
+      if (coords.length >= 2) {
+        lat = double.tryParse(coords[0]);
+        lon = double.tryParse(coords[1]);
+      }
+      if (parts.length > 1) {
+        final qp = Uri.splitQueryString(parts.sublist(1).join('?'));
+        label = qp['q'];
+      }
+    }
+    data = {
+      'lat': lat,
+      'lon': lon,
+      'name': label,
+      'address': m.content,
+      'geo': geo,
+      'thumbnail': _normalizeMediaUrl(m.mediaThumbnailUrl),
+    };
+  } else if (m.mediaUrl.isNotEmpty) {
+    data = {
+      'path': _normalizeMediaUrl(m.mediaUrl),
+      'thumbnail': _normalizeMediaUrl(m.mediaThumbnailUrl),
+    };
   }
   return ChatMessage(
     id: m.id.isEmpty ? null : m.id,
@@ -45,9 +87,7 @@ ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe) {
     isMe: isMe,
     time: DateTime.fromMillisecondsSinceEpoch(ms),
     type: type,
-    data: m.mediaUrl.isNotEmpty
-        ? {'path': m.mediaUrl, 'thumbnail': m.mediaThumbnailUrl}
-        : null,
+    data: data,
   );
 }
 

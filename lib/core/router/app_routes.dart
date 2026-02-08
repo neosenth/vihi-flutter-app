@@ -41,6 +41,8 @@ class AppRoutes {
   static String chatWithUser(String userId) => '/chat/$userId';
   static const String inbox = '/inbox';
   static const String confirmHiring = '/chat/confirmHiring';
+  static const String chatMediaPreview = '/chat/media-preview';
+  static const String chatLocationPicker = '/chat/location-picker';
 
   // Create post
   static const String addPost = '/addPost';
