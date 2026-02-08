@@ -16,6 +16,37 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// Load local.properties (usually gitignored) for local secrets
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties()
+if (localPropertiesFile.exists()) {
+    localProperties.load(FileInputStream(localPropertiesFile))
+}
+
+// Optionally load app root .env for developer convenience (do NOT commit secrets)
+fun loadDotEnvValue(key: String): String? {
+    val dotEnvFile = rootProject.file("../.env")
+    if (!dotEnvFile.exists()) return null
+    return dotEnvFile.readLines()
+        .asSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .mapNotNull { line ->
+            val idx = line.indexOf('=')
+            if (idx <= 0) return@mapNotNull null
+            val k = line.substring(0, idx).trim()
+            val v = line.substring(idx + 1).trim().trim('"').trim('\'')
+            if (k == key) v else null
+        }
+        .firstOrNull()
+}
+
+val mapsApiKey: String =
+    System.getenv("MAPS_API_KEY")
+        ?: localProperties.getProperty("MAPS_API_KEY")
+        ?: loadDotEnvValue("GOOGLE_MAPS_API_KEY")
+        ?: ""
+
 android {
     namespace = "com.neosenth.vihi"
     compileSdk = flutter.compileSdkVersion
@@ -52,6 +83,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Google Maps Android SDK key (required by google_maps_flutter)
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {

@@ -29,6 +29,48 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+### 4. Google Maps setup (required for location sharing)
+
+The chat location picker uses `google_maps_flutter` and requires a **native Google Maps API key**.
+
+#### Android
+
+Set **either** of these (recommended: `android/local.properties`, which is typically gitignored):
+
+- `android/local.properties`:
+
+```properties
+MAPS_API_KEY=AIza...
+```
+
+- Or `vihi-flutter-app/.env`:
+
+```env
+GOOGLE_MAPS_API_KEY=AIza...
+```
+
+This is injected into `AndroidManifest.xml` as `com.google.android.geo.API_KEY`.
+
+#### iOS
+
+Set the key in `ios/Flutter/Secrets.xcconfig`:
+
+```xcconfig
+GOOGLE_MAPS_API_KEY=AIza...
+```
+
+This is injected into `ios/Runner/Info.plist` as `GMSApiKey` and provided at startup in `AppDelegate.swift`.
+
+#### Important
+
+Native config changes require a **full rebuild** (hot reload is not enough):
+
+```bash
+flutter clean
+flutter pub get
+flutter run
+```
+
 ### 4. Configure Git Authentication (for private packages)
 Create a `.netrc` file for the private `vihi_api` package:
 ```bash

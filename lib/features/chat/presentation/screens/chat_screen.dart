@@ -18,6 +18,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -69,6 +70,36 @@ class ChatScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
+}
+
+Widget _mapLauncherIcon(String iconPath) {
+  final p = iconPath.trim();
+  if (p.isEmpty) {
+    return const Icon(Icons.map_outlined, size: 22);
+  }
+
+  final isSvg = p.toLowerCase().endsWith('.svg');
+  final alreadyPackaged = p.startsWith('packages/');
+  final assetName = alreadyPackaged ? p : p;
+  final package = alreadyPackaged ? null : 'map_launcher';
+
+  if (isSvg) {
+    return SvgPicture.asset(
+      assetName,
+      package: package,
+      width: 22,
+      height: 22,
+      fit: BoxFit.contain,
+    );
+  }
+
+  return Image.asset(
+    assetName,
+    package: package,
+    width: 22,
+    height: 22,
+    fit: BoxFit.contain,
+  );
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
@@ -1913,11 +1944,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     children: [
                       for (final m in maps)
                         ListTile(
-                          leading: Image.asset(
-                            m.icon,
-                            package: 'map_launcher',
+                          leading: SizedBox(
                             width: 28,
                             height: 28,
+                            child: Center(child: _mapLauncherIcon(m.icon)),
                           ),
                           title: Text(m.mapName),
                           onTap: () async {
