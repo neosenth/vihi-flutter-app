@@ -36,7 +36,7 @@ String? _normalizeMediaUrl(String? url) {
   return url;
 }
 
-ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe) {
+ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe, {required String currentUserId}) {
   final ms = m.createdAt.toInt();
   MessageType type = MessageType.text;
   if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_IMAGE) {
@@ -88,6 +88,7 @@ ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe) {
     time: DateTime.fromMillisecondsSinceEpoch(ms),
     type: type,
     data: data,
+    readByMe: m.readBy.contains(currentUserId),
   );
 }
 

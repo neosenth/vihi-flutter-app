@@ -19,6 +19,7 @@ class ChatMessage {
   final DateTime time;
   final MessageType type;
   final Map<String, dynamic>? data;
+  final bool readByMe;
 
   ChatMessage({
     this.id,
@@ -27,6 +28,7 @@ class ChatMessage {
     required this.time,
     this.type = MessageType.text,
     this.data,
+    this.readByMe = false,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) {
@@ -37,6 +39,7 @@ class ChatMessage {
       time: map['time'] as DateTime? ?? DateTime.now(),
       type: _typeFromString(map['type'] as String?),
       data: map['data'] as Map<String, dynamic>?,
+      readByMe: map['readByMe'] as bool? ?? false,
     );
   }
 

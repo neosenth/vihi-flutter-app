@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -12,13 +13,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:map_launcher/map_launcher.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -72,43 +73,126 @@ class ChatScreen extends ConsumerStatefulWidget {
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
 }
 
-Widget _mapLauncherIcon(String iconPath) {
-  final p = iconPath.trim();
-  if (p.isEmpty) {
-    return const Icon(Icons.map_outlined, size: 22);
+Future<void> _openLocationInExternalApps({
+  required double lat,
+  required double lon,
+  required String label,
+}) async {
+  final safeLabel = label.trim().isEmpty ? 'Location' : label.trim();
+  final encodedLabel = Uri.encodeComponent(safeLabel);
+
+  // Android: geo: intent typically triggers the system chooser for installed map/navigation apps.
+  final geoUri = Uri.parse('geo:$lat,$lon?q=$lat,$lon($encodedLabel)');
+
+  // Cross-platform fallback: https URL that many apps can handle.
+  final httpsUri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lon');
+
+  if (Platform.isAndroid) {
+    if (await canLaunchUrl(geoUri)) {
+      final ok = await launchUrl(geoUri, mode: LaunchMode.externalNonBrowserApplication);
+      if (ok) return;
+    }
   }
 
-  final isSvg = p.toLowerCase().endsWith('.svg');
-  final alreadyPackaged = p.startsWith('packages/');
-  final assetName = alreadyPackaged ? p : p;
-  final package = alreadyPackaged ? null : 'map_launcher';
-
-  if (isSvg) {
-    return SvgPicture.asset(
-      assetName,
-      package: package,
-      width: 22,
-      height: 22,
-      fit: BoxFit.contain,
-    );
+  if (await canLaunchUrl(httpsUri)) {
+    await launchUrl(httpsUri, mode: LaunchMode.externalApplication);
   }
-
-  return Image.asset(
-    assetName,
-    package: package,
-    width: 22,
-    height: 22,
-    fit: BoxFit.contain,
-  );
 }
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Max messages kept in view to avoid unbounded growth in long-running chats.
   static const int _kMaxMessagesInView = 500;
+  static const int _kInitialPageSize = 50;
 
   final TextEditingController _textController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+  final ItemScrollController _itemScrollController = ItemScrollController();
+  final ItemPositionsListener _itemPositionsListener = ItemPositionsListener.create();
   final List<ChatMessage> _messages = [];
+
+  // Unread divider + viewport-based read marking
+  Timer? _markReadDebounce;
+  int _latestSeenUnreadIndex = -1;
+  String? _latestSeenUnreadMessageId;
+  int _lastMarkedUpToIndex = -1;
+  bool _markReadInFlight = false;
+
+  bool _userScrolledManually = false;
+  bool _listInitialized = false;
+  int _initialItemIndex = 0;
+  double _initialAlignment = 1.0;
+
+  static const int _kHeaderItems = 1; // top loading/spacer row
+
+  int? _firstUnreadIndex() {
+    for (int i = 0; i < _messages.length; i++) {
+      final m = _messages[i];
+      if (m.isMe) continue;
+      final id = m.id;
+      if (id == null || id.isEmpty) continue;
+      if (!m.readByMe) return i;
+    }
+    return null;
+  }
+
+  int _totalListItemCount() {
+    final dividerIdx = _firstUnreadIndex();
+    return _kHeaderItems + _messages.length + (dividerIdx != null ? 1 : 0);
+  }
+
+  int _virtualIndexForMessageIndex(int messageIndex) {
+    final dividerIdx = _firstUnreadIndex();
+    final shift = (dividerIdx != null && messageIndex >= dividerIdx) ? 1 : 0;
+    return _kHeaderItems + messageIndex + shift;
+  }
+
+  int? _messageIndexForVirtualIndex(int virtualIndex) {
+    final idx = virtualIndex - _kHeaderItems;
+    if (idx < 0) return null;
+    final dividerIdx = _firstUnreadIndex();
+    if (dividerIdx == null) {
+      if (idx >= _messages.length) return null;
+      return idx;
+    }
+    if (idx == dividerIdx) return null; // divider row
+    final msgIdx = idx > dividerIdx ? idx - 1 : idx;
+    if (msgIdx < 0 || msgIdx >= _messages.length) return null;
+    return msgIdx;
+  }
+
+  bool _isAtBottom() {
+    if (!_itemScrollController.isAttached) return true;
+    final last = _totalListItemCount() - 1;
+    if (last < 0) return true;
+    final positions = _itemPositionsListener.itemPositions.value;
+    for (final p in positions) {
+      if (p.index == last && p.itemTrailingEdge >= 0.95) return true;
+    }
+    return false;
+  }
+
+  void _ensureInitialListPosition() {
+    if (_listInitialized) return;
+    if (_messages.isEmpty) {
+      _initialItemIndex = 0;
+      _initialAlignment = 1.0;
+      _listInitialized = true;
+      return;
+    }
+    final unreadIdx = _firstUnreadIndex();
+    if (unreadIdx != null) {
+      _initialItemIndex = _kHeaderItems + unreadIdx; // divider row index
+      _initialAlignment = 0.15;
+    } else {
+      _initialItemIndex = _totalListItemCount() - 1; // last message
+      _initialAlignment = 1.0;
+    }
+    _listInitialized = true;
+  }
+
+  List<ChatMessage> _trimToLastChunk(List<ChatMessage> list) {
+    if (list.length <= _kInitialPageSize) return list;
+    return list.sublist(list.length - _kInitialPageSize);
+  }
   bool _loadedFromApi = false;
   bool _isLoadingMessagesInBackground = false;
   int _olderPageLoaded = 1;
@@ -164,7 +248,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
 
     _textController.addListener(_onTextChanged);
-    _scrollController.addListener(_onScroll);
+    _itemPositionsListener.itemPositions.addListener(_maybeLoadOlderOnScroll);
 
     if (widget.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -186,9 +270,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (cached.isNotEmpty) {
         setState(() {
           _messages.clear();
-          _messages.addAll(cached);
+          _messages.addAll(_trimToLastChunk(cached));
+          _ensureInitialListPosition();
         });
-        _scrollToBottom(animated: false);
       }
     }
     _loadMessagesFromApi();
@@ -204,9 +288,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (cached.isNotEmpty) {
         setState(() {
           _messages.clear();
-          _messages.addAll(cached);
+          _messages.addAll(_trimToLastChunk(cached));
+          _ensureInitialListPosition();
         });
-        _scrollToBottom(animated: false);
       }
     }
     setState(() {
@@ -242,18 +326,81 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
+    _itemPositionsListener.itemPositions.removeListener(_maybeLoadOlderOnScroll);
     _streamSubscription?.cancel();
     _reconnectedSubscription?.cancel();
+    _markReadDebounce?.cancel();
     _textController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (!_hasMoreOlder || _isLoadingOlder || _effectiveConversationId == null) return;
-    if (_scrollController.hasClients && _scrollController.position.pixels < 80) {
-      _loadOlderMessages();
+  void _onUnreadMessageVisible(int index, ChatMessage msg) {
+    if (msg.isMe) return;
+    final id = msg.id;
+    if (id == null || id.isEmpty) return;
+    if (msg.readByMe) return;
+    if (index <= _latestSeenUnreadIndex) return;
+
+    _latestSeenUnreadIndex = index;
+    _latestSeenUnreadMessageId = id;
+
+    _markReadDebounce?.cancel();
+    _markReadDebounce = Timer(const Duration(milliseconds: 450), () {
+      _flushMarkReadUpTo();
+    });
+  }
+
+  Future<void> _flushMarkReadUpTo() async {
+    final cid = _effectiveConversationId;
+    final msgId = _latestSeenUnreadMessageId;
+    final upToIndex = _latestSeenUnreadIndex;
+    if (cid == null || msgId == null || msgId.isEmpty) return;
+    if (upToIndex <= _lastMarkedUpToIndex) return;
+    if (_markReadInFlight) return;
+
+    _markReadInFlight = true;
+    try {
+      // Server-side semantics: mark unread inbound messages up to (and including) msgId.
+      await ref.read(chatRepositoryProvider).markAsRead(
+            conversationId: cid,
+            messageId: msgId,
+          );
+    } finally {
+      _markReadInFlight = false;
+    }
+
+    if (!mounted) return;
+    // Optimistically update local state so divider moves/disappears immediately.
+    bool changed = false;
+    final next = List<ChatMessage>.from(_messages);
+    for (int i = 0; i <= upToIndex && i < next.length; i++) {
+      final m = next[i];
+      if (m.isMe) continue;
+      final id = m.id;
+      if (id == null || id.isEmpty) continue;
+      if (m.readByMe) continue;
+      next[i] = ChatMessage(
+        id: m.id,
+        text: m.text,
+        isMe: m.isMe,
+        time: m.time,
+        type: m.type,
+        data: m.data,
+        readByMe: true,
+      );
+      changed = true;
+    }
+    if (!changed) return;
+
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(next);
+      _lastMarkedUpToIndex = upToIndex;
+    });
+    final cacheKey = _effectiveCacheKey;
+    if (cacheKey != null) {
+      ref.read(chatMessagesCacheProvider.notifier).setMessages(cacheKey, List<ChatMessage>.from(_messages));
     }
   }
 
@@ -273,7 +420,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     if (!mounted) return;
-    final msg = chatMessageFromProto(event.message, event.isFromMe);
+    final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+    final msg = chatMessageFromProto(
+      event.message,
+      event.isFromMe,
+      currentUserId: currentUserId,
+    );
 
     // Phase 1: When server echoes our own message, replace the optimistic bubble instead of appending.
     if (event.isFromMe) {
@@ -297,7 +449,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   List<ChatMessage>.from(_messages),
                 );
           }
-          _scrollToBottom();
+          if (event.isFromMe || _isAtBottom()) {
+            _scrollToBottom();
+          }
           return;
         }
       }
@@ -310,11 +464,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     });
     ref.read(chatMessagesCacheProvider.notifier).appendMessage(event.conversationId, msg);
-    _scrollToBottom();
-    if (!event.isFromMe) {
-      ref.read(chatRepositoryProvider).markAsRead(
-            conversationId: event.conversationId,
-          );
+    if (event.isFromMe || _isAtBottom()) {
+      _scrollToBottom();
     }
   }
 
@@ -413,28 +564,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// [animated] false: jump to bottom immediately (use when opening chat so list doesn't scroll from top).
   void _scrollToBottom({bool animated = true}) {
-    void doScroll() {
-      if (!_scrollController.hasClients) return;
-      final extent = _scrollController.position.maxScrollExtent;
-      if (animated) {
-        _scrollController.animateTo(
-          extent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      } else {
-        _scrollController.jumpTo(extent);
-      }
-    }
-
+    if (!_itemScrollController.isAttached) return;
+    if (_messages.isEmpty) return;
+    final targetIndex = _totalListItemCount() - 1;
+    if (targetIndex < 0) return;
     if (animated) {
-      Future.delayed(const Duration(milliseconds: 100), () {
-        if (mounted) doScroll();
-      });
+      _itemScrollController.scrollTo(
+        index: targetIndex,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        alignment: 1.0,
+      );
     } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) doScroll();
-      });
+      _itemScrollController.jumpTo(index: targetIndex, alignment: 1.0);
     }
   }
 
@@ -1436,14 +1578,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     final repo = ref.read(chatRepositoryProvider);
     final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
-    repo.getMessages(cid).then((result) {
+    repo.getMessages(cid, page: 1, pageSize: _kInitialPageSize).then((result) {
       if (!mounted) return;
       setState(() => _isLoadingMessagesInBackground = false);
       if (!result.isSuccess || result.data == null) return;
       final list = result.data!.messages;
       final domainList = <ChatMessage>[];
       for (final chatpb.Message m in list) {
-        domainList.add(chatMessageFromProto(m, m.senderId == currentUserId));
+        domainList.add(chatMessageFromProto(m, m.senderId == currentUserId, currentUserId: currentUserId));
       }
       // API returns newest-first (ORDER BY created_at DESC); reverse so UI is oldest at top, newest at bottom.
       final ordered = domainList.reversed.toList();
@@ -1451,22 +1593,40 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       setState(() {
         _messages.clear();
         _messages.addAll(ordered);
-        if (ordered.length < 50) _hasMoreOlder = false;
+        if (ordered.length < _kInitialPageSize) _hasMoreOlder = false;
+        _ensureInitialListPosition();
       });
-      _scrollToBottom(animated: false);
-      repo.markAsRead(conversationId: cid);
     });
   }
 
   Future<void> _loadOlderMessages() async {
     final cid = _effectiveConversationId;
     if (cid == null || _isLoadingOlder || !_hasMoreOlder) return;
+
+    // Preserve viewport by anchoring the first visible message.
+    String? anchorMessageId;
+    double anchorAlignment = 0.0;
+    final positionsBefore = _itemPositionsListener.itemPositions.value.toList();
+    if (positionsBefore.isNotEmpty) {
+      positionsBefore.sort((a, b) => a.index.compareTo(b.index));
+      for (final p in positionsBefore) {
+        if (p.index < _kHeaderItems) continue;
+        final msgIdx = _messageIndexForVirtualIndex(p.index);
+        if (msgIdx == null) continue;
+        final id = _messages[msgIdx].id;
+        if (id == null || id.isEmpty) continue;
+        anchorMessageId = id;
+        anchorAlignment = p.itemLeadingEdge.clamp(0.0, 1.0);
+        break;
+      }
+    }
+
     _isLoadingOlder = true;
     setState(() {});
     final repo = ref.read(chatRepositoryProvider);
     final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
     final nextPage = _olderPageLoaded + 1;
-    final result = await repo.getMessages(cid, page: nextPage, pageSize: 50);
+    final result = await repo.getMessages(cid, page: nextPage, pageSize: _kInitialPageSize);
     if (!mounted) return;
     _isLoadingOlder = false;
     if (!result.isSuccess || result.data == null) {
@@ -1476,9 +1636,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final list = result.data!.messages;
     final olderList = <ChatMessage>[];
     for (final chatpb.Message m in list) {
-      olderList.add(chatMessageFromProto(m, m.senderId == currentUserId));
+      olderList.add(chatMessageFromProto(m, m.senderId == currentUserId, currentUserId: currentUserId));
     }
-    if (olderList.length < 50) _hasMoreOlder = false;
+    if (olderList.length < _kInitialPageSize) _hasMoreOlder = false;
     _olderPageLoaded = nextPage;
     setState(() {
       for (var i = olderList.length - 1; i >= 0; i--) {
@@ -1489,12 +1649,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     });
     ref.read(chatMessagesCacheProvider.notifier).setMessages(cid, _messages);
-    if (_scrollController.hasClients && olderList.isNotEmpty) {
-      final estimatedItemHeight = 80.0;
-      final addedHeight = olderList.length * estimatedItemHeight;
-      _scrollController.jumpTo(
-        (_scrollController.offset + addedHeight).clamp(0.0, _scrollController.position.maxScrollExtent),
-      );
+    if (anchorMessageId != null && _itemScrollController.isAttached) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final idx = _messages.indexWhere((m) => m.id == anchorMessageId);
+        if (idx < 0) return;
+        final virt = _virtualIndexForMessageIndex(idx);
+        _itemScrollController.jumpTo(index: virt, alignment: anchorAlignment);
+      });
+    }
+  }
+
+  void _maybeLoadOlderOnScroll() {
+    if (!_hasMoreOlder || _isLoadingOlder || _effectiveConversationId == null) return;
+    if (!_userScrolledManually) return;
+    final positions = _itemPositionsListener.itemPositions.value;
+    if (positions.isEmpty) return;
+    final minIndex = positions.map((p) => p.index).reduce((a, b) => a < b ? a : b);
+    // When the header row becomes visible, user is near the top -> load older.
+    if (minIndex <= 0) {
+      _loadOlderMessages();
     }
   }
 
@@ -1522,6 +1696,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       });
     }
     final bool hasMessages = _messages.isNotEmpty;
+    final int listItemCount = hasMessages ? _totalListItemCount() : 0;
     final showResolveError = _resolveConversationError != null;
     final showResolveLoading = _resolveConversationInProgress;
 
@@ -1682,97 +1857,153 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         style: TextStyle(color: AppColors.textTertiary),
                       ),
                     )
-                  : CustomScrollView(
-                      controller: _scrollController,
-                      cacheExtent: 200,
-                      slivers: [
-                        if (_hasMoreOlder)
-                          SliverToBoxAdapter(
-                            child: _isLoadingOlder
-                                ? const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 12),
-                                    child: Center(
-                                      child: SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox(height: 8),
-                          ),
-                        SliverPadding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.md,
-                          ),
-                          sliver: SliverList(
-                            delegate: SliverChildBuilderDelegate(
-                              (context, index) {
-                                final msg = _messages[index];
-                                final bool isSystemMessage = _isSystemMessage(msg.type);
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 24),
-                                  child: Column(
-                                    crossAxisAlignment: isSystemMessage
-                                        ? CrossAxisAlignment.center
-                                        : msg.isMe
-                                        ? CrossAxisAlignment.end
-                                        : CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: isSystemMessage
-                                            ? MainAxisAlignment.center
-                                            : msg.isMe
-                                            ? MainAxisAlignment.end
-                                            : MainAxisAlignment.start,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          if (!msg.isMe && !isSystemMessage) ...[
-                                            CircleAvatar(
-                                              backgroundColor: AppColors.divider,
-                                              radius: 16,
-                                              child: Text(
-                                                _engineerName.isNotEmpty
-                                                    ? _engineerName[0].toUpperCase()
-                                                    : '?',
-                                                style: const TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: AppColors.textPrimary,
-                                                ),
-                                              ),
+                  : Builder(
+                      builder: (context) {
+                        if (!_listInitialized) {
+                          _ensureInitialListPosition();
+                        }
+                        final unreadIdx = _firstUnreadIndex();
+
+                        return NotificationListener<UserScrollNotification>(
+                          onNotification: (n) {
+                            if (n.direction != ScrollDirection.idle) {
+                              _userScrolledManually = true;
+                            }
+                            return false;
+                          },
+                          child: ScrollablePositionedList.builder(
+                            itemScrollController: _itemScrollController,
+                            itemPositionsListener: _itemPositionsListener,
+                            initialScrollIndex: _initialItemIndex.clamp(0, listItemCount > 0 ? listItemCount - 1 : 0),
+                            initialAlignment: _initialAlignment,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.md,
+                            ),
+                            itemCount: listItemCount,
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                if (_hasMoreOlder) {
+                                  return _isLoadingOlder
+                                      ? const Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 12),
+                                          child: Center(
+                                            child: SizedBox(
+                                              width: 24,
+                                              height: 24,
+                                              child: CircularProgressIndicator(strokeWidth: 2),
                                             ),
-                                            const SizedBox(width: 8),
-                                          ],
-                                          Flexible(child: _buildMessageBubble(msg)),
-                                        ],
-                                      ),
-                                      if (!isSystemMessage)
-                                        Padding(
-                                          padding: EdgeInsets.only(
-                                            top: 4,
-                                            left: msg.isMe ? 0 : 40,
-                                            right: msg.isMe ? 8 : 0,
                                           ),
-                                          child: Text(
-                                            DateFormat('h:mm a').format(msg.time),
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              color: AppColors.textTertiary,
-                                            ),
+                                        )
+                                      : const SizedBox(height: 8);
+                                }
+                                return const SizedBox(height: 8);
+                              }
+
+                              final virtual = index - _kHeaderItems;
+                              final hasUnread = unreadIdx != null;
+                              final dividerVirtualIndex = hasUnread ? unreadIdx : -1;
+                              if (hasUnread && virtual == dividerVirtualIndex) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: Row(
+                                    children: const [
+                                      Expanded(child: Divider(thickness: 1)),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 12),
+                                        child: Text(
+                                          'Unread messages',
+                                          style: TextStyle(
+                                            color: AppColors.textTertiary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
+                                      ),
+                                      Expanded(child: Divider(thickness: 1)),
                                     ],
                                   ),
                                 );
-                              },
-                              childCount: _messages.length,
-                              addAutomaticKeepAlives: false,
-                            ),
+                              }
+
+                              final messageIndex = hasUnread && virtual > dividerVirtualIndex ? virtual - 1 : virtual;
+                              if (messageIndex < 0 || messageIndex >= _messages.length) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final msg = _messages[messageIndex];
+                              final bool isSystemMessage = _isSystemMessage(msg.type);
+                              final bubble = Padding(
+                                padding: const EdgeInsets.only(bottom: 24),
+                                child: Column(
+                                  crossAxisAlignment: isSystemMessage
+                                      ? CrossAxisAlignment.center
+                                      : msg.isMe
+                                          ? CrossAxisAlignment.end
+                                          : CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: isSystemMessage
+                                          ? MainAxisAlignment.center
+                                          : msg.isMe
+                                              ? MainAxisAlignment.end
+                                              : MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (!msg.isMe && !isSystemMessage) ...[
+                                          CircleAvatar(
+                                            backgroundColor: AppColors.divider,
+                                            radius: 16,
+                                            child: Text(
+                                              _engineerName.isNotEmpty ? _engineerName[0].toUpperCase() : '?',
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                                color: AppColors.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        Flexible(child: _buildMessageBubble(msg)),
+                                      ],
+                                    ),
+                                    if (!isSystemMessage)
+                                      Padding(
+                                        padding: EdgeInsets.only(
+                                          top: 4,
+                                          left: msg.isMe ? 0 : 40,
+                                          right: msg.isMe ? 8 : 0,
+                                        ),
+                                        child: Text(
+                                          DateFormat('h:mm a').format(msg.time),
+                                          style: const TextStyle(
+                                            fontSize: 10,
+                                            color: AppColors.textTertiary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              );
+
+                              final shouldTrack = !msg.isMe && msg.id != null && msg.id!.isNotEmpty && !msg.readByMe;
+                              if (!shouldTrack) return bubble;
+
+                              return VisibilityDetector(
+                                key: ValueKey<String>('msg_${msg.id}'),
+                                onVisibilityChanged: (info) {
+                                  if (!mounted) return;
+                                  if (info.visibleFraction >= 0.6) {
+                                    _onUnreadMessageVisible(messageIndex, msg);
+                                  }
+                                },
+                                child: bubble,
+                              );
+                            },
                           ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
             ),
           ),
@@ -1926,48 +2157,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             final lon = (data?['lon'] as num?)?.toDouble() ?? parsed.lng;
             if (lat == null || lon == null) return;
             final title = (data?['name'] as String?) ?? parsed.label ?? (data?['address'] as String?) ?? 'Location';
-            try {
-              final maps = await MapLauncher.installedMaps;
-              if (maps.isEmpty) {
-                final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lon';
-                if (await canLaunchUrl(Uri.parse(url))) {
-                  await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                }
-                return;
-              }
-              if (!mounted) return;
-              await showModalBottomSheet<void>(
-                context: context,
-                builder: (ctx) => SafeArea(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      for (final m in maps)
-                        ListTile(
-                          leading: SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: Center(child: _mapLauncherIcon(m.icon)),
-                          ),
-                          title: Text(m.mapName),
-                          onTap: () async {
-                            Navigator.pop(ctx);
-                            await m.showMarker(
-                              coords: Coords(lat, lon),
-                              title: title,
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            } catch (_) {
-              final url = 'https://www.google.com/maps/search/?api=1&query=$lat,$lon';
-              if (await canLaunchUrl(Uri.parse(url))) {
-                await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-              }
-            }
+            await _openLocationInExternalApps(lat: lat, lon: lon, label: title);
           },
         );
       case MessageType.file:
