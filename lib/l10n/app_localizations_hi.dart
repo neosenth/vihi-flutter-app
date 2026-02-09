@@ -194,6 +194,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get logoutConfirmMessage => 'क्या आप वाकई लॉग आउट करना चाहते हैं?';
 
   @override
+  String get feedForYou => 'आपके लिए';
+
+  @override
   String get feedFollowing => 'फॉलोइंग';
 
   @override

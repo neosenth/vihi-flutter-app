@@ -452,6 +452,12 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to logout?'**
   String get logoutConfirmMessage;
 
+  /// No description provided for @feedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'For You'**
+  String get feedForYou;
+
   /// No description provided for @feedFollowing.
   ///
   /// In en, this message translates to:

@@ -339,7 +339,135 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               Center(
                 child: Container(
                   width: 200,
-                  height: 320,
+                  child: AspectRatio(
+                    aspectRatio: 9 / 16,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Thumbnail-only preview (never crop; letterbox if needed)
+                            if (widget.metadata?.thumbnailFile != null)
+                              Image.file(
+                                widget.metadata!.thumbnailFile!,
+                                fit: BoxFit.contain,
+                              )
+                            else if (widget.video != null &&
+                                widget.video!.thumbnailUrl.isNotEmpty)
+                              Image.network(
+                                widget.video!.thumbnailUrl,
+                                fit: BoxFit.contain,
+                              )
+                            else if (widget.asset != null)
+                              AssetEntityImage(
+                                widget.asset!,
+                                fit: BoxFit.contain,
+                              )
+                            else
+                              Container(color: Colors.black),
+
+                            // "AI analysed" Badge (top-left)
+                            Positioned(
+                              top: 16,
+                              left: 16,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFFF44336),
+                                      Color(0xFF2196F3),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: const Text(
+                                  'AI analysed',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // "EDIT" Button (bottom-left)
+                            Positioned(
+                              bottom: 16,
+                              left: 16,
+                              child: GestureDetector(
+                                onTap: () {
+                                  if (isUploading) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Upload in progress. Please wait before editing.',
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  if (widget.asset != null) {
+                                    // Invalidate export + selected cover, but keep details.
+                                    unawaited(
+                                      ref
+                                          .read(
+                                            createPostDraftProvider.notifier,
+                                          )
+                                          .cleanupMediaOutputsButKeepDetails(),
+                                    );
+                                    // Restart edit flow (keeps UX predictable).
+                                    context.go(
+                                      AppRoutes.editPost,
+                                      extra: {
+                                        'asset': widget.asset!,
+                                        'isTask': widget.isTask,
+                                      },
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF16D34),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    'EDIT',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
@@ -349,115 +477,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         offset: const Offset(0, 10),
                       ),
                     ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // Thumbnail-only preview
-                        if (widget.metadata?.thumbnailFile != null)
-                          Image.file(
-                            widget.metadata!.thumbnailFile!,
-                            fit: BoxFit.cover,
-                          )
-                        else if (widget.video != null &&
-                            widget.video!.thumbnailUrl.isNotEmpty)
-                          Image.network(
-                            widget.video!.thumbnailUrl,
-                            fit: BoxFit.cover,
-                          )
-                        else if (widget.asset != null)
-                          AssetEntityImage(widget.asset!, fit: BoxFit.cover)
-                        else
-                          Container(color: Colors.black),
-
-                        // "AI analysed" Badge (top-left)
-                        Positioned(
-                          top: 16,
-                          left: 16,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Color(0xFFF44336),
-                                  Color(0xFF2196F3),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Text(
-                              'AI analysed',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // "EDIT" Button (bottom-left)
-                        Positioned(
-                          bottom: 16,
-                          left: 16,
-                          child: GestureDetector(
-                            onTap: () {
-                              if (isUploading) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Upload in progress. Please wait before editing.',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              if (widget.asset != null) {
-                                // Invalidate export + selected cover, but keep details.
-                                unawaited(
-                                  ref
-                                      .read(createPostDraftProvider.notifier)
-                                      .cleanupMediaOutputsButKeepDetails(),
-                                );
-                                // Restart edit flow (keeps UX predictable).
-                                context.go(
-                                  AppRoutes.editPost,
-                                  extra: {
-                                    'asset': widget.asset!,
-                                    'isTask': widget.isTask,
-                                  },
-                                );
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF16D34),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                'EDIT',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),

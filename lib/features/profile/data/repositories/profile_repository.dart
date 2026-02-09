@@ -1,5 +1,8 @@
+import 'dart:io' as io;
+
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -24,6 +27,132 @@ class ProfileRepository {
   ProfileRepository(this._transport);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
+
+  /// Gets the current authenticated user (for profile / edit screens).
+  Future<ProfileResult<GetMeResponse>> getMe() async {
+    try {
+      final response = await _userService.getMe(GetMeRequest());
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Updates the current user profile (partial update).
+  Future<ProfileResult<UpdateUserResponse>> updateUser(
+    UpdateUserRequest request,
+  ) async {
+    try {
+      final response = await _userService.updateUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Uploads avatar: initiate → PUT to presigned URL → confirm. Input should be cropped 1:1 image file.
+  Future<ProfileResult<ConfirmAvatarUploadResponse>> uploadAvatar(
+    io.File croppedImageFile,
+  ) async {
+    try {
+      final path = croppedImageFile.path;
+      final filename = path.split('/').last;
+      if (filename.isEmpty) {
+        return ProfileResult.failure('Invalid file path');
+      }
+      final bytes = await croppedImageFile.readAsBytes();
+      final length = bytes.length;
+      final mimeType = _getMimeType(filename);
+
+      final initReq = InitiateAvatarUploadRequest(
+        filename: filename,
+        fileSize: Int64(length),
+        contentType: mimeType,
+      );
+      final initResp = await _userService.initiateAvatarUpload(initReq);
+
+      final client = io.HttpClient();
+      final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
+      initResp.headers.forEach((key, value) {
+        request.headers.set(key, value);
+      });
+      request.add(bytes);
+      final uploadResponse = await request.close();
+
+      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+        return ProfileResult.failure(
+          'Upload failed with status: ${uploadResponse.statusCode}',
+        );
+      }
+
+      final etag =
+          uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+      final confirmReq = ConfirmAvatarUploadRequest(
+        uploadId: initResp.uploadId,
+        etag: etag,
+      );
+      final confirmResp = await _userService.confirmAvatarUpload(confirmReq);
+      return ProfileResult.success(confirmResp);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Updates username if allowed (30-day cooldown enforced by backend).
+  Future<ProfileResult<UpdateUsernameResponse>> updateUsername(
+    String userId,
+    String newUsername,
+  ) async {
+    try {
+      final request = UpdateUsernameRequest(
+        userId: userId,
+        newUsername: newUsername.trim(),
+      );
+      final response = await _userService.updateUsername(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Checks if a username is available (for validation before UpdateUsername).
+  Future<ProfileResult<CheckUsernameAvailabilityResponse>>
+      checkUsernameAvailability(String username) async {
+    try {
+      final request = CheckUsernameAvailabilityRequest(username: username);
+      final response = await _userService.checkUsernameAvailability(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  static String _getMimeType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'gif':
+        return 'image/gif';
+      default:
+        return 'image/jpeg';
+    }
+  }
 
   /// Fetches a user's public profile by ID.
   Future<ProfileResult<ViewerProfileData>> getUserProfile(String userId) async {

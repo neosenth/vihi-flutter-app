@@ -96,7 +96,7 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
-          onPressed: () => context.go(AppRoutes.settings),
+          onPressed: () => context.push(AppRoutes.settings),
         ),
         centerTitle: true,
         title: Text(

@@ -1,58 +1,180 @@
+import 'dart:io' as io;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'avatar_crop_screen.dart';
+import 'package:intl/intl.dart';
+import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../providers/current_user_profile_provider.dart';
 
-class EditProfileScreen extends StatefulWidget {
+class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
   @override
-  State<EditProfileScreen> createState() => _EditProfileScreenState();
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState extends State<EditProfileScreen> {
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   static const int _bioMaxLength = 200;
 
-  late final TextEditingController _fullNameController;
-  late final TextEditingController _usernameController;
-  late final TextEditingController _genderController;
-  late final TextEditingController _bioController;
-  late final TextEditingController _phoneController;
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _bioController = TextEditingController();
+  final TextEditingController _countryController = TextEditingController();
+
+  User? _user;
+  Gender? _selectedGender;
+  DateTime? _dateOfBirth;
+  bool _saving = false;
+  bool _uploadingAvatar = false;
+  String? _errorMessage;
 
   int get _bioRemaining =>
       (_bioMaxLength - _bioController.text.length).clamp(0, _bioMaxLength);
 
   @override
-  void initState() {
-    super.initState();
-    _fullNameController = TextEditingController(text: 'Rahul Singh');
-    _usernameController = TextEditingController(text: '@rahul_singh');
-    _genderController = TextEditingController(text: 'Male');
-    _bioController =
-        TextEditingController(
-          text: 'Certified electrician, quick fixes and clean work.',
-        )..addListener(() {
-          setState(() {});
-        });
-    _phoneController = TextEditingController(text: '+91 9876543210');
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _bioController.dispose();
+    _countryController.dispose();
+    super.dispose();
   }
 
-  @override
-  void dispose() {
-    _fullNameController.dispose();
-    _usernameController.dispose();
-    _genderController.dispose();
-    _bioController.dispose();
-    _phoneController.dispose();
-    super.dispose();
+  void _loadUser(User user) {
+    if (_user?.id == user.id) return;
+    _user = user;
+    _firstNameController.text = user.firstName;
+    _lastNameController.text = user.lastName;
+    _bioController.text = user.bio;
+    _countryController.text = user.country;
+    _selectedGender = user.gender;
+    if (user.dateOfBirth.isNotEmpty) {
+      try {
+        _dateOfBirth = DateTime.parse(user.dateOfBirth);
+      } catch (_) {
+        _dateOfBirth = null;
+      }
+    } else {
+      _dateOfBirth = null;
+    }
+  }
+
+  static String _genderLabel(Gender g) {
+    switch (g) {
+      case Gender.GENDER_MALE:
+        return 'Male';
+      case Gender.GENDER_FEMALE:
+        return 'Female';
+      case Gender.GENDER_OTHER:
+        return 'Other';
+      case Gender.GENDER_PREFER_NOT_TO_SAY:
+        return 'Prefer not to say';
+      default:
+        return '';
+    }
+  }
+
+  Future<void> _pickAndCropAvatar() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 90,
+    );
+    if (picked == null || !mounted) return;
+    final file = await Navigator.of(context).push<io.File>(
+      MaterialPageRoute<io.File>(
+        builder: (_) => AvatarCropScreen(sourcePath: picked.path),
+      ),
+    );
+    if (file == null || !file.existsSync() || !mounted) return;
+    setState(() {
+      _uploadingAvatar = true;
+      _errorMessage = null;
+    });
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.uploadAvatar(file);
+    if (!mounted) return;
+    setState(() => _uploadingAvatar = false);
+    if (!result.isSuccess) {
+      setState(() => _errorMessage = result.error ?? 'Upload failed');
+      return;
+    }
+    ref.invalidate(currentUserProfileProvider);
+    final u = result.data?.user;
+    if (u != null) {
+      await ref.read(authStateProvider.notifier).updateUserProfile(
+            avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
+          );
+    }
+  }
+
+  Future<void> _save() async {
+    final user = _user;
+    if (user == null) return;
+    setState(() {
+      _saving = true;
+      _errorMessage = null;
+    });
+    final request = UpdateUserRequest(
+      id: user.id,
+      firstName: _firstNameController.text.trim().isNotEmpty
+          ? _firstNameController.text.trim()
+          : null,
+      lastName: _lastNameController.text.trim().isNotEmpty
+          ? _lastNameController.text.trim()
+          : null,
+      bio: _bioController.text.trim().isNotEmpty
+          ? _bioController.text.trim()
+          : null,
+      gender: _selectedGender != null && _selectedGender != Gender.GENDER_UNSPECIFIED
+          ? _selectedGender
+          : null,
+      dateOfBirth: _dateOfBirth != null
+          ? DateFormat('yyyy-MM-dd').format(_dateOfBirth!)
+          : null,
+      country: _countryController.text.trim().isNotEmpty
+          ? _countryController.text.trim()
+          : null,
+    );
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.updateUser(request);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!result.isSuccess) {
+      setState(() => _errorMessage = result.error ?? 'Save failed');
+      return;
+    }
+    ref.invalidate(currentUserProfileProvider);
+    final u = result.data?.user;
+    if (u != null) {
+      final displayName = [
+        u.firstName,
+        u.lastName,
+      ].where((s) => s.isNotEmpty).join(' ').trim();
+      await ref.read(authStateProvider.notifier).updateUserProfile(
+            displayName: displayName.isNotEmpty ? displayName : null,
+          );
+    }
+    if (mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final userAsync = ref.watch(currentUserProfileProvider);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -76,38 +198,95 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePaddingHorizontal,
-                  vertical: AppSpacing.pagePaddingVertical,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: AppSpacing.lg),
-                    // Avatar with camera badge
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.backgroundSecondary,
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Iconsax.user_copy,
-                              size: 60,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+      body: userAsync.when(
+        data: (user) {
+          if (user == null) {
+            return const Center(child: Text('Unable to load profile'));
+          }
+          _loadUser(user);
+          return _buildBody(context, user);
+        },
+        loading: () =>
+            const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Something went wrong', style: TextStyle(color: Colors.grey[600])),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () => ref.invalidate(currentUserProfileProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, User user) {
+    final avatarUrl = SafeUrl.sanitizeNetworkUrl(
+      user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+    );
+    final nextChangeAt = user.nextUsernameChangeAt > 0
+        ? DateTime.fromMillisecondsSinceEpoch(
+            user.nextUsernameChangeAt.toInt() * 1000,
+          )
+        : null;
+
+    return Column(
+      children: [
+        if (_errorMessage != null)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Text(
+              _errorMessage!,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePaddingHorizontal,
+              vertical: AppSpacing.pagePaddingVertical,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: AppSpacing.lg),
+                GestureDetector(
+                  onTap: _uploadingAvatar ? null : _pickAndCropAvatar,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.backgroundSecondary,
+                          image: avatarUrl != null
+                              ? DecorationImage(
+                                  image: NetworkImage(avatarUrl),
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
                         ),
+                        child: avatarUrl == null && !_uploadingAvatar
+                            ? const Icon(
+                                Iconsax.user_copy,
+                                size: 60,
+                                color: AppColors.textSecondary,
+                              )
+                            : _uploadingAvatar
+                                ? const Padding(
+                                    padding: EdgeInsets.all(32),
+                                    child: CircularProgressIndicator(),
+                                  )
+                                : null,
+                      ),
+                      if (!_uploadingAvatar)
                         Positioned(
                           bottom: 8,
                           right: 8,
@@ -125,184 +304,265 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           ),
                         ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  context.l10n.changePhoto,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 18,
+                    color: Color(0xFF0C1014),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                TextFormField(
+                  controller: _firstNameController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.firstName,
+                    prefixIcon: const Icon(Iconsax.user_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _lastNameController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.lastName,
+                    prefixIcon: const Icon(Iconsax.user_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                // Username: read-only, with optional "Change" to update-username screen
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: context.l10n.username,
+                    prefixIcon: const Icon(Iconsax.sms_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                    suffixIcon: user.canChangeUsername
+                        ? TextButton(
+                            onPressed: () {
+                              context.push(
+                                AppRoutes.updateUsername,
+                                extra: {
+                                  'userId': user.id,
+                                  'currentUsername': user.username,
+                                  'canChangeUsername': true,
+                                  if (user.nextUsernameChangeAt > 0)
+                                    'nextUsernameChangeAt':
+                                        user.nextUsernameChangeAt.toInt(),
+                                },
+                              );
+                            },
+                            child: const Text('Change'),
+                          )
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        user.username.isEmpty ? '—' : user.username,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      if (!user.canChangeUsername && nextChangeAt != null) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Next change: ${DateFormat.yMMMd().format(nextChangeAt)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
                       ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      context.l10n.changePhoto,
-                      style: const TextStyle(
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 18,
-                        color: Color(0xFF0C1014),
-                      ),
-                    ),
-
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // Full name
-                    TextFormField(
-                      controller: _fullNameController,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.fullName,
-                        prefixIcon: Icon(Iconsax.user_copy),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF6C757D),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Username
-                    TextFormField(
-                      controller: _usernameController,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.username,
-                        prefixIcon: Icon(Iconsax.sms_copy),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF6C757D),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Gender
-                    TextFormField(
-                      controller: _genderController,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.gender,
-                        prefixIcon: Icon(Iconsax.user_copy),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF6C757D),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Bio / About with live remaining counter
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '$_bioRemaining/$_bioMaxLength',
-                        style: const TextStyle(
-                          fontFamily: 'Nunito Sans',
-                          fontSize: 12,
-                          color: Color(0xFF495057),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextFormField(
-                      controller: _bioController,
-                      maxLines: 3,
-                      maxLength: _bioMaxLength,
-                      buildCounter:
-                          (
-                            context, {
-                            required int currentLength,
-                            required bool isFocused,
-                            required int? maxLength,
-                          }) {
-                            // Counter is already shown above; hide the default one.
-                            return const SizedBox.shrink();
-                          },
-                      decoration: InputDecoration(
-                        labelText: context.l10n.bioAbout,
-                        alignLabelWithHint: true,
-                        prefixIcon: Icon(Iconsax.info_circle_copy),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF6C757D),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Phone number
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.phoneNo,
-                        prefixIcon: Icon(Iconsax.call_copy),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xFF6C757D),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: AppSpacing.xl * 2),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ),
-
-            // Bottom action row (Cancel / Save)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pagePaddingHorizontal,
-                0,
-                AppSpacing.pagePaddingHorizontal,
-                8,
-              ),
-              child: SizedBox(
-                height: 54,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () => context.go(AppRoutes.profile),
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: const Color(0xFFCED4DA),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(1000),
-                          ),
-                        ),
-                        child: Text(
-                          context.l10n.cancel,
-                          style: const TextStyle(
-                            fontFamily: 'Montserrat',
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                const SizedBox(height: AppSpacing.md),
+                // Gender dropdown
+                DropdownButtonFormField<Gender>(
+                  value: _selectedGender != Gender.GENDER_UNSPECIFIED
+                      ? _selectedGender
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.gender,
+                    prefixIcon: const Icon(Iconsax.user_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // TODO: Save profile changes
-                          context.go(AppRoutes.profile);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        child: Text(
-                          context.l10n.save,
-                          style: const TextStyle(
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                  ),
+                  items: [
+                    const DropdownMenuItem(
+                      value: null,
+                      child: Text('—'),
                     ),
+                    ...Gender.values
+                        .where((g) => g != Gender.GENDER_UNSPECIFIED)
+                        .map(
+                          (g) => DropdownMenuItem(
+                            value: g,
+                            child: Text(_genderLabel(g)),
+                          ),
+                        ),
                   ],
+                  onChanged: (v) => setState(() => _selectedGender = v),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.md),
+                // Date of birth
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Date of birth',
+                    prefixIcon: const Icon(Iconsax.calendar_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                  ),
+                  child: InkWell(
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _dateOfBirth ?? DateTime.now(),
+                        firstDate: DateTime(1900),
+                        lastDate: DateTime.now(),
+                      );
+                      if (picked != null) {
+                        setState(() => _dateOfBirth = picked);
+                      }
+                    },
+                    child: Text(
+                      _dateOfBirth != null
+                          ? DateFormat.yMMMd().format(_dateOfBirth!)
+                          : '—',
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '$_bioRemaining/$_bioMaxLength',
+                    style: const TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 12,
+                      color: Color(0xFF495057),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                TextFormField(
+                  controller: _bioController,
+                  maxLines: 3,
+                  maxLength: _bioMaxLength,
+                  buildCounter: (context, {required currentLength, required isFocused, required maxLength}) =>
+                      const SizedBox.shrink(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.bioAbout,
+                    alignLabelWithHint: true,
+                    prefixIcon: const Icon(Iconsax.info_circle_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextFormField(
+                  controller: _countryController,
+                  decoration: InputDecoration(
+                    labelText: 'Country',
+                    prefixIcon: const Icon(Iconsax.global_copy),
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6C757D),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl * 2),
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.pagePaddingHorizontal,
+            0,
+            AppSpacing.pagePaddingHorizontal,
+            8,
+          ),
+          child: SizedBox(
+            height: 54,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : () => context.pop(),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: const Color(0xFFCED4DA),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(1000),
+                      ),
+                    ),
+                    child: Text(
+                      context.l10n.cancel,
+                      style: const TextStyle(
+                        fontFamily: 'Montserrat',
+                        fontSize: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : _save,
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: _saving
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            context.l10n.save,
+                            style: const TextStyle(
+                              fontFamily: 'Nunito Sans',
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

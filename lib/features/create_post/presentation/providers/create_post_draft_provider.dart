@@ -114,6 +114,10 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     state = state.copyWith(selectedThumbnailFile: file);
   }
 
+  void clearSelectedThumbnail() {
+    state = state.copyWith(clearSelectedThumbnailFile: true);
+  }
+
   Future<void> _deleteFileIfExists(String path) async {
     if (path.isEmpty) return;
     try {

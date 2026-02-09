@@ -1,7 +1,10 @@
 import 'dart:io';
+import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart' show applyBoxFit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
@@ -38,6 +41,40 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   File? _selectedThumbFile;
   String? _thumbSourcePath;
 
+  static const int _coverTargetW = 1080;
+  static const int _coverTargetH = 1920;
+  int _coverGeneration = 0;
+  List<File?> _preGeneratedCovers = const [];
+
+  Size _preserveAspectWithinBox(
+    Size input, {
+    required double maxW,
+    required double maxH,
+  }) {
+    final w = input.width;
+    final h = input.height;
+    if (w <= 0 || h <= 0) {
+      return Size(maxW, maxH);
+    }
+
+    // Fit inside (maxW, maxH) while preserving aspect ratio.
+    final scale = (maxW / w).clamp(0.0, double.infinity);
+    final scaledH = h * scale;
+    if (scaledH <= maxH) {
+      return Size(maxW, scaledH);
+    }
+
+    final scale2 = (maxH / h).clamp(0.0, double.infinity);
+    final scaledW = w * scale2;
+    return Size(scaledW, maxH);
+  }
+
+  @override
+  void dispose() {
+    _invalidatePreGeneratedCovers();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +103,60 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     await _generateFromFile(processed);
   }
 
+  void _clearCoverSelectionUIState() {
+    _invalidatePreGeneratedCovers();
+    if (!mounted) return;
+    setState(() {
+      _isGenerating = false;
+      _thumbs = [];
+      _timestamps = [];
+      _selectedIndex = 0;
+      _selectedThumbFile = null;
+      _thumbSourcePath = null;
+      _preGeneratedCovers = const [];
+    });
+    // Keep draft consistent: while export is running, there is no valid cover yet.
+    ref.read(createPostDraftProvider.notifier).clearSelectedThumbnail();
+  }
+
+  void _invalidatePreGeneratedCovers() {
+    // Bump generation so any in-flight background work becomes stale.
+    _coverGeneration++;
+    // Do NOT delete selected thumb here; it may be needed by the next screen.
+    // We only delete unused pre-generated covers.
+    for (final f in _preGeneratedCovers) {
+      if (f == null) continue;
+      if (_selectedThumbFile != null && f.path == _selectedThumbFile!.path) {
+        continue;
+      }
+      try {
+        if (f.existsSync()) {
+          f.deleteSync();
+        }
+      } catch (_) {
+        // Best-effort cleanup.
+      }
+    }
+    _preGeneratedCovers = const [];
+  }
+
+  void _prunePreGeneratedCoversKeepSelected() {
+    // Keep the selected cover file (it will be uploaded + shown on next screen),
+    // but delete the rest to avoid accumulating large temp images.
+    for (final f in _preGeneratedCovers) {
+      if (f == null) continue;
+      if (_selectedThumbFile != null && f.path == _selectedThumbFile!.path) {
+        continue;
+      }
+      try {
+        if (f.existsSync()) {
+          f.deleteSync();
+        }
+      } catch (_) {}
+    }
+    _preGeneratedCovers = const [];
+  }
+
   Future<void> _generateFromFile(File file) async {
     if (!mounted) return;
     setState(() => _isGenerating = true);
@@ -74,6 +165,17 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final meta = await pve.ProVideoEditor.instance.getMetadata(video);
       final totalMs = meta.duration.inMilliseconds;
       if (totalMs <= 0) return;
+
+      // Important: some sources are not 9:16 even after export (or have odd aspect/rotation).
+      // If we ask the thumbnail generator for an exact 9:16 outputSize, some implementations
+      // will center-crop to match the requested aspect. So we always request thumbnails in the
+      // source aspect ratio (no crop), then letterbox/pad in UI/output as needed.
+      final sourceResolution = meta.resolution;
+      final stripOutputSize = _preserveAspectWithinBox(
+        sourceResolution,
+        maxW: 180,
+        maxH: 320,
+      );
 
       final timestamps = List.generate(10, (i) {
         return Duration(milliseconds: (totalMs * (i + 0.1) / 10.5).toInt());
@@ -84,22 +186,31 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
           video: video,
           // Generate "strip" thumbnails at a modest resolution for performance.
           // The final chosen cover is rendered separately at higher resolution.
-          outputSize: const Size(180, 320), // ~9:16
+          outputSize: stripOutputSize,
+          // Critical: avoid center-crop inside the plugin.
+          boxFit: pve.ThumbnailBoxFit.contain,
           timestamps: timestamps,
         ),
       );
 
       if (!mounted) return;
+      _invalidatePreGeneratedCovers();
       setState(() {
         _thumbs = thumbs;
         _timestamps = timestamps;
         _selectedIndex = 0;
         _thumbSourcePath = file.path;
+        _preGeneratedCovers = List<File?>.filled(thumbs.length, null);
       });
 
       if (_thumbs.isNotEmpty) {
         await _persistSelected(0);
       }
+
+      // Pre-generate final reel covers (1080x1920, letterboxed) so switching
+      // between choices is instant.
+      final gen = ++_coverGeneration;
+      unawaited(_preGenerateCovers(file, timestamps, gen));
     } catch (e) {
       debugPrint('Failed to generate thumbnails: $e');
     } finally {
@@ -107,13 +218,171 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     }
   }
 
+  Future<void> _preGenerateCovers(
+    File processedFile,
+    List<Duration> timestamps,
+    int generation,
+  ) async {
+    try {
+      final video = pve.EditorVideo.file(processedFile);
+      final meta = await pve.ProVideoEditor.instance.getMetadata(video);
+      final sourceResolution = meta.resolution;
+
+      // Request frames in the source aspect ratio to avoid generator-side cropping,
+      // then letterbox into 1080x1920 ourselves.
+      final frameOutputSize = _preserveAspectWithinBox(
+        sourceResolution,
+        maxW: _coverTargetW.toDouble(),
+        maxH: _coverTargetH.toDouble(),
+      );
+
+      final hiResThumbs = await pve.ProVideoEditor.instance.getThumbnails(
+        pve.ThumbnailConfigs(
+          video: video,
+          outputSize: Size(
+            frameOutputSize.width,
+            frameOutputSize.height,
+          ),
+          // Critical: avoid center-crop inside the plugin.
+          boxFit: pve.ThumbnailBoxFit.contain,
+          timestamps: timestamps,
+        ),
+      );
+
+      if (!mounted) return;
+      if (generation != _coverGeneration) return;
+
+      // If the plugin returns fewer thumbs than requested, we'll fill what we can.
+      final count = hiResThumbs.length < timestamps.length
+          ? hiResThumbs.length
+          : timestamps.length;
+
+      final dir = await getTemporaryDirectory();
+      final outFiles = List<File?>.filled(_thumbs.length, null);
+
+      for (var i = 0; i < count; i++) {
+        if (!mounted) return;
+        if (generation != _coverGeneration) {
+          // Stale: stop work early.
+          break;
+        }
+
+        final bytes = hiResThumbs[i];
+        final coverBytes = await _letterboxToReelCoverBytes(bytes) ?? bytes;
+        final out = File(
+          '${dir.path}/cover_pregen_${DateTime.now().microsecondsSinceEpoch}_$i.png',
+        );
+        await out.writeAsBytes(coverBytes, flush: true);
+        outFiles[i] = out;
+      }
+
+      if (!mounted) return;
+      if (generation != _coverGeneration) {
+        // Stale: best-effort delete what we created.
+        for (final f in outFiles) {
+          if (f == null) continue;
+          try {
+            if (f.existsSync()) f.deleteSync();
+          } catch (_) {}
+        }
+        return;
+      }
+
+      setState(() {
+        // Keep any already generated entries (e.g., if user re-rendered on-demand)
+        // but prefer pre-generated files for faster switching.
+        final merged = List<File?>.from(_preGeneratedCovers);
+        final limit = merged.length < outFiles.length ? merged.length : outFiles.length;
+        for (var i = 0; i < limit; i++) {
+          if (outFiles[i] != null) merged[i] = outFiles[i];
+        }
+        _preGeneratedCovers = merged;
+      });
+    } catch (_) {
+      // Best-effort; user can still switch with on-demand generation fallback.
+    }
+  }
+
+  Future<Uint8List?> _letterboxToReelCoverBytes(
+    Uint8List inputBytes, {
+    int targetW = _coverTargetW,
+    int targetH = _coverTargetH,
+  }) async {
+    try {
+      final codec = await ui.instantiateImageCodec(inputBytes);
+      final frame = await codec.getNextFrame();
+      final image = frame.image;
+
+      final inputSize = Size(
+        image.width.toDouble(),
+        image.height.toDouble(),
+      );
+      final outputSize = Size(targetW.toDouble(), targetH.toDouble());
+      final fitted = applyBoxFit(BoxFit.contain, inputSize, outputSize);
+
+      final srcRect = Rect.fromLTWH(
+        0,
+        0,
+        fitted.source.width,
+        fitted.source.height,
+      );
+      final dstRect = Alignment.center.inscribe(
+        fitted.destination,
+        Offset.zero & outputSize,
+      );
+
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder, Offset.zero & outputSize);
+
+      // Explicit background to avoid transparent letterbox bands.
+      canvas.drawRect(
+        Offset.zero & outputSize,
+        Paint()..color = Colors.black,
+      );
+
+      canvas.drawImageRect(
+        image,
+        srcRect,
+        dstRect,
+        Paint()
+          ..isAntiAlias = true
+          ..filterQuality = FilterQuality.high,
+      );
+
+      final picture = recorder.endRecording();
+      final outImage = await picture.toImage(targetW, targetH);
+      final byteData = await outImage.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      return byteData?.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> _persistSelected(int index) async {
     if (index < 0 || index >= _thumbs.length) return;
     if (_thumbSourcePath == null) return;
     if (index >= _timestamps.length) return;
+    final export = ref.read(videoExportProvider);
+    final exportReady =
+        !export.isExporting && export.processedFile != null && export.error == null;
+    if (!exportReady) return;
+
+    // If we already pre-generated the final reel cover, switching is instant.
+    final pregen =
+        index < _preGeneratedCovers.length ? _preGeneratedCovers[index] : null;
+    if (pregen != null && pregen.existsSync()) {
+      if (!mounted) return;
+      setState(() {
+        _selectedIndex = index;
+        _selectedThumbFile = pregen;
+      });
+      ref.read(createPostDraftProvider.notifier).setSelectedThumbnail(pregen);
+      return;
+    }
 
     // Render a higher-resolution cover for upload + crisp preview.
-    final export = ref.read(videoExportProvider);
     final processed = export.processedFile;
     if (processed == null) return;
 
@@ -123,11 +392,16 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     );
     if (hiResBytes == null || hiResBytes.isEmpty) return;
 
+    // Ensure the final cover file is a true 9:16 (1080x1920) image without cropping.
+    // We "contain" the source frame into a 1080x1920 canvas (letterbox if needed).
+    final coverBytes =
+        await _letterboxToReelCoverBytes(hiResBytes) ?? hiResBytes;
+
     final dir = await getTemporaryDirectory();
     final out = File(
       '${dir.path}/cover_${DateTime.now().millisecondsSinceEpoch}.png',
     );
-    await out.writeAsBytes(hiResBytes, flush: true);
+    await out.writeAsBytes(coverBytes, flush: true);
     if (!mounted) return;
     setState(() {
       _selectedIndex = index;
@@ -139,12 +413,24 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   Future<Uint8List?> _renderCoverBytes(File file, Duration timestamp) async {
     try {
       final video = pve.EditorVideo.file(file);
+      final meta = await pve.ProVideoEditor.instance.getMetadata(video);
+      final sourceResolution = meta.resolution;
+      final frameOutputSize = _preserveAspectWithinBox(
+        sourceResolution,
+        maxW: _coverTargetW.toDouble(),
+        maxH: _coverTargetH.toDouble(),
+      );
       final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
         pve.ThumbnailConfigs(
           video: video,
           // Industry standard reel cover resolution: 9:16 at 1080x1920.
           // Note: this is used for the saved cover file (upload + crisp preview).
-          outputSize: const Size(1080, 1920),
+          outputSize: Size(
+            frameOutputSize.width,
+            frameOutputSize.height,
+          ),
+          // Critical: avoid center-crop inside the plugin.
+          boxFit: pve.ThumbnailBoxFit.contain,
           timestamps: [timestamp],
         ),
       );
@@ -182,6 +468,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     final processed = export.processedFile;
     if (processed == null) return;
 
+    _prunePreGeneratedCoversKeepSelected();
+
     final metadata = VideoEditMetadata(
       asset: widget.asset,
       processedFile: processed,
@@ -198,13 +486,22 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   Widget build(BuildContext context) {
     final export = ref.watch(videoExportProvider);
     ref.listen(videoExportProvider, (previous, next) {
+      // If a new export starts, immediately clear any stale cover choices.
+      if ((previous?.isExporting ?? false) == false && next.isExporting) {
+        _clearCoverSelectionUIState();
+        return;
+      }
       if (previous?.processedFile?.path != next.processedFile?.path) {
+        _invalidatePreGeneratedCovers();
         _maybeGenerate();
       }
     });
 
+    final exportReady =
+        !export.isExporting && export.processedFile != null && export.error == null;
+
     final canContinue =
-        export.processedFile != null && _selectedThumbFile != null;
+        exportReady && _selectedThumbFile != null;
 
     const overlay = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -220,6 +517,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
+          _invalidatePreGeneratedCovers();
           _backToEditorCleanup();
         },
         child: Scaffold(
@@ -231,11 +529,17 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
           title: const Text('Choose cover'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: _backToEditorCleanup,
+            onPressed: () {
+              _invalidatePreGeneratedCovers();
+              _backToEditorCleanup();
+            },
           ),
           actions: [
             TextButton(
-              onPressed: _editVideo,
+              onPressed: () {
+                _invalidatePreGeneratedCovers();
+                _editVideo();
+              },
               child: const Text(
                 'Edit video',
                 style: TextStyle(color: Colors.white),
@@ -290,7 +594,12 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
               child: Center(
                 child: _isGenerating
                     ? const CircularProgressIndicator(color: AppColors.primary)
-                    : (_thumbs.isEmpty
+                    : (!exportReady
+                          ? const Text(
+                              'Waiting for export…',
+                              style: TextStyle(color: Colors.white70),
+                            )
+                          : (_thumbs.isEmpty
                           ? const Text(
                               'Waiting for export…',
                               style: TextStyle(color: Colors.white70),
@@ -298,23 +607,30 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                           : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Container(
+                                SizedBox(
                                   width: 220,
-                                  height: 320,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(color: Colors.white12),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: _selectedThumbFile != null
-                                      ? Image.file(
-                                          _selectedThumbFile!,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Image.memory(
-                                          _thumbs[_selectedIndex],
-                                          fit: BoxFit.cover,
+                                  child: AspectRatio(
+                                    aspectRatio: 9 / 16,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: Colors.white12,
                                         ),
+                                        color: Colors.black,
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: _selectedThumbFile != null
+                                          ? Image.file(
+                                              _selectedThumbFile!,
+                                              fit: BoxFit.contain,
+                                            )
+                                          : Image.memory(
+                                              _thumbs[_selectedIndex],
+                                              fit: BoxFit.contain,
+                                            ),
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 18),
                                 SizedBox(
@@ -330,10 +646,12 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                     itemBuilder: (context, i) {
                                       final selected = i == _selectedIndex;
                                       return GestureDetector(
-                                        onTap: () => _persistSelected(i),
+                                        onTap: exportReady
+                                            ? () => _persistSelected(i)
+                                            : null,
                                         child: Container(
-                                          width: 72,
-                                          height: 72,
+                                          width: 45,
+                                          height: 80,
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(
                                               12,
@@ -346,9 +664,12 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                             ),
                                           ),
                                           clipBehavior: Clip.antiAlias,
-                                          child: Image.memory(
-                                            _thumbs[i],
-                                            fit: BoxFit.cover,
+                                          child: Container(
+                                            color: Colors.black,
+                                            child: Image.memory(
+                                              _thumbs[i],
+                                              fit: BoxFit.contain,
+                                            ),
                                           ),
                                         ),
                                       );
@@ -356,7 +677,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                   ),
                                 ),
                               ],
-                            )),
+                            ))),
               ),
             ),
             Padding(

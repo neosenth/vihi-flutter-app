@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
+import 'shell_path_holder.dart';
 
 /// Custom back button dispatcher that implements shell navigation behavior:
 /// - On feed: double-tap to exit
@@ -37,29 +40,59 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   Future<bool> didPopRoute() async {
     final router = getRouter();
 
-    // If there is a stack to pop (inbox, chat, viewProfile, settings, etc.),
-    // always attempt a GUARDED pop first so route-level PopScope/WillPopScope
-    // (discard confirmations, cleanup) can run.
-    //
-    // Important: using router.pop() here bypasses guards, because it is an
-    // imperative pop (similar to Navigator.pop) rather than Navigator.maybePop.
-    if (router.canPop()) {
-      final nav = router.routerDelegate.navigatorKey.currentState;
-      final didPop = await nav?.maybePop() ?? false;
+    // DEBUG: confirm back is reaching our dispatcher
+    debugPrint('[Back] didPopRoute called');
 
-      // If a route existed but refused to pop (PopScope canPop=false),
-      // it still handled the back gesture (e.g. showed a confirm dialog).
-      return didPop || router.canPop();
+    // Always attempt a GUARDED pop via Navigator first so route-level
+    // PopScope/WillPopScope (discard confirmations, cleanup) can run.
+    //
+    // IMPORTANT: Do NOT rely on router.canPop() here. With StatefulShellRoute
+    // (indexedStack), router.canPop() can be true even at tab roots, which
+    // would bypass the shell-root back behavior (double-tap exit / go-to-feed).
+    final nav = router.routerDelegate.navigatorKey.currentState;
+    final navCanPop = nav?.canPop() ?? false;
+    final didPop = await nav?.maybePop() ?? false;
+
+    debugPrint('[Back] navCanPop=$navCanPop, didPop=$didPop');
+
+    // If a pop happened, we're done.
+    if (didPop) {
+      debugPrint('[Back] pop consumed, returning true');
+      return true;
     }
 
-    // We're at a root. Use topmost match for path (uri.path can be shell path when overlays exist).
+    // If Navigator reported it could pop but didn't (PopScope canPop=false),
+    // the route still handled the back gesture (e.g. showed a confirm dialog).
+    if (navCanPop) {
+      debugPrint('[Back] nav could pop but did not (e.g. PopScope), returning true');
+      return true;
+    }
+
+    // We're at a root. Prefer path from shell builder (StatefulShellRoute sets
+    // ShellPathHolder.currentPath so we know which tab is visible). Fallback to
+    // config.uri.path for non-shell roots.
+    final holderPath = ShellPathHolder.currentPath ?? '';
+    String path = _normalizePath(holderPath);
     final config = router.routerDelegate.currentConfiguration;
-    final topMatch = config.matches.isNotEmpty ? config.matches.last : null;
-    final rawPath = topMatch?.matchedLocation ?? config.uri.path;
-    final path = _normalizePath(rawPath);
+    if (path.isEmpty || path == '/') {
+      path = _normalizePath(config.uri.path);
+      if (path.isEmpty && config.matches.isNotEmpty) {
+        final topMatch = config.matches.last;
+        path = _normalizePath(topMatch.matchedLocation);
+      }
+      if (path.isEmpty && config.uri.pathSegments.isNotEmpty) {
+        path = '/${config.uri.pathSegments.first}';
+      }
+    }
+
+    debugPrint(
+      '[Back] at root: ShellPathHolder.currentPath="$holderPath", '
+      'config.uri.path="${config.uri.path}", resolved path="$path"',
+    );
 
     // Only intercept on shell tab roots
     if (!_shellRootPaths.contains(path)) {
+      debugPrint('[Back] path "$path" not in shell roots, delegating to super.didPopRoute()');
       return super.didPopRoute();
     }
 
@@ -72,11 +105,13 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
               _exitTimeout.inMilliseconds;
 
       if (withinWindow) {
+        debugPrint('[Back] feed root: second tap within window -> exiting');
         _exitTimer?.cancel();
         SystemNavigator.pop();
         return true;
       }
 
+      debugPrint('[Back] feed root: first tap -> showing exit snackbar');
       _lastBackTime = now;
       onShowExitSnackbar();
 
@@ -88,6 +123,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
     }
 
     // On search/alerts/profile root: go to feed
+    debugPrint('[Back] shell root "$path" -> router.go(/feed)');
     router.go('/feed');
     return true;
   }

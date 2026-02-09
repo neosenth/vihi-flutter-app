@@ -193,6 +193,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logoutConfirmMessage => 'Are you sure you want to logout?';
 
   @override
+  String get feedForYou => 'For You';
+
+  @override
   String get feedFollowing => 'Following';
 
   @override

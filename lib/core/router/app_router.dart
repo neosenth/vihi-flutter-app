@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -23,8 +26,9 @@ import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
-import '../../features/profile/presentation/screens/profile_screen_own.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/update_username_screen.dart';
 import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
@@ -42,6 +46,7 @@ export 'app_routes.dart';
 
 import '../constants/app_animations.dart';
 import 'app_routes.dart';
+import 'shell_path_holder.dart';
 
 /// Custom slide transition that respects navigation direction
 /// Forward: slides in from right
@@ -94,6 +99,94 @@ CustomTransitionPage<T> buildSlideTransition<T>({
   );
 }
 
+/// Shell root paths for back handling (must match [AppBackButtonDispatcher]).
+const _shellRootPaths = {'/feed', '/search', '/alerts', '/profile'};
+
+/// Wraps the shell UI in [PopScope] so back at tab roots is handled when the
+/// framework receives the back event (Android predictive back can bypass
+/// [BackButtonDispatcher.didPopRoute]).
+class _ShellBackHandler extends StatefulWidget {
+  const _ShellBackHandler({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ShellBackHandler> createState() => _ShellBackHandlerState();
+}
+
+class _ShellBackHandlerState extends State<_ShellBackHandler> {
+  DateTime? _lastBackTime;
+  Timer? _exitTimer;
+  static const _exitTimeout = Duration(seconds: 2);
+
+  @override
+  void dispose() {
+    _exitTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, dynamic result) {
+        debugPrint(
+          '[Shell PopScope] onPopInvokedWithResult didPop=$didPop, '
+          'currentPath=${ShellPathHolder.currentPath}',
+        );
+        if (didPop) return;
+        final path = _normalizePath(ShellPathHolder.currentPath ?? '');
+        if (path.isEmpty || !_shellRootPaths.contains(path)) {
+          debugPrint('[Shell PopScope] path "$path" not a shell root, skipping');
+          return;
+        }
+
+        if (path == '/feed') {
+          final now = DateTime.now();
+          final withinWindow = _lastBackTime != null &&
+              now.difference(_lastBackTime!).inMilliseconds <=
+                  _exitTimeout.inMilliseconds;
+          if (withinWindow) {
+            debugPrint('[Shell PopScope] feed: second tap -> exiting');
+            _exitTimer?.cancel();
+            SystemNavigator.pop();
+            return;
+          }
+          debugPrint('[Shell PopScope] feed: first tap -> snackbar');
+          _lastBackTime = now;
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  AppLocalizations.of(context)?.tapAgainToExit ??
+                      'Tap again to exit',
+                ),
+                duration: _exitTimeout,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+          _exitTimer?.cancel();
+          _exitTimer = Timer(_exitTimeout, () {
+            _lastBackTime = null;
+          });
+        } else {
+          debugPrint('[Shell PopScope] "$path" -> go(/feed)');
+          context.go(AppRoutes.feed);
+        }
+      },
+      child: widget.child,
+    );
+  }
+
+  static String _normalizePath(String path) {
+    if (path.endsWith('/') && path.length > 1) {
+      return path.substring(0, path.length - 1);
+    }
+    return path;
+  }
+}
+
 /// A ChangeNotifier that notifies listeners when the auth status changes.
 /// This bridges Riverpod's state management with GoRouter's refreshListenable.
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -139,7 +232,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       initialLocation = AppRoutes.splash;
   }
 
+  final rootNavigatorKey = GlobalKey<NavigatorState>();
+
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     debugLogDiagnostics: true,
     refreshListenable: refreshNotifier,
@@ -261,21 +357,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Follow suggestions route removed - not used in current flow
 
-      // Main app shell with bottom nav (feed, search, alerts, profile)
+      // Main app shell with bottom nav: only feed, search, alerts, profile.
+      // All other screens (inbox, settings, viewProfile, chat, create-post, etc.)
+      // are top-level overlay routes so bottom nav is hidden.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
-          // Back handling is done at app level via WidgetsBindingObserver
+          // Back dispatcher needs the visible tab path. goBranch() does NOT update
+          // state.uri.path, so we must derive path from currentIndex.
+          const tabPaths = [
+            AppRoutes.feed,
+            AppRoutes.search,
+            AppRoutes.alerts,
+            AppRoutes.profile,
+          ];
           final branchIndex = navigationShell.currentIndex;
+          if (branchIndex >= 0 && branchIndex < tabPaths.length) {
+            ShellPathHolder.currentPath = tabPaths[branchIndex];
+            debugPrint(
+              '[Shell] builder: currentIndex=$branchIndex, '
+              'currentPath=${tabPaths[branchIndex]}',
+            );
+          }
+
+          // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
-          return Scaffold(
-            body: navigationShell,
-            bottomNavigationBar: BottomNavBar(
-              currentIndex: barIndex,
-              onTabTap: (navIndex) {
-                final branch = navIndex <= 1 ? navIndex : navIndex - 1;
-                navigationShell.goBranch(branch);
-              },
+          return _ShellBackHandler(
+            child: Scaffold(
+              body: navigationShell,
+              bottomNavigationBar: BottomNavBar(
+                currentIndex: barIndex,
+                onTabTap: (navIndex) {
+                  final branch = navIndex <= 1 ? navIndex : navIndex - 1;
+                  navigationShell.goBranch(branch);
+                },
+              ),
             ),
           );
         },
@@ -286,14 +401,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.feed,
                 builder: (context, state) => const FeedScreen(),
               ),
-              GoRoute(
-                path: AppRoutes.inbox,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const InboxScreen(),
-                ),
-              ),
             ],
           ),
           StatefulShellBranch(
@@ -301,28 +408,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.search,
                 builder: (context, state) => const DiscoverScreen(),
-              ),
-              GoRoute(
-                path: AppRoutes.viewProfilePath,
-                pageBuilder: (context, state) {
-                  final userId = state.pathParameters['userId'];
-                  return buildSlideTransition(
-                    context: context,
-                    state: state,
-                    child: ProfileScreenViewer(userId: userId),
-                  );
-                },
-              ),
-              GoRoute(
-                path: AppRoutes.viewProfile,
-                pageBuilder: (context, state) {
-                  final userId = state.uri.queryParameters['userId'];
-                  return buildSlideTransition(
-                    context: context,
-                    state: state,
-                    child: ProfileScreenViewer(userId: userId),
-                  );
-                },
               ),
             ],
           ),
@@ -338,56 +423,107 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfileScreenOwn(),
-              ),
-              GoRoute(
-                path: AppRoutes.settings,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const ProfileScreen(),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.editProfile,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const EditProfileScreen(),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.jobHistory,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const JobHistoryScreen(),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.bidHistory,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const BidHistoryScreen(),
-                ),
-              ),
-              GoRoute(
-                path: AppRoutes.blockedAccounts,
-                pageBuilder: (context, state) => buildSlideTransition(
-                  context: context,
-                  state: state,
-                  child: const BlockedAccountsScreen(),
-                ),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),
         ],
       ),
-      // Full-screen overlay routes (outside shell)
+      // Full-screen overlay routes (outside shell; bottom nav hidden)
+      // Use root navigator so back pops to previous screen (e.g. Inbox → Feed).
+      GoRoute(
+        path: AppRoutes.inbox,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const InboxScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const SettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.editProfile,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.updateUsername,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: UpdateUsernameScreen(
+            extra: state.extra as Map<String, dynamic>?,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.jobHistory,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const JobHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.bidHistory,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BidHistoryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.blockedAccounts,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const BlockedAccountsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.viewProfilePath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'];
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileScreenViewer(userId: userId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.viewProfile,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.uri.queryParameters['userId'];
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileScreenViewer(userId: userId),
+          );
+        },
+      ),
       // Media preview must be before /chat/:userId so /chat/media-preview is not matched as userId
       GoRoute(
         path: AppRoutes.chatLocationPicker,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
@@ -396,6 +532,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.chatMediaPreview,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final extra = state.extra;
           final mediaItems =
@@ -418,6 +555,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Deep-link: /chat/:userId (e.g. from notification tap)
       GoRoute(
         path: AppRoutes.chatPath,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final pathParams = state.pathParameters;
           final q = state.uri.queryParameters;
@@ -435,6 +573,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // In-app: /chat with extra (userName, userAvatar, conversationId, otherUserId)
       GoRoute(
         path: AppRoutes.chat,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           return buildSlideTransition(
@@ -451,6 +590,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.confirmHiring,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final engineerName = extra['engineerName'] as String? ?? '';
@@ -467,6 +607,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.addPost,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           bool isPicker = false;
           bool isTask = false;
@@ -486,6 +627,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.editPost,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           AssetEntity? asset;
           bool isTask = false;
@@ -505,6 +647,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.chooseThumbnail,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           AssetEntity? asset;
           bool isTask = false;
@@ -524,6 +667,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.postLocationPicker,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
@@ -532,6 +676,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.newJobPost,
+        parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           Object? extra;
           bool isTask = false;
