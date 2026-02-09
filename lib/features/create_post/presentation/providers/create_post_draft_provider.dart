@@ -1,0 +1,177 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:photo_manager/photo_manager.dart';
+
+import '../../domain/entities/post_location.dart';
+import 'video_export_provider.dart';
+
+class CreatePostDraftState {
+  final String draftId;
+  final AssetEntity? asset;
+  final bool isTask;
+
+  // Details (persist across screens + edit again)
+  final String descriptionText;
+  final String locationText; // Display-only; keep in sync with [location] if set.
+  final PostLocation? location;
+
+  // Media outputs
+  final File? selectedThumbnailFile;
+
+  // Temp files we created during the draft lifecycle (best-effort cleanup).
+  final List<String> tempFilePaths;
+
+  const CreatePostDraftState({
+    required this.draftId,
+    this.asset,
+    this.isTask = false,
+    this.descriptionText = '',
+    this.locationText = '',
+    this.location,
+    this.selectedThumbnailFile,
+    this.tempFilePaths = const [],
+  });
+
+  CreatePostDraftState copyWith({
+    String? draftId,
+    AssetEntity? asset,
+    bool? isTask,
+    String? descriptionText,
+    String? locationText,
+    PostLocation? location,
+    bool clearLocation = false,
+    File? selectedThumbnailFile,
+    bool clearSelectedThumbnailFile = false,
+    List<String>? tempFilePaths,
+  }) {
+    return CreatePostDraftState(
+      draftId: draftId ?? this.draftId,
+      asset: asset ?? this.asset,
+      isTask: isTask ?? this.isTask,
+      descriptionText: descriptionText ?? this.descriptionText,
+      locationText: locationText ?? this.locationText,
+      location: clearLocation ? null : (location ?? this.location),
+      selectedThumbnailFile: clearSelectedThumbnailFile
+          ? null
+          : (selectedThumbnailFile ?? this.selectedThumbnailFile),
+      tempFilePaths: tempFilePaths ?? this.tempFilePaths,
+    );
+  }
+}
+
+class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
+  @override
+  CreatePostDraftState build() {
+    // "draftId" is just a session identifier; doesn't need cryptographic strength.
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    return CreatePostDraftState(draftId: id);
+  }
+
+  void ensureDraft({
+    required AssetEntity asset,
+    required bool isTask,
+  }) {
+    final current = state.asset;
+    if (current == null || current.id != asset.id || state.isTask != isTask) {
+      // Starting a new draft or switching to a different asset: reset everything.
+      final id = DateTime.now().microsecondsSinceEpoch.toString();
+      state = CreatePostDraftState(draftId: id, asset: asset, isTask: isTask);
+      return;
+    }
+
+    // Same draft: just ensure asset/isTask are populated.
+    state = state.copyWith(asset: asset, isTask: isTask);
+  }
+
+  void updateDetails({
+    String? descriptionText,
+    String? locationText,
+  }) {
+    state = state.copyWith(
+      descriptionText: descriptionText,
+      locationText: locationText,
+    );
+  }
+
+  void setLocation(PostLocation? location) {
+    if (location == null) {
+      state = state.copyWith(clearLocation: true, locationText: '');
+      return;
+    }
+    state = state.copyWith(location: location, locationText: location.placeName);
+  }
+
+  void registerTempFile(File file) {
+    final path = file.path;
+    if (path.isEmpty) return;
+    if (state.tempFilePaths.contains(path)) return;
+    state = state.copyWith(tempFilePaths: [...state.tempFilePaths, path]);
+  }
+
+  void setSelectedThumbnail(File file) {
+    registerTempFile(file);
+    state = state.copyWith(selectedThumbnailFile: file);
+  }
+
+  Future<void> _deleteFileIfExists(String path) async {
+    if (path.isEmpty) return;
+    try {
+      final f = File(path);
+      if (await f.exists()) {
+        await f.delete();
+      }
+    } catch (_) {
+      // Best-effort cleanup; ignore.
+    }
+  }
+
+  Future<void> cleanupMediaOutputsButKeepDetails() async {
+    // Delete current selected thumbnail file (if any).
+    final thumbPath = state.selectedThumbnailFile?.path ?? '';
+    if (thumbPath.isNotEmpty) {
+      await _deleteFileIfExists(thumbPath);
+    }
+
+    // Delete exported video file (if any).
+    final export = ref.read(videoExportProvider);
+    final processedPath = export.processedFile?.path ?? '';
+    if (processedPath.isNotEmpty) {
+      await _deleteFileIfExists(processedPath);
+    }
+
+    // Reset export provider state.
+    ref.read(videoExportProvider.notifier).reset();
+
+    // Clear thumbnail + remove paths that no longer exist.
+    final kept = <String>[];
+    for (final p in state.tempFilePaths) {
+      if (p == thumbPath || p == processedPath) continue;
+      kept.add(p);
+    }
+    state = state.copyWith(
+      clearSelectedThumbnailFile: true,
+      tempFilePaths: kept,
+    );
+  }
+
+  Future<void> discardDraftAndCleanupEverything() async {
+    // Clean media outputs first (deletes processed file + selected thumb, resets export).
+    await cleanupMediaOutputsButKeepDetails();
+
+    // Delete any other temp files we tracked.
+    for (final p in state.tempFilePaths) {
+      await _deleteFileIfExists(p);
+    }
+
+    // Reset to initial empty draft.
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    state = CreatePostDraftState(draftId: id);
+  }
+}
+
+final createPostDraftProvider =
+    NotifierProvider<CreatePostDraftNotifier, CreatePostDraftState>(
+      CreatePostDraftNotifier.new,
+    );
+

@@ -32,7 +32,8 @@ import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/edit_post_screen.dart';
 import '../../features/create_post/presentation/screens/choose_thumbnail_screen.dart';
-import '../../features/create_post/presentation/screens/new_job_post_screen.dart';
+import '../../features/create_post/presentation/screens/new_post_screen.dart';
+import '../../features/create_post/presentation/screens/post_location_picker_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -522,6 +523,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.postLocationPicker,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const PostLocationPickerScreen(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.newJobPost,
         pageBuilder: (context, state) {
           Object? extra;
@@ -536,7 +545,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: NewJobPostScreen(extra: extra!, isTask: isTask),
+            child: NewPostScreen(extra: extra!, isTask: isTask),
           );
         },
       ),

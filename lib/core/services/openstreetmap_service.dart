@@ -83,24 +83,22 @@ class OpenStreetMapService {
 
   /// Make HTTP request using HttpClient (dart:io)
   static Future<String?> _makeHttpRequest(Uri uri) async {
+    final httpClient = HttpClient();
     try {
-      final httpClient = HttpClient();
       final request = await httpClient.getUrl(uri);
       request.headers.set('User-Agent', 'ViHi-Flutter-App/1.0');
 
       final response = await request.close();
 
       if (response.statusCode == 200) {
-        final responseBody = await response.transform(utf8.decoder).join();
-        httpClient.close();
-        return responseBody;
+        return await response.transform(utf8.decoder).join();
       }
-
-      httpClient.close();
       return null;
     } catch (e) {
       debugPrint('HTTP request error: $e');
       return null;
+    } finally {
+      httpClient.close(force: true);
     }
   }
 }

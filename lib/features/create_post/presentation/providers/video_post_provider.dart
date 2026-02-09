@@ -1,6 +1,7 @@
 import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
+import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../data/repositories/video_repository.dart';
 
 class VideoPostState {
@@ -75,6 +76,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? locationName,
     double? latitude,
     double? longitude,
+    String? placeId,
     List<String>? hashtags,
     List<String>? mentions,
     String? estimatedAmount,
@@ -101,6 +103,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       locationName: locationName,
       latitude: latitude,
       longitude: longitude,
+      placeId: placeId,
       hashtags: hashtags,
       mentions: mentions,
       estimatedAmount: estimatedAmount,
@@ -127,6 +130,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       bool isReady = false;
       int attempts = 0;
       const maxAttempts = 15;
+      videov1.Video? readyVideo;
 
       while (!isReady && attempts < maxAttempts) {
         attempts++;
@@ -139,6 +143,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
 
           if (status == VideoStatus.VIDEO_STATUS_READY) {
             isReady = true;
+            readyVideo = video;
           } else if (status == VideoStatus.VIDEO_STATUS_FAILED) {
             state = state.copyWith(
               isProcessing: false,
@@ -149,14 +154,30 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         }
       }
 
-      // When ready, fetch HLS playback URLs (so feed can switch local -> HLS).
+      // When ready, switch local -> HLS.
+      //
+      // Prefer the hydrated GetVideo().videoUrl (predictable public URL) because
+      // GetPlaybackURLs may rely on cookies/tokens that native players don't automatically carry.
+      if (isReady && readyVideo != null) {
+        final candidate = readyVideo.videoUrl;
+        if (candidate.isNotEmpty) {
+          state = state.copyWith(
+            hlsUrl: candidate,
+            thumbnailUrl: readyVideo.thumbnailUrl.isNotEmpty
+                ? readyVideo.thumbnailUrl
+                : state.thumbnailUrl,
+          );
+        }
+      }
+
+      // Also attempt GetPlaybackURLs (may include preferred CDN URL). If it fails or is empty,
+      // keep the existing hlsUrl from GetVideo().
       if (isReady) {
         final playback = await repository.getPlaybackURLs(videoId);
         if (playback.isSuccess) {
+          final hls = playback.data!.hlsUrl;
           state = state.copyWith(
-            hlsUrl: playback.data!.hlsUrl.isNotEmpty
-                ? playback.data!.hlsUrl
-                : null,
+            hlsUrl: hls.isNotEmpty ? hls : state.hlsUrl,
             thumbnailUrl: playback.data!.thumbnailUrl.isNotEmpty
                 ? playback.data!.thumbnailUrl
                 : state.thumbnailUrl,

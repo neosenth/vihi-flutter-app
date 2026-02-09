@@ -37,11 +37,19 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   Future<bool> didPopRoute() async {
     final router = getRouter();
 
-    // If there is a stack to pop (inbox, chat, viewProfile, settings, etc.), always pop.
-    // This fixes "tap again to exit" showing on any subpage regardless of path reporting.
+    // If there is a stack to pop (inbox, chat, viewProfile, settings, etc.),
+    // always attempt a GUARDED pop first so route-level PopScope/WillPopScope
+    // (discard confirmations, cleanup) can run.
+    //
+    // Important: using router.pop() here bypasses guards, because it is an
+    // imperative pop (similar to Navigator.pop) rather than Navigator.maybePop.
     if (router.canPop()) {
-      router.pop();
-      return true;
+      final nav = router.routerDelegate.navigatorKey.currentState;
+      final didPop = await nav?.maybePop() ?? false;
+
+      // If a route existed but refused to pop (PopScope canPop=false),
+      // it still handled the back gesture (e.g. showed a confirm dialog).
+      return didPop || router.canPop();
     }
 
     // We're at a root. Use topmost match for path (uri.path can be shell path when overlays exist).

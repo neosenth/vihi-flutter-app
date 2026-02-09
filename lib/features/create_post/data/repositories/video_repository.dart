@@ -36,6 +36,7 @@ class VideoRepository {
     String? locationName,
     double? latitude,
     double? longitude,
+    String? placeId,
     List<String>? hashtags,
     List<String>? mentions,
     String? estimatedAmount,
@@ -81,6 +82,7 @@ class VideoRepository {
           placeName: locationName ?? '',
           latitude: latitude ?? 0.0,
           longitude: longitude ?? 0.0,
+          placeId: placeId ?? '',
         );
       }
 

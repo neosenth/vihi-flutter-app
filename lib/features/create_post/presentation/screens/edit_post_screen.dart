@@ -20,6 +20,7 @@ import '../../domain/entities/post_metadata.dart';
 import '../widgets/music_library_widgets.dart';
 import '../widgets/video_editor_widgets.dart';
 import '../providers/video_export_provider.dart';
+import '../providers/create_post_draft_provider.dart';
 
 class EditPostScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
@@ -35,6 +36,10 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   final GlobalKey<ProImageEditorState> _editorKey =
       GlobalKey<ProImageEditorState>();
   String _taskId = '';
+  bool _suppressClosePopOnce = false;
+  bool _nextPressed = false;
+  bool _allowExitPop = false;
+  bool _discardFlowActive = false;
 
   // Video State
   final List<VideoSegmentData> _segments = [];
@@ -60,7 +65,6 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   final bool _isMuted = false;
   bool _isTransitioning = false;
   final List<TextTrackData> _textTracks = [];
-  bool _isExporting = false;
   // Custom audio path is stored for export only (no preview playback)
 
   @override
@@ -70,6 +74,9 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(videoExportProvider.notifier).reset();
+      ref
+          .read(createPostDraftProvider.notifier)
+          .ensureDraft(asset: widget.asset, isTask: widget.isTask);
     });
     _initVideo();
     // Add a periodic sync for state changes that might not trigger rebuilds
@@ -135,6 +142,77 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     }
   }
 
+  Future<bool> _confirmDiscardDialog() async {
+    final res = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: const Text(
+          'Discard edits?',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: const Text(
+          'If you leave now, your edits, export progress, and selected cover will be discarded.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: const Text('Discard'),
+          ),
+        ],
+      ),
+    );
+    return res == true;
+  }
+
+  Future<void> _discardAndLeaveFlow() async {
+    if (_discardFlowActive) return;
+    _discardFlowActive = true;
+    final discard = await _confirmDiscardDialog();
+    if (!discard) {
+      _discardFlowActive = false;
+      return;
+    }
+
+    await ref
+        .read(createPostDraftProvider.notifier)
+        .discardDraftAndCleanupEverything();
+
+    if (!mounted) return;
+    setState(() => _allowExitPop = true);
+    Navigator.of(context).pop();
+  }
+
+  Widget _withExitGuard(Widget child) {
+    // Use PopScope for Android predictive back support (SDK 34+).
+    const overlay = SystemUiOverlayStyle(
+      statusBarColor: Colors.black,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark, // iOS
+      systemNavigationBarColor: Colors.black,
+      systemNavigationBarIconBrightness: Brightness.light,
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: PopScope(
+        canPop: _allowExitPop,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          unawaited(_discardAndLeaveFlow());
+        },
+        child: child,
+      ),
+    );
+  }
+
   void _configureEditor() {
     _configs = ProImageEditorConfigs(
       theme: ThemeData(
@@ -152,8 +230,10 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
       ),
       dialogConfigs: DialogConfigs(
         widgets: DialogWidgets(
-          loadingDialog: (message, configs) =>
-              _VideoProgressDialog(taskId: _taskId),
+          // Important: we export in background (our own provider) and navigate
+          // immediately. Showing the editor's internal loading dialog would
+          // block navigation and appear stuck at 0%.
+          loadingDialog: (message, configs) => const SizedBox.shrink(),
         ),
       ),
       mainEditor: MainEditorConfigs(
@@ -166,13 +246,20 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
               backgroundColor: Colors.black,
               elevation: 0,
               leading: IconButton(
-                onPressed: editor.closeEditor,
+                onPressed: _discardAndLeaveFlow,
                 icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
                 tooltip: 'Back',
               ),
               actions: [
                 IconButton(
-                  onPressed: editor.doneEditing,
+                  onPressed: () {
+                    if (_nextPressed) return;
+                    setState(() => _nextPressed = true);
+                    // doneEditing will close the editor; suppress our route-pop once,
+                    // because we'll navigate to the next screen in onComplete.
+                    _suppressClosePopOnce = true;
+                    editor.doneEditing();
+                  },
                   icon: const Icon(
                     Iconsax.arrow_right_copy,
                     color: Colors.white,
@@ -828,9 +915,17 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     );
 
     if (!mounted) return;
-    context.push(
+    // When user returns from cover/details back to editor, re-enable Next.
+    unawaited(
+      context
+          .push(
       AppRoutes.chooseThumbnail,
       extra: {'asset': widget.asset, 'isTask': widget.isTask},
+          )
+          .then((_) {
+            if (!mounted) return;
+            setState(() => _nextPressed = false);
+          }),
     );
   }
 
@@ -838,7 +933,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   Widget build(BuildContext context) {
     // 1. Full Screen Export Loader (Reserved for heavy rendering)
     if (_isLoading && _taskId.isNotEmpty) {
-      return Scaffold(
+      return _withExitGuard(
+        Scaffold(
         backgroundColor: Colors.black,
         body: Center(
           child: Column(
@@ -877,15 +973,18 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
             ],
           ),
         ),
+      ),
       );
     }
 
     // 2. Initial Loader (Only if not initialized at all)
     if (_videoController == null || _videoMetadata == null) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+      return _withExitGuard(
+        const Scaffold(
+          backgroundColor: Colors.black,
+          body: Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
         ),
       );
     }
@@ -893,7 +992,9 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     // Lazy init controller
     _initializeProController();
 
-    return Scaffold(
+    return _withExitGuard(
+      Scaffold(
+      backgroundColor: Colors.black,
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
@@ -930,7 +1031,12 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
                 callbacks: ProImageEditorCallbacks(
                   onCompleteWithParameters: _generateVideo,
                   onCloseEditor: (dynamic _) {
-                    if (!_isExporting) Navigator.pop(context);
+                    if (_suppressClosePopOnce) {
+                      _suppressClosePopOnce = false;
+                      return;
+                    }
+                    // Treat as an attempt to exit the editor.
+                    unawaited(_discardAndLeaveFlow());
                   },
                   mainEditorCallbacks: MainEditorCallbacks(
                     onUpdateUI: _syncEditorState,
@@ -979,6 +1085,7 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
             ),
         ],
       ),
+    ),
     );
   }
 
@@ -1225,43 +1332,6 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
         // Fallback or ignore
       }
     }
-  }
-}
-
-class _VideoProgressDialog extends StatelessWidget {
-  final String taskId;
-
-  const _VideoProgressDialog({required this.taskId});
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<pve.ProgressModel>(
-      stream: pve.ProVideoEditor.instance.progressStreamById(taskId),
-      builder: (context, snapshot) {
-        final progress = snapshot.data?.progress ?? 0;
-        return AlertDialog(
-          backgroundColor: Colors.grey[900],
-          title: const Text(
-            'Exporting...',
-            style: TextStyle(color: Colors.white),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              LinearProgressIndicator(
-                value: progress,
-                color: AppColors.primary,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '${(progress * 100).toInt()}%',
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 }
 

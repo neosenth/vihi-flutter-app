@@ -42,10 +42,16 @@ class VideoExportState {
 
 class VideoExportNotifier extends Notifier<VideoExportState> {
   StreamSubscription<pve.ProgressModel>? _progressSub;
+  int _exportGeneration = 0;
+
+  static const int _targetWidth = 1080;
+  static const int _targetHeight = 1920;
 
   @override
   VideoExportState build() {
     ref.onDispose(() {
+      // Invalidate any in-flight export completion callbacks.
+      _exportGeneration++;
       _progressSub?.cancel();
     });
     return const VideoExportState();
@@ -60,6 +66,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     required int sourceHeight,
     String? customAudioPath,
   }) async {
+    final int generation = ++_exportGeneration;
     await _progressSub?.cancel();
 
     if (segments.isEmpty) {
@@ -102,16 +109,16 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     _progressSub = pve.ProVideoEditor.instance
         .progressStreamById(exportTaskId)
         .listen((p) {
+          if (generation != _exportGeneration) return;
           final v = (p.progress).clamp(0.0, 1.0);
           state = state.copyWith(progress: v);
         });
 
-    // Force even dimensions for H.264 compatibility
-    int renderWidth = (parameters.cropWidth ?? sourceWidth.toDouble()).toInt();
-    int renderHeight = (parameters.cropHeight ?? sourceHeight.toDouble())
-        .toInt();
-    if (renderWidth % 2 != 0) renderWidth--;
-    if (renderHeight % 2 != 0) renderHeight--;
+    // Force output to 9:16 1080x1920 (industry standard for reels/shorts).
+    // Note: pro_video_editor's ExportTransform exposes output size + crop offsets.
+    // We preserve the user's crop offsets when available, while enforcing output size.
+    final int cropX = (parameters.cropX ?? 0).toInt();
+    final int cropY = (parameters.cropY ?? 0).toInt();
 
     final exportModel = pve.VideoRenderData(
       id: exportTaskId,
@@ -133,18 +140,16 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       colorMatrixList: parameters.colorFilters,
       startTime: Duration(milliseconds: (startValueSeconds * 1000).toInt()),
       endTime: Duration(milliseconds: (endValueSeconds * 1000).toInt()),
-      transform:
-          (parameters.isTransformed && renderWidth > 0 && renderHeight > 0)
-          ? pve.ExportTransform(
-              width: renderWidth,
-              height: renderHeight,
-              rotateTurns: parameters.rotateTurns,
-              x: parameters.cropX?.toInt() ?? 0,
-              y: parameters.cropY?.toInt() ?? 0,
-              flipX: parameters.flipX,
-              flipY: parameters.flipY,
-            )
-          : null,
+      // Always apply a transform to guarantee output resolution/aspect.
+      transform: pve.ExportTransform(
+        width: _targetWidth,
+        height: _targetHeight,
+        rotateTurns: parameters.rotateTurns,
+        x: cropX,
+        y: cropY,
+        flipX: parameters.flipX,
+        flipY: parameters.flipY,
+      ),
     );
 
     try {
@@ -163,17 +168,28 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
         throw Exception('Exported video file is empty (0 bytes).');
       }
 
+      // If user navigated back / cancelled, ignore completion and cleanup.
+      if (generation != _exportGeneration) {
+        try {
+          await resultFile.delete();
+        } catch (_) {}
+        return;
+      }
+
       state = state.copyWith(
         isExporting: false,
         progress: 1,
         processedFile: resultFile,
       );
     } catch (e) {
+      if (generation != _exportGeneration) return;
       state = state.copyWith(isExporting: false, error: e.toString());
     }
   }
 
   void reset() {
+    _exportGeneration++;
+    _progressSub?.cancel();
     state = const VideoExportState();
   }
 }

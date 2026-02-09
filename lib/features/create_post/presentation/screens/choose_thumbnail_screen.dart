@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
@@ -12,6 +13,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../providers/video_export_provider.dart';
+import '../providers/create_post_draft_provider.dart';
 
 class ChooseThumbnailScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
@@ -31,6 +33,7 @@ class ChooseThumbnailScreen extends ConsumerStatefulWidget {
 class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   bool _isGenerating = false;
   List<Uint8List> _thumbs = [];
+  List<Duration> _timestamps = [];
   int _selectedIndex = 0;
   File? _selectedThumbFile;
   String? _thumbSourcePath;
@@ -39,7 +42,20 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   void initState() {
     super.initState();
     // We generate thumbnails once export output exists (so covers match final edited video).
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeGenerate());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(createPostDraftProvider.notifier)
+          .ensureDraft(asset: widget.asset, isTask: widget.isTask);
+
+      final draft = ref.read(createPostDraftProvider);
+      final existing = draft.selectedThumbnailFile;
+      if (existing != null && existing.existsSync()) {
+        setState(() => _selectedThumbFile = existing);
+      }
+
+      _maybeGenerate();
+    });
   }
 
   Future<void> _maybeGenerate() async {
@@ -66,7 +82,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
         pve.ThumbnailConfigs(
           video: video,
-          outputSize: const Size(140, 140),
+          // Generate "strip" thumbnails at a modest resolution for performance.
+          // The final chosen cover is rendered separately at higher resolution.
+          outputSize: const Size(180, 320), // ~9:16
           timestamps: timestamps,
         ),
       );
@@ -74,6 +92,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       if (!mounted) return;
       setState(() {
         _thumbs = thumbs;
+        _timestamps = timestamps;
         _selectedIndex = 0;
         _thumbSourcePath = file.path;
       });
@@ -90,16 +109,72 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
   Future<void> _persistSelected(int index) async {
     if (index < 0 || index >= _thumbs.length) return;
+    if (_thumbSourcePath == null) return;
+    if (index >= _timestamps.length) return;
+
+    // Render a higher-resolution cover for upload + crisp preview.
+    final export = ref.read(videoExportProvider);
+    final processed = export.processedFile;
+    if (processed == null) return;
+
+    final hiResBytes = await _renderCoverBytes(
+      processed,
+      _timestamps[index],
+    );
+    if (hiResBytes == null || hiResBytes.isEmpty) return;
+
     final dir = await getTemporaryDirectory();
     final out = File(
       '${dir.path}/cover_${DateTime.now().millisecondsSinceEpoch}.png',
     );
-    await out.writeAsBytes(_thumbs[index], flush: true);
+    await out.writeAsBytes(hiResBytes, flush: true);
     if (!mounted) return;
     setState(() {
       _selectedIndex = index;
       _selectedThumbFile = out;
     });
+    ref.read(createPostDraftProvider.notifier).setSelectedThumbnail(out);
+  }
+
+  Future<Uint8List?> _renderCoverBytes(File file, Duration timestamp) async {
+    try {
+      final video = pve.EditorVideo.file(file);
+      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
+        pve.ThumbnailConfigs(
+          video: video,
+          // Industry standard reel cover resolution: 9:16 at 1080x1920.
+          // Note: this is used for the saved cover file (upload + crisp preview).
+          outputSize: const Size(1080, 1920),
+          timestamps: [timestamp],
+        ),
+      );
+      if (thumbs.isEmpty) return null;
+      return thumbs.first;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _editVideo() async {
+    // Invalidate export + selected cover, but keep details (description/location).
+    await ref
+        .read(createPostDraftProvider.notifier)
+        .cleanupMediaOutputsButKeepDetails();
+    if (!mounted) return;
+    context.go(
+      AppRoutes.editPost,
+      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+    );
+  }
+
+  Future<void> _backToEditorCleanup() async {
+    // User is navigating backwards in the flow: stop/cleanup export outputs so
+    // we don't keep rendering or keep temp artifacts around.
+    await ref
+        .read(createPostDraftProvider.notifier)
+        .cleanupMediaOutputsButKeepDetails();
+    if (!mounted) return;
+    Navigator.of(context).pop();
   }
 
   void _next() {
@@ -131,16 +206,46 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     final canContinue =
         export.processedFile != null && _selectedThumbFile != null;
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
+    const overlay = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark, // iOS
+      systemNavigationBarColor: Colors.black,
+      systemNavigationBarIconBrightness: Brightness.light,
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlay,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          _backToEditorCleanup();
+        },
+        child: Scaffold(
         backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: const Text('Choose cover'),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          iconTheme: const IconThemeData(color: Colors.white),
+          title: const Text('Choose cover'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: _backToEditorCleanup,
+          ),
+          actions: [
+            TextButton(
+              onPressed: _editVideo,
+              child: const Text(
+                'Edit video',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
             if (export.isExporting) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -201,10 +306,15 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                     border: Border.all(color: Colors.white12),
                                   ),
                                   clipBehavior: Clip.antiAlias,
-                                  child: Image.memory(
-                                    _thumbs[_selectedIndex],
-                                    fit: BoxFit.cover,
-                                  ),
+                                  child: _selectedThumbFile != null
+                                      ? Image.file(
+                                          _selectedThumbFile!,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Image.memory(
+                                          _thumbs[_selectedIndex],
+                                          fit: BoxFit.cover,
+                                        ),
                                 ),
                                 const SizedBox(height: 18),
                                 SizedBox(
@@ -268,8 +378,10 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                 ),
               ),
             ),
-          ],
+            ],
+          ),
         ),
+      ),
       ),
     );
   }
