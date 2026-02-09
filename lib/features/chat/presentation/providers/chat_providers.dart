@@ -20,7 +20,8 @@ const int _kMaxMessagesPerConversation = 500;
 /// In-memory cache of messages per conversation (and per "user:$otherUserId" for unresolved).
 /// Survives navigation so chat screen can show previous state instantly.
 /// Evicts oldest keys when over [_kMaxCachedConversations].
-class ChatMessagesCacheNotifier extends Notifier<Map<String, List<ChatMessage>>> {
+class ChatMessagesCacheNotifier
+    extends Notifier<Map<String, List<ChatMessage>>> {
   final List<String> _keyOrder = [];
 
   @override
@@ -30,15 +31,20 @@ class ChatMessagesCacheNotifier extends Notifier<Map<String, List<ChatMessage>>>
     final keys = <String>{};
     for (final entry in cache.entries) {
       for (final m in entry.value) {
-        if (m.type != MessageType.image && m.type != MessageType.video && m.type != MessageType.file) continue;
+        if (m.type != MessageType.image &&
+            m.type != MessageType.video &&
+            m.type != MessageType.file)
+          continue;
         final data = m.data;
         if (data == null) continue;
         final p = data['path'];
-        if (p is String && (p.startsWith('http://') || p.startsWith('https://'))) {
+        if (p is String &&
+            (p.startsWith('http://') || p.startsWith('https://'))) {
           keys.add(stableMediaCacheKey(p));
         }
         final t = data['thumbnail'];
-        if (t is String && (t.startsWith('http://') || t.startsWith('https://'))) {
+        if (t is String &&
+            (t.startsWith('http://') || t.startsWith('https://'))) {
           keys.add(stableMediaCacheKey(t));
         }
       }
@@ -119,28 +125,31 @@ class ChatMessagesCacheNotifier extends Notifier<Map<String, List<ChatMessage>>>
 
 final chatMessagesCacheProvider =
     NotifierProvider<ChatMessagesCacheNotifier, Map<String, List<ChatMessage>>>(
-  ChatMessagesCacheNotifier.new,
-);
+      ChatMessagesCacheNotifier.new,
+    );
 
 /// Cached messages for a conversation (or "user:$otherUserId"). Empty until loaded or cached.
-final conversationMessagesProvider =
-    Provider.autoDispose.family<List<ChatMessage>, String>((ref, key) {
-  final cache = ref.watch(chatMessagesCacheProvider);
-  return cache[key] ?? [];
-});
+final conversationMessagesProvider = Provider.autoDispose
+    .family<List<ChatMessage>, String>((ref, key) {
+      final cache = ref.watch(chatMessagesCacheProvider);
+      return cache[key] ?? [];
+    });
 
 /// Fetches conversations from the chat API for the inbox.
-final conversationsProvider = FutureProvider.autoDispose<chatpb.GetConversationsResponse>((ref) async {
-  final repo = ref.watch(chatRepositoryProvider);
-  final result = await repo.getConversations(page: 1, pageSize: 50);
-  if (!result.isSuccess) {
-    throw Exception(result.error);
-  }
-  return result.data!;
-});
+final conversationsProvider =
+    FutureProvider.autoDispose<chatpb.GetConversationsResponse>((ref) async {
+      final repo = ref.watch(chatRepositoryProvider);
+      final result = await repo.getConversations(page: 1, pageSize: 50);
+      if (!result.isSuccess) {
+        throw Exception(result.error);
+      }
+      return result.data!;
+    });
 
 /// Unread counts per conversation (conversationId -> count). Use for inbox/tab badge.
-final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) async {
+final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((
+  ref,
+) async {
   final repo = ref.watch(chatRepositoryProvider);
   final result = await repo.getUnreadCounts();
   if (!result.isSuccess || result.data == null) {
@@ -153,29 +162,32 @@ final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((ref) 
 /// delta to the inbox state notifier (optimized: no API refetch).
 final _chatStreamConnectionForUserProvider = Provider.autoDispose
     .family<ChatStreamConnection?, String>((ref, userId) {
-  final repo = ref.watch(chatRepositoryProvider);
-  final connection = ChatStreamConnection(
-    currentUserId: userId,
-    onMessageReceived: (conversationId, content, createdAtMs, isFromMe) {
-      ref.read(inboxStateNotifierProvider.notifier).applyMessageSent(
-            conversationId: conversationId,
-            content: content,
-            createdAt: createdAtMs,
-            isFromMe: isFromMe,
-          );
-    },
-  );
-  connection.start(repo);
-  ref.onDispose(connection.dispose);
-  return connection;
-});
+      final repo = ref.watch(chatRepositoryProvider);
+      final connection = ChatStreamConnection(
+        currentUserId: userId,
+        onMessageReceived: (conversationId, content, createdAtMs, isFromMe) {
+          ref
+              .read(inboxStateNotifierProvider.notifier)
+              .applyMessageSent(
+                conversationId: conversationId,
+                content: content,
+                createdAt: createdAtMs,
+                isFromMe: isFromMe,
+              );
+        },
+      );
+      connection.start(repo);
+      ref.onDispose(connection.dispose);
+      return connection;
+    });
 
 /// Active chat stream connection for the current user, or null if not logged in.
 /// Inbox and chat screen use this to get real-time message events.
-final chatStreamConnectionProvider = Provider.autoDispose<ChatStreamConnection?>((ref) {
-  final userId = ref.watch(authStateProvider).whenOrNull(
-        data: (AuthState s) => s.user?.id,
-      );
-  if (userId == null || userId.isEmpty) return null;
-  return ref.watch(_chatStreamConnectionForUserProvider(userId));
-});
+final chatStreamConnectionProvider =
+    Provider.autoDispose<ChatStreamConnection?>((ref) {
+      final userId = ref
+          .watch(authStateProvider)
+          .whenOrNull(data: (AuthState s) => s.user?.id);
+      if (userId == null || userId.isEmpty) return null;
+      return ref.watch(_chatStreamConnectionForUserProvider(userId));
+    });

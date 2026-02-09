@@ -22,7 +22,10 @@ class ProfileScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
@@ -64,7 +67,10 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    const Icon(Iconsax.search_normal_copy, color: AppColors.textSecondary),
+                    const Icon(
+                      Iconsax.search_normal_copy,
+                      color: AppColors.textSecondary,
+                    ),
                   ],
                 ),
               ),
@@ -256,7 +262,10 @@ class _SettingsRow extends StatelessWidget {
               ),
             ),
             if (showChevron)
-              const Icon(Iconsax.arrow_right_copy, color: AppColors.iconSecondary),
+              const Icon(
+                Iconsax.arrow_right_copy,
+                color: AppColors.iconSecondary,
+              ),
           ],
         ),
       ),

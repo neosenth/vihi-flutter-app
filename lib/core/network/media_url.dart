@@ -42,4 +42,3 @@ bool looksLikeVideoUrl(String url) {
       path.endsWith('.mkv') ||
       path.endsWith('.avi');
 }
-

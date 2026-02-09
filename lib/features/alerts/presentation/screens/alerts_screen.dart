@@ -188,16 +188,12 @@ class _AlertsScreenState extends State<AlertsScreen>
         ),
         centerTitle: true,
       ),
-      // inside build(), replace the existing body: Column(...) with:
 
+      // inside build(), replace the existing body: Column(...) with:
       body: Column(
         children: [
           // thin divider under the AppBar (like your Figma frame)
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: Color(0xFFCED4DA),
-          ),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFCED4DA)),
           const SizedBox(height: 8),
 
           // Figma‑style filter chips: All, Bids, Likes, Comments
@@ -484,7 +480,11 @@ class _BidCard extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Iconsax.close_circle_copy, color: Colors.red, size: 20),
+                    const Icon(
+                      Iconsax.close_circle_copy,
+                      color: Colors.red,
+                      size: 20,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Denied',
@@ -710,24 +710,19 @@ class _FilterChipButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color selectedColor = AppColors.primary;
-    final Color borderColor =
-        isSelected ? selectedColor : const Color(0xFFAAAAAA);
+    final Color borderColor = isSelected
+        ? selectedColor
+        : const Color(0xFFAAAAAA);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(
-          minWidth: minWidth,
-          minHeight: 27,
-        ),
+        constraints: BoxConstraints(minWidth: minWidth, minHeight: 27),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: borderColor,
-            width: 1,
-          ),
+          border: Border.all(color: borderColor, width: 1),
         ),
         alignment: Alignment.center,
         child: Text(

@@ -31,6 +31,7 @@ import '../../features/profile/presentation/screens/blocked_accounts_screen.dart
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/edit_post_screen.dart';
+import '../../features/create_post/presentation/screens/choose_thumbnail_screen.dart';
 import '../../features/create_post/presentation/screens/new_job_post_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 
@@ -396,8 +397,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.chatMediaPreview,
         pageBuilder: (context, state) {
           final extra = state.extra;
-          final mediaItems = ChatMediaPreviewScreen.mediaItemsFromExtra(extra) ?? [];
-          final initialIndex = ChatMediaPreviewScreen.initialIndexFromExtra(extra);
+          final mediaItems =
+              ChatMediaPreviewScreen.mediaItemsFromExtra(extra) ?? [];
+          final initialIndex = ChatMediaPreviewScreen.initialIndexFromExtra(
+            extra,
+          );
           final mediaToken = ChatMediaPreviewScreen.mediaTokenFromExtra(extra);
           return buildSlideTransition(
             context: context,
@@ -495,6 +499,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             context: context,
             state: state,
             child: EditPostScreen(asset: asset!, isTask: isTask),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.chooseThumbnail,
+        pageBuilder: (context, state) {
+          AssetEntity? asset;
+          bool isTask = false;
+          if (state.extra is Map) {
+            final map = state.extra as Map;
+            asset = map['asset'] as AssetEntity?;
+            isTask = map['isTask'] ?? false;
+          } else if (state.extra is AssetEntity) {
+            asset = state.extra as AssetEntity;
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChooseThumbnailScreen(asset: asset!, isTask: isTask),
           );
         },
       ),

@@ -65,14 +65,22 @@ class ChatFileSniffer {
 
     // Explicitly block SVG.
     if (mime == 'image/svg+xml' || name.endsWith('.svg')) {
-      return const SniffedFileType(kind: SniffedFileKind.unknown, messageType: MessageType.file, contentType: 'blocked/svg');
+      return const SniffedFileType(
+        kind: SniffedFileKind.unknown,
+        messageType: MessageType.file,
+        contentType: 'blocked/svg',
+      );
     }
 
     final canonical = _canonicalize(mime, name);
 
     // Reject unknown/unsafe.
     if (canonical == null || !allowedContentTypes.contains(canonical)) {
-      return const SniffedFileType(kind: SniffedFileKind.unknown, messageType: MessageType.file, contentType: 'application/octet-stream');
+      return const SniffedFileType(
+        kind: SniffedFileKind.unknown,
+        messageType: MessageType.file,
+        contentType: 'application/octet-stream',
+      );
     }
 
     // Derive kind/messageType.
@@ -110,7 +118,10 @@ class ChatFileSniffer {
   }
 
   static String? _sniffByMagic(Uint8List header, String nameLower) {
-    if (header.length >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF) {
+    if (header.length >= 3 &&
+        header[0] == 0xFF &&
+        header[1] == 0xD8 &&
+        header[2] == 0xFF) {
       return 'image/jpeg';
     }
     if (header.length >= 8 &&
@@ -124,7 +135,11 @@ class ChatFileSniffer {
         header[7] == 0x0A) {
       return 'image/png';
     }
-    if (header.length >= 4 && header[0] == 0x47 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x38) {
+    if (header.length >= 4 &&
+        header[0] == 0x47 &&
+        header[1] == 0x49 &&
+        header[2] == 0x46 &&
+        header[3] == 0x38) {
       return 'image/gif';
     }
     // WEBP: "RIFF" .... "WEBP"
@@ -153,7 +168,11 @@ class ChatFileSniffer {
       return 'application/zip';
     }
     // WebM (EBML): 1A 45 DF A3
-    if (header.length >= 4 && header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3) {
+    if (header.length >= 4 &&
+        header[0] == 0x1A &&
+        header[1] == 0x45 &&
+        header[2] == 0xDF &&
+        header[3] == 0xA3) {
       return 'video/webm';
     }
     // MP4/MOV: look for "ftyp" in first 64 bytes
@@ -167,7 +186,11 @@ class ChatFileSniffer {
     return null;
   }
 
-  static int _indexOfAscii(Uint8List data, String needle, {int maxSearch = 64}) {
+  static int _indexOfAscii(
+    Uint8List data,
+    String needle, {
+    int maxSearch = 64,
+  }) {
     final n = needle.codeUnits;
     final limit = data.length < maxSearch ? data.length : maxSearch;
     for (int i = 0; i + n.length <= limit; i++) {
@@ -188,7 +211,8 @@ class ChatFileSniffer {
     final m = mime.split(';').first.trim().toLowerCase();
 
     // Treat zip variants as zip.
-    if (m == 'application/x-zip-compressed') return 'application/x-zip-compressed';
+    if (m == 'application/x-zip-compressed')
+      return 'application/x-zip-compressed';
     if (m == 'application/zip') return 'application/zip';
 
     // Common image aliases.
@@ -198,11 +222,14 @@ class ChatFileSniffer {
     if (m == 'application/octet-stream') {
       if (nameLower.endsWith('.pdf')) return 'application/pdf';
       if (nameLower.endsWith('.doc')) return 'application/msword';
-      if (nameLower.endsWith('.docx')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      if (nameLower.endsWith('.docx'))
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       if (nameLower.endsWith('.xls')) return 'application/vnd.ms-excel';
-      if (nameLower.endsWith('.xlsx')) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      if (nameLower.endsWith('.xlsx'))
+        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       if (nameLower.endsWith('.ppt')) return 'application/vnd.ms-powerpoint';
-      if (nameLower.endsWith('.pptx')) return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      if (nameLower.endsWith('.pptx'))
+        return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
       if (nameLower.endsWith('.txt')) return 'text/plain';
       if (nameLower.endsWith('.csv')) return 'text/csv';
       if (nameLower.endsWith('.zip')) return 'application/zip';
@@ -217,8 +244,9 @@ class ChatFileSniffer {
   static SniffedFileKind _kindForContentType(String contentType) {
     if (contentType.startsWith('image/')) return SniffedFileKind.image;
     if (contentType.startsWith('video/')) return SniffedFileKind.video;
-    if (contentType == 'application/zip' || contentType == 'application/x-zip-compressed') return SniffedFileKind.archive;
+    if (contentType == 'application/zip' ||
+        contentType == 'application/x-zip-compressed')
+      return SniffedFileKind.archive;
     return SniffedFileKind.file;
   }
 }
-

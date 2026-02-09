@@ -21,10 +21,7 @@ class AppSnackbar {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            color: AppColors.textOnPrimary,
-            fontSize: 14,
-          ),
+          style: const TextStyle(color: AppColors.textOnPrimary, fontSize: 14),
         ),
         backgroundColor: AppColors.textPrimary,
         duration: duration,

@@ -236,7 +236,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Iconsax.camera_copy, color: Colors.white, size: 20),
+            child: const Icon(
+              Iconsax.camera_copy,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
         ),
       ),
@@ -304,7 +308,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),
               child: isSelected
-                  ? const Icon(Iconsax.check_copy, size: 16, color: Colors.white)
+                  ? const Icon(
+                      Iconsax.tick_circle_copy,
+                      size: 16,
+                      color: Colors.white,
+                    )
                   : null,
             ),
           ),

@@ -192,10 +192,7 @@ class ChatRepository {
     required String etag,
   }) async {
     try {
-      final req = ConfirmMediaUploadRequest(
-        uploadId: uploadId,
-        etag: etag,
-      );
+      final req = ConfirmMediaUploadRequest(uploadId: uploadId, etag: etag);
       final response = await _client.confirmMediaUpload(req);
       return ChatResult.success(response);
     } on ConnectException catch (e) {

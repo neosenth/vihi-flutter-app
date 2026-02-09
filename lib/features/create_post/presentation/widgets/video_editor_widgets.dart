@@ -43,14 +43,13 @@ class VideoControlBar extends StatelessWidget {
                     },
                     child: Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                      decoration: BoxDecoration(
+                        color: Colors.white12,
                         shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white12),
                       ),
                       child: Icon(
-                        isPlaying
-                            ? Iconsax.pause_copy
-                            : Iconsax.play_copy,
+                        isPlaying ? Iconsax.pause_copy : Iconsax.play_copy,
                         color: Colors.white,
                         size: 28,
                       ),
@@ -71,10 +70,13 @@ class VideoControlBar extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: editor.canUndo
-                            ? AppColors.primary
-                            : Colors.grey.shade800,
+                        color: editor.canUndo ? Colors.white12 : Colors.black26,
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: editor.canUndo
+                              ? AppColors.primary.withValues(alpha: 0.6)
+                              : Colors.white10,
+                        ),
                       ),
                       child: const Icon(
                         Iconsax.undo_copy,
@@ -89,10 +91,13 @@ class VideoControlBar extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: editor.canRedo
-                            ? AppColors.primary
-                            : Colors.grey.shade800,
+                        color: editor.canRedo ? Colors.white12 : Colors.black26,
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: editor.canRedo
+                              ? AppColors.primary.withValues(alpha: 0.6)
+                              : Colors.white10,
+                        ),
                       ),
                       child: const Icon(
                         Iconsax.redo_copy,
@@ -187,10 +192,11 @@ class _ToolPillButton extends StatelessWidget {
             width: 60,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFE0CA),
+              color: Colors.white12,
               borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white12),
             ),
-            child: Icon(icon, color: Colors.black87, size: 24),
+            child: Icon(icon, color: Colors.white, size: 22),
           ),
           const SizedBox(height: 4),
           Text(
@@ -198,7 +204,7 @@ class _ToolPillButton extends StatelessWidget {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: Colors.white,
+              color: Colors.white70,
             ),
           ),
         ],

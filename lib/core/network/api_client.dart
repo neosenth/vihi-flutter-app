@@ -70,10 +70,12 @@ final transportProvider = Provider<Transport>((ref) {
   ];
 
   if (config.enableLogging || config.enableApiRequestLogging) {
-    interceptors.add(createLoggingInterceptor(
-      enabled: true,
-      logRequestResponse: config.enableApiRequestLogging,
-    ));
+    interceptors.add(
+      createLoggingInterceptor(
+        enabled: true,
+        logRequestResponse: config.enableApiRequestLogging,
+      ),
+    );
   }
 
   // Create transport with Connect protocol
@@ -86,7 +88,10 @@ final transportProvider = Provider<Transport>((ref) {
 });
 
 /// Interceptor to capture media tokens from Set-Cookie headers
-Interceptor _createCookieInterceptor(AuthStorage storage, {required void Function(String token) onToken}) {
+Interceptor _createCookieInterceptor(
+  AuthStorage storage, {
+  required void Function(String token) onToken,
+}) {
   return <I extends Object, O extends Object>(AnyFn<I, O> next) {
     return (Request<I, O> req) async {
       final response = await next(req);

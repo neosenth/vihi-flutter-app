@@ -10,6 +10,7 @@ class VideoEditMetadata {
   final String? overlayText;
   final Offset? overlayPosition;
   final File? processedFile;
+  final File? thumbnailFile;
   final List<TextTrackData> textTracks;
 
   VideoEditMetadata({
@@ -20,6 +21,7 @@ class VideoEditMetadata {
     this.overlayText,
     this.overlayPosition,
     this.processedFile,
+    this.thumbnailFile,
     this.textTracks = const [],
   });
 }

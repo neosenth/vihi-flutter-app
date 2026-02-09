@@ -49,7 +49,8 @@ class VideoMessageBubble extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (path != null && path.isNotEmpty) _buildThumbnail(path, thumbnailUrl),
+              if (path != null && path.isNotEmpty)
+                _buildThumbnail(path, thumbnailUrl),
               if (path == null || path.isEmpty)
                 const Center(
                   child: Icon(Iconsax.video, color: Colors.white54, size: 48),
@@ -87,11 +88,19 @@ class VideoMessageBubble extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.error_outline, color: Colors.white70, size: 32),
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.white70,
+                          size: 32,
+                        ),
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: onRetry,
-                          icon: const Icon(Icons.refresh, color: Colors.white, size: 20),
+                          icon: const Icon(
+                            Icons.refresh,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           label: Text(
                             uploadFailed ? 'Retry upload' : 'Retry send',
                             style: const TextStyle(color: Colors.white),
@@ -111,7 +120,9 @@ class VideoMessageBubble extends StatelessWidget {
   Widget _buildThumbnail(String path, String? thumbnailUrl) {
     // Prefer explicit thumbnail (local or remote) when available.
     if (thumbnailUrl != null && thumbnailUrl.isNotEmpty) {
-      final isThumbUrl = thumbnailUrl.startsWith('http://') || thumbnailUrl.startsWith('https://');
+      final isThumbUrl =
+          thumbnailUrl.startsWith('http://') ||
+          thumbnailUrl.startsWith('https://');
       if (!isThumbUrl) {
         final f = File(thumbnailUrl);
         if (f.existsSync()) {
@@ -124,7 +135,9 @@ class VideoMessageBubble extends StatelessWidget {
     if (isUrl) {
       final raw = thumbnailUrl ?? path;
       // If no real image thumbnail is available, don't try to decode the video as an image.
-      if (thumbnailUrl == null || thumbnailUrl.isEmpty || looksLikeVideoUrl(raw)) {
+      if (thumbnailUrl == null ||
+          thumbnailUrl.isEmpty ||
+          looksLikeVideoUrl(raw)) {
         return _placeholder();
       }
       // Don't fetch CDN media without token (can cache HTML/401 bodies as "images").

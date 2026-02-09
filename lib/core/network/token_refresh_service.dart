@@ -21,9 +21,9 @@ class TokenRefreshService {
     required AuthStorage storage,
     required Transport Function() getTransport,
     required Future<void> Function() onLogout,
-  })  : _storage = storage,
-        _getTransport = getTransport,
-        _onLogout = onLogout;
+  }) : _storage = storage,
+       _getTransport = getTransport,
+       _onLogout = onLogout;
 
   /// Attempt to refresh the access token using the stored refresh token.
   /// Returns true if refresh was successful, false otherwise.

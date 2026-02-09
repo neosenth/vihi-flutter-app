@@ -35,7 +35,9 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
     return AuthStatus.unauthenticated;
   }
 
-  final expiresAt = DateTime.fromMillisecondsSinceEpoch(int.parse(expiresAtStr));
+  final expiresAt = DateTime.fromMillisecondsSinceEpoch(
+    int.parse(expiresAtStr),
+  );
   if (expiresAt.isBefore(DateTime.now())) {
     return AuthStatus.unauthenticated;
   }
@@ -73,7 +75,8 @@ void main() async {
   }
 
   // Google Sign-In: serverClientId from .env (SERVER_CLIENT_ID) or --dart-define
-  final serverClientId = dotenv.env['SERVER_CLIENT_ID']?.trim() ??
+  final serverClientId =
+      dotenv.env['SERVER_CLIENT_ID']?.trim() ??
       const String.fromEnvironment('SERVER_CLIENT_ID', defaultValue: '');
   if (serverClientId.isNotEmpty) {
     await GoogleSignIn.instance.initialize(serverClientId: serverClientId);

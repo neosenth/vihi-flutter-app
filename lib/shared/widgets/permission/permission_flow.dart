@@ -96,7 +96,10 @@ class PermissionFlow {
     }
   }
 
-  static String _deniedMessageForKind(BuildContext context, PermissionKind kind) {
+  static String _deniedMessageForKind(
+    BuildContext context,
+    PermissionKind kind,
+  ) {
     final l10n = context.l10n;
     switch (kind) {
       case PermissionKind.camera:
@@ -211,7 +214,10 @@ class PermissionFlow {
     }
   }
 
-  static Future<bool> _requestSystemPermission(BuildContext context, PermissionKind kind) async {
+  static Future<bool> _requestSystemPermission(
+    BuildContext context,
+    PermissionKind kind,
+  ) async {
     switch (kind) {
       case PermissionKind.camera:
         final result = await Permission.camera.request();

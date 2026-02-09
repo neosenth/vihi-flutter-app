@@ -24,12 +24,17 @@ class LocationMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = message.data;
-    final String address = (data?['address'] as String?) ?? (message.text ?? 'Location');
+    final String address =
+        (data?['address'] as String?) ?? (message.text ?? 'Location');
     final String? thumb = data?['thumbnail'] as String?;
-    final bool isUrl = thumb != null && (thumb.startsWith('http://') || thumb.startsWith('https://'));
+    final bool isUrl =
+        thumb != null &&
+        (thumb.startsWith('http://') || thumb.startsWith('https://'));
     final bool isFile = thumb != null && !isUrl && File(thumb).existsSync();
     final t = thumb;
-    final String? resolvedUrl = (isUrl && t != null) ? addMediaTokenToCdnUrl(t, mediaToken) : null;
+    final String? resolvedUrl = (isUrl && t != null)
+        ? addMediaTokenToCdnUrl(t, mediaToken)
+        : null;
 
     return GestureDetector(
       onTap: onTap,
@@ -68,8 +73,10 @@ class LocationMessageBubble extends StatelessWidget {
                       cacheManager: ChatMediaCacheManager.instance,
                       useOldImageOnUrlChange: true,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(color: AppColors.border),
-                      errorWidget: (context, url, error) => Container(color: AppColors.border),
+                      placeholder: (context, url) =>
+                          Container(color: AppColors.border),
+                      errorWidget: (context, url, error) =>
+                          Container(color: AppColors.border),
                     )
                   else if (isFile && t != null)
                     Image.file(File(t), fit: BoxFit.cover)

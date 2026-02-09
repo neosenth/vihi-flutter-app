@@ -53,35 +53,47 @@ class SearchRepository {
       for (final r in response.results) {
         if (r.hasUser()) {
           final u = r.user;
-          items.add(DiscoverResultUser(UserSearchResult(
-            id: u.id,
-            username: u.username,
-            firstName: u.firstName,
-            lastName: u.lastName,
-            avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
-          )));
+          items.add(
+            DiscoverResultUser(
+              UserSearchResult(
+                id: u.id,
+                username: u.username,
+                firstName: u.firstName,
+                lastName: u.lastName,
+                avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
+              ),
+            ),
+          );
         } else if (r.hasVideo()) {
           final v = r.video;
-          items.add(DiscoverResultVideo(VideoSearchResult(
-            id: v.id,
-            userId: v.userId,
-            description: v.description,
-            thumbnailUrl: v.thumbnailUrl.isNotEmpty ? v.thumbnailUrl : null,
-            viewCount: v.viewCount.toInt(),
-            likeCount: v.likeCount.toInt(),
-            creatorUsername: v.creatorUsername,
-            creatorAvatarUrl: v.creatorAvatarUrl.isNotEmpty
-                ? v.creatorAvatarUrl
-                : null,
-            publishedAtMs: v.publishedAt.toInt(),
-          )));
+          items.add(
+            DiscoverResultVideo(
+              VideoSearchResult(
+                id: v.id,
+                userId: v.userId,
+                description: v.description,
+                thumbnailUrl: v.thumbnailUrl.isNotEmpty ? v.thumbnailUrl : null,
+                viewCount: v.viewCount.toInt(),
+                likeCount: v.likeCount.toInt(),
+                creatorUsername: v.creatorUsername,
+                creatorAvatarUrl: v.creatorAvatarUrl.isNotEmpty
+                    ? v.creatorAvatarUrl
+                    : null,
+                publishedAtMs: v.publishedAt.toInt(),
+              ),
+            ),
+          );
         } else if (r.hasHashtag()) {
           final h = r.hashtag;
-          items.add(DiscoverResultHashtag(HashtagSearchResult(
-            id: h.id,
-            name: h.name,
-            useCount: h.useCount.toInt(),
-          )));
+          items.add(
+            DiscoverResultHashtag(
+              HashtagSearchResult(
+                id: h.id,
+                name: h.name,
+                useCount: h.useCount.toInt(),
+              ),
+            ),
+          );
         }
       }
       return SearchResult.success(items);
@@ -105,14 +117,9 @@ class SearchRepository {
       trimmed = trimmed.substring(0, _maxQueryLength);
     }
     try {
-      final req = SearchAutocompleteRequest(
-        query: trimmed,
-        limit: limit,
-      );
+      final req = SearchAutocompleteRequest(query: trimmed, limit: limit);
       final response = await _client.searchAutocomplete(req);
-      return SearchResult.success(
-        response.suggestions.map((s) => s).toList(),
-      );
+      return SearchResult.success(response.suggestions.map((s) => s).toList());
     } on ConnectException catch (e) {
       return SearchResult.failure(e.message);
     } catch (e) {

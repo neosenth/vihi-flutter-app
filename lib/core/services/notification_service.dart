@@ -118,7 +118,6 @@ class NotificationService {
     if (notificationStatus.isGranted || notificationStatus.isLimited) {
       try {
         final String? token = await _messaging.getToken();
-        debugPrint('FCM Token: $token');
         if (token != null) {
           onTokenRefresh?.call(token);
         }
@@ -157,8 +156,7 @@ class NotificationService {
               icon: android.smallIcon,
             ),
           ),
-          payload:
-              message.data.isNotEmpty ? jsonEncode(message.data) : null,
+          payload: message.data.isNotEmpty ? jsonEncode(message.data) : null,
         );
       }
     });
@@ -195,7 +193,6 @@ class NotificationService {
     }
     try {
       final String? token = await _messaging.getToken();
-      debugPrint('FCM Token (after grant): $token');
       if (token != null) {
         onTokenRefresh?.call(token);
       }

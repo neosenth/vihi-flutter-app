@@ -27,19 +27,11 @@ const supportedLanguages = [
     nativeName: 'English',
     script: 'E',
   ),
-  LanguageOption(
-    code: 'hi',
-    name: 'Hindi',
-    nativeName: 'हिन्दी',
-    script: 'हि',
-  ),
+  LanguageOption(code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'हि'),
 ];
 
 /// Supported locales for Flutter
-const supportedLocales = [
-  Locale('en'),
-  Locale('hi'),
-];
+const supportedLocales = [Locale('en'), Locale('hi')];
 
 /// Get language option by code
 LanguageOption getLanguageByCode(String code) {
@@ -54,10 +46,7 @@ class LocaleState {
   final Locale locale;
   final bool isLoading;
 
-  const LocaleState({
-    required this.locale,
-    this.isLoading = false,
-  });
+  const LocaleState({required this.locale, this.isLoading = false});
 
   LocaleState copyWith({Locale? locale, bool? isLoading}) {
     return LocaleState(
@@ -74,8 +63,7 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final code = prefs.getString(_localeKey);
-      if (code != null &&
-          supportedLocales.any((l) => l.languageCode == code)) {
+      if (code != null && supportedLocales.any((l) => l.languageCode == code)) {
         return LocaleState(locale: Locale(code), isLoading: false);
       }
     } catch (_) {}
@@ -97,8 +85,9 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
 }
 
 /// Provider for locale state (`AsyncValue<LocaleState>`)
-final localeProvider =
-    AsyncNotifierProvider<LocaleNotifier, LocaleState>(LocaleNotifier.new);
+final localeProvider = AsyncNotifierProvider<LocaleNotifier, LocaleState>(
+  LocaleNotifier.new,
+);
 
 /// Convenience provider for just the locale (handles AsyncValue unwrap)
 final currentLocaleProvider = Provider<Locale>((ref) {

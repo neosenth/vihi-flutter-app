@@ -83,7 +83,11 @@ class HappyCodeBubble extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Icon(Iconsax.lock_1_copy, color: Color(0xFFFF5722), size: 20),
+              const Icon(
+                Iconsax.lock_1_copy,
+                color: Color(0xFFFF5722),
+                size: 20,
+              ),
             ],
           ),
           const SizedBox(height: 8),

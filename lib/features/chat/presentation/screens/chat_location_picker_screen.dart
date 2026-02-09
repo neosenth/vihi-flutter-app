@@ -39,7 +39,8 @@ class ChatLocationPickerScreen extends StatefulWidget {
   const ChatLocationPickerScreen({super.key});
 
   @override
-  State<ChatLocationPickerScreen> createState() => _ChatLocationPickerScreenState();
+  State<ChatLocationPickerScreen> createState() =>
+      _ChatLocationPickerScreenState();
 }
 
 class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
@@ -150,15 +151,17 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
   }
 
   Future<List<_Prediction>> _placesAutocomplete(String input) async {
-    final uri = Uri.https('maps.googleapis.com', '/maps/api/place/autocomplete/json', {
-      'input': input,
-      'key': _mapsApiKey,
-      'sessiontoken': _sessionToken,
-      'types': 'geocode',
-    });
+    final uri =
+        Uri.https('maps.googleapis.com', '/maps/api/place/autocomplete/json', {
+          'input': input,
+          'key': _mapsApiKey,
+          'sessiontoken': _sessionToken,
+          'types': 'geocode',
+        });
     final resp = await http.get(uri);
     if (resp.statusCode != 200) throw Exception('places autocomplete failed');
-    final Map<String, dynamic> json = jsonDecode(resp.body) as Map<String, dynamic>;
+    final Map<String, dynamic> json =
+        jsonDecode(resp.body) as Map<String, dynamic>;
     final status = (json['status'] as String?) ?? 'UNKNOWN';
     if (status != 'OK' && status != 'ZERO_RESULTS') {
       throw Exception('places autocomplete: $status');
@@ -168,10 +171,18 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
         .whereType<Map<String, dynamic>>()
         .map((p) {
           final placeId = (p['place_id'] as String?) ?? '';
-          final fmt = p['structured_formatting'] as Map<String, dynamic>? ?? const {};
-          final primary = (fmt['main_text'] as String?) ?? (p['description'] as String?) ?? '';
+          final fmt =
+              p['structured_formatting'] as Map<String, dynamic>? ?? const {};
+          final primary =
+              (fmt['main_text'] as String?) ??
+              (p['description'] as String?) ??
+              '';
           final secondary = (fmt['secondary_text'] as String?) ?? '';
-          return _Prediction(placeId: placeId, primaryText: primary, secondaryText: secondary);
+          return _Prediction(
+            placeId: placeId,
+            primaryText: primary,
+            secondaryText: secondary,
+          );
         })
         .where((p) => p.placeId.isNotEmpty)
         .take(10)
@@ -179,15 +190,17 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
   }
 
   Future<_PlaceDetails> _placesDetails(String placeId) async {
-    final uri = Uri.https('maps.googleapis.com', '/maps/api/place/details/json', {
-      'place_id': placeId,
-      'key': _mapsApiKey,
-      'sessiontoken': _sessionToken,
-      'fields': 'geometry/location,name,formatted_address',
-    });
+    final uri =
+        Uri.https('maps.googleapis.com', '/maps/api/place/details/json', {
+          'place_id': placeId,
+          'key': _mapsApiKey,
+          'sessiontoken': _sessionToken,
+          'fields': 'geometry/location,name,formatted_address',
+        });
     final resp = await http.get(uri);
     if (resp.statusCode != 200) throw Exception('places details failed');
-    final Map<String, dynamic> json = jsonDecode(resp.body) as Map<String, dynamic>;
+    final Map<String, dynamic> json =
+        jsonDecode(resp.body) as Map<String, dynamic>;
     final status = (json['status'] as String?) ?? 'UNKNOWN';
     if (status != 'OK') throw Exception('places details: $status');
     final result = json['result'] as Map<String, dynamic>? ?? const {};
@@ -195,7 +208,8 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
     final loc = geom['location'] as Map<String, dynamic>? ?? const {};
     final lat = (loc['lat'] as num?)?.toDouble();
     final lng = (loc['lng'] as num?)?.toDouble();
-    if (lat == null || lng == null) throw Exception('places details missing location');
+    if (lat == null || lng == null)
+      throw Exception('places details missing location');
     return _PlaceDetails(
       latLng: LatLng(lat, lng),
       name: result['name'] as String?,
@@ -206,7 +220,9 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
   Future<void> _useCurrentLocation() async {
     try {
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+        ),
       );
       final latLng = LatLng(pos.latitude, pos.longitude);
       setState(() {
@@ -219,9 +235,9 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
       await _map?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Location unavailable: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Location unavailable: $e')));
     }
   }
 
@@ -291,13 +307,13 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
   Widget build(BuildContext context) {
     final selected = _selected;
     final marker = _marker();
-    final markers = <Marker>{...? (marker == null ? null : {marker})};
+    final markers = <Marker>{
+      ...?(marker == null ? null : {marker}),
+    };
     final hasPlacesKey = _mapsApiKey.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Share location'),
-      ),
+      appBar: AppBar(title: const Text('Share location')),
       body: Column(
         children: [
           Padding(
@@ -307,15 +323,25 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
               onChanged: _onSearchChanged,
               enabled: hasPlacesKey,
               decoration: InputDecoration(
-                hintText: hasPlacesKey ? 'Search for a place' : 'Set GOOGLE_MAPS_API_KEY to enable search',
+                hintText: hasPlacesKey
+                    ? 'Search for a place'
+                    : 'Set GOOGLE_MAPS_API_KEY to enable search',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: _loadingPredictions ? const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                ) : null,
+                suffixIcon: _loadingPredictions
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : null,
                 filled: true,
                 fillColor: AppColors.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
           ),
@@ -335,8 +361,18 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
                   final primary = p.primaryText;
                   final secondary = p.secondaryText;
                   return ListTile(
-                    title: Text(primary, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: secondary.isNotEmpty ? Text(secondary, maxLines: 1, overflow: TextOverflow.ellipsis) : null,
+                    title: Text(
+                      primary,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: secondary.isNotEmpty
+                        ? Text(
+                            secondary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        : null,
                     onTap: () => _selectPrediction(p),
                   );
                 },
@@ -346,7 +382,9 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
             child: _mapsKeyOk
                 ? GoogleMap(
                     initialCameraPosition: CameraPosition(
-                      target: selected ?? const LatLng(20.5937, 78.9629), // India default
+                      target:
+                          selected ??
+                          const LatLng(20.5937, 78.9629), // India default
                       zoom: selected != null ? 16 : 4,
                     ),
                     onMapCreated: (c) => _map = c,
@@ -369,7 +407,10 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
                         const SizedBox(height: 12),
                         const Text(
                           'Google Maps is not configured.',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
@@ -400,7 +441,11 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
                     child: FilledButton(
                       onPressed: (_selected == null || _sending) ? null : _send,
                       child: _sending
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Send'),
                     ),
                   ),
@@ -413,4 +458,3 @@ class _ChatLocationPickerScreenState extends State<ChatLocationPickerScreen> {
     );
   }
 }
-

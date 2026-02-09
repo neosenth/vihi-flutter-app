@@ -44,7 +44,9 @@ class _VerificationDialogState extends State<VerificationDialog>
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 500),
               child: Icon(
-                isVerifiedLocal ? Iconsax.tick_circle_copy : Iconsax.shield_tick_copy,
+                isVerifiedLocal
+                    ? Iconsax.tick_circle_copy
+                    : Iconsax.shield_tick_copy,
                 key: ValueKey(isVerifiedLocal),
                 color: isVerifiedLocal
                     ? const Color(0xFF4CAF50)

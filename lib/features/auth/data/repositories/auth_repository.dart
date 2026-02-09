@@ -31,7 +31,7 @@ class AuthRepository {
   /// Update FCM Token
   Future<AuthResult<void>> updateFcmToken(String token) async {
     try {
-      print('DEBUG: Saving FCM Token to server: $token');
+      // Avoid logging sensitive identifiers like device tokens.
       // TODO: Call actual API when available, e.g.:
       // await _userService.updateUser(UpdateUserRequest(fcmToken: token));
       return AuthResult.success(null);

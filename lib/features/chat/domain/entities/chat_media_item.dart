@@ -11,10 +11,10 @@ class ChatMediaItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'path': path,
-        'isVideo': isVideo,
-        if (thumbnailPath != null) 'thumbnailPath': thumbnailPath,
-      };
+    'path': path,
+    'isVideo': isVideo,
+    if (thumbnailPath != null) 'thumbnailPath': thumbnailPath,
+  };
 
   static ChatMediaItem fromJson(Map<String, dynamic> json) {
     return ChatMediaItem(

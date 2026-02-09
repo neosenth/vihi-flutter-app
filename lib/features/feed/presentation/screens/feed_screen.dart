@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -28,10 +30,20 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
 
+  late final Player _player;
+  late final VideoController _videoController;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _player = Player();
+    _videoController = VideoController(
+      _player,
+      configuration: const VideoControllerConfiguration(
+        enableHardwareAcceleration: false,
+      ),
+    );
     _scheduleNotificationPermissionPrompt();
   }
 
@@ -56,6 +68,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   void dispose() {
     _notificationPromptTimer?.cancel();
     _tabController.dispose();
+    _player.dispose();
     super.dispose();
   }
 
@@ -66,6 +79,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
 
     // Show success/error snackbars
     ref.listen(videoPostProvider, (previous, next) {
+      // Auto-play: local file first, then switch to HLS when ready.
+      final previousMedia = previous?.hlsUrl ?? previous?.localVideoPath;
+      final nextMedia = next.hlsUrl ?? next.localVideoPath;
+      if (nextMedia != null && nextMedia != previousMedia) {
+        _player.open(Media(nextMedia));
+        _player.play();
+      }
+
       if (previous?.isUploading == true && next.isUploading == false) {
         if (next.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -91,14 +112,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       body: Stack(
         children: [
           // Feed Content (Placeholder for now)
-          _buildFeedContent(context),
+          _buildFeedContent(context, uploadState),
 
-          // Upload Overlay
+          // Upload progress banner (top-of-feed notification)
           if (uploadState.isUploading || uploadState.isProcessing)
-            Container(
-              color: Colors.black54,
-              child: Center(
-                child: PostingDialog(username: authState?.username ?? 'user'),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 8,
+              left: 12,
+              right: 12,
+              child: _UploadBanner(
+                username: authState?.username ?? 'user',
+                isUploading: uploadState.isUploading,
+                isProcessing: uploadState.isProcessing,
+                stage: uploadState.uploadStage ?? uploadState.processingMessage,
+                progress: uploadState.isUploading
+                    ? (uploadState.uploadProgress ?? 0)
+                    : null,
               ),
             ),
         ],
@@ -106,45 +135,54 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     );
   }
 
-  Widget _buildFeedContent(BuildContext context) {
+  Widget _buildFeedContent(BuildContext context, VideoPostState uploadState) {
+    final media = uploadState.hlsUrl ?? uploadState.localVideoPath;
     return Stack(
       children: [
-        // Video placeholder
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.brown.shade300, Colors.brown.shade600],
+        // Background: show the newly posted video immediately (local first, then HLS),
+        // otherwise keep the placeholder.
+        if (media != null)
+          Video(
+            controller: _videoController,
+            fit: BoxFit.cover,
+            fill: Colors.black,
+          )
+        else
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.brown.shade300, Colors.brown.shade600],
+              ),
             ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Iconsax.play_circle_copy,
-                  size: 80,
-                  color: Colors.white54,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  context.l10n.videoFeedComingSoon,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Iconsax.play_circle_copy,
+                    size: 80,
+                    color: Colors.white54,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  context.l10n.connectBackendToLoadVideos,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  Text(
+                    context.l10n.videoFeedComingSoon,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.l10n.connectBackendToLoadVideos,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
 
         // Top tabs (Following / Jobs)
         Positioned(
@@ -209,11 +247,23 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
           bottom: 100,
           child: Column(
             children: [
-              _ActionButton(icon: Iconsax.heart_copy, label: '1.2M', onTap: () {}),
+              _ActionButton(
+                icon: Iconsax.heart_copy,
+                label: '1.2M',
+                onTap: () {},
+              ),
               const SizedBox(height: 16),
-              _ActionButton(icon: Iconsax.message_copy, label: '5.4K', onTap: () {}),
+              _ActionButton(
+                icon: Iconsax.message_copy,
+                label: '5.4K',
+                onTap: () {},
+              ),
               const SizedBox(height: 16),
-              _ActionButton(icon: Iconsax.share_copy, label: '1.1K', onTap: () {}),
+              _ActionButton(
+                icon: Iconsax.share_copy,
+                label: '1.1K',
+                onTap: () {},
+              ),
             ],
           ),
         ),
@@ -304,6 +354,79 @@ class _ActionButton extends StatelessWidget {
             style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _UploadBanner extends StatelessWidget {
+  final String username;
+  final bool isUploading;
+  final bool isProcessing;
+  final String? stage;
+  final double? progress;
+
+  const _UploadBanner({
+    required this.username,
+    required this.isUploading,
+    required this.isProcessing,
+    required this.stage,
+    required this.progress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final title = isUploading
+        ? 'Uploading…'
+        : (isProcessing ? 'Processing…' : 'Posting…');
+    final subtitle =
+        stage ??
+        (isUploading ? 'Uploading your video' : 'Processing your video');
+
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.75),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$title @${username}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            if (isUploading) ...[
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: progress?.clamp(0.0, 1.0) ?? 0,
+                  minHeight: 6,
+                  backgroundColor: Colors.white12,
+                  color: AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${(((progress ?? 0).clamp(0.0, 1.0)) * 100).toStringAsFixed(0)}%',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

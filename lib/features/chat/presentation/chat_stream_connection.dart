@@ -31,12 +31,18 @@ class ChatStreamMessageEvent {
 /// Converts a stream Message to a domain ChatMessage.
 String? _normalizeMediaUrl(String? url) {
   if (url == null || url.isEmpty) return url;
-  if (url.startsWith('https://https://')) return 'https://${url.substring('https://https://'.length)}';
-  if (url.startsWith('http://http://')) return 'http://${url.substring('http://http://'.length)}';
+  if (url.startsWith('https://https://'))
+    return 'https://${url.substring('https://https://'.length)}';
+  if (url.startsWith('http://http://'))
+    return 'http://${url.substring('http://http://'.length)}';
   return url;
 }
 
-ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe, {required String currentUserId}) {
+ChatMessage chatMessageFromProto(
+  chatv1.Message m,
+  bool isMe, {
+  required String currentUserId,
+}) {
   final ms = m.createdAt.toInt();
   MessageType type = MessageType.text;
   if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_IMAGE) {
@@ -94,12 +100,13 @@ ChatMessage chatMessageFromProto(chatv1.Message m, bool isMe, {required String c
 
 /// Callback when a message is received: (conversationId, content, createdAtMs, isFromMe).
 /// Used for optimized inbox updates (apply delta without refetch).
-typedef OnMessageReceived = void Function(
-  String conversationId,
-  String content,
-  int createdAtMs,
-  bool isFromMe,
-);
+typedef OnMessageReceived =
+    void Function(
+      String conversationId,
+      String content,
+      int createdAtMs,
+      bool isFromMe,
+    );
 
 /// Holds the real-time message stream connection and broadcasts incoming
 /// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
@@ -176,7 +183,8 @@ class ChatStreamConnection {
 
   /// Backoff delay with jitter to avoid thundering herd on reconnect.
   int _backoffDelayMs() {
-    final jitter = _backoffMs * _backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
+    final jitter =
+        _backoffMs * _backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
     return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
   }
 
@@ -189,8 +197,9 @@ class ChatStreamConnection {
       // Stream.empty() would close the request immediately and cause server EOF.
       _requestController = StreamController<chatv1.ChatEvent>.broadcast();
       try {
-        final responseStream =
-            repo.openMessageStream(_requestController!.stream);
+        final responseStream = repo.openMessageStream(
+          _requestController!.stream,
+        );
         _subscription = responseStream.listen(
           _handleEvent,
           onError: (Object e, StackTrace st) {
@@ -234,7 +243,9 @@ class ChatStreamConnection {
       _setState(ChatStreamConnectionState.reconnecting);
       final delayMs = _backoffDelayMs();
       if (kDebugMode) {
-        debugPrint('ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)');
+        debugPrint(
+          'ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)',
+        );
       }
       await Future<void>.delayed(Duration(milliseconds: delayMs));
       if (!_active) break;
@@ -260,11 +271,13 @@ class ChatStreamConnection {
     _stableConnectionTimer = null;
 
     if (!_eventController.isClosed) {
-      _eventController.add(ChatStreamMessageEvent(
-        conversationId: conversationId,
-        message: message,
-        isFromMe: isFromMe,
-      ));
+      _eventController.add(
+        ChatStreamMessageEvent(
+          conversationId: conversationId,
+          message: message,
+          isFromMe: isFromMe,
+        ),
+      );
     }
 
     onMessageReceived(

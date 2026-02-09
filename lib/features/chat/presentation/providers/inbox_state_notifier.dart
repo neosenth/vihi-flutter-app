@@ -18,8 +18,10 @@ class InboxState {
   final Map<String, int>? baseUnreadCounts;
   final Map<String, LastMessageDelta> lastMessageDeltas;
   final Map<String, int> unreadDeltas;
+
   /// True while a refresh is in progress (stale-while-revalidate); list stays visible.
   final bool isRefreshing;
+
   /// Cold-start: list items from disk (name, message, time, avatarUrl, conversationId, otherUserId, unreadCount).
   final List<Map<String, dynamic>>? restoredSnapshot;
 
@@ -58,6 +60,7 @@ class MergedInboxData {
   final Map<String, int> unreadCounts;
   final Map<String, LastMessageDelta> lastMessageOverrides;
   final bool isRefreshing;
+
   /// When set, inbox screen uses this instead of building from sortedConversations.
   final List<Map<String, dynamic>>? restoredListItems;
 
@@ -105,13 +108,15 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final unreadCounts = unreadResult.isSuccess && unreadResult.data != null
         ? Map<String, int>.from(unreadResult.data!.unreadCounts)
         : <String, int>{};
-    state = AsyncValue.data(InboxState(
-      baseConversations: convResult.data!.conversations,
-      baseUnreadCounts: unreadCounts,
-      lastMessageDeltas: {},
-      unreadDeltas: {},
-      restoredSnapshot: null,
-    ));
+    state = AsyncValue.data(
+      InboxState(
+        baseConversations: convResult.data!.conversations,
+        baseUnreadCounts: unreadCounts,
+        lastMessageDeltas: {},
+        unreadDeltas: {},
+        restoredSnapshot: null,
+      ),
+    );
     _persistInbox(state.whenOrNull(data: (v) => v));
   }
 
@@ -130,18 +135,23 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final unreadCounts = unreadResult.isSuccess && unreadResult.data != null
         ? Map<String, int>.from(unreadResult.data!.unreadCounts)
         : <String, int>{};
-    state = AsyncValue.data(InboxState(
-      baseConversations: convResult.data!.conversations,
-      baseUnreadCounts: unreadCounts,
-      lastMessageDeltas: {},
-      unreadDeltas: {},
-      isRefreshing: false,
-    ));
+    state = AsyncValue.data(
+      InboxState(
+        baseConversations: convResult.data!.conversations,
+        baseUnreadCounts: unreadCounts,
+        lastMessageDeltas: {},
+        unreadDeltas: {},
+        isRefreshing: false,
+      ),
+    );
     _persistInbox(state.whenOrNull(data: (v) => v));
   }
 
   void _persistInbox(InboxState? s) {
-    if (s == null || s.baseConversations == null || s.baseConversations!.isEmpty) return;
+    if (s == null ||
+        s.baseConversations == null ||
+        s.baseConversations!.isEmpty)
+      return;
     final items = _stateToListItems(s);
     if (items.isNotEmpty) {
       InboxCachePreferences.save(items);
@@ -158,20 +168,25 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       if (delta != null) return delta.createdAt;
       return c.lastMessage.createdAt.toInt();
     }
+
     final sorted = List<Conversation>.from(base)
       ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
     return sorted.map((c) {
       final other = c.participants.isNotEmpty ? c.participants.first : null;
       final delta = overrides[c.id];
       final content = delta?.content ?? c.lastMessage.content;
-      final ms = delta != null ? delta.createdAt : c.lastMessage.createdAt.toInt();
+      final ms = delta != null
+          ? delta.createdAt
+          : c.lastMessage.createdAt.toInt();
       final name = _participantName(other);
       final unread = (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
       return <String, dynamic>{
         'name': name,
         'message': content,
         'time': _formatTime(ms),
-        'avatarUrl': (other != null && other.avatarUrl.isNotEmpty) ? other.avatarUrl : 'https://avatar.iran.liara.run/public',
+        'avatarUrl': (other != null && other.avatarUrl.isNotEmpty)
+            ? other.avatarUrl
+            : 'https://avatar.iran.liara.run/public',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
         'unreadCount': unread,
@@ -183,12 +198,17 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     if (p == null) return '';
     final first = p.firstName ?? '';
     final last = p.lastName ?? '';
-    final full = [first, last].where((s) => s.toString().isNotEmpty).join(' ').trim();
+    final full = [
+      first,
+      last,
+    ].where((s) => s.toString().isNotEmpty).join(' ').trim();
     if (full.isNotEmpty) return full;
     final username = p.username?.toString() ?? '';
     if (username.isNotEmpty) return username;
     final userId = p.userId?.toString() ?? '';
-    return userId.isEmpty ? 'User' : (userId.length > 12 ? '${userId.substring(0, 8)}…' : userId);
+    return userId.isEmpty
+        ? 'User'
+        : (userId.length > 12 ? '${userId.substring(0, 8)}…' : userId);
   }
 
   static String _formatTime(int ms) {
@@ -213,11 +233,16 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   }) {
     final current = state.whenOrNull(data: (v) => v);
     if (current == null) return;
-    final newDeltas = Map<String, LastMessageDelta>.from(current.lastMessageDeltas)
-      ..[conversationId] = LastMessageDelta(content: content, createdAt: createdAt);
+    final newDeltas =
+        Map<String, LastMessageDelta>.from(current.lastMessageDeltas)
+          ..[conversationId] = LastMessageDelta(
+            content: content,
+            createdAt: createdAt,
+          );
     final newUnreadDeltas = Map<String, int>.from(current.unreadDeltas);
     if (!isFromMe) {
-      newUnreadDeltas[conversationId] = (newUnreadDeltas[conversationId] ?? 0) + 1;
+      newUnreadDeltas[conversationId] =
+          (newUnreadDeltas[conversationId] ?? 0) + 1;
     }
     _deltaKeyOrder.remove(conversationId);
     _deltaKeyOrder.add(conversationId);
@@ -226,21 +251,25 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       newDeltas.remove(evict);
       newUnreadDeltas.remove(evict);
     }
-    state = AsyncValue.data(current.copyWith(
-      lastMessageDeltas: newDeltas,
-      unreadDeltas: newUnreadDeltas,
-    ));
+    state = AsyncValue.data(
+      current.copyWith(
+        lastMessageDeltas: newDeltas,
+        unreadDeltas: newUnreadDeltas,
+      ),
+    );
   }
 }
 
 /// Kept without autoDispose so list survives navigation (instant UI when returning to inbox).
 final inboxStateNotifierProvider =
     AsyncNotifierProvider<InboxStateNotifier, InboxState>(() {
-  return InboxStateNotifier();
-});
+      return InboxStateNotifier();
+    });
 
 /// Merged inbox data: base list sorted by last message time with stream overrides applied.
-final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((ref) {
+final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
+  ref,
+) {
   final asyncState = ref.watch(inboxStateNotifierProvider);
   return asyncState.when(
     data: (s) {
@@ -249,15 +278,18 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((r
         for (final item in s.restoredSnapshot!) {
           final cid = item['conversationId'] as String?;
           final count = item['unreadCount'];
-          if (cid != null && count != null) unreadCounts[cid] = count is int ? count : 0;
+          if (cid != null && count != null)
+            unreadCounts[cid] = count is int ? count : 0;
         }
-        return AsyncValue.data(MergedInboxData(
-          sortedConversations: const [],
-          unreadCounts: unreadCounts,
-          lastMessageOverrides: const {},
-          isRefreshing: false,
-          restoredListItems: s.restoredSnapshot,
-        ));
+        return AsyncValue.data(
+          MergedInboxData(
+            sortedConversations: const [],
+            unreadCounts: unreadCounts,
+            lastMessageOverrides: const {},
+            isRefreshing: false,
+            restoredListItems: s.restoredSnapshot,
+          ),
+        );
       }
       final base = s.baseConversations ?? [];
       final baseUnread = s.baseUnreadCounts ?? {};
@@ -265,7 +297,8 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((r
       final unreadDeltas = s.unreadDeltas;
       final unreadCounts = <String, int>{};
       for (final c in base) {
-        unreadCounts[c.id] = (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
+        unreadCounts[c.id] =
+            (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
       }
       int lastCreatedAt(Conversation c) {
         final delta = overrides[c.id];
@@ -273,20 +306,25 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((r
         final msg = c.lastMessage;
         return msg.createdAt.toInt();
       }
+
       final sorted = List<Conversation>.from(base)
         ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
-      return AsyncValue.data(MergedInboxData(
-        sortedConversations: sorted,
-        unreadCounts: unreadCounts,
-        lastMessageOverrides: overrides,
-        isRefreshing: s.isRefreshing,
-      ));
+      return AsyncValue.data(
+        MergedInboxData(
+          sortedConversations: sorted,
+          unreadCounts: unreadCounts,
+          lastMessageOverrides: overrides,
+          isRefreshing: s.isRefreshing,
+        ),
+      );
     },
-    loading: () => const AsyncValue.data(MergedInboxData(
-      sortedConversations: [],
-      unreadCounts: {},
-      lastMessageOverrides: {},
-    )),
+    loading: () => const AsyncValue.data(
+      MergedInboxData(
+        sortedConversations: [],
+        unreadCounts: {},
+        lastMessageOverrides: {},
+      ),
+    ),
     error: (e, st) => AsyncValue.error(e, st),
   );
 });

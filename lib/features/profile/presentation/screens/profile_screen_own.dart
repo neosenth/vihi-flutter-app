@@ -90,15 +90,9 @@ class ProfileScreenOwn extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: const [
-                        _ProfileStat(
-                          value: '24',
-                          label: 'Posts',
-                        ),
+                        _ProfileStat(value: '24', label: 'Posts'),
                         _VerticalDividerStat(),
-                        _ProfileStat(
-                          value: '2.1k',
-                          label: 'Followers',
-                        ),
+                        _ProfileStat(value: '2.1k', label: 'Followers'),
                         _VerticalDividerStat(),
                         _ProfileStat(
                           value: '4.5',
@@ -106,10 +100,7 @@ class ProfileScreenOwn extends StatelessWidget {
                           showStar: true,
                         ),
                         _VerticalDividerStat(),
-                        _ProfileStat(
-                          value: '20',
-                          label: 'Jobs Done',
-                        ),
+                        _ProfileStat(value: '20', label: 'Jobs Done'),
                       ],
                     ),
                   ),
@@ -136,8 +127,11 @@ class ProfileScreenOwn extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Iconsax.edit_copy,
-                                  size: 18, color: Colors.black),
+                              Icon(
+                                Iconsax.edit_copy,
+                                size: 18,
+                                color: Colors.black,
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Edit profile',
@@ -167,8 +161,11 @@ class ProfileScreenOwn extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: const [
-                              Icon(Iconsax.share_copy,
-                                  size: 18, color: Colors.black),
+                              Icon(
+                                Iconsax.share_copy,
+                                size: 18,
+                                color: Colors.black,
+                              ),
                               SizedBox(width: 6),
                               Text(
                                 'Share profile',
@@ -268,11 +265,7 @@ class _ProfileStat extends StatelessWidget {
             ),
             if (showStar) ...[
               const SizedBox(width: 4),
-              const Icon(
-                Iconsax.star_copy,
-                size: 14,
-                color: Color(0xFFFFC107),
-              ),
+              const Icon(Iconsax.star_copy, size: 14, color: Color(0xFFFFC107)),
             ],
           ],
         ),
@@ -286,11 +279,7 @@ class _VerticalDividerStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 40,
-      color: const Color(0xFFCED4DA),
-    );
+    return Container(width: 1, height: 40, color: const Color(0xFFCED4DA));
   }
 }
 
@@ -298,10 +287,7 @@ class _PostPager extends StatelessWidget {
   final int initialIndex;
   final List<String> counts;
 
-  const _PostPager({
-    required this.initialIndex,
-    required this.counts,
-  });
+  const _PostPager({required this.initialIndex, required this.counts});
 
   @override
   Widget build(BuildContext context) {
@@ -312,10 +298,7 @@ class _PostPager extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Posts',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Posts', style: TextStyle(color: Colors.white)),
       ),
       body: PageView.builder(
         controller: controller,
@@ -330,9 +313,7 @@ class _PostPager extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Container(
-                      color: Colors.grey[800],
-                    ),
+                    Container(color: Colors.grey[800]),
                     const Center(
                       child: Icon(
                         Iconsax.play_circle_copy,
@@ -411,10 +392,8 @@ class _PostsGrid extends StatelessWidget {
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => _PostPager(
-                  initialIndex: index,
-                  counts: _dummyCounts,
-                ),
+                builder: (_) =>
+                    _PostPager(initialIndex: index, counts: _dummyCounts),
               ),
             );
           },
@@ -423,9 +402,7 @@ class _PostsGrid extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Container(
-                  color: Colors.grey[300],
-                ),
+                Container(color: Colors.grey[300]),
                 Positioned(
                   bottom: 8,
                   left: 8,
@@ -466,4 +443,3 @@ class _PostsGrid extends StatelessWidget {
     );
   }
 }
-

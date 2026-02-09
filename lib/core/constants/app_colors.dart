@@ -44,4 +44,3 @@ class AppColors {
   static const Color iconSecondary = Color(0xFF6B6B6B);
   static const Color iconOnPrimary = Color(0xFFFFFFFF);
 }
-

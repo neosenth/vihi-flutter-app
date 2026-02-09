@@ -51,7 +51,11 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onBlock,
                 child: const Row(
                   children: [
-                    Icon(Iconsax.forbidden_2_copy, color: AppColors.error, size: 20),
+                    Icon(
+                      Iconsax.forbidden_2_copy,
+                      color: AppColors.error,
+                      size: 20,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Block',
@@ -69,7 +73,11 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onAllow,
                 child: const Row(
                   children: [
-                    Icon(Iconsax.check_copy, color: AppColors.success, size: 20),
+                    Icon(
+                      Iconsax.tick_circle_copy,
+                      color: AppColors.success,
+                      size: 20,
+                    ),
                     SizedBox(width: 8),
                     Text(
                       'Allow',

@@ -133,14 +133,18 @@ class AppAlertDialog extends StatelessWidget {
                 FilledButton(
                   onPressed: onConfirm,
                   style: FilledButton.styleFrom(
-                    backgroundColor: isDestructive ? AppColors.error : AppColors.primary,
+                    backgroundColor: isDestructive
+                        ? AppColors.error
+                        : AppColors.primary,
                     foregroundColor: AppColors.textOnPrimary,
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                       vertical: AppSpacing.sm,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.buttonRadius,
+                      ),
                     ),
                   ),
                   child: Text(

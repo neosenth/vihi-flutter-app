@@ -8,8 +8,6 @@ import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
@@ -18,6 +16,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../providers/video_post_provider.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../domain/entities/post_metadata.dart';
+import '../providers/video_export_provider.dart';
 import '../widgets/post_input_widgets.dart';
 import '../widgets/urgency_selection_widgets.dart';
 
@@ -63,10 +62,6 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
   final FocusNode _descriptionFocusNode = FocusNode();
   final FocusNode _locationFocusNode = FocusNode();
 
-  // Media Player
-  late final Player _player;
-  late final VideoController _controller;
-
   // Mentions logic
   OverlayEntry? _overlayEntry;
   final LayerLink _layerLink = LayerLink();
@@ -91,15 +86,6 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
   void initState() {
     super.initState();
     _descriptionController = MentionTextEditingController();
-    _player = Player();
-    _controller = VideoController(
-      _player,
-      configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: false,
-      ),
-    );
-
-    _initMedia();
 
     // Listen for mentions/hashtags
     _descriptionController.addListener(_onTextChanged);
@@ -108,34 +94,8 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
     _locationController.addListener(_onLocationTextChanged);
   }
 
-  void _initMedia() {
-    // 1. Existing Video from Backend
-    if (widget.video != null) {
-      final v = widget.video!;
-      _descriptionController.text = v.description;
-      if (v.hasLocation()) {
-        _locationController.text = v.location.placeName;
-      }
-      if (v.videoUrl.isNotEmpty) {
-        _player.open(Media(v.videoUrl));
-        _player.setPlaylistMode(PlaylistMode.loop);
-      }
-      return;
-    }
-
-    // 2. New Edited Video
-    final file = widget.metadata?.processedFile;
-    if (file != null && file.existsSync()) {
-      _player.open(Media(file.path));
-      _player.setPlaylistMode(PlaylistMode.loop);
-      // _player.play(); // Auto-play might be annoying, maybe pause?
-      // Screenshot shows static image, but usually preview plays.
-    }
-  }
-
   @override
   void dispose() {
-    _player.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
     _descriptionFocusNode.dispose();
@@ -445,50 +405,17 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Video Player
-                      if (widget.metadata?.processedFile != null)
-                        GestureDetector(
-                          onTap: () => _player.playOrPause(),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              // Video
-                              Video(
-                                controller: _controller,
-                                fit: BoxFit.cover,
-                                fill: Colors.black,
-                              ),
-
-                              // Play/Pause overlay
-                              StreamBuilder<bool>(
-                                stream: _player.stream.playing,
-                                builder: (context, snapshot) {
-                                  final isPlaying = snapshot.data ?? false;
-                                  if (!isPlaying) {
-                                    return Center(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: Colors.black45,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: Colors.white,
-                                            width: 2,
-                                          ),
-                                        ),
-                                        padding: const EdgeInsets.all(12),
-                                        child: const Icon(
-                                          Iconsax.play_copy,
-                                          color: Colors.white,
-                                          size: 32,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  return const SizedBox.shrink();
-                                },
-                              ),
-                            ],
-                          ),
+                      // Thumbnail-only preview
+                      if (widget.metadata?.thumbnailFile != null)
+                        Image.file(
+                          widget.metadata!.thumbnailFile!,
+                          fit: BoxFit.cover,
+                        )
+                      else if (widget.video != null &&
+                          widget.video!.thumbnailUrl.isNotEmpty)
+                        Image.network(
+                          widget.video!.thumbnailUrl,
+                          fit: BoxFit.cover,
                         )
                       else if (widget.asset != null)
                         AssetEntityImage(widget.asset!, fit: BoxFit.cover)
@@ -530,7 +457,14 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                         child: GestureDetector(
                           onTap: () {
                             if (widget.asset != null) {
-                              context.pop(); // Go back to EditScreen
+                              // Restart edit flow (keeps UX predictable).
+                              context.go(
+                                AppRoutes.editPost,
+                                extra: {
+                                  'asset': widget.asset!,
+                                  'isTask': widget.isTask,
+                                },
+                              );
                             }
                           },
                           child: Container(
@@ -654,7 +588,11 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
                                   ),
                                 ),
                           const SizedBox(width: 8),
-                          const Icon(Iconsax.edit_copy, color: Colors.white, size: 16),
+                          const Icon(
+                            Iconsax.edit_copy,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                         ],
                       ),
                     ),
@@ -867,13 +805,16 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
     final matches = regex.allMatches(description);
     final List<String> hashtags = matches.map((m) => m.group(0)!).toList();
 
-    // File
-    File? fileToUpload = widget.metadata?.processedFile;
-    if (widget.asset != null) {
-      fileToUpload ??= await widget.asset!.file;
+    final export = ref.read(videoExportProvider);
+    final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
+    if (fileToUpload == null || export.isExporting) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Exporting video… please wait')),
+      );
+      return;
     }
 
-    if (fileToUpload == null) return;
+    final thumbToUpload = widget.metadata?.thumbnailFile;
 
     // Use selected location or geocode if needed
     double? latitude;
@@ -904,6 +845,7 @@ class _NewJobPostScreenState extends ConsumerState<NewJobPostScreen> {
         .read(videoPostProvider.notifier)
         .createPost(
           file: fileToUpload,
+          thumbnailFile: thumbToUpload,
           description: description,
           locationName: locationName,
           latitude: latitude,

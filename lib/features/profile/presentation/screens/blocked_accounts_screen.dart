@@ -42,21 +42,9 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
   static const Color _dividerColor = Color(0xFFE9ECEF);
 
   final List<BlockedAccountEntry> _blocked = [
-    BlockedAccountEntry(
-      id: '1',
-      name: 'Monica Roy',
-      username: '@monica_roy',
-    ),
-    BlockedAccountEntry(
-      id: '2',
-      name: 'Charu Goyal',
-      username: '@charu_g20',
-    ),
-    BlockedAccountEntry(
-      id: '3',
-      name: 'Yug Tiwari',
-      username: '@yugtiwari12',
-    ),
+    BlockedAccountEntry(id: '1', name: 'Monica Roy', username: '@monica_roy'),
+    BlockedAccountEntry(id: '2', name: 'Charu Goyal', username: '@charu_g20'),
+    BlockedAccountEntry(id: '3', name: 'Yug Tiwari', username: '@yugtiwari12'),
   ];
 
   @override
@@ -104,7 +92,10 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                   color: _searchBg,
                   borderRadius: BorderRadius.circular(100),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 11,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -160,11 +151,8 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                   bottom: AppSpacing.xl,
                 ),
                 itemCount: _blocked.length,
-                separatorBuilder: (_, _) => Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: _dividerColor,
-                ),
+                separatorBuilder: (_, _) =>
+                    Divider(height: 1, thickness: 1, color: _dividerColor),
                 itemBuilder: (context, index) {
                   final entry = _blocked[index];
                   return _BlockedAccountCard(
@@ -207,9 +195,7 @@ class _BlockedAccountCard extends StatelessWidget {
     return Container(
       height: 80,
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-      ),
+      decoration: const BoxDecoration(color: Colors.white),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 0),
       child: Row(
         children: [

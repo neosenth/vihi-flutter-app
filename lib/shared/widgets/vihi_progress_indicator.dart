@@ -21,7 +21,7 @@ class VihiProgressIndicator extends StatelessWidget {
       children: List.generate(totalSteps, (index) {
         final isCompleted = index < currentStep;
         final isCurrent = index == currentStep;
-        
+
         return Expanded(
           child: Container(
             height: height,
@@ -65,7 +65,9 @@ class VihiLoadingOverlay extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
+                    ),
                   ),
                   if (message != null) ...[
                     const SizedBox(height: 16),
@@ -85,4 +87,3 @@ class VihiLoadingOverlay extends StatelessWidget {
     );
   }
 }
-

@@ -28,8 +28,18 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
   int _selectedYear = 2000;
 
   final List<String> _months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   @override
@@ -41,8 +51,12 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
     _selectedDay = now.day;
 
     _dayController = FixedExtentScrollController(initialItem: _selectedDay - 1);
-    _monthController = FixedExtentScrollController(initialItem: _selectedMonth - 1);
-    _yearController = FixedExtentScrollController(initialItem: _getYearIndex(_selectedYear));
+    _monthController = FixedExtentScrollController(
+      initialItem: _selectedMonth - 1,
+    );
+    _yearController = FixedExtentScrollController(
+      initialItem: _getYearIndex(_selectedYear),
+    );
   }
 
   @override
@@ -79,9 +93,9 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
         context.push(AppRoutes.onboardingProfile);
       }
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
       }
     });
 
@@ -97,10 +111,7 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pagePaddingHorizontal,
               ),
-              child: const OnboardingProgressBar(
-                currentStep: 1,
-                totalSteps: 4,
-              ),
+              child: const OnboardingProgressBar(currentStep: 1, totalSteps: 4),
             ),
             const SizedBox(height: AppSpacing.xxl),
             // Title
@@ -129,9 +140,10 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
                     child: CupertinoPicker(
                       scrollController: _dayController,
                       itemExtent: 40,
-                      selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                        background: Colors.transparent,
-                      ),
+                      selectionOverlay:
+                          const CupertinoPickerDefaultSelectionOverlay(
+                            background: Colors.transparent,
+                          ),
                       onSelectedItemChanged: (index) {
                         setState(() {
                           _selectedDay = index + 1;
@@ -161,14 +173,18 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
                     child: CupertinoPicker(
                       scrollController: _monthController,
                       itemExtent: 40,
-                      selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                        background: Colors.transparent,
-                      ),
+                      selectionOverlay:
+                          const CupertinoPickerDefaultSelectionOverlay(
+                            background: Colors.transparent,
+                          ),
                       onSelectedItemChanged: (index) {
                         setState(() {
                           _selectedMonth = index + 1;
                           // Adjust day if it exceeds days in new month
-                          final daysInNewMonth = _getDaysInMonth(_selectedMonth, _selectedYear);
+                          final daysInNewMonth = _getDaysInMonth(
+                            _selectedMonth,
+                            _selectedYear,
+                          );
                           if (_selectedDay > daysInNewMonth) {
                             _selectedDay = daysInNewMonth;
                             _dayController.jumpToItem(_selectedDay - 1);
@@ -199,14 +215,18 @@ class _DateOfBirthScreenState extends ConsumerState<DateOfBirthScreen> {
                     child: CupertinoPicker(
                       scrollController: _yearController,
                       itemExtent: 40,
-                      selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                        background: Colors.transparent,
-                      ),
+                      selectionOverlay:
+                          const CupertinoPickerDefaultSelectionOverlay(
+                            background: Colors.transparent,
+                          ),
                       onSelectedItemChanged: (index) {
                         setState(() {
                           _selectedYear = currentYear - index;
                           // Adjust day for leap year changes
-                          final daysInNewMonth = _getDaysInMonth(_selectedMonth, _selectedYear);
+                          final daysInNewMonth = _getDaysInMonth(
+                            _selectedMonth,
+                            _selectedYear,
+                          );
                           if (_selectedDay > daysInNewMonth) {
                             _selectedDay = daysInNewMonth;
                             _dayController.jumpToItem(_selectedDay - 1);

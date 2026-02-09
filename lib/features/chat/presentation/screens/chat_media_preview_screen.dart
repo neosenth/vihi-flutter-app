@@ -59,7 +59,9 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: widget.initialIndex.clamp(0, widget.mediaItems.length - 1));
+    _pageController = PageController(
+      initialPage: widget.initialIndex.clamp(0, widget.mediaItems.length - 1),
+    );
     _currentIndex = widget.initialIndex.clamp(0, widget.mediaItems.length - 1);
     _player = Player();
     _videoController = VideoController(
@@ -92,10 +94,13 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
     if (!item.isVideo) return;
     final path = item.path;
     if (path.startsWith('http://') || path.startsWith('https://')) {
-      if (isMediaCdnUrl(path) && (widget.mediaToken == null || widget.mediaToken!.isEmpty)) {
+      if (isMediaCdnUrl(path) &&
+          (widget.mediaToken == null || widget.mediaToken!.isEmpty)) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Preparing media access… try again in a moment')),
+          const SnackBar(
+            content: Text('Preparing media access… try again in a moment'),
+          ),
         );
         return;
       }
@@ -103,11 +108,16 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
       try {
         final resolved = addMediaTokenToCdnUrl(path, widget.mediaToken);
         final key = stableMediaCacheKey(path);
-        final cached = await ChatMediaCacheManager.instance.getFileFromCache(key);
+        final cached = await ChatMediaCacheManager.instance.getFileFromCache(
+          key,
+        );
         if (cached != null && await cached.file.exists()) {
           _player.open(Media(cached.file.path));
         } else {
-          final file = await ChatMediaCacheManager.instance.getSingleFile(resolved, key: key);
+          final file = await ChatMediaCacheManager.instance.getSingleFile(
+            resolved,
+            key: key,
+          );
           _player.open(Media(file.path));
         }
         _player.play();
@@ -120,9 +130,9 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
       } catch (e) {
         if (!mounted) return;
         setState(() => _loadingVideoPageIndex = null);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load video: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to load video: $e')));
       }
     } else {
       _player.open(Media(path));
@@ -143,7 +153,9 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
             onPressed: () => context.pop(),
           ),
         ),
-        body: const Center(child: Text('No media', style: TextStyle(color: Colors.white))),
+        body: const Center(
+          child: Text('No media', style: TextStyle(color: Colors.white)),
+        ),
       );
     }
 
@@ -175,7 +187,11 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                     onPressed: () => context.pop(),
                   ),
                 ),
@@ -223,16 +239,26 @@ class _ImagePage extends StatelessWidget {
                 useOldImageOnUrlChange: true,
                 fit: BoxFit.contain,
                 placeholder: (context, url) => const Center(
-                  child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
-                errorWidget: (context, url, error) =>
-                    const Icon(Icons.broken_image, color: Colors.white54, size: 64),
+                errorWidget: (context, url, error) => const Icon(
+                  Icons.broken_image,
+                  color: Colors.white54,
+                  size: 64,
+                ),
               )
             : Image.file(
                 File(path),
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.broken_image, color: Colors.white54, size: 64),
+                errorBuilder: (context, error, stackTrace) => const Icon(
+                  Icons.broken_image,
+                  color: Colors.white54,
+                  size: 64,
+                ),
               ),
       ),
     );
@@ -270,7 +296,11 @@ class _VideoPage extends StatelessWidget {
             ),
           )
         else
-          _VideoThumbnail(path: item.path, thumbnailPath: item.thumbnailPath, mediaToken: mediaToken),
+          _VideoThumbnail(
+            path: item.path,
+            thumbnailPath: item.thumbnailPath,
+            mediaToken: mediaToken,
+          ),
         if (!isPlaying)
           Center(
             child: GestureDetector(
@@ -286,7 +316,12 @@ class _VideoPage extends StatelessWidget {
                     ? const SizedBox(
                         width: 36,
                         height: 36,
-                        child: CircularProgressIndicator(strokeWidth: 3, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
                       )
                     : const Icon(Iconsax.play, color: Colors.white, size: 48),
               ),
@@ -302,7 +337,11 @@ class _VideoThumbnail extends StatelessWidget {
   final String? thumbnailPath;
   final String? mediaToken;
 
-  const _VideoThumbnail({required this.path, this.thumbnailPath, this.mediaToken});
+  const _VideoThumbnail({
+    required this.path,
+    this.thumbnailPath,
+    this.mediaToken,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -310,17 +349,27 @@ class _VideoThumbnail extends StatelessWidget {
     final isUrl = url.startsWith('http://') || url.startsWith('https://');
     if (isUrl) {
       // If we don't have a real image thumbnail, don't try to decode the video URL as an image.
-      if (thumbnailPath == null || thumbnailPath!.isEmpty || looksLikeVideoUrl(url)) {
+      if (thumbnailPath == null ||
+          thumbnailPath!.isEmpty ||
+          looksLikeVideoUrl(url)) {
         return Container(
           color: AppColors.border,
-          child: const Center(child: Icon(Iconsax.video, color: Colors.white54, size: 64)),
+          child: const Center(
+            child: Icon(Iconsax.video, color: Colors.white54, size: 64),
+          ),
         );
       }
       // Avoid fetching CDN content without token.
       if (isMediaCdnUrl(url) && (mediaToken == null || mediaToken!.isEmpty)) {
         return Container(
           color: AppColors.border,
-          child: const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))),
+          child: const Center(
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         );
       }
       final resolved = addMediaTokenToCdnUrl(url, mediaToken);
@@ -332,11 +381,19 @@ class _VideoThumbnail extends StatelessWidget {
         fit: BoxFit.contain,
         placeholder: (context, url) => Container(
           color: AppColors.border,
-          child: const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))),
+          child: const Center(
+            child: SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         ),
         errorWidget: (context, url, error) => Container(
           color: AppColors.border,
-          child: const Center(child: Icon(Iconsax.video, color: Colors.white54, size: 64)),
+          child: const Center(
+            child: Icon(Iconsax.video, color: Colors.white54, size: 64),
+          ),
         ),
       );
     }
@@ -345,7 +402,9 @@ class _VideoThumbnail extends StatelessWidget {
     }
     return Container(
       color: AppColors.border,
-      child: const Center(child: Icon(Iconsax.video, color: Colors.white54, size: 64)),
+      child: const Center(
+        child: Icon(Iconsax.video, color: Colors.white54, size: 64),
+      ),
     );
   }
 }

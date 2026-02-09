@@ -79,7 +79,11 @@ class JobDetailsDialog extends StatelessWidget {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Iconsax.danger_copy, color: Colors.white, size: 10),
+                        Icon(
+                          Iconsax.danger_copy,
+                          color: Colors.white,
+                          size: 10,
+                        ),
                         SizedBox(width: 4),
                         Text(
                           'Urgent',
@@ -187,7 +191,10 @@ class JobDetailsDialog extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: _buildInfoChip(Iconsax.clock_copy, 'Today, 10:00 AM'),
+                    child: _buildInfoChip(
+                      Iconsax.clock_copy,
+                      'Today, 10:00 AM',
+                    ),
                   ),
                 ],
               ),
@@ -204,7 +211,11 @@ class JobDetailsDialog extends StatelessWidget {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Iconsax.wallet_3_copy, color: AppColors.success, size: 14),
+                    Icon(
+                      Iconsax.wallet_3_copy,
+                      color: AppColors.success,
+                      size: 14,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       '₹1000',

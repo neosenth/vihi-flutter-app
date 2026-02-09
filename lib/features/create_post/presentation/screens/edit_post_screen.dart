@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -18,19 +19,21 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../widgets/music_library_widgets.dart';
 import '../widgets/video_editor_widgets.dart';
+import '../providers/video_export_provider.dart';
 
-class EditPostScreen extends StatefulWidget {
+class EditPostScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
   final bool isTask;
 
   const EditPostScreen({super.key, required this.asset, this.isTask = false});
 
   @override
-  State<EditPostScreen> createState() => _EditPostScreenState();
+  ConsumerState<EditPostScreen> createState() => _EditPostScreenState();
 }
 
-class _EditPostScreenState extends State<EditPostScreen> {
-  final GlobalKey<ProImageEditorState> _editorKey = GlobalKey<ProImageEditorState>();
+class _EditPostScreenState extends ConsumerState<EditPostScreen> {
+  final GlobalKey<ProImageEditorState> _editorKey =
+      GlobalKey<ProImageEditorState>();
   String _taskId = '';
 
   // Video State
@@ -63,6 +66,11 @@ class _EditPostScreenState extends State<EditPostScreen> {
   @override
   void initState() {
     super.initState();
+    // Ensure we don't leak a previous export state when starting a new post.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(videoExportProvider.notifier).reset();
+    });
     _initVideo();
     // Add a periodic sync for state changes that might not trigger rebuilds
     Timer.periodic(const Duration(milliseconds: 500), (timer) {
@@ -165,7 +173,10 @@ class _EditPostScreenState extends State<EditPostScreen> {
               actions: [
                 IconButton(
                   onPressed: editor.doneEditing,
-                  icon: const Icon(Iconsax.arrow_right_copy, color: Colors.white),
+                  icon: const Icon(
+                    Iconsax.arrow_right_copy,
+                    color: Colors.white,
+                  ),
                   tooltip: 'Next',
                 ),
                 const SizedBox(width: 8),
@@ -340,10 +351,15 @@ class _EditPostScreenState extends State<EditPostScreen> {
       final localFile = File('${docDir.path}/$fileName');
 
       if (!await localFile.exists()) {
-        final request = await HttpClient().getUrl(Uri.parse(music.url));
-        final response = await request.close();
-        final bytes = await consolidateHttpClientResponseBytes(response);
-        await localFile.writeAsBytes(bytes);
+        final client = HttpClient();
+        try {
+          final request = await client.getUrl(Uri.parse(music.url));
+          final response = await request.close();
+          final bytes = await consolidateHttpClientResponseBytes(response);
+          await localFile.writeAsBytes(bytes);
+        } finally {
+          client.close(force: true);
+        }
       }
 
       if (mounted) {
@@ -514,21 +530,22 @@ class _EditPostScreenState extends State<EditPostScreen> {
                           width: 60,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF0E0),
+                            color: Colors.white12,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white12),
                           ),
                           child: const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 Iconsax.add_copy,
-                                color: AppColors.primary,
+                                color: Colors.white,
                                 size: 28,
                               ),
                               Text(
                                 "Add",
                                 style: TextStyle(
-                                  color: AppColors.primary,
+                                  color: Colors.white70,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -608,7 +625,11 @@ class _EditPostScreenState extends State<EditPostScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Iconsax.musicnote_copy, size: 16, color: AppColors.primary),
+            const Icon(
+              Iconsax.musicnote_copy,
+              size: 16,
+              color: AppColors.primary,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -635,7 +656,11 @@ class _EditPostScreenState extends State<EditPostScreen> {
                   ),
                 );
               },
-              child: const Icon(Iconsax.close_circle_copy, size: 20, color: Colors.white54),
+              child: const Icon(
+                Iconsax.close_circle_copy,
+                size: 20,
+                color: Colors.white54,
+              ),
             ),
           ],
         ),
@@ -784,165 +809,29 @@ class _EditPostScreenState extends State<EditPostScreen> {
   }
 
   Future<void> _generateVideo(CompleteParameters parameters) async {
-    final directory = await getTemporaryDirectory();
-    final outputPath =
-        '${directory.path}/edited_${DateTime.now().millisecondsSinceEpoch}.mp4';
+    // Start export in background and navigate immediately.
+    final sourceFile = await widget.asset.file;
+    if (sourceFile == null) return;
 
-    final exportTaskId = 'export_${DateTime.now().millisecondsSinceEpoch}';
-    _isExporting = true;
-
-    // Show loading dialog
-    if (mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return const Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-            ),
-          );
-        },
-      );
-    }
-
-    _taskId = exportTaskId;
-
-    // Validate audio path
-    String? finalAudioPath = _customAudioPath;
-    if (finalAudioPath != null) {
-      final audioFile = File(finalAudioPath);
-      if (!audioFile.existsSync()) {
-        debugPrint('⚠️ Custom audio file not found at: $finalAudioPath');
-        finalAudioPath = null;
-      } else {
-        final audioSize = await audioFile.length();
-        debugPrint('🎵 Custom audio found: $finalAudioPath ($audioSize bytes)');
-        if (audioSize == 0) {
-          debugPrint('⚠️ Custom audio file is empty! Ignoring.');
-          finalAudioPath = null;
-        }
-      }
-    }
-
-    // Force even dimensions for H.264 compatibility
-    // Use asset size if crop is not set but transform is needed (e.g. Rotation only)
-    double currentWidth = widget.asset.width.toDouble();
-    double currentHeight = widget.asset.height.toDouble();
-
-    int renderWidth = (parameters.cropWidth ?? currentWidth).toInt();
-    int renderHeight = (parameters.cropHeight ?? currentHeight).toInt();
-
-    if (renderWidth % 2 != 0) renderWidth--;
-    if (renderHeight % 2 != 0) renderHeight--;
-
-    debugPrint(
-      '🎥 Starting Export: size=${renderWidth}x$renderHeight, audio=$finalAudioPath',
-    );
-
-    final exportModel = pve.VideoRenderData(
-      id: exportTaskId,
-      videoSegments: _segments
-          .map(
-            (s) => pve.VideoSegment(
-              video: pve.EditorVideo.file(s.file),
-              startTime: s.startTime,
-              endTime: s.endTime,
-            ),
-          )
-          .toList(),
-      outputFormat: pve.VideoOutputFormat.mp4,
-      enableAudio: true,
-      customAudioPath: finalAudioPath,
-      customAudioVolume: finalAudioPath != null
-          ? 1.0
-          : null, // Increased volume to be safe
-      imageBytes: parameters.image,
-      blur: parameters.blur,
-      colorMatrixList: parameters.colorFilters,
-      startTime: Duration(milliseconds: (_startValue * 1000).toInt()),
-      endTime: Duration(milliseconds: (_endValue * 1000).toInt()),
-      transform:
-          (parameters.isTransformed && renderWidth > 0 && renderHeight > 0)
-          ? pve.ExportTransform(
-              width: renderWidth,
-              height: renderHeight,
-              rotateTurns: parameters.rotateTurns,
-              x: parameters.cropX?.toInt() ?? 0,
-              y: parameters.cropY?.toInt() ?? 0,
-              flipX: parameters.flipX,
-              flipY: parameters.flipY,
-            )
-          : null,
-    );
-
-    try {
-      final resultPath = await pve.ProVideoEditor.instance.renderVideoToFile(
-        outputPath,
-        exportModel,
-      );
-
-      final resultFile = File(resultPath);
-      if (!resultFile.existsSync()) {
-        throw Exception(
-          "Export reported success but file missing: $resultPath",
-        );
-      }
-      final resultSize = await resultFile.length();
-      debugPrint('✅ Export success: $resultPath ($resultSize bytes)');
-
-      if (resultSize == 0) {
-        throw Exception("Exported video file is empty (0 bytes).");
-      }
-
-      if (mounted) {
-        // Close loading dialog
-        Navigator.of(context, rootNavigator: true).pop();
-
-        final metadata = VideoEditMetadata(
-          asset: widget.asset,
-          processedFile: resultFile,
-          textTracks: List.from(_textTracks),
-        );
-
-        // Replace current screen with NewJobPostScreen
-        if (mounted) {
-          context
-              .push(
-                AppRoutes.newJobPost,
-                extra: {'extra': metadata, 'isTask': widget.isTask},
-              )
-              .then((_) {
-                if (mounted) {
-                  setState(() {
-                    _isExporting = false;
-                  });
-                }
-              });
-        }
-      }
-    } catch (e, stack) {
-      debugPrint('Export failed: $e');
-      debugPrint('Stack: $stack');
-      if (mounted) {
-        // Close loading dialog
-        Navigator.of(context, rootNavigator: true).pop();
-
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text("Export Error"),
-            content: Text("Failed to render video: $e"),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text("OK"),
-              ),
-            ],
+    unawaited(
+      ref
+          .read(videoExportProvider.notifier)
+          .startExport(
+            segments: List.of(_segments),
+            parameters: parameters,
+            startValueSeconds: _startValue,
+            endValueSeconds: _endValue,
+            sourceWidth: widget.asset.width,
+            sourceHeight: widget.asset.height,
+            customAudioPath: _customAudioPath,
           ),
-        );
-      }
-    }
+    );
+
+    if (!mounted) return;
+    context.push(
+      AppRoutes.chooseThumbnail,
+      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+    );
   }
 
   @override
@@ -1553,7 +1442,11 @@ class _TrimmerSliderState extends State<_TrimmerSlider> {
                   color: Colors.red,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Iconsax.close_circle_copy, size: 12, color: Colors.white),
+                child: const Icon(
+                  Iconsax.close_circle_copy,
+                  size: 12,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -1662,7 +1555,11 @@ class _TrimmerSliderState extends State<_TrimmerSlider> {
                 color: Colors.white,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Iconsax.add_copy, size: 16, color: Colors.black),
+              child: const Icon(
+                Iconsax.add_copy,
+                size: 16,
+                color: Colors.black,
+              ),
             ),
           ),
         ),

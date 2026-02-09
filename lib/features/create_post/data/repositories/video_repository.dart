@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' as io;
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,7 @@ class VideoRepository {
 
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> createVideoPost({
     required io.File file,
+    io.File? thumbnailFile,
     required String description,
     String? locationName,
     double? latitude,
@@ -38,11 +40,12 @@ class VideoRepository {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    void Function(double progress, String stage)? onUploadProgress,
   }) async {
     try {
+      onUploadProgress?.call(0, 'Initiating upload...');
       final String filename = file.path.split('/').last;
-      final bytes = await file.readAsBytes();
-      final length = bytes.length;
+      final length = await file.length();
       final mimeType = _getMimeType(filename);
 
       // Append task metadata to description if provided (temporary until backend supports it)
@@ -84,106 +87,133 @@ class VideoRepository {
       // Using the latest Client from v0.0.45
       final initResp = await _videoClient.initiateVideoUpload(initReq);
 
-      print('DEBUG: InitiateUpload success. VideoId: ${initResp.videoId}');
-
-      // Verification: Check first 16 bytes for MP4 header (ftyp)
-      if (bytes.length > 16) {
-        final header = bytes
-            .sublist(0, 16)
-            .map((b) => b.toRadixString(16).padLeft(2, '0'))
-            .join(' ');
-        print('DEBUG: Video File Header: $header');
-        if (!header.contains('66 74 79 70')) {
-          // "ftyp" in hex
-          print(
-            'DEBUG: ⚠️ WARNING: Video file does not have a standard MP4 header!',
+      // Upload thumbnail first (small) so it's already in metadata before video upload.
+      if (thumbnailFile != null) {
+        onUploadProgress?.call(0, 'Uploading cover...');
+        final thumbResult = await _uploadCustomThumbnail(
+          videoId: initResp.videoId,
+          thumbnailFile: thumbnailFile,
+        );
+        if (!thumbResult.isSuccess) {
+          return VideoResult.failure(
+            thumbResult.error ?? 'Thumbnail upload failed',
           );
         }
+        onUploadProgress?.call(0, 'Cover uploaded');
       }
 
-      print('DEBUG: IsMultipart: ${initResp.isMultipart}');
-      if (initResp.headers.isNotEmpty) {
-        print('DEBUG: Init Headers: ${initResp.headers}');
+      // Verification: Check first 16 bytes for MP4 header (ftyp)
+      try {
+        final raf = await file.open();
+        try {
+          final headerBytes = await raf.read(16);
+          if (headerBytes.isNotEmpty) {
+            final header = headerBytes
+                .map((b) => b.toRadixString(16).padLeft(2, '0'))
+                .join(' ');
+            if (!header.contains('66 74 79 70')) {
+              // Non-fatal: allow upload; server-side validation will handle if needed.
+            }
+          }
+        } finally {
+          await raf.close();
+        }
+      } catch (e) {
+        // Non-fatal
       }
 
       final List<videov1.UploadPartResult> uploadedParts = [];
       String overallEtag = '';
 
       if (initResp.isMultipart) {
-        print(
-          'DEBUG: Starting Multipart Upload with ${initResp.parts.length} parts',
-        );
         final client = io.HttpClient();
+        var uploadedBytes = 0;
+        try {
+          for (final part in initResp.parts) {
+            final start = part.startByte.toInt();
+            final end = part.endByte.toInt();
+            final partSize = (end - start) + 1;
 
-        for (final part in initResp.parts) {
-          final start = part.startByte.toInt();
-          final end = part.endByte.toInt();
-          final partBytes = bytes.sublist(start, end + 1);
+            final request = await client.putUrl(Uri.parse(part.uploadUrl));
 
-          print(
-            'DEBUG: Uploading Part ${part.partNumber} (${partBytes.length} bytes)',
-          );
-          final request = await client.putUrl(Uri.parse(part.uploadUrl));
+            // Add headers from initiation if any (Backend might require them for parts too)
+            initResp.headers.forEach((key, value) {
+              request.headers.set(key, value);
+            });
 
-          // Add headers from initiation if any (Backend might require them for parts too)
+            request.headers.set('Content-Length', partSize.toString());
+
+            // Stream from disk to avoid large in-memory buffers.
+            await request.addStream(file.openRead(start, end + 1));
+
+            final response = await request.close();
+            final etag =
+                response.headers.value('etag')?.replaceAll('"', '') ?? '';
+
+            if (response.statusCode < 200 || response.statusCode >= 300) {
+              return VideoResult.failure(
+                'Part ${part.partNumber} upload failed: ${response.statusCode}',
+              );
+            }
+
+            uploadedParts.add(
+              videov1.UploadPartResult(partNumber: part.partNumber, etag: etag),
+            );
+
+            uploadedBytes += partSize;
+            final progress = length > 0
+                ? (uploadedBytes / length).clamp(0.0, 1.0)
+                : 0.0;
+            onUploadProgress?.call(progress, 'Uploading video...');
+          }
+        } finally {
+          client.close(force: true);
+        }
+      } else {
+        final client = io.HttpClient();
+        try {
+          final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
+
+          // Add required headers (including Content-Type etc)
           initResp.headers.forEach((key, value) {
             request.headers.set(key, value);
           });
 
-          request.headers.set('Content-Length', partBytes.length.toString());
-          request.add(partBytes);
+          // Ensure Content-Length is set to avoid 411 error
+          request.headers.set('Content-Length', length.toString());
 
-          final response = await request.close();
-          final etag =
-              response.headers.value('etag')?.replaceAll('"', '') ?? '';
-          print(
-            'DEBUG: Part ${part.partNumber} Response: ${response.statusCode}, ETag: $etag',
+          var uploadedBytes = 0;
+          final Stream<List<int>> progressStream = file.openRead().transform(
+            StreamTransformer<List<int>, List<int>>.fromHandlers(
+              handleData: (List<int> chunk, EventSink<List<int>> sink) {
+                uploadedBytes += chunk.length;
+                final progress = length > 0
+                    ? (uploadedBytes / length).clamp(0.0, 1.0)
+                    : 0.0;
+                onUploadProgress?.call(progress, 'Uploading video...');
+                sink.add(chunk);
+              },
+            ),
           );
+
+          await request.addStream(progressStream);
+          final response = await request.close();
+
+          // Extract ETag
+          final rawEtag = response.headers.value('etag') ?? '';
+
+          overallEtag = rawEtag.replaceAll('"', '');
 
           if (response.statusCode < 200 || response.statusCode >= 300) {
-            return VideoResult.failure(
-              'Part ${part.partNumber} upload failed: ${response.statusCode}',
-            );
+            return VideoResult.failure('Upload failed: ${response.statusCode}');
           }
-
-          uploadedParts.add(
-            videov1.UploadPartResult(partNumber: part.partNumber, etag: etag),
-          );
-        }
-      } else {
-        print('DEBUG: Starting Single File Upload to: ${initResp.uploadUrl}');
-        final client = io.HttpClient();
-        final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
-
-        // Add required headers (including Content-Type etc)
-        initResp.headers.forEach((key, value) {
-          request.headers.set(key, value);
-          print('DEBUG: Setting Header: $key = $value');
-        });
-
-        // Ensure Content-Length is set to avoid 411 error
-        request.headers.set('Content-Length', bytes.length.toString());
-
-        request.add(bytes);
-        final response = await request.close();
-
-        // Log raw etag to see if quotes are the issue
-        final rawEtag = response.headers.value('etag') ?? '';
-        print(
-          'DEBUG: Single Upload Response: ${response.statusCode}, Raw ETag: $rawEtag',
-        );
-
-        overallEtag = rawEtag.replaceAll('"', '');
-
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          return VideoResult.failure('Upload failed: ${response.statusCode}');
+        } finally {
+          client.close(force: true);
         }
       }
 
       // 4. Confirm Video Upload (Triggers the processing worker)
-      print(
-        'DEBUG: Confirming upload for videoId: ${initResp.videoId} with ETag: $overallEtag',
-      );
+      onUploadProgress?.call(1, 'Finalizing upload...');
       final confirmReq = videov1.ConfirmVideoUploadRequest(
         videoId: initResp.videoId,
       );
@@ -195,15 +225,87 @@ class VideoRepository {
       }
 
       final confirmResp = await _videoClient.confirmVideoUpload(confirmReq);
-      print(
-        'DEBUG: Confirm success. VideoId: ${confirmResp.video.id}, JobId: ${confirmResp.processingJobId}',
-      );
 
       return VideoResult.success(confirmResp);
     } on connect.ConnectException catch (e) {
       return VideoResult.failure(e.message);
     } catch (e) {
       return VideoResult.failure(e.toString());
+    }
+  }
+
+  Future<VideoResult<videov1.ConfirmThumbnailUploadResponse>>
+  _uploadCustomThumbnail({
+    required String videoId,
+    required io.File thumbnailFile,
+  }) async {
+    try {
+      final thumbFilename = thumbnailFile.path.split('/').last;
+      final thumbSize = await thumbnailFile.length();
+      final thumbContentType = _getImageMimeType(thumbFilename);
+
+      final initThumbReq = videov1.InitiateThumbnailUploadRequest(
+        videoId: videoId,
+        filename: thumbFilename,
+        fileSize: Int64(thumbSize),
+        contentType: thumbContentType,
+      );
+
+      final initThumbResp = await _videoClient.initiateThumbnailUpload(
+        initThumbReq,
+      );
+
+      final client = io.HttpClient();
+      String etag = '';
+      try {
+        final request = await client.putUrl(Uri.parse(initThumbResp.uploadUrl));
+        initThumbResp.headers.forEach((key, value) {
+          request.headers.set(key, value);
+        });
+        request.headers.set('Content-Length', thumbSize.toString());
+        await request.addStream(thumbnailFile.openRead());
+
+        final response = await request.close();
+        final rawEtag = response.headers.value('etag') ?? '';
+        etag = rawEtag.replaceAll('"', '');
+
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return VideoResult.failure(
+            'Thumbnail upload failed: ${response.statusCode}',
+          );
+        }
+        if (etag.isEmpty) {
+          return VideoResult.failure('Thumbnail upload ETag missing');
+        }
+      } finally {
+        client.close(force: true);
+      }
+
+      final confirmReq = videov1.ConfirmThumbnailUploadRequest(
+        videoId: videoId,
+        etag: etag,
+      );
+      final confirmResp = await _videoClient.confirmThumbnailUpload(confirmReq);
+      return VideoResult.success(confirmResp);
+    } on connect.ConnectException catch (e) {
+      return VideoResult.failure(e.message);
+    } catch (e) {
+      return VideoResult.failure(e.toString());
+    }
+  }
+
+  String _getImageMimeType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      default:
+        return 'application/octet-stream';
     }
   }
 
@@ -289,7 +391,6 @@ class VideoRepository {
     // IF the backend ALREADY gave us a URL, do NOT touch it.
     // This is crucial because your worker might use a different filename.
     if (v.videoUrl.isNotEmpty && v.thumbnailUrl.isNotEmpty) {
-      print('DEBUG: Video ${v.id} already has URLs from backend. Using them.');
       return;
     }
 
@@ -307,7 +408,7 @@ class VideoRepository {
       if (v.thumbnailUrl.isEmpty) {
         // Construct the expected default path if the server hasn't filled it yet
         v.thumbnailUrl =
-            'https://media.vihi.neosenth.com/thumbnails/${v.userId}/${v.id}/default.jpg';
+            'https://media.vihi.neosenth.com/videos/${v.userId}/${v.id}/thumbnail/default.jpg';
       }
     }
   }

@@ -84,7 +84,10 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
     if (result.isSuccess) {
       setState(() => _isFollowing = !_isFollowing);
     } else {
-      AppSnackbar.show(context, message: result.error ?? 'Something went wrong');
+      AppSnackbar.show(
+        context,
+        message: result.error ?? 'Something went wrong',
+      );
     }
   }
 
@@ -102,11 +105,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
             ],
           ),
         ),
-        const Expanded(
-          child: Center(
-            child: Text('User not found'),
-          ),
-        ),
+        const Expanded(child: Center(child: Text('User not found'))),
       ],
     );
   }
@@ -183,10 +182,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _ProfileStat(
-                      value: profile.postsCount,
-                      label: 'Posts',
-                    ),
+                    _ProfileStat(value: profile.postsCount, label: 'Posts'),
                     const _VerticalDividerStat(),
                     _ProfileStat(
                       value: profile.followersCount,
@@ -199,190 +195,190 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                       showStar: true,
                     ),
                     const _VerticalDividerStat(),
-                    _ProfileStat(
-                      value: profile.jobsDone,
-                      label: 'Jobs Done',
-                    ),
+                    _ProfileStat(value: profile.jobsDone, label: 'Jobs Done'),
                   ],
                 ),
               ),
-                  const SizedBox(height: 20),
-                  // Follow / Message buttons (match sizing/colors of own profile)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 172,
-                        height: 34,
-                        child: OutlinedButton(
-                          onPressed: _followLoading
-                              ? null
-                              : () => _toggleFollow(context, profile.userId),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE9ECEF),
-                            side: BorderSide.none,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: _followLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.black54,
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      _isFollowing
-                                          ? Iconsax.check_copy
-                                          : Iconsax.user_add_copy,
-                                      size: 18,
-                                      color: Colors.black,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _isFollowing
-                                          ? context.l10n.following
-                                          : context.l10n.follow,
-                                      style: const TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      SizedBox(
-                        width: 172,
-                        height: 34,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            context.push(AppRoutes.chatWithUser(profile.userId));
-                          },
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE9ECEF),
-                            side: BorderSide.none,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            padding: EdgeInsets.zero,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Iconsax.message_copy,
-                                  size: 18, color: Colors.black),
-                              const SizedBox(width: 6),
-                              Text(
-                                context.l10n.messages,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Review cards horizontal list
+              const SizedBox(height: 20),
+              // Follow / Message buttons (match sizing/colors of own profile)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   SizedBox(
-                    height: 120,
-                    child: PageView.builder(
-                      controller: PageController(viewportFraction: 0.85),
-                      itemCount: _reviews.length,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentReviewIndex = index;
-                        });
-                      },
-                      itemBuilder: (context, index) {
-                        final review = _reviews[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: _ReviewCard(
-                            name: review.name,
-                            date: review.date,
-                            text: review.text,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            // Indicator dots between review cards and Videos/Jobs Done section
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _reviews.length,
-                (index) => Container(
-                  width: 6,
-                  height: 6,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: index == _currentReviewIndex
-                        ? AppColors.primary
-                        : const Color(0xFFE0E0E0),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Tabs and content (Videos / Jobs Done / Saved)
-            Expanded(
-              child: DefaultTabController(
-                length: 3,
-                child: Column(
-                  children: [
-                    const TabBar(
-                      labelColor: Colors.orange,
-                      unselectedLabelColor: Colors.grey,
-                      indicatorColor: Colors.orange,
-                      tabs: [
-                        Tab(text: 'Videos'),
-                        Tab(text: 'Jobs Done'),
-                        Tab(text: 'Saved'),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: TabBarView(
-                        children: [
-                          _PostsGrid(),
-                          Center(
-                            child: Text(
-                              'Jobs Done',
-                              style: theme.textTheme.titleMedium,
+                    width: 172,
+                    height: 34,
+                    child: OutlinedButton(
+                      onPressed: _followLoading
+                          ? null
+                          : () => _toggleFollow(context, profile.userId),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE9ECEF),
+                        side: BorderSide.none,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: _followLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.black54,
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  _isFollowing
+                                      ? Iconsax.tick_circle_copy
+                                      : Iconsax.user_add_copy,
+                                  size: 18,
+                                  color: Colors.black,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _isFollowing
+                                      ? context.l10n.following
+                                      : context.l10n.follow,
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
                             ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 172,
+                    height: 34,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        context.push(AppRoutes.chatWithUser(profile.userId));
+                      },
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE9ECEF),
+                        side: BorderSide.none,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Iconsax.message_copy,
+                            size: 18,
+                            color: Colors.black,
                           ),
-                          Center(
-                            child: Text(
-                              'Saved',
-                              style: theme.textTheme.titleMedium,
+                          const SizedBox(width: 6),
+                          Text(
+                            context.l10n.messages,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 14,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // Review cards horizontal list
+              SizedBox(
+                height: 120,
+                child: PageView.builder(
+                  controller: PageController(viewportFraction: 0.85),
+                  itemCount: _reviews.length,
+                  onPageChanged: (index) {
+                    setState(() {
+                      _currentReviewIndex = index;
+                    });
+                  },
+                  itemBuilder: (context, index) {
+                    final review = _reviews[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: _ReviewCard(
+                        name: review.name,
+                        date: review.date,
+                        text: review.text,
+                      ),
+                    );
+                  },
                 ),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Indicator dots between review cards and Videos/Jobs Done section
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            _reviews.length,
+            (index) => Container(
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: index == _currentReviewIndex
+                    ? AppColors.primary
+                    : const Color(0xFFE0E0E0),
+              ),
             ),
-          ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Tabs and content (Videos / Jobs Done / Saved)
+        Expanded(
+          child: DefaultTabController(
+            length: 3,
+            child: Column(
+              children: [
+                const TabBar(
+                  labelColor: Colors.orange,
+                  unselectedLabelColor: Colors.grey,
+                  indicatorColor: Colors.orange,
+                  tabs: [
+                    Tab(text: 'Videos'),
+                    Tab(text: 'Jobs Done'),
+                    Tab(text: 'Saved'),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _PostsGrid(),
+                      Center(
+                        child: Text(
+                          'Jobs Done',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      Center(
+                        child: Text(
+                          'Saved',
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -418,11 +414,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 // TODO: Implement report logic
               },
             ),
-            const Divider(
-              color: Color(0xFFE9ECEF),
-              thickness: 1,
-              height: 32,
-            ),
+            const Divider(color: Color(0xFFE9ECEF), thickness: 1, height: 32),
             _BottomSheetActionRow(
               label: 'Block',
               color: const Color(0xFFDC3545),
@@ -431,11 +423,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 // TODO: Implement block logic
               },
             ),
-            const Divider(
-              color: Color(0xFFE9ECEF),
-              thickness: 1,
-              height: 32,
-            ),
+            const Divider(color: Color(0xFFE9ECEF), thickness: 1, height: 32),
             _BottomSheetActionRow(
               label: 'Share this profile',
               color: Colors.black,
@@ -516,11 +504,7 @@ class _ProfileStat extends StatelessWidget {
             ),
             if (showStar) ...[
               const SizedBox(width: 4),
-              const Icon(
-                Iconsax.star_copy,
-                size: 14,
-                color: Color(0xFFFFC107),
-              ),
+              const Icon(Iconsax.star_copy, size: 14, color: Color(0xFFFFC107)),
             ],
           ],
         ),
@@ -534,11 +518,7 @@ class _VerticalDividerStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 40,
-      color: const Color(0xFFCED4DA),
-    );
+    return Container(width: 1, height: 40, color: const Color(0xFFCED4DA));
   }
 }
 
@@ -574,11 +554,7 @@ class _ReviewCard extends StatelessWidget {
           const CircleAvatar(
             radius: 20,
             backgroundColor: Color(0xFFE0E0E0),
-            child: Icon(
-              Iconsax.user_copy,
-              size: 20,
-              color: Colors.white,
-            ),
+            child: Icon(Iconsax.user_copy, size: 20, color: Colors.white),
           ),
           const SizedBox(width: 17),
           Expanded(
@@ -655,11 +631,7 @@ class _Review {
   final String date;
   final String text;
 
-  const _Review({
-    required this.name,
-    required this.date,
-    required this.text,
-  });
+  const _Review({required this.name, required this.date, required this.text});
 }
 
 const List<_Review> _reviews = [
@@ -680,15 +652,11 @@ const List<_Review> _reviews = [
   ),
 ];
 
-
 class _PostPager extends StatelessWidget {
   final int initialIndex;
   final List<String> counts;
 
-  const _PostPager({
-    required this.initialIndex,
-    required this.counts,
-  });
+  const _PostPager({required this.initialIndex, required this.counts});
 
   @override
   Widget build(BuildContext context) {
@@ -699,10 +667,7 @@ class _PostPager extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text(
-          'Posts',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('Posts', style: TextStyle(color: Colors.white)),
       ),
       body: PageView.builder(
         controller: controller,
@@ -717,9 +682,7 @@ class _PostPager extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Container(
-                      color: Colors.grey[800],
-                    ),
+                    Container(color: Colors.grey[800]),
                     const Center(
                       child: Icon(
                         Iconsax.play_circle_copy,
@@ -798,10 +761,8 @@ class _PostsGrid extends StatelessWidget {
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => _PostPager(
-                  initialIndex: index,
-                  counts: _dummyCounts,
-                ),
+                builder: (_) =>
+                    _PostPager(initialIndex: index, counts: _dummyCounts),
               ),
             );
           },
@@ -810,9 +771,7 @@ class _PostsGrid extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Container(
-                  color: Colors.grey[300],
-                ),
+                Container(color: Colors.grey[300]),
                 Positioned(
                   bottom: 8,
                   left: 8,

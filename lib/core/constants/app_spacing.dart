@@ -49,4 +49,3 @@ class AppSpacing {
   static const double avatarLg = 64.0;
   static const double avatarXl = 96.0;
 }
-

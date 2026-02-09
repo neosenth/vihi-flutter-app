@@ -5,12 +5,7 @@ import '../../data/repositories/onboarding_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
 /// Onboarding step (4 steps total)
-enum OnboardingStep {
-  name,
-  dateOfBirth,
-  profilePicture,
-  permissions,
-}
+enum OnboardingStep { name, dateOfBirth, profilePicture, permissions }
 
 /// Onboarding state
 class OnboardingState {
@@ -100,20 +95,13 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
       );
       return true;
     } else {
-      state = state.copyWith(
-        isLoading: false,
-        error: result.error,
-      );
+      state = state.copyWith(isLoading: false, error: result.error);
       return false;
     }
   }
 
   Future<bool> saveDateOfBirth(String dob) async {
-    state = state.copyWith(
-      isLoading: true,
-      error: null,
-      dateOfBirth: dob,
-    );
+    state = state.copyWith(isLoading: true, error: null, dateOfBirth: dob);
 
     final repository = ref.read(onboardingRepositoryProvider);
     final result = await repository.updateProfile(dateOfBirth: dob);
@@ -125,10 +113,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
       );
       return true;
     } else {
-      state = state.copyWith(
-        isLoading: false,
-        error: result.error,
-      );
+      state = state.copyWith(isLoading: false, error: result.error);
       return false;
     }
   }
@@ -137,11 +122,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     required String username,
     dynamic imageFile,
   }) async {
-    state = state.copyWith(
-      isLoading: true,
-      error: null,
-      username: username,
-    );
+    state = state.copyWith(isLoading: true, error: null, username: username);
 
     final repository = ref.read(onboardingRepositoryProvider);
     final authStateNotifier = ref.read(authStateProvider.notifier);
@@ -151,10 +132,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     if (imageFile != null) {
       final uploadResult = await repository.uploadAvatar(imageFile);
       if (!uploadResult.isSuccess) {
-        state = state.copyWith(
-          isLoading: false,
-          error: uploadResult.error,
-        );
+        state = state.copyWith(isLoading: false, error: uploadResult.error);
         return false;
       }
       newAvatarUrl = uploadResult.data!.avatarUrl;
@@ -163,10 +141,7 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
     final usernameResult = await repository.updateUsername(username);
     if (!usernameResult.isSuccess) {
-      state = state.copyWith(
-        isLoading: false,
-        error: usernameResult.error,
-      );
+      state = state.copyWith(isLoading: false, error: usernameResult.error);
       return false;
     }
 
@@ -199,4 +174,6 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
 /// Provider for onboarding
 final onboardingProvider =
-    NotifierProvider<OnboardingNotifier, OnboardingState>(OnboardingNotifier.new);
+    NotifierProvider<OnboardingNotifier, OnboardingState>(
+      OnboardingNotifier.new,
+    );

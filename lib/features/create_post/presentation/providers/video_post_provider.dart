@@ -4,11 +4,21 @@ import 'package:vihi_api/video/v1/video.pbenum.dart';
 import '../../data/repositories/video_repository.dart';
 
 class VideoPostState {
+  static const _unset = Object();
+
   final bool isUploading;
   final bool isProcessing;
   final String? error;
   final bool isSuccess;
   final String? processingMessage;
+  final double? uploadProgress; // 0..1 (upload only)
+  final String? uploadStage; // e.g. "Uploading cover", "Uploading video"
+
+  // Local-first playback + later switch to HLS
+  final String? localVideoPath;
+  final String? videoId;
+  final String? hlsUrl;
+  final String? thumbnailUrl;
 
   const VideoPostState({
     this.isUploading = false,
@@ -16,21 +26,39 @@ class VideoPostState {
     this.error,
     this.isSuccess = false,
     this.processingMessage,
+    this.uploadProgress,
+    this.uploadStage,
+    this.localVideoPath,
+    this.videoId,
+    this.hlsUrl,
+    this.thumbnailUrl,
   });
 
   VideoPostState copyWith({
     bool? isUploading,
     bool? isProcessing,
-    String? error,
+    Object? error = _unset,
     bool? isSuccess,
     String? processingMessage,
+    double? uploadProgress,
+    String? uploadStage,
+    String? localVideoPath,
+    String? videoId,
+    String? hlsUrl,
+    String? thumbnailUrl,
   }) {
     return VideoPostState(
       isUploading: isUploading ?? this.isUploading,
       isProcessing: isProcessing ?? this.isProcessing,
-      error: error,
+      error: error == _unset ? this.error : error as String?,
       isSuccess: isSuccess ?? this.isSuccess,
       processingMessage: processingMessage ?? this.processingMessage,
+      uploadProgress: uploadProgress ?? this.uploadProgress,
+      uploadStage: uploadStage ?? this.uploadStage,
+      localVideoPath: localVideoPath ?? this.localVideoPath,
+      videoId: videoId ?? this.videoId,
+      hlsUrl: hlsUrl ?? this.hlsUrl,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
     );
   }
 }
@@ -42,6 +70,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
 
   Future<bool> createPost({
     required io.File file,
+    io.File? thumbnailFile,
     required String description,
     String? locationName,
     double? latitude,
@@ -51,11 +80,23 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? estimatedAmount,
     String? urgency,
   }) async {
-    state = state.copyWith(isUploading: true, isProcessing: false, error: null);
+    state = state.copyWith(
+      isUploading: true,
+      isProcessing: false,
+      error: null,
+      isSuccess: false,
+      uploadProgress: 0,
+      uploadStage: 'Initiating upload...',
+      localVideoPath: file.path,
+      videoId: null,
+      hlsUrl: null,
+      thumbnailUrl: null,
+    );
 
     final repository = ref.read(videoRepositoryProvider);
     final result = await repository.createVideoPost(
       file: file,
+      thumbnailFile: thumbnailFile,
       description: description,
       locationName: locationName,
       latitude: latitude,
@@ -64,6 +105,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       mentions: mentions,
       estimatedAmount: estimatedAmount,
       urgency: urgency,
+      onUploadProgress: (progress, stage) {
+        state = state.copyWith(uploadProgress: progress, uploadStage: stage);
+      },
     );
 
     if (result.isSuccess) {
@@ -71,6 +115,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       state = state.copyWith(
         isUploading: false,
         isProcessing: true,
+        uploadProgress: 1,
+        uploadStage: 'Upload complete',
+        videoId: videoId,
+        thumbnailUrl: result.data!.video.thumbnailUrl.isNotEmpty
+            ? result.data!.video.thumbnailUrl
+            : null,
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
@@ -99,11 +149,27 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         }
       }
 
+      // When ready, fetch HLS playback URLs (so feed can switch local -> HLS).
+      if (isReady) {
+        final playback = await repository.getPlaybackURLs(videoId);
+        if (playback.isSuccess) {
+          state = state.copyWith(
+            hlsUrl: playback.data!.hlsUrl.isNotEmpty
+                ? playback.data!.hlsUrl
+                : null,
+            thumbnailUrl: playback.data!.thumbnailUrl.isNotEmpty
+                ? playback.data!.thumbnailUrl
+                : state.thumbnailUrl,
+          );
+        }
+      }
+
       state = state.copyWith(
         isProcessing: false,
         isSuccess: true,
-        processingMessage:
-            isReady ? 'Video is live!' : 'Video uploaded and processing...',
+        processingMessage: isReady
+            ? 'Video is live!'
+            : 'Video uploaded and processing...',
       );
       return true;
     } else {
@@ -121,5 +187,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }
 }
 
-final videoPostProvider =
-    NotifierProvider<VideoPostNotifier, VideoPostState>(VideoPostNotifier.new);
+final videoPostProvider = NotifierProvider<VideoPostNotifier, VideoPostState>(
+  VideoPostNotifier.new,
+);

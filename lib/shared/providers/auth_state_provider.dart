@@ -6,12 +6,7 @@ import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
 
 /// Authentication state
-enum AuthStatus {
-  initial,
-  unauthenticated,
-  authenticated,
-  onboarding,
-}
+enum AuthStatus { initial, unauthenticated, authenticated, onboarding }
 
 /// Authentication state class
 class AuthState {
@@ -64,7 +59,7 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
 
   @override
   Future<AuthState> build() async {
-    debugPrint('DEBUG: AuthStateNotifier build() loading');
+    // Keep logs non-sensitive.
     final isLoggedIn = await _storage.isLoggedIn();
 
     if (!isLoggedIn) {
@@ -78,14 +73,12 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     final displayName = await _storage.getDisplayName();
     final avatarUrl = await _storage.getAvatarUrl();
 
-    debugPrint('DEBUG: AuthState stored userId: $userId');
-
     final user = userId != null
         ? User(id: userId, username: username ?? '', avatarUrl: avatarUrl ?? '')
         : null;
-    debugPrint('DEBUG: AuthState user object: $user');
 
-    final hasIncompleteProfile = (displayName == null || displayName.isEmpty) ||
+    final hasIncompleteProfile =
+        (displayName == null || displayName.isEmpty) ||
         (username == null || username.isEmpty);
     final needsOnboarding =
         (isNewUser || hasIncompleteProfile) && !onboardingCompleted;
@@ -116,9 +109,10 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     required User user,
     required bool isNewUser,
   }) async {
-    final displayName = [user.firstName, user.lastName]
-        .where((s) => s.isNotEmpty)
-        .join(' ');
+    final displayName = [
+      user.firstName,
+      user.lastName,
+    ].where((s) => s.isNotEmpty).join(' ');
 
     final needsOnboarding =
         isNewUser || user.firstName.isEmpty || user.username.isEmpty;
@@ -127,28 +121,32 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
       if (!isNewUser) {
         await _storage.setIsNewUser(true);
       }
-      state = AsyncValue.data(state.value!.copyWith(
-        status: AuthStatus.onboarding,
-        user: user,
-        username: user.username,
-        displayName: displayName.isNotEmpty ? displayName : null,
-        avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
-        isNewUser: true,
-        onboardingCompleted: false,
-      ));
+      state = AsyncValue.data(
+        state.value!.copyWith(
+          status: AuthStatus.onboarding,
+          user: user,
+          username: user.username,
+          displayName: displayName.isNotEmpty ? displayName : null,
+          avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+          isNewUser: true,
+          onboardingCompleted: false,
+        ),
+      );
     } else {
       if (isNewUser) {
         await _storage.setIsNewUser(false);
       }
-      state = AsyncValue.data(state.value!.copyWith(
-        status: AuthStatus.authenticated,
-        user: user,
-        username: user.username,
-        displayName: displayName.isNotEmpty ? displayName : null,
-        avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
-        isNewUser: false,
-        onboardingCompleted: true,
-      ));
+      state = AsyncValue.data(
+        state.value!.copyWith(
+          status: AuthStatus.authenticated,
+          user: user,
+          username: user.username,
+          displayName: displayName.isNotEmpty ? displayName : null,
+          avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+          isNewUser: false,
+          onboardingCompleted: true,
+        ),
+      );
     }
   }
 
@@ -162,28 +160,34 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
       displayName: displayName,
       avatarUrl: avatarUrl,
     );
-    state = AsyncValue.data(state.value!.copyWith(
-      username: username,
-      displayName: displayName,
-      avatarUrl: avatarUrl,
-    ));
+    state = AsyncValue.data(
+      state.value!.copyWith(
+        username: username,
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+      ),
+    );
   }
 
   Future<void> completeOnboarding() async {
     await _storage.setOnboardingCompleted(true);
     await _storage.setIsNewUser(false);
-    state = AsyncValue.data(state.value!.copyWith(
-      status: AuthStatus.authenticated,
-      onboardingCompleted: true,
-      isNewUser: false,
-    ));
+    state = AsyncValue.data(
+      state.value!.copyWith(
+        status: AuthStatus.authenticated,
+        onboardingCompleted: true,
+        isNewUser: false,
+      ),
+    );
   }
 
   Future<void> logout() async {
     debugPrint('DEBUG: AuthStateNotifier.logout called');
     await _storage.clearAll();
     await InboxCachePreferences.clear();
-    state = const AsyncValue.data(AuthState(status: AuthStatus.unauthenticated));
+    state = const AsyncValue.data(
+      AuthState(status: AuthStatus.unauthenticated),
+    );
   }
 
   void setError(String message) {
@@ -196,5 +200,6 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
 }
 
 /// Provider for auth state (exposes AsyncValue of AuthState)
-final authStateProvider =
-    AsyncNotifierProvider<AuthStateNotifier, AuthState>(AuthStateNotifier.new);
+final authStateProvider = AsyncNotifierProvider<AuthStateNotifier, AuthState>(
+  AuthStateNotifier.new,
+);

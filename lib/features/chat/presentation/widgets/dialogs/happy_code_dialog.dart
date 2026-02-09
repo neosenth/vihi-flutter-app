@@ -60,7 +60,11 @@ class _HappyCodeDialogState extends State<HappyCodeDialog> {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Iconsax.close_circle_copy, color: Colors.grey, size: 20),
+                child: const Icon(
+                  Iconsax.close_circle_copy,
+                  color: Colors.grey,
+                  size: 20,
+                ),
               ),
             ],
           ),

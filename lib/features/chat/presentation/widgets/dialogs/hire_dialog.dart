@@ -32,7 +32,11 @@ class HireDialog extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Iconsax.check_copy, color: Colors.white, size: 28),
+              child: const Icon(
+                Iconsax.tick_circle_copy,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -61,10 +65,7 @@ class HireDialog extends StatelessWidget {
                   Navigator.pop(context); // Close confirm dialog
                   final result = await context.push<bool>(
                     AppRoutes.confirmHiring,
-                    extra: {
-                      'engineerName': engineerName,
-                      'isJobSeeker': false,
-                    },
+                    extra: {'engineerName': engineerName, 'isJobSeeker': false},
                   );
 
                   if (result == true) {
@@ -80,8 +81,8 @@ class HireDialog extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-child: Text(
-                context.l10n.yesHire,
+                child: Text(
+                  context.l10n.yesHire,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),

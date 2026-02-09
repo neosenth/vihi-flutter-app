@@ -61,10 +61,7 @@ class PhoneAuthNotifier extends Notifier<PhoneAuthState> {
       );
       return true;
     } else {
-      state = state.copyWith(
-        isLoading: false,
-        error: result.error,
-      );
+      state = state.copyWith(isLoading: false, error: result.error);
       return false;
     }
   }
@@ -113,7 +110,8 @@ class PhoneAuthNotifier extends Notifier<PhoneAuthState> {
 /// Provider for phone auth
 final phoneAuthProvider =
     NotifierProvider.autoDispose<PhoneAuthNotifier, PhoneAuthState>(
-        PhoneAuthNotifier.new);
+      PhoneAuthNotifier.new,
+    );
 
 /// Google Sign-In provider (google_sign_in 7.x uses singleton; call GoogleSignIn.instance.initialize(serverClientId: ...) at app startup)
 final googleSignInProvider = Provider<GoogleSignIn>((ref) {
@@ -125,10 +123,7 @@ class GoogleAuthState {
   final bool isLoading;
   final String? error;
 
-  const GoogleAuthState({
-    this.isLoading = false,
-    this.error,
-  });
+  const GoogleAuthState({this.isLoading = false, this.error});
 
   GoogleAuthState copyWith({bool? isLoading, String? error}) {
     return GoogleAuthState(
@@ -176,17 +171,11 @@ class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
         );
         return true;
       } else {
-        state = state.copyWith(
-          isLoading: false,
-          error: result.error,
-        );
+        state = state.copyWith(isLoading: false, error: result.error);
         return false;
       }
     } on Exception catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
@@ -198,4 +187,6 @@ class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
 
 /// Provider for Google auth
 final googleAuthProvider =
-    NotifierProvider<GoogleAuthNotifier, GoogleAuthState>(GoogleAuthNotifier.new);
+    NotifierProvider<GoogleAuthNotifier, GoogleAuthState>(
+      GoogleAuthNotifier.new,
+    );

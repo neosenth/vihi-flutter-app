@@ -48,7 +48,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       data: (merged) {
         final unreadCounts = merged.unreadCounts;
         final List<Map<String, dynamic>> listItems;
-        if (merged.restoredListItems != null && merged.restoredListItems!.isNotEmpty) {
+        if (merged.restoredListItems != null &&
+            merged.restoredListItems!.isNotEmpty) {
           final filtered = merged.restoredListItems!.where((item) {
             final name = (item['name'] as String? ?? '').toLowerCase();
             final msg = (item['message'] as String? ?? '').toLowerCase();
@@ -63,7 +64,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             final msg = (_lastContent(c, overrides)).toLowerCase();
             return name.contains(_searchQuery) || msg.contains(_searchQuery);
           }).toList();
-          listItems = _conversationsToListItems(filtered, unreadCounts, overrides);
+          listItems = _conversationsToListItems(
+            filtered,
+            unreadCounts,
+            overrides,
+          );
         }
         return _buildScaffold(
           context,
@@ -96,7 +101,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         title: Text(
@@ -126,11 +134,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                kDebugMode ? error.toString() : 'Something went wrong. Please try again.',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                ),
+                kDebugMode
+                    ? error.toString()
+                    : 'Something went wrong. Please try again.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
@@ -167,10 +174,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     String? username,
     String? userId,
   ) {
-    final fullName = [firstName, lastName]
-        .where((s) => s != null && s.isNotEmpty)
-        .join(' ')
-        .trim();
+    final fullName = [
+      firstName,
+      lastName,
+    ].where((s) => s != null && s.isNotEmpty).join(' ').trim();
     if (fullName.isNotEmpty) return fullName;
     if (username != null && username.isNotEmpty) return username;
     if (userId == null || userId.isEmpty) return 'User';
@@ -185,13 +192,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     return list.map((c) {
       final other = c.participants.isNotEmpty ? c.participants.first : null;
       final delta = overrides[c.id];
-      final String messageContent =
-          delta?.content ?? c.lastMessage.content;
+      final String messageContent = delta?.content ?? c.lastMessage.content;
       final int? ms = delta != null
           ? delta.createdAt
           : (c.lastMessage.createdAt != 0
-              ? c.lastMessage.createdAt.toInt()
-              : null);
+                ? c.lastMessage.createdAt.toInt()
+                : null);
       return {
         'name': _participantDisplayName(
           other?.firstName,
@@ -201,7 +207,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ),
         'message': messageContent,
         'time': _formatMessageTime(ms),
-        'avatarUrl': SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ?? 'https://avatar.iran.liara.run/public',
+        'avatarUrl':
+            SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ??
+            'https://avatar.iran.liara.run/public',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
       };
@@ -227,8 +235,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     Map<String, int> unreadCounts = const {},
     Future<void> Function()? onRefresh,
   }) {
-    final totalUnread =
-        unreadCounts.values.fold<int>(0, (sum, count) => sum + count);
+    final totalUnread = unreadCounts.values.fold<int>(
+      0,
+      (sum, count) => sum + count,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -236,7 +246,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.pop(),
         ),
         bottom: isRefreshing
@@ -299,7 +312,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 decoration: InputDecoration(
                   hintText: context.l10n.searchInbox,
                   hintStyle: TextStyle(color: AppColors.textTertiary),
-                  prefixIcon: Icon(Iconsax.search_normal_copy, color: AppColors.textTertiary),
+                  prefixIcon: Icon(
+                    Iconsax.search_normal_copy,
+                    color: AppColors.textTertiary,
+                  ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -328,45 +344,51 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                             ],
                           )
                         : ListView.builder(
-                    padding: EdgeInsets.zero,
-                    itemCount: list.length,
-                    itemBuilder: (context, index) {
-                      final msg = list[index];
-                      final conversationId = msg['conversationId'] as String?;
-                      final otherUserId = msg['otherUserId'] as String?;
-                      final unreadCount =
-                          conversationId != null
-                              ? (unreadCounts[conversationId] ?? 0)
-                              : 0;
-                      return _buildMessageItem(
-                        context,
-                        name: msg['name'] as String,
-                        message: msg['message'] as String,
-                        time: msg['time'] as String,
-                        avatarUrl: msg['avatarUrl'] as String,
-                        isOnline: msg['isOnline'] as bool? ?? false,
-                        isActive: msg['isActive'] as bool? ?? false,
-                        conversationId: conversationId,
-                        otherUserId: otherUserId,
-                        unreadCount: unreadCount,
-                        onTap: () async {
-                          await context.push(
-                            AppRoutes.chat,
-                            extra: {
-                              'userName': msg['name'],
-                              'userAvatar': msg['avatarUrl'],
-                              if (conversationId != null) 'conversationId': conversationId,
-                              if (otherUserId != null) 'otherUserId': otherUserId,
+                            padding: EdgeInsets.zero,
+                            itemCount: list.length,
+                            itemBuilder: (context, index) {
+                              final msg = list[index];
+                              final conversationId =
+                                  msg['conversationId'] as String?;
+                              final otherUserId = msg['otherUserId'] as String?;
+                              final unreadCount = conversationId != null
+                                  ? (unreadCounts[conversationId] ?? 0)
+                                  : 0;
+                              return _buildMessageItem(
+                                context,
+                                name: msg['name'] as String,
+                                message: msg['message'] as String,
+                                time: msg['time'] as String,
+                                avatarUrl: msg['avatarUrl'] as String,
+                                isOnline: msg['isOnline'] as bool? ?? false,
+                                isActive: msg['isActive'] as bool? ?? false,
+                                conversationId: conversationId,
+                                otherUserId: otherUserId,
+                                unreadCount: unreadCount,
+                                onTap: () async {
+                                  await context.push(
+                                    AppRoutes.chat,
+                                    extra: {
+                                      'userName': msg['name'],
+                                      'userAvatar': msg['avatarUrl'],
+                                      if (conversationId != null)
+                                        'conversationId': conversationId,
+                                      if (otherUserId != null)
+                                        'otherUserId': otherUserId,
+                                    },
+                                  );
+                                  if (context.mounted) {
+                                    ref
+                                        .read(
+                                          inboxStateNotifierProvider.notifier,
+                                        )
+                                        .refresh();
+                                  }
+                                },
+                              );
                             },
-                          );
-                          if (context.mounted) {
-                            ref.read(inboxStateNotifierProvider.notifier).refresh();
-                          }
-                        },
-                      );
-                    },
+                          ),
                   ),
-                ),
           ),
         ],
       ),
@@ -388,7 +410,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   }) {
     final hasUnread = unreadCount > 0;
     return GestureDetector(
-      onTap: onTap ??
+      onTap:
+          onTap ??
           () {
             context.push(
               AppRoutes.chat,
@@ -404,8 +427,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         color: hasUnread
             ? AppColors.primary.withValues(alpha: 0.06)
             : (isActive
-                ? AppColors.primary.withValues(alpha: 0.08)
-                : Colors.transparent),
+                  ? AppColors.primary.withValues(alpha: 0.08)
+                  : Colors.transparent),
         child: IntrinsicHeight(
           child: Row(
             children: [
@@ -502,7 +525,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: AppColors.primary,
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
                                         ),
                                         alignment: Alignment.center,
                                         child: Text(

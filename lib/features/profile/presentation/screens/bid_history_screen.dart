@@ -135,7 +135,8 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
                     label: 'Pending',
                     isSelected: _selectedFilter == BidHistoryFilter.pending,
                     onTap: () => setState(
-                        () => _selectedFilter = BidHistoryFilter.pending),
+                      () => _selectedFilter = BidHistoryFilter.pending,
+                    ),
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -145,7 +146,8 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
                     label: 'Accepted',
                     isSelected: _selectedFilter == BidHistoryFilter.accepted,
                     onTap: () => setState(
-                        () => _selectedFilter = BidHistoryFilter.accepted),
+                      () => _selectedFilter = BidHistoryFilter.accepted,
+                    ),
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,

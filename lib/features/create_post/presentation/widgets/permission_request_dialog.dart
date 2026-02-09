@@ -45,7 +45,11 @@ class PermissionRequestDialog extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Iconsax.image_copy, color: Colors.white, size: 28),
+              child: const Icon(
+                Iconsax.image_copy,
+                color: Colors.white,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 24),
             const Text(

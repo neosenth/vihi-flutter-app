@@ -67,7 +67,9 @@ class LanguageScreen extends ConsumerWidget {
                       isSelected: isSelected,
                       onTap: () {
                         // Change language immediately
-                        ref.read(localeProvider.notifier).setLocaleByCode(lang.code);
+                        ref
+                            .read(localeProvider.notifier)
+                            .setLocaleByCode(lang.code);
                       },
                     );
                   },
@@ -108,7 +110,9 @@ class _LanguageCard extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.05) : AppColors.background,
+          color: isSelected
+              ? AppColors.primary.withValues(alpha: 0.05)
+              : AppColors.background,
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.border,
             width: isSelected ? 2 : 1,
@@ -186,11 +190,7 @@ class _SelectionIndicator extends StatelessWidget {
         ),
       ),
       child: isSelected
-          ? const Icon(
-              Iconsax.check_copy,
-              color: Colors.white,
-              size: 16,
-            )
+          ? const Icon(Iconsax.tick_circle_copy, color: Colors.white, size: 16)
           : null,
     );
   }

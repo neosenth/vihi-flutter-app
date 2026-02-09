@@ -14,4 +14,3 @@ class MediaTokenNotifier extends Notifier<String?> {
 final mediaTokenProvider = NotifierProvider<MediaTokenNotifier, String?>(
   MediaTokenNotifier.new,
 );
-

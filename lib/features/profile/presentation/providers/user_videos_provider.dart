@@ -64,11 +64,10 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     );
 
     if (result.isSuccess && result.data != null) {
-      debugPrint('DEBUG: Successfully fetched ${result.data!.videos.length} videos');
-      return UserVideosState(
-        isLoading: false,
-        videos: result.data!.videos,
+      debugPrint(
+        'DEBUG: Successfully fetched ${result.data!.videos.length} videos',
       );
+      return UserVideosState(isLoading: false, videos: result.data!.videos);
     } else {
       debugPrint('DEBUG: Failed to fetch videos: ${result.error}');
       return UserVideosState(
@@ -98,7 +97,9 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     final userId = _userId;
     if (userId == null) return;
 
-    state = AsyncValue.data(state.value!.copyWith(isLoading: true, error: null));
+    state = AsyncValue.data(
+      state.value!.copyWith(isLoading: true, error: null),
+    );
     final newState = await _doFetch(userId);
     if (newState != null) {
       state = AsyncValue.data(newState);
@@ -119,9 +120,11 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     debugPrint('DEBUG: Deleting video: $videoId');
     final current = state.value!;
     final currentVideos = List<videov1.Video>.from(current.videos);
-    state = AsyncValue.data(current.copyWith(
-      videos: current.videos.where((v) => v.id != videoId).toList(),
-    ));
+    state = AsyncValue.data(
+      current.copyWith(
+        videos: current.videos.where((v) => v.id != videoId).toList(),
+      ),
+    );
 
     final result = await _repository.deleteVideo(videoId);
 
@@ -134,25 +137,31 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
       if (isNotFound) {
         state = AsyncValue.data(state.value!.copyWith(error: null));
       } else {
-        state = AsyncValue.data(current.copyWith(
-          videos: currentVideos,
-          error: result.error ?? 'Failed to delete video',
-        ));
+        state = AsyncValue.data(
+          current.copyWith(
+            videos: currentVideos,
+            error: result.error ?? 'Failed to delete video',
+          ),
+        );
       }
     }
   }
 
   Future<void> reconfirmVideo(String videoId) async {
     debugPrint('DEBUG: Reconfirming video: $videoId');
-    state = AsyncValue.data(state.value!.copyWith(isLoading: true, error: null));
+    state = AsyncValue.data(
+      state.value!.copyWith(isLoading: true, error: null),
+    );
     final result = await _repository.reConfirmVideo(videoId);
     if (result.isSuccess) {
       await fetchVideos();
     } else {
-      state = AsyncValue.data(state.value!.copyWith(
-        isLoading: false,
-        error: result.error ?? 'Failed to reconfirm video',
-      ));
+      state = AsyncValue.data(
+        state.value!.copyWith(
+          isLoading: false,
+          error: result.error ?? 'Failed to reconfirm video',
+        ),
+      );
     }
   }
 
@@ -168,8 +177,9 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
   Future<void> deleteAllEmptyDescriptionVideos() async {
     final current = state.value!;
-    final toDelete =
-        current.videos.where((v) => v.description.trim().isEmpty).toList();
+    final toDelete = current.videos
+        .where((v) => v.description.trim().isEmpty)
+        .toList();
     if (toDelete.isEmpty) return;
     state = AsyncValue.data(current.copyWith(isLoading: true));
     for (var video in toDelete) {
@@ -181,4 +191,5 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
 final userVideosProvider =
     AsyncNotifierProvider<UserVideosNotifier, UserVideosState>(
-        UserVideosNotifier.new);
+      UserVideosNotifier.new,
+    );

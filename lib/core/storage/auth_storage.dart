@@ -191,4 +191,3 @@ final authStorageProvider = Provider<AuthStorage>((ref) {
   final storage = ref.watch(secureStorageProvider);
   return AuthStorage(storage);
 });
-

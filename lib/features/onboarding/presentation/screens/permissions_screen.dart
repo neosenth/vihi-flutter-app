@@ -66,10 +66,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
             children: [
               const SizedBox(height: AppSpacing.md),
               // Progress bar
-              const OnboardingProgressBar(
-                currentStep: 3,
-                totalSteps: 4,
-              ),
+              const OnboardingProgressBar(currentStep: 3, totalSteps: 4),
               const Spacer(flex: 1),
               // Illustration
               Container(

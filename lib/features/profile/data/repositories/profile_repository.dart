@@ -44,7 +44,8 @@ class ProfileRepository {
         bio: user.bio.isNotEmpty ? user.bio : null,
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
         followersCount: user.followerCount.toString(),
-        postsCount: '0', // Not in PublicUser; can be wired from feed/video API later
+        postsCount:
+            '0', // Not in PublicUser; can be wired from feed/video API later
         rating: '0',
         jobsDone: '0',
       );

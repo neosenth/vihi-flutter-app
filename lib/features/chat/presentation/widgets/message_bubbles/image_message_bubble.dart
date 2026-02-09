@@ -33,9 +33,12 @@ class ImageMessageBubble extends StatelessWidget {
 
     // In chat list we prefer thumbnail (faster scrolling + smaller downloads).
     final display = (thumb != null && thumb.isNotEmpty) ? thumb : path;
-    final isUrl = display.startsWith('http://') || display.startsWith('https://');
+    final isUrl =
+        display.startsWith('http://') || display.startsWith('https://');
     // Avoid fetching CDN media without token (can cache HTML/401 bodies as "images").
-    if (isUrl && isMediaCdnUrl(display) && (mediaToken == null || mediaToken!.isEmpty)) {
+    if (isUrl &&
+        isMediaCdnUrl(display) &&
+        (mediaToken == null || mediaToken!.isEmpty)) {
       return Container(
         width: 240,
         height: 320,
@@ -43,10 +46,18 @@ class ImageMessageBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           color: Colors.black12,
         ),
-        child: const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))),
+        child: const Center(
+          child: SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
       );
     }
-    final resolvedUrl = isUrl ? addMediaTokenToCdnUrl(display, mediaToken) : null;
+    final resolvedUrl = isUrl
+        ? addMediaTokenToCdnUrl(display, mediaToken)
+        : null;
     final cacheKey = isUrl ? stableMediaCacheKey(display) : null;
     final child = isUrl
         ? CachedNetworkImage(
@@ -111,40 +122,50 @@ class ImageMessageBubble extends StatelessWidget {
                       child: const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 )
               : showRetry && onRetry != null
-                  ? Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        child,
-                        Container(
-                          color: Colors.black45,
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.error_outline, color: Colors.white70, size: 32),
-                                const SizedBox(height: 8),
-                                TextButton.icon(
-                                  onPressed: onRetry,
-                                  icon: const Icon(Icons.refresh, color: Colors.white, size: 20),
-                                  label: Text(
-                                    uploadFailed ? 'Retry upload' : 'Retry send',
-                                    style: const TextStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ],
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    child,
+                    Container(
+                      color: Colors.black45,
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              color: Colors.white70,
+                              size: 32,
                             ),
-                          ),
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              onPressed: onRetry,
+                              icon: const Icon(
+                                Icons.refresh,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              label: Text(
+                                uploadFailed ? 'Retry upload' : 'Retry send',
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    )
-                  : child,
+                      ),
+                    ),
+                  ],
+                )
+              : child,
         ),
       ),
     );

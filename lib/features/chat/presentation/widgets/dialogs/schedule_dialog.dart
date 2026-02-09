@@ -31,7 +31,10 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
               children: [
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Iconsax.close_circle_copy, color: AppColors.textPrimary),
+                  child: const Icon(
+                    Iconsax.close_circle_copy,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ],
             ),
@@ -125,7 +128,10 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Iconsax.clock_copy, color: AppColors.textPrimary),
+                    const Icon(
+                      Iconsax.clock_copy,
+                      color: AppColors.textPrimary,
+                    ),
                     const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

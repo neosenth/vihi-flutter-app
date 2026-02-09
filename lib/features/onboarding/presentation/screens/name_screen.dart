@@ -45,9 +45,9 @@ class _NameScreenState extends ConsumerState<NameScreen> {
         context.go(AppRoutes.onboardingDob);
       }
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
       }
     });
 
@@ -66,10 +66,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
               children: [
                 const SizedBox(height: AppSpacing.md),
                 // Progress bar
-                const OnboardingProgressBar(
-                  currentStep: 0,
-                  totalSteps: 4,
-                ),
+                const OnboardingProgressBar(currentStep: 0, totalSteps: 4),
                 const SizedBox(height: AppSpacing.xxl),
                 // Title
                 Text(
@@ -81,7 +78,9 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: isKeyboardVisible ? AppSpacing.xl : AppSpacing.xxl),
+                SizedBox(
+                  height: isKeyboardVisible ? AppSpacing.xl : AppSpacing.xxl,
+                ),
                 // First name
                 VihiClearableTextField(
                   label: context.l10n.firstName,
@@ -110,7 +109,11 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                     return null;
                   },
                 ),
-                SizedBox(height: isKeyboardVisible ? AppSpacing.xl : MediaQuery.of(context).size.height * 0.25),
+                SizedBox(
+                  height: isKeyboardVisible
+                      ? AppSpacing.xl
+                      : MediaQuery.of(context).size.height * 0.25,
+                ),
                 // Continue button
                 VihiButton(
                   text: context.l10n.continueButton,
@@ -118,7 +121,9 @@ class _NameScreenState extends ConsumerState<NameScreen> {
                   onPressed: _isValid
                       ? () {
                           if (_formKey.currentState!.validate()) {
-                            ref.read(onboardingProvider.notifier).saveName(
+                            ref
+                                .read(onboardingProvider.notifier)
+                                .saveName(
                                   _firstNameController.text,
                                   _lastNameController.text,
                                 );

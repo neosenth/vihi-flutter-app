@@ -84,7 +84,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.go(AppRoutes.feed),
         ),
         title: Text(
@@ -113,7 +116,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 autofocus: true,
                 maxLength: 150,
                 onChanged: _onQueryChanged,
-                style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: AppColors.textPrimary,
+                ),
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: context.l10n.search,
@@ -135,7 +141,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                           ),
                           onPressed: () {
                             _searchController.clear();
-                            ref.read(userSearchProvider.notifier).clearSuggestions();
+                            ref
+                                .read(userSearchProvider.notifier)
+                                .clearSuggestions();
                             ref.read(userSearchProvider.notifier).search('');
                             setState(() {});
                           },
@@ -256,22 +264,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         final item = searchState.results[index];
         return switch (item) {
           DiscoverResultUser(:final user) => _UserTile(
-              user: user,
-              isFollowing: searchState.followingIds.contains(user.id),
-              isLoading: searchState.followLoadingIds.contains(user.id),
-              onFollowTap: () {
-                ref.read(userSearchProvider.notifier).toggleFollow(user);
-              },
-            ),
+            user: user,
+            isFollowing: searchState.followingIds.contains(user.id),
+            isLoading: searchState.followLoadingIds.contains(user.id),
+            onFollowTap: () {
+              ref.read(userSearchProvider.notifier).toggleFollow(user);
+            },
+          ),
           DiscoverResultVideo(:final video) => _VideoTile(
-              video: video,
-              onTap: () =>
-                  context.push(AppRoutes.viewProfileWithUser(video.userId)),
-            ),
+            video: video,
+            onTap: () =>
+                context.push(AppRoutes.viewProfileWithUser(video.userId)),
+          ),
           DiscoverResultHashtag(:final hashtag) => _HashtagTile(
-              hashtag: hashtag,
-              onTap: () => _onHashtagTap(hashtag),
-            ),
+            hashtag: hashtag,
+            onTap: () => _onHashtagTap(hashtag),
+          ),
         };
       },
     );

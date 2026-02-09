@@ -86,7 +86,9 @@ class PermissionService {
   }
 
   static String _deniedMessageForKind(
-      BuildContext context, PermissionKind kind) {
+    BuildContext context,
+    PermissionKind kind,
+  ) {
     final l10n = context.l10n;
     switch (kind) {
       case PermissionKind.camera:
@@ -120,7 +122,9 @@ class PermissionService {
   }
 
   static Future<bool> _requestSystemPermission(
-      BuildContext context, PermissionKind kind) async {
+    BuildContext context,
+    PermissionKind kind,
+  ) async {
     switch (kind) {
       case PermissionKind.camera:
         final result = await Permission.camera.request();
@@ -222,9 +226,7 @@ class PermissionService {
 
     if (!context.mounted) return;
     final newStatus = await _statusForKind(kind);
-    if (newStatus != null &&
-        newStatus.isPermanentlyDenied &&
-        context.mounted) {
+    if (newStatus != null && newStatus.isPermanentlyDenied && context.mounted) {
       await AppAlertDialog.show(
         context,
         title: _deniedTitleForKind(context, kind),

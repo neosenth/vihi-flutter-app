@@ -47,7 +47,10 @@ class FileMessageBubble extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Iconsax.document_copy, color: AppColors.primary),
+                  child: const Icon(
+                    Iconsax.document_copy,
+                    color: AppColors.primary,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -98,7 +101,11 @@ class FileMessageBubble extends StatelessWidget {
                   child: Center(
                     child: TextButton.icon(
                       onPressed: onRetry,
-                      icon: const Icon(Icons.refresh, color: Colors.black87, size: 20),
+                      icon: const Icon(
+                        Icons.refresh,
+                        color: Colors.black87,
+                        size: 20,
+                      ),
                       label: Text(
                         uploadFailed ? 'Retry upload' : 'Retry send',
                         style: const TextStyle(color: Colors.black87),
@@ -113,4 +120,3 @@ class FileMessageBubble extends StatelessWidget {
     );
   }
 }
-

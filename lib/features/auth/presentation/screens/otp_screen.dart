@@ -109,7 +109,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                         margin: const EdgeInsets.only(bottom: AppSpacing.xl),
                         decoration: BoxDecoration(
                           color: AppColors.backgroundSecondary,
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusLg,
+                          ),
                         ),
                         child: const Center(
                           child: Icon(
@@ -190,10 +192,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   phoneAuthState.error!,
-                  style: const TextStyle(
-                    color: AppColors.error,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: AppColors.error, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -216,9 +215,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             .read(phoneAuthProvider.notifier)
                             .sendOtp(widget.phoneNumber);
                         if (!mounted) return;
-                        final seconds = ref
-                            .read(phoneAuthProvider)
-                            .retryAfterSeconds ?? 30;
+                        final seconds =
+                            ref.read(phoneAuthProvider).retryAfterSeconds ?? 30;
                         _startResendTimer(initialSeconds: seconds);
                       },
                       child: Text(
@@ -261,4 +259,3 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     );
   }
 }
-

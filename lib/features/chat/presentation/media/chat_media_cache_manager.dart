@@ -10,14 +10,13 @@ class ChatMediaCacheManager extends CacheManager {
   static final ChatMediaCacheManager instance = ChatMediaCacheManager._();
 
   ChatMediaCacheManager._()
-      : super(
-          Config(
-            cacheKey,
-            // Keep long enough for offline chat usage.
-            stalePeriod: const Duration(days: 30),
-            // Bound disk usage. CacheManager evicts least-recently-used entries.
-            maxNrOfCacheObjects: 2000,
-          ),
-        );
+    : super(
+        Config(
+          cacheKey,
+          // Keep long enough for offline chat usage.
+          stalePeriod: const Duration(days: 30),
+          // Bound disk usage. CacheManager evicts least-recently-used entries.
+          maxNrOfCacheObjects: 2000,
+        ),
+      );
 }
-

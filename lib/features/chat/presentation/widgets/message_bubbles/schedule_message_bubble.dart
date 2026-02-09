@@ -45,7 +45,11 @@ class ScheduleMessageBubble extends StatelessWidget {
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Iconsax.clock_copy, color: Colors.white, size: 30),
+            child: const Icon(
+              Iconsax.clock_copy,
+              color: Colors.white,
+              size: 30,
+            ),
           ),
           const SizedBox(height: 16),
           Text(

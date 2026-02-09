@@ -4,11 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 
 /// Button variants matching the UI design
-enum VihiButtonVariant {
-  filled,
-  outlined,
-  text,
-}
+enum VihiButtonVariant { filled, outlined, text }
 
 /// Primary button widget with different variants
 class VihiButton extends StatelessWidget {
@@ -75,7 +71,9 @@ class VihiButton extends StatelessWidget {
         button = OutlinedButton(
           onPressed: isDisabled ? null : onPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: isDisabled ? AppColors.buttonTextDisabled : AppColors.primary,
+            foregroundColor: isDisabled
+                ? AppColors.buttonTextDisabled
+                : AppColors.primary,
             side: BorderSide(
               color: isDisabled ? AppColors.buttonDisabled : AppColors.primary,
               width: 1.5,
@@ -148,10 +146,7 @@ class VihiSocialButton extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Text(
               text,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
           ],
         ),
@@ -159,4 +154,3 @@ class VihiSocialButton extends StatelessWidget {
     );
   }
 }
-

@@ -2,11 +2,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Environment configuration
-enum Environment {
-  development,
-  staging,
-  production,
-}
+enum Environment { development, staging, production }
 
 /// App configuration
 class AppConfig {
@@ -14,6 +10,7 @@ class AppConfig {
   final String apiBaseUrl;
   final String appName;
   final bool enableLogging;
+
   /// When true, log request and response bodies for all API calls (env: LOG_API_REQUESTS, default false).
   final bool enableApiRequestLogging;
 

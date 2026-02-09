@@ -32,11 +32,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _fullNameController = TextEditingController(text: 'Rahul Singh');
     _usernameController = TextEditingController(text: '@rahul_singh');
     _genderController = TextEditingController(text: 'Male');
-    _bioController = TextEditingController(
-      text: 'Certified electrician, quick fixes and clean work.',
-    )..addListener(() {
-        setState(() {});
-      });
+    _bioController =
+        TextEditingController(
+          text: 'Certified electrician, quick fixes and clean work.',
+        )..addListener(() {
+          setState(() {});
+        });
     _phoneController = TextEditingController(text: '+91 9876543210');
   }
 
@@ -58,7 +59,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
@@ -194,15 +198,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       controller: _bioController,
                       maxLines: 3,
                       maxLength: _bioMaxLength,
-                      buildCounter: (
-                        context, {
-                        required int currentLength,
-                        required bool isFocused,
-                        required int? maxLength,
-                      }) {
-                        // Counter is already shown above; hide the default one.
-                        return const SizedBox.shrink();
-                      },
+                      buildCounter:
+                          (
+                            context, {
+                            required int currentLength,
+                            required bool isFocused,
+                            required int? maxLength,
+                          }) {
+                            // Counter is already shown above; hide the default one.
+                            return const SizedBox.shrink();
+                          },
                       decoration: InputDecoration(
                         labelText: context.l10n.bioAbout,
                         alignLabelWithHint: true,
@@ -301,4 +306,3 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 }
-

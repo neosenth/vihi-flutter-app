@@ -117,4 +117,3 @@ class AppTypography {
     color: AppColors.textTertiary,
   );
 }
-

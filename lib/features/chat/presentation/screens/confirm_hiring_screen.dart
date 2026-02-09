@@ -124,7 +124,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                Iconsax.check_copy,
+                                Iconsax.tick_circle_copy,
                                 color: Colors.white,
                                 size: 70,
                               ),
@@ -142,7 +142,9 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                 child: Column(
                   children: [
                     Text(
-                      widget.isJobSeeker ? context.l10n.youAreHired : context.l10n.hiredExclamation,
+                      widget.isJobSeeker
+                          ? context.l10n.youAreHired
+                          : context.l10n.hiredExclamation,
                       style: const TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.bold,
@@ -192,8 +194,8 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       ),
                       elevation: 0,
                     ),
-child: Text(
-                    context.l10n.continueToChat,
+                    child: Text(
+                      context.l10n.continueToChat,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

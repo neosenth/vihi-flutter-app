@@ -30,19 +30,23 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
       // Only push to OTP when we're on the phone screen and otpSent just became true (after sendOtp success).
       // When user is on OTP screen (resend), the top route is /otp, so we don't push again.
-      final config = ref.read(appRouterProvider).routerDelegate.currentConfiguration;
+      final config = ref
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration;
       final topMatch = config.matches.isNotEmpty ? config.matches.last : null;
       final topPath = topMatch?.matchedLocation ?? '';
-      final isOnPhoneScreen = topPath == AppRoutes.phone || topPath == '${AppRoutes.phone}/';
+      final isOnPhoneScreen =
+          topPath == AppRoutes.phone || topPath == '${AppRoutes.phone}/';
       if (isOnPhoneScreen &&
           (previous?.otpSent != true && next.otpSent == true) &&
           _phoneNumber != null) {
         context.push(AppRoutes.otp, extra: _phoneNumber!.completeNumber);
       }
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
       }
     });
 
@@ -74,7 +78,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                         margin: const EdgeInsets.only(bottom: AppSpacing.xl),
                         decoration: BoxDecoration(
                           color: AppColors.backgroundSecondary,
-                          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusLg,
+                          ),
                         ),
                         child: const Center(
                           child: Icon(
@@ -171,10 +177,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   'https://www.google.com/favicon.ico',
                   width: 24,
                   height: 24,
-                  errorBuilder: (context, error, stackTrace) => const Icon(
-                    Iconsax.mobile_copy,
-                    size: 24,
-                  ),
+                  errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Iconsax.mobile_copy, size: 24),
                 ),
                 isLoading: ref.watch(googleAuthProvider).isLoading,
                 onPressed: () {
@@ -189,4 +193,3 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     );
   }
 }
-

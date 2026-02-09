@@ -57,11 +57,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
   void _generateSuggestions(String firstName, String lastName) {
     final base = '${firstName.toLowerCase()}_${lastName.toLowerCase()}';
     setState(() {
-      _suggestions = [
-        base,
-        '$base.123',
-        '${base}1',
-      ];
+      _suggestions = [base, '$base.123', '${base}1'];
     });
   }
 
@@ -95,9 +91,15 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                     color: AppColors.backgroundSecondary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Iconsax.camera_copy, color: AppColors.primary),
+                  child: const Icon(
+                    Iconsax.camera_copy,
+                    color: AppColors.primary,
+                  ),
                 ),
-                title: const Text('Camera', style: TextStyle(fontWeight: FontWeight.w500)),
+                title: const Text(
+                  'Camera',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
@@ -108,9 +110,15 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                     color: AppColors.backgroundSecondary,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Iconsax.gallery_copy, color: AppColors.primary),
+                  child: const Icon(
+                    Iconsax.gallery_copy,
+                    color: AppColors.primary,
+                  ),
                 ),
-                title: const Text('Gallery', style: TextStyle(fontWeight: FontWeight.w500)),
+                title: const Text(
+                  'Gallery',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
               const SizedBox(height: 8),
@@ -173,8 +181,9 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
     });
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
-      final isAvailable =
-          await ref.read(onboardingProvider.notifier).checkUsername(value);
+      final isAvailable = await ref
+          .read(onboardingProvider.notifier)
+          .checkUsername(value);
       if (mounted) {
         setState(() {
           _isUsernameAvailable = isAvailable;
@@ -200,9 +209,9 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
         context.push(AppRoutes.onboardingPermissions);
       }
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
       }
     });
 
@@ -219,10 +228,7 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
             children: [
               const SizedBox(height: AppSpacing.md),
               // Progress bar
-              const OnboardingProgressBar(
-                currentStep: 2,
-                totalSteps: 4,
-              ),
+              const OnboardingProgressBar(currentStep: 2, totalSteps: 4),
               const SizedBox(height: AppSpacing.xxl),
               // Title
               Text(
@@ -234,7 +240,9 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: isKeyboardVisible ? AppSpacing.lg : AppSpacing.xl),
+              SizedBox(
+                height: isKeyboardVisible ? AppSpacing.lg : AppSpacing.xl,
+              ),
               // Profile picture
               Center(
                 child: GestureDetector(
@@ -287,7 +295,9 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: isKeyboardVisible ? AppSpacing.lg : AppSpacing.xl),
+              SizedBox(
+                height: isKeyboardVisible ? AppSpacing.lg : AppSpacing.xl,
+              ),
               // Subtitle
               Text(
                 context.l10n.username,
@@ -333,15 +343,15 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                           ),
                         )
                       : _usernameController.text.isNotEmpty
-                          ? Icon(
-                              _isUsernameAvailable
-                                  ? Iconsax.tick_circle_copy
-                                  : Iconsax.close_circle_copy,
-                              color: _isUsernameAvailable
-                                  ? AppColors.success
-                                  : AppColors.error,
-                            )
-                          : null,
+                      ? Icon(
+                          _isUsernameAvailable
+                              ? Iconsax.tick_circle_copy
+                              : Iconsax.close_circle_copy,
+                          color: _isUsernameAvailable
+                              ? AppColors.success
+                              : AppColors.error,
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -386,15 +396,21 @@ class _ProfilePictureScreenState extends ConsumerState<ProfilePictureScreen> {
                     );
                   }).toList(),
                 ),
-              SizedBox(height: isKeyboardVisible ? AppSpacing.xxl : MediaQuery.of(context).size.height * 0.15),
+              SizedBox(
+                height: isKeyboardVisible
+                    ? AppSpacing.xxl
+                    : MediaQuery.of(context).size.height * 0.15,
+              ),
               // Continue button
               VihiButton(
                 text: context.l10n.continueButton,
                 isLoading: onboardingState.isLoading,
-                onPressed: _usernameController.text.isNotEmpty &&
-                        _isUsernameAvailable
+                onPressed:
+                    _usernameController.text.isNotEmpty && _isUsernameAvailable
                     ? () {
-                        ref.read(onboardingProvider.notifier).saveProfilePicture(
+                        ref
+                            .read(onboardingProvider.notifier)
+                            .saveProfilePicture(
                               username: _usernameController.text,
                               imageFile: _selectedImage,
                             );

@@ -133,10 +133,10 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
                   const SizedBox(width: 8),
                   _FilterPill(
                     label: 'This Month',
-                    isSelected:
-                        _selectedFilter == JobHistoryFilter.thisMonth,
+                    isSelected: _selectedFilter == JobHistoryFilter.thisMonth,
                     onTap: () => setState(
-                        () => _selectedFilter = JobHistoryFilter.thisMonth),
+                      () => _selectedFilter = JobHistoryFilter.thisMonth,
+                    ),
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -144,10 +144,10 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
                   const SizedBox(width: 8),
                   _FilterPill(
                     label: 'Completed',
-                    isSelected:
-                        _selectedFilter == JobHistoryFilter.completed,
+                    isSelected: _selectedFilter == JobHistoryFilter.completed,
                     onTap: () => setState(
-                        () => _selectedFilter = JobHistoryFilter.completed),
+                      () => _selectedFilter = JobHistoryFilter.completed,
+                    ),
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,

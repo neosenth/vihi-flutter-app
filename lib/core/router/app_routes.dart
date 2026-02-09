@@ -24,6 +24,7 @@ class AppRoutes {
   // Profile & settings
   static const String settings = '/settings';
   static const String viewProfile = '/viewProfile';
+
   /// Path pattern for deep link: view user profile. Use [viewProfileWithUser] to build.
   /// [userId] must be the stable user ID (UUID); do not use username (see docs/USER_ID_AS_IDENTIFIER.md).
   static const String viewProfilePath = '/viewProfile/:userId';
@@ -35,6 +36,7 @@ class AppRoutes {
 
   // Chat
   static const String chat = '/chat';
+
   /// Path pattern for deep link: open chat with user. Use [chatWithUser] to build.
   /// [userId] must be the stable user ID (UUID); do not use username.
   static const String chatPath = '/chat/:userId';
@@ -47,5 +49,6 @@ class AppRoutes {
   // Create post
   static const String addPost = '/addPost';
   static const String editPost = '/editPost';
+  static const String chooseThumbnail = '/chooseThumbnail';
   static const String newJobPost = '/newJobPost';
 }

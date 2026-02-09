@@ -86,7 +86,11 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
     final result = await repository.search(query: trimmed);
 
     if (result.isSuccess && result.data != null) {
-      state = state.copyWith(isLoading: false, results: result.data!, error: null);
+      state = state.copyWith(
+        isLoading: false,
+        results: result.data!,
+        error: null,
+      );
     } else {
       state = state.copyWith(
         isLoading: false,
@@ -171,4 +175,6 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
 
 /// Provider for the user search notifier
 final userSearchProvider =
-    NotifierProvider<UserSearchNotifier, UserSearchState>(UserSearchNotifier.new);
+    NotifierProvider<UserSearchNotifier, UserSearchState>(
+      UserSearchNotifier.new,
+    );
