@@ -191,7 +191,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   }
 
   Widget _withExitGuard(Widget child) {
-    // Use PopScope for Android predictive back support (SDK 34+).
+    // Same method as shell back: PopScope so back asks for confirmation, then
+    // cleanup on exit (discardDraftAndCleanupEverything + pop).
     const overlay = SystemUiOverlayStyle(
       statusBarColor: Colors.black,
       statusBarIconBrightness: Brightness.light,
@@ -284,7 +285,17 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
       ),
       textEditor: const TextEditorConfigs(initFontSize: 24.0),
       designMode: ImageEditorDesignMode.material,
-      cropRotateEditor: const CropRotateEditorConfigs(),
+      cropRotateEditor: CropRotateEditorConfigs(
+        initAspectRatio: 9 / 16,
+        aspectRatios: const [
+          AspectRatioItem(text: '9:16', value: 9 / 16),
+        ],
+        tools: const [
+          CropRotateTool.rotate,
+          CropRotateTool.flip,
+          CropRotateTool.reset,
+        ],
+      ),
       videoEditor: const VideoEditorConfigs(
         initialMuted: false,
         initialPlay: true,
@@ -851,6 +862,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   void dispose() {
     _videoController?.dispose();
     _updateClipsNotifier.dispose();
+    // Ensure export state is cleared on any exit (e.g. back without confirm, or after confirm).
+    ref.read(videoExportProvider.notifier).reset();
     super.dispose();
   }
 
@@ -895,11 +908,42 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     );
   }
 
+  /// Generates a single preview thumbnail from the edited source (trim midpoint)
+  /// so the description screen can show a fresh cover. Called each time we go to description.
+  Future<void> _generatePreviewThumbnailForDescription() async {
+    if (_segments.isEmpty) return;
+    try {
+      final segment = _segments.first;
+      final midpointSeconds = ((_startValue + _endValue) / 2).clamp(0.0, segment.totalDuration.inSeconds.toDouble());
+      final timestamp = Duration(milliseconds: (midpointSeconds * 1000).toInt());
+      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
+        pve.ThumbnailConfigs(
+          video: pve.EditorVideo.file(segment.file),
+          outputSize: const Size(180, 320),
+          timestamps: [timestamp],
+        ),
+      );
+      if (thumbs.isEmpty || !mounted) return;
+      final dir = await getTemporaryDirectory();
+      final path = '${dir.path}/preview_thumb_${DateTime.now().millisecondsSinceEpoch}.png';
+      final file = File(path);
+      await file.writeAsBytes(thumbs.first);
+      if (!mounted) return;
+      ref.read(createPostDraftProvider.notifier).setPreviewThumbnailFile(file);
+    } catch (e) {
+      debugPrint('Preview thumbnail generation failed: $e');
+    }
+  }
+
   Future<void> _generateVideo(CompleteParameters parameters) async {
-    // Start export in background and navigate immediately.
     final sourceFile = await widget.asset.file;
     if (sourceFile == null) return;
 
+    // Generate a new preview cover for the description page (fresh each time, e.g. after back from editor).
+    await _generatePreviewThumbnailForDescription();
+    if (!mounted) return;
+
+    // Start export in background and navigate.
     unawaited(
       ref
           .read(videoExportProvider.notifier)
@@ -915,11 +959,11 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     );
 
     if (!mounted) return;
-    // When user returns from cover/details back to editor, re-enable Next.
+    // Push to Description first (flow: Edit → Description → Cover → Submit).
     unawaited(
       context
           .push(
-      AppRoutes.chooseThumbnail,
+      AppRoutes.newJobPost,
       extra: {'asset': widget.asset, 'isTask': widget.isTask},
           )
           .then((_) {

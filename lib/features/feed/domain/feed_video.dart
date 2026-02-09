@@ -10,6 +10,7 @@ class FeedVideo {
   final int likeCount;
   final int commentCount;
   final int shareCount;
+  final int saveCount;
   final bool isResolved;
   final String? error;
 
@@ -23,6 +24,7 @@ class FeedVideo {
     this.likeCount = 0,
     this.commentCount = 0,
     this.shareCount = 0,
+    this.saveCount = 0,
     this.isResolved = false,
     this.error,
   });
@@ -37,6 +39,7 @@ class FeedVideo {
     int? likeCount,
     int? commentCount,
     int? shareCount,
+    int? saveCount,
     bool? isResolved,
     String? error,
   }) {
@@ -50,6 +53,7 @@ class FeedVideo {
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
       shareCount: shareCount ?? this.shareCount,
+      saveCount: saveCount ?? this.saveCount,
       isResolved: isResolved ?? this.isResolved,
       error: error ?? this.error,
     );

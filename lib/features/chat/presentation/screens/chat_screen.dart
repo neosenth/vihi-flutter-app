@@ -287,6 +287,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _loadMessagesFromApi();
   }
 
+  /// Display name from participant: prefer firstName + lastName, else username, else short userId or "User".
+  static String _participantDisplayName(chatpb.Participant p) {
+    final first = p.firstName.trim();
+    final last = p.lastName.trim();
+    final full = [first, last].where((s) => s.isNotEmpty).join(' ').trim();
+    if (full.isNotEmpty) return full;
+    final username = p.username;
+    if (username.isNotEmpty) return username;
+    final userId = p.userId;
+    if (userId.isEmpty) return 'User';
+    return userId.length > 12 ? '${userId.substring(0, 8)}…' : userId;
+  }
+
   Future<void> _resolveConversationAndLoadMessages() async {
     final otherUserId = widget.otherUserId!.trim();
     if (_resolveConversationInProgress || otherUserId.isEmpty) return;
@@ -310,12 +323,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final result = await repo.getOrCreateConversation(otherUserId);
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
-      final cid = result.data!.conversation.id;
+      final conv = result.data!.conversation;
+      final cid = conv.id;
       ref.read(chatMessagesCacheProvider.notifier).copyKey(userKey, cid);
+      final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+      chatpb.Participant? otherParticipant;
+      for (final p in conv.participants) {
+        if (p.userId != currentUserId) {
+          otherParticipant = p;
+          break;
+        }
+      }
+      final resolvedName = otherParticipant != null
+          ? _participantDisplayName(otherParticipant)
+          : null;
       setState(() {
         _resolvedConversationId = cid;
         _resolveConversationInProgress = false;
         _resolveConversationError = null;
+        if (_engineerName == 'User' && resolvedName != null && resolvedName.isNotEmpty) {
+          _engineerName = resolvedName;
+        }
       });
       _loadMessagesFromApi();
     } else {

@@ -4,7 +4,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../domain/feed_video.dart';
 
-/// Right-side action column (like, comment, share) TikTok-style.
+/// Right-side action column (like, comment, share, save) TikTok-style.
+/// When callbacks are null, buttons are shown disabled (greyed, no action).
 class FeedActionsColumn extends StatelessWidget {
   const FeedActionsColumn({
     super.key,
@@ -12,12 +13,14 @@ class FeedActionsColumn extends StatelessWidget {
     this.onLike,
     this.onComment,
     this.onShare,
+    this.onSave,
   });
 
   final FeedVideo video;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
   final VoidCallback? onShare;
+  final VoidCallback? onSave;
 
   static String _formatCount(int n) {
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
@@ -33,6 +36,7 @@ class FeedActionsColumn extends StatelessWidget {
         _ActionButton(
           icon: Iconsax.heart_copy,
           label: _formatCount(video.likeCount),
+          enabled: onLike != null,
           onTap: () {
             HapticFeedback.lightImpact();
             onLike?.call();
@@ -42,6 +46,7 @@ class FeedActionsColumn extends StatelessWidget {
         _ActionButton(
           icon: Iconsax.message_copy,
           label: _formatCount(video.commentCount),
+          enabled: onComment != null,
           onTap: () {
             HapticFeedback.lightImpact();
             onComment?.call();
@@ -51,9 +56,20 @@ class FeedActionsColumn extends StatelessWidget {
         _ActionButton(
           icon: Iconsax.share_copy,
           label: _formatCount(video.shareCount),
+          enabled: onShare != null,
           onTap: () {
             HapticFeedback.lightImpact();
             onShare?.call();
+          },
+        ),
+        const SizedBox(height: 16),
+        _ActionButton(
+          icon: Iconsax.bookmark_copy,
+          label: _formatCount(video.saveCount),
+          enabled: onSave != null,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onSave?.call();
           },
         ),
       ],
@@ -64,25 +80,30 @@ class FeedActionsColumn extends StatelessWidget {
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final bool enabled;
+  final VoidCallback? onTap;
 
   const _ActionButton({
     required this.icon,
     required this.label,
-    required this.onTap,
+    this.enabled = true,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = enabled ? Colors.white : Colors.white.withValues(alpha: 0.4);
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
+      behavior: HitTestBehavior.opaque,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 32),
+          Icon(icon, color: color, size: 32),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(color: Colors.white, fontSize: 12),
+            style: TextStyle(color: color, fontSize: 12),
           ),
         ],
       ),

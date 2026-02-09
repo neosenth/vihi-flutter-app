@@ -36,6 +36,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get search => 'खोजें';
 
   @override
+  String get home => 'होम';
+
+  @override
   String get discover => 'अन्वेषण';
 
   @override
@@ -541,4 +544,21 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
+
+  @override
+  String get stopExportTitle => 'एक्सपोर्ट रोकें?';
+
+  @override
+  String get backToEditorExportMessage =>
+      'यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?';
+
+  @override
+  String get backExportGoBackMessage =>
+      'यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?';
+
+  @override
+  String get goBack => 'वापस जाएं';
+
+  @override
+  String get stay => 'रुकें';
 }

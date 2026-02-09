@@ -14,6 +14,7 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
@@ -22,10 +23,14 @@ class ChooseThumbnailScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
   final bool isTask;
 
+  /// When true, opened from description page "Change cover"; primary action is Done (pop) not Next (go to submit).
+  final bool fromDescription;
+
   const ChooseThumbnailScreen({
     super.key,
     required this.asset,
     this.isTask = false,
+    this.fromDescription = false,
   });
 
   @override
@@ -441,8 +446,14 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     }
   }
 
-  Future<void> _editVideo() async {
-    // Invalidate export + selected cover, but keep details (description/location).
+  Future<void> _editVideoWithConfirmation() async {
+    final export = ref.read(videoExportProvider);
+    if (export.isExporting) {
+      final goBack = await _showBackConfirmation();
+      if (!goBack || !mounted) return;
+      ref.read(videoExportProvider.notifier).reset();
+    }
+    _invalidatePreGeneratedCovers();
     await ref
         .read(createPostDraftProvider.notifier)
         .cleanupMediaOutputsButKeepDetails();
@@ -453,14 +464,57 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     );
   }
 
-  Future<void> _backToEditorCleanup() async {
-    // User is navigating backwards in the flow: stop/cleanup export outputs so
-    // we don't keep rendering or keep temp artifacts around.
+  Future<bool> _showBackConfirmation() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: Text(
+          l10n?.stopExportTitle ?? 'Stop export?',
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: Text(
+          l10n?.backExportGoBackMessage ??
+              'If you go back, export will be stopped and you\'ll need to export '
+                  'again. Continue?',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n?.stay ?? 'Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: Text(l10n?.goBack ?? 'Go back'),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
+  Future<void> _handleBack() async {
+    final export = ref.read(videoExportProvider);
+    if (export.isExporting) {
+      final goBack = await _showBackConfirmation();
+      if (!goBack || !mounted) return;
+      ref.read(videoExportProvider.notifier).reset();
+    }
+    _invalidatePreGeneratedCovers();
     await ref
         .read(createPostDraftProvider.notifier)
         .cleanupMediaOutputsButKeepDetails();
     if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  void _doneFromDescription() {
+    _prunePreGeneratedCoversKeepSelected();
+    context.pop();
   }
 
   void _next() {
@@ -502,6 +556,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
     final canContinue =
         exportReady && _selectedThumbFile != null;
+    final canDoneFromDescription =
+        widget.fromDescription && exportReady;
 
     const overlay = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -517,8 +573,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-          _invalidatePreGeneratedCovers();
-          _backToEditorCleanup();
+          _handleBack();
         },
         child: Scaffold(
         backgroundColor: Colors.black,
@@ -529,17 +584,11 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
           title: const Text('Choose cover'),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () {
-              _invalidatePreGeneratedCovers();
-              _backToEditorCleanup();
-            },
+            onPressed: _handleBack,
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                _invalidatePreGeneratedCovers();
-                _editVideo();
-              },
+              onPressed: _editVideoWithConfirmation,
               child: const Text(
                 'Edit video',
                 style: TextStyle(color: Colors.white),
@@ -686,7 +735,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: canContinue ? _next : null,
+                  onPressed: widget.fromDescription
+                      ? (canDoneFromDescription ? _doneFromDescription : null)
+                      : (canContinue ? _next : null),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
@@ -695,7 +746,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text('Next'),
+                  child: Text(widget.fromDescription ? 'Done' : 'Next'),
                 ),
               ),
             ),

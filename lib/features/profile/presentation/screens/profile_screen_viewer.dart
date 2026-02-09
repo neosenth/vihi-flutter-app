@@ -6,13 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/viewer_profile_provider.dart';
+import '../widgets/profile_videos_grid.dart';
 
 class ProfileScreenViewer extends ConsumerStatefulWidget {
   const ProfileScreenViewer({super.key, this.userId});
@@ -258,7 +258,19 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                     height: 34,
                     child: OutlinedButton(
                       onPressed: () {
-                        context.push(AppRoutes.chatWithUser(profile.userId));
+                        final queryParams = <String, String>{
+                          'userName': profile.displayName,
+                        };
+                        if (profile.avatarUrl != null &&
+                            profile.avatarUrl!.isNotEmpty) {
+                          queryParams['userAvatar'] = profile.avatarUrl!;
+                        }
+                        context.push(
+                          Uri(
+                            path: '/chat/${profile.userId}',
+                            queryParameters: queryParams,
+                          ).toString(),
+                        );
                       },
                       style: OutlinedButton.styleFrom(
                         backgroundColor: const Color(0xFFE9ECEF),
@@ -358,7 +370,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _PostsGrid(),
+                      ProfileVideosGrid(userId: profile.userId, username: profile.displayName),
                       Center(
                         child: Text(
                           'Jobs Done',
@@ -652,163 +664,3 @@ const List<_Review> _reviews = [
   ),
 ];
 
-class _PostPager extends StatelessWidget {
-  final int initialIndex;
-  final List<String> counts;
-
-  const _PostPager({required this.initialIndex, required this.counts});
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = PageController(initialPage: initialIndex);
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('Posts', style: TextStyle(color: Colors.white)),
-      ),
-      body: PageView.builder(
-        controller: controller,
-        scrollDirection: Axis.vertical,
-        itemCount: 9,
-        itemBuilder: (context, index) {
-          return Center(
-            child: AspectRatio(
-              aspectRatio: 9 / 16,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(color: Colors.grey[800]),
-                    const Center(
-                      child: Icon(
-                        Iconsax.play_circle_copy,
-                        size: 80,
-                        color: Colors.white70,
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 16,
-                      left: 16,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Iconsax.play_copy,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              counts[index % counts.length],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _PostsGrid extends StatelessWidget {
-  final List<String> _dummyCounts = const [
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-  ];
-
-  const _PostsGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 130 / 201,
-      ),
-      itemCount: 9,
-      itemBuilder: (context, index) {
-        return GestureDetector(
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) =>
-                    _PostPager(initialIndex: index, counts: _dummyCounts),
-              ),
-            );
-          },
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Container(color: Colors.grey[300]),
-                Positioned(
-                  bottom: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Iconsax.play_circle_copy,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _dummyCounts[index % _dummyCounts.length],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}

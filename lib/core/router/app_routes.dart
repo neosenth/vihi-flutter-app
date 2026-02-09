@@ -53,4 +53,12 @@ class AppRoutes {
   static const String chooseThumbnail = '/chooseThumbnail';
   static const String postLocationPicker = '/postLocationPicker';
   static const String newJobPost = '/newJobPost';
+
+  /// Full-screen video preview (e.g. exported post video). Extra: path (String).
+  static const String videoPreview = '/videoPreview';
+
+  /// User profile videos full-screen player. Pass [userId] and [initialIndex] via [userVideosWith].
+  /// Extra: {'initialIndex': int}.
+  static const String userVideosPath = '/user/:userId/videos';
+  static String userVideosWith(String userId) => '/user/$userId/videos';
 }

@@ -32,12 +32,14 @@ import '../../features/profile/presentation/screens/update_username_screen.dart'
 import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
+import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/edit_post_screen.dart';
 import '../../features/create_post/presentation/screens/choose_thumbnail_screen.dart';
 import '../../features/create_post/presentation/screens/new_post_screen.dart';
 import '../../features/create_post/presentation/screens/post_location_picker_screen.dart';
+import '../../features/create_post/presentation/screens/video_preview_screen.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -509,6 +511,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.userVideosPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? '';
+          final extra = state.extra as Map<String, dynamic>?;
+          final initialIndex = extra?['initialIndex'] as int? ?? 0;
+          final username = extra?['username'] as String? ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileVideoPlayerScreen(
+              userId: userId,
+              initialIndex: initialIndex,
+              username: username,
+            ),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.viewProfile,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
@@ -651,17 +672,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           AssetEntity? asset;
           bool isTask = false;
+          bool fromDescription = false;
           if (state.extra is Map) {
             final map = state.extra as Map;
             asset = map['asset'] as AssetEntity?;
             isTask = map['isTask'] ?? false;
+            fromDescription = map['fromDescription'] == true;
           } else if (state.extra is AssetEntity) {
             asset = state.extra as AssetEntity;
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ChooseThumbnailScreen(asset: asset!, isTask: isTask),
+            child: ChooseThumbnailScreen(
+              asset: asset!,
+              isTask: isTask,
+              fromDescription: fromDescription,
+            ),
           );
         },
       ),
@@ -682,7 +709,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           bool isTask = false;
           if (state.extra is Map) {
             final map = state.extra as Map;
-            extra = map['extra'];
+            // Submit: map has 'extra' (VideoEditMetadata). Description-first: map has 'asset'+'isTask'.
+            extra = map['extra'] ?? map;
             isTask = map['isTask'] ?? false;
           } else {
             extra = state.extra;
@@ -691,6 +719,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             context: context,
             state: state,
             child: NewPostScreen(extra: extra!, isTask: isTask),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.videoPreview,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final path = VideoPreviewScreen.pathFromExtra(state.extra);
+          return MaterialPage(
+            key: state.pageKey,
+            child: VideoPreviewScreen(
+              filePath: path ?? '',
+            ),
           );
         },
       ),

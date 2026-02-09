@@ -19,6 +19,10 @@ class CreatePostDraftState {
   // Media outputs
   final File? selectedThumbnailFile;
 
+  /// Preview thumbnail for description screen (one frame from edited source).
+  /// Regenerated each time user goes to description (e.g. after back from editor).
+  final File? previewThumbnailFile;
+
   // Temp files we created during the draft lifecycle (best-effort cleanup).
   final List<String> tempFilePaths;
 
@@ -30,6 +34,7 @@ class CreatePostDraftState {
     this.locationText = '',
     this.location,
     this.selectedThumbnailFile,
+    this.previewThumbnailFile,
     this.tempFilePaths = const [],
   });
 
@@ -43,6 +48,8 @@ class CreatePostDraftState {
     bool clearLocation = false,
     File? selectedThumbnailFile,
     bool clearSelectedThumbnailFile = false,
+    File? previewThumbnailFile,
+    bool clearPreviewThumbnailFile = false,
     List<String>? tempFilePaths,
   }) {
     return CreatePostDraftState(
@@ -55,6 +62,9 @@ class CreatePostDraftState {
       selectedThumbnailFile: clearSelectedThumbnailFile
           ? null
           : (selectedThumbnailFile ?? this.selectedThumbnailFile),
+      previewThumbnailFile: clearPreviewThumbnailFile
+          ? null
+          : (previewThumbnailFile ?? this.previewThumbnailFile),
       tempFilePaths: tempFilePaths ?? this.tempFilePaths,
     );
   }
@@ -118,6 +128,20 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     state = state.copyWith(clearSelectedThumbnailFile: true);
   }
 
+  void setPreviewThumbnailFile(File file) {
+    final path = file.path;
+    if (path.isEmpty) return;
+    final previousPath = state.previewThumbnailFile?.path;
+    if (previousPath != null && previousPath != path) {
+      try {
+        final f = File(previousPath);
+        if (f.existsSync()) f.deleteSync();
+      } catch (_) {}
+    }
+    registerTempFile(file);
+    state = state.copyWith(previewThumbnailFile: file);
+  }
+
   Future<void> _deleteFileIfExists(String path) async {
     if (path.isEmpty) return;
     try {
@@ -137,24 +161,31 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       await _deleteFileIfExists(thumbPath);
     }
 
-    // Delete exported video file (if any).
+    // Delete preview thumbnail (description screen cover).
+    final previewPath = state.previewThumbnailFile?.path ?? '';
+    if (previewPath.isNotEmpty) {
+      await _deleteFileIfExists(previewPath);
+    }
+
+    // Capture and delete exported video file (if any) before reset.
     final export = ref.read(videoExportProvider);
     final processedPath = export.processedFile?.path ?? '';
     if (processedPath.isNotEmpty) {
       await _deleteFileIfExists(processedPath);
     }
 
-    // Reset export provider state.
+    // Stop any running export immediately (abandon result; completion handler will delete temp file).
     ref.read(videoExportProvider.notifier).reset();
 
-    // Clear thumbnail + remove paths that no longer exist.
+    // Clear thumbnail + preview + remove paths that no longer exist.
     final kept = <String>[];
     for (final p in state.tempFilePaths) {
-      if (p == thumbPath || p == processedPath) continue;
+      if (p == thumbPath || p == previewPath || p == processedPath) continue;
       kept.add(p);
     }
     state = state.copyWith(
       clearSelectedThumbnailFile: true,
+      clearPreviewThumbnailFile: true,
       tempFilePaths: kept,
     );
   }

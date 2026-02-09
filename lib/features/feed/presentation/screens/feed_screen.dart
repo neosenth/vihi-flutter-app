@@ -108,10 +108,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     final videosAsync = ref.watch(feedVideosProvider(mode));
 
     ref.listen(videoPostProvider, (previous, next) {
-      final previousMedia = previous?.hlsUrl ?? previous?.localVideoPath;
-      final nextMedia = next.hlsUrl ?? next.localVideoPath;
-      if (nextMedia != null && nextMedia != previousMedia) {
-        _player.open(Media(nextMedia));
+      // Only auto-play when we have a streaming URL (hlsUrl). Do not play
+      // localVideoPath while upload is in progress (avoids video playing in background on feed).
+      final nextPlayableUrl = next.hlsUrl;
+      final previousPlayableUrl = previous?.hlsUrl;
+      if (nextPlayableUrl != null &&
+          nextPlayableUrl.isNotEmpty &&
+          nextPlayableUrl != previousPlayableUrl) {
+        _player.open(Media(nextPlayableUrl));
         _player.play();
       }
       if (previous?.isUploading == true && next.isUploading == false) {

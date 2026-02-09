@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
@@ -10,6 +13,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../providers/video_post_provider.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
@@ -44,11 +48,18 @@ class NewPostScreen extends ConsumerStatefulWidget {
     if (extra is VideoEditMetadata) {
       return (extra as VideoEditMetadata).asset;
     }
+    if (extra is Map) {
+      return (extra as Map)['asset'] as AssetEntity?;
+    }
     if (extra is AssetEntity) {
       return extra as AssetEntity;
     }
     return null;
   }
+
+  /// True when this screen is the description step (Edit → Description → Cover → Submit).
+  bool get isDescriptionFirstMode =>
+      metadata == null && asset != null;
 
   @override
   ConsumerState<NewPostScreen> createState() => _NewPostScreenState();
@@ -77,21 +88,88 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<void> _backCleanupIfExporting() async {
     if (_allowPop) return;
-    final export = ref.read(videoExportProvider);
-    if (!export.isExporting) {
-      setState(() => _allowPop = true);
+    // In description-first step: always confirm before going back to editor
+    // (whether export is still running or already ready). Then stop export
+    // and cleanup all exported/partial files and thumbnails.
+    if (widget.isDescriptionFirstMode) {
+      final goBack = await _showBackToEditorConfirmation();
+      if (!goBack || !mounted) return;
+      // Cleanup deletes all exported/partial files and thumbnails, then resets
+      // export (stops any running export immediately).
+      await ref
+          .read(createPostDraftProvider.notifier)
+          .cleanupMediaOutputsButKeepDetails();
       if (!mounted) return;
+      setState(() => _allowPop = true);
       Navigator.of(context).pop();
       return;
     }
-
-    // If export is still running and user goes back, stop/cleanup export outputs.
-    await ref
-        .read(createPostDraftProvider.notifier)
-        .cleanupMediaOutputsButKeepDetails();
-    if (!mounted) return;
+    // Submit step: allow pop without confirmation.
     setState(() => _allowPop = true);
+    if (!mounted) return;
     Navigator.of(context).pop();
+  }
+
+  Future<bool> _showBackToEditorConfirmation() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(l10n?.stopExportTitle ?? 'Stop export?'),
+        content: Text(
+          l10n?.backToEditorExportMessage ??
+              'If you go back to the editor, the current export will be stopped '
+                  'and you\'ll need to export again. Go back?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n?.stay ?? 'Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text(l10n?.goBack ?? 'Go back'),
+          ),
+        ],
+      ),
+    );
+    return result == true;
+  }
+
+  Future<void> _editVideoWithConfirmation() async {
+    if (ref.read(videoPostProvider).isUploading) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Upload in progress. Please wait before editing.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (widget.asset == null) return;
+    // In description-first step: always confirm, then cleanup and go to editor.
+    if (widget.isDescriptionFirstMode) {
+      final goBack = await _showBackToEditorConfirmation();
+      if (!goBack || !mounted) return;
+      await ref
+          .read(createPostDraftProvider.notifier)
+          .cleanupMediaOutputsButKeepDetails();
+      if (!mounted) return;
+    } else {
+      unawaited(
+        ref
+            .read(createPostDraftProvider.notifier)
+            .cleanupMediaOutputsButKeepDetails(),
+      );
+    }
+    if (!mounted) return;
+    context.go(
+      AppRoutes.editPost,
+      extra: {'asset': widget.asset!, 'isTask': widget.isTask},
+    );
   }
 
   @override
@@ -300,11 +378,50 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
   }
 
+  /// When export completes, replace the preview thumbnail with a frame from the
+  /// exported (edited) video so the description page shows the user's edits.
+  Future<void> _replacePreviewWithEditedThumbnail(File processedFile) async {
+    if (!processedFile.existsSync()) return;
+    try {
+      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
+        pve.ThumbnailConfigs(
+          video: pve.EditorVideo.file(processedFile),
+          outputSize: const Size(180, 320),
+          timestamps: [Duration.zero],
+        ),
+      );
+      if (thumbs.isEmpty || !mounted) return;
+      final dir = await getTemporaryDirectory();
+      final path =
+          '${dir.path}/preview_edited_${DateTime.now().millisecondsSinceEpoch}.png';
+      final file = File(path);
+      await file.writeAsBytes(thumbs.first);
+      if (!mounted) return;
+      ref.read(createPostDraftProvider.notifier).setPreviewThumbnailFile(file);
+      if (mounted) setState(() {});
+    } catch (_) {
+      // Ignore; keep showing the pre-export thumbnail
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final postState = ref.watch(videoPostProvider);
     final authState = ref.watch(authStateProvider).value;
+    final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
+    final isDescriptionFirst = widget.isDescriptionFirstMode;
+
+    // When export completes in description-first step, show a frame from the
+    // exported video so the thumbnail reflects the user's edits (trim, crop, filters).
+    if (isDescriptionFirst) {
+      ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
+        final wasExporting = prev?.isExporting ?? false;
+        if (wasExporting && !next.isExporting && next.processedFile != null) {
+          unawaited(_replacePreviewWithEditedThumbnail(next.processedFile!));
+        }
+      });
+    }
 
     return PopScope(
       canPop: _allowPop,
@@ -331,157 +448,283 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ),
           centerTitle: true,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          child: Column(
-            children: [
-              // Video Preview
-              Center(
-                child: Container(
-                  width: 200,
-                  child: AspectRatio(
-                    aspectRatio: 9 / 16,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: Column(
+                  children: [
+              // Export progress (description-first step only). Isolated in Consumer
+              // so progress updates don't rebuild the thumbnail and cause flashing.
+              if (isDescriptionFirst)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final export = ref.watch(videoExportProvider);
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            value: export.progress.clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor: Colors.grey.shade200,
+                            color: AppColors.primary,
                           ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            // Thumbnail-only preview (never crop; letterbox if needed)
-                            if (widget.metadata?.thumbnailFile != null)
-                              Image.file(
-                                widget.metadata!.thumbnailFile!,
-                                fit: BoxFit.contain,
-                              )
-                            else if (widget.video != null &&
-                                widget.video!.thumbnailUrl.isNotEmpty)
-                              Image.network(
-                                widget.video!.thumbnailUrl,
-                                fit: BoxFit.contain,
-                              )
-                            else if (widget.asset != null)
-                              AssetEntityImage(
-                                widget.asset!,
-                                fit: BoxFit.contain,
-                              )
-                            else
-                              Container(color: Colors.black),
-
-                            // "AI analysed" Badge (top-left)
-                            Positioned(
-                              top: 16,
-                              left: 16,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      Color(0xFFF44336),
-                                      Color(0xFF2196F3),
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  'AI analysed',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          export.isExporting
+                              ? 'Exporting… ${(export.progress * 100).toStringAsFixed(0)}%'
+                              : (export.error != null
+                                  ? 'Export failed'
+                                  : 'Export ready'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: export.error != null
+                                ? Colors.red
+                                : Colors.black54,
+                          ),
+                        ),
+                        if (export.error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              export.error!,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.red,
                               ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
+                          ),
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  },
+                ),
+              // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
+              Consumer(
+                builder: (context, ref, _) {
+                  final export = ref.watch(videoExportProvider);
+                  final canPlay = isDescriptionFirst &&
+                      !export.isExporting &&
+                      export.processedFile != null;
+                  final showLoader = isDescriptionFirst && export.isExporting;
+                  return GestureDetector(
+                    onTap: canPlay
+                        ? () => context.push(
+                              AppRoutes.videoPreview,
+                              extra: export.processedFile!.path,
+                            )
+                        : null,
+                    child: Center(
+                      key: const ValueKey('description_video_preview'),
+                      child: Container(
+                        width: 140,
+                        child: AspectRatio(
+                          aspectRatio: 9 / 16,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.1),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  // Thumbnail: selected cover first, then preview (description-first)
+                                  if (widget.metadata?.thumbnailFile != null)
+                                    Image.file(
+                                      widget.metadata!.thumbnailFile!,
+                                      fit: BoxFit.contain,
+                                    )
+                                  else if (isDescriptionFirst &&
+                                      draft.selectedThumbnailFile != null &&
+                                      draft.selectedThumbnailFile!.existsSync())
+                                    Image.file(
+                                      draft.selectedThumbnailFile!,
+                                      fit: BoxFit.contain,
+                                    )
+                                  else if (isDescriptionFirst &&
+                                      draft.previewThumbnailFile != null &&
+                                      draft.previewThumbnailFile!
+                                          .existsSync())
+                                    Image.file(
+                                      draft.previewThumbnailFile!,
+                                      fit: BoxFit.contain,
+                                    )
+                                  else if (widget.video != null &&
+                                      widget.video!.thumbnailUrl.isNotEmpty)
+                                    Image.network(
+                                      widget.video!.thumbnailUrl,
+                                      fit: BoxFit.contain,
+                                    )
+                                  else if (widget.asset != null)
+                                    AssetEntityImage(
+                                      widget.asset!,
+                                      fit: BoxFit.contain,
+                                    )
+                                  else
+                                    Container(color: Colors.black),
 
-                            // "EDIT" Button (bottom-left)
-                            Positioned(
-                              bottom: 16,
-                              left: 16,
-                              child: GestureDetector(
-                                onTap: () {
-                                  if (isUploading) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Upload in progress. Please wait before editing.',
+                                  // Progress loader on thumbnail while exporting
+                                  if (showLoader)
+                                    Positioned.fill(
+                                      child: Container(
+                                        color: Colors.black54,
+                                        child: Center(
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const SizedBox(
+                                                width: 40,
+                                                height: 40,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 3,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                          Color>(Colors.white),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                '${(export.progress * 100).toStringAsFixed(0)}%',
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    );
-                                    return;
-                                  }
-                                  if (widget.asset != null) {
-                                    // Invalidate export + selected cover, but keep details.
-                                    unawaited(
-                                      ref
-                                          .read(
-                                            createPostDraftProvider.notifier,
-                                          )
-                                          .cleanupMediaOutputsButKeepDetails(),
-                                    );
-                                    // Restart edit flow (keeps UX predictable).
-                                    context.go(
-                                      AppRoutes.editPost,
-                                      extra: {
-                                        'asset': widget.asset!,
-                                        'isTask': widget.isTask,
-                                      },
-                                    );
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF16D34),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: const Text(
-                                    'EDIT',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 1.0,
+                                    ),
+
+                                  // Play icon when export ready (tap opens full-screen)
+                                  if (canPlay)
+                                    const Positioned.fill(
+                                      child: Center(
+                                        child: Icon(
+                                          Iconsax.play_circle_copy,
+                                          color: Colors.white70,
+                                          size: 64,
+                                        ),
+                                      ),
+                                    ),
+
+                                  // "AI analysed" Badge (top-left)
+                                  Positioned(
+                                    top: 16,
+                                    left: 16,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFFF44336),
+                                            Color(0xFF2196F3),
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: const Text(
+                                        'AI analysed',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
+
+                                  // "EDIT" Button (bottom-left)
+                                  Positioned(
+                                    bottom: 16,
+                                    left: 16,
+                                    child: GestureDetector(
+                                      onTap: _editVideoWithConfirmation,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24,
+                                          vertical: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF16D34),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
+                                        ),
+                                        child: const Text(
+                                          'EDIT',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 1.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ),
+                          ),
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                ),
+                  );
+                },
               ),
 
-              const SizedBox(height: 32),
+              // Change cover: enabled after export (and auto thumbnail) ready
+              if (isDescriptionFirst)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final export = ref.watch(videoExportProvider);
+                    final canChangeCover = !export.isExporting &&
+                        export.processedFile != null &&
+                        export.error == null;
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8, bottom: 8),
+                      child: TextButton.icon(
+                        onPressed: canChangeCover ? _goToChangeCover : null,
+                        icon: const Icon(Iconsax.gallery_edit, size: 20),
+                        label: const Text('Change cover'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+              const SizedBox(height: 24),
 
               // Description with pencil icon
               Stack(
@@ -714,71 +957,112 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                 ),
               ],
 
-              const SizedBox(height: 100), // Spacer for bottom buttons
-              // Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: TextButton(
-                        onPressed: isUploading ? null : () => context.pop(),
-                        style: TextButton.styleFrom(
-                          backgroundColor: const Color(
-                            0xFFFFF5F0,
-                          ), // Light background
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: SizedBox(
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: isUploading
-                            ? null
-                            : () => _handlePost(authState?.username ?? ''),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFF16D34), // Orange
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                        ),
-                        child: isUploading
-                            ? const CircularProgressIndicator(
-                                color: Colors.white,
-                              )
-                            : const Text(
-                                'Post',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                      ),
-                    ),
+              const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            ),
+            // Sticky bottom bar: Cancel + Post
+            Container(
+              padding: EdgeInsets.only(
+                left: 24,
+                right: 24,
+                top: 12,
+                bottom: 12 + MediaQuery.of(context).padding.bottom,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, -2),
                   ),
                 ],
               ),
-              const SizedBox(height: 32),
-            ],
-          ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: TextButton(
+                          onPressed: isUploading ? null : () => context.pop(),
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(0xFFFFF5F0),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: SizedBox(
+                        height: 56,
+                        child: ElevatedButton(
+                          onPressed: isUploading
+                              ? null
+                              : () => _handlePost(authState?.username ?? ''),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFF16D34),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          child: isUploading
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white,
+                                )
+                              : const Text(
+                                  'Post',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  void _goToChangeCover() {
+    if (widget.asset == null) return;
+    context.push(
+      AppRoutes.chooseThumbnail,
+      extra: {
+        'asset': widget.asset!,
+        'isTask': widget.isTask,
+        'fromDescription': true,
+      },
+    );
+  }
+
+  void _goToChooseThumbnail() {
+    if (widget.asset == null) return;
+    context.push(
+      AppRoutes.chooseThumbnail,
+      extra: {'asset': widget.asset!, 'isTask': widget.isTask},
     );
   }
 
@@ -809,7 +1093,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
 
-    final thumbToUpload = widget.metadata?.thumbnailFile;
+    // Description-first: use draft cover (selected or auto preview). Submit step: metadata thumbnail.
+    final draft = ref.read(createPostDraftProvider);
+    final thumbToUpload = widget.metadata?.thumbnailFile ??
+        draft.selectedThumbnailFile ??
+        draft.previewThumbnailFile;
+
+    if (fileToUpload != null && thumbToUpload == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Preparing cover… wait a moment and try again')),
+      );
+      return;
+    }
 
     final latitude = _selectedLocation?.latitude;
     final longitude = _selectedLocation?.longitude;

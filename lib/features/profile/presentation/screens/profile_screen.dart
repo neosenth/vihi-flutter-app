@@ -7,6 +7,7 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../providers/current_user_profile_provider.dart';
+import '../widgets/profile_videos_grid.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -290,7 +291,7 @@ class _ProfileContent extends StatelessWidget {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      _PostsGrid(),
+                      ProfileVideosGrid(userId: user.id, username: user.username),
                       Center(
                         child: Text(
                           'Jobs Done',
@@ -366,163 +367,3 @@ class _VerticalDividerStat extends StatelessWidget {
   }
 }
 
-class _PostPager extends StatelessWidget {
-  final int initialIndex;
-  final List<String> counts;
-
-  const _PostPager({required this.initialIndex, required this.counts});
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = PageController(initialPage: initialIndex);
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('Posts', style: TextStyle(color: Colors.white)),
-      ),
-      body: PageView.builder(
-        controller: controller,
-        scrollDirection: Axis.vertical,
-        itemCount: 9,
-        itemBuilder: (context, index) {
-          return Center(
-            child: AspectRatio(
-              aspectRatio: 9 / 16,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Container(color: Colors.grey[800]),
-                    const Center(
-                      child: Icon(
-                        Iconsax.play_circle_copy,
-                        size: 80,
-                        color: Colors.white70,
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 16,
-                      left: 16,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Iconsax.play_copy,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              counts[index % counts.length],
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _PostsGrid extends StatelessWidget {
-  final List<String> _dummyCounts = const [
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-    '1.2K',
-  ];
-
-  const _PostsGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 130 / 201,
-      ),
-      itemCount: 9,
-      itemBuilder: (context, index) {
-        return GestureDetector(
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) =>
-                    _PostPager(initialIndex: index, counts: _dummyCounts),
-              ),
-            );
-          },
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Container(color: Colors.grey[300]),
-                Positioned(
-                  bottom: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Iconsax.play_circle_copy,
-                          size: 14,
-                          color: Colors.white,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _dummyCounts[index % _dummyCounts.length],
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}

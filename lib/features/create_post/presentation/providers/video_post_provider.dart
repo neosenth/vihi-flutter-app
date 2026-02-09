@@ -95,6 +95,43 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       thumbnailUrl: null,
     );
 
+    try {
+      return await _createPostImpl(
+        file: file,
+        thumbnailFile: thumbnailFile,
+        description: description,
+        locationName: locationName,
+        latitude: latitude,
+        longitude: longitude,
+        placeId: placeId,
+        hashtags: hashtags,
+        mentions: mentions,
+        estimatedAmount: estimatedAmount,
+        urgency: urgency,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: e is Exception ? e.toString() : 'Upload failed',
+      );
+      return false;
+    }
+  }
+
+  Future<bool> _createPostImpl({
+    required io.File file,
+    io.File? thumbnailFile,
+    required String description,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+    String? placeId,
+    List<String>? hashtags,
+    List<String>? mentions,
+    String? estimatedAmount,
+    String? urgency,
+  }) async {
     final repository = ref.read(videoRepositoryProvider);
     final result = await repository.createVideoPost(
       file: file,

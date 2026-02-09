@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
   /// No description provided for @discover.
   ///
   /// In en, this message translates to:
@@ -1111,6 +1117,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap again to Exit'**
   String get tapAgainToExit;
+
+  /// No description provided for @stopExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop export?'**
+  String get stopExportTitle;
+
+  /// No description provided for @backToEditorExportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you go back to the editor, the current export will be stopped and you\'ll need to export again. Go back?'**
+  String get backToEditorExportMessage;
+
+  /// No description provided for @backExportGoBackMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you go back, export will be stopped and you\'ll need to export again. Continue?'**
+  String get backExportGoBackMessage;
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// No description provided for @stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stay;
 }
 
 class _AppLocalizationsDelegate

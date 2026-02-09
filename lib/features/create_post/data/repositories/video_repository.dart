@@ -29,6 +29,19 @@ class VideoRepository {
   /// Create a new VideoServiceClient for API calls
   VideoServiceClient get _videoClient => VideoServiceClient(_transport);
 
+  /// Invoke progress callback without letting it abort the upload (e.g. if state update throws after navigation).
+  static void _safeProgress(
+    void Function(double progress, String stage)? onUploadProgress,
+    double progress,
+    String stage,
+  ) {
+    try {
+      onUploadProgress?.call(progress, stage);
+    } catch (_) {
+      // Ignore so upload continues; notifier may have been updated from a disposed context.
+    }
+  }
+
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> createVideoPost({
     required io.File file,
     io.File? thumbnailFile,
@@ -44,7 +57,7 @@ class VideoRepository {
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     try {
-      onUploadProgress?.call(0, 'Initiating upload...');
+      _safeProgress(onUploadProgress, 0, 'Initiating upload...');
       final String filename = file.path.split('/').last;
       final length = await file.length();
       final mimeType = _getMimeType(filename);
@@ -86,12 +99,20 @@ class VideoRepository {
         );
       }
 
-      // Using the latest Client from v0.0.45
-      final initResp = await _videoClient.initiateVideoUpload(initReq);
+      // Using the latest Client from v0.0.45. Timeout so we don't stay stuck at "Initiating upload...".
+      const initiateTimeout = Duration(seconds: 45);
+      final initResp = await _videoClient
+          .initiateVideoUpload(initReq)
+          .timeout(initiateTimeout, onTimeout: () {
+        throw TimeoutException(
+          'Upload could not start. Check your connection and try again.',
+          initiateTimeout,
+        );
+      });
 
       // Upload thumbnail first (small) so it's already in metadata before video upload.
       if (thumbnailFile != null) {
-        onUploadProgress?.call(0, 'Uploading cover...');
+        _safeProgress(onUploadProgress, 0, 'Uploading cover...');
         final thumbResult = await _uploadCustomThumbnail(
           videoId: initResp.videoId,
           thumbnailFile: thumbnailFile,
@@ -101,7 +122,7 @@ class VideoRepository {
             thumbResult.error ?? 'Thumbnail upload failed',
           );
         }
-        onUploadProgress?.call(0, 'Cover uploaded');
+        _safeProgress(onUploadProgress, 0, 'Cover uploaded');
       }
 
       // Verification: Check first 16 bytes for MP4 header (ftyp)
@@ -166,7 +187,7 @@ class VideoRepository {
             final progress = length > 0
                 ? (uploadedBytes / length).clamp(0.0, 1.0)
                 : 0.0;
-            onUploadProgress?.call(progress, 'Uploading video...');
+            _safeProgress(onUploadProgress, progress, 'Uploading video...');
           }
         } finally {
           client.close(force: true);
@@ -192,7 +213,7 @@ class VideoRepository {
                 final progress = length > 0
                     ? (uploadedBytes / length).clamp(0.0, 1.0)
                     : 0.0;
-                onUploadProgress?.call(progress, 'Uploading video...');
+                _safeProgress(onUploadProgress, progress, 'Uploading video...');
                 sink.add(chunk);
               },
             ),
@@ -215,7 +236,7 @@ class VideoRepository {
       }
 
       // 4. Confirm Video Upload (Triggers the processing worker)
-      onUploadProgress?.call(1, 'Finalizing upload...');
+      _safeProgress(onUploadProgress, 1, 'Finalizing upload...');
       final confirmReq = videov1.ConfirmVideoUploadRequest(
         videoId: initResp.videoId,
       );
@@ -229,6 +250,10 @@ class VideoRepository {
       final confirmResp = await _videoClient.confirmVideoUpload(confirmReq);
 
       return VideoResult.success(confirmResp);
+    } on TimeoutException catch (e) {
+      return VideoResult.failure(
+        e.message ?? 'Upload timed out. Check your connection and try again.',
+      );
     } on connect.ConnectException catch (e) {
       return VideoResult.failure(e.message);
     } catch (e) {

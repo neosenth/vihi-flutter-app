@@ -114,11 +114,22 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
           state = state.copyWith(progress: v);
         });
 
-    // Force output to 9:16 1080x1920 (industry standard for reels/shorts).
-    // Note: pro_video_editor's ExportTransform exposes output size + crop offsets.
-    // We preserve the user's crop offsets when available, while enforcing output size.
-    final int cropX = (parameters.cropX ?? 0).toInt();
-    final int cropY = (parameters.cropY ?? 0).toInt();
+    // Crop region in SOURCE video pixels (native side crops then scales).
+    // Using fixed 1080x1920 as crop size would take a tiny region from high-res source and crop the frame.
+    // Use editor's crop when set, otherwise full source; then scale to fit 1080x1920 without stretching.
+    final int srcW = sourceWidth.round().clamp(1, 0x7fffffff);
+    final int srcH = sourceHeight.round().clamp(1, 0x7fffffff);
+    final int cropX = (parameters.cropX ?? 0).toInt().clamp(0, srcW - 1);
+    final int cropY = (parameters.cropY ?? 0).toInt().clamp(0, srcH - 1);
+    final int cropW = (parameters.cropWidth ?? srcW).toInt().clamp(1, srcW - cropX);
+    final int cropH = (parameters.cropHeight ?? srcH).toInt().clamp(1, srcH - cropY);
+
+    // Scale to fit target 1080x1920 (preserve aspect, no cropping of content).
+    final double scaleW = cropW > 0 ? _targetWidth / cropW : 1.0;
+    final double scaleH = cropH > 0 ? _targetHeight / cropH : 1.0;
+    final double scaleFit = (scaleW < scaleH) ? scaleW : scaleH;
+    final double scaleX = scaleFit;
+    final double scaleY = scaleFit;
 
     final exportModel = pve.VideoRenderData(
       id: exportTaskId,
@@ -140,15 +151,16 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       colorMatrixList: parameters.colorFilters,
       startTime: Duration(milliseconds: (startValueSeconds * 1000).toInt()),
       endTime: Duration(milliseconds: (endValueSeconds * 1000).toInt()),
-      // Always apply a transform to guarantee output resolution/aspect.
       transform: pve.ExportTransform(
-        width: _targetWidth,
-        height: _targetHeight,
+        width: cropW,
+        height: cropH,
         rotateTurns: parameters.rotateTurns,
         x: cropX,
         y: cropY,
         flipX: parameters.flipX,
         flipY: parameters.flipY,
+        scaleX: scaleX,
+        scaleY: scaleY,
       ),
     );
 
@@ -181,16 +193,38 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
         progress: 1,
         processedFile: resultFile,
       );
+    } on pve.RenderCanceledException {
+      // User went back to editor; cancel() was called. Do not set error.
+      if (generation != _exportGeneration) return;
+      state = state.copyWith(isExporting: false);
     } catch (e) {
       if (generation != _exportGeneration) return;
       state = state.copyWith(isExporting: false, error: e.toString());
     }
   }
 
+  /// Stops any running native export immediately (Android, iOS, macOS only).
+  /// Safe to call on other platforms; cancel is no-op there.
+  /// [taskId] must be passed in because reset() clears state before this runs.
+  Future<void> _cancelNativeExport(String? taskId) async {
+    if (taskId == null || taskId.isEmpty) return;
+    if (!Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS) return;
+    try {
+      await pve.ProVideoEditor.instance.cancel(taskId);
+    } catch (_) {
+      // PlatformException / UnimplementedError on unsupported platforms; ignore.
+    }
+  }
+
   void reset() {
+    final taskId = state.taskId;
+    final wasExporting = state.isExporting;
     _exportGeneration++;
     _progressSub?.cancel();
     state = const VideoExportState();
+    if (wasExporting && taskId != null) {
+      unawaited(_cancelNativeExport(taskId));
+    }
   }
 }
 

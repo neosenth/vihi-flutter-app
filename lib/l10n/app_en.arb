@@ -11,6 +11,7 @@
   "next": "Next",
   "back": "Back",
   "search": "Search",
+  "home": "Home",
   "discover": "Discover",
   "retry": "Retry",
   
@@ -202,6 +203,12 @@
   "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
   "block": "Block",
 
-  "tapAgainToExit": "Tap again to Exit"
+  "tapAgainToExit": "Tap again to Exit",
+
+  "stopExportTitle": "Stop export?",
+  "backToEditorExportMessage": "If you go back to the editor, the current export will be stopped and you'll need to export again. Go back?",
+  "backExportGoBackMessage": "If you go back, export will be stopped and you'll need to export again. Continue?",
+  "goBack": "Go back",
+  "stay": "Stay"
 }
 

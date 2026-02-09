@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
+  String get home => 'Home';
+
+  @override
   String get discover => 'Discover';
 
   @override
@@ -538,4 +541,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tapAgainToExit => 'Tap again to Exit';
+
+  @override
+  String get stopExportTitle => 'Stop export?';
+
+  @override
+  String get backToEditorExportMessage =>
+      'If you go back to the editor, the current export will be stopped and you\'ll need to export again. Go back?';
+
+  @override
+  String get backExportGoBackMessage =>
+      'If you go back, export will be stopped and you\'ll need to export again. Continue?';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get stay => 'Stay';
 }
