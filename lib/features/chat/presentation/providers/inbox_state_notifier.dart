@@ -19,6 +19,9 @@ class InboxState {
   final Map<String, LastMessageDelta> lastMessageDeltas;
   final Map<String, int> unreadDeltas;
 
+  /// Conversations discovered only via message stream (new user messaged us). Pruned when they appear in base after refresh.
+  final Map<String, Conversation> streamDiscoveredConversations;
+
   /// True while a refresh is in progress (stale-while-revalidate); list stays visible.
   final bool isRefreshing;
 
@@ -30,6 +33,7 @@ class InboxState {
     this.baseUnreadCounts,
     this.lastMessageDeltas = const {},
     this.unreadDeltas = const {},
+    this.streamDiscoveredConversations = const {},
     this.isRefreshing = false,
     this.restoredSnapshot,
   });
@@ -39,6 +43,7 @@ class InboxState {
     Map<String, int>? baseUnreadCounts,
     Map<String, LastMessageDelta>? lastMessageDeltas,
     Map<String, int>? unreadDeltas,
+    Map<String, Conversation>? streamDiscoveredConversations,
     bool? isRefreshing,
     List<Map<String, dynamic>>? restoredSnapshot,
   }) {
@@ -47,6 +52,8 @@ class InboxState {
       baseUnreadCounts: baseUnreadCounts ?? this.baseUnreadCounts,
       lastMessageDeltas: lastMessageDeltas ?? this.lastMessageDeltas,
       unreadDeltas: unreadDeltas ?? this.unreadDeltas,
+      streamDiscoveredConversations:
+          streamDiscoveredConversations ?? this.streamDiscoveredConversations,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       restoredSnapshot: restoredSnapshot ?? this.restoredSnapshot,
     );
@@ -114,6 +121,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         baseUnreadCounts: unreadCounts,
         lastMessageDeltas: {},
         unreadDeltas: {},
+        streamDiscoveredConversations: {},
         restoredSnapshot: null,
       ),
     );
@@ -135,12 +143,17 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final unreadCounts = unreadResult.isSuccess && unreadResult.data != null
         ? Map<String, int>.from(unreadResult.data!.unreadCounts)
         : <String, int>{};
+    final baseIds = convResult.data!.conversations.map((c) => c.id).toSet();
+    final prunedStream = Map<String, Conversation>.from(
+      current.streamDiscoveredConversations,
+    )..removeWhere((id, _) => baseIds.contains(id));
     state = AsyncValue.data(
       InboxState(
         baseConversations: convResult.data!.conversations,
         baseUnreadCounts: unreadCounts,
-        lastMessageDeltas: {},
-        unreadDeltas: {},
+        lastMessageDeltas: current.lastMessageDeltas,
+        unreadDeltas: current.unreadDeltas,
+        streamDiscoveredConversations: prunedStream,
         isRefreshing: false,
       ),
     );
@@ -223,16 +236,92 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   }
 
   /// Applies a message_sent from the stream: update last message for the conversation
-  /// and increment unread if we are the recipient. No API call.
+  /// and increment unread if we are the recipient. For unknown conversations (new user),
+  /// fetches full conversation via getOrCreateConversation(senderId) so the inbox shows name/avatar.
   /// Evicts oldest delta keys when over [_kMaxDeltaKeys] to avoid unbounded growth.
   void applyMessageSent({
     required String conversationId,
     required String content,
     required int createdAt,
     required bool isFromMe,
+    String senderId = '',
   }) {
     final current = state.whenOrNull(data: (v) => v);
     if (current == null) return;
+
+    final inBase = current.baseConversations?.any((c) => c.id == conversationId) ?? false;
+    final inStream = current.streamDiscoveredConversations.containsKey(conversationId);
+
+    if (!inBase && !inStream && !isFromMe && senderId.isNotEmpty) {
+      _fetchAndAddStreamConversation(
+        current: current,
+        conversationId: conversationId,
+        senderId: senderId,
+        content: content,
+        createdAt: createdAt,
+      );
+      return;
+    }
+
+    _applyDeltasOnly(
+      current: current,
+      conversationId: conversationId,
+      content: content,
+      createdAt: createdAt,
+      isFromMe: isFromMe,
+    );
+  }
+
+  Future<void> _fetchAndAddStreamConversation({
+    required InboxState current,
+    required String conversationId,
+    required String senderId,
+    required String content,
+    required int createdAt,
+  }) async {
+    final repo = ref.read(chatRepositoryProvider);
+    final result = await repo.getOrCreateConversation(senderId);
+    if (!result.isSuccess || result.data?.conversation == null) {
+      _applyDeltasOnly(
+        current: current,
+        conversationId: conversationId,
+        content: content,
+        createdAt: createdAt,
+        isFromMe: false,
+      );
+      return;
+    }
+    final conv = result.data!.conversation;
+    if (conv.id != conversationId) {
+      _applyDeltasOnly(
+        current: current,
+        conversationId: conversationId,
+        content: content,
+        createdAt: createdAt,
+        isFromMe: false,
+      );
+      return;
+    }
+    final newStream = Map<String, Conversation>.from(
+      current.streamDiscoveredConversations,
+    )..[conversationId] = conv;
+    final next = current.copyWith(streamDiscoveredConversations: newStream);
+    _applyDeltasOnly(
+      current: next,
+      conversationId: conversationId,
+      content: content,
+      createdAt: createdAt,
+      isFromMe: false,
+    );
+  }
+
+  void _applyDeltasOnly({
+    required InboxState current,
+    required String conversationId,
+    required String content,
+    required int createdAt,
+    required bool isFromMe,
+  }) {
     final newDeltas =
         Map<String, LastMessageDelta>.from(current.lastMessageDeltas)
           ..[conversationId] = LastMessageDelta(
@@ -295,11 +384,21 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
       final baseUnread = s.baseUnreadCounts ?? {};
       final overrides = s.lastMessageDeltas;
       final unreadDeltas = s.unreadDeltas;
+      final streamDiscovered = s.streamDiscoveredConversations;
+      final baseIds = base.map((c) => c.id).toSet();
+      final streamOnly =
+          streamDiscovered.values.where((c) => !baseIds.contains(c.id)).toList();
+      final combined = [...base, ...streamOnly];
+
       final unreadCounts = <String, int>{};
       for (final c in base) {
         unreadCounts[c.id] =
             (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
       }
+      for (final c in streamOnly) {
+        unreadCounts[c.id] = unreadDeltas[c.id] ?? 0;
+      }
+
       int lastCreatedAt(Conversation c) {
         final delta = overrides[c.id];
         if (delta != null) return delta.createdAt;
@@ -307,7 +406,7 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
         return msg.createdAt.toInt();
       }
 
-      final sorted = List<Conversation>.from(base)
+      final sorted = List<Conversation>.from(combined)
         ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
       return AsyncValue.data(
         MergedInboxData(

@@ -165,14 +165,19 @@ final _chatStreamConnectionForUserProvider = Provider.autoDispose
       final repo = ref.watch(chatRepositoryProvider);
       final connection = ChatStreamConnection(
         currentUserId: userId,
-        onMessageReceived: (conversationId, content, createdAtMs, isFromMe) {
-          ref
-              .read(inboxStateNotifierProvider.notifier)
-              .applyMessageSent(
+        onMessageReceived: (
+          conversationId,
+          content,
+          createdAtMs,
+          isFromMe,
+          senderId,
+        ) {
+          ref.read(inboxStateNotifierProvider.notifier).applyMessageSent(
                 conversationId: conversationId,
                 content: content,
                 createdAt: createdAtMs,
                 isFromMe: isFromMe,
+                senderId: senderId,
               );
         },
       );

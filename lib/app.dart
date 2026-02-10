@@ -45,10 +45,11 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       ref.read(authStateProvider.notifier).logout();
     });
 
-    // Send FCM token to backend when obtained or refreshed (e.g. after user grants notification)
-    NotificationService().onTokenRefresh = (String token) {
+    // Send FCM token to backend when obtained or refreshed (e.g. after user grants notification).
+    // setTokenRefreshCallback flushes any token received in initialize() before the app was ready.
+    NotificationService().setTokenRefreshCallback((String token) {
       ref.read(authRepositoryProvider).updateFcmToken(token);
-    };
+    });
   }
 
   @override
@@ -154,10 +155,10 @@ void _navigateFromNotificationPayload(GoRouter router, String? payload) {
 void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
   if (data.isEmpty) return;
   final type = data['type'];
-  final userId = data['userId'];
-  if (userId == null || userId.isEmpty) return;
   switch (type) {
     case 'chat':
+      final userId = data['userId'];
+      if (userId == null || userId.isEmpty) break;
       final userName = data['userName'];
       final userAvatar = data['userAvatar'];
       String path = AppRoutes.chatWithUser(userId);
@@ -169,7 +170,16 @@ void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
       }
       router.go(path);
       break;
+    case 'message':
+      // Backward compatibility: backend may send userId or sender_id for chat open
+      final chatUserId = data['userId'] ?? data['sender_id'];
+      if (chatUserId != null && chatUserId.isNotEmpty) {
+        router.go(AppRoutes.chatWithUser(chatUserId));
+      }
+      break;
     case 'viewProfile':
+      final userId = data['userId'];
+      if (userId == null || userId.isEmpty) break;
       router.go(AppRoutes.viewProfileWithUser(userId));
       break;
     default:

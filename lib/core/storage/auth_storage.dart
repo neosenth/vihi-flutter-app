@@ -13,6 +13,7 @@ class AuthStorageKeys {
   static const String isNewUser = 'is_new_user';
   static const String onboardingCompleted = 'onboarding_completed';
   static const String mediaToken = 'media_token';
+  static const String notificationDeviceId = 'notification_device_id';
 }
 
 /// Secure storage for auth tokens and user data
@@ -122,6 +123,18 @@ class AuthStorage {
 
   Future<void> setMediaToken(String token) async {
     await _storage.write(key: AuthStorageKeys.mediaToken, value: token);
+  }
+
+  // Notification device ID (from RegisterDevice); cleared on logout so we can UnregisterDevice before clearAll.
+  Future<String?> getNotificationDeviceId() async {
+    return await _storage.read(key: AuthStorageKeys.notificationDeviceId);
+  }
+
+  Future<void> setNotificationDeviceId(String deviceId) async {
+    await _storage.write(
+      key: AuthStorageKeys.notificationDeviceId,
+      value: deviceId,
+    );
   }
 
   // Save all auth data at once

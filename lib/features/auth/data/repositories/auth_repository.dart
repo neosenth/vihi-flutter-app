@@ -1,5 +1,8 @@
 import 'package:connectrpc/connect.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 import 'package:uuid/uuid.dart';
@@ -28,13 +31,34 @@ class AuthRepository {
   /// Create a new UserServiceClient for API calls
   UserServiceClient get _userService => UserServiceClient(_transport);
 
-  /// Update FCM Token
+  NotificationServiceClient get _notificationService =>
+      NotificationServiceClient(_transport);
+
+  /// Register FCM token with notification service. Only runs when user is logged in.
   Future<AuthResult<void>> updateFcmToken(String token) async {
     try {
-      // Avoid logging sensitive identifiers like device tokens.
-      // TODO: Call actual API when available, e.g.:
-      // await _userService.updateUser(UpdateUserRequest(fcmToken: token));
+      final userId = await _storage.getUserId();
+      if (userId == null || userId.isEmpty) {
+        return AuthResult.success(null);
+      }
+      final deviceType = defaultTargetPlatform == TargetPlatform.android
+          ? notif.DeviceType.DEVICE_TYPE_ANDROID
+          : defaultTargetPlatform == TargetPlatform.iOS
+              ? notif.DeviceType.DEVICE_TYPE_IOS
+              : notif.DeviceType.DEVICE_TYPE_WEB;
+      final request = notif.RegisterDeviceRequest(
+        fcmToken: token,
+        deviceType: deviceType,
+        deviceName: 'Flutter App',
+        appVersion: '',
+      );
+      final response = await _notificationService.registerDevice(request);
+      if (response.deviceId.isNotEmpty) {
+        await _storage.setNotificationDeviceId(response.deviceId);
+      }
       return AuthResult.success(null);
+    } on ConnectException catch (e) {
+      return AuthResult.failure(e.message);
     } catch (e) {
       return AuthResult.failure(e.toString());
     }
@@ -148,9 +172,23 @@ class AuthRepository {
     }
   }
 
-  /// Logout
+  /// Logout: unregister push device, then user-service logout, then clear storage.
   Future<AuthResult<bool>> logout() async {
     try {
+      final deviceId = await _storage.getNotificationDeviceId();
+      final userId = await _storage.getUserId();
+      if (deviceId != null &&
+          deviceId.isNotEmpty &&
+          userId != null &&
+          userId.isNotEmpty) {
+        try {
+          await _notificationService.unregisterDevice(
+            notif.UnregisterDeviceRequest(deviceId: deviceId),
+          );
+        } catch (_) {
+          // Don't block logout; device may already be removed
+        }
+      }
       final refreshToken = await _storage.getRefreshToken();
       if (refreshToken != null) {
         await _userService.logout(LogoutRequest(refreshToken: refreshToken));
@@ -158,7 +196,6 @@ class AuthRepository {
       await _storage.clearAll();
       return AuthResult.success(true);
     } catch (e) {
-      // Still clear local storage even if logout API fails
       await _storage.clearAll();
       return AuthResult.success(true);
     }

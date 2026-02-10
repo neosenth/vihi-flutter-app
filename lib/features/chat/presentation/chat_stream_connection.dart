@@ -98,15 +98,15 @@ ChatMessage chatMessageFromProto(
   );
 }
 
-/// Callback when a message is received: (conversationId, content, createdAtMs, isFromMe).
-/// Used for optimized inbox updates (apply delta without refetch).
-typedef OnMessageReceived =
-    void Function(
-      String conversationId,
-      String content,
-      int createdAtMs,
-      bool isFromMe,
-    );
+/// Callback when a message is received: (conversationId, content, createdAtMs, isFromMe, senderId).
+/// Used for optimized inbox updates (apply delta without refetch). [senderId] is the message sender for new-conversation resolution.
+typedef OnMessageReceived = void Function(
+  String conversationId,
+  String content,
+  int createdAtMs,
+  bool isFromMe,
+  String senderId,
+);
 
 /// Holds the real-time message stream connection and broadcasts incoming
 /// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
@@ -280,11 +280,13 @@ class ChatStreamConnection {
       );
     }
 
+    final senderId = message.senderId;
     onMessageReceived(
       conversationId,
       message.content,
       message.createdAt.toInt(),
       isFromMe,
+      senderId.isNotEmpty ? senderId : '',
     );
   }
 

@@ -36,8 +36,11 @@ class NotificationService {
     importance: Importance.max,
   );
 
-  /// Callback to handle token updates (e.g. save to backend)
-  Function(String)? onTokenRefresh;
+  /// Callback to handle token updates (e.g. save to backend). Set via [setTokenRefreshCallback].
+  void Function(String)? _onTokenRefresh;
+
+  /// Token received in [initialize] before app set the callback; flushed when callback is set.
+  String? _pendingToken;
 
   /// Pending message when app was opened from terminated state (tap on notification).
   RemoteMessage? _pendingInitialMessage;
@@ -48,6 +51,17 @@ class NotificationService {
 
   /// Called when user taps a local notification (foreground). Payload is JSON string of data map.
   void Function(String?)? _onLocalNotificationPayload;
+
+  /// Sets the callback for FCM token updates. Call from app (e.g. VihiApp.initState) when auth/transport is ready.
+  /// If a token was already obtained in [initialize] before this was set, the callback is invoked immediately with it.
+  void setTokenRefreshCallback(void Function(String token) callback) {
+    _onTokenRefresh = callback;
+    if (_pendingToken != null) {
+      final token = _pendingToken!;
+      _pendingToken = null;
+      callback(token);
+    }
+  }
 
   /// Register handler for notification taps. Call from app (e.g. VihiApp) when router is ready.
   /// [onTap] handles FCM notification tap (background/terminated).
@@ -112,14 +126,24 @@ class NotificationService {
     // Set up Background Handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
+    // Listen for token refresh (e.g. reinstall, token expiry); re-register with backend.
+    _messaging.onTokenRefresh.listen((String token) {
+      _onTokenRefresh?.call(token);
+    });
+
     // Get FCM token only if notification permission already granted (e.g. from a previous session).
     // Otherwise token is fetched after user grants via PermissionService (requestPermissionAndRefreshToken).
+    // If callback not set yet (cold start), store so [setTokenRefreshCallback] can flush it.
     final notificationStatus = await Permission.notification.status;
     if (notificationStatus.isGranted || notificationStatus.isLimited) {
       try {
         final String? token = await _messaging.getToken();
         if (token != null) {
-          onTokenRefresh?.call(token);
+          if (_onTokenRefresh != null) {
+            _onTokenRefresh!(token);
+          } else {
+            _pendingToken = token;
+          }
         }
       } catch (e) {
         debugPrint('Error getting FCM token: $e');
@@ -194,7 +218,7 @@ class NotificationService {
     try {
       final String? token = await _messaging.getToken();
       if (token != null) {
-        onTokenRefresh?.call(token);
+        _onTokenRefresh?.call(token);
       }
     } catch (e) {
       debugPrint('Error getting FCM token after grant: $e');
