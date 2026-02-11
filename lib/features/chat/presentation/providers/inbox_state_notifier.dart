@@ -347,6 +347,43 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       ),
     );
   }
+
+  /// Returns display name for a conversation or sender (for in-app notification banner). Synchronous read of current state.
+  String getDisplayNameForConversationOrSender(
+    String conversationId,
+    String senderId,
+  ) {
+    final s = state.whenOrNull(data: (v) => v);
+    if (s == null) return 'New message';
+    Conversation? conv = s.streamDiscoveredConversations[conversationId];
+    if (conv == null && s.baseConversations != null) {
+      for (final c in s.baseConversations!) {
+        if (c.id == conversationId) {
+          conv = c;
+          break;
+        }
+      }
+    }
+    if (conv != null) {
+      for (final p in conv.participants) {
+        if (p.userId == senderId) return _participantName(p);
+      }
+      if (conv.participants.isNotEmpty) {
+        return _participantName(conv.participants.first);
+      }
+    }
+    for (final c in s.baseConversations ?? <Conversation>[]) {
+      for (final p in c.participants) {
+        if (p.userId == senderId) return _participantName(p);
+      }
+    }
+    for (final c in s.streamDiscoveredConversations.values) {
+      for (final p in c.participants) {
+        if (p.userId == senderId) return _participantName(p);
+      }
+    }
+    return 'New message';
+  }
 }
 
 /// Kept without autoDispose so list survives navigation (instant UI when returning to inbox).

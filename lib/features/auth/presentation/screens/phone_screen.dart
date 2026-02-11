@@ -1,7 +1,10 @@
+import 'dart:io' show Platform;
+
+import 'package:android_sms_retriever/android_sms_retriever.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
@@ -11,6 +14,19 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/auth_provider.dart';
+
+void _startSmsOtpListenerIfAndroid(WidgetRef ref) {
+  if (!Platform.isAndroid) return;
+  final notifier = ref.read(smsOtpAutofillProvider.notifier);
+  AndroidSmsRetriever.listenForOneTimeConsent().then((String? message) {
+    final code =
+        message != null ? otpCodeFromSmsRegex.firstMatch(message)?.group(0) : null;
+    if (code != null && code.length == 6) {
+      notifier.setOtp(code);
+      AndroidSmsRetriever.stopOneTimeConsentListener();
+    }
+  }).catchError((_) {});
+}
 
 class PhoneScreen extends ConsumerStatefulWidget {
   const PhoneScreen({super.key});
@@ -148,6 +164,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 isLoading: phoneAuthState.isLoading,
                 onPressed: _isValid && _phoneNumber != null
                     ? () {
+                        _startSmsOtpListenerIfAndroid(ref);
                         ref
                             .read(phoneAuthProvider.notifier)
                             .sendOtp(_phoneNumber!.completeNumber);

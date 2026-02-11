@@ -15,6 +15,8 @@ import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/chat_providers.dart';
+import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
+import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'shared/providers/auth_state_provider.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
@@ -61,6 +63,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    ref.read(appLifecycleStateProvider.notifier).state = state;
     final connection = ref.read(chatStreamConnectionProvider);
     if (connection == null) return;
     switch (state) {
@@ -113,21 +116,39 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     }
 
     // Use individual router parameters to inject custom backButtonDispatcher
-    return MaterialApp.router(
-      title: 'ViHi',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      routerDelegate: router.routerDelegate,
-      routeInformationParser: router.routeInformationParser,
-      routeInformationProvider: router.routeInformationProvider,
-      backButtonDispatcher: _backDispatcher,
-      locale: localeState?.locale ?? const Locale('en'),
-      supportedLocales: supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+    // textDirection so Stack has a Directionality (MaterialApp provides it only for its subtree).
+    return Stack(
+      textDirection: TextDirection.ltr,
+      children: [
+        MaterialApp.router(
+          title: 'ViHi',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          routerDelegate: router.routerDelegate,
+          routeInformationParser: router.routeInformationParser,
+          routeInformationProvider: router.routeInformationProvider,
+          backButtonDispatcher: _backDispatcher,
+          locale: localeState?.locale ?? const Locale('en'),
+          supportedLocales: supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Theme(
+              data: AppTheme.lightTheme,
+              child: const InAppChatNotificationBanner(),
+            ),
+          ),
+        ),
       ],
     );
   }

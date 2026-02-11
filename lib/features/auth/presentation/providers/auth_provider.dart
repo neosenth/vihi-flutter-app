@@ -4,6 +4,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
+/// Regex to extract 6-digit OTP from SMS body (e.g. "Your Neosenth verification code is 149800.").
+final otpCodeFromSmsRegex = RegExp(r'\b\d{6}\b');
+
 /// Phone auth state
 class PhoneAuthState {
   final bool isLoading;
@@ -112,6 +115,20 @@ final phoneAuthProvider =
     NotifierProvider.autoDispose<PhoneAuthNotifier, PhoneAuthState>(
       PhoneAuthNotifier.new,
     );
+
+/// Holds OTP received from SMS (User Consent) so the OTP screen can fill the field.
+/// Set when SMS is received and user taps Allow; cleared when OTP screen consumes it.
+final smsOtpAutofillProvider =
+    NotifierProvider<SmsOtpAutofillNotifier, String?>(SmsOtpAutofillNotifier.new);
+
+class SmsOtpAutofillNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void setOtp(String? value) {
+    state = value;
+  }
+}
 
 /// Google Sign-In provider (google_sign_in 7.x uses singleton; call GoogleSignIn.instance.initialize(serverClientId: ...) at app startup)
 final googleSignInProvider = Provider<GoogleSignIn>((ref) {

@@ -45,6 +45,7 @@ import '../widgets/dialogs/schedule_dialog.dart';
 import '../widgets/dialogs/verification_dialog.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_providers.dart';
+import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
@@ -114,6 +115,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final ItemPositionsListener _itemPositionsListener =
       ItemPositionsListener.create();
   final List<ChatMessage> _messages = [];
+
+  /// Cached for use in stream callback and dispose (ref is unsafe after unmount).
+  ChatMessagesCacheNotifier? _cacheNotifier;
+  CurrentOpenChatNotifier? _openChatNotifier;
+  String _cachedCurrentUserId = '';
 
   // Unread divider + viewport-based read marking
   Timer? _markReadDebounce;
@@ -259,6 +265,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _textController.addListener(_onTextChanged);
     _itemPositionsListener.itemPositions.addListener(_maybeLoadOlderOnScroll);
 
+    // Defer provider updates to avoid "modify provider during build" (run after first frame).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(currentOpenChatNotifierProvider.notifier).setOpenChat(
+        conversationId: widget.conversationId,
+        otherUserId: widget.otherUserId?.trim().isNotEmpty == true
+            ? widget.otherUserId!.trim()
+            : null,
+      );
+      final pending = ref.read(inAppChatNotificationNotifierProvider);
+      if (pending != null) {
+        final sameConv = widget.conversationId != null &&
+            widget.conversationId == pending.conversationId;
+        final sameUser = widget.otherUserId?.trim().isNotEmpty == true &&
+            widget.otherUserId!.trim() == pending.senderId;
+        if (sameConv || sameUser) {
+          ref.read(inAppChatNotificationNotifierProvider.notifier).clear();
+        }
+      }
+    });
+
     if (widget.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _hydrateFromCacheThenLoad();
@@ -345,6 +372,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           _engineerName = resolvedName;
         }
       });
+      ref.read(currentOpenChatNotifierProvider.notifier).setOpenChat(
+            conversationId: cid,
+            otherUserId: widget.otherUserId?.trim(),
+          );
       _loadMessagesFromApi();
     } else {
       setState(() {
@@ -363,6 +394,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   void dispose() {
+    // Use cached notifier; ref is unsafe in dispose.
+    final openNotifier = _openChatNotifier;
+    if (openNotifier != null) {
+      Future.microtask(() => openNotifier.clear());
+    }
     _itemPositionsListener.itemPositions.removeListener(
       _maybeLoadOlderOnScroll,
     );
@@ -460,7 +496,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     if (!mounted) return;
-    final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+    // Use cached values; ref is unsafe in async/stream callbacks after unmount.
+    final currentUserId = _cachedCurrentUserId;
+    final cacheNotifier = _cacheNotifier;
     final msg = chatMessageFromProto(
       event.message,
       event.isFromMe,
@@ -487,10 +525,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             : (mediaMatch || contentMatch)) {
           setState(() => _messages[i] = msg);
           final cacheKey = _effectiveCacheKey;
-          if (cacheKey != null) {
-            ref
-                .read(chatMessagesCacheProvider.notifier)
-                .setMessages(cacheKey, List<ChatMessage>.from(_messages));
+          if (cacheKey != null && cacheNotifier != null) {
+            cacheNotifier.setMessages(cacheKey, List<ChatMessage>.from(_messages));
           }
           if (event.isFromMe || _isAtBottom()) {
             _scrollToBottom();
@@ -506,9 +542,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _messages.removeRange(0, _messages.length - _kMaxMessagesInView);
       }
     });
-    ref
-        .read(chatMessagesCacheProvider.notifier)
-        .appendMessage(event.conversationId, msg);
+    if (cacheNotifier != null) {
+      cacheNotifier.appendMessage(event.conversationId, msg);
+    }
     if (event.isFromMe || _isAtBottom()) {
       _scrollToBottom();
     }
@@ -1849,6 +1885,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Cache notifiers and userId for stream callback and dispose (ref is unsafe after unmount).
+    _cacheNotifier ??= ref.read(chatMessagesCacheProvider.notifier);
+    _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
+    _cachedCurrentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+
     final connection = ref.watch(chatStreamConnectionProvider);
     // Subscribe when we have a connection and no subscription (first open or after navigate back).
     // ref.listen doesn't fire for initial value or when value is unchanged, so we use watch + callback.
