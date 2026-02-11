@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:android_sms_retriever/android_sms_retriever.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../../app.dart';
@@ -25,8 +25,8 @@ class OtpScreen extends ConsumerStatefulWidget {
   ConsumerState<OtpScreen> createState() => _OtpScreenState();
 }
 
-/// Regex to extract a 6-digit OTP from SMS (e.g. "Your Neosenth verification code is 149800. Expires in 5 minutes.").
-final _otpRegex = RegExp(r'\b\d{6}\b');
+/// Regex to extract 6-digit OTP from SMS body (e.g. "Your code is 149800...").
+final _otpCodeRegex = RegExp(r'\d{6}');
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
   final _otpController = TextEditingController();
@@ -35,13 +35,16 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   int _resendSeconds = 30;
   bool _canResend = false;
   bool _timerInitialized = false;
-  bool _smsListenerStarted = false;
+  bool _otpListenInProgress = false;
+  late final OTPInteractor _otpInteractor;
 
   @override
   void initState() {
     super.initState();
-    // Listener is started on the phone screen before navigate so it's active when SMS arrives.
-    // We only start here when user taps Resend (see Resend onTap).
+    _otpInteractor = OTPInteractor();
+    if (Platform.isAndroid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startOtpUserConsentListener());
+    }
   }
 
   void _startResendTimer({int? initialSeconds}) {
@@ -64,29 +67,33 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     });
   }
 
-  /// Starts listening for OTP SMS on Android (User Consent API). Use when user taps Resend.
-  void _startSmsOtpListener() {
-    if (!Platform.isAndroid || _smsListenerStarted) return;
-    _smsListenerStarted = true;
-    final notifier = ref.read(smsOtpAutofillProvider.notifier);
-    AndroidSmsRetriever.listenForOneTimeConsent().then((String? message) {
+  /// Starts listening for OTP via Android SMS User Consent API (otp_autofill).
+  /// Shows "Allow app to read this message?" when SMS arrives. Called when OTP screen is shown and on Resend.
+  void _startOtpUserConsentListener() {
+    if (!Platform.isAndroid || _otpListenInProgress) return;
+    _otpListenInProgress = true;
+    debugPrint('OTP SMS: starting User Consent listener on OTP screen');
+    _otpInteractor.startListenUserConsent().then((String? message) {
       if (!mounted) return;
-      final code = message != null ? _otpRegex.firstMatch(message)?.group(0) : null;
+      _otpListenInProgress = false;
+      final match = message != null ? _otpCodeRegex.firstMatch(message) : null;
+      final code = match?.group(0);
       if (code != null && code.length == 6) {
-        AndroidSmsRetriever.stopOneTimeConsentListener();
-        notifier.setOtp(code);
+        debugPrint('OTP SMS: received code via User Consent');
+        ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
+        _otpController.text = code;
+        setState(() {});
       }
-      if (mounted) setState(() => _smsListenerStarted = false);
-    }).catchError((_) {
-      if (mounted) setState(() => _smsListenerStarted = false);
+    }).catchError((Object e) {
+      debugPrint('OTP SMS: User Consent error (timeout or cancelled) $e');
+      if (mounted) setState(() => _otpListenInProgress = false);
     });
   }
 
   @override
   void dispose() {
     if (Platform.isAndroid) {
-      AndroidSmsRetriever.stopSmsListener();
-      AndroidSmsRetriever.stopOneTimeConsentListener();
+      _otpInteractor.stopListenForCode();
     }
     _otpController.dispose();
     _resendTimer?.cancel();
@@ -101,7 +108,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       if (next == null || next.length != 6 || !mounted) return;
       ref.read(smsOtpAutofillProvider.notifier).setOtp(null);
       _otpController.text = next;
-      // Verification runs via PinCodeTextField onCompleted
+      setState(() {});
     });
 
     // Start resend timer once with retry_after_seconds from send OTP response (or 30 default)
@@ -254,8 +261,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     GestureDetector(
                       onTap: () async {
                         if (Platform.isAndroid) {
-                          _smsListenerStarted = false;
-                          _startSmsOtpListener();
+                          _otpInteractor.stopListenForCode();
+                          _otpListenInProgress = false;
+                          _startOtpUserConsentListener();
                         }
                         await ref
                             .read(phoneAuthProvider.notifier)

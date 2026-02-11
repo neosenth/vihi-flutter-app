@@ -4,9 +4,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
-/// Regex to extract 6-digit OTP from SMS body (e.g. "Your Neosenth verification code is 149800.").
-final otpCodeFromSmsRegex = RegExp(r'\b\d{6}\b');
-
 /// Phone auth state
 class PhoneAuthState {
   final bool isLoading;
