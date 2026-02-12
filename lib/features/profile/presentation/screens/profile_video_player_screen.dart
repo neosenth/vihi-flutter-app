@@ -36,7 +36,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         body: FullScreenVideoPlayer(
           videos: videosAsync,
           initialIndex: initialIndex.clamp(0, 999999),
-          reusePool: ref.watch(profileVideoPlayerPoolProvider(userId)),
+          reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>
               ref.read(userVideosListProvider(userId).notifier).loadMore(),
           topBar: SafeArea(
@@ -90,9 +90,8 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           style: const TextStyle(color: Colors.white70),
         ),
       ),
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      ),
+      loading: () =>
+          const Center(child: CircularProgressIndicator(color: Colors.white)),
       error: (e, _) => Center(
         child: Text(
           e.toString(),

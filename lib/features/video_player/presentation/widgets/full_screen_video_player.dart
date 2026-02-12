@@ -33,6 +33,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.uploadLocalPath,
     this.placeholderPage,
     this.reusePool,
+    this.onRetry,
   });
 
   final AsyncValue<List<FeedVideo>> videos;
@@ -49,6 +50,8 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final String? uploadLocalPath;
   final Widget? placeholderPage;
   final VideoPlayerPool? reusePool;
+  /// Called when user taps retry after a feed/load error. When null, error UI still shows message but no button.
+  final VoidCallback? onRetry;
 
   @override
   ConsumerState<FullScreenVideoPlayer> createState() =>
@@ -129,11 +132,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   @override
   Widget build(BuildContext context) {
     return widget.videos.when(
-      data: (videos) => _buildPageView(context, videos),
+      data: (videos) => videos.isEmpty
+          ? (widget.placeholderPage ?? _defaultEmptyPlaceholder(context))
+          : _buildPageView(context, videos),
       loading: () =>
-          widget.placeholderPage ?? _defaultPlaceholderPage(context),
-      error: (_, __) =>
-          widget.placeholderPage ?? _defaultPlaceholderPage(context),
+          widget.placeholderPage ?? _defaultLoadingPlaceholder(context),
+      error: (error, _) => widget.placeholderPage ??
+          _defaultErrorPlaceholder(context, error.toString(), widget.onRetry),
     );
   }
 
@@ -161,7 +166,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             itemBuilder: (context, index) {
               if (videos.isEmpty) {
                 return widget.placeholderPage ??
-                    _defaultPlaceholderPage(context);
+                    _defaultEmptyPlaceholder(context);
               }
               final video = videos[index];
               return _buildVideoPage(
@@ -272,7 +277,43 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  Widget _defaultPlaceholderPage(BuildContext context) {
+  Widget _defaultLoadingPlaceholder(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.brown.shade300, Colors.brown.shade600],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 48,
+              height: 48,
+              child: CircularProgressIndicator(
+                color: Colors.white54,
+                strokeWidth: 2,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Loading...',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _defaultEmptyPlaceholder(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -286,20 +327,92 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(
-              Iconsax.play_circle_copy,
-              size: 80,
+              Iconsax.video_play,
+              size: 64,
               color: Colors.white54,
             ),
             const SizedBox(height: 16),
             Text(
-              'Video',
+              'No videos yet',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 8),
+            Text(
+              'Check back later or follow people to see their posts',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.8),
+                fontSize: 14,
+              ),
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _defaultErrorPlaceholder(
+    BuildContext context,
+    String message,
+    VoidCallback? onRetry,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.brown.shade300, Colors.brown.shade600],
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Iconsax.warning_2,
+                size: 64,
+                color: Colors.white70,
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Couldn\'t load feed',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 14,
+                ),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: onRetry,
+                  icon: const Icon(Iconsax.refresh, size: 20),
+                  label: const Text('Try again'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.brown.shade700,
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

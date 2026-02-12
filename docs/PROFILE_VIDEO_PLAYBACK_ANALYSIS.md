@@ -68,7 +68,7 @@ The bottleneck was **media_kit**: creating 11 players and opening media on the c
 
 ## Implementation
 
-- **Profile:** `profileVideoPlayerPoolProvider(userId)` holds one `VideoPlayerPool` per user. The profile grid watches it so the pool stays alive when the player is popped. The profile video player screen passes `reusePool: ref.watch(profileVideoPlayerPoolProvider(userId))`.
-- **Feed:** `feedVideoPlayerPoolProvider` holds a single `VideoPlayerPool` for the feed; the feed screen passes `reusePool: ref.watch(feedVideoPlayerPoolProvider)`.
+- **Profile:** Profile uses the shared global pool via `profileVideoPlayerPoolProvider` (alias to `globalVideoPlayerPoolProvider`). The profile grid and full-screen player both pass `reusePool: ref.watch(profileVideoPlayerPoolProvider)`. No per-user pools; bounded memory.
+- **Feed:** Feed uses the same global pool: `reusePool: ref.watch(globalVideoPlayerPoolProvider)`.
 
 The video player lives in **`lib/features/video_player/`** (`VideoPlayerPool`, `FullScreenVideoPlayer`, `VideoPlayerPage`, `VideoActionsColumn`, `VideoScrubber`, `VideoCommentsBottomSheet`) and imports `FeedVideo` from the feed feature.

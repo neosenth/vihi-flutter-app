@@ -36,7 +36,7 @@ class ProfileVideosGrid extends ConsumerWidget {
     if (userId.isEmpty) {
       return const Center(child: Text('No user'));
     }
-    ref.watch(profileVideoPlayerPoolProvider(userId));
+    ref.watch(profileVideoPlayerPoolProvider);
     final listState = ref.watch(userVideosListProvider(userId));
 
     if (listState.isLoading && listState.videos.isEmpty) {
@@ -65,10 +65,7 @@ class ProfileVideosGrid extends ConsumerWidget {
     }
     if (listState.videos.isEmpty) {
       return Center(
-        child: Text(
-          'No videos yet',
-          style: TextStyle(color: Colors.grey[600]),
-        ),
+        child: Text('No videos yet', style: TextStyle(color: Colors.grey[600])),
       );
     }
 
@@ -102,10 +99,7 @@ class ProfileVideosGrid extends ConsumerWidget {
           onTap: () {
             context.push(
               AppRoutes.userVideosWith(userId),
-              extra: {
-                'initialIndex': index,
-                'username': username,
-              },
+              extra: {'initialIndex': index, 'username': username},
             );
           },
         );
@@ -187,10 +181,7 @@ class _VideoGridCell extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       viewCountLabel,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 11),
                     ),
                   ],
                 ),

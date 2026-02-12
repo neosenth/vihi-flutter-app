@@ -8,8 +8,8 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../feed/domain/feed_video.dart';
 
 /// Pool of 11 players (current ± 5) for smooth vertical video playback.
-/// Sliding window: only open media for slots that changed; when scrolling within
-/// the window, only the "current" player changes (play/pause), so playback starts instantly.
+/// Uses video-id → player reuse so scrolling back to a video does not reopen it
+/// (no loading spinner). Shared by feed, profile, and (future) chat.
 class VideoPlayerPool extends ChangeNotifier {
   VideoPlayerPool() {
     for (int i = 0; i < _windowSize; i++) {
@@ -23,7 +23,8 @@ class VideoPlayerPool extends ChangeNotifier {
           ),
         ),
       );
-      _slotToPageIndex.add(null);
+      _playerToVideoId.add(null);
+      _positionToPlayerIndex.add(i);
     }
   }
 
@@ -32,8 +33,12 @@ class VideoPlayerPool extends ChangeNotifier {
 
   final List<Player> _players = [];
   final List<VideoController> _controllers = [];
-  /// For each slot, the page index that slot last had (null if not yet set).
-  final List<int?> _slotToPageIndex = [];
+
+  /// For each player index, the video id that player has open (null if none).
+  final List<String?> _playerToVideoId = [];
+
+  /// For each logical position (slot 0..10), the player index to show.
+  final List<int> _positionToPlayerIndex = [];
 
   List<FeedVideo> _videos = [];
   int _currentIndex = 0;
@@ -49,30 +54,46 @@ class VideoPlayerPool extends ChangeNotifier {
   int get currentIndex => _currentIndex;
 
   /// Slot for the current page index within the window (0..10).
-  int get _currentSlot => (_currentIndex - _windowStart).clamp(0, _windowSize - 1);
+  int get _currentSlot =>
+      (_currentIndex - _windowStart).clamp(0, _windowSize - 1);
 
   VideoController? getControllerForPageIndex(int pageIndex) {
     final slot = pageIndex - _windowStart;
-    if (slot >= 0 && slot < _windowSize) return _controllers[slot];
-    return null;
+    if (slot < 0 || slot >= _windowSize) return null;
+    final playerIndex = _positionToPlayerIndex[slot];
+    return _controllers[playerIndex];
+  }
+
+  /// Returns the [Player] for the given page index, for listening to buffering etc. May be null if out of window.
+  Player? getPlayerForPageIndex(int pageIndex) {
+    final slot = pageIndex - _windowStart;
+    if (slot < 0 || slot >= _windowSize) return null;
+    final playerIndex = _positionToPlayerIndex[slot];
+    return _players[playerIndex];
+  }
+
+  int get _currentPlayerIndex {
+    final slot = _currentSlot;
+    if (slot < 0 || slot >= _positionToPlayerIndex.length) return 0;
+    return _positionToPlayerIndex[slot];
   }
 
   bool get isCurrentPage => true;
 
   /// Seek the current player to [position].
   Future<void> seekTo(Duration position) async {
-    final slot = _currentSlot;
-    if (slot >= 0 && slot < _players.length) {
-      await _players[slot].seek(position);
+    final pi = _currentPlayerIndex;
+    if (pi >= 0 && pi < _players.length) {
+      await _players[pi].seek(position);
     }
   }
 
   void _subscribeToCurrentPlayer() {
     _positionSub?.cancel();
     _durationSub?.cancel();
-    final slot = _currentSlot;
-    if (slot < 0 || slot >= _players.length) return;
-    final player = _players[slot];
+    final pi = _currentPlayerIndex;
+    if (pi < 0 || pi >= _players.length) return;
+    final player = _players[pi];
     _positionSub = player.stream.position.listen((d) {
       currentPosition.value = d;
     });
@@ -90,7 +111,8 @@ class VideoPlayerPool extends ChangeNotifier {
     if (n == 0) {
       for (var i = 0; i < _windowSize; i++) {
         _players[i].pause();
-        _slotToPageIndex[i] = null;
+        _playerToVideoId[i] = null;
+        _positionToPlayerIndex[i] = i;
       }
       currentPosition.value = Duration.zero;
       currentDuration.value = Duration.zero;
@@ -98,38 +120,91 @@ class VideoPlayerPool extends ChangeNotifier {
       return;
     }
 
-    // Desired window: centered on currentIndex when possible, clamped at list edges.
-    final newStart = (_currentIndex - _halfWindow).clamp(0, (n - _windowSize).clamp(0, n));
+    final newStart = (_currentIndex - _halfWindow).clamp(
+      0,
+      (n - _windowSize).clamp(0, n),
+    );
     _windowStart = newStart;
+
+    // Video ids in current window (for eviction: prefer evicting players outside window).
+    final windowVideoIds = <String>{};
+    for (int slot = 0; slot < _windowSize; slot++) {
+      final pageIndex = _windowStart + slot;
+      if (pageIndex < n) {
+        final v = videos[pageIndex];
+        if (v.hasPlayableUrl && v.hlsUrl != null) {
+          windowVideoIds.add(v.id);
+        }
+      }
+    }
+
+    final assignedPlayers = <int>{};
 
     for (int slot = 0; slot < _windowSize; slot++) {
       final pageIndex = _windowStart + slot;
-      final player = _players[slot];
-      final prevPageIndex = _slotToPageIndex[slot];
 
       if (pageIndex >= n) {
-        player.pause();
-        _slotToPageIndex[slot] = null;
+        final pi = _positionToPlayerIndex[slot];
+        _players[pi].pause();
         continue;
       }
 
       final video = videos[pageIndex];
       final hasUrl = video.hasPlayableUrl && video.hlsUrl != null;
-
       if (!hasUrl) {
-        player.pause();
-        _slotToPageIndex[slot] = null;
+        final pi = _positionToPlayerIndex[slot];
+        _players[pi].pause();
         continue;
       }
 
-      // Only open if this slot now shows a different video (or never had one).
-      final bool didOpen = prevPageIndex != pageIndex;
-      if (didOpen) {
+      final videoId = video.id;
+      bool didOpen = false;
+
+      // Reuse a player that already has this video open.
+      int? reusePlayerIndex;
+      for (int p = 0; p < _windowSize; p++) {
+        if (_playerToVideoId[p] == videoId && !assignedPlayers.contains(p)) {
+          reusePlayerIndex = p;
+          break;
+        }
+      }
+
+      if (reusePlayerIndex != null) {
+        _positionToPlayerIndex[slot] = reusePlayerIndex;
+        assignedPlayers.add(reusePlayerIndex);
+      } else {
+        // Find a player to use: prefer unused, then evict one outside window.
+        int? playerIndex;
+        for (int p = 0; p < _windowSize; p++) {
+          if (assignedPlayers.contains(p)) continue;
+          final existingId = _playerToVideoId[p];
+          if (existingId == null) {
+            playerIndex = p;
+            break;
+          }
+          if (!windowVideoIds.contains(existingId)) {
+            playerIndex = p;
+            break;
+          }
+        }
+        if (playerIndex == null) {
+          for (int p = 0; p < _windowSize; p++) {
+            if (!assignedPlayers.contains(p)) {
+              playerIndex = p;
+              break;
+            }
+          }
+        }
+
+        final player = _players[playerIndex!];
         final playbackUrl = resolveHlsPlaybackUrl(video.hlsUrl!);
         player.setPlaylistMode(PlaylistMode.single);
-        _slotToPageIndex[slot] = pageIndex;
+        _playerToVideoId[playerIndex] = videoId;
+        _positionToPlayerIndex[slot] = playerIndex;
+        assignedPlayers.add(playerIndex);
+        didOpen = true;
+
         if (slot == _currentSlot) {
-          // Wait for open to complete before seek/play so playback starts without lag.
           player.open(Media(playbackUrl)).then((_) {
             player.seek(Duration.zero).then((_) {
               player.play();
@@ -142,14 +217,19 @@ class VideoPlayerPool extends ChangeNotifier {
       }
 
       if (slot == _currentSlot) {
+        final pi = _positionToPlayerIndex[slot];
+        final currentPlayer = _players[pi];
         if (!didOpen) {
-          player.seek(Duration.zero).then((_) {
-            player.play();
+          currentPlayer.seek(Duration.zero).then((_) {
+            currentPlayer.play();
           });
         }
         _subscribeToCurrentPlayer();
+      } else if (didOpen) {
+        // already paused in open() branch
       } else {
-        if (!didOpen) player.pause();
+        final pi = _positionToPlayerIndex[slot];
+        _players[pi].pause();
       }
     }
 
@@ -174,25 +254,25 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void playCurrent() {
-    final slot = _currentSlot;
-    if (slot >= 0 && slot < _players.length) {
-      _players[slot].play();
+    final pi = _currentPlayerIndex;
+    if (pi >= 0 && pi < _players.length) {
+      _players[pi].play();
     }
     notifyListeners();
   }
 
   void pauseCurrent() {
-    final slot = _currentSlot;
-    if (slot >= 0 && slot < _players.length) {
-      _players[slot].pause();
+    final pi = _currentPlayerIndex;
+    if (pi >= 0 && pi < _players.length) {
+      _players[pi].pause();
     }
     notifyListeners();
   }
 
   void togglePlayPauseCurrent() {
-    final slot = _currentSlot;
-    if (slot < 0 || slot >= _players.length) return;
-    final p = _players[slot];
+    final pi = _currentPlayerIndex;
+    if (pi < 0 || pi >= _players.length) return;
+    final p = _players[pi];
     if (p.state.playing) {
       p.pause();
     } else {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -12,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../providers/feed_providers.dart';
@@ -28,6 +28,7 @@ class FeedScreen extends ConsumerStatefulWidget {
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
+  bool _stuckLoadRetryScheduled = false;
 
   late final Player _player;
 
@@ -78,6 +79,18 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
 
+    // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
+    if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_stuckLoadRetryScheduled || !mounted) return;
+        _stuckLoadRetryScheduled = true;
+        final notifier = ref.read(feedFeedNotifierProvider(mode).notifier);
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted) notifier.refresh();
+        });
+      });
+    }
+
     ref.listen(videoPostProvider, (previous, next) {
       // Only auto-play when we have a streaming URL (hlsUrl). Do not play
       // localVideoPath while upload is in progress (avoids video playing in background on feed).
@@ -118,10 +131,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               videos: videosAsync,
               initialIndex: 0,
               onLoadMore: feedNotifier.loadMore,
-              reusePool: ref.watch(feedVideoPlayerPoolProvider),
+              onRetry: () => feedNotifier.refresh(),
+              reusePool: ref.watch(globalVideoPlayerPoolProvider),
               uploadHlsUrl: uploadState.hlsUrl,
               uploadLocalPath: uploadState.localVideoPath,
-              placeholderPage: _buildPlaceholderPage(context),
               bottomLeadingOverlayBuilder: (video) => Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,44 +206,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                       : null,
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholderPage(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Iconsax.play_circle_copy,
-              size: 80,
-              color: Colors.white54,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              context.l10n.videoFeedComingSoon,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              context.l10n.connectBackendToLoadVideos,
-              style: const TextStyle(color: Colors.white70, fontSize: 14),
-            ),
           ],
         ),
       ),

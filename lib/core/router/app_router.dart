@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
+import 'shell_branch_index_scope.dart';
+import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
@@ -139,13 +141,16 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
         if (didPop) return;
         final path = _normalizePath(ShellPathHolder.currentPath ?? '');
         if (path.isEmpty || !_shellRootPaths.contains(path)) {
-          debugPrint('[Shell PopScope] path "$path" not a shell root, skipping');
+          debugPrint(
+            '[Shell PopScope] path "$path" not a shell root, skipping',
+          );
           return;
         }
 
         if (path == '/feed') {
           final now = DateTime.now();
-          final withinWindow = _lastBackTime != null &&
+          final withinWindow =
+              _lastBackTime != null &&
               now.difference(_lastBackTime!).inMilliseconds <=
                   _exitTimeout.inMilliseconds;
           if (withinWindow) {
@@ -206,7 +211,7 @@ class GoRouterRefreshStream extends ChangeNotifier {
 }
 
 /// App router provider
-final appRouterProvider = Provider<GoRouter>((ref) {
+final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   final authAsync = ref.read(authStateProvider);
   final initialStatus = authAsync.value?.status ?? AuthStatus.initial;
   final refreshNotifier = GoRouterRefreshStream(initialStatus);
@@ -236,11 +241,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-  return GoRouter(
+  late final GoRouter _router;
+  final _feedVideoPauseObserver = _FeedVideoPauseObserver(
+    ref: ref,
+    getPath: () {
+      final config = _router.routerDelegate.currentConfiguration;
+      return config.lastOrNull?.matchedLocation ?? config.uri.path;
+    },
+  );
+  _router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     debugLogDiagnostics: true,
     refreshListenable: refreshNotifier,
+    observers: [_feedVideoPauseObserver],
     redirect: (context, state) {
       final authState = ref.read(authStateProvider).value;
       final status = authState?.status ?? AuthStatus.initial;
@@ -364,15 +378,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // are top-level overlay routes so bottom nav is hidden.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          // Back dispatcher needs the visible tab path. goBranch() does NOT update
-          // state.uri.path, so we must derive path from currentIndex.
+          // Sync branch index when builder runs (e.g. initial build, deep link).
+          final branchIndex = navigationShell.currentIndex;
+          ShellPathHolder.currentBranchIndex.value = branchIndex;
+
           const tabPaths = [
             AppRoutes.feed,
             AppRoutes.search,
             AppRoutes.alerts,
             AppRoutes.profile,
           ];
-          final branchIndex = navigationShell.currentIndex;
           if (branchIndex >= 0 && branchIndex < tabPaths.length) {
             ShellPathHolder.currentPath = tabPaths[branchIndex];
             debugPrint(
@@ -384,14 +399,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
           return _ShellBackHandler(
-            child: Scaffold(
-              body: navigationShell,
-              bottomNavigationBar: BottomNavBar(
-                currentIndex: barIndex,
-                onTabTap: (navIndex) {
-                  final branch = navIndex <= 1 ? navIndex : navIndex - 1;
-                  navigationShell.goBranch(branch);
+            child: _FeedVisibilityPauseController(
+              child: ValueListenableBuilder<int>(
+                valueListenable: ShellPathHolder.currentBranchIndex,
+                builder: (_, index, child) {
+                  return ShellBranchIndexScope(
+                    currentIndex: index,
+                    child: child!,
+                  );
                 },
+                child: Scaffold(
+                  body: navigationShell,
+                  bottomNavigationBar: BottomNavBar(
+                    currentIndex: barIndex,
+                    onTabTap: (navIndex) {
+                      final branch = navIndex <= 1 ? navIndex : navIndex - 1;
+                      ShellPathHolder.currentBranchIndex.value = branch;
+                      navigationShell.goBranch(branch);
+                    },
+                  ),
+                ),
               ),
             ),
           );
@@ -729,9 +756,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final path = VideoPreviewScreen.pathFromExtra(state.extra);
           return MaterialPage(
             key: state.pageKey,
-            child: VideoPreviewScreen(
-              filePath: path ?? '',
-            ),
+            child: VideoPreviewScreen(filePath: path ?? ''),
           );
         },
       ),
@@ -759,4 +784,158 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       );
     },
   );
+  // Pause/play when route changes so feed video pauses for any overlay (inbox,
+  // settings, etc.) without per-call-site logic. Use the leaf route's path from
+  // the delegate so we see the top route even when pushed on the shell navigator.
+  String? _lastPath;
+  void _onRoutePathChanged() {
+    final config = _router.routerDelegate.currentConfiguration;
+    final topPath = config.lastOrNull?.matchedLocation ??
+        config.uri.path;
+    if (_lastPath == topPath) return;
+    final pool = ref.read(globalVideoPlayerPoolProvider);
+    if (topPath != AppRoutes.feed) {
+      pool.pauseAll();
+    } else if (_lastPath != null && _lastPath != AppRoutes.feed) {
+      pool.seekTo(Duration.zero);
+      pool.playCurrent();
+    }
+    _lastPath = topPath;
+  }
+  _router.routerDelegate.addListener(_onRoutePathChanged);
+  ref.onDispose(() => _router.routerDelegate.removeListener(_onRoutePathChanged));
+  final _initialConfig = _router.routerDelegate.currentConfiguration;
+  _lastPath = _initialConfig.lastOrNull?.matchedLocation ?? _initialConfig.uri.path;
+  return _router;
 });
+
+/// Current top-level route path (e.g. /feed, /inbox). Uses the leaf route's
+/// path so overlays pushed on the shell navigator are reflected.
+final Provider<String> currentRoutePathProvider = Provider<String>((ref) {
+  final router = ref.watch(appRouterProvider);
+  final delegate = router.routerDelegate;
+  void listener() {
+    ref.invalidateSelf();
+  }
+
+  delegate.addListener(listener);
+  ref.onDispose(() => delegate.removeListener(listener));
+  final config = delegate.currentConfiguration;
+  return config.lastOrNull?.matchedLocation ?? config.uri.path;
+});
+
+/// Observer that pauses feed video when a route is pushed and seeks + plays
+/// when popping back to feed. getPath must return the leaf route path (top of
+/// stack) so we only resume when the user is actually on feed, not when e.g.
+/// popping from Chat back to Inbox (uri.path can still be /feed in that case).
+class _FeedVideoPauseObserver extends NavigatorObserver {
+  _FeedVideoPauseObserver({required this.ref, required this.getPath});
+
+  final Ref ref;
+  final String Function() getPath;
+
+  /// Path of the route that was just pushed. In didPush the delegate's
+  /// currentConfiguration may still reflect the previous route, so we use
+  /// the pushed route's name (GoRouter sets it to the location) or defer.
+  static String? _pathFromPushedRoute(Route<dynamic> route) {
+    final name = route.settings.name;
+    if (name == null || name.isEmpty) return null;
+    return Uri.tryParse(name)?.path ?? name;
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    final path = _pathFromPushedRoute(route);
+    if (path == null || path.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final p = getPath();
+        if (p != AppRoutes.feed) {
+          ref.read(globalVideoPlayerPoolProvider).pauseAll();
+        }
+      });
+      return;
+    }
+    if (path != AppRoutes.feed) {
+      ref.read(globalVideoPlayerPoolProvider).pauseAll();
+    }
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    // Only resume when top route is feed (e.g. pop Inbox->Feed). Do not resume
+    // when popping to another overlay (e.g. Chat->Inbox) — getPath uses leaf path.
+    final topPath = getPath();
+    if (topPath == AppRoutes.feed) {
+      final pool = ref.read(globalVideoPlayerPoolProvider);
+      pool.seekTo(Duration.zero);
+      pool.playCurrent();
+    }
+  }
+}
+
+/// Runs at shell level so it stays mounted when switching tabs or when an
+/// overlay (e.g. inbox) is on top. Pauses feed video when feed is not visible
+/// and seeks to start + plays when feed becomes visible again.
+class _FeedVisibilityPauseController extends ConsumerStatefulWidget {
+  const _FeedVisibilityPauseController({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_FeedVisibilityPauseController> createState() =>
+      _FeedVisibilityPauseControllerState();
+}
+
+class _FeedVisibilityPauseControllerState
+    extends ConsumerState<_FeedVisibilityPauseController> {
+  bool? _wasFeedVisible; // null = not yet initialized
+  bool _listenerAdded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_listenerAdded) {
+      _listenerAdded = true;
+      ShellPathHolder.currentBranchIndex.addListener(_onBranchIndexChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_listenerAdded) {
+      ShellPathHolder.currentBranchIndex.removeListener(_onBranchIndexChanged);
+    }
+    super.dispose();
+  }
+
+  void _onBranchIndexChanged() {
+    if (mounted) setState(() {});
+  }
+
+  static bool _computeFeedVisible(int branchIndex, String path) {
+    return branchIndex == 0 && path == AppRoutes.feed;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final branchIndex = ShellPathHolder.currentBranchIndex.value;
+    final path = ref.watch(currentRoutePathProvider);
+    final isFeedVisible = _computeFeedVisible(branchIndex, path);
+
+    final wasFeedVisible = _wasFeedVisible;
+    if (wasFeedVisible == null) {
+      _wasFeedVisible = isFeedVisible;
+    } else if (isFeedVisible != wasFeedVisible) {
+      final pool = ref.read(globalVideoPlayerPoolProvider);
+      if (wasFeedVisible && !isFeedVisible) {
+        pool.pauseAll();
+      } else if (!wasFeedVisible && isFeedVisible) {
+        pool.seekTo(Duration.zero);
+        pool.playCurrent();
+      }
+      _wasFeedVisible = isFeedVisible;
+    }
+
+    return widget.child;
+  }
+}

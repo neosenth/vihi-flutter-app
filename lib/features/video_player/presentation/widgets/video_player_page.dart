@@ -38,13 +38,16 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   bool _showTapIndicator = false;
   bool _isPlaying = true;
   bool _showHeartOverlay = false;
+  bool _isBuffering = false;
   Timer? _indicatorTimer;
   Timer? _heartTimer;
+  StreamSubscription<bool>? _bufferingSub;
 
   @override
   void initState() {
     super.initState();
     widget.pool.addListener(_onPoolChanged);
+    _subscribeBuffering();
   }
 
   @override
@@ -54,10 +57,28 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       oldWidget.pool.removeListener(_onPoolChanged);
       widget.pool.addListener(_onPoolChanged);
     }
+    if (oldWidget.pool != widget.pool ||
+        oldWidget.pageIndex != widget.pageIndex) {
+      _subscribeBuffering();
+    }
+  }
+
+  void _subscribeBuffering() {
+    _bufferingSub?.cancel();
+    final player = widget.pool.getPlayerForPageIndex(widget.pageIndex);
+    if (player != null) {
+      _bufferingSub = player.stream.buffering.listen((buffering) {
+        if (mounted) setState(() => _isBuffering = buffering);
+      });
+      _isBuffering = player.state.buffering;
+    } else {
+      _isBuffering = false;
+    }
   }
 
   void _onPoolChanged() {
     if (!mounted) return;
+    _subscribeBuffering();
     setState(() {});
   }
 
@@ -65,6 +86,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   void dispose() {
     _indicatorTimer?.cancel();
     _heartTimer?.cancel();
+    _bufferingSub?.cancel();
     widget.pool.removeListener(_onPoolChanged);
     super.dispose();
   }
@@ -123,6 +145,24 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             )
           else
             widget.child,
+          if (_isBuffering)
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                ),
+              ),
+            ),
           if (_showTapIndicator)
             Center(
               child: AnimatedOpacity(

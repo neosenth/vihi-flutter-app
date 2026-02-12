@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../domain/feed_video.dart';
 import '../../create_post/data/repositories/video_repository.dart';
 import 'feed_playback_cache.dart';
@@ -85,6 +87,12 @@ class FeedPlaybackResolver {
         results[videoId] = resolved;
         await _cache?.put(resolved);
       } else {
+        if (kDebugMode) {
+          debugPrint(
+            '[FeedPlaybackResolver] getPlaybackURLs failed for $videoId: '
+            '${result.error ?? "unknown"}',
+          );
+        }
         results[videoId] = current.copyWith(
           isResolved: true,
           error: result.error ?? 'Failed to load',
