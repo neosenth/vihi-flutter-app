@@ -44,8 +44,14 @@ class VideoPlayerPool extends ChangeNotifier {
   int _currentIndex = 0;
   int _windowStart = 0;
 
+  static const Duration _positionPollInterval = Duration(milliseconds: 100);
+
   StreamSubscription<Duration>? _positionSub;
   StreamSubscription<Duration>? _durationSub;
+  StreamSubscription<bool>? _completedSub;
+  StreamSubscription<bool>? _playingSub;
+  Timer? _positionPollTimer;
+  int? _pollPlayerIndex;
 
   final ValueNotifier<Duration> currentPosition = ValueNotifier(Duration.zero);
   final ValueNotifier<Duration> currentDuration = ValueNotifier(Duration.zero);
@@ -91,15 +97,58 @@ class VideoPlayerPool extends ChangeNotifier {
   void _subscribeToCurrentPlayer() {
     _positionSub?.cancel();
     _durationSub?.cancel();
+    _completedSub?.cancel();
+    _playingSub?.cancel();
+    _positionPollTimer?.cancel();
+    _positionPollTimer = null;
+    _pollPlayerIndex = null;
+
     final pi = _currentPlayerIndex;
     if (pi < 0 || pi >= _players.length) return;
     final player = _players[pi];
     _positionSub = player.stream.position.listen((d) {
-      currentPosition.value = d;
+      final dur = currentDuration.value;
+      if (dur.inMilliseconds > 0 && d.inMilliseconds >= dur.inMilliseconds) {
+        currentPosition.value = dur;
+      } else {
+        currentPosition.value = d;
+      }
     });
     _durationSub = player.stream.duration.listen((d) {
       currentDuration.value = d;
     });
+    _completedSub = player.stream.completed.listen((_) {
+      currentPosition.value = currentDuration.value;
+    });
+    void startPositionPoll() {
+      _positionPollTimer?.cancel();
+      _positionPollTimer = null;
+      _pollPlayerIndex = pi;
+      _positionPollTimer = Timer.periodic(_positionPollInterval, (_) {
+        if (_pollPlayerIndex == null) return;
+        if (_currentPlayerIndex != _pollPlayerIndex) return;
+        final i = _pollPlayerIndex!;
+        if (i < 0 || i >= _players.length) return;
+        final p = _players[i];
+        final pos = p.state.position;
+        final dur = p.state.duration;
+        if (dur.inMilliseconds > 0 &&
+            pos.inMilliseconds >= dur.inMilliseconds) {
+          currentPosition.value = dur;
+        } else {
+          currentPosition.value = pos;
+        }
+        currentDuration.value = dur;
+      });
+    }
+
+    _playingSub = player.stream.playing.listen((playing) {
+      _positionPollTimer?.cancel();
+      _positionPollTimer = null;
+      _pollPlayerIndex = null;
+      if (playing) startPositionPoll();
+    });
+    if (player.state.playing) startPositionPoll();
   }
 
   /// Call when the list of videos or the current page index changes.
@@ -285,6 +334,9 @@ class VideoPlayerPool extends ChangeNotifier {
   void dispose() {
     _positionSub?.cancel();
     _durationSub?.cancel();
+    _completedSub?.cancel();
+    _playingSub?.cancel();
+    _positionPollTimer?.cancel();
     for (final p in _players) {
       p.dispose();
     }
