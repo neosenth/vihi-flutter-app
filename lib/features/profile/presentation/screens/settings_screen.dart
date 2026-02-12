@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -126,6 +127,31 @@ class SettingsScreen extends ConsumerWidget {
                 title: context.l10n.locationSettings,
                 onTap: () {},
               ),
+              const Divider(height: 1, color: Color(0xFFDEE2E6)),
+              Consumer(
+                builder: (context, ref, _) {
+                  final sizeAsync = ref.watch(appMediaCacheSizeProvider);
+                  final subtitle = sizeAsync.when(
+                    data: (bytes) => _formatCacheSize(bytes),
+                    loading: () => null,
+                    error: (_, __) => null,
+                  );
+                  return _SettingsRow(
+                    icon: Iconsax.trash_copy,
+                    title: context.l10n.clearCache,
+                    subtitle: subtitle,
+                    onTap: () async {
+                      await AppMediaCacheManager.instance.emptyCache();
+                      ref.invalidate(appMediaCacheSizeProvider);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(context.l10n.cacheCleared)),
+                        );
+                      }
+                    },
+                  );
+                },
+              ),
 
               const SizedBox(height: AppSpacing.lg),
 
@@ -185,6 +211,13 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+String? _formatCacheSize(int bytes) {
+  if (bytes <= 0) return null;
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }
 
 class _SettingsSectionTitle extends StatelessWidget {

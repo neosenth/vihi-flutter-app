@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
@@ -11,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -58,8 +60,7 @@ class NewPostScreen extends ConsumerStatefulWidget {
   }
 
   /// True when this screen is the description step (Edit → Description → Cover → Submit).
-  bool get isDescriptionFirstMode =>
-      metadata == null && asset != null;
+  bool get isDescriptionFirstMode => metadata == null && asset != null;
 
   @override
   ConsumerState<NewPostScreen> createState() => _NewPostScreenState();
@@ -142,9 +143,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (ref.read(videoPostProvider).isUploading) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Upload in progress. Please wait before editing.',
-          ),
+          content: Text('Upload in progress. Please wait before editing.'),
         ),
       );
       return;
@@ -210,9 +209,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _onTextChanged() {
-    ref.read(createPostDraftProvider.notifier).updateDetails(
-          descriptionText: _descriptionController.text,
-        );
+    ref
+        .read(createPostDraftProvider.notifier)
+        .updateDetails(descriptionText: _descriptionController.text);
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
       _handleMentions();
@@ -252,8 +251,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<void> _searchUsers(String query) async {
-    final result =
-        await ref.read(onboardingRepositoryProvider).searchUsers(query);
+    final result = await ref
+        .read(onboardingRepositoryProvider)
+        .searchUsers(query);
     if (result.isSuccess && mounted) {
       setState(() {
         _mentionSuggestions = result.data?.users ?? [];
@@ -346,8 +346,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<void> _pickLocation() async {
     if (ref.read(videoPostProvider).isUploading) return;
-    final picked =
-        await context.push<PostLocation>(AppRoutes.postLocationPicker);
+    final picked = await context.push<PostLocation>(
+      AppRoutes.postLocationPicker,
+    );
     if (picked == null) return;
     if (!mounted) return;
     setState(() {
@@ -452,512 +453,547 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 child: Column(
                   children: [
-              // Export progress (description-first step only). Isolated in Consumer
-              // so progress updates don't rebuild the thumbnail and cause flashing.
-              if (isDescriptionFirst)
-                Consumer(
-                  builder: (context, ref, _) {
-                    final export = ref.watch(videoExportProvider);
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: export.progress.clamp(0.0, 1.0),
-                            minHeight: 6,
-                            backgroundColor: Colors.grey.shade200,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          export.isExporting
-                              ? 'Exporting… ${(export.progress * 100).toStringAsFixed(0)}%'
-                              : (export.error != null
-                                  ? 'Export failed'
-                                  : 'Export ready'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: export.error != null
-                                ? Colors.red
-                                : Colors.black54,
-                          ),
-                        ),
-                        if (export.error != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              export.error!,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.red,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        const SizedBox(height: 16),
-                      ],
-                    );
-                  },
-                ),
-              // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
-              Consumer(
-                builder: (context, ref, _) {
-                  final export = ref.watch(videoExportProvider);
-                  final canPlay = isDescriptionFirst &&
-                      !export.isExporting &&
-                      export.processedFile != null;
-                  final showLoader = isDescriptionFirst && export.isExporting;
-                  return GestureDetector(
-                    onTap: canPlay
-                        ? () => context.push(
-                              AppRoutes.videoPreview,
-                              extra: export.processedFile!.path,
-                            )
-                        : null,
-                    child: Center(
-                      key: const ValueKey('description_video_preview'),
-                      child: Container(
-                        width: 140,
-                        child: AspectRatio(
-                          aspectRatio: 9 / 16,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 10),
+                    // Export progress (description-first step only). Isolated in Consumer
+                    // so progress updates don't rebuild the thumbnail and cause flashing.
+                    if (isDescriptionFirst)
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final export = ref.watch(videoExportProvider);
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: export.progress.clamp(0.0, 1.0),
+                                  minHeight: 6,
+                                  backgroundColor: Colors.grey.shade200,
+                                  color: AppColors.primary,
                                 ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  // Thumbnail: selected cover first, then preview (description-first)
-                                  if (widget.metadata?.thumbnailFile != null)
-                                    Image.file(
-                                      widget.metadata!.thumbnailFile!,
-                                      fit: BoxFit.contain,
-                                    )
-                                  else if (isDescriptionFirst &&
-                                      draft.selectedThumbnailFile != null &&
-                                      draft.selectedThumbnailFile!.existsSync())
-                                    Image.file(
-                                      draft.selectedThumbnailFile!,
-                                      fit: BoxFit.contain,
-                                    )
-                                  else if (isDescriptionFirst &&
-                                      draft.previewThumbnailFile != null &&
-                                      draft.previewThumbnailFile!
-                                          .existsSync())
-                                    Image.file(
-                                      draft.previewThumbnailFile!,
-                                      fit: BoxFit.contain,
-                                    )
-                                  else if (widget.video != null &&
-                                      widget.video!.thumbnailUrl.isNotEmpty)
-                                    Image.network(
-                                      widget.video!.thumbnailUrl,
-                                      fit: BoxFit.contain,
-                                    )
-                                  else if (widget.asset != null)
-                                    AssetEntityImage(
-                                      widget.asset!,
-                                      fit: BoxFit.contain,
-                                    )
-                                  else
-                                    Container(color: Colors.black),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                export.isExporting
+                                    ? 'Exporting… ${(export.progress * 100).toStringAsFixed(0)}%'
+                                    : (export.error != null
+                                          ? 'Export failed'
+                                          : 'Export ready'),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: export.error != null
+                                      ? Colors.red
+                                      : Colors.black54,
+                                ),
+                              ),
+                              if (export.error != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: Text(
+                                    export.error!,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.red,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              const SizedBox(height: 16),
+                            ],
+                          );
+                        },
+                      ),
+                    // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final export = ref.watch(videoExportProvider);
+                        final canPlay =
+                            isDescriptionFirst &&
+                            !export.isExporting &&
+                            export.processedFile != null;
+                        final showLoader =
+                            isDescriptionFirst && export.isExporting;
+                        return GestureDetector(
+                          onTap: canPlay
+                              ? () => context.push(
+                                  AppRoutes.videoPreview,
+                                  extra: export.processedFile!.path,
+                                )
+                              : null,
+                          child: Center(
+                            key: const ValueKey('description_video_preview'),
+                            child: Container(
+                              width: 140,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                ],
+                              ),
+                              child: AspectRatio(
+                                aspectRatio: 9 / 16,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.1,
+                                        ),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 10),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(24),
+                                    child: Stack(
+                                      fit: StackFit.expand,
+                                      children: [
+                                        // Thumbnail: selected cover first, then preview (description-first)
+                                        if (widget.metadata?.thumbnailFile !=
+                                            null)
+                                          Image.file(
+                                            widget.metadata!.thumbnailFile!,
+                                            fit: BoxFit.contain,
+                                          )
+                                        else if (isDescriptionFirst &&
+                                            draft.selectedThumbnailFile !=
+                                                null &&
+                                            draft.selectedThumbnailFile!
+                                                .existsSync())
+                                          Image.file(
+                                            draft.selectedThumbnailFile!,
+                                            fit: BoxFit.contain,
+                                          )
+                                        else if (isDescriptionFirst &&
+                                            draft.previewThumbnailFile !=
+                                                null &&
+                                            draft.previewThumbnailFile!
+                                                .existsSync())
+                                          Image.file(
+                                            draft.previewThumbnailFile!,
+                                            fit: BoxFit.contain,
+                                          )
+                                        else if (widget.video != null &&
+                                            widget
+                                                .video!
+                                                .thumbnailUrl
+                                                .isNotEmpty)
+                                          CachedNetworkImage(
+                                            imageUrl:
+                                                widget.video!.thumbnailUrl,
+                                            cacheKey: mediaCacheKey(
+                                              widget.video!.thumbnailUrl,
+                                            ),
+                                            cacheManager:
+                                                AppMediaCacheManager.instance,
+                                            fit: BoxFit.contain,
+                                          )
+                                        else if (widget.asset != null)
+                                          AssetEntityImage(
+                                            widget.asset!,
+                                            fit: BoxFit.contain,
+                                          )
+                                        else
+                                          Container(color: Colors.black),
 
-                                  // Progress loader on thumbnail while exporting
-                                  if (showLoader)
-                                    Positioned.fill(
-                                      child: Container(
-                                        color: Colors.black54,
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const SizedBox(
-                                                width: 40,
-                                                height: 40,
-                                                child: CircularProgressIndicator(
-                                                  strokeWidth: 3,
-                                                  valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                          Color>(Colors.white),
+                                        // Progress loader on thumbnail while exporting
+                                        if (showLoader)
+                                          Positioned.fill(
+                                            child: Container(
+                                              color: Colors.black54,
+                                              child: Center(
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    const SizedBox(
+                                                      width: 40,
+                                                      height: 40,
+                                                      child: CircularProgressIndicator(
+                                                        strokeWidth: 3,
+                                                        valueColor:
+                                                            AlwaysStoppedAnimation<
+                                                              Color
+                                                            >(Colors.white),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      '${(export.progress * 100).toStringAsFixed(0)}%',
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                '${(export.progress * 100).toStringAsFixed(0)}%',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                ),
+                                            ),
+                                          ),
+
+                                        // Play icon when export ready (tap opens full-screen)
+                                        if (canPlay)
+                                          const Positioned.fill(
+                                            child: Center(
+                                              child: Icon(
+                                                Iconsax.play_circle_copy,
+                                                color: Colors.white70,
+                                                size: 64,
                                               ),
-                                            ],
+                                            ),
+                                          ),
+
+                                        // "AI analysed" Badge (top-left)
+                                        Positioned(
+                                          top: 16,
+                                          left: 16,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 6,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  Color(0xFFF44336),
+                                                  Color(0xFF2196F3),
+                                                ],
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                            ),
+                                            child: const Text(
+                                              'AI analysed',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
 
-                                  // Play icon when export ready (tap opens full-screen)
-                                  if (canPlay)
-                                    const Positioned.fill(
-                                      child: Center(
-                                        child: Icon(
-                                          Iconsax.play_circle_copy,
-                                          color: Colors.white70,
-                                          size: 64,
+                                        // "EDIT" Button (bottom-left)
+                                        Positioned(
+                                          bottom: 16,
+                                          left: 16,
+                                          child: GestureDetector(
+                                            onTap: _editVideoWithConfirmation,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 24,
+                                                    vertical: 8,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFF16D34),
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              child: const Text(
+                                                'EDIT',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight: FontWeight.bold,
+                                                  letterSpacing: 1.0,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
-
-                                  // "AI analysed" Badge (top-left)
-                                  Positioned(
-                                    top: 16,
-                                    left: 16,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [
-                                            Color(0xFFF44336),
-                                            Color(0xFF2196F3),
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        ),
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      child: const Text(
-                                        'AI analysed',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                                      ],
                                     ),
                                   ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
 
-                                  // "EDIT" Button (bottom-left)
-                                  Positioned(
-                                    bottom: 16,
-                                    left: 16,
-                                    child: GestureDetector(
-                                      onTap: _editVideoWithConfirmation,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 24,
-                                          vertical: 8,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF16D34),
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: const Text(
-                                          'EDIT',
+                    // Change cover: enabled after export (and auto thumbnail) ready
+                    if (isDescriptionFirst)
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final export = ref.watch(videoExportProvider);
+                          final canChangeCover =
+                              !export.isExporting &&
+                              export.processedFile != null &&
+                              export.error == null;
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 8),
+                            child: TextButton.icon(
+                              onPressed: canChangeCover
+                                  ? _goToChangeCover
+                                  : null,
+                              icon: const Icon(Iconsax.gallery_edit, size: 20),
+                              label: const Text('Change cover'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.primary,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                    const SizedBox(height: 24),
+
+                    // Description with pencil icon
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Description Field
+                        CompositedTransformTarget(
+                          link: _layerLink,
+                          child: TextField(
+                            controller: _descriptionController,
+                            focusNode: _descriptionFocusNode,
+                            maxLines: 4,
+                            enabled: !isUploading,
+                            style: const TextStyle(fontSize: 16),
+                            decoration: InputDecoration(
+                              labelText: 'Description(AI Generated)',
+                              labelStyle: const TextStyle(
+                                color: Color(0xFFE91E63),
+                              ),
+                              hintText: 'Description',
+                              hintStyle: const TextStyle(color: Colors.grey),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE91E63),
+                                  width: 2,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE91E63),
+                                  width: 2,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                borderSide: const BorderSide(
+                                  color: Color(0xFFE91E63),
+                                  width: 2,
+                                ),
+                              ),
+                              contentPadding: const EdgeInsets.all(16),
+                            ),
+                          ),
+                        ),
+
+                        // AI Generation Pill (top-right)
+                        Positioned(
+                          top: -20,
+                          right: 0,
+                          child: GestureDetector(
+                            onTap: _generateAIDescription,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFF44336),
+                                    Color(0xFF673AB7),
+                                  ],
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.2),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _isGeneratingDescription
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  Colors.white,
+                                                ),
+                                          ),
+                                        )
+                                      : const Text(
+                                          'Generating description',
                                           style: TextStyle(
                                             color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            letterSpacing: 1.0,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                         ),
-                                      ),
-                                    ),
+                                  const SizedBox(width: 8),
+                                  const Icon(
+                                    Iconsax.edit_copy,
+                                    color: Colors.white,
+                                    size: 16,
                                   ),
                                 ],
                               ),
                             ),
                           ),
                         ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                      ),
+                      ],
                     ),
-                  );
-                },
-              ),
 
-              // Change cover: enabled after export (and auto thumbnail) ready
-              if (isDescriptionFirst)
-                Consumer(
-                  builder: (context, ref, _) {
-                    final export = ref.watch(videoExportProvider);
-                    final canChangeCover = !export.isExporting &&
-                        export.processedFile != null &&
-                        export.error == null;
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 8),
-                      child: TextButton.icon(
-                        onPressed: canChangeCover ? _goToChangeCover : null,
-                        icon: const Icon(Iconsax.gallery_edit, size: 20),
-                        label: const Text('Change cover'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                    const SizedBox(height: 16),
 
-              const SizedBox(height: 24),
-
-              // Description with pencil icon
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // Description Field
-                  CompositedTransformTarget(
-                    link: _layerLink,
-                    child: TextField(
-                      controller: _descriptionController,
-                      focusNode: _descriptionFocusNode,
-                      maxLines: 4,
+                    // Location
+                    TextField(
+                      controller: _locationController,
+                      readOnly: true,
                       enabled: !isUploading,
-                      style: const TextStyle(fontSize: 16),
+                      onTap: _pickLocation,
                       decoration: InputDecoration(
-                        labelText: 'Description(AI Generated)',
-                        labelStyle: const TextStyle(color: Color(0xFFE91E63)),
-                        hintText: 'Description',
+                        hintText: 'Add location',
                         hintStyle: const TextStyle(color: Colors.grey),
+                        suffixIcon: const Icon(Iconsax.location_copy),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFE91E63),
+                          borderSide: BorderSide(
+                            color: Colors.grey.shade300,
                             width: 2,
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFE91E63),
+                          borderSide: BorderSide(
+                            color: Colors.grey.shade300,
                             width: 2,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: Color(0xFFE91E63),
+                            color: AppColors.primary,
                             width: 2,
                           ),
                         ),
                         contentPadding: const EdgeInsets.all(16),
                       ),
                     ),
-                  ),
 
-                  // AI Generation Pill (top-right)
-                  Positioned(
-                    top: -20,
-                    right: 0,
-                    child: GestureDetector(
-                      onTap: _generateAIDescription,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFF44336), Color(0xFF673AB7)],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
+                    const SizedBox(height: 16),
+
+                    // Estimated Amount (Only for Task Posts)
+                    if (widget.isTask) ...[
+                      TextField(
+                        controller: _estimatedAmountController,
+                        enabled: !isUploading,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          hintText: 'Estimated amount',
+                          hintStyle: const TextStyle(color: Colors.grey),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade300,
+                              width: 2,
+                            ),
                           ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: Colors.grey.shade300,
+                              width: 2,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _isGeneratingDescription
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor:
-                                          AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
-                                    ),
-                                  )
-                                : const Text(
-                                    'Generating description',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Iconsax.edit_copy,
-                              color: Colors.white,
-                              size: 16,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 2,
                             ),
-                          ],
+                          ),
+                          contentPadding: const EdgeInsets.all(16),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
 
-              const SizedBox(height: 16),
+                      const SizedBox(height: 24),
 
-              // Location
-              TextField(
-                controller: _locationController,
-                readOnly: true,
-                enabled: !isUploading,
-                onTap: _pickLocation,
-                decoration: InputDecoration(
-                  hintText: 'Add location',
-                  hintStyle: const TextStyle(color: Colors.grey),
-                  suffixIcon: const Icon(Iconsax.location_copy),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade300,
-                      width: 2,
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade300,
-                      width: 2,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 2,
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.all(16),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Estimated Amount (Only for Task Posts)
-              if (widget.isTask) ...[
-                TextField(
-                  controller: _estimatedAmountController,
-                  enabled: !isUploading,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: 'Estimated amount',
-                    hintStyle: const TextStyle(color: Colors.grey),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                        width: 2,
+                      // Choose Urgency
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Choose Urgency',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
                       ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade300,
-                        width: 2,
+
+                      const SizedBox(height: 12),
+
+                      // Urgency Buttons
+                      Row(
+                        children: [
+                          UrgencyButton(
+                            label: 'Urgent',
+                            icon: Iconsax.danger_copy,
+                            value: 'urgent',
+                            color: const Color(0xFFFF4444),
+                            isSelected: _selectedUrgency == 'urgent',
+                            onTap: () =>
+                                setState(() => _selectedUrgency = 'urgent'),
+                          ),
+                          const SizedBox(width: 12),
+                          UrgencyButton(
+                            label: 'High Priority',
+                            icon: Iconsax.electricity_copy,
+                            value: 'high_priority',
+                            color: const Color(0xFF00BCD4),
+                            isSelected: _selectedUrgency == 'high_priority',
+                            onTap: () => setState(
+                              () => _selectedUrgency = 'high_priority',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          UrgencyButton(
+                            label: 'Custom',
+                            icon: Iconsax.edit_2_copy,
+                            value: 'custom',
+                            color: AppColors.primary,
+                            isSelected: _selectedUrgency == 'custom',
+                            onTap: () =>
+                                setState(() => _selectedUrgency = 'custom'),
+                          ),
+                        ],
                       ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 2,
-                      ),
-                    ),
-                    contentPadding: const EdgeInsets.all(16),
-                  ),
-                ),
+                    ],
 
-                const SizedBox(height: 24),
-
-                // Choose Urgency
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'Choose Urgency',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // Urgency Buttons
-                Row(
-                  children: [
-                    UrgencyButton(
-                      label: 'Urgent',
-                      icon: Iconsax.danger_copy,
-                      value: 'urgent',
-                      color: const Color(0xFFFF4444),
-                      isSelected: _selectedUrgency == 'urgent',
-                      onTap: () => setState(() => _selectedUrgency = 'urgent'),
-                    ),
-                    const SizedBox(width: 12),
-                    UrgencyButton(
-                      label: 'High Priority',
-                      icon: Iconsax.electricity_copy,
-                      value: 'high_priority',
-                      color: const Color(0xFF00BCD4),
-                      isSelected: _selectedUrgency == 'high_priority',
-                      onTap: () =>
-                          setState(() => _selectedUrgency = 'high_priority'),
-                    ),
-                    const SizedBox(width: 12),
-                    UrgencyButton(
-                      label: 'Custom',
-                      icon: Iconsax.edit_2_copy,
-                      value: 'custom',
-                      color: AppColors.primary,
-                      isSelected: _selectedUrgency == 'custom',
-                      onTap: () => setState(() => _selectedUrgency = 'custom'),
-                    ),
-                  ],
-                ),
-              ],
-
-              const SizedBox(height: 24),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -1095,14 +1131,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     // Description-first: use draft cover (selected or auto preview). Submit step: metadata thumbnail.
     final draft = ref.read(createPostDraftProvider);
-    final thumbToUpload = widget.metadata?.thumbnailFile ??
+    final thumbToUpload =
+        widget.metadata?.thumbnailFile ??
         draft.selectedThumbnailFile ??
         draft.previewThumbnailFile;
 
-    if (fileToUpload != null && thumbToUpload == null) {
+    if (thumbToUpload == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Preparing cover… wait a moment and try again')),
+          content: Text('Preparing cover… wait a moment and try again'),
+        ),
       );
       return;
     }
@@ -1113,7 +1151,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final placeId = _selectedLocation?.placeId;
 
     // Start upload in background and navigate immediately
-    ref.read(videoPostProvider.notifier).createPost(
+    ref
+        .read(videoPostProvider.notifier)
+        .createPost(
           file: fileToUpload,
           thumbnailFile: thumbToUpload,
           description: description,
@@ -1123,8 +1163,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           placeId: placeId,
           hashtags: hashtags,
           mentions: _selectedMentions,
-          estimatedAmount:
-              widget.isTask ? _estimatedAmountController.text.trim() : null,
+          estimatedAmount: widget.isTask
+              ? _estimatedAmountController.text.trim()
+              : null,
           urgency: widget.isTask ? _selectedUrgency : null,
         );
 
@@ -1134,4 +1175,3 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
   }
 }
-

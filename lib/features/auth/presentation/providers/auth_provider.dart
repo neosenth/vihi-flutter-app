@@ -116,7 +116,9 @@ final phoneAuthProvider =
 /// Holds OTP received from SMS (User Consent) so the OTP screen can fill the field.
 /// Set when SMS is received and user taps Allow; cleared when OTP screen consumes it.
 final smsOtpAutofillProvider =
-    NotifierProvider<SmsOtpAutofillNotifier, String?>(SmsOtpAutofillNotifier.new);
+    NotifierProvider<SmsOtpAutofillNotifier, String?>(
+      SmsOtpAutofillNotifier.new,
+    );
 
 class SmsOtpAutofillNotifier extends Notifier<String?> {
   @override

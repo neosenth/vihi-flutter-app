@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../../core/util/safe_url.dart';
+import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 import '../providers/user_videos_resolved_provider.dart';
 
@@ -34,6 +36,7 @@ class ProfileVideosGrid extends ConsumerWidget {
     if (userId.isEmpty) {
       return const Center(child: Text('No user'));
     }
+    ref.watch(profileVideoPlayerPoolProvider(userId));
     final listState = ref.watch(userVideosListProvider(userId));
 
     if (listState.isLoading && listState.videos.isEmpty) {
@@ -135,6 +138,8 @@ class _VideoGridCell extends StatelessWidget {
             if (thumbnailUrl != null)
               CachedNetworkImage(
                 imageUrl: thumbnailUrl!,
+                cacheKey: mediaCacheKey(thumbnailUrl!),
+                cacheManager: AppMediaCacheManager.instance,
                 fit: BoxFit.cover,
                 placeholder: (_, __) => Container(
                   color: Colors.grey[300],

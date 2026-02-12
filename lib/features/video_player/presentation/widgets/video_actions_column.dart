@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../domain/feed_video.dart';
+import '../../../feed/domain/feed_video.dart';
 
 /// Right-side action column (like, comment, share, save) TikTok-style.
 /// When callbacks are null, buttons are shown disabled (greyed, no action).
-class FeedActionsColumn extends StatelessWidget {
-  const FeedActionsColumn({
+class VideoActionsColumn extends StatelessWidget {
+  const VideoActionsColumn({
     super.key,
     required this.video,
     this.onLike,

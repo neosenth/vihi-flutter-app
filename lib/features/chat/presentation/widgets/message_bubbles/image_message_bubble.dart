@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/network/media_url.dart';
-import '../../media/chat_media_cache_manager.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class ImageMessageBubble extends StatelessWidget {
@@ -58,12 +58,12 @@ class ImageMessageBubble extends StatelessWidget {
     final resolvedUrl = isUrl
         ? addMediaTokenToCdnUrl(display, mediaToken)
         : null;
-    final cacheKey = isUrl ? stableMediaCacheKey(display) : null;
+    final cacheKey = isUrl ? mediaCacheKey(display) : null;
     final child = isUrl
         ? CachedNetworkImage(
             imageUrl: resolvedUrl ?? display,
             cacheKey: cacheKey,
-            cacheManager: ChatMediaCacheManager.instance,
+            cacheManager: AppMediaCacheManager.instance,
             useOldImageOnUrlChange: true,
             width: 240,
             height: 320,

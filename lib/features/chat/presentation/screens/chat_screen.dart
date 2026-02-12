@@ -23,12 +23,12 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/network/media_url.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
-import '../media/chat_media_cache_manager.dart';
 import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
@@ -235,10 +235,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
     if (url == null || url.isEmpty) return url;
-    if (url.startsWith('https://https://'))
+    if (url.startsWith('https://https://')) {
       return 'https://${url.substring('https://https://'.length)}';
-    if (url.startsWith('http://http://'))
+    }
+    if (url.startsWith('http://http://')) {
       return 'http://${url.substring('http://http://'.length)}';
+    }
     return url;
   }
 
@@ -268,17 +270,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Defer provider updates to avoid "modify provider during build" (run after first frame).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(currentOpenChatNotifierProvider.notifier).setOpenChat(
-        conversationId: widget.conversationId,
-        otherUserId: widget.otherUserId?.trim().isNotEmpty == true
-            ? widget.otherUserId!.trim()
-            : null,
-      );
+      ref
+          .read(currentOpenChatNotifierProvider.notifier)
+          .setOpenChat(
+            conversationId: widget.conversationId,
+            otherUserId: widget.otherUserId?.trim().isNotEmpty == true
+                ? widget.otherUserId!.trim()
+                : null,
+          );
       final pending = ref.read(inAppChatNotificationNotifierProvider);
       if (pending != null) {
-        final sameConv = widget.conversationId != null &&
+        final sameConv =
+            widget.conversationId != null &&
             widget.conversationId == pending.conversationId;
-        final sameUser = widget.otherUserId?.trim().isNotEmpty == true &&
+        final sameUser =
+            widget.otherUserId?.trim().isNotEmpty == true &&
             widget.otherUserId!.trim() == pending.senderId;
         if (sameConv || sameUser) {
           ref.read(inAppChatNotificationNotifierProvider.notifier).clear();
@@ -368,11 +374,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _resolvedConversationId = cid;
         _resolveConversationInProgress = false;
         _resolveConversationError = null;
-        if (_engineerName == 'User' && resolvedName != null && resolvedName.isNotEmpty) {
+        if (_engineerName == 'User' &&
+            resolvedName != null &&
+            resolvedName.isNotEmpty) {
           _engineerName = resolvedName;
         }
       });
-      ref.read(currentOpenChatNotifierProvider.notifier).setOpenChat(
+      ref
+          .read(currentOpenChatNotifierProvider.notifier)
+          .setOpenChat(
             conversationId: cid,
             otherUserId: widget.otherUserId?.trim(),
           );
@@ -526,7 +536,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           setState(() => _messages[i] = msg);
           final cacheKey = _effectiveCacheKey;
           if (cacheKey != null && cacheNotifier != null) {
-            cacheNotifier.setMessages(cacheKey, List<ChatMessage>.from(_messages));
+            cacheNotifier.setMessages(
+              cacheKey,
+              List<ChatMessage>.from(_messages),
+            );
           }
           if (event.isFromMe || _isAtBottom()) {
             _scrollToBottom();
@@ -701,9 +714,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Remote document -> download to chat cache, then open local file.
     final token = ref.read(mediaTokenProvider);
     final resolved = addMediaTokenToCdnUrl(path, token);
-    final key = stableMediaCacheKey(path);
+    final key = mediaCacheKey(path);
     try {
-      final file = await ChatMediaCacheManager.instance.getSingleFile(
+      final file = await AppMediaCacheManager.instance.getSingleFile(
         resolved,
         key: key,
       );
@@ -774,8 +787,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         int count = 0;
         for (int j = 0; j <= i; j++) {
           if (_messages[j].type == MessageType.image ||
-              _messages[j].type == MessageType.video)
+              _messages[j].type == MessageType.video) {
             count++;
+          }
         }
         index = count - 1;
         break;
@@ -1860,8 +1874,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _maybeLoadOlderOnScroll() {
-    if (!_hasMoreOlder || _isLoadingOlder || _effectiveConversationId == null)
+    if (!_hasMoreOlder || _isLoadingOlder || _effectiveConversationId == null) {
       return;
+    }
     if (!_userScrolledManually) return;
     final positions = _itemPositionsListener.itemPositions.value;
     if (positions.isEmpty) return;

@@ -461,6 +461,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationSettings => 'Location Settings';
 
   @override
+  String get clearCache => 'Clear cache';
+
+  @override
+  String get cacheCleared => 'Cache cleared';
+
+  @override
   String get reportProblem => 'Report Problem';
 
   @override

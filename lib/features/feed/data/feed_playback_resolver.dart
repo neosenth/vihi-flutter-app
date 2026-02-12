@@ -2,18 +2,22 @@ import 'dart:async';
 
 import '../domain/feed_video.dart';
 import '../../create_post/data/repositories/video_repository.dart';
+import 'feed_playback_cache.dart';
 
 /// Resolves a list of video IDs to [FeedVideo] by calling [VideoRepository.getPlaybackURLs].
+/// Uses [FeedPlaybackCache] when provided so returning to the same video does not refetch.
 /// Updates incrementally; per-item failure yields a [FeedVideo] with [FeedVideo.error] set.
 class FeedPlaybackResolver {
-  FeedPlaybackResolver(this._repository);
+  FeedPlaybackResolver(this._repository, [this._cache]);
 
   final VideoRepository _repository;
+  final FeedPlaybackCache? _cache;
 
   static const int maxConcurrent = 4;
 
   /// Resolves [videoIds] to [FeedVideo] list. Emits the current list after each
   /// resolution (success or failure) so the UI can update incrementally.
+  /// First emission is prefilled from cache when available so reopening is instant.
   Stream<List<FeedVideo>> resolve(List<String> videoIds) async* {
     if (videoIds.isEmpty) {
       yield [];
@@ -25,27 +29,63 @@ class FeedPlaybackResolver {
       results[id] = FeedVideo(id: id);
     }
 
-    // Initial state: all unresolved
-    yield videoIds.map((id) => results[id]!).toList();
+    // Prefill from cache first so the first emission has URLs when cached (instant replay).
+    if (_cache != null) {
+      final cachedList = await Future.wait(
+        videoIds.map((id) => _cache.get(id)),
+      );
+      for (var i = 0; i < videoIds.length; i++) {
+        final cached = cachedList[i];
+        if (cached != null) {
+          final id = videoIds[i];
+          results[id] = results[id]!.copyWith(
+            hlsUrl: cached.hlsUrl,
+            thumbnailUrl: cached.thumbnailUrl,
+            vttUrl: cached.vttUrl,
+            isResolved: true,
+            error: null,
+          );
+        }
+      }
+      yield videoIds.map((id) => results[id]!).toList();
+    } else {
+      yield videoIds.map((id) => results[id]!).toList();
+    }
 
-    final queue = List<String>.from(videoIds);
+    final queue = videoIds.where((id) => !(results[id]!.isResolved)).toList();
     final active = <Future<void>>{};
 
     Future<void> processOne(String videoId) async {
+      final existing = results[videoId]!;
+      if (_cache != null) {
+        final cached = await _cache.get(videoId);
+        if (cached != null) {
+          results[videoId] = existing.copyWith(
+            hlsUrl: cached.hlsUrl,
+            thumbnailUrl: cached.thumbnailUrl,
+            vttUrl: cached.vttUrl,
+            isResolved: true,
+            error: null,
+          );
+          return;
+        }
+      }
       final result = await _repository.getPlaybackURLs(videoId);
       if (!results.containsKey(videoId)) return;
-      final existing = results[videoId]!;
+      final current = results[videoId]!;
       if (result.isSuccess && result.data != null) {
         final d = result.data!;
-        results[videoId] = existing.copyWith(
+        final resolved = current.copyWith(
           hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
           thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
           vttUrl: d.vttUrl.isNotEmpty ? d.vttUrl : null,
           isResolved: true,
           error: null,
         );
+        results[videoId] = resolved;
+        await _cache?.put(resolved);
       } else {
-        results[videoId] = existing.copyWith(
+        results[videoId] = current.copyWith(
           isResolved: true,
           error: result.error ?? 'Failed to load',
         );
@@ -68,16 +108,22 @@ class FeedPlaybackResolver {
 
   /// One-shot resolve for a single ID (e.g. for a single placeholder).
   Future<FeedVideo> resolveOne(String videoId) async {
+    if (_cache != null) {
+      final cached = await _cache.get(videoId);
+      if (cached != null) return cached;
+    }
     final result = await _repository.getPlaybackURLs(videoId);
     if (result.isSuccess && result.data != null) {
       final d = result.data!;
-      return FeedVideo(
+      final resolved = FeedVideo(
         id: videoId,
         hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
         vttUrl: d.vttUrl.isNotEmpty ? d.vttUrl : null,
         isResolved: true,
       );
+      await _cache?.put(resolved);
+      return resolved;
     }
     return FeedVideo(
       id: videoId,

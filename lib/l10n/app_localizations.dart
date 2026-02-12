@@ -974,6 +974,18 @@ abstract class AppLocalizations {
   /// **'Location Settings'**
   String get locationSettings;
 
+  /// No description provided for @clearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get clearCache;
+
+  /// No description provided for @cacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get cacheCleared;
+
   /// No description provided for @reportProblem.
   ///
   /// In en, this message translates to:

@@ -7,9 +7,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
-import '../media/chat_media_cache_manager.dart';
 import '../../domain/entities/chat_media_item.dart';
 
 /// WhatsApp-like full-screen gallery: swipe left/right through chat images and videos.
@@ -107,14 +107,14 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
       setState(() => _loadingVideoPageIndex = pageIndex);
       try {
         final resolved = addMediaTokenToCdnUrl(path, widget.mediaToken);
-        final key = stableMediaCacheKey(path);
-        final cached = await ChatMediaCacheManager.instance.getFileFromCache(
+        final key = mediaCacheKey(path);
+        final cached = await AppMediaCacheManager.instance.getFileFromCache(
           key,
         );
         if (cached != null && await cached.file.exists()) {
           _player.open(Media(cached.file.path));
         } else {
-          final file = await ChatMediaCacheManager.instance.getSingleFile(
+          final file = await AppMediaCacheManager.instance.getSingleFile(
             resolved,
             key: key,
           );
@@ -234,8 +234,8 @@ class _ImagePage extends StatelessWidget {
         child: isUrl
             ? CachedNetworkImage(
                 imageUrl: resolved ?? path,
-                cacheKey: stableMediaCacheKey(path),
-                cacheManager: ChatMediaCacheManager.instance,
+                cacheKey: mediaCacheKey(path),
+                cacheManager: AppMediaCacheManager.instance,
                 useOldImageOnUrlChange: true,
                 fit: BoxFit.contain,
                 placeholder: (context, url) => const Center(
@@ -375,8 +375,8 @@ class _VideoThumbnail extends StatelessWidget {
       final resolved = addMediaTokenToCdnUrl(url, mediaToken);
       return CachedNetworkImage(
         imageUrl: resolved,
-        cacheKey: stableMediaCacheKey(url),
-        cacheManager: ChatMediaCacheManager.instance,
+        cacheKey: mediaCacheKey(url),
+        cacheManager: AppMediaCacheManager.instance,
         useOldImageOnUrlChange: true,
         fit: BoxFit.contain,
         placeholder: (context, url) => Container(

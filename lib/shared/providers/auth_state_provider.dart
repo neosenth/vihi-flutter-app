@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
+import '../../core/cache/app_media_cache.dart';
 import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
 
@@ -185,6 +186,8 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     debugPrint('DEBUG: AuthStateNotifier.logout called');
     await _storage.clearAll();
     await InboxCachePreferences.clear();
+    await AppMediaCacheManager.instance.emptyCache();
+    await clearHlsCache();
     state = const AsyncValue.data(
       AuthState(status: AuthStatus.unauthenticated),
     );

@@ -4,9 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/network/media_url.dart';
-import '../../media/chat_media_cache_manager.dart';
 import '../../../domain/entities/chat_message.dart';
 
 /// Video message bubble: shows thumbnail (or placeholder) with play icon.
@@ -145,11 +145,11 @@ class VideoMessageBubble extends StatelessWidget {
         return _placeholder();
       }
       final resolved = addMediaTokenToCdnUrl(raw, mediaToken);
-      final cacheKey = stableMediaCacheKey(raw);
+      final cacheKey = mediaCacheKey(raw);
       return CachedNetworkImage(
         imageUrl: resolved,
         cacheKey: cacheKey,
-        cacheManager: ChatMediaCacheManager.instance,
+        cacheManager: AppMediaCacheManager.instance,
         useOldImageOnUrlChange: true,
         fit: BoxFit.cover,
         placeholder: (context, url) => _placeholder(),

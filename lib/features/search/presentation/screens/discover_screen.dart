@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -405,6 +406,8 @@ class _UserTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: CachedNetworkImage(
           imageUrl: avatarUrl,
+          cacheKey: mediaCacheKey(avatarUrl),
+          cacheManager: AppMediaCacheManager.instance,
           fit: BoxFit.cover,
           placeholder: (_, __) => const Icon(
             Iconsax.user_copy,
@@ -461,10 +464,12 @@ class _VideoTile extends StatelessWidget {
               child: thumbUrl != null
                   ? CachedNetworkImage(
                       imageUrl: thumbUrl,
+                      cacheKey: mediaCacheKey(thumbUrl),
+                      cacheManager: AppMediaCacheManager.instance,
                       width: 80,
                       height: 80,
                       fit: BoxFit.cover,
-                      placeholder: (_, _url) => Container(
+                      placeholder: (_, url) => Container(
                         width: 80,
                         height: 80,
                         color: AppColors.backgroundSecondary,

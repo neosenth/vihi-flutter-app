@@ -43,7 +43,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     super.initState();
     _otpInteractor = OTPInteractor();
     if (Platform.isAndroid) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _startOtpUserConsentListener());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _startOtpUserConsentListener(),
+      );
     }
   }
 
@@ -73,21 +75,26 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (!Platform.isAndroid || _otpListenInProgress) return;
     _otpListenInProgress = true;
     debugPrint('OTP SMS: starting User Consent listener on OTP screen');
-    _otpInteractor.startListenUserConsent().then((String? message) {
-      if (!mounted) return;
-      _otpListenInProgress = false;
-      final match = message != null ? _otpCodeRegex.firstMatch(message) : null;
-      final code = match?.group(0);
-      if (code != null && code.length == 6) {
-        debugPrint('OTP SMS: received code via User Consent');
-        ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
-        _otpController.text = code;
-        setState(() {});
-      }
-    }).catchError((Object e) {
-      debugPrint('OTP SMS: User Consent error (timeout or cancelled) $e');
-      if (mounted) setState(() => _otpListenInProgress = false);
-    });
+    _otpInteractor
+        .startListenUserConsent()
+        .then((String? message) {
+          if (!mounted) return;
+          _otpListenInProgress = false;
+          final match = message != null
+              ? _otpCodeRegex.firstMatch(message)
+              : null;
+          final code = match?.group(0);
+          if (code != null && code.length == 6) {
+            debugPrint('OTP SMS: received code via User Consent');
+            ref.read(smsOtpAutofillProvider.notifier).setOtp(code);
+            _otpController.text = code;
+            setState(() {});
+          }
+        })
+        .catchError((Object e) {
+          debugPrint('OTP SMS: User Consent error (timeout or cancelled) $e');
+          if (mounted) setState(() => _otpListenInProgress = false);
+        });
   }
 
   @override

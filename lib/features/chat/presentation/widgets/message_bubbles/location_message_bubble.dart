@@ -4,9 +4,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/network/media_url.dart';
-import '../../media/chat_media_cache_manager.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class LocationMessageBubble extends StatelessWidget {
@@ -69,8 +69,8 @@ class LocationMessageBubble extends StatelessWidget {
                   if (isUrl && t != null)
                     CachedNetworkImage(
                       imageUrl: resolvedUrl ?? t,
-                      cacheKey: stableMediaCacheKey(t),
-                      cacheManager: ChatMediaCacheManager.instance,
+                      cacheKey: mediaCacheKey(t),
+                      cacheManager: AppMediaCacheManager.instance,
                       useOldImageOnUrlChange: true,
                       fit: BoxFit.cover,
                       placeholder: (context, url) =>

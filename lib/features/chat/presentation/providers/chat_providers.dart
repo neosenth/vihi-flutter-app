@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../core/network/media_url.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
-import '../media/chat_media_cache_manager.dart';
 import 'in_app_chat_notification_provider.dart';
 import 'inbox_state_notifier.dart';
 
@@ -34,8 +34,9 @@ class ChatMessagesCacheNotifier
       for (final m in entry.value) {
         if (m.type != MessageType.image &&
             m.type != MessageType.video &&
-            m.type != MessageType.file)
+            m.type != MessageType.file) {
           continue;
+        }
         final data = m.data;
         if (data == null) continue;
         final p = data['path'];
@@ -63,7 +64,7 @@ class ChatMessagesCacheNotifier
     if (removed.isEmpty) return;
     for (final k in removed) {
       // Fire-and-forget: eviction should never block UI.
-      unawaited(ChatMediaCacheManager.instance.removeFile(k));
+      unawaited(AppMediaCacheManager.instance.removeFile(k));
     }
   }
 
@@ -166,44 +167,42 @@ final _chatStreamConnectionForUserProvider = Provider.autoDispose
       final repo = ref.watch(chatRepositoryProvider);
       final connection = ChatStreamConnection(
         currentUserId: userId,
-        onMessageReceived: (
-          conversationId,
-          content,
-          createdAtMs,
-          isFromMe,
-          senderId,
-        ) {
-          ref.read(inboxStateNotifierProvider.notifier).applyMessageSent(
-                conversationId: conversationId,
-                content: content,
-                createdAt: createdAtMs,
-                isFromMe: isFromMe,
-                senderId: senderId,
-              );
-          if (!isFromMe && senderId.isNotEmpty) {
-            final current =
-                ref.read(currentOpenChatNotifierProvider);
-            if (current.conversationId == conversationId) return;
-            if (current.otherUserId == senderId) return;
-            final name = ref
-                .read(inboxStateNotifierProvider.notifier)
-                .getDisplayNameForConversationOrSender(
-                  conversationId,
-                  senderId,
-                );
-            final preview = content.length > 40
-                ? '${content.substring(0, 40)}…'
-                : content;
-            ref.read(inAppChatNotificationNotifierProvider.notifier).setPending(
-                  PendingInAppChatNotification(
+        onMessageReceived:
+            (conversationId, content, createdAtMs, isFromMe, senderId) {
+              ref
+                  .read(inboxStateNotifierProvider.notifier)
+                  .applyMessageSent(
                     conversationId: conversationId,
+                    content: content,
+                    createdAt: createdAtMs,
+                    isFromMe: isFromMe,
                     senderId: senderId,
-                    contentPreview: preview,
-                    senderName: name,
-                  ),
-                );
-          }
-        },
+                  );
+              if (!isFromMe && senderId.isNotEmpty) {
+                final current = ref.read(currentOpenChatNotifierProvider);
+                if (current.conversationId == conversationId) return;
+                if (current.otherUserId == senderId) return;
+                final name = ref
+                    .read(inboxStateNotifierProvider.notifier)
+                    .getDisplayNameForConversationOrSender(
+                      conversationId,
+                      senderId,
+                    );
+                final preview = content.length > 40
+                    ? '${content.substring(0, 40)}…'
+                    : content;
+                ref
+                    .read(inAppChatNotificationNotifierProvider.notifier)
+                    .setPending(
+                      PendingInAppChatNotification(
+                        conversationId: conversationId,
+                        senderId: senderId,
+                        contentPreview: preview,
+                        senderName: name,
+                      ),
+                    );
+              }
+            },
       );
       connection.start(repo);
       ref.onDispose(connection.dispose);

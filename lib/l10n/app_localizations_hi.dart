@@ -464,6 +464,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get locationSettings => 'लोकेशन सेटिंग्स';
 
   @override
+  String get clearCache => 'कैश साफ़ करें';
+
+  @override
+  String get cacheCleared => 'कैश साफ़ हो गया';
+
+  @override
   String get reportProblem => 'समस्या रिपोर्ट करें';
 
   @override

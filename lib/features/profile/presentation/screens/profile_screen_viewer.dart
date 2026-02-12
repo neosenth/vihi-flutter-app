@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
@@ -400,7 +401,11 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
       return CircleAvatar(
         radius: 40,
         backgroundColor: const Color(0xFFE0E0E0),
-        backgroundImage: CachedNetworkImageProvider(safeUrl),
+        backgroundImage: CachedNetworkImageProvider(
+          safeUrl,
+          cacheKey: mediaCacheKey(safeUrl),
+          cacheManager: AppMediaCacheManager.instance,
+        ),
       );
     }
     return const CircleAvatar(

@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -210,7 +212,12 @@ class _BlockedAccountCard extends StatelessWidget {
             child: safeAvatarUrl != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(100),
-                    child: Image.network(safeAvatarUrl, fit: BoxFit.cover),
+                    child: CachedNetworkImage(
+                      imageUrl: safeAvatarUrl,
+                      cacheKey: mediaCacheKey(safeAvatarUrl),
+                      cacheManager: AppMediaCacheManager.instance,
+                      fit: BoxFit.cover,
+                    ),
                   )
                 : Icon(
                     Iconsax.user_copy,

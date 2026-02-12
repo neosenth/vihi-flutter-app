@@ -5,22 +5,18 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
-import '../../domain/feed_video.dart';
-import '../controllers/feed_player_pool.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
-import '../widgets/feed_actions_column.dart';
-import '../widgets/feed_video_page.dart';
-import '../widgets/video_scrubber.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -29,40 +25,17 @@ class FeedScreen extends ConsumerStatefulWidget {
   ConsumerState<FeedScreen> createState() => _FeedScreenState();
 }
 
-class _FeedScreenState extends ConsumerState<FeedScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class _FeedScreenState extends ConsumerState<FeedScreen> {
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
 
   late final Player _player;
-  late final VideoController _videoController;
-  final PageController _pageController = PageController();
-  late final FeedPlayerPool _pool;
-  int _currentPageIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _player = Player();
-    _videoController = VideoController(
-      _player,
-      configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: false,
-      ),
-    );
-    _pool = FeedPlayerPool();
     _scheduleNotificationPermissionPrompt();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      _pool.pauseAll();
-    } else if (state == AppLifecycleState.resumed) {
-      _pool.playCurrent();
-    }
   }
 
   void _scheduleNotificationPermissionPrompt() {
@@ -84,10 +57,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _notificationPromptTimer?.cancel();
-    _pageController.dispose();
-    _pool.dispose();
     _player.dispose();
     super.dispose();
   }
@@ -115,7 +85,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       if (nextPlayableUrl != null &&
           nextPlayableUrl.isNotEmpty &&
           nextPlayableUrl != previousPlayableUrl) {
-        _player.open(Media(nextPlayableUrl));
+        final url = resolveHlsPlaybackUrl(nextPlayableUrl);
+        _player.open(Media(url));
         _player.play();
       }
       if (previous?.isUploading == true && next.isUploading == false) {
@@ -142,10 +113,51 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
         backgroundColor: Colors.black,
         body: Stack(
           children: [
-            videosAsync.when(
-              data: (videos) => _buildPageView(context, videos, uploadState),
-              loading: () => _buildPlaceholderPage(context),
-              error: (_, __) => _buildPlaceholderPage(context),
+            FullScreenVideoPlayer(
+              videos: videosAsync,
+              initialIndex: 0,
+              reusePool: ref.watch(feedVideoPlayerPoolProvider),
+              uploadHlsUrl: uploadState.hlsUrl,
+              uploadLocalPath: uploadState.localVideoPath,
+              placeholderPage: _buildPlaceholderPage(context),
+              bottomLeadingOverlayBuilder: (video) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundSecondary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        video.username.isEmpty
+                            ? '@username'
+                            : '@${video.username}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    video.caption.isEmpty
+                        ? 'This is an ultra smooth UI in action! #uidesign #smooth #modern'
+                        : video.caption,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
             SafeArea(
               child: Column(
@@ -182,138 +194,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildPageView(
-    BuildContext context,
-    List<FeedVideo> videos,
-    VideoPostState uploadState,
-  ) {
-    final itemCount = videos.isEmpty ? 1 : videos.length;
-    if (videos.isNotEmpty) {
-      _pool.assign(videos, _currentPageIndex);
-    }
-    return PageView.builder(
-      controller: _pageController,
-      scrollDirection: Axis.vertical,
-      itemCount: itemCount,
-      onPageChanged: (index) {
-        setState(() => _currentPageIndex = index);
-        if (videos.isNotEmpty) {
-          _pool.setCurrentIndex(index);
-        }
-      },
-      itemBuilder: (context, index) {
-        if (videos.isEmpty) {
-          return _buildPlaceholderPage(context);
-        }
-        final video = videos[index];
-        return _buildVideoPage(
-          context,
-          video,
-          index,
-          videos,
-          uploadState,
-          currentPageIndex: _currentPageIndex,
-        );
-      },
-    );
-  }
-
-  Widget _buildVideoPage(
-    BuildContext context,
-    FeedVideo video,
-    int pageIndex,
-    List<FeedVideo> videos,
-    VideoPostState uploadState, {
-    required int currentPageIndex,
-  }) {
-    final placeholder = Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
-      child: video.isResolved && video.error != null
-          ? Center(
-              child: Text(
-                video.error!,
-                style: const TextStyle(color: Colors.white70),
-              ),
-            )
-          : null,
-    );
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        FeedVideoPage(
-          video: video,
-          pool: _pool,
-          pageIndex: pageIndex,
-          uploadHlsUrl: uploadState.hlsUrl,
-          uploadLocalPath: uploadState.localVideoPath,
-          child: placeholder,
-        ),
-        Positioned(
-          right: 16,
-          bottom: 120,
-          child: FeedActionsColumn(video: video),
-        ),
-        Positioned(
-          left: 16,
-          right: 80,
-          bottom: 120,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundSecondary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    video.username.isEmpty ? '@username' : '@${video.username}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                video.caption.isEmpty
-                    ? 'This is an ultra smooth UI in action! #uidesign #smooth #modern'
-                    : video.caption,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-        if (pageIndex == currentPageIndex &&
-            (video.hasPlayableUrl ||
-                uploadState.hlsUrl != null ||
-                uploadState.localVideoPath != null))
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: VideoScrubber(pool: _pool, video: video),
-          ),
-      ],
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -177,11 +179,13 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               // Google Sign In
               VihiSocialButton(
                 text: context.l10n.signWithGoogle,
-                icon: Image.network(
-                  'https://www.google.com/favicon.ico',
+                icon: CachedNetworkImage(
+                  imageUrl: 'https://www.google.com/favicon.ico',
+                  cacheKey: mediaCacheKey('https://www.google.com/favicon.ico'),
+                  cacheManager: AppMediaCacheManager.instance,
                   width: 24,
                   height: 24,
-                  errorBuilder: (context, error, stackTrace) =>
+                  errorWidget: (_, _, _) =>
                       const Icon(Iconsax.mobile_copy, size: 24),
                 ),
                 isLoading: ref.watch(googleAuthProvider).isLoading,
