@@ -13,6 +13,9 @@ class FeedVideo {
   final int saveCount;
   final bool isResolved;
   final String? error;
+  /// Owner-only: from GetCreatorFeed when viewer == creator (processing/draft UI).
+  final String? visibility;
+  final String? videoStatus;
 
   const FeedVideo({
     required this.id,
@@ -27,6 +30,8 @@ class FeedVideo {
     this.saveCount = 0,
     this.isResolved = false,
     this.error,
+    this.visibility,
+    this.videoStatus,
   });
 
   FeedVideo copyWith({
@@ -42,6 +47,8 @@ class FeedVideo {
     int? saveCount,
     bool? isResolved,
     String? error,
+    String? visibility,
+    String? videoStatus,
   }) {
     return FeedVideo(
       id: id ?? this.id,
@@ -56,9 +63,21 @@ class FeedVideo {
       saveCount: saveCount ?? this.saveCount,
       isResolved: isResolved ?? this.isResolved,
       error: error ?? this.error,
+      visibility: visibility ?? this.visibility,
+      videoStatus: videoStatus ?? this.videoStatus,
     );
   }
 
   bool get hasPlayableUrl => (hlsUrl != null && hlsUrl!.isNotEmpty);
   bool get hasVttPreview => (vttUrl != null && vttUrl!.isNotEmpty);
+
+  /// True when backend reports this video as processing (own profile).
+  bool get isProcessing =>
+      videoStatus != null &&
+      videoStatus!.toUpperCase().contains('PROCESSING');
+
+  /// True when backend reports draft/private (own profile).
+  bool get isDraft =>
+      visibility != null &&
+      visibility!.toUpperCase().contains('PRIVATE');
 }

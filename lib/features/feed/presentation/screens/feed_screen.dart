@@ -76,6 +76,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final authState = ref.watch(authStateProvider).value;
     final mode = ref.watch(feedModeProvider);
     final videosAsync = ref.watch(feedVideosProvider(mode));
+    final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
 
     ref.listen(videoPostProvider, (previous, next) {
       // Only auto-play when we have a streaming URL (hlsUrl). Do not play
@@ -116,6 +117,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             FullScreenVideoPlayer(
               videos: videosAsync,
               initialIndex: 0,
+              onLoadMore: feedNotifier.loadMore,
               reusePool: ref.watch(feedVideoPlayerPoolProvider),
               uploadHlsUrl: uploadState.hlsUrl,
               uploadLocalPath: uploadState.localVideoPath,

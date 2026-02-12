@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
+
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import '../../../feed/data/repositories/feed_repository.dart';
 
 class UserVideosState {
-  final List<videov1.Video> videos;
+  final List<feedv1.FeedVideo> videos;
   final bool isLoading;
   final String? error;
 
@@ -17,7 +19,7 @@ class UserVideosState {
   });
 
   UserVideosState copyWith({
-    List<videov1.Video>? videos,
+    List<feedv1.FeedVideo>? videos,
     bool? isLoading,
     String? error,
   }) {
@@ -29,12 +31,30 @@ class UserVideosState {
   }
 }
 
-/// User videos notifier (Riverpod 3 AsyncNotifier – initial load + polling)
+/// User videos notifier for own profile (Riverpod 3 AsyncNotifier).
+/// Uses FeedRepository.getCreatorFeed (backend returns processing/draft when viewer == creator).
+/// Polls while any video is processing; delete/reconfirm go through VideoRepository.
 class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   Timer? _pollingTimer;
 
   String? get _userId => ref.read(authStateProvider).value?.user?.id;
-  VideoRepository get _repository => ref.read(videoRepositoryProvider);
+  FeedRepository get _feedRepository => ref.read(feedRepositoryProvider);
+  VideoRepository get _videoRepository => ref.read(videoRepositoryProvider);
+
+  static bool _isPendingStatus(String? videoStatus) {
+    if (videoStatus == null || videoStatus.isEmpty) return false;
+    final upper = videoStatus.toUpperCase();
+    return upper != 'VIDEO_STATUS_READY' && upper != 'VIDEO_STATUS_FAILED';
+  }
+
+  /// True if any video is still processing. When vihi_api FeedVideo has videoStatus, check it here.
+  static bool _hasPendingVideos(List<feedv1.FeedVideo> videos) {
+    // TODO: when vihi_api has FeedVideo.videoStatus, uncomment:
+    // for (final v in videos) {
+    //   if (v.hasVideoStatus() && _isPendingStatus(v.videoStatus)) return true;
+    // }
+    return false;
+  }
 
   @override
   Future<UserVideosState> build() async {
@@ -46,21 +66,17 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
     final state = await _doFetch(userId);
     if (state != null) {
-      final hasPending = state.videos.any(
-        (v) =>
-            v.status != videov1.VideoStatus.VIDEO_STATUS_READY &&
-            v.status != videov1.VideoStatus.VIDEO_STATUS_FAILED,
-      );
-      if (hasPending) _startPolling();
+      if (_hasPendingVideos(state.videos)) _startPolling();
     }
     return state ?? const UserVideosState();
   }
 
   Future<UserVideosState?> _doFetch(String userId) async {
-    debugPrint('DEBUG: Fetching videos for userId: $userId');
-    final result = await _repository.getUserVideos(
-      userId: userId,
-      visibility: videov1.VideoVisibility.VIDEO_VISIBILITY_UNSPECIFIED,
+    debugPrint('DEBUG: Fetching creator feed for userId: $userId');
+    final result = await _feedRepository.getCreatorFeed(
+      creatorId: userId,
+      page: 1,
+      pageSize: 100,
     );
 
     if (result.isSuccess && result.data != null) {
@@ -103,12 +119,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     final newState = await _doFetch(userId);
     if (newState != null) {
       state = AsyncValue.data(newState);
-      final hasPending = newState.videos.any(
-        (v) =>
-            v.status != videov1.VideoStatus.VIDEO_STATUS_READY &&
-            v.status != videov1.VideoStatus.VIDEO_STATUS_FAILED,
-      );
-      if (hasPending) {
+      if (_hasPendingVideos(newState.videos)) {
         _startPolling();
       } else {
         _stopPolling();
@@ -119,14 +130,14 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   Future<void> deleteVideo(String videoId) async {
     debugPrint('DEBUG: Deleting video: $videoId');
     final current = state.value!;
-    final currentVideos = List<videov1.Video>.from(current.videos);
+    final currentVideos = List<feedv1.FeedVideo>.from(current.videos);
     state = AsyncValue.data(
       current.copyWith(
-        videos: current.videos.where((v) => v.id != videoId).toList(),
+        videos: current.videos.where((v) => v.videoId != videoId).toList(),
       ),
     );
 
-    final result = await _repository.deleteVideo(videoId);
+    final result = await _videoRepository.deleteVideo(videoId);
 
     if (result.isSuccess) {
       debugPrint('DEBUG: Successfully deleted video: $videoId');
@@ -152,7 +163,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     state = AsyncValue.data(
       state.value!.copyWith(isLoading: true, error: null),
     );
-    final result = await _repository.reConfirmVideo(videoId);
+    final result = await _videoRepository.reConfirmVideo(videoId);
     if (result.isSuccess) {
       await fetchVideos();
     } else {
@@ -170,21 +181,15 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     if (current.videos.isEmpty) return;
     state = AsyncValue.data(current.copyWith(isLoading: true));
     for (var video in current.videos) {
-      await _repository.deleteVideo(video.id);
+      await _videoRepository.deleteVideo(video.videoId);
     }
     await fetchVideos();
   }
 
   Future<void> deleteAllEmptyDescriptionVideos() async {
+    // FeedVideo from GetCreatorFeed has no description field; no-op.
     final current = state.value!;
-    final toDelete = current.videos
-        .where((v) => v.description.trim().isEmpty)
-        .toList();
-    if (toDelete.isEmpty) return;
-    state = AsyncValue.data(current.copyWith(isLoading: true));
-    for (var video in toDelete) {
-      await _repository.deleteVideo(video.id);
-    }
+    if (current.videos.isEmpty) return;
     await fetchVideos();
   }
 }

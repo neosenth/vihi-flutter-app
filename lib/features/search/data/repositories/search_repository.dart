@@ -80,6 +80,9 @@ class SearchRepository {
                     ? v.creatorAvatarUrl
                     : null,
                 publishedAtMs: v.publishedAt.toInt(),
+                // When vihi_api VideoResult has FeedVideo-shaped fields, set:
+                // commentCount: v.commentCount.toInt(), shareCount: v.shareCount.toInt(),
+                // bookmarkCount: v.bookmarkCount.toInt(), isLiked: v.isLiked, isBookmarked: v.isBookmarked,
               ),
             ),
           );

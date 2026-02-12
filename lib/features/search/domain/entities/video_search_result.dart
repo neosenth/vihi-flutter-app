@@ -1,4 +1,5 @@
 /// UI model for a video returned by discover search.
+/// FeedVideo-shaped when search service calls feed (commentCount, shareCount, bookmarkCount, isLiked, isBookmarked).
 class VideoSearchResult {
   final String id;
   final String userId;
@@ -9,6 +10,12 @@ class VideoSearchResult {
   final String creatorUsername;
   final String? creatorAvatarUrl;
   final int publishedAtMs;
+  /// From feed-shaped search response (engagement + user state).
+  final int commentCount;
+  final int shareCount;
+  final int bookmarkCount;
+  final bool isLiked;
+  final bool isBookmarked;
 
   const VideoSearchResult({
     required this.id,
@@ -20,5 +27,10 @@ class VideoSearchResult {
     this.creatorUsername = '',
     this.creatorAvatarUrl,
     this.publishedAtMs = 0,
+    this.commentCount = 0,
+    this.shareCount = 0,
+    this.bookmarkCount = 0,
+    this.isLiked = false,
+    this.isBookmarked = false,
   });
 }

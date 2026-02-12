@@ -13,7 +13,7 @@ final userVideosResolvedProvider =
     yield [];
     return;
   }
-  final ids = listState.videos.map((v) => v.id).toList();
+  final ids = listState.videos.map((v) => v.videoId).toList();
   final resolver = ref.watch(feedPlaybackResolverProvider);
   yield* resolver.resolve(ids);
 });

@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
-import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../feed/data/repositories/feed_repository.dart';
 
 /// Page size for paginated user videos (grid + player load-more).
 const int kUserVideosPageSize = 10;
 
 /// State for paginated user videos list (profile Videos tab + full-screen player).
+/// Uses [feedv1.FeedVideo] from GetCreatorFeed (engagement + owner visibility/status when viewer == creator).
 class UserVideosListState {
-  final List<videov1.Video> videos;
+  final List<feedv1.FeedVideo> videos;
   final int page;
   final bool hasMore;
   final bool isLoading;
@@ -26,7 +26,7 @@ class UserVideosListState {
   });
 
   UserVideosListState copyWith({
-    List<videov1.Video>? videos,
+    List<feedv1.FeedVideo>? videos,
     int? page,
     bool? hasMore,
     bool? isLoading,
@@ -45,8 +45,8 @@ class UserVideosListState {
 }
 
 /// Notifier for paginated user videos. [userId] is the profile user (current user
-/// for own profile, or viewed user for viewer profile). Use [loadMore] when
-/// user scrolls near the end in the full-screen player.
+/// for own profile, or viewed user for viewer profile). Uses FeedService.GetCreatorFeed;
+/// backend returns non-public (processing/draft) when viewer == creator.
 class UserVideosListNotifier extends Notifier<UserVideosListState> {
   UserVideosListNotifier(this.userId);
   final String userId;
@@ -58,26 +58,22 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     return const UserVideosListState(isLoading: true);
   }
 
-  Future<void> _loadInitial(String userId) async {
-    final repository = ref.read(videoRepositoryProvider);
-    final isOwner = ref.read(authStateProvider).value?.user?.id == userId;
-    final visibility = isOwner
-        ? videov1.VideoVisibility.VIDEO_VISIBILITY_UNSPECIFIED
-        : videov1.VideoVisibility.VIDEO_VISIBILITY_PUBLIC;
-
-    final result = await repository.getUserVideos(
-      userId: userId,
+  Future<void> _loadInitial(String creatorId) async {
+    final repository = ref.read(feedRepositoryProvider);
+    final result = await repository.getCreatorFeed(
+      creatorId: creatorId,
       page: 1,
       pageSize: kUserVideosPageSize,
-      visibility: visibility,
     );
 
     if (result.isSuccess && result.data != null) {
       final list = result.data!.videos;
+      final pagination = result.data!.pagination;
+      final hasNext = pagination?.hasNext ?? (list.length >= kUserVideosPageSize);
       state = UserVideosListState(
         videos: list,
         page: 2,
-        hasMore: list.length >= kUserVideosPageSize,
+        hasMore: hasNext,
         isLoading: false,
       );
     } else {
@@ -105,26 +101,22 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
 
     state = state.copyWith(isLoadingMore: true, error: null);
 
-    final repository = ref.read(videoRepositoryProvider);
-    final isOwner = ref.read(authStateProvider).value?.user?.id == userId;
-    final visibility = isOwner
-        ? videov1.VideoVisibility.VIDEO_VISIBILITY_UNSPECIFIED
-        : videov1.VideoVisibility.VIDEO_VISIBILITY_PUBLIC;
-
-    final result = await repository.getUserVideos(
-      userId: userId,
+    final repository = ref.read(feedRepositoryProvider);
+    final result = await repository.getCreatorFeed(
+      creatorId: userId,
       page: state.page,
       pageSize: kUserVideosPageSize,
-      visibility: visibility,
     );
 
     if (result.isSuccess && result.data != null) {
       final newVideos = result.data!.videos;
-      final combined = [...state.videos, ...newVideos];
+      final pagination = result.data!.pagination;
+      final hasNext =
+          pagination?.hasNext ?? (newVideos.length >= kUserVideosPageSize);
       state = state.copyWith(
-        videos: combined,
+        videos: [...state.videos, ...newVideos],
         page: state.page + 1,
-        hasMore: newVideos.length >= kUserVideosPageSize,
+        hasMore: hasNext,
         isLoadingMore: false,
       );
     } else {

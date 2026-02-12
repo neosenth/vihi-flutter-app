@@ -1,0 +1,99 @@
+import 'package:connectrpc/connect.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
+import 'package:vihi_api/feed/v1/feed.connect.client.dart';
+
+import '../../../../core/network/api_client.dart';
+
+/// Result wrapper for feed operations.
+class FeedResult<T> {
+  final T? data;
+  final String? error;
+  final bool isSuccess;
+
+  FeedResult.success(this.data) : error = null, isSuccess = true;
+
+  FeedResult.failure(this.error) : data = null, isSuccess = false;
+}
+
+/// Repository for feed service (GetForYouFeed, GetFollowingFeed, GetCreatorFeed).
+class FeedRepository {
+  final Transport _transport;
+
+  FeedRepository(this._transport);
+
+  FeedServiceClient get _client => FeedServiceClient(_transport);
+
+  /// Get For You Page feed.
+  Future<FeedResult<feedv1.GetForYouFeedResponse>> getForYouFeed({
+    int page = 1,
+    int pageSize = 20,
+    bool includeSeen = false,
+    feedv1.Location? userLocation,
+  }) async {
+    try {
+      final request = feedv1.GetForYouFeedRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        includeSeen: includeSeen,
+        userLocation: userLocation,
+      );
+      final response = await _client.getForYouFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  /// Get Following feed (videos from followed users).
+  Future<FeedResult<feedv1.GetFollowingFeedResponse>> getFollowingFeed({
+    int page = 1,
+    int pageSize = 20,
+    bool includeSeen = false,
+  }) async {
+    try {
+      final request = feedv1.GetFollowingFeedRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        includeSeen: includeSeen,
+      );
+      final response = await _client.getFollowingFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  /// Get creator feed (videos from a specific creator). Use for profile video list.
+  /// When viewer is the creator, backend returns non-public (processing/draft) as well.
+  Future<FeedResult<feedv1.GetCreatorFeedResponse>> getCreatorFeed({
+    required String creatorId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (creatorId.isEmpty) {
+      return FeedResult.failure('creator_id is required');
+    }
+    try {
+      final request = feedv1.GetCreatorFeedRequest(
+        creatorId: creatorId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _client.getCreatorFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+}
+
+/// Provider for FeedRepository.
+final feedRepositoryProvider = Provider<FeedRepository>((ref) {
+  final transport = ref.watch(transportProvider);
+  return FeedRepository(transport);
+});

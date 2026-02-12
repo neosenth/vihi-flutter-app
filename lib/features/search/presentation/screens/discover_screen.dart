@@ -445,6 +445,15 @@ class _VideoTile extends StatelessWidget {
 
   const _VideoTile({required this.video, required this.onTap});
 
+  static String _videoStatsLine(VideoSearchResult v) {
+    final parts = <String>[
+      '${v.viewCount} views',
+      '${v.likeCount} likes',
+    ];
+    if (v.commentCount > 0) parts.add('${v.commentCount} comments');
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final description = video.description.length > 80
@@ -527,7 +536,7 @@ class _VideoTile extends StatelessWidget {
                     ),
                   const SizedBox(height: 2),
                   Text(
-                    '${video.viewCount} views · ${video.likeCount} likes',
+                    _videoStatsLine(video),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.textTertiary,
