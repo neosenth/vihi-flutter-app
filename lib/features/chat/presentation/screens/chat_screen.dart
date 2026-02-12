@@ -11,7 +11,7 @@ import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:image_picker/image_picker.dart';
+import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -33,6 +33,7 @@ import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_action_sections.dart';
 import '../widgets/chat_banner.dart';
 import '../widgets/chat_input_widgets.dart';
+import 'media_preview_screen.dart';
 import '../widgets/dialogs/cancel_job_bottom_sheet.dart';
 import '../widgets/dialogs/happy_code_dialog.dart';
 import '../widgets/dialogs/hire_dialog.dart';
@@ -43,6 +44,8 @@ import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 import '../widgets/dialogs/verification_dialog.dart';
+import '../widgets/chat_media_picker.dart';
+import 'package:photo_manager/photo_manager.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_providers.dart';
 import '../providers/in_app_chat_notification_provider.dart';
@@ -226,6 +229,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _jobInProgress = false;
   final bool _isJobSeeker = false;
   bool _isJobCompleted = false;
+  bool _isPickerOpen = false;
 
   /// True while one or more media uploads are in progress.
   bool _isSendingMedia = false;
@@ -1000,54 +1004,142 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   /// Gallery: open gallery only for photos and videos; add optimistic bubble with loader, then upload.
   Future<void> _handleGallery() async {
-    if (_effectiveConversationId == null) return;
-    final ImagePicker picker = ImagePicker();
-    final List<XFile> files = await picker.pickMultipleMedia();
-    if (files.isEmpty) return;
-    const kMaxBatch = 30;
-    final toSend = files.take(kMaxBatch).toList();
-    if (files.length > kMaxBatch && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sending first $kMaxBatch of ${files.length}')),
-      );
+    debugPrint('[ChatScreen] _handleGallery called');
+    if (_effectiveConversationId == null) {
+      debugPrint('[ChatScreen] _effectiveConversationId is null');
+      return;
     }
-    for (int i = 0; i < toSend.length; i++) {
-      if (!mounted) break;
-      final x = toSend[i];
-      final sniffed = await ChatFileSniffer.sniff(
-        filePath: x.path,
-        filename: x.name,
-      );
-      if (sniffed.kind != SniffedFileKind.image &&
-          sniffed.kind != SniffedFileKind.video) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Unsupported media type: ${x.name}')),
+
+    List<dynamic> assets = [];
+    String caption = '';
+    List<String>? captions;
+    Map<int, String>? videoThumbnails;
+
+    try {
+      setState(() {
+        _isPickerOpen = true;
+        _showAttributes = false;
+      });
+
+      final result =
+          await showModalBottomSheet<
+            ({
+              List<dynamic> assets,
+              String caption,
+              bool isHd,
+              List<String>? captions,
+              Map<int, String>? videoThumbnails,
+            })
+          >(
+            context: context,
+            isScrollControlled: true,
+            useRootNavigator: true,
+            builder: (context) => ChatMediaPicker(
+              onSend: (a, c, hd, caps, vThumbs) {
+                debugPrint('[ChatScreen] Picker onSend: ${a.length} assets');
+                Navigator.of(context).pop((
+                  assets: a,
+                  caption: c,
+                  isHd: hd,
+                  captions: caps,
+                  videoThumbnails: vThumbs,
+                ));
+              },
+              onCancel: () {
+                debugPrint('[ChatScreen] Picker onCancel');
+                Navigator.of(context).pop();
+              },
+            ),
           );
-        }
-        continue;
+      debugPrint(
+        '[ChatScreen] showModalBottomSheet ChatMediaPicker result: $result',
+      );
+
+      setState(() => _isPickerOpen = false);
+
+      if (result == null || result.assets.isEmpty) {
+        return;
       }
-      final isVideo = sniffed.kind == SniffedFileKind.video;
-      final mimeType = sniffed.contentType;
-      final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
-          ? _preferredExtensionForContentType(mimeType)
-          : (isVideo ? '.mp4' : '.jpg');
-      final rawName = x.name.isNotEmpty
-          ? x.name
-          : '${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}$ext';
-      final name = _normalizeFilenameExtension(rawName, mimeType);
+
+      assets = result.assets;
+      caption = result.caption;
+      captions = result.captions;
+      videoThumbnails = result.videoThumbnails;
+    } catch (e, stack) {
+      debugPrint('[ChatScreen] Error showing gallery picker: $e\n$stack');
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to open gallery: $e')));
+      }
+      return;
+    }
+
+    // If we have distinct captions for items, stick to item-based sending.
+    final usePerItemCaptions =
+        captions != null && captions.length == assets.length;
+
+    // Send global caption only if NOT using per-item captions and it's not empty
+    if (!usePerItemCaptions && caption.trim().isNotEmpty) {
+      _sendMessage(caption.trim());
+    }
+
+    for (int i = 0; i < assets.length; i++) {
+      if (!mounted) break;
+      final asset = assets[i];
+      File? file;
+      bool isVideo = false;
+
+      if (asset is AssetEntity) {
+        file = await asset.file;
+        isVideo = asset.type == AssetType.video;
+      } else if (asset is XFile) {
+        file = File(asset.path);
+        // Basic extension sniffing
+        final ext = asset.path.toLowerCase();
+        isVideo =
+            ext.endsWith('.mp4') ||
+            ext.endsWith('.mov') ||
+            ext.endsWith('.avi');
+      } else if (asset is File) {
+        file = asset;
+        final ext = asset.path.toLowerCase();
+        isVideo =
+            ext.endsWith('.mp4') ||
+            ext.endsWith('.mov') ||
+            ext.endsWith('.avi');
+      }
+
+      if (file == null) continue;
+
+      final mimeType = isVideo ? 'video/mp4' : 'image/jpeg';
+      final ext = isVideo ? '.mp4' : '.jpg';
+      final name =
+          '${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}_$i$ext';
+
       final uploadKey =
-          'upload_${x.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+          'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+
       String? localThumb;
       if (isVideo) {
-        localThumb = await _generateVideoThumbnailJpeg(x.path);
+        localThumb = await _generateVideoThumbnailJpeg(file.path);
+        // Fallback to pre-generated thumb from editor if the path doesn't exist yet (background export)
+        if (localThumb == null && videoThumbnails != null) {
+          localThumb = videoThumbnails[i];
+        }
       } else {
-        localThumb = await _generateImageThumbnailJpeg(x.path);
+        localThumb = await _generateImageThumbnailJpeg(file.path);
       }
+
+      String itemCaption = '';
+      if (usePerItemCaptions) {
+        itemCaption = captions[i];
+      }
+
       _addOptimisticMediaMessage(
         type: isVideo ? MessageType.video : MessageType.image,
-        localPath: x.path,
-        text: name,
+        localPath: file.path,
+        text: itemCaption.isNotEmpty ? itemCaption : name,
         uploadKey: uploadKey,
         extraData: {
           ...?(localThumb == null ? null : {'thumbnail': localThumb}),
@@ -1055,7 +1147,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
       _scrollToBottom();
       _uploadAndUpdateMediaMessage(
-        filePath: x.path,
+        filePath: file.path,
         filename: name,
         contentType: mimeType,
         messageType: isVideo ? MessageType.video : MessageType.image,
@@ -1109,6 +1201,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
     }
 
+    // Wait for any background export to finish
+    await MediaExportTracker.waitFor(filePath);
+
     // Generate/upload thumbnails client-side for images & videos.
     String? localThumbPath;
     if (messageType == MessageType.video || messageType == MessageType.image) {
@@ -1126,6 +1221,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           !existingThumb.startsWith('http')) {
         localThumbPath = existingThumb;
       } else {
+        if (messageType == MessageType.video) {
+          await MediaExportTracker.waitFor(filePath);
+        }
         localThumbPath = messageType == MessageType.video
             ? await _generateVideoThumbnailJpeg(filePath)
             : await _generateImageThumbnailJpeg(filePath);
@@ -1327,97 +1425,79 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _handleCamera() async {
     if (_effectiveConversationId == null) return;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Iconsax.camera),
-              title: const Text('Take photo'),
-              onTap: () => Navigator.pop(ctx, 'photo'),
-            ),
-            ListTile(
-              leading: const Icon(Iconsax.video),
-              title: const Text('Record video'),
-              onTap: () => Navigator.pop(ctx, 'video'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (choice == null || !mounted) return;
-    final ImagePicker picker = ImagePicker();
-    XFile? file;
-    final isVideo = choice == 'video';
-    if (isVideo) {
-      file = await picker.pickVideo(source: ImageSource.camera);
-    } else {
-      file = await picker.pickImage(source: ImageSource.camera);
+    final Map<String, dynamic>? result = await context
+        .push<Map<String, dynamic>>(AppRoutes.camera);
+    if (result == null || !mounted) return;
+
+    final List<XFile> files = [];
+    if (result.containsKey('files')) {
+      files.addAll((result['files'] as List).cast<XFile>());
+    } else if (result.containsKey('file')) {
+      files.add(result['file'] as XFile);
     }
-    if (file == null || !mounted) return;
-    final expectedVideo = isVideo;
-    final sniffed = await ChatFileSniffer.sniff(
-      filePath: file.path,
-      filename: file.name,
-    );
-    if (sniffed.kind != SniffedFileKind.image &&
-        sniffed.kind != SniffedFileKind.video) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Unsupported media type')));
-      return;
-    }
-    final actualIsVideo = sniffed.kind == SniffedFileKind.video;
-    // If user chose "Take photo" but we got video (or vice versa), treat as unsupported to avoid confusion.
-    if (expectedVideo != actualIsVideo) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            expectedVideo
-                ? 'Expected video, got photo'
-                : 'Expected photo, got video',
-          ),
-        ),
+
+    if (files.isEmpty) return;
+
+    final String caption = result['caption'] as String? ?? '';
+    final videoThumbnails = result['videoThumbnails'] as Map<int, String>?;
+
+    for (int i = 0; i < files.length; i++) {
+      final file = files[i];
+      if (!mounted) break;
+      final sniffed = await ChatFileSniffer.sniff(
+        filePath: file.path,
+        filename: file.name,
       );
-      return;
+
+      if (sniffed.kind != SniffedFileKind.image &&
+          sniffed.kind != SniffedFileKind.video) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Unsupported media type')),
+          );
+        }
+        continue;
+      }
+
+      final actualIsVideo = sniffed.kind == SniffedFileKind.video;
+      final mimeType = sniffed.contentType;
+      final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
+          ? _preferredExtensionForContentType(mimeType)
+          : (actualIsVideo ? '.mp4' : '.jpg');
+      final rawName = file.name.isNotEmpty
+          ? file.name
+          : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
+      final name = _normalizeFilenameExtension(rawName, mimeType);
+      final uploadKey =
+          'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}';
+      String? localThumb;
+      if (actualIsVideo) {
+        await MediaExportTracker.waitFor(file.path);
+        localThumb = await _generateVideoThumbnailJpeg(file.path);
+        if (localThumb == null && videoThumbnails != null) {
+          localThumb = videoThumbnails[i];
+        }
+      } else {
+        localThumb = await _generateImageThumbnailJpeg(file.path);
+      }
+      _addOptimisticMediaMessage(
+        type: actualIsVideo ? MessageType.video : MessageType.image,
+        localPath: file.path,
+        text: caption.isNotEmpty ? caption : name,
+        uploadKey: uploadKey,
+        extraData: {
+          ...?(localThumb == null ? null : {'thumbnail': localThumb}),
+        },
+      );
+      _scrollToBottom();
+      _uploadAndUpdateMediaMessage(
+        filePath: file.path,
+        filename: caption.isNotEmpty ? caption : name,
+        contentType: mimeType,
+        messageType: actualIsVideo ? MessageType.video : MessageType.image,
+        uploadKey: uploadKey,
+      );
     }
-    final mimeType = sniffed.contentType;
-    final ext = _preferredExtensionForContentType(mimeType).isNotEmpty
-        ? _preferredExtensionForContentType(mimeType)
-        : (actualIsVideo ? '.mp4' : '.jpg');
-    final rawName = file.name.isNotEmpty
-        ? file.name
-        : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
-    final name = _normalizeFilenameExtension(rawName, mimeType);
-    final uploadKey =
-        'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}';
-    String? localThumb;
-    if (actualIsVideo) {
-      localThumb = await _generateVideoThumbnailJpeg(file.path);
-    } else {
-      localThumb = await _generateImageThumbnailJpeg(file.path);
-    }
-    _addOptimisticMediaMessage(
-      type: actualIsVideo ? MessageType.video : MessageType.image,
-      localPath: file.path,
-      text: name,
-      uploadKey: uploadKey,
-      extraData: {
-        ...?(localThumb == null ? null : {'thumbnail': localThumb}),
-      },
-    );
-    _scrollToBottom();
-    _uploadAndUpdateMediaMessage(
-      filePath: file.path,
-      filename: name,
-      contentType: mimeType,
-      messageType: actualIsVideo ? MessageType.video : MessageType.image,
-      uploadKey: uploadKey,
-    );
   }
 
   static String _geoUrl(double lat, double lng, {String? label}) {
@@ -1501,64 +1581,256 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _handleFile() async {
     if (_effectiveConversationId == null) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        decoration: const BoxDecoration(
+          color: Color(0xFFF2F5F8),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Choose document',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A1A1A),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                children: [
+                  _buildDocumentOption(
+                    title: 'Choose from files',
+                    icon: Iconsax.document_copy,
+                    onTap: () {
+                      Navigator.pop(context);
+                      _pickAndSendFiles();
+                    },
+                  ),
+                  Divider(
+                    height: 1,
+                    indent: 20,
+                    endIndent: 20,
+                    color: Colors.grey.withOpacity(0.1),
+                  ),
+                  _buildDocumentOption(
+                    title: 'Choose photo or video',
+                    icon: Iconsax.gallery_copy,
+                    onTap: () {
+                      Navigator.pop(context);
+                      _handleGallery();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDocumentOption({
+    required String title,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF1A1A1A),
+                ),
+              ),
+            ),
+            Icon(icon, color: const Color(0xFF262A30), size: 28),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndSendFiles() async {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (result == null || result.files.isEmpty) return;
     const kMaxBatch = 10;
-    final files = result.files
+    final allFiles = result.files
         .where((f) => f.path != null && f.path!.isNotEmpty)
         .take(kMaxBatch)
         .toList();
-    if (files.isEmpty) return;
-    setState(() {
-      _isSendingMedia = true;
-      _sendingMediaTotal = files.length;
-      _sendingMediaCurrent = 0;
-    });
-    for (int i = 0; i < files.length; i++) {
-      if (!mounted) break;
-      setState(() => _sendingMediaCurrent = i + 1);
-      final file = files[i];
-      final path = file.path!;
-      final sniffed = await ChatFileSniffer.sniff(
-        filePath: path,
-        filename: file.name,
-        // File attachment should always be a file message in chat UI.
-        forceMessageType: MessageType.file,
-      );
-      final contentType = sniffed.contentType;
-      if (!ChatFileSniffer.allowedContentTypes.contains(contentType)) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Unsupported file type: ${file.name}')),
-          );
-        }
-        continue;
+
+    if (allFiles.isEmpty) return;
+
+    // Separate media files that can be previewed from other documents
+    final List<XFile> previewableMedia = [];
+    final List<PlatformFile> otherDocuments = [];
+
+    for (final f in allFiles) {
+      final path = f.path!.toLowerCase();
+      final isMedia =
+          path.endsWith('.jpg') ||
+          path.endsWith('.jpeg') ||
+          path.endsWith('.png') ||
+          path.endsWith('.webp') ||
+          path.endsWith('.heic') ||
+          path.endsWith('.mp4') ||
+          path.endsWith('.mov') ||
+          path.endsWith('.avi');
+
+      if (isMedia) {
+        previewableMedia.add(XFile(f.path!));
+      } else {
+        otherDocuments.add(f);
       }
-      final uploadKey =
-          'upload_doc_${path}_${DateTime.now().millisecondsSinceEpoch}_$i';
-      final sizeLabel = '${(file.size / 1024).toStringAsFixed(1)} KB';
-      _addOptimisticMediaMessage(
-        type: MessageType.file,
-        localPath: path,
-        text: file.name,
-        uploadKey: uploadKey,
-        extraData: {
-          'name': file.name,
-          'size': sizeLabel,
-          'uploadFilename': file.name,
-          'uploadContentType': contentType,
+    }
+
+    // Handle previewable media
+    if (previewableMedia.isNotEmpty) {
+      final previewResult = await context.push(
+        AppRoutes.mediaPreview,
+        extra: {
+          'files': previewableMedia,
+          'isDocument': true,
+          'source': MediaPreviewSource.document,
         },
       );
-      _scrollToBottom();
-      _uploadAndUpdateMediaMessage(
-        filePath: path,
-        filename: file.name,
-        contentType: contentType,
-        messageType: MessageType.file,
-        uploadKey: uploadKey,
-      );
+
+      if (previewResult != null && mounted && previewResult is Map) {
+        final files = (previewResult['files'] as List).cast<XFile>();
+        final captions = (previewResult['captions'] as List?)?.cast<String>();
+        final videoThumbnails =
+            previewResult['videoThumbnails'] as Map<int, String>?;
+        final source = previewResult['source'] as MediaPreviewSource?;
+        final isDocSource = source == MediaPreviewSource.document;
+
+        // Send these as media messages but with file treatment if needed?
+        // Actually, user said "select the document should also show media preview".
+        // Usually, in WhatsApp, sending as document sends as document even if it's an image.
+        // But for UI preview, we go to preview screen.
+        for (int i = 0; i < files.length; i++) {
+          final file = files[i];
+          final caption = captions != null && captions.length > i
+              ? captions[i]
+              : '';
+
+          final sniffed = await ChatFileSniffer.sniff(
+            filePath: file.path,
+            filename: file.name,
+          );
+
+          final isVideo = sniffed.kind == SniffedFileKind.video;
+          final uploadKey =
+              'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+
+          String? localThumb;
+          if (isVideo) {
+            await MediaExportTracker.waitFor(file.path);
+            localThumb = await _generateVideoThumbnailJpeg(file.path);
+            if (localThumb == null && videoThumbnails != null) {
+              localThumb = videoThumbnails[i];
+            }
+          } else {
+            localThumb = await _generateImageThumbnailJpeg(file.path);
+          }
+
+          _addOptimisticMediaMessage(
+            type: isDocSource
+                ? MessageType.file
+                : (isVideo ? MessageType.video : MessageType.image),
+            localPath: file.path,
+            text: caption.isNotEmpty ? caption : file.name,
+            uploadKey: uploadKey,
+            extraData: {if (localThumb != null) 'thumbnail': localThumb},
+          );
+
+          _uploadAndUpdateMediaMessage(
+            filePath: file.path,
+            filename: caption.isNotEmpty ? caption : file.name,
+            contentType: sniffed.contentType,
+            messageType: isDocSource
+                ? MessageType.file
+                : (isVideo ? MessageType.video : MessageType.image),
+            uploadKey: uploadKey,
+          );
+        }
+      }
     }
-    if (mounted) setState(() => _isSendingMedia = false);
+
+    // Handle other documents (send directly)
+    if (otherDocuments.isNotEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _isSendingMedia = true;
+        _sendingMediaTotal = otherDocuments.length;
+        _sendingMediaCurrent = 0;
+      });
+
+      for (int i = 0; i < otherDocuments.length; i++) {
+        if (!mounted) break;
+        setState(() => _sendingMediaCurrent = i + 1);
+        final file = otherDocuments[i];
+        final path = file.path!;
+        final sniffed = await ChatFileSniffer.sniff(
+          filePath: path,
+          filename: file.name,
+          forceMessageType: MessageType.file,
+        );
+        final contentType = sniffed.contentType;
+        if (!ChatFileSniffer.allowedContentTypes.contains(contentType)) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Unsupported file type: ${file.name}')),
+            );
+          }
+          continue;
+        }
+        final uploadKey =
+            'upload_doc_${path}_${DateTime.now().millisecondsSinceEpoch}_$i';
+        final sizeLabel = '${(file.size / 1024).toStringAsFixed(1)} KB';
+        _addOptimisticMediaMessage(
+          type: MessageType.file,
+          localPath: path,
+          text: file.name,
+          uploadKey: uploadKey,
+          extraData: {
+            'name': file.name,
+            'size': sizeLabel,
+            'uploadFilename': file.name,
+            'uploadContentType': contentType,
+          },
+        );
+        _scrollToBottom();
+        _uploadAndUpdateMediaMessage(
+          filePath: path,
+          filename: file.name,
+          contentType: contentType,
+          messageType: MessageType.file,
+          uploadKey: uploadKey,
+        );
+      }
+      if (mounted) setState(() => _isSendingMedia = false);
+    }
   }
 
   void _showJobDetailsDialog() {
@@ -2074,260 +2346,301 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
 
               Expanded(
-                child: Container(
-                  color: AppColors.backgroundSecondary,
-                  child: !hasMessages
-                      ? const Center(
-                          child: Text(
-                            'Start a conversation',
-                            style: TextStyle(color: AppColors.textTertiary),
-                          ),
-                        )
-                      : Builder(
-                          builder: (context) {
-                            if (!_listInitialized) {
-                              _ensureInitialListPosition();
-                            }
-                            final unreadIdx = _firstUnreadIndex();
-
-                            return NotificationListener<UserScrollNotification>(
-                              onNotification: (n) {
-                                if (n.direction != ScrollDirection.idle) {
-                                  _userScrolledManually = true;
+                child: Stack(
+                  children: [
+                    Container(
+                      color: AppColors.backgroundSecondary,
+                      child: !hasMessages
+                          ? const Center(
+                              child: Text(
+                                'Start a conversation',
+                                style: TextStyle(color: AppColors.textTertiary),
+                              ),
+                            )
+                          : Builder(
+                              builder: (context) {
+                                if (!_listInitialized) {
+                                  _ensureInitialListPosition();
                                 }
-                                return false;
-                              },
-                              child: ScrollablePositionedList.builder(
-                                itemScrollController: _itemScrollController,
-                                itemPositionsListener: _itemPositionsListener,
-                                initialScrollIndex: _initialItemIndex.clamp(
-                                  0,
-                                  listItemCount > 0 ? listItemCount - 1 : 0,
-                                ),
-                                initialAlignment: _initialAlignment,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.md,
-                                ),
-                                itemCount: listItemCount,
-                                itemBuilder: (context, index) {
-                                  if (index == 0) {
-                                    if (_hasMoreOlder) {
-                                      return _isLoadingOlder
-                                          ? const Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                vertical: 12,
-                                              ),
-                                              child: Center(
-                                                child: SizedBox(
-                                                  width: 24,
-                                                  height: 24,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                        strokeWidth: 2,
-                                                      ),
-                                                ),
-                                              ),
-                                            )
-                                          : const SizedBox(height: 8);
+                                final unreadIdx = _firstUnreadIndex();
+
+                                return NotificationListener<
+                                  UserScrollNotification
+                                >(
+                                  onNotification: (n) {
+                                    if (n.direction != ScrollDirection.idle) {
+                                      _userScrolledManually = true;
                                     }
-                                    return const SizedBox(height: 8);
-                                  }
+                                    return false;
+                                  },
+                                  child: ScrollablePositionedList.builder(
+                                    itemScrollController: _itemScrollController,
+                                    itemPositionsListener:
+                                        _itemPositionsListener,
+                                    initialScrollIndex: _initialItemIndex.clamp(
+                                      0,
+                                      listItemCount > 0 ? listItemCount - 1 : 0,
+                                    ),
+                                    initialAlignment: _initialAlignment,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.md,
+                                      vertical: AppSpacing.md,
+                                    ),
+                                    itemCount: listItemCount,
+                                    itemBuilder: (context, index) {
+                                      if (index == 0) {
+                                        if (_hasMoreOlder) {
+                                          return _isLoadingOlder
+                                              ? const Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    vertical: 12,
+                                                  ),
+                                                  child: Center(
+                                                    child: SizedBox(
+                                                      width: 24,
+                                                      height: 24,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                )
+                                              : const SizedBox(height: 8);
+                                        }
+                                        return const SizedBox(height: 8);
+                                      }
 
-                                  final virtual = index - _kHeaderItems;
-                                  final hasUnread = unreadIdx != null;
-                                  final dividerVirtualIndex = hasUnread
-                                      ? unreadIdx
-                                      : -1;
-                                  if (hasUnread &&
-                                      virtual == dividerVirtualIndex) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 16,
-                                      ),
-                                      child: Row(
-                                        children: const [
-                                          Expanded(
-                                            child: Divider(thickness: 1),
+                                      final virtual = index - _kHeaderItems;
+                                      final hasUnread = unreadIdx != null;
+                                      final dividerVirtualIndex = hasUnread
+                                          ? unreadIdx
+                                          : -1;
+                                      if (hasUnread &&
+                                          virtual == dividerVirtualIndex) {
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 16,
                                           ),
-                                          Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                            ),
-                                            child: Text(
-                                              'Unread messages',
-                                              style: TextStyle(
-                                                color: AppColors.textTertiary,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
+                                          child: Row(
+                                            children: const [
+                                              Expanded(
+                                                child: Divider(thickness: 1),
                                               ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Divider(thickness: 1),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  }
-
-                                  final messageIndex =
-                                      hasUnread && virtual > dividerVirtualIndex
-                                      ? virtual - 1
-                                      : virtual;
-                                  if (messageIndex < 0 ||
-                                      messageIndex >= _messages.length) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  final msg = _messages[messageIndex];
-                                  final bool isSystemMessage = _isSystemMessage(
-                                    msg.type,
-                                  );
-                                  final bubble = Padding(
-                                    padding: const EdgeInsets.only(bottom: 24),
-                                    child: Column(
-                                      crossAxisAlignment: isSystemMessage
-                                          ? CrossAxisAlignment.center
-                                          : msg.isMe
-                                          ? CrossAxisAlignment.end
-                                          : CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: isSystemMessage
-                                              ? MainAxisAlignment.center
-                                              : msg.isMe
-                                              ? MainAxisAlignment.end
-                                              : MainAxisAlignment.start,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            if (!msg.isMe &&
-                                                !isSystemMessage) ...[
-                                              CircleAvatar(
-                                                backgroundColor:
-                                                    AppColors.divider,
-                                                radius: 16,
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 12,
+                                                ),
                                                 child: Text(
-                                                  _engineerName.isNotEmpty
-                                                      ? _engineerName[0]
-                                                            .toUpperCase()
-                                                      : '?',
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
+                                                  'Unread messages',
+                                                  style: TextStyle(
                                                     color:
-                                                        AppColors.textPrimary,
+                                                        AppColors.textTertiary,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                 ),
                                               ),
-                                              const SizedBox(width: 8),
-                                            ],
-                                            Flexible(
-                                              child: _buildMessageBubble(msg),
-                                            ),
-                                          ],
-                                        ),
-                                        if (!isSystemMessage)
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                              top: 4,
-                                              left: msg.isMe ? 0 : 40,
-                                              right: msg.isMe ? 8 : 0,
-                                            ),
-                                            child: Text(
-                                              DateFormat(
-                                                'h:mm a',
-                                              ).format(msg.time),
-                                              style: const TextStyle(
-                                                fontSize: 10,
-                                                color: AppColors.textTertiary,
+                                              Expanded(
+                                                child: Divider(thickness: 1),
                                               ),
-                                            ),
+                                            ],
                                           ),
-                                      ],
-                                    ),
-                                  );
-
-                                  final shouldTrack =
-                                      !msg.isMe &&
-                                      msg.id != null &&
-                                      msg.id!.isNotEmpty &&
-                                      !msg.readByMe;
-                                  if (!shouldTrack) return bubble;
-
-                                  return VisibilityDetector(
-                                    key: ValueKey<String>('msg_${msg.id}'),
-                                    onVisibilityChanged: (info) {
-                                      if (!mounted) return;
-                                      if (info.visibleFraction >= 0.6) {
-                                        _onUnreadMessageVisible(
-                                          messageIndex,
-                                          msg,
                                         );
                                       }
+
+                                      final messageIndex =
+                                          hasUnread &&
+                                              virtual > dividerVirtualIndex
+                                          ? virtual - 1
+                                          : virtual;
+                                      if (messageIndex < 0 ||
+                                          messageIndex >= _messages.length) {
+                                        return const SizedBox.shrink();
+                                      }
+
+                                      final msg = _messages[messageIndex];
+                                      final bool isSystemMessage =
+                                          _isSystemMessage(msg.type);
+                                      final bubble = Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 24,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: isSystemMessage
+                                              ? CrossAxisAlignment.center
+                                              : msg.isMe
+                                              ? CrossAxisAlignment.end
+                                              : CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: isSystemMessage
+                                                  ? MainAxisAlignment.center
+                                                  : msg.isMe
+                                                  ? MainAxisAlignment.end
+                                                  : MainAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                if (!msg.isMe &&
+                                                    !isSystemMessage) ...[
+                                                  CircleAvatar(
+                                                    backgroundColor:
+                                                        AppColors.divider,
+                                                    radius: 16,
+                                                    child: Text(
+                                                      _engineerName.isNotEmpty
+                                                          ? _engineerName[0]
+                                                                .toUpperCase()
+                                                          : '?',
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color: AppColors
+                                                            .textPrimary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                ],
+                                                Flexible(
+                                                  child: _buildMessageBubble(
+                                                    msg,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            if (!isSystemMessage)
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: 4,
+                                                  left: msg.isMe ? 0 : 40,
+                                                  right: msg.isMe ? 8 : 0,
+                                                ),
+                                                child: Text(
+                                                  DateFormat(
+                                                    'h:mm a',
+                                                  ).format(msg.time),
+                                                  style: const TextStyle(
+                                                    fontSize: 10,
+                                                    color:
+                                                        AppColors.textTertiary,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      );
+
+                                      final shouldTrack =
+                                          !msg.isMe &&
+                                          msg.id != null &&
+                                          msg.id!.isNotEmpty &&
+                                          !msg.readByMe;
+                                      if (!shouldTrack) return bubble;
+
+                                      return VisibilityDetector(
+                                        key: ValueKey<String>('msg_${msg.id}'),
+                                        onVisibilityChanged: (info) {
+                                          if (!mounted) return;
+                                          if (info.visibleFraction >= 0.6) {
+                                            _onUnreadMessageVisible(
+                                              messageIndex,
+                                              msg,
+                                            );
+                                          }
+                                        },
+                                        child: bubble,
+                                      );
                                     },
-                                    child: bubble,
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ),
-
-              // Action Sections & Input
-              Container(
-                color: AppColors.backgroundSecondary,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!_isJobCompleted) ...[
-                      if (_showAttributes)
-                        AttachmentMenu(
-                          onGalleryTap: _handleGallery,
-                          onCameraTap: _handleCamera,
-                          onLocationTap: _handleLocation,
-                          onFileTap: _handleFile,
-                        ),
-
-                      const SizedBox(height: AppSpacing.md),
-
-                      if (!hasMessages)
-                        QuickChatSection(
-                          isJobSeeker: _isJobSeeker,
-                          onSendMessage: (text) => _sendMessage(text),
-                        )
-                      else if (!_isTyping)
-                        ActionChipsSection(
-                          isJobSeeker: _isJobSeeker,
-                          onSendMessage: (text) => _sendMessage(text),
-                          onSendLocation: _handleLocation,
-                          onScheduleTiming: _showScheduleDialog,
-                        ),
-
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-
-                    ChatInputField(
-                      controller: _textController,
-                      onSendMessage: (text) => _sendMessage(text),
-                      onToggleAttachments: () =>
-                          setState(() => _showAttributes = !_showAttributes),
-                      onCameraTap: _handleCamera,
-                      isTyping: _isTyping,
-                      showAttachments: _showAttributes,
+                                  ),
+                                );
+                              },
+                            ),
                     ),
-
-                    SizedBox(
-                      height: MediaQuery.of(context).viewInsets.bottom > 0
-                          ? 0
-                          : 20,
+                    // Overlapping Attachment Menu
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        transitionBuilder: (child, animation) {
+                          return SlideTransition(
+                            position:
+                                Tween<Offset>(
+                                  begin: const Offset(0, 0.2),
+                                  end: Offset.zero,
+                                ).animate(
+                                  CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                                ),
+                            child: FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            ),
+                          );
+                        },
+                        child: _showAttributes
+                            ? AttachmentMenu(
+                                onGalleryTap: _handleGallery,
+                                onCameraTap: _handleCamera,
+                                onLocationTap: _handleLocation,
+                                onFileTap: _handleFile,
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ),
                   ],
                 ),
               ),
+
+              // Action Sections & Input
+              if (!_isPickerOpen)
+                Container(
+                  color: AppColors.surface,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!_isJobCompleted) ...[
+                        if (_isHired && !_isTyping) ...[
+                          ActionChipsSection(
+                            isJobSeeker: _isJobSeeker,
+                            onSendMessage: (text) => _sendMessage(text),
+                            onSendLocation: _handleLocation,
+                            onScheduleTiming: _showScheduleDialog,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ] else if (!hasMessages && !_isHired) ...[
+                          QuickChatSection(
+                            isJobSeeker: _isJobSeeker,
+                            onSendMessage: (text) => _sendMessage(text),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      ],
+
+                      ChatInputField(
+                        controller: _textController,
+                        onSendMessage: (text) => _sendMessage(text),
+                        onToggleAttachments: () =>
+                            setState(() => _showAttributes = !_showAttributes),
+                        onCameraTap: _handleCamera,
+                        isTyping: _isTyping,
+                        showAttachments: _showAttributes,
+                      ),
+
+                      SizedBox(
+                        height: MediaQuery.of(context).viewInsets.bottom > 0
+                            ? 0
+                            : 20,
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
           if (_isSendingMedia)

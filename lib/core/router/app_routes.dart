@@ -46,6 +46,8 @@ class AppRoutes {
   static const String confirmHiring = '/chat/confirmHiring';
   static const String chatMediaPreview = '/chat/media-preview';
   static const String chatLocationPicker = '/chat/location-picker';
+  static const String camera = '/camera';
+  static const String mediaPreview = '/media-preview';
 
   // Create post
   static const String addPost = '/addPost';

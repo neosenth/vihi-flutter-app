@@ -23,13 +23,12 @@ class ChatInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppSpacing.md,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
+      decoration: const BoxDecoration(color: AppColors.surface),
       child: Row(
         children: [
           // Attachment Icon
@@ -49,9 +48,8 @@ class ChatInputField extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: AppColors.border),
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
                 controller: controller,
@@ -136,44 +134,54 @@ class AttachmentMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 0),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusLg),
+        ),
+        border: const Border(
+          top: BorderSide(color: AppColors.border),
+          left: BorderSide(color: AppColors.border),
+          right: BorderSide(color: AppColors.border),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 15,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _buildAttachmentOption(
-            iconWidget: const Icon(
-              Iconsax.gallery_copy,
-              color: AppColors.success,
-              size: 28,
-            ),
+            icon: Iconsax.gallery_copy,
+            color: AppColors.success,
             label: 'Gallery',
-            onTap: onGalleryTap,
+            onTap: () {
+              debugPrint('[AttachmentMenu] Gallery item tapped');
+              onGalleryTap();
+            },
           ),
           _buildAttachmentOption(
-            iconWidget: const Icon(
-              Iconsax.camera_copy,
-              color: AppColors.iconSecondary,
-              size: 28,
-            ),
+            icon: Iconsax.camera_copy,
+            color: AppColors.iconSecondary,
             label: 'Camera',
             onTap: onCameraTap,
           ),
           _buildAttachmentOption(
-            iconWidget: const Icon(
-              Iconsax.location_copy,
-              color: AppColors.success,
-              size: 28,
-            ),
+            icon: Iconsax.location_copy,
+            color: AppColors.success,
             label: 'Location',
             onTap: onLocationTap,
           ),
           _buildAttachmentOption(
-            iconWidget: const Icon(
-              Iconsax.document_copy,
-              color: AppColors.info,
-              size: 28,
-            ),
+            icon: Iconsax.document_copy,
+            color: AppColors.info,
             label: 'File',
             onTap: onFileTap,
           ),
@@ -183,7 +191,8 @@ class AttachmentMenu extends StatelessWidget {
   }
 
   Widget _buildAttachmentOption({
-    required Widget iconWidget,
+    required IconData icon,
+    required Color color,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -206,7 +215,7 @@ class AttachmentMenu extends StatelessWidget {
                 ),
               ],
             ),
-            child: iconWidget,
+            child: Icon(icon, color: color, size: 24),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
