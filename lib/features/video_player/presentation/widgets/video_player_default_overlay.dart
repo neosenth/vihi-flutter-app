@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../../feed/domain/feed_video.dart';
+
+/// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
+/// Caption is expandable: initially 2 lines with bold "more"; tap to expand, then bold "less" to shrink.
+class VideoPlayerDefaultOverlay extends StatefulWidget {
+  const VideoPlayerDefaultOverlay({super.key, required this.video});
+
+  final FeedVideo video;
+
+  @override
+  State<VideoPlayerDefaultOverlay> createState() =>
+      _VideoPlayerDefaultOverlayState();
+}
+
+class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
+  bool _captionExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final video = widget.video;
+    final avatarUrl = video.creatorAvatarUrl;
+    final username = video.username.isEmpty ? '@username' : '@${video.username}';
+    final caption = video.caption;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.white24,
+              backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
+                  ? NetworkImage(avatarUrl)
+                  : null,
+              child: (avatarUrl == null || avatarUrl.isEmpty)
+                  ? Text(
+                      video.username.isNotEmpty
+                          ? video.username[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 18,
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              username,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+        if (caption.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          if (_captionExpanded)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 120),
+              child: SingleChildScrollView(
+                child: Text(
+                  caption,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+              ),
+            )
+          else
+            Text(
+              caption,
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              setState(() => _captionExpanded = !_captionExpanded);
+            },
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                _captionExpanded ? 'less' : 'more',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

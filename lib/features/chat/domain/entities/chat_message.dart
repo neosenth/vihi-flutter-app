@@ -2,6 +2,7 @@ enum MessageType {
   text,
   image,
   video,
+  videoShare,
   location,
   file,
   schedule,
@@ -49,6 +50,8 @@ class ChatMessage {
         return MessageType.image;
       case 'video':
         return MessageType.video;
+      case 'video_share':
+        return MessageType.videoShare;
       case 'location':
         return MessageType.location;
       case 'file':

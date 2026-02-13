@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../feed/domain/feed_video.dart';
+import '../../../interaction/presentation/video_interaction_overrides.dart';
 import 'user_videos_list_provider.dart';
-import 'user_videos_resolved_provider.dart';
 
-/// [AsyncValue] of [List<FeedVideo>] for the profile Videos tab: merges
-/// [userVideosListProvider](userId) (GetCreatorFeed) with [userVideosResolvedProvider](userId)
-/// playback so each item has engagement (likeCount, etc.) and resolved URLs.
+/// [AsyncValue] of [List<FeedVideo>] for the profile Videos tab. Uses only
+/// [userVideosListProvider](userId) (GetCreatorFeed); feed response has all
+/// required URLs and creator data. No GetPlaybackURLs or creator summaries.
 final userFeedVideosProvider =
     Provider.autoDispose.family<AsyncValue<List<FeedVideo>>, String>(
   (ref, userId) {
     final listState = ref.watch(userVideosListProvider(userId));
-    final resolvedAsync = ref.watch(userVideosResolvedProvider(userId));
+    final overrides = ref.watch(videoInteractionOverridesProvider);
 
     if (listState.isLoading && listState.videos.isEmpty) {
       return const AsyncValue.loading();
@@ -29,37 +29,54 @@ final userFeedVideosProvider =
       return const AsyncValue.data([]);
     }
 
-    return resolvedAsync.when(
-      data: (resolvedList) {
-        final merged = <FeedVideo>[];
-        for (var i = 0; i < protos.length; i++) {
-          final p = protos[i];
-          final r = i < resolvedList.length
-              ? resolvedList[i]
-              : FeedVideo(id: p.videoId);
-          merged.add(_merge(p, r));
-        }
-        return AsyncValue.data(merged);
-      },
-      loading: () => const AsyncValue.loading(),
-      error: (e, st) => AsyncValue.error(e, st),
-    );
+    final merged = <FeedVideo>[];
+    for (var i = 0; i < protos.length; i++) {
+      final p = protos[i];
+      final r = FeedVideo(id: p.videoId, creatorId: p.creatorId);
+      final video = _merge(p, r);
+      merged.add(video.mergeWith(overrides[video.id]));
+    }
+    return AsyncValue.data(merged);
   },
 );
 
 FeedVideo _merge(feedv1.FeedVideo p, FeedVideo r) {
-  final creator = p.creator;
-  final username = creator.username.isNotEmpty ? creator.username : '';
+  // Creator and URLs from feed proto only (GetCreatorFeed has all required data).
+  final creator = p.hasCreator() ? p.creator : null;
+  final summary = creator != null
+      ? CreatorSummary(
+          id: creator.id,
+          username: creator.username,
+          displayName: creator.displayName,
+          avatarUrl: creator.avatarUrl,
+          isVerified: creator.isVerified,
+        )
+      : null;
+  // Flattened FeedVideo (v0.0.60): optional hlsUrl, thumbnailUrl, vttUrl, caption on FeedVideo.
+  final pCaption = p.hasCaption() && p.caption.isNotEmpty ? p.caption : null;
+  final pHlsUrl = p.hasHlsUrl() && p.hlsUrl.isNotEmpty ? p.hlsUrl : null;
+  final pThumbnailUrl =
+      p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty ? p.thumbnailUrl : null;
+  final pVttUrl = p.hasVttUrl() && p.vttUrl.isNotEmpty ? p.vttUrl : null;
   return r.copyWith(
-    thumbnailUrl: r.thumbnailUrl,
-    caption: '', // Feed API does not return description
-    username: username,
+    creatorId: p.creatorId,
+    username: summary?.username ?? '',
+    displayName: summary?.displayName,
+    creatorAvatarUrl: summary?.avatarUrl,
+    caption: pCaption ?? r.caption,
+    hlsUrl: pHlsUrl ?? r.hlsUrl,
+    thumbnailUrl: pThumbnailUrl ?? r.thumbnailUrl,
+    vttUrl: pVttUrl ?? r.vttUrl,
+    isResolved: (pHlsUrl != null || pCaption != null || pThumbnailUrl != null) ||
+        r.isResolved,
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),
     shareCount: p.shareCount.toInt(),
     saveCount: p.bookmarkCount.toInt(),
-    // When vihi_api FeedVideo has optional visibility/videoStatus, add:
-    // visibility: p.hasVisibility() ? p.visibility : null,
-    // videoStatus: p.hasVideoStatus() ? p.videoStatus : null,
+    isLiked: p.hasIsLiked() ? p.isLiked : null,
+    isBookmarked: p.hasIsBookmarked() ? p.isBookmarked : null,
+    isCommented: p.hasIsCommented() ? p.isCommented : null,
+    visibility: p.hasVisibility() ? p.visibility : r.visibility,
+    videoStatus: p.hasVideoStatus() ? p.videoStatus : r.videoStatus,
   );
 }

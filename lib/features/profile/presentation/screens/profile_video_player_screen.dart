@@ -41,9 +41,15 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           onLoadMore: () =>
               ref.read(userVideosListProvider(userId).notifier).loadMore(),
           topBar: SafeArea(
-            child: IconButton(
-              icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
-              onPressed: () => context.pop(),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12, left: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
+                  onPressed: () => context.pop(),
+                ),
+              ),
             ),
           ),
           placeholderPage: _profilePlaceholder(context, videosAsync),
@@ -52,26 +58,6 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
             video: video,
             username: username.isEmpty ? 'user' : username,
             onTap: openComments,
-          ),
-          bottomLeadingOverlayBuilder: (FeedVideo video) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                username.isEmpty ? '@user' : '@$username',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                video.caption.isEmpty ? '' : video.caption,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
           ),
         ),
       ),

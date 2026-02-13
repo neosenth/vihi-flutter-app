@@ -287,9 +287,7 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
       designMode: ImageEditorDesignMode.material,
       cropRotateEditor: CropRotateEditorConfigs(
         initAspectRatio: 9 / 16,
-        aspectRatios: const [
-          AspectRatioItem(text: '9:16', value: 9 / 16),
-        ],
+        aspectRatios: const [AspectRatioItem(text: '9:16', value: 9 / 16)],
         tools: const [
           CropRotateTool.rotate,
           CropRotateTool.flip,
@@ -512,7 +510,7 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     if (_proVideoController != null) {
       _proVideoController = ProVideoController(
         videoPlayer: _buildVideoPlayer(),
-        initialResolution: _videoMetadata!.resolution,
+        initialResolution: _reelPreviewResolution,
         videoDuration: Duration(milliseconds: (_totalDuration * 1000).toInt()),
         fileSize: _videoMetadata!.fileSize,
         thumbnails: _thumbnails,
@@ -867,13 +865,16 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     super.dispose();
   }
 
+  /// 9:16 resolution so the editor allocates a portrait preview slot; we draw the real video fitted inside.
+  static const Size _reelPreviewResolution = Size(1080, 1920);
+
   void _initializeProController() {
     if (_proVideoController != null) return;
     if (_videoController == null || _videoMetadata == null) return;
 
     _proVideoController = ProVideoController(
       videoPlayer: _buildVideoPlayer(),
-      initialResolution: _videoMetadata!.resolution,
+      initialResolution: _reelPreviewResolution,
       videoDuration: _videoMetadata!.duration,
       fileSize: _videoMetadata!.fileSize,
       thumbnails: _thumbnails,
@@ -898,11 +899,61 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
           _syncEditorState();
         });
 
-        return Center(
-          child: AspectRatio(
-            aspectRatio: _videoController!.value.aspectRatio,
-            child: VideoPlayer(_videoController!),
-          ),
+        // Always 9:16 canvas: black background with video fitted (contain).
+        // Fill the slot the editor gives us (it may be sized by video aspect), then center
+        // the largest 9:16 rect so the preview uses all available space.
+        final size = _videoController!.value.size;
+        final ar = _videoController!.value.aspectRatio;
+        final w = size.width > 0 && size.height > 0
+            ? size.width
+            : (ar > 0 ? 1000.0 : 1.0);
+        final h = size.width > 0 && size.height > 0
+            ? size.height
+            : (ar > 0 ? 1000.0 / ar : 1.0);
+        const ratio = 9 / 16;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            double maxW = constraints.maxWidth;
+            double maxH = constraints.maxHeight;
+            if (!maxW.isFinite || maxW <= 0 || !maxH.isFinite || maxH <= 0) {
+              final media = MediaQuery.sizeOf(context);
+              if (!maxW.isFinite || maxW <= 0) maxW = media.width;
+              if (!maxH.isFinite || maxH <= 0) maxH = media.height;
+            }
+            if (maxW <= 0) maxW = 360;
+            if (maxH <= 0) maxH = 640;
+            double canvasW;
+            double canvasH;
+            if (maxW / maxH >= ratio) {
+              canvasH = maxH;
+              canvasW = maxH * ratio;
+            } else {
+              canvasW = maxW;
+              canvasH = maxW / ratio;
+            }
+            // Claim full slot so we get maximum space; center the 9:16 canvas inside.
+            return SizedBox(
+              width: maxW,
+              height: maxH,
+              child: Center(
+                child: SizedBox(
+                  width: canvasW,
+                  height: canvasH,
+                  child: Container(
+                    color: Colors.black,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: w,
+                        height: h,
+                        child: VideoPlayer(_videoController!),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -914,8 +965,13 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     if (_segments.isEmpty) return;
     try {
       final segment = _segments.first;
-      final midpointSeconds = ((_startValue + _endValue) / 2).clamp(0.0, segment.totalDuration.inSeconds.toDouble());
-      final timestamp = Duration(milliseconds: (midpointSeconds * 1000).toInt());
+      final midpointSeconds = ((_startValue + _endValue) / 2).clamp(
+        0.0,
+        segment.totalDuration.inSeconds.toDouble(),
+      );
+      final timestamp = Duration(
+        milliseconds: (midpointSeconds * 1000).toInt(),
+      );
       final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
         pve.ThumbnailConfigs(
           video: pve.EditorVideo.file(segment.file),
@@ -925,7 +981,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
       );
       if (thumbs.isEmpty || !mounted) return;
       final dir = await getTemporaryDirectory();
-      final path = '${dir.path}/preview_thumb_${DateTime.now().millisecondsSinceEpoch}.png';
+      final path =
+          '${dir.path}/preview_thumb_${DateTime.now().millisecondsSinceEpoch}.png';
       final file = File(path);
       await file.writeAsBytes(thumbs.first);
       if (!mounted) return;
@@ -938,6 +995,16 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
   Future<void> _generateVideo(CompleteParameters parameters) async {
     final sourceFile = await widget.asset.file;
     if (sourceFile == null) return;
+    if (_videoMetadata == null) return;
+
+    // Use video file resolution (and rotation) so export crop matches editor preview.
+    var srcW = _videoMetadata!.resolution.width.round();
+    var srcH = _videoMetadata!.resolution.height.round();
+    if (_videoMetadata!.rotation % 180 == 90) {
+      final t = srcW;
+      srcW = srcH;
+      srcH = t;
+    }
 
     // Generate a new preview cover for the description page (fresh each time, e.g. after back from editor).
     await _generatePreviewThumbnailForDescription();
@@ -952,8 +1019,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
             parameters: parameters,
             startValueSeconds: _startValue,
             endValueSeconds: _endValue,
-            sourceWidth: widget.asset.width,
-            sourceHeight: widget.asset.height,
+            sourceWidth: srcW,
+            sourceHeight: srcH,
             customAudioPath: _customAudioPath,
           ),
     );
@@ -963,8 +1030,8 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     unawaited(
       context
           .push(
-      AppRoutes.newJobPost,
-      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+            AppRoutes.newJobPost,
+            extra: {'asset': widget.asset, 'isTask': widget.isTask},
           )
           .then((_) {
             if (!mounted) return;
@@ -979,45 +1046,45 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
     if (_isLoading && _taskId.isNotEmpty) {
       return _withExitGuard(
         Scaffold(
-        backgroundColor: Colors.black,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'Processing Video...',
-                style: TextStyle(color: Colors.white, fontSize: 18),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: 200,
-                child: StreamBuilder<pve.ProgressModel>(
-                  stream: pve.ProVideoEditor.instance.progressStreamById(
-                    _taskId,
-                  ),
-                  builder: (context, snapshot) {
-                    final progress = snapshot.data?.progress ?? 0;
-                    return Column(
-                      children: [
-                        LinearProgressIndicator(
-                          value: progress,
-                          color: AppColors.primary,
-                          backgroundColor: Colors.white24,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${(progress * 100).toInt()}%',
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                      ],
-                    );
-                  },
+          backgroundColor: Colors.black,
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'Processing Video...',
+                  style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
-              ),
-            ],
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: 200,
+                  child: StreamBuilder<pve.ProgressModel>(
+                    stream: pve.ProVideoEditor.instance.progressStreamById(
+                      _taskId,
+                    ),
+                    builder: (context, snapshot) {
+                      final progress = snapshot.data?.progress ?? 0;
+                      return Column(
+                        children: [
+                          LinearProgressIndicator(
+                            value: progress,
+                            color: AppColors.primary,
+                            backgroundColor: Colors.white24,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${(progress * 100).toInt()}%',
+                            style: const TextStyle(color: Colors.white70),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       );
     }
 
@@ -1038,98 +1105,98 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
 
     return _withExitGuard(
       Scaffold(
-      backgroundColor: Colors.black,
-      resizeToAvoidBottomInset: false,
-      body: Stack(
-        children: [
-          Theme(
-            data: Theme.of(context).copyWith(),
-            child: ShaderMask(
-              shaderCallback: (rect) {
-                return const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.black, Colors.white],
-                  stops: [0.15, 0.2], // Everything above top 15% is hidden
-                ).createShader(rect);
-              },
-              blendMode: BlendMode.dstIn,
-              child: ProImageEditor.video(
-                _proVideoController!,
-                key: _editorKey,
-                configs: _configs.copyWith(
-                  videoEditor: VideoEditorConfigs(
-                    initialMuted: false,
-                    initialPlay: true,
-                    isAudioSupported: true,
-                    controlsPosition: VideoEditorControlPosition.bottom,
-                    widgets: VideoEditorWidgets(
-                      playButton: (_) => const SizedBox.shrink(),
-                      muteButton: (_) => const SizedBox.shrink(),
-                      trimBar: const SizedBox.shrink(),
-                      trimDurationInfo: (_) => const SizedBox.shrink(),
-                      infoBanner: (_) => const SizedBox.shrink(),
+        backgroundColor: Colors.black,
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          children: [
+            Theme(
+              data: Theme.of(context).copyWith(),
+              child: ShaderMask(
+                shaderCallback: (rect) {
+                  return const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black, Colors.white],
+                    stops: [0.15, 0.2], // Everything above top 15% is hidden
+                  ).createShader(rect);
+                },
+                blendMode: BlendMode.dstIn,
+                child: ProImageEditor.video(
+                  _proVideoController!,
+                  key: _editorKey,
+                  configs: _configs.copyWith(
+                    videoEditor: VideoEditorConfigs(
+                      initialMuted: false,
+                      initialPlay: true,
+                      isAudioSupported: true,
+                      controlsPosition: VideoEditorControlPosition.bottom,
+                      widgets: VideoEditorWidgets(
+                        playButton: (_) => const SizedBox.shrink(),
+                        muteButton: (_) => const SizedBox.shrink(),
+                        trimBar: const SizedBox.shrink(),
+                        trimDurationInfo: (_) => const SizedBox.shrink(),
+                        infoBanner: (_) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                  callbacks: ProImageEditorCallbacks(
+                    onCompleteWithParameters: _generateVideo,
+                    onCloseEditor: (dynamic _) {
+                      if (_suppressClosePopOnce) {
+                        _suppressClosePopOnce = false;
+                        return;
+                      }
+                      // Treat as an attempt to exit the editor.
+                      unawaited(_discardAndLeaveFlow());
+                    },
+                    mainEditorCallbacks: MainEditorCallbacks(
+                      onUpdateUI: _syncEditorState,
+                    ),
+                    videoEditorCallbacks: VideoEditorCallbacks(
+                      onPlay: () {
+                        _videoController?.play();
+                      },
+                      onPause: () {
+                        _videoController?.pause();
+                      },
+                      onTrimSpanUpdate: (span) {
+                        if (_videoController != null &&
+                            _videoController!.value.isPlaying) {
+                          _videoController!.pause();
+                        }
+                        _videoController?.seekTo(span.start);
+                      },
+                      onTrimSpanEnd: (span) async {
+                        if (_activeSegmentIndex < _segments.length) {
+                          setState(() {
+                            final segment = _segments[_activeSegmentIndex];
+                            segment.startTime = span.start;
+                            segment.endTime = span.end;
+                            _totalDuration = _calculatedTotalDuration;
+                            if (_endValue > _totalDuration) {
+                              _endValue = _totalDuration;
+                            }
+                          });
+                          _generateCompositionThumbnails();
+                        }
+                      },
                     ),
                   ),
                 ),
-                callbacks: ProImageEditorCallbacks(
-                  onCompleteWithParameters: _generateVideo,
-                  onCloseEditor: (dynamic _) {
-                    if (_suppressClosePopOnce) {
-                      _suppressClosePopOnce = false;
-                      return;
-                    }
-                    // Treat as an attempt to exit the editor.
-                    unawaited(_discardAndLeaveFlow());
-                  },
-                  mainEditorCallbacks: MainEditorCallbacks(
-                    onUpdateUI: _syncEditorState,
-                  ),
-                  videoEditorCallbacks: VideoEditorCallbacks(
-                    onPlay: () {
-                      _videoController?.play();
-                    },
-                    onPause: () {
-                      _videoController?.pause();
-                    },
-                    onTrimSpanUpdate: (span) {
-                      if (_videoController != null &&
-                          _videoController!.value.isPlaying) {
-                        _videoController!.pause();
-                      }
-                      _videoController?.seekTo(span.start);
-                    },
-                    onTrimSpanEnd: (span) async {
-                      if (_activeSegmentIndex < _segments.length) {
-                        setState(() {
-                          final segment = _segments[_activeSegmentIndex];
-                          segment.startTime = span.start;
-                          segment.endTime = span.end;
-                          _totalDuration = _calculatedTotalDuration;
-                          if (_endValue > _totalDuration) {
-                            _endValue = _totalDuration;
-                          }
-                        });
-                        _generateCompositionThumbnails();
-                      }
-                    },
-                  ),
+              ),
+            ),
+
+            // Subtle Overlay Loader for internal tasks (Add Clip, etc.)
+            if (_isLoading)
+              Container(
+                color: Colors.black45,
+                child: const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               ),
-            ),
-          ),
-
-          // Subtle Overlay Loader for internal tasks (Add Clip, etc.)
-          if (_isLoading)
-            Container(
-              color: Colors.black45,
-              child: const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 

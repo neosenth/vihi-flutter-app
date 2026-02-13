@@ -9,6 +9,14 @@ import '../../core/router/app_router.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Per-tab icon pair: unselected uses _copy variant, selected uses non-copy.
+const List<({IconData unselected, IconData selected})> _navIconConfig = [
+  (unselected: Iconsax.home_copy, selected: Iconsax.home_1),
+  (unselected: Iconsax.discover_1_copy, selected: Iconsax.discover),
+  (unselected: Iconsax.notification_copy, selected: Iconsax.notification),
+  (unselected: Iconsax.user_copy, selected: Iconsax.user),
+];
+
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
 
@@ -16,7 +24,16 @@ class BottomNavBar extends StatelessWidget {
   /// Index is the nav bar index: 0=feed, 1=discover, 3=alerts, 4=profile (2=add button).
   final void Function(int index)? onTabTap;
 
-  const BottomNavBar({super.key, required this.currentIndex, this.onTabTap});
+  /// When true, uses light background and dark icons (Discover, Alerts, Profile).
+  /// When false, uses dark bar with light icons (Feed).
+  final bool useLightStyle;
+
+  const BottomNavBar({
+    super.key,
+    required this.currentIndex,
+    this.onTabTap,
+    this.useLightStyle = false,
+  });
 
   void _onTap(int index) {
     if (index == 2) return;
@@ -29,8 +46,14 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final decoration = useLightStyle
+        ? BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.divider)),
+          )
+        : const BoxDecoration(color: Colors.black);
     return Container(
-      decoration: const BoxDecoration(color: Colors.black),
+      decoration: decoration,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
@@ -38,16 +61,20 @@ class BottomNavBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _BottomNavItem(
-                icon: Iconsax.home_copy,
+                iconUnselected: _navIconConfig[0].unselected,
+                iconSelected: _navIconConfig[0].selected,
                 label: l10n.home,
                 isSelected: currentIndex == 0,
+                useLightStyle: useLightStyle,
                 onTap: () =>
                     onTabTap != null ? _onTap(0) : context.go(AppRoutes.feed),
               ),
               _BottomNavItem(
-                icon: Iconsax.discover_1_copy,
+                iconUnselected: _navIconConfig[1].unselected,
+                iconSelected: _navIconConfig[1].selected,
                 label: l10n.discover,
                 isSelected: currentIndex == 1,
+                useLightStyle: useLightStyle,
                 onTap: () =>
                     onTabTap != null ? _onTap(1) : context.go(AppRoutes.search),
               ),
@@ -62,7 +89,9 @@ class BottomNavBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        vertical: 6, horizontal: 16),
+                      vertical: 6,
+                      horizontal: 16,
+                    ),
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
@@ -79,16 +108,20 @@ class BottomNavBar extends StatelessWidget {
                 ),
               ),
               _BottomNavItem(
-                icon: Iconsax.notification_copy,
+                iconUnselected: _navIconConfig[2].unselected,
+                iconSelected: _navIconConfig[2].selected,
                 label: l10n.alerts,
                 isSelected: currentIndex == 3,
+                useLightStyle: useLightStyle,
                 onTap: () =>
                     onTabTap != null ? _onTap(3) : context.go(AppRoutes.alerts),
               ),
               _BottomNavItem(
-                icon: Iconsax.user_copy,
+                iconUnselected: _navIconConfig[3].unselected,
+                iconSelected: _navIconConfig[3].selected,
                 label: l10n.profileTitle,
                 isSelected: currentIndex == 4,
+                useLightStyle: useLightStyle,
                 onTap: () => onTabTap != null
                     ? _onTap(4)
                     : context.go(AppRoutes.profile),
@@ -102,20 +135,32 @@ class BottomNavBar extends StatelessWidget {
 }
 
 class _BottomNavItem extends StatelessWidget {
-  final IconData icon;
+  final IconData iconUnselected;
+  final IconData iconSelected;
   final String label;
   final bool isSelected;
+  final bool useLightStyle;
   final VoidCallback onTap;
 
   const _BottomNavItem({
-    required this.icon,
+    required this.iconUnselected,
+    required this.iconSelected,
     required this.label,
     required this.isSelected,
+    required this.useLightStyle,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final unselectedColor = useLightStyle
+        ? AppColors.iconSecondary
+        : Colors.white54;
+    final selectedColor = useLightStyle
+        ? AppColors.textPrimary
+        : AppColors.iconOnPrimary;
+    final icon = isSelected ? iconSelected : iconUnselected;
+    final targetColor = isSelected ? selectedColor : unselectedColor;
     return Semantics(
       label: label,
       button: true,
@@ -129,14 +174,11 @@ class _BottomNavItem extends StatelessWidget {
             duration: AppAnimations.microInteraction,
             curve: AppAnimations.dialogCurve,
             child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(
-                begin: Colors.white54,
-                end: isSelected ? AppColors.primary : Colors.white54,
-              ),
+              tween: ColorTween(begin: unselectedColor, end: targetColor),
               duration: AppAnimations.microInteraction,
               curve: AppAnimations.dialogCurve,
               builder: (context, color, child) {
-                final c = color ?? Colors.white54;
+                final c = color ?? unselectedColor;
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -146,10 +188,10 @@ class _BottomNavItem extends StatelessWidget {
                     Text(
                       label,
                       style: AppTypography.caption.copyWith(
-                            color: c,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: c,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 );

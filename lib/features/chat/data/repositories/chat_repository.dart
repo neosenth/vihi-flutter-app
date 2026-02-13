@@ -81,13 +81,14 @@ class ChatRepository {
 
   static const int maxMessageContentLength = 4000;
 
-  /// Send a text message.
+  /// Send a message. For video share use [messageType] MESSAGE_TYPE_VIDEO_SHARE and [videoShareId].
   Future<ChatResult<SendMessageResponse>> sendMessage({
     required String conversationId,
     required String content,
     MessageType messageType = MessageType.MESSAGE_TYPE_TEXT,
     String? mediaUrl,
     String? mediaThumbnailUrl,
+    String? videoShareId,
   }) async {
     try {
       final safeContent = content.length > maxMessageContentLength
@@ -99,6 +100,7 @@ class ChatRepository {
         messageType: messageType,
         mediaUrl: mediaUrl ?? '',
         mediaThumbnailUrl: mediaThumbnailUrl ?? '',
+        videoShareId: videoShareId ?? '',
       );
       final response = await _client.sendMessage(req);
       return ChatResult.success(response);

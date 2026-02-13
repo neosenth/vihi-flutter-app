@@ -456,9 +456,9 @@ class _VideoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final description = video.description.length > 80
-        ? '${video.description.substring(0, 80)}...'
-        : video.description;
+    final captionPreview = video.caption.length > 80
+        ? '${video.caption.substring(0, 80)}...'
+        : video.caption;
 
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
     return InkWell(
@@ -515,9 +515,9 @@ class _VideoTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (description.isNotEmpty)
+                  if (captionPreview.isNotEmpty)
                     Text(
-                      description,
+                      captionPreview,
                       style: const TextStyle(
                         fontSize: 14,
                         color: AppColors.textPrimary,

@@ -10,13 +10,16 @@ bool get isVideoCommentSheetOpen => _videoCommentSheetOpen;
 bool _videoCommentSheetOpen = false;
 
 /// Bottom sheet to view and write comments for a video.
-/// Takes [videoId] and optional [fetchComments] / [postComment].
-/// When not provided, uses a stub: empty list and local-only post so the UI can be wired later.
+/// Takes [videoId] and optional [fetchComments] / [postComment] / [updateComment] / [deleteComment].
+/// [currentUsername] when set is used to show Edit/Delete only on the current user's comments.
 void showVideoCommentsBottomSheet(
   BuildContext context, {
   required String videoId,
+  String? currentUsername,
   Future<List<VideoComment>> Function(String videoId)? fetchComments,
-  Future<void> Function(String videoId, String text)? postComment,
+  Future<void> Function(String videoId, String text, {int? currentCommentCount})? postComment,
+  Future<void> Function(String commentId, String text)? updateComment,
+  Future<void> Function(String commentId, String videoId)? deleteComment,
 }) {
   _videoCommentSheetOpen = true;
   showModalBottomSheet<void>(
@@ -25,8 +28,11 @@ void showVideoCommentsBottomSheet(
     backgroundColor: Colors.transparent,
     builder: (context) => VideoCommentsBottomSheet(
       videoId: videoId,
+      currentUsername: currentUsername,
       fetchComments: fetchComments,
       postComment: postComment,
+      updateComment: updateComment,
+      deleteComment: deleteComment,
     ),
   ).whenComplete(() {
     _videoCommentSheetOpen = false;
@@ -37,13 +43,19 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   const VideoCommentsBottomSheet({
     super.key,
     required this.videoId,
+    this.currentUsername,
     this.fetchComments,
     this.postComment,
+    this.updateComment,
+    this.deleteComment,
   });
 
   final String videoId;
+  final String? currentUsername;
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
-  final Future<void> Function(String videoId, String text)? postComment;
+  final Future<void> Function(String videoId, String text, {int? currentCommentCount})? postComment;
+  final Future<void> Function(String commentId, String text)? updateComment;
+  final Future<void> Function(String commentId, String videoId)? deleteComment;
 
   @override
   State<VideoCommentsBottomSheet> createState() =>
@@ -57,6 +69,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
   bool _loading = true;
   String? _error;
   bool _posting = false;
+  String? _updatingCommentId;
+  String? _deletingCommentId;
 
   @override
   void initState() {
@@ -83,6 +97,87 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     }
   }
 
+  bool _isOwnComment(VideoComment c) {
+    if (widget.currentUsername == null || widget.currentUsername!.isEmpty) {
+      return false;
+    }
+    return c.authorUsername == widget.currentUsername;
+  }
+
+  Future<void> _editComment(VideoComment c) async {
+    if (widget.updateComment == null) return;
+    final textController = TextEditingController(text: c.text);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: const Text('Edit comment', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: textController,
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            hintText: 'Comment text',
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+          ),
+          maxLines: 3,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(textController.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    textController.dispose();
+    if (result == null || result.isEmpty || !mounted) return;
+    setState(() => _updatingCommentId = c.id);
+    try {
+      await widget.updateComment!(c.id, result);
+      if (mounted) await _loadComments();
+    } finally {
+      if (mounted) setState(() => _updatingCommentId = null);
+    }
+  }
+
+  Future<void> _deleteComment(VideoComment c) async {
+    if (widget.deleteComment == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.grey[900],
+        title: const Text('Delete comment?', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          'This comment will be removed.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _deletingCommentId = c.id);
+    try {
+      await widget.deleteComment!(c.id, widget.videoId);
+      if (mounted) await _loadComments();
+    } finally {
+      if (mounted) setState(() => _deletingCommentId = null);
+    }
+  }
+
   Future<void> _sendComment() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
@@ -90,7 +185,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     if (widget.postComment != null) {
       setState(() => _posting = true);
       try {
-        await widget.postComment!(widget.videoId, text);
+        await widget.postComment!(widget.videoId, text,
+            currentCommentCount: _comments.length);
         _controller.clear();
         await _loadComments();
       } finally {
@@ -183,6 +279,11 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                 itemCount: _comments.length,
                                 itemBuilder: (context, index) {
                                   final c = _comments[index];
+                                  final canEditDelete = (widget.updateComment != null ||
+                                          widget.deleteComment != null) &&
+                                      _isOwnComment(c);
+                                  final isUpdating = _updatingCommentId == c.id;
+                                  final isDeleting = _deletingCommentId == c.id;
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 16),
                                     child: Row(
@@ -226,6 +327,47 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                             ],
                                           ),
                                         ),
+                                        if (canEditDelete)
+                                          PopupMenuButton<String>(
+                                            enabled: !isUpdating && !isDeleting,
+                                            icon: isUpdating || isDeleting
+                                                ? const SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Colors.white70,
+                                                    ),
+                                                  )
+                                                : const Icon(
+                                                    Iconsax.more_copy,
+                                                    color: Colors.white54,
+                                                    size: 20,
+                                                  ),
+                                            color: Colors.grey[850],
+                                            onSelected: (value) {
+                                              if (value == 'edit') {
+                                                _editComment(c);
+                                              } else if (value == 'delete') {
+                                                _deleteComment(c);
+                                              }
+                                            },
+                                            itemBuilder: (context) => [
+                                              if (widget.updateComment != null)
+                                                const PopupMenuItem<String>(
+                                                  value: 'edit',
+                                                  child: Text('Edit'),
+                                                ),
+                                              if (widget.deleteComment != null)
+                                                const PopupMenuItem<String>(
+                                                  value: 'delete',
+                                                  child: Text('Delete',
+                                                      style: TextStyle(
+                                                          color: Colors.red)),
+                                                ),
+                                            ],
+                                          ),
                                       ],
                                     ),
                                   );

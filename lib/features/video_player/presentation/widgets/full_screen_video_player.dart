@@ -4,11 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/video_comment.dart';
+import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../controllers/video_player_pool.dart';
 import 'video_actions_column.dart';
 import 'video_comments_bottom_sheet.dart'
     show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
+import 'video_player_default_overlay.dart';
 import 'video_player_page.dart';
 import 'video_scrubber.dart';
 
@@ -26,6 +30,11 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.onLike,
     this.onShare,
     this.onSave,
+    this.fetchComments,
+    this.postComment,
+    this.updateComment,
+    this.deleteComment,
+    this.currentUsername,
     this.topBar,
     this.bottomBar,
     this.bottomLeadingOverlay,
@@ -46,6 +55,26 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final void Function(FeedVideo video)? onLike;
   final void Function(FeedVideo video)? onShare;
   final void Function(FeedVideo video)? onSave;
+
+  /// When set, comment sheet loads comments from API.
+  final Future<List<VideoComment>> Function(String videoId)? fetchComments;
+
+  /// When set, comment sheet can post new comments. Sheet may pass [currentCommentCount] for correct local count.
+  final Future<void> Function(
+    String videoId,
+    String text, {
+    int? currentCommentCount,
+  })?
+  postComment;
+
+  /// When set, comment sheet supports editing own comments.
+  final Future<void> Function(String commentId, String text)? updateComment;
+
+  /// When set, comment sheet supports deleting own comments. [videoId] is used to decrement local comment count.
+  final Future<void> Function(String commentId, String videoId)? deleteComment;
+
+  /// When set, comment sheet shows Edit/Delete only for comments by this user.
+  final String? currentUsername;
   final Widget? topBar;
   final Widget? bottomBar;
   final Widget? bottomLeadingOverlay;
@@ -102,8 +131,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+    // Only pause when app goes to background (paused). Do not pause on inactive
+    // (e.g. status bar / notification shade open) so playback continues.
+    if (state == AppLifecycleState.paused) {
       if (!isVideoCommentSheetOpen) {
         _pool.pauseAll();
       }
@@ -141,12 +171,23 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     }
   }
 
-  void _openCommentsSheet(FeedVideo video) {
+  void _openCommentsSheet(
+    FeedVideo video, {
+    Future<List<VideoComment>> Function(String)? fetchComments,
+    Future<void> Function(String, String, {int? currentCommentCount})?
+    postComment,
+    Future<void> Function(String, String)? updateComment,
+    Future<void> Function(String, String)? deleteComment,
+    String? currentUsername,
+  }) {
     showVideoCommentsBottomSheet(
       context,
       videoId: video.id,
-      fetchComments: null,
-      postComment: null,
+      currentUsername: currentUsername ?? widget.currentUsername,
+      fetchComments: fetchComments ?? widget.fetchComments,
+      postComment: postComment ?? widget.postComment,
+      updateComment: updateComment ?? widget.updateComment,
+      deleteComment: deleteComment ?? widget.deleteComment,
     );
   }
 
@@ -175,6 +216,43 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       _pool.assign(videos, clampedIndex);
     }
 
+    final useBuiltIn = widget.onLike == null;
+    final interactionCallbacks = useBuiltIn
+        ? ref.watch(videoInteractionCallbacksProvider)
+        : null;
+    final builtInUsername = useBuiltIn
+        ? ref.watch(authStateProvider).value?.username
+        : null;
+
+    final effectiveOnLike =
+        widget.onLike ??
+        (interactionCallbacks != null
+            ? (FeedVideo v) => interactionCallbacks.onLike(v)
+            : null);
+    final effectiveOnShare =
+        widget.onShare ??
+        (interactionCallbacks != null
+            ? (FeedVideo v) => interactionCallbacks.onShare(v)
+            : null);
+    final effectiveOnSave =
+        widget.onSave ??
+        (interactionCallbacks != null
+            ? (FeedVideo v) => interactionCallbacks.onSave(v)
+            : null);
+    final effectiveFetchComments =
+        widget.fetchComments ?? interactionCallbacks?.fetchComments;
+    final effectivePostComment =
+        widget.postComment ?? interactionCallbacks?.postComment;
+    final effectiveUpdateComment =
+        widget.updateComment ?? interactionCallbacks?.updateComment;
+    final effectiveDeleteComment =
+        widget.deleteComment ??
+        (interactionCallbacks != null
+            ? (String commentId, String videoId) => interactionCallbacks
+                  .deleteComment(commentId, videoId: videoId)
+            : null);
+    final effectiveCurrentUsername = widget.currentUsername ?? builtInUsername;
+
     final videoStack = NotificationListener<ScrollEndNotification>(
       onNotification: (ScrollEndNotification notification) {
         _onScrollEnd(videos);
@@ -194,7 +272,20 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     _defaultEmptyPlaceholder(context);
               }
               final video = videos[index];
-              return _buildVideoPage(context, video, index, clampedIndex);
+              return _buildVideoPage(
+                context,
+                video,
+                index,
+                clampedIndex,
+                effectiveOnLike: effectiveOnLike,
+                effectiveOnShare: effectiveOnShare,
+                effectiveOnSave: effectiveOnSave,
+                effectiveFetchComments: effectiveFetchComments,
+                effectivePostComment: effectivePostComment,
+                effectiveUpdateComment: effectiveUpdateComment,
+                effectiveDeleteComment: effectiveDeleteComment,
+                effectiveCurrentUsername: effectiveCurrentUsername,
+              );
             },
           ),
           if (widget.topBar != null)
@@ -217,14 +308,22 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
     if (widget.bottomCommentBarBuilder != null && videos.isNotEmpty) {
       final currentVideo = videos[clampedIndex];
+      final commentBarBuilder = widget.bottomCommentBarBuilder!;
       return Column(
         children: [
           Expanded(child: videoStack),
           SafeArea(
             top: false,
-            child: widget.bottomCommentBarBuilder!(
+            child: commentBarBuilder(
               currentVideo,
-              () => _openCommentsSheet(currentVideo),
+              () => _openCommentsSheet(
+                currentVideo,
+                fetchComments: effectiveFetchComments,
+                postComment: effectivePostComment,
+                updateComment: effectiveUpdateComment,
+                deleteComment: effectiveDeleteComment,
+                currentUsername: effectiveCurrentUsername,
+              ),
             ),
           ),
         ],
@@ -238,8 +337,18 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     BuildContext context,
     FeedVideo video,
     int pageIndex,
-    int currentPageIndex,
-  ) {
+    int currentPageIndex, {
+    required void Function(FeedVideo)? effectiveOnLike,
+    required void Function(FeedVideo)? effectiveOnShare,
+    required void Function(FeedVideo)? effectiveOnSave,
+    required Future<List<VideoComment>> Function(String)?
+    effectiveFetchComments,
+    required Future<void> Function(String, String, {int? currentCommentCount})?
+    effectivePostComment,
+    required Future<void> Function(String, String)? effectiveUpdateComment,
+    required Future<void> Function(String, String)? effectiveDeleteComment,
+    required String? effectiveCurrentUsername,
+  }) {
     final placeholder = _buildVideoPlaceholder(context, video);
     final isCurrent = pageIndex == currentPageIndex;
     final showScrubber =
@@ -248,7 +357,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             widget.uploadHlsUrl != null ||
             widget.uploadLocalPath != null);
 
-    const overlayBottomOffset = 120.0;
+    // When comment bar is present (profile), place overlay near scrubber; otherwise leave room.
+    final overlayBottomOffset =
+        widget.bottomCommentBarBuilder != null ? 8.0 : 120.0;
+
+    final showOverlay = pageIndex == currentPageIndex;
+    final overlayChild =
+        widget.bottomLeadingOverlay ??
+        (widget.bottomLeadingOverlayBuilder != null
+            ? widget.bottomLeadingOverlayBuilder!(video)
+            : VideoPlayerDefaultOverlay(video: video));
 
     return Stack(
       fit: StackFit.expand,
@@ -259,8 +377,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           pageIndex: pageIndex,
           uploadHlsUrl: widget.uploadHlsUrl,
           uploadLocalPath: widget.uploadLocalPath,
-          onDoubleTap: widget.onLike != null
-              ? () => widget.onLike!(video)
+          onDoubleTap: effectiveOnLike != null
+              ? () {
+                  if (video.isLiked != true) effectiveOnLike(video);
+                }
               : null,
           child: placeholder,
         ),
@@ -269,24 +389,31 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           bottom: overlayBottomOffset,
           child: VideoActionsColumn(
             video: video,
-            onLike: widget.onLike != null ? () => widget.onLike!(video) : null,
-            onComment: () => _openCommentsSheet(video),
-            onShare: widget.onShare != null
-                ? () => widget.onShare!(video)
+            onLike: effectiveOnLike != null
+                ? () => effectiveOnLike(video)
                 : null,
-            onSave: widget.onSave != null ? () => widget.onSave!(video) : null,
+            onComment: () => _openCommentsSheet(
+              video,
+              fetchComments: effectiveFetchComments,
+              postComment: effectivePostComment,
+              updateComment: effectiveUpdateComment,
+              deleteComment: effectiveDeleteComment,
+              currentUsername: effectiveCurrentUsername,
+            ),
+            onShare: effectiveOnShare != null
+                ? () => effectiveOnShare(video)
+                : null,
+            onSave: effectiveOnSave != null
+                ? () => effectiveOnSave(video)
+                : null,
           ),
         ),
-        if (widget.bottomLeadingOverlay != null ||
-            (widget.bottomLeadingOverlayBuilder != null &&
-                pageIndex == currentPageIndex))
+        if (showOverlay)
           Positioned(
             left: 16,
             right: 80,
             bottom: overlayBottomOffset,
-            child:
-                widget.bottomLeadingOverlay ??
-                widget.bottomLeadingOverlayBuilder!(video),
+            child: overlayChild,
           ),
         if (showScrubber)
           Positioned(

@@ -8,9 +8,13 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
 import '../../domain/entities/post_metadata.dart';
 
+/// Export phase for progress display (single phase: pro_video_editor render only).
+enum VideoExportPhase { none, render }
+
 class VideoExportState {
   final bool isExporting;
-  final double progress; // 0..1
+  final double progress; // 0..1 across both phases
+  final VideoExportPhase phase;
   final String? taskId;
   final File? processedFile;
   final String? error;
@@ -18,6 +22,7 @@ class VideoExportState {
   const VideoExportState({
     this.isExporting = false,
     this.progress = 0,
+    this.phase = VideoExportPhase.none,
     this.taskId,
     this.processedFile,
     this.error,
@@ -26,6 +31,7 @@ class VideoExportState {
   VideoExportState copyWith({
     bool? isExporting,
     double? progress,
+    VideoExportPhase? phase,
     String? taskId,
     File? processedFile,
     String? error,
@@ -33,6 +39,7 @@ class VideoExportState {
     return VideoExportState(
       isExporting: isExporting ?? this.isExporting,
       progress: progress ?? this.progress,
+      phase: phase ?? this.phase,
       taskId: taskId ?? this.taskId,
       processedFile: processedFile ?? this.processedFile,
       error: error,
@@ -86,6 +93,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     state = state.copyWith(
       isExporting: true,
       progress: 0,
+      phase: VideoExportPhase.render,
       taskId: exportTaskId,
       processedFile: null,
       error: null,
@@ -105,7 +113,6 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       }
     }
 
-    // Start progress subscription (best effort)
     _progressSub = pve.ProVideoEditor.instance
         .progressStreamById(exportTaskId)
         .listen((p) {
@@ -114,23 +121,23 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
           state = state.copyWith(progress: v);
         });
 
-    // Crop region in SOURCE video pixels (native side crops then scales).
-    // Using fixed 1080x1920 as crop size would take a tiny region from high-res source and crop the frame.
-    // Use editor's crop when set, otherwise full source; then scale to fit 1080x1920 without stretching.
+    // Render the whole video (no crop): use full frame, scale to fit 1080x1920 so nothing is cut off.
     final int srcW = sourceWidth.round().clamp(1, 0x7fffffff);
     final int srcH = sourceHeight.round().clamp(1, 0x7fffffff);
-    final int cropX = (parameters.cropX ?? 0).toInt().clamp(0, srcW - 1);
-    final int cropY = (parameters.cropY ?? 0).toInt().clamp(0, srcH - 1);
-    final int cropW = (parameters.cropWidth ?? srcW).toInt().clamp(1, srcW - cropX);
-    final int cropH = (parameters.cropHeight ?? srcH).toInt().clamp(1, srcH - cropY);
+    final int cropX = 0;
+    final int cropY = 0;
+    final int cropW = srcW;
+    final int cropH = srcH;
 
-    // Scale to fit target 1080x1920 (preserve aspect, no cropping of content).
+    // Scale to fit inside 1080x1920 (preserve aspect, no cropping of content).
     final double scaleW = cropW > 0 ? _targetWidth / cropW : 1.0;
     final double scaleH = cropH > 0 ? _targetHeight / cropH : 1.0;
-    final double scaleFit = (scaleW < scaleH) ? scaleW : scaleH;
+    final double scaleFit = scaleW < scaleH ? scaleW : scaleH;
     final double scaleX = scaleFit;
     final double scaleY = scaleFit;
 
+    // High bitrate so we do not downgrade input quality (platform may cap).
+    const int exportBitrate = 12000000; // 12 Mbps
     final exportModel = pve.VideoRenderData(
       id: exportTaskId,
       videoSegments: segments
@@ -143,6 +150,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
           )
           .toList(),
       outputFormat: pve.VideoOutputFormat.mp4,
+      bitrate: exportBitrate,
       enableAudio: true,
       customAudioPath: finalAudioPath,
       customAudioVolume: finalAudioPath != null ? 1.0 : null,
@@ -191,15 +199,20 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       state = state.copyWith(
         isExporting: false,
         progress: 1,
+        phase: VideoExportPhase.none,
         processedFile: resultFile,
       );
     } on pve.RenderCanceledException {
       // User went back to editor; cancel() was called. Do not set error.
       if (generation != _exportGeneration) return;
-      state = state.copyWith(isExporting: false);
+      state = state.copyWith(isExporting: false, phase: VideoExportPhase.none);
     } catch (e) {
       if (generation != _exportGeneration) return;
-      state = state.copyWith(isExporting: false, error: e.toString());
+      state = state.copyWith(
+        isExporting: false,
+        phase: VideoExportPhase.none,
+        error: e.toString(),
+      );
     }
   }
 
@@ -221,7 +234,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     final wasExporting = state.isExporting;
     _exportGeneration++;
     _progressSub?.cancel();
-    state = const VideoExportState();
+    state = const VideoExportState(phase: VideoExportPhase.none);
     if (wasExporting && taskId != null) {
       unawaited(_cancelNativeExport(taskId));
     }

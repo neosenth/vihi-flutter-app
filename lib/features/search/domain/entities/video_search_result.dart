@@ -1,9 +1,10 @@
 /// UI model for a video returned by discover search.
 /// FeedVideo-shaped when search service calls feed (commentCount, shareCount, bookmarkCount, isLiked, isBookmarked).
+/// Uses caption (aligned with video/feed schema).
 class VideoSearchResult {
   final String id;
   final String userId;
-  final String description;
+  final String caption;
   final String? thumbnailUrl;
   final int viewCount;
   final int likeCount;
@@ -20,7 +21,7 @@ class VideoSearchResult {
   const VideoSearchResult({
     required this.id,
     required this.userId,
-    this.description = '',
+    this.caption = '',
     this.thumbnailUrl,
     this.viewCount = 0,
     this.likeCount = 0,

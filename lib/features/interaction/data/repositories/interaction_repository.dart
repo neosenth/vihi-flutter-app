@@ -1,0 +1,214 @@
+import 'package:connectrpc/connect.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
+import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../../feed/domain/video_comment.dart';
+
+/// Result wrapper for interaction operations.
+class InteractionResult<T> {
+  final T? data;
+  final String? error;
+  final bool isSuccess;
+
+  InteractionResult.success(this.data) : error = null, isSuccess = true;
+  InteractionResult.failure(this.error) : data = null, isSuccess = false;
+}
+
+/// Like result: (isLiked, likeCount).
+class LikeResult {
+  const LikeResult({required this.isLiked, required this.likeCount});
+  final bool isLiked;
+  final int likeCount;
+}
+
+/// Bookmark result: (isBookmarked, bookmarkCount).
+class BookmarkResult {
+  const BookmarkResult({required this.isBookmarked, required this.bookmarkCount});
+  final bool isBookmarked;
+  final int bookmarkCount;
+}
+
+/// Share result: success, share count, and canonical share URL for the video.
+class ShareResult {
+  const ShareResult({required this.success, this.shareCount, this.shareUrl});
+  final bool success;
+  final int? shareCount;
+  /// Canonical share link (e.g. https://vihi.neosenth.com/v/{videoId}).
+  final String? shareUrl;
+}
+
+/// Repository for InteractionService (like, bookmark, share, comments).
+class InteractionRepository {
+  InteractionRepository(this._transport);
+
+  final Transport _transport;
+
+  InteractionServiceClient get _client => InteractionServiceClient(_transport);
+
+  /// Like a video (idempotent toggle). Returns current isLiked and likeCount.
+  Future<InteractionResult<LikeResult>> likeVideo(String videoId) async {
+    try {
+      final response = await _client.likeVideo(iv1.LikeVideoRequest(videoId: videoId));
+      return InteractionResult.success(LikeResult(
+        isLiked: response.isLiked,
+        likeCount: response.likeCount.toInt(),
+      ));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Bookmark/save a video. Returns current isBookmarked and bookmarkCount.
+  Future<InteractionResult<BookmarkResult>> bookmarkVideo(String videoId) async {
+    try {
+      final response = await _client.bookmarkVideo(iv1.BookmarkVideoRequest(videoId: videoId));
+      return InteractionResult.success(BookmarkResult(
+        isBookmarked: response.isBookmarked,
+        bookmarkCount: response.bookmarkCount.toInt(),
+      ));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Remove bookmark. Returns updated bookmarkCount.
+  Future<InteractionResult<BookmarkResult>> removeBookmark(String videoId) async {
+    try {
+      final response = await _client.removeBookmark(iv1.RemoveBookmarkRequest(videoId: videoId));
+      return InteractionResult.success(BookmarkResult(
+        isBookmarked: false,
+        bookmarkCount: response.bookmarkCount.toInt(),
+      ));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Record a video share. Optionally pass platform (e.g. SHARE_PLATFORM_COPY_LINK).
+  Future<InteractionResult<ShareResult>> shareVideo(
+    String videoId, {
+    iv1.SharePlatform platform = iv1.SharePlatform.SHARE_PLATFORM_UNSPECIFIED,
+  }) async {
+    try {
+      final response = await _client.shareVideo(
+        iv1.ShareVideoRequest(videoId: videoId, platform: platform),
+      );
+      final shareUrl = response.shareUrl.isNotEmpty ? response.shareUrl : null;
+      return InteractionResult.success(ShareResult(
+        success: response.success,
+        shareCount: response.shareCount > 0 ? response.shareCount.toInt() : null,
+        shareUrl: shareUrl,
+      ));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Get comments for a video. sortBy: "newest", "oldest", "popular".
+  Future<InteractionResult<List<VideoComment>>> getVideoComments(
+    String videoId, {
+    int page = 1,
+    int pageSize = 20,
+    String sortBy = 'newest',
+  }) async {
+    try {
+      final response = await _client.getVideoComments(
+        iv1.GetVideoCommentsRequest(
+          videoId: videoId,
+          sortBy: sortBy,
+          pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        ),
+      );
+      final list = response.comments.map(_commentProtoToDomain).toList();
+      return InteractionResult.success(list);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Create a comment. parentId optional for replies.
+  Future<InteractionResult<VideoComment>> createComment(
+    String videoId,
+    String content, {
+    String? parentId,
+  }) async {
+    try {
+      final response = await _client.createComment(
+        iv1.CreateCommentRequest(
+          videoId: videoId,
+          content: content,
+          parentId: parentId ?? '',
+        ),
+      );
+      if (!response.hasComment()) {
+        return InteractionResult.failure('No comment in response');
+      }
+      return InteractionResult.success(_commentProtoToDomain(response.comment));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Update a comment.
+  Future<InteractionResult<VideoComment>> updateComment(String commentId, String content) async {
+    try {
+      final response = await _client.updateComment(
+        iv1.UpdateCommentRequest(commentId: commentId, content: content),
+      );
+      if (!response.hasComment()) {
+        return InteractionResult.failure('No comment in response');
+      }
+      return InteractionResult.success(_commentProtoToDomain(response.comment));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Delete a comment.
+  Future<InteractionResult<void>> deleteComment(String commentId) async {
+    try {
+      await _client.deleteComment(iv1.DeleteCommentRequest(commentId: commentId));
+      return InteractionResult.success(null);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  static VideoComment _commentProtoToDomain(iv1.Comment c) {
+    final username = c.hasUser() && c.user.username.isNotEmpty
+        ? c.user.username
+        : (c.userId.isNotEmpty ? 'user' : '');
+    return VideoComment(
+      id: c.id,
+      authorUsername: username,
+      text: c.content,
+      createdAt: c.createdAt > 0
+          ? DateTime.fromMillisecondsSinceEpoch(c.createdAt.toInt())
+          : null,
+    );
+  }
+}
+
+final interactionRepositoryProvider = Provider<InteractionRepository>((ref) {
+  final transport = ref.watch(transportProvider);
+  return InteractionRepository(transport);
+});

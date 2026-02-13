@@ -49,13 +49,17 @@ ChatMessage chatMessageFromProto(
     type = MessageType.image;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_VIDEO) {
     type = MessageType.video;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_VIDEO_SHARE) {
+    type = MessageType.videoShare;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_LOCATION) {
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
     type = MessageType.file;
   }
   Map<String, dynamic>? data;
-  if (type == MessageType.location) {
+  if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
+    data = {'video_share_id': m.videoShareId};
+  } else if (type == MessageType.location) {
     final geo = _normalizeMediaUrl(m.mediaUrl);
     double? lat;
     double? lon;

@@ -71,7 +71,7 @@ class SearchRepository {
               VideoSearchResult(
                 id: v.id,
                 userId: v.userId,
-                description: v.description,
+                caption: v.caption,
                 thumbnailUrl: v.thumbnailUrl.isNotEmpty ? v.thumbnailUrl : null,
                 viewCount: v.viewCount.toInt(),
                 likeCount: v.likeCount.toInt(),

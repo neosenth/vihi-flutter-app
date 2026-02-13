@@ -59,6 +59,10 @@ class AppRoutes {
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
   static const String videoPreview = '/videoPreview';
 
+  /// Deep link: single video by ID (e.g. from share link https://vihi.neosenth.com/v/:videoId).
+  static const String videoSharePath = '/v/:videoId';
+  static String videoShareWith(String videoId) => '/v/$videoId';
+
   /// User profile videos full-screen player. Pass [userId] and [initialIndex] via [userVideosWith].
   /// Extra: {'initialIndex': int}.
   static const String userVideosPath = '/user/:userId/videos';

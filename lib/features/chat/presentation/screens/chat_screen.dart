@@ -55,6 +55,7 @@ import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/misc_message_bubbles.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
 import '../widgets/message_bubbles/video_message_bubble.dart';
+import '../widgets/message_bubbles/video_share_message_bubble.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
@@ -573,6 +574,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return chatpb.MessageType.MESSAGE_TYPE_IMAGE;
       case MessageType.video:
         return chatpb.MessageType.MESSAGE_TYPE_VIDEO;
+      case MessageType.videoShare:
+        return chatpb.MessageType.MESSAGE_TYPE_VIDEO_SHARE;
       case MessageType.file:
         return chatpb.MessageType.MESSAGE_TYPE_DOCUMENT;
       case MessageType.location:
@@ -588,18 +591,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     Map<String, dynamic>? data,
     String? mediaUrl,
     String? mediaThumbnailUrl,
+    String? videoShareId,
   }) {
-    if (text.trim().isEmpty && data == null && mediaUrl == null) return;
+    final isVideoShare = type == MessageType.videoShare;
+    if (!isVideoShare &&
+        text.trim().isEmpty &&
+        data == null &&
+        mediaUrl == null) return;
+    if (isVideoShare && (videoShareId == null || videoShareId.isEmpty)) {
+      return;
+    }
 
     final isFirstMessageSent = !_messages.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
     final normalizedMediaUrl = _normalizeMediaUrl(mediaUrl);
     final normalizedThumbUrl = _normalizeMediaUrl(mediaThumbnailUrl);
-    final messageData =
-        data ??
-        (normalizedMediaUrl != null
-            ? {'path': normalizedMediaUrl, 'thumbnail': normalizedThumbUrl}
-            : null);
+    final messageData = isVideoShare
+        ? (data ?? {'video_share_id': videoShareId})
+        : (data ??
+            (normalizedMediaUrl != null
+                ? {'path': normalizedMediaUrl, 'thumbnail': normalizedThumbUrl}
+                : null));
     final sentMessage = ChatMessage(
       text: text,
       isMe: true,
@@ -632,6 +644,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             messageType: _toProtoMessageType(type),
             mediaUrl: normalizedMediaUrl,
             mediaThumbnailUrl: normalizedThumbUrl,
+            videoShareId: isVideoShare ? videoShareId : null,
           )
           .then((result) {
             if (!result.isSuccess && mounted) {
@@ -2739,6 +2752,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               : null,
           mediaToken: mediaToken,
         );
+      case MessageType.videoShare:
+        return VideoShareMessageBubble(message: msg);
       case MessageType.location:
         return LocationMessageBubble(
           message: msg,

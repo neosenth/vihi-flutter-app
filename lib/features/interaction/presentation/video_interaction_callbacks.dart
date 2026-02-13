@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
+
+import '../../feed/domain/feed_video.dart';
+import '../../feed/domain/video_comment.dart';
+import 'video_interaction_overrides.dart';
+import '../data/repositories/interaction_repository.dart';
+
+/// Shared callbacks for like, save, share, and comments used by feed and profile.
+/// Call repository and update [VideoInteractionOverridesNotifier] so UI updates without refetch.
+class VideoInteractionCallbacks {
+  VideoInteractionCallbacks({
+    required InteractionRepository repo,
+    required VideoInteractionOverridesNotifier overrides,
+  })  : _repo = repo,
+        _overrides = overrides;
+
+  final InteractionRepository _repo;
+  final VideoInteractionOverridesNotifier _overrides;
+
+  /// Toggle like. Updates overrides with new isLiked and likeCount.
+  Future<void> onLike(FeedVideo video) async {
+    final result = await _repo.likeVideo(video.id);
+    if (result.isSuccess && result.data != null) {
+      _overrides.setLike(
+        video.id,
+        isLiked: result.data!.isLiked,
+        likeCount: result.data!.likeCount,
+      );
+    }
+  }
+
+  /// Toggle bookmark/save. Updates overrides with new isBookmarked and saveCount.
+  Future<void> onSave(FeedVideo video) async {
+    final isCurrentlyBookmarked = video.isBookmarked ?? false;
+    final result = isCurrentlyBookmarked
+        ? await _repo.removeBookmark(video.id)
+        : await _repo.bookmarkVideo(video.id);
+    if (result.isSuccess && result.data != null) {
+      _overrides.setBookmark(
+        video.id,
+        isBookmarked: result.data!.isBookmarked,
+        saveCount: result.data!.bookmarkCount,
+      );
+    }
+  }
+
+  /// Record share, open system share sheet with canonical link, and update overrides with share count.
+  Future<void> onShare(FeedVideo video) async {
+    final result = await _repo.shareVideo(
+      video.id,
+      platform: iv1.SharePlatform.SHARE_PLATFORM_COPY_LINK,
+    );
+    if (result.isSuccess && result.data != null) {
+      if (result.data!.shareCount != null) {
+        _overrides.setShareCount(video.id, result.data!.shareCount!);
+      }
+      final shareUrl = result.data!.shareUrl;
+      if (shareUrl != null && shareUrl.isNotEmpty) {
+        await Share.share(shareUrl);
+      }
+    }
+  }
+
+  /// Fetch comments for the comment sheet.
+  Future<List<VideoComment>> fetchComments(String videoId) async {
+    final result = await _repo.getVideoComments(videoId);
+    if (result.isSuccess && result.data != null) return result.data!;
+    return [];
+  }
+
+  /// Post a comment and bump local comment count for the video.
+  /// [currentCommentCount] should be the count before adding (e.g. from sheet's list length) so override stays correct.
+  Future<void> postComment(String videoId, String text, {int? currentCommentCount}) async {
+    final result = await _repo.createComment(videoId, text);
+    if (result.isSuccess) {
+      _overrides.incrementCommentCount(videoId, currentCount: currentCommentCount ?? 0);
+      _overrides.setCommented(videoId, isCommented: true);
+    } else {
+      throw Exception(result.error);
+    }
+  }
+
+  /// Update a comment (for edit in sheet).
+  Future<void> updateComment(String commentId, String text) async {
+    final result = await _repo.updateComment(commentId, text);
+    if (!result.isSuccess) throw Exception(result.error);
+  }
+
+  /// Delete a comment and decrement local comment count. Caller should pass videoId for count update.
+  Future<void> deleteComment(String commentId, {String? videoId}) async {
+    final result = await _repo.deleteComment(commentId);
+    if (result.isSuccess && videoId != null) {
+      _overrides.decrementCommentCount(videoId);
+    } else if (!result.isSuccess) {
+      throw Exception(result.error);
+    }
+  }
+}
+
+final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((ref) {
+  final repo = ref.watch(interactionRepositoryProvider);
+  final overrides = ref.read(videoInteractionOverridesProvider.notifier);
+  return VideoInteractionCallbacks(repo: repo, overrides: overrides);
+});

@@ -6,11 +6,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../feed/domain/feed_video.dart';
 import '../../../../core/util/safe_url.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_videos_list_provider.dart';
-import '../providers/user_videos_resolved_provider.dart';
 
 /// Shared grid of user videos for profile (own and viewer). Tapping a cell
 /// opens the full-screen profile video player at that index.
@@ -69,41 +67,40 @@ class ProfileVideosGrid extends ConsumerWidget {
       );
     }
 
-    final resolvedAsync = ref.watch(userVideosResolvedProvider(userId));
-    final resolvedList = resolvedAsync.when<List<FeedVideo>>(
-      data: (list) => list,
-      loading: () => <FeedVideo>[],
-      error: (_, __) => <FeedVideo>[],
-    );
-
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 130 / 201,
-      ),
-      itemCount: listState.videos.length,
-      itemBuilder: (context, index) {
-        final video = listState.videos[index];
-        final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
-        final thumbnailUrl = index < resolvedList.length
-            ? resolvedList[index].thumbnailUrl
-            : null;
-        return _VideoGridCell(
-          thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
-              ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
-              : null,
-          viewCountLabel: _formatViewCount(viewCount),
-          onTap: () {
-            context.push(
-              AppRoutes.userVideosWith(userId),
-              extra: {'initialIndex': index, 'username': username},
-            );
-          },
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: () =>
+          ref.read(userVideosListProvider(userId).notifier).loadInitial(),
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 130 / 201,
+        ),
+        itemCount: listState.videos.length,
+        itemBuilder: (context, index) {
+          final video = listState.videos[index];
+          final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
+          final thumbnailUrl = video.hasThumbnailUrl() &&
+                  video.thumbnailUrl.isNotEmpty
+              ? video.thumbnailUrl
+              : null;
+          return _VideoGridCell(
+            thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
+                ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
+                : null,
+            viewCountLabel: _formatViewCount(viewCount),
+            onTap: () {
+              context.push(
+                AppRoutes.userVideosWith(userId),
+                extra: {'initialIndex': index, 'username': username},
+              );
+            },
+          );
+        },
+    ),
     );
   }
 }
@@ -115,7 +112,7 @@ class _VideoGridCell extends StatelessWidget {
     required this.onTap,
   });
 
-  /// Thumbnail URL from GetPlaybackURLs (already sanitized); null shows placeholder.
+  /// Thumbnail URL from feed proto (GetCreatorFeed); null shows placeholder.
   final String? thumbnailUrl;
   final String viewCountLabel;
   final VoidCallback onTap;

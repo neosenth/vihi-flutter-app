@@ -8,6 +8,7 @@ import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../domain/entities/viewer_profile_data.dart';
+import '../../../feed/domain/feed_video.dart';
 
 /// Result wrapper for profile operations
 class ProfileResult<T> {
@@ -151,6 +152,38 @@ class ProfileRepository {
         return 'image/gif';
       default:
         return 'image/jpeg';
+    }
+  }
+
+  /// Batch fetch minimal user summaries by IDs (for feed/profile creator display).
+  Future<ProfileResult<Map<String, CreatorSummary>>> getUserSummaries(
+    List<String> userIds,
+  ) async {
+    if (userIds.isEmpty) {
+      return ProfileResult.success({});
+    }
+    final distinct = userIds.toSet().toList();
+    if (distinct.length > 100) {
+      return ProfileResult.failure('At most 100 user IDs per request');
+    }
+    try {
+      final request = GetUserSummariesRequest(userIds: distinct);
+      final response = await _userService.getUserSummaries(request);
+      final map = <String, CreatorSummary>{};
+      for (final u in response.users) {
+        map[u.id] = CreatorSummary(
+          id: u.id,
+          username: u.username,
+          displayName: u.displayName.isNotEmpty ? u.displayName : null,
+          avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
+          isVerified: u.isVerified,
+        );
+      }
+      return ProfileResult.success(map);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
     }
   }
 

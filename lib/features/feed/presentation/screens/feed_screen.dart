@@ -83,8 +83,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
-    final isFeedTabVisible =
-        branchIndex == 0 && path == AppRoutes.feed;
+    final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -144,56 +143,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               isPoolOwnerVisible: isFeedTabVisible,
               uploadHlsUrl: uploadState.hlsUrl,
               uploadLocalPath: uploadState.localVideoPath,
-              bottomLeadingOverlayBuilder: (video) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundSecondary,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        video.username.isEmpty
-                            ? '@username'
-                            : '@${video.username}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    video.caption.isEmpty
-                        ? 'This is an ultra smooth UI in action! #uidesign #smooth #modern'
-                        : video.caption,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
             ),
             SafeArea(
               child: Column(
                 children: [
-                  const SizedBox(height: 8),
-                  Row(
+                  const SizedBox(height: 16),
+                  Stack(
+                    alignment: Alignment.center,
                     children: [
-                      const Spacer(),
-                      const FeedTopToggle(),
-                      const Spacer(),
-                      const InboxIconBadge(),
-                      const SizedBox(width: 8),
+                      const Center(child: FeedTopToggle()),
+                      Positioned(right: 8, child: const InboxIconBadge()),
                     ],
                   ),
                 ],

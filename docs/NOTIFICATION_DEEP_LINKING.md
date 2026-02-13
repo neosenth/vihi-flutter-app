@@ -78,6 +78,16 @@ Keep existing `/chat` with `extra` for in-app navigation (e.g. from inbox) so bo
 - `/viewProfile/:userId` for “view this user’s profile” from a notification.
 - Use the same `message.data` contract and a `type` like `"viewProfile"` so the handler can build `/viewProfile/$userId` and call `router.go(...)`.
 
+### 7. Video share links (App Links / Universal Links)
+
+**Domain:** `vihi.neosenth.com`. Canonical share URL: `https://vihi.neosenth.com/v/{videoId}`.
+
+- **In-app route:** `/v/:videoId` → [SharedVideoScreen](lib/features/feed/presentation/screens/shared_video_screen.dart) (single-video full-screen player). Use `AppRoutes.videoShareWith(videoId)` to build the path.
+- **App Links (open in app when installed):** Configure the same host and path so that when the user taps `https://vihi.neosenth.com/v/{videoId}` in a browser or another app, the OS opens the ViHi app to that video.
+  - **Android:** Add an intent filter in `AndroidManifest.xml` for `https://vihi.neosenth.com/v/*` (pathPrefix `/v/`).
+  - **iOS:** Add Associated Domains entitlement for `applinks:vihi.neosenth.com` and host the `apple-app-site-association` file on `vihi.neosenth.com/.well-known/apple-app-site-association` (or `apple-app-site-association` at root) with a path like `"/v/*"` for the app’s team ID and bundle ID.
+- **Unauthenticated users:** Currently the app redirects unauthenticated users to splash. To allow opening shared videos without login (for public videos), add an exception in the router redirect for paths matching `/v/:videoId` so unauthenticated users can land on SharedVideoScreen; the backend already enforces visibility (public vs private) for playback.
+
 ---
 
-Summary: make chat (and later viewProfile, post, etc.) deep-linkable via path params, define a small FCM data contract, and connect NotificationService to GoRouter with a handler registered once the app has the router.
+Summary: make chat (and later viewProfile, post, etc.) deep-linkable via path params, define a small FCM data contract, and connect NotificationService to GoRouter with a handler registered once the app has the router. Video share links use `vihi.neosenth.com/v/:videoId` and require App Links configuration on Android and iOS to open the app from the share URL.

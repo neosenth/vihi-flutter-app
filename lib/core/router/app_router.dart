@@ -21,6 +21,7 @@ import '../../features/onboarding/presentation/screens/name_screen.dart';
 import '../../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
+import '../../features/feed/presentation/screens/shared_video_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/chat_media_preview_screen.dart';
@@ -413,6 +414,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                   body: navigationShell,
                   bottomNavigationBar: BottomNavBar(
                     currentIndex: barIndex,
+                    useLightStyle: barIndex != 0,
                     onTabTap: (navIndex) {
                       final branch = navIndex <= 1 ? navIndex : navIndex - 1;
                       ShellPathHolder.currentBranchIndex.value = branch;
@@ -554,6 +556,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               initialIndex: initialIndex,
               username: username,
             ),
+          );
+        },
+      ),
+      // Deep link: single video from share link (/v/:videoId)
+      GoRoute(
+        path: AppRoutes.videoSharePath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final videoId = state.pathParameters['videoId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: SharedVideoScreen(videoId: videoId),
           );
         },
       ),

@@ -4,12 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../data/feed_creator_cache.dart';
+import '../../data/feed_creator_resolver.dart';
 import '../../data/feed_playback_cache.dart';
 import '../../data/feed_playback_resolver.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../../domain/feed_video.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
+import '../../../interaction/presentation/video_interaction_overrides.dart';
 
 enum FeedMode { forYou, following }
 
@@ -34,6 +38,35 @@ final feedPlaybackResolverProvider = Provider<FeedPlaybackResolver>((ref) {
   final repo = ref.watch(videoRepositoryProvider);
   final cache = ref.watch(feedPlaybackCacheProvider);
   return FeedPlaybackResolver(repo, cache);
+});
+
+/// Single video by ID for share-link deep link (/v/:videoId). Returns one [FeedVideo] in a list.
+final singleVideoForShareProvider = FutureProvider.autoDispose
+    .family<List<FeedVideo>, String>((ref, videoId) async {
+  if (videoId.isEmpty) return [];
+  final resolver = ref.read(feedPlaybackResolverProvider);
+  final video = await resolver.resolveOne(videoId);
+  return [video];
+});
+
+final feedCreatorCacheProvider = Provider<FeedCreatorCache>((ref) {
+  return FeedCreatorCache(ttl: const Duration(hours: 24), maxEntries: 200);
+});
+
+final feedCreatorResolverProvider = Provider<FeedCreatorResolver>((ref) {
+  final repo = ref.watch(profileRepositoryProvider);
+  final cache = ref.watch(feedCreatorCacheProvider);
+  return FeedCreatorResolver(repo, cache);
+});
+
+/// Resolves creator IDs to summaries (for profile feed and any consumer that needs creator map by IDs).
+final creatorSummariesForIdsProvider = FutureProvider.autoDispose
+    .family<Map<String, CreatorSummary>, List<String>>((ref, creatorIds) async {
+  final distinct =
+      creatorIds.where((id) => id.isNotEmpty).toSet().toList();
+  if (distinct.isEmpty) return {};
+  final resolver = ref.read(feedCreatorResolverProvider);
+  return resolver.resolve(distinct);
 });
 
 /// State for the main feed (For You / Following).
@@ -92,6 +125,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
   FeedRepository get _feedRepo => ref.read(feedRepositoryProvider);
   FeedPlaybackResolver get _resolver => ref.read(feedPlaybackResolverProvider);
+  FeedCreatorResolver get _creatorResolver => ref.read(feedCreatorResolverProvider);
 
   /// Reload feed from page 1 (e.g. retry after error or pull-to-refresh).
   Future<void> refresh() async {
@@ -161,16 +195,36 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       }
 
       final baseVideos = protos.map(_feedProtoToDomain).toList();
+
+      // Resolve creator only for videos that don't have it from proto (enriched by feed service).
+      final needCreatorIds = baseVideos
+          .where((v) => v.creatorId.isNotEmpty && v.creatorAvatarUrl == null)
+          .map((v) => v.creatorId)
+          .toSet()
+          .toList();
+      final creatorMap = needCreatorIds.isNotEmpty
+          ? await _creatorResolver.resolve(needCreatorIds)
+          : <String, CreatorSummary>{};
+      final baseVideosWithCreators = baseVideos.map((v) {
+        if (v.creatorAvatarUrl != null) return v; // Already from proto
+        final summary = creatorMap[v.creatorId];
+        return v.copyWith(
+          username: summary?.username ?? '',
+          displayName: summary?.displayName,
+          creatorAvatarUrl: summary?.avatarUrl,
+        );
+      }).toList();
+
       state = state.copyWith(
-        videos: baseVideos,
+        videos: baseVideosWithCreators,
         page: 2,
         hasMore: hasNext,
         isLoading: false,
       );
 
-      if (baseVideos.isEmpty) return;
+      if (baseVideosWithCreators.isEmpty) return;
 
-      final ids = baseVideos.map((v) => v.id).toList();
+      final ids = baseVideosWithCreators.map((v) => v.id).toList();
       await for (final resolvedList
           in _resolver.resolve(ids).handleError((_) => <FeedVideo>[])) {
         if (state.videos.length != resolvedList.length) continue;
@@ -178,13 +232,14 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         for (var i = 0; i < state.videos.length; i++) {
           final base = state.videos[i];
           final resolved = i < resolvedList.length ? resolvedList[i] : base;
+          // Keep proto-enriched URLs when already resolved; else use resolver result.
           merged.add(
             base.copyWith(
-              hlsUrl: resolved.hlsUrl,
-              thumbnailUrl: resolved.thumbnailUrl,
-              vttUrl: resolved.vttUrl,
-              isResolved: resolved.isResolved,
-              error: resolved.error,
+              hlsUrl: base.isResolved ? base.hlsUrl : (resolved.hlsUrl ?? base.hlsUrl),
+              thumbnailUrl: base.isResolved ? base.thumbnailUrl : (resolved.thumbnailUrl ?? base.thumbnailUrl),
+              vttUrl: base.isResolved ? base.vttUrl : (resolved.vttUrl ?? base.vttUrl),
+              isResolved: base.isResolved || resolved.isResolved,
+              error: base.isResolved ? base.error : (resolved.error ?? base.error),
             ),
           );
         }
@@ -242,51 +297,95 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     final oldVideos = state.videos;
     final newIds = newBase.map((v) => v.id).toList();
 
+    if (newBase.isEmpty) {
+      state = state.copyWith(
+        page: state.page + 1,
+        hasMore: hasNext,
+        isLoadingMore: false,
+      );
+      return;
+    }
+
+    // Resolve creator only for videos that don't have it from proto.
+    final needCreatorIds = newBase
+        .where((v) => v.creatorId.isNotEmpty && v.creatorAvatarUrl == null)
+        .map((v) => v.creatorId)
+        .toSet()
+        .toList();
+    final newCreatorMap = needCreatorIds.isNotEmpty
+        ? await _creatorResolver.resolve(needCreatorIds)
+        : <String, CreatorSummary>{};
+    final newBaseWithCreators = newBase.map((v) {
+      if (v.creatorAvatarUrl != null) return v;
+      final summary = newCreatorMap[v.creatorId];
+      return v.copyWith(
+        username: summary?.username ?? '',
+        displayName: summary?.displayName,
+        creatorAvatarUrl: summary?.avatarUrl,
+      );
+    }).toList();
+
     state = state.copyWith(
-      videos: [...oldVideos, ...newBase],
+      videos: [...oldVideos, ...newBaseWithCreators],
       page: state.page + 1,
       hasMore: hasNext,
       isLoadingMore: false,
     );
 
-    if (newBase.isEmpty) return;
-
     final mergedNew = <FeedVideo>[];
     await for (final resolvedList
         in _resolver.resolve(newIds).handleError((_) => <FeedVideo>[])) {
-      for (var i = 0; i < newBase.length; i++) {
-        final base = newBase[i];
+      for (var i = 0; i < newBaseWithCreators.length; i++) {
+        final base = newBaseWithCreators[i];
         final resolved = i < resolvedList.length ? resolvedList[i] : base;
         mergedNew.add(
           base.copyWith(
-            hlsUrl: resolved.hlsUrl,
-            thumbnailUrl: resolved.thumbnailUrl,
-            vttUrl: resolved.vttUrl,
-            isResolved: resolved.isResolved,
-            error: resolved.error,
+            hlsUrl: base.isResolved ? base.hlsUrl : (resolved.hlsUrl ?? base.hlsUrl),
+            thumbnailUrl: base.isResolved ? base.thumbnailUrl : (resolved.thumbnailUrl ?? base.thumbnailUrl),
+            vttUrl: base.isResolved ? base.vttUrl : (resolved.vttUrl ?? base.vttUrl),
+            isResolved: base.isResolved || resolved.isResolved,
+            error: base.isResolved ? base.error : (resolved.error ?? base.error),
           ),
         );
       }
       break;
     }
 
-    if (mergedNew.length == newBase.length) {
+    if (mergedNew.length == newBaseWithCreators.length) {
       state = state.copyWith(videos: [...oldVideos, ...mergedNew]);
     }
   }
 }
 
 FeedVideo _feedProtoToDomain(feedv1.FeedVideo p) {
-  final creator = p.creator;
-  final username = creator.username.isNotEmpty ? creator.username : '';
+  // Use enriched creator when present (feed service attaches it); else creator resolver fills later.
+  final creator = p.hasCreator() ? p.creator : null;
+  // Flattened FeedVideo (v0.0.60): optional hlsUrl, thumbnailUrl, vttUrl, caption, previewUrl on FeedVideo.
+  final caption = p.hasCaption() && p.caption.isNotEmpty ? p.caption : '';
+  final hlsUrl = p.hasHlsUrl() && p.hlsUrl.isNotEmpty ? p.hlsUrl : null;
+  final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty ? p.thumbnailUrl : null;
+  final vttUrl = p.hasVttUrl() && p.vttUrl.isNotEmpty ? p.vttUrl : null;
+  final isResolved = hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
   return FeedVideo(
     id: p.videoId,
-    username: username,
+    creatorId: p.creatorId,
+    username: creator?.username ?? '',
+    displayName: creator?.displayName,
+    creatorAvatarUrl: creator?.avatarUrl,
+    caption: caption,
+    hlsUrl: hlsUrl,
+    thumbnailUrl: thumbnailUrl,
+    vttUrl: vttUrl,
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),
     shareCount: p.shareCount.toInt(),
     saveCount: p.bookmarkCount.toInt(),
-    isResolved: false,
+    isLiked: p.hasIsLiked() ? p.isLiked : null,
+    isBookmarked: p.hasIsBookmarked() ? p.isBookmarked : null,
+    isCommented: p.hasIsCommented() ? p.isCommented : null,
+    isResolved: isResolved,
+    visibility: p.hasVisibility() ? p.visibility : null,
+    videoStatus: p.hasVideoStatus() ? p.videoStatus : null,
   );
 }
 
@@ -298,20 +397,24 @@ final feedFeedNotifierProvider =
     );
 
 /// List of [FeedVideo] for the current feed mode from GetForYouFeed / GetFollowingFeed.
-/// Resolves playback URLs via [VideoRepository.getPlaybackURLs]. Use [feedFeedNotifierProvider](mode).notifier.loadMore() for pagination.
+/// Resolves playback URLs via [VideoRepository.getPlaybackURLs]. Merges [videoInteractionOverridesProvider] for local like/bookmark/comment/share.
 final feedVideosProvider = Provider.autoDispose
     .family<AsyncValue<List<FeedVideo>>, FeedMode>((ref, mode) {
       if (kDebugMode) {
         debugPrint('[Feed] feedVideosProvider built mode=${mode.name}');
       }
       final state = ref.watch(feedFeedNotifierProvider(mode));
+      final overrides = ref.watch(videoInteractionOverridesProvider);
       if (state.isLoading && state.videos.isEmpty) {
         return const AsyncValue.loading();
       }
       if (state.error != null && state.videos.isEmpty) {
         return AsyncValue.error(state.error!, StackTrace.current);
       }
-      return AsyncValue.data(state.videos);
+      final merged = state.videos
+          .map((v) => v.mergeWith(overrides[v.id]))
+          .toList();
+      return AsyncValue.data(merged);
     });
 
 /// Total unread message count across all conversations. Use for inbox badge.
@@ -324,6 +427,6 @@ final inboxTotalUnreadProvider = Provider.autoDispose<int>((ref) {
       return total;
     },
     loading: () => 0,
-    error: (_, __) => 0,
+    error: (_, _) => 0,
   );
 });

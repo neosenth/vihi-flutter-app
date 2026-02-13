@@ -30,6 +30,8 @@ class VideoActionsColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLiked = video.isLiked == true;
+    final isBookmarked = video.isBookmarked == true;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -37,6 +39,7 @@ class VideoActionsColumn extends StatelessWidget {
           icon: Iconsax.heart_copy,
           label: _formatCount(video.likeCount),
           enabled: onLike != null,
+          activeColor: isLiked ? Colors.red : null,
           onTap: () {
             HapticFeedback.lightImpact();
             onLike?.call();
@@ -67,6 +70,7 @@ class VideoActionsColumn extends StatelessWidget {
           icon: Iconsax.bookmark_copy,
           label: _formatCount(video.saveCount),
           enabled: onSave != null,
+          activeColor: isBookmarked ? Colors.red : null,
           onTap: () {
             HapticFeedback.lightImpact();
             onSave?.call();
@@ -81,18 +85,23 @@ class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool enabled;
+  final Color? activeColor;
   final VoidCallback? onTap;
 
   const _ActionButton({
     required this.icon,
     required this.label,
     this.enabled = true,
+    this.activeColor,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = enabled ? Colors.white : Colors.white.withValues(alpha: 0.4);
+    final baseColor = enabled
+        ? Colors.white
+        : Colors.white.withValues(alpha: 0.4);
+    final color = activeColor ?? baseColor;
     return GestureDetector(
       onTap: enabled ? onTap : null,
       behavior: HitTestBehavior.opaque,
@@ -101,10 +110,7 @@ class _ActionButton extends StatelessWidget {
         children: [
           Icon(icon, color: color, size: 32),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(color: color, fontSize: 12),
-          ),
+          Text(label, style: TextStyle(color: color, fontSize: 12)),
         ],
       ),
     );

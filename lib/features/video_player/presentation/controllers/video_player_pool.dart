@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
@@ -155,6 +156,7 @@ class VideoPlayerPool extends ChangeNotifier {
   void assign(List<FeedVideo> videos, int currentIndex) {
     _videos = videos;
     final n = videos.length;
+    final previousIndex = _currentIndex;
     _currentIndex = currentIndex.clamp(0, n > 0 ? n - 1 : 0);
 
     if (n == 0) {
@@ -247,6 +249,8 @@ class VideoPlayerPool extends ChangeNotifier {
 
         final player = _players[playerIndex!];
         final playbackUrl = resolveHlsPlaybackUrl(video.hlsUrl!);
+        // Stop previous playback immediately so we don't hear old video after scroll.
+        player.pause();
         player.setPlaylistMode(PlaylistMode.single);
         _playerToVideoId[playerIndex] = videoId;
         _positionToPlayerIndex[slot] = playerIndex;
@@ -266,14 +270,24 @@ class VideoPlayerPool extends ChangeNotifier {
       }
 
       if (slot == _currentSlot) {
-        final pi = _positionToPlayerIndex[slot];
-        final currentPlayer = _players[pi];
+        _subscribeToCurrentPlayer();
         if (!didOpen) {
-          currentPlayer.seek(Duration.zero).then((_) {
-            currentPlayer.play();
+          // Defer play so we don't call notifyListeners() during build (avoids
+          // setState-during-build and keeps playback from pausing on like/bookmark/share).
+          final seekFromStart = previousIndex != _currentIndex;
+          SchedulerBinding.instance.addPostFrameCallback((_) {
+            if (seekFromStart) {
+              final pi = _currentPlayerIndex;
+              if (pi >= 0 && pi < _players.length) {
+                _players[pi].seek(Duration.zero).then((_) => playCurrent());
+              } else {
+                playCurrent();
+              }
+            } else {
+              playCurrent();
+            }
           });
         }
-        _subscribeToCurrentPlayer();
       } else if (didOpen) {
         // already paused in open() branch
       } else {
@@ -286,7 +300,12 @@ class VideoPlayerPool extends ChangeNotifier {
       currentPosition.value = Duration.zero;
       currentDuration.value = Duration.zero;
     }
-    notifyListeners();
+    // Avoid notifyListeners() during build (e.g. after like/bookmark/share) to prevent setState-during-build.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => notifyListeners());
+    } else {
+      notifyListeners();
+    }
   }
 
   void setCurrentIndex(int index) {

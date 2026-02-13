@@ -4,7 +4,6 @@ import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
-import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/video/v1/video.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
@@ -79,12 +78,12 @@ class VideoRepository {
         finalDescription += '\n🚨 Urgency: $urgencyLabel';
       }
 
-      // 1. Initiate Upload
+      // 1. Initiate Upload (API uses caption; UI still calls it "description")
       final initReq = videov1.InitiateVideoUploadRequest(
         filename: filename,
         fileSize: Int64(length),
         contentType: mimeType,
-        description: finalDescription,
+        caption: finalDescription,
         visibility: videov1.VideoVisibility.VIDEO_VISIBILITY_PUBLIC,
         hashtags: hashtags ?? [],
         mentions: mentions ?? [],
@@ -365,36 +364,6 @@ class VideoRepository {
     }
   }
 
-  /// Get videos for a specific user
-  Future<VideoResult<videov1.GetUserVideosResponse>> getUserVideos({
-    required String userId,
-    int page = 1,
-    int pageSize = 20,
-    videov1.VideoVisibility visibility =
-        videov1.VideoVisibility.VIDEO_VISIBILITY_PUBLIC,
-  }) async {
-    try {
-      final request = videov1.GetUserVideosRequest(
-        userId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-        visibility: visibility,
-      );
-
-      final response = await _videoClient.getUserVideos(request);
-
-      // Hydrate videos with predictable URLs if missing
-      for (var v in response.videos) {
-        _hydrateVideo(v);
-      }
-
-      return VideoResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return VideoResult.failure(e.message);
-    } catch (e) {
-      return VideoResult.failure(e.toString());
-    }
-  }
-
   /// Re-trigger confirmation for a stuck video
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> reConfirmVideo(
     String videoId,
@@ -407,36 +376,6 @@ class VideoRepository {
       return VideoResult.failure(e.message);
     } catch (e) {
       return VideoResult.failure(e.toString());
-    }
-  }
-
-  void _hydrateVideo(videov1.Video v) {
-    // Determine the base state
-    final isReady = v.status == videov1.VideoStatus.VIDEO_STATUS_READY;
-    final isFailed = v.status == videov1.VideoStatus.VIDEO_STATUS_FAILED;
-
-    // IF the backend ALREADY gave us a URL, do NOT touch it.
-    // This is crucial because your worker might use a different filename.
-    if (v.videoUrl.isNotEmpty && v.thumbnailUrl.isNotEmpty) {
-      return;
-    }
-
-    if (isReady || isFailed) {
-      if (v.videoUrl.isEmpty) {
-        if (isReady) {
-          v.videoUrl =
-              'https://media.vihi.neosenth.com/videos/${v.userId}/${v.id}/processed/hls/master.m3u8';
-        } else {
-          v.videoUrl =
-              'https://media.vihi.neosenth.com/videos/${v.userId}/${v.id}/source/original.mp4';
-        }
-      }
-
-      if (v.thumbnailUrl.isEmpty) {
-        // Construct the expected default path if the server hasn't filled it yet
-        v.thumbnailUrl =
-            'https://media.vihi.neosenth.com/videos/${v.userId}/${v.id}/thumbnail/default.jpg';
-      }
     }
   }
 
