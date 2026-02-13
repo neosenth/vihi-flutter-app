@@ -7,7 +7,8 @@ import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../controllers/video_player_pool.dart';
 import 'video_actions_column.dart';
-import 'video_comments_bottom_sheet.dart';
+import 'video_comments_bottom_sheet.dart'
+    show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
 import 'video_player_page.dart';
 import 'video_scrubber.dart';
 
@@ -29,11 +30,14 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.bottomBar,
     this.bottomLeadingOverlay,
     this.bottomLeadingOverlayBuilder,
+    this.bottomCommentBarBuilder,
     this.uploadHlsUrl,
     this.uploadLocalPath,
     this.placeholderPage,
     this.reusePool,
     this.onRetry,
+    this.resumeOnAppLifecycleResumed = true,
+    this.isPoolOwnerVisible,
   });
 
   final AsyncValue<List<FeedVideo>> videos;
@@ -46,12 +50,25 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final Widget? bottomBar;
   final Widget? bottomLeadingOverlay;
   final Widget Function(FeedVideo currentVideo)? bottomLeadingOverlayBuilder;
+
+  /// When set (e.g. profile), shows a bottom comment bar; scrubber and overlay are positioned above it.
+  final Widget Function(FeedVideo video, VoidCallback openComments)?
+  bottomCommentBarBuilder;
   final String? uploadHlsUrl;
   final String? uploadLocalPath;
   final Widget? placeholderPage;
   final VideoPlayerPool? reusePool;
+
   /// Called when user taps retry after a feed/load error. When null, error UI still shows message but no button.
   final VoidCallback? onRetry;
+
+  /// When true (default), [AppLifecycleState.resumed] calls [VideoPlayerPool.playCurrent].
+  /// Set to false for feed so playback is only started when feed is visible (router/visibility controller).
+  final bool resumeOnAppLifecycleResumed;
+
+  /// When false, [assign] is not called so the pool does not auto-play (e.g. feed tab not visible).
+  /// When null or true, behavior is unchanged. Set from feed when feed tab is not visible.
+  final bool? isPoolOwnerVisible;
 
   @override
   ConsumerState<FullScreenVideoPlayer> createState() =>
@@ -71,7 +88,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _pageController = PageController(
-        initialPage: widget.initialIndex.clamp(0, 999999));
+      initialPage: widget.initialIndex.clamp(0, 999999),
+    );
     if (widget.reusePool != null) {
       _pool = widget.reusePool!;
       _ownsPool = false;
@@ -86,8 +104,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      _pool.pauseAll();
-    } else if (state == AppLifecycleState.resumed) {
+      if (!isVideoCommentSheetOpen) {
+        _pool.pauseAll();
+      }
+    } else if (state == AppLifecycleState.resumed &&
+        widget.resumeOnAppLifecycleResumed) {
       _pool.playCurrent();
     }
   }
@@ -137,20 +158,24 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           : _buildPageView(context, videos),
       loading: () =>
           widget.placeholderPage ?? _defaultLoadingPlaceholder(context),
-      error: (error, _) => widget.placeholderPage ??
+      error: (error, _) =>
+          widget.placeholderPage ??
           _defaultErrorPlaceholder(context, error.toString(), widget.onRetry),
     );
   }
 
   Widget _buildPageView(BuildContext context, List<FeedVideo> videos) {
     final itemCount = videos.isEmpty ? 1 : videos.length;
-    final clampedIndex =
-        _currentPageIndex.clamp(0, videos.isEmpty ? 0 : videos.length - 1);
-    if (videos.isNotEmpty) {
+    final clampedIndex = _currentPageIndex.clamp(
+      0,
+      videos.isEmpty ? 0 : videos.length - 1,
+    );
+    if (videos.isNotEmpty &&
+        (widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!)) {
       _pool.assign(videos, clampedIndex);
     }
 
-    return NotificationListener<ScrollEndNotification>(
+    final videoStack = NotificationListener<ScrollEndNotification>(
       onNotification: (ScrollEndNotification notification) {
         _onScrollEnd(videos);
         return false;
@@ -169,12 +194,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     _defaultEmptyPlaceholder(context);
               }
               final video = videos[index];
-              return _buildVideoPage(
-                context,
-                video,
-                index,
-                clampedIndex,
-              );
+              return _buildVideoPage(context, video, index, clampedIndex);
             },
           ),
           if (widget.topBar != null)
@@ -194,6 +214,24 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         ],
       ),
     );
+
+    if (widget.bottomCommentBarBuilder != null && videos.isNotEmpty) {
+      final currentVideo = videos[clampedIndex];
+      return Column(
+        children: [
+          Expanded(child: videoStack),
+          SafeArea(
+            top: false,
+            child: widget.bottomCommentBarBuilder!(
+              currentVideo,
+              () => _openCommentsSheet(currentVideo),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return videoStack;
   }
 
   Widget _buildVideoPage(
@@ -204,10 +242,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   ) {
     final placeholder = _buildVideoPlaceholder(context, video);
     final isCurrent = pageIndex == currentPageIndex;
-    final showScrubber = isCurrent &&
+    final showScrubber =
+        isCurrent &&
         (video.hasPlayableUrl ||
             widget.uploadHlsUrl != null ||
             widget.uploadLocalPath != null);
+
+    const overlayBottomOffset = 120.0;
 
     return Stack(
       fit: StackFit.expand,
@@ -225,13 +266,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         ),
         Positioned(
           right: 16,
-          bottom: 120,
+          bottom: overlayBottomOffset,
           child: VideoActionsColumn(
             video: video,
             onLike: widget.onLike != null ? () => widget.onLike!(video) : null,
             onComment: () => _openCommentsSheet(video),
-            onShare:
-                widget.onShare != null ? () => widget.onShare!(video) : null,
+            onShare: widget.onShare != null
+                ? () => widget.onShare!(video)
+                : null,
             onSave: widget.onSave != null ? () => widget.onSave!(video) : null,
           ),
         ),
@@ -241,8 +283,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           Positioned(
             left: 16,
             right: 80,
-            bottom: 120,
-            child: widget.bottomLeadingOverlay ??
+            bottom: overlayBottomOffset,
+            child:
+                widget.bottomLeadingOverlay ??
                 widget.bottomLeadingOverlayBuilder!(video),
           ),
         if (showScrubber)
@@ -250,7 +293,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             left: 0,
             right: 0,
             bottom: 0,
-            child: VideoScrubber(pool: _pool, video: video),
+            child: VideoScrubber(
+              pool: _pool,
+              video: video,
+              includeBottomSafeAreaPadding:
+                  widget.bottomCommentBarBuilder == null,
+            ),
           ),
       ],
     );
@@ -326,11 +374,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Iconsax.video_play,
-              size: 64,
-              color: Colors.white54,
-            ),
+            const Icon(Iconsax.video_play, size: 64, color: Colors.white54),
             const SizedBox(height: 16),
             Text(
               'No videos yet',
@@ -374,11 +418,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Iconsax.warning_2,
-                size: 64,
-                color: Colors.white70,
-              ),
+              const Icon(Iconsax.warning_2, size: 64, color: Colors.white70),
               const SizedBox(height: 16),
               const Text(
                 'Couldn\'t load feed',

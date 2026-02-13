@@ -13,10 +13,17 @@ const double _kPreviewHeight = _kPreviewWidth * 16 / 9; // 160
 /// TikTok-style bottom progress line. Synced with playback, scrubable (drag to seek),
 /// shows VTT/sprite preview while scrubbing; line thickens and red dot appears when scrubbing.
 class VideoScrubber extends StatefulWidget {
-  const VideoScrubber({super.key, required this.pool, required this.video});
+  const VideoScrubber({
+    super.key,
+    required this.pool,
+    required this.video,
+    this.includeBottomSafeAreaPadding = true,
+  });
 
   final VideoPlayerPool pool;
   final FeedVideo video;
+  /// When false, no bottom padding is added so the scrubber sticks to a bottom element (e.g. comment bar).
+  final bool includeBottomSafeAreaPadding;
 
   @override
   State<VideoScrubber> createState() => _VideoScrubberState();
@@ -129,11 +136,15 @@ class _VideoScrubberState extends State<VideoScrubber> {
                   : (currentMs / totalMs).clamp(0.0, 1.0))
             : 0.0;
 
+        final bottomPadding = widget.includeBottomSafeAreaPadding
+            ? MediaQuery.of(context).padding.bottom
+            : 0.0;
+
         return Padding(
           padding: EdgeInsets.only(
             left: 0,
             right: 0,
-            bottom: MediaQuery.of(context).padding.bottom,
+            bottom: bottomPadding,
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {

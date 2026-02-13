@@ -7,6 +7,9 @@ import 'package:media_kit/media_kit.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
+import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
@@ -78,6 +81,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final mode = ref.watch(feedModeProvider);
     final videosAsync = ref.watch(feedVideosProvider(mode));
     final feedNotifier = ref.read(feedFeedNotifierProvider(mode).notifier);
+    final path = ref.watch(currentRoutePathProvider);
+    final branchIndex = ShellPathHolder.currentBranchIndex.value;
+    final isFeedTabVisible =
+        branchIndex == 0 && path == AppRoutes.feed;
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -133,6 +140,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               onLoadMore: feedNotifier.loadMore,
               onRetry: () => feedNotifier.refresh(),
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
+              resumeOnAppLifecycleResumed: false,
+              isPoolOwnerVisible: isFeedTabVisible,
               uploadHlsUrl: uploadState.hlsUrl,
               uploadLocalPath: uploadState.localVideoPath,
               bottomLeadingOverlayBuilder: (video) => Column(

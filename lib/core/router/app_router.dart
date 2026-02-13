@@ -10,6 +10,7 @@ import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
 import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
+import '../../features/video_player/presentation/widgets/video_comments_bottom_sheet.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
@@ -789,6 +790,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   // the delegate so we see the top route even when pushed on the shell navigator.
   String? _lastPath;
   void _onRoutePathChanged() {
+    if (isVideoCommentSheetOpen) return;
     final config = _router.routerDelegate.currentConfiguration;
     final topPath = config.lastOrNull?.matchedLocation ??
         config.uri.path;
@@ -845,9 +847,11 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (isVideoCommentSheetOpen) return;
     final path = _pathFromPushedRoute(route);
     if (path == null || path.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (isVideoCommentSheetOpen) return;
         final p = getPath();
         if (p != AppRoutes.feed) {
           ref.read(globalVideoPlayerPoolProvider).pauseAll();

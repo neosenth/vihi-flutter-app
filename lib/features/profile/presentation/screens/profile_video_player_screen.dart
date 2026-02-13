@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../feed/domain/feed_video.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
+import '../../../video_player/presentation/widgets/video_comment_bar.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_videos_provider.dart';
 import '../providers/user_videos_list_provider.dart';
@@ -46,6 +47,12 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
             ),
           ),
           placeholderPage: _profilePlaceholder(context, videosAsync),
+          bottomCommentBarBuilder: (FeedVideo video, VoidCallback openComments) =>
+              VideoCommentBar(
+            video: video,
+            username: username.isEmpty ? 'user' : username,
+            onTap: openComments,
+          ),
           bottomLeadingOverlayBuilder: (FeedVideo video) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -48,4 +48,7 @@ class AppSpacing {
   static const double avatarMd = 48.0;
   static const double avatarLg = 64.0;
   static const double avatarXl = 96.0;
+
+  /// Content height of bottom nav bar and profile video comment bar (without SafeArea inset).
+  static const double bottomNavContentHeight = 56.0;
 }

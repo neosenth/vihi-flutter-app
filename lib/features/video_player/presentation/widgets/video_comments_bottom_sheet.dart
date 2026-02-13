@@ -4,6 +4,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../feed/domain/video_comment.dart';
 
+/// Whether the video comments bottom sheet is currently open.
+/// Used so video playback is not paused when the sheet is shown.
+bool get isVideoCommentSheetOpen => _videoCommentSheetOpen;
+bool _videoCommentSheetOpen = false;
+
 /// Bottom sheet to view and write comments for a video.
 /// Takes [videoId] and optional [fetchComments] / [postComment].
 /// When not provided, uses a stub: empty list and local-only post so the UI can be wired later.
@@ -13,6 +18,7 @@ void showVideoCommentsBottomSheet(
   Future<List<VideoComment>> Function(String videoId)? fetchComments,
   Future<void> Function(String videoId, String text)? postComment,
 }) {
+  _videoCommentSheetOpen = true;
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -22,7 +28,9 @@ void showVideoCommentsBottomSheet(
       fetchComments: fetchComments,
       postComment: postComment,
     ),
-  );
+  ).whenComplete(() {
+    _videoCommentSheetOpen = false;
+  });
 }
 
 class VideoCommentsBottomSheet extends StatefulWidget {
