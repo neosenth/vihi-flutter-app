@@ -28,8 +28,12 @@ class VttCue {
   }
 }
 
+/// Allowlisted hosts for VTT thumbnail image URLs. Only these hosts are loaded in the scrubber.
+const Set<String> _vttImageAllowedHosts = {'media.vihi.neosenth.com'};
+
 /// Parses WebVTT seek-preview files and returns the thumbnail URL (and optional xywh)
 /// for a given playback position. Caches the parsed VTT in memory.
+/// Image URLs are restricted to [_vttImageAllowedHosts] for security.
 class VttThumbnailIndex {
   VttThumbnailIndex({this.baseUrl});
 
@@ -62,16 +66,25 @@ class VttThumbnailIndex {
     return resolved.toString();
   }
 
+  static bool _isAllowedImageUrl(String url) {
+    final u = Uri.tryParse(url);
+    if (u == null || !u.hasScheme || !u.hasAuthority) return false;
+    if (u.scheme != 'http' && u.scheme != 'https') return false;
+    return _vttImageAllowedHosts.contains(u.host.toLowerCase());
+  }
+
   /// Load and parse VTT from [vttUrl]. [baseUrl] can be the same as vttUrl's origin for relative image paths.
   Future<bool> load(String vttUrl) async {
     if (_loaded) return true;
     try {
       final uri = Uri.tryParse(vttUrl);
       if (uri == null) return false;
-      final response = await http.get(uri).timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => throw TimeoutException('VTT fetch timeout'),
-      );
+      final response = await http
+          .get(uri)
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => throw TimeoutException('VTT fetch timeout'),
+          );
       if (response.statusCode != 200) return false;
       final base = vttUrl.contains('/')
           ? vttUrl.substring(0, vttUrl.lastIndexOf('/') + 1)
@@ -92,7 +105,9 @@ class VttThumbnailIndex {
     while (i < lines.length) {
       final line = lines[i].trim();
       i++;
-      if (line.isEmpty || line.startsWith('WEBVTT') || line.startsWith('NOTE')) {
+      if (line.isEmpty ||
+          line.startsWith('WEBVTT') ||
+          line.startsWith('NOTE')) {
         continue;
       }
       // Cue timing line: "00:00:00.000 --> 00:00:05.000"
@@ -124,15 +139,20 @@ class VttThumbnailIndex {
           break;
         }
         if (imageUrl != null && imageUrl.isNotEmpty) {
-          cues.add(VttCue(
-            startMs: startMs,
-            endMs: endMs,
-            imageUrl: _resolveUrl(base, imageUrl),
-            x: x,
-            y: y,
-            w: w,
-            h: h,
-          ));
+          final resolved = _resolveUrl(base, imageUrl);
+          if (_isAllowedImageUrl(resolved)) {
+            cues.add(
+              VttCue(
+                startMs: startMs,
+                endMs: endMs,
+                imageUrl: resolved,
+                x: x,
+                y: y,
+                w: w,
+                h: h,
+              ),
+            );
+          }
         }
       }
     }

@@ -66,12 +66,16 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String? conversationId;
   final String? otherUserId;
 
+  /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE message on load.
+  final String? shareVideoId;
+
   const ChatScreen({
     super.key,
     this.userName,
     this.userAvatar,
     this.conversationId,
     this.otherUserId,
+    this.shareVideoId,
   });
 
   @override
@@ -223,6 +227,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _resolveConversationInProgress = false;
   String? _resolveConversationError;
 
+  /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE once conversation is ready.
+  String? _pendingShareVideoId;
+
   late String _engineerName;
   bool _showAttributes = false;
   bool _isTyping = false;
@@ -265,6 +272,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    final shareId = widget.shareVideoId?.trim();
+    _pendingShareVideoId = shareId != null && shareId.isNotEmpty
+        ? shareId
+        : null;
     _engineerName = widget.userName?.isNotEmpty == true
         ? widget.userName!
         : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
@@ -300,6 +311,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (widget.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _hydrateFromCacheThenLoad();
+        _flushPendingShareVideo();
       });
     } else if (widget.otherUserId != null &&
         widget.otherUserId!.trim().isNotEmpty) {
@@ -307,6 +319,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _resolveConversationAndLoadMessages();
       });
     }
+  }
+
+  void _flushPendingShareVideo() {
+    final videoId = _pendingShareVideoId;
+    if (videoId == null || videoId.isEmpty) return;
+    if (_effectiveConversationId == null) return;
+    _pendingShareVideoId = null;
+    _sendMessage('', type: MessageType.videoShare, videoShareId: videoId);
   }
 
   /// Show cached messages immediately, then fetch in background (instant UI).
@@ -392,6 +412,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             otherUserId: widget.otherUserId?.trim(),
           );
       _loadMessagesFromApi();
+      _flushPendingShareVideo();
     } else {
       setState(() {
         _resolveConversationInProgress = false;
@@ -597,7 +618,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (!isVideoShare &&
         text.trim().isEmpty &&
         data == null &&
-        mediaUrl == null) return;
+        mediaUrl == null)
+      return;
     if (isVideoShare && (videoShareId == null || videoShareId.isEmpty)) {
       return;
     }
@@ -609,9 +631,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final messageData = isVideoShare
         ? (data ?? {'video_share_id': videoShareId})
         : (data ??
-            (normalizedMediaUrl != null
-                ? {'path': normalizedMediaUrl, 'thumbnail': normalizedThumbUrl}
-                : null));
+              (normalizedMediaUrl != null
+                  ? {
+                      'path': normalizedMediaUrl,
+                      'thumbnail': normalizedThumbUrl,
+                    }
+                  : null));
     final sentMessage = ChatMessage(
       text: text,
       isMe: true,

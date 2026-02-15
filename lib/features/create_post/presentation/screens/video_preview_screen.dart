@@ -60,9 +60,10 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       await _player.play();
       if (mounted) setState(() => _initialized = true);
     } catch (e) {
-      if (mounted) setState(() {
-        _error = e.toString();
-      });
+      if (mounted)
+        setState(() {
+          _error = e.toString();
+        });
     }
   }
 
@@ -108,7 +109,11 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
             child: Align(
               alignment: Alignment.topLeft,
               child: IconButton(
-                icon: const Icon(Iconsax.close_circle, color: Colors.white, size: 32),
+                icon: const Icon(
+                  Iconsax.close_circle,
+                  color: Colors.white,
+                  size: 32,
+                ),
                 onPressed: () => context.pop(),
               ),
             ),

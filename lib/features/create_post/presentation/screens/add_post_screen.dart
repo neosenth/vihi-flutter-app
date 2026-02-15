@@ -1,217 +1,610 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../domain/media_picker_filter.dart';
+import '../widgets/select_album_bottom_sheet.dart';
 
 class AddPostScreen extends StatefulWidget {
   final bool isPicker;
   final bool isTask;
-  const AddPostScreen({super.key, this.isPicker = false, this.isTask = false});
+  final bool allowMultiSelect;
+  final String? title;
+
+  const AddPostScreen({
+    super.key,
+    this.isPicker = false,
+    this.isTask = false,
+    this.allowMultiSelect = false,
+    this.title,
+  });
 
   @override
   State<AddPostScreen> createState() => _AddPostScreenState();
 }
 
 class _AddPostScreenState extends State<AddPostScreen> {
-  List<AssetPathEntity> _albums = [];
+  static const int _pageSize = 80;
+  static const int _loadMoreThreshold = 200;
+
+  static const Color _darkBg = Color(0xFF1C1C1E);
+  static const Color _darkSurface = Color(0xFF2C2C2E);
+  static const Color _darkText = Color(0xFFFFFFFF);
+
+  AssetPathEntity? _pathRecents;
+  AssetPathEntity? _pathPhotos;
+  AssetPathEntity? _pathVideos;
+
+  MediaPickerFilter _currentFilter = MediaPickerFilter.recents;
   List<AssetEntity> _mediaList = [];
-  AssetPathEntity? _selectedAlbum;
   AssetEntity? _selectedMedia;
   bool _isLoading = true;
+  int _page = 0;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+  int _loadGeneration = 0;
+  final ScrollController _scrollController = ScrollController();
+  final Map<String, Future<Uint8List?>> _thumbnailCache = {};
+
+  Future<Uint8List?> _thumbnailFuture(AssetEntity asset) {
+    return _thumbnailCache.putIfAbsent(
+      asset.id,
+      () => asset.thumbnailDataWithSize(const ThumbnailSize.square(400)),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
-    _fetchAssets();
+    _scrollController.addListener(_onScroll);
+    _fetchPathsAndInitialAssets();
   }
 
-  Future<void> _fetchAssets() async {
-    // We assume permissions are already granted by the caller (CreatePostDialog)
-    // But PhotoManager has its own check.
-    final PermissionState ps = await PhotoManager.requestPermissionExtend();
-    if (ps.isAuth) {
-      // Fetch albums
-      // type: RequestType.common includes Image and Video
-      final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
-        type: widget.isPicker ? RequestType.video : RequestType.common,
-      );
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
 
-      if (albums.isNotEmpty) {
-        setState(() {
-          _albums = albums;
-          // Default to the first album (usually "Recent")
-          _selectedAlbum = albums.first;
-        });
-        await _loadMediaForAlbum(albums.first);
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    } else {
-      // Handle permission denied logic if necessary, though previously handled
-      setState(() {
-        _isLoading = false;
-      });
+  void _onScroll() {
+    if (!_hasMore || _isLoadingMore || _isLoading) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - _loadMoreThreshold) {
+      _loadMediaForCurrentFilter(append: true);
     }
   }
 
-  Future<void> _loadMediaForAlbum(AssetPathEntity album) async {
-    // Load first 500 assets for now
-    final List<AssetEntity> media = await album.getAssetListPaged(
-      page: 0,
-      size: 500,
+  Future<void> _fetchPathsAndInitialAssets() async {
+    final PermissionState ps = await PhotoManager.requestPermissionExtend();
+    if (!mounted) return;
+    if (!ps.isAuth) {
+      setState(() => _isLoading = false);
+      return;
+    }
+
+    final type = widget.isPicker ? RequestType.video : RequestType.common;
+    final imageType = widget.isPicker ? null : RequestType.image;
+
+    final sortNewestFirst = FilterOptionGroup(
+      orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
     );
+
+    final commonPaths = await PhotoManager.getAssetPathList(
+      type: type,
+      hasAll: true,
+      filterOption: sortNewestFirst,
+    );
+    if (!mounted) return;
+
+    AssetPathEntity? pathRecents;
+    AssetPathEntity? pathPhotos;
+    AssetPathEntity? pathVideos;
+    if (commonPaths.isNotEmpty) {
+      pathRecents = commonPaths.first;
+    }
+    if (imageType != null) {
+      final imagePaths = await PhotoManager.getAssetPathList(
+        type: imageType,
+        hasAll: true,
+        filterOption: sortNewestFirst,
+      );
+      if (imagePaths.isNotEmpty) pathPhotos = imagePaths.first;
+    }
+    final videoPaths = await PhotoManager.getAssetPathList(
+      type: RequestType.video,
+      hasAll: true,
+      filterOption: sortNewestFirst,
+    );
+    if (videoPaths.isNotEmpty) pathVideos = videoPaths.first;
+
+    if (!mounted) return;
     setState(() {
-      _mediaList = media;
-      _isLoading = false;
+      _pathRecents = pathRecents;
+      _pathPhotos = pathPhotos;
+      _pathVideos = pathVideos;
+      _currentFilter = MediaPickerFilter.recents;
     });
+
+    await _loadMediaForCurrentFilter(append: false);
+  }
+
+  AssetPathEntity? get _currentPath {
+    switch (_currentFilter.type) {
+      case MediaPickerFilterType.recents:
+        return _pathRecents;
+      case MediaPickerFilterType.photos:
+        return _pathPhotos;
+      case MediaPickerFilterType.videos:
+        return _pathVideos;
+      case MediaPickerFilterType.specificAlbum:
+        return _currentFilter.path;
+    }
+  }
+
+  Future<void> _loadMediaForCurrentFilter({required bool append}) async {
+    final path = _currentPath;
+    if (path == null) {
+      if (mounted)
+        setState(() {
+          _mediaList = [];
+          _isLoading = false;
+          _isLoadingMore = false;
+        });
+      return;
+    }
+
+    final generation = ++_loadGeneration;
+    final page = append ? _page + 1 : 0;
+
+    if (!append && mounted) {
+      setState(() {
+        _isLoading = true;
+        _mediaList = [];
+        _page = 0;
+        _hasMore = true;
+      });
+    } else if (append && mounted) {
+      setState(() => _isLoadingMore = true);
+    }
+
+    final List<AssetEntity> batch = await path.getAssetListPaged(
+      page: page,
+      size: _pageSize,
+    );
+    if (!mounted || generation != _loadGeneration) return;
+
+    setState(() {
+      if (append) {
+        _mediaList = [..._mediaList, ...batch];
+        _page = page;
+        _isLoadingMore = false;
+      } else {
+        _mediaList = batch;
+        _page = page;
+        _isLoading = false;
+      }
+      _hasMore = batch.length >= _pageSize;
+    });
+  }
+
+  Future<void> _onDropdownChanged(MediaPickerFilter? newFilter) async {
+    if (newFilter == null) return;
+    if (newFilter.type == MediaPickerFilterType.specificAlbum &&
+        newFilter.path == null) {
+      return;
+    }
+    if (newFilter.type == MediaPickerFilterType.specificAlbum) {
+      setState(() => _currentFilter = newFilter);
+      await _loadMediaForCurrentFilter(append: false);
+      return;
+    }
+    setState(() => _currentFilter = newFilter);
+    await _loadMediaForCurrentFilter(append: false);
+  }
+
+  Future<void> _openAllAlbumsSheet() async {
+    final requestType = widget.isPicker
+        ? RequestType.video
+        : RequestType.common;
+    final selected = await SelectAlbumBottomSheet.show(
+      context,
+      requestType: requestType,
+    );
+    if (!mounted || selected == null) return;
+    await _onDropdownChanged(MediaPickerFilter.album(selected));
+  }
+
+  String _screenTitle() {
+    if (widget.title != null && widget.title!.isNotEmpty) return widget.title!;
+    return AppLocalizations.of(context)?.addPost ?? 'Add Post';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
-          onPressed: () => context.pop(),
+    final l10n = AppLocalizations.of(context);
+    final recentsLabel = l10n?.mediaPickerRecents ?? 'Recents';
+    final photosLabel = l10n?.mediaPickerPhotos ?? 'Photos';
+    final videosLabel = l10n?.mediaPickerVideos ?? 'Videos';
+    final allAlbumsLabel = l10n?.mediaPickerAllAlbums ?? 'All Albums';
+
+    return Theme(
+      data: ThemeData.dark().copyWith(
+        colorScheme: ColorScheme.dark(
+          surface: _darkSurface,
+          onSurface: _darkText,
+          primary: AppColors.primary,
+          onPrimary: _darkText,
         ),
-        title: const Text(
-          'Add to Post',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+        dropdownMenuTheme: DropdownMenuThemeData(
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: _darkSurface,
+          ),
+          menuStyle: MenuStyle(
+            backgroundColor: WidgetStateProperty.all(_darkSurface),
+            shape: WidgetStateProperty.all(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            elevation: WidgetStateProperty.all(8),
           ),
         ),
-        centerTitle: true,
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  if (_albums.isNotEmpty)
-                    DropdownButton<AssetPathEntity>(
-                      value: _selectedAlbum,
-                      icon: const Icon(Iconsax.arrow_down_copy),
-                      underline: const SizedBox(),
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      onChanged: (AssetPathEntity? newValue) {
-                        if (newValue != null && newValue != _selectedAlbum) {
-                          setState(() {
-                            _selectedAlbum = newValue;
-                            _isLoading = true;
-                          });
-                          _loadMediaForAlbum(newValue);
-                        }
-                      },
-                      items: _albums.map<DropdownMenuItem<AssetPathEntity>>((
-                        AssetPathEntity album,
-                      ) {
-                        return DropdownMenuItem<AssetPathEntity>(
-                          value: album,
-                          child: Text(
-                            album.name.length > 20
-                                ? '${album.name.substring(0, 18)}...'
-                                : album.name,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  const Spacer(),
-                ],
-              ),
+      child: Scaffold(
+        backgroundColor: _darkBg,
+        appBar: AppBar(
+          backgroundColor: _darkBg,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(Iconsax.arrow_left_copy, color: _darkText),
+            onPressed: () => context.pop(),
+          ),
+          title: Text(
+            _screenTitle(),
+            style: const TextStyle(
+              color: _darkText,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
-            Expanded(
-              child: Stack(
-                children: [
-                  _isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(
-                            2,
-                            2,
-                            2,
-                            80,
-                          ), // Add bottom padding for FAB
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 2,
-                                mainAxisSpacing: 2,
-                                childAspectRatio: 1.0,
-                              ),
-                          itemCount: _mediaList.length + 1,
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return _buildCameraItem();
-                            }
-                            final mediaIndex = index - 1;
-                            return _buildMediaItem(mediaIndex);
-                          },
+          ),
+          centerTitle: true,
+          actions: [
+            if (widget.allowMultiSelect)
+              TextButton(
+                onPressed: () {},
+                child: Text(
+                  l10n?.select ?? 'Select',
+                  style: const TextStyle(color: _darkText),
+                ),
+              ),
+          ],
+        ),
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value:
+                            _currentFilter.type ==
+                                MediaPickerFilterType.specificAlbum
+                            ? 'album'
+                            : _currentFilter.type.name,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(left: 12),
+                          child: const Icon(
+                            Iconsax.arrow_down_copy,
+                            color: _darkText,
+                          ),
                         ),
-                  Positioned(
-                    bottom: 32,
-                    right: 16,
-                    child: SizedBox(
-                      width: 120,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: _selectedMedia != null
-                            ? () async {
-                                if (mounted) {
-                                  if (widget.isPicker) {
-                                    context.pop(_selectedMedia);
-                                  } else {
-                                    await context.push(
-                                      AppRoutes.editPost,
-                                      extra: {
-                                        'asset': _selectedMedia,
-                                        'isTask': widget.isTask,
-                                      },
-                                    );
+                        dropdownColor: _darkSurface,
+                        underline: const SizedBox(),
+                        borderRadius: BorderRadius.circular(12),
+                        style: const TextStyle(
+                          color: _darkText,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        onChanged: (String? value) async {
+                          if (value == null) return;
+                          if (value == 'allAlbums') {
+                            await _openAllAlbumsSheet();
+                            return;
+                          }
+                          if (value == 'album') return;
+                          MediaPickerFilter? filter;
+                          switch (value) {
+                            case 'recents':
+                              filter = MediaPickerFilter.recents;
+                              break;
+                            case 'photos':
+                              filter = MediaPickerFilter.photos;
+                              break;
+                            case 'videos':
+                              filter = MediaPickerFilter.videos;
+                              break;
+                            default:
+                              return;
+                          }
+                          await _onDropdownChanged(filter);
+                        },
+                        selectedItemBuilder: (BuildContext context) {
+                          const textStyle = TextStyle(
+                            color: _darkText,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          );
+                          final list = <Widget>[];
+                          if (_currentFilter.type ==
+                                  MediaPickerFilterType.specificAlbum &&
+                              _currentFilter.path != null) {
+                            final name =
+                                _currentFilter.path!.name.length > 20
+                                    ? '${_currentFilter.path!.name.substring(0, 18)}...'
+                                    : _currentFilter.path!.name;
+                            list.add(
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Iconsax.gallery_copy,
+                                    color: _darkText,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Text(
+                                      name,
+                                      style: textStyle,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                          list.add(Text(recentsLabel, style: textStyle));
+                          if (!widget.isPicker) {
+                            list.add(Text(photosLabel, style: textStyle));
+                          }
+                          list.add(Text(videosLabel, style: textStyle));
+                          list.add(Text(allAlbumsLabel, style: textStyle));
+                          return list;
+                        },
+                        items: [
+                          if (_currentFilter.type ==
+                                  MediaPickerFilterType.specificAlbum &&
+                              _currentFilter.path != null)
+                            DropdownMenuItem<String>(
+                              value: 'album',
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Iconsax.gallery_copy,
+                                    color: _darkText,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      _currentFilter.path!.name.length > 20
+                                          ? '${_currentFilter.path!.name.substring(0, 18)}...'
+                                          : _currentFilter.path!.name,
+                                      style: const TextStyle(
+                                        color: _darkText,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          DropdownMenuItem(
+                            value: 'recents',
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Iconsax.gallery_copy,
+                                  color: _darkText,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    recentsLabel,
+                                    style: const TextStyle(
+                                      color: _darkText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!widget.isPicker)
+                            DropdownMenuItem(
+                              value: 'photos',
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Iconsax.image_copy,
+                                    color: _darkText,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      photosLabel,
+                                      style: const TextStyle(
+                                        color: _darkText,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          DropdownMenuItem(
+                            value: 'videos',
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Iconsax.video_play_copy,
+                                  color: _darkText,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    videosLabel,
+                                    style: const TextStyle(
+                                      color: _darkText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          DropdownMenuItem(
+                            value: 'allAlbums',
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Iconsax.grid_1_copy,
+                                  color: _darkText,
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    allAlbumsLabel,
+                                    style: const TextStyle(
+                                      color: _darkText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    if (_isLoading)
+                      const Center(
+                        child: CircularProgressIndicator(color: _darkText),
+                      )
+                    else
+                      GridView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.fromLTRB(2, 2, 2, 80),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 2,
+                              mainAxisSpacing: 2,
+                              childAspectRatio: 9 / 16,
+                            ),
+                        itemCount:
+                            _mediaList.length + 1 + (_isLoadingMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index == 0) return _buildCameraItem();
+                          if (index > _mediaList.length) {
+                            return const Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: _darkText,
+                                ),
+                              ),
+                            );
+                          }
+                          return _buildMediaItem(index - 1);
+                        },
+                      ),
+                    Positioned(
+                      bottom: 32,
+                      right: 16,
+                      child: SizedBox(
+                        width: 120,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: _selectedMedia != null
+                              ? () async {
+                                  if (mounted) {
+                                    if (widget.isPicker) {
+                                      context.pop(_selectedMedia);
+                                    } else {
+                                      await context.push(
+                                        AppRoutes.editPost,
+                                        extra: {
+                                          'asset': _selectedMedia,
+                                          'isTask': widget.isTask,
+                                        },
+                                      );
+                                    }
                                   }
                                 }
-                              }
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          disabledBackgroundColor: Colors.grey.shade300,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
+                              : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            disabledBackgroundColor: _darkSurface,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(25),
+                            ),
                           ),
-                        ),
-                        child: Text(
-                          widget.isPicker ? 'Add' : 'Next',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          child: Text(
+                            widget.isPicker
+                                ? (l10n?.add ?? 'Add')
+                                : (l10n?.next ?? 'Next'),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -222,12 +615,12 @@ class _AddPostScreenState extends State<AddPostScreen> {
       onTap: () async {
         final ImagePicker picker = ImagePicker();
         final XFile? video = await picker.pickVideo(source: ImageSource.camera);
-        if (video != null) {
-          // Handle captured video
+        if (video != null && mounted) {
+          // Handle captured video if needed
         }
       },
       child: Container(
-        color: Colors.grey.shade100,
+        color: _darkSurface,
         child: Center(
           child: Container(
             width: 40,
@@ -252,9 +645,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
     final isSelected = _selectedMedia == asset;
 
     return GestureDetector(
+      key: ValueKey(asset.id),
       onTap: () {
         setState(() {
-          // Deselect if currently selected, otherwise select
           _selectedMedia = isSelected ? null : asset;
         });
       },
@@ -263,8 +656,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
         children: [
           AssetEntityImage(
             asset,
-            isOriginal: false, // Use thumbnail
-            thumbnailSize: const ThumbnailSize.square(200),
+            thumbnailFuture: _thumbnailFuture(asset),
+            isOriginal: false,
+            thumbnailSize: const ThumbnailSize.square(400),
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {
               return Container(
@@ -273,8 +667,6 @@ class _AddPostScreenState extends State<AddPostScreen> {
               );
             },
           ),
-
-          // Video indicator
           if (asset.type == AssetType.video)
             Positioned(
               bottom: 5,
@@ -290,9 +682,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 ],
               ),
             ),
-
           if (isSelected) Container(color: Colors.black.withValues(alpha: 0.3)),
-
           Positioned(
             top: 8,
             right: 8,
@@ -301,10 +691,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.primary,
-                  width: 2,
-                ), // Changed to primary as requested
+                border: Border.all(color: AppColors.primary, width: 2),
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),
               child: isSelected
@@ -322,36 +709,39 @@ class _AddPostScreenState extends State<AddPostScreen> {
   }
 
   String _formatDuration(int seconds) {
-    final Duration duration = Duration(seconds: seconds);
-    final int min = duration.inMinutes;
-    final int sec = duration.inSeconds % 60;
+    final duration = Duration(seconds: seconds);
+    final min = duration.inMinutes;
+    final sec = duration.inSeconds % 60;
     return '${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
   }
 }
 
-// Widget to display AssetEntity
 class AssetEntityImage extends StatelessWidget {
-  final AssetEntity asset;
-  final bool isOriginal;
-  final ThumbnailSize? thumbnailSize;
-  final BoxFit fit;
-  final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
-
   const AssetEntityImage(
     this.asset, {
     super.key,
+    this.thumbnailFuture,
     this.isOriginal = false,
     this.thumbnailSize,
     this.fit = BoxFit.cover,
     this.errorBuilder,
   });
 
+  final AssetEntity asset;
+  final Future<Uint8List?>? thumbnailFuture;
+  final bool isOriginal;
+  final ThumbnailSize? thumbnailSize;
+  final BoxFit fit;
+  final Widget Function(BuildContext, Object, StackTrace?)? errorBuilder;
+
   @override
   Widget build(BuildContext context) {
+    final future = thumbnailFuture ??
+        asset.thumbnailDataWithSize(
+          thumbnailSize ?? const ThumbnailSize.square(400),
+        );
     return FutureBuilder<Uint8List?>(
-      future: asset.thumbnailDataWithSize(
-        thumbnailSize ?? const ThumbnailSize.square(200),
-      ),
+      future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.done &&
             snapshot.data != null) {

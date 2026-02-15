@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/util/user_facing_error.dart';
 import '../../../feed/domain/video_comment.dart';
+
+/// Maximum allowed comment length (client-side). Backend should enforce the same.
+const int maxVideoCommentLength = 2000;
 
 /// Whether the video comments bottom sheet is currently open.
 /// Used so video playback is not paused when the sheet is shown.
@@ -17,7 +21,12 @@ void showVideoCommentsBottomSheet(
   required String videoId,
   String? currentUsername,
   Future<List<VideoComment>> Function(String videoId)? fetchComments,
-  Future<void> Function(String videoId, String text, {int? currentCommentCount})? postComment,
+  Future<void> Function(
+    String videoId,
+    String text, {
+    int? currentCommentCount,
+  })?
+  postComment,
   Future<void> Function(String commentId, String text)? updateComment,
   Future<void> Function(String commentId, String videoId)? deleteComment,
 }) {
@@ -53,7 +62,12 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   final String videoId;
   final String? currentUsername;
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
-  final Future<void> Function(String videoId, String text, {int? currentCommentCount})? postComment;
+  final Future<void> Function(
+    String videoId,
+    String text, {
+    int? currentCommentCount,
+  })?
+  postComment;
   final Future<void> Function(String commentId, String text)? updateComment;
   final Future<void> Function(String commentId, String videoId)? deleteComment;
 
@@ -88,7 +102,10 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         final list = await widget.fetchComments!(widget.videoId);
         if (mounted) setState(() => _comments = list);
       } catch (e) {
-        if (mounted) setState(() => _error = e.toString());
+        if (mounted) {
+          setState(() => _error =
+              userFacingErrorMessage(e, genericMessage: genericLoadError));
+        }
       } finally {
         if (mounted) setState(() => _loading = false);
       }
@@ -111,15 +128,20 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.grey[900],
-        title: const Text('Edit comment', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Edit comment',
+          style: TextStyle(color: Colors.white),
+        ),
         content: TextField(
           controller: textController,
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Comment text',
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+            counterText: '',
           ),
           maxLines: 3,
+          maxLength: maxVideoCommentLength,
           autofocus: true,
         ),
         actions: [
@@ -136,6 +158,18 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     );
     textController.dispose();
     if (result == null || result.isEmpty || !mounted) return;
+    if (result.length > maxVideoCommentLength) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Comment must be ${maxVideoCommentLength} characters or fewer',
+            ),
+          ),
+        );
+      }
+      return;
+    }
     setState(() => _updatingCommentId = c.id);
     try {
       await widget.updateComment!(c.id, result);
@@ -151,7 +185,10 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.grey[900],
-        title: const Text('Delete comment?', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Delete comment?',
+          style: TextStyle(color: Colors.white),
+        ),
         content: const Text(
           'This comment will be removed.',
           style: TextStyle(color: Colors.white70),
@@ -181,12 +218,27 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
   Future<void> _sendComment() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+    if (text.length > maxVideoCommentLength) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Comment must be ${maxVideoCommentLength} characters or fewer',
+            ),
+          ),
+        );
+      }
+      return;
+    }
 
     if (widget.postComment != null) {
       setState(() => _posting = true);
       try {
-        await widget.postComment!(widget.videoId, text,
-            currentCommentCount: _comments.length);
+        await widget.postComment!(
+          widget.videoId,
+          text,
+          currentCommentCount: _comments.length,
+        );
         _controller.clear();
         await _loadComments();
       } finally {
@@ -258,121 +310,123 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         child: CircularProgressIndicator(color: Colors.white70),
                       )
                     : _error != null
-                        ? Center(
-                            child: Text(
-                              _error!,
-                              style: const TextStyle(color: Colors.white70),
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : _comments.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'No comments yet.',
-                                  style: TextStyle(color: Colors.white54),
-                                ),
-                              )
-                            : ListView.builder(
-                                controller: scrollController,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 8),
-                                itemCount: _comments.length,
-                                itemBuilder: (context, index) {
-                                  final c = _comments[index];
-                                  final canEditDelete = (widget.updateComment != null ||
-                                          widget.deleteComment != null) &&
-                                      _isOwnComment(c);
-                                  final isUpdating = _updatingCommentId == c.id;
-                                  final isDeleting = _deletingCommentId == c.id;
-                                  return Padding(
-                                    padding: const EdgeInsets.only(bottom: 16),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 18,
-                                          backgroundColor: Colors.white24,
-                                          child: Text(
-                                            c.authorUsername.isNotEmpty
-                                                ? c.authorUsername[0]
-                                                    .toUpperCase()
-                                                : '?',
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                '@${c.authorUsername}',
-                                                style: const TextStyle(
-                                                  color: Colors.white70,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                c.text,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        if (canEditDelete)
-                                          PopupMenuButton<String>(
-                                            enabled: !isUpdating && !isDeleting,
-                                            icon: isUpdating || isDeleting
-                                                ? const SizedBox(
-                                                    width: 20,
-                                                    height: 20,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Colors.white70,
-                                                    ),
-                                                  )
-                                                : const Icon(
-                                                    Iconsax.more_copy,
-                                                    color: Colors.white54,
-                                                    size: 20,
-                                                  ),
-                                            color: Colors.grey[850],
-                                            onSelected: (value) {
-                                              if (value == 'edit') {
-                                                _editComment(c);
-                                              } else if (value == 'delete') {
-                                                _deleteComment(c);
-                                              }
-                                            },
-                                            itemBuilder: (context) => [
-                                              if (widget.updateComment != null)
-                                                const PopupMenuItem<String>(
-                                                  value: 'edit',
-                                                  child: Text('Edit'),
-                                                ),
-                                              if (widget.deleteComment != null)
-                                                const PopupMenuItem<String>(
-                                                  value: 'delete',
-                                                  child: Text('Delete',
-                                                      style: TextStyle(
-                                                          color: Colors.red)),
-                                                ),
-                                            ],
-                                          ),
-                                      ],
+                    ? Center(
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.white70),
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : _comments.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No comments yet.',
+                          style: TextStyle(color: Colors.white54),
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        itemCount: _comments.length,
+                        itemBuilder: (context, index) {
+                          final c = _comments[index];
+                          final canEditDelete =
+                              (widget.updateComment != null ||
+                                  widget.deleteComment != null) &&
+                              _isOwnComment(c);
+                          final isUpdating = _updatingCommentId == c.id;
+                          final isDeleting = _deletingCommentId == c.id;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: Colors.white24,
+                                  child: Text(
+                                    c.authorUsername.isNotEmpty
+                                        ? c.authorUsername[0].toUpperCase()
+                                        : '?',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '@${c.authorUsername}',
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        c.text,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (canEditDelete)
+                                  PopupMenuButton<String>(
+                                    enabled: !isUpdating && !isDeleting,
+                                    icon: isUpdating || isDeleting
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white70,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Iconsax.more_copy,
+                                            color: Colors.white54,
+                                            size: 20,
+                                          ),
+                                    color: Colors.grey[850],
+                                    onSelected: (value) {
+                                      if (value == 'edit') {
+                                        _editComment(c);
+                                      } else if (value == 'delete') {
+                                        _deleteComment(c);
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      if (widget.updateComment != null)
+                                        const PopupMenuItem<String>(
+                                          value: 'edit',
+                                          child: Text('Edit'),
+                                        ),
+                                      if (widget.deleteComment != null)
+                                        const PopupMenuItem<String>(
+                                          value: 'delete',
+                                          child: Text(
+                                            'Delete',
+                                            style: TextStyle(color: Colors.red),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 8 + bottomPadding),
@@ -385,7 +439,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           hintText: 'Add a comment...',
-                          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                          hintStyle: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
                           filled: true,
                           fillColor: Colors.white12,
                           border: OutlineInputBorder(
@@ -396,7 +452,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                             horizontal: 20,
                             vertical: 12,
                           ),
+                          counterText: '',
                         ),
+                        maxLength: maxVideoCommentLength,
                         onSubmitted: (_) => _sendComment(),
                       ),
                     ),

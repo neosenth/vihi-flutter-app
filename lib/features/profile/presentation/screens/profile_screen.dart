@@ -47,8 +47,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () =>
-                      ref.invalidate(currentUserProfileProvider),
+                  onPressed: () => ref.invalidate(currentUserProfileProvider),
                   child: const Text('Retry'),
                 ),
               ],
@@ -291,7 +290,10 @@ class _ProfileContent extends StatelessWidget {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      ProfileVideosGrid(userId: user.id, username: user.username),
+                      ProfileVideosGrid(
+                        userId: user.id,
+                        username: user.username,
+                      ),
                       Center(
                         child: Text(
                           'Jobs Done',
@@ -330,10 +332,7 @@ class _ProfileStat extends StatelessWidget {
   final String value;
   final String label;
 
-  const _ProfileStat({
-    required this.value,
-    required this.label,
-  });
+  const _ProfileStat({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -349,9 +348,7 @@ class _ProfileStat extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: Colors.grey[600],
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
         ),
       ],
     );
@@ -366,4 +363,3 @@ class _VerticalDividerStat extends StatelessWidget {
     return Container(width: 1, height: 40, color: const Color(0xFFCED4DA));
   }
 }
-

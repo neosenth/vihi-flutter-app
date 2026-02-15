@@ -43,11 +43,11 @@ final feedPlaybackResolverProvider = Provider<FeedPlaybackResolver>((ref) {
 /// Single video by ID for share-link deep link (/v/:videoId). Returns one [FeedVideo] in a list.
 final singleVideoForShareProvider = FutureProvider.autoDispose
     .family<List<FeedVideo>, String>((ref, videoId) async {
-  if (videoId.isEmpty) return [];
-  final resolver = ref.read(feedPlaybackResolverProvider);
-  final video = await resolver.resolveOne(videoId);
-  return [video];
-});
+      if (videoId.isEmpty) return [];
+      final resolver = ref.read(feedPlaybackResolverProvider);
+      final video = await resolver.resolveOne(videoId);
+      return [video];
+    });
 
 final feedCreatorCacheProvider = Provider<FeedCreatorCache>((ref) {
   return FeedCreatorCache(ttl: const Duration(hours: 24), maxEntries: 200);
@@ -62,12 +62,11 @@ final feedCreatorResolverProvider = Provider<FeedCreatorResolver>((ref) {
 /// Resolves creator IDs to summaries (for profile feed and any consumer that needs creator map by IDs).
 final creatorSummariesForIdsProvider = FutureProvider.autoDispose
     .family<Map<String, CreatorSummary>, List<String>>((ref, creatorIds) async {
-  final distinct =
-      creatorIds.where((id) => id.isNotEmpty).toSet().toList();
-  if (distinct.isEmpty) return {};
-  final resolver = ref.read(feedCreatorResolverProvider);
-  return resolver.resolve(distinct);
-});
+      final distinct = creatorIds.where((id) => id.isNotEmpty).toSet().toList();
+      if (distinct.isEmpty) return {};
+      final resolver = ref.read(feedCreatorResolverProvider);
+      return resolver.resolve(distinct);
+    });
 
 /// State for the main feed (For You / Following).
 class FeedFeedState {
@@ -125,7 +124,8 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
   FeedRepository get _feedRepo => ref.read(feedRepositoryProvider);
   FeedPlaybackResolver get _resolver => ref.read(feedPlaybackResolverProvider);
-  FeedCreatorResolver get _creatorResolver => ref.read(feedCreatorResolverProvider);
+  FeedCreatorResolver get _creatorResolver =>
+      ref.read(feedCreatorResolverProvider);
 
   /// Reload feed from page 1 (e.g. retry after error or pull-to-refresh).
   Future<void> refresh() async {
@@ -235,11 +235,19 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           // Keep proto-enriched URLs when already resolved; else use resolver result.
           merged.add(
             base.copyWith(
-              hlsUrl: base.isResolved ? base.hlsUrl : (resolved.hlsUrl ?? base.hlsUrl),
-              thumbnailUrl: base.isResolved ? base.thumbnailUrl : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-              vttUrl: base.isResolved ? base.vttUrl : (resolved.vttUrl ?? base.vttUrl),
+              hlsUrl: base.isResolved
+                  ? base.hlsUrl
+                  : (resolved.hlsUrl ?? base.hlsUrl),
+              thumbnailUrl: base.isResolved
+                  ? base.thumbnailUrl
+                  : (resolved.thumbnailUrl ?? base.thumbnailUrl),
+              vttUrl: base.isResolved
+                  ? base.vttUrl
+                  : (resolved.vttUrl ?? base.vttUrl),
               isResolved: base.isResolved || resolved.isResolved,
-              error: base.isResolved ? base.error : (resolved.error ?? base.error),
+              error: base.isResolved
+                  ? base.error
+                  : (resolved.error ?? base.error),
             ),
           );
         }
@@ -340,11 +348,19 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         final resolved = i < resolvedList.length ? resolvedList[i] : base;
         mergedNew.add(
           base.copyWith(
-            hlsUrl: base.isResolved ? base.hlsUrl : (resolved.hlsUrl ?? base.hlsUrl),
-            thumbnailUrl: base.isResolved ? base.thumbnailUrl : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-            vttUrl: base.isResolved ? base.vttUrl : (resolved.vttUrl ?? base.vttUrl),
+            hlsUrl: base.isResolved
+                ? base.hlsUrl
+                : (resolved.hlsUrl ?? base.hlsUrl),
+            thumbnailUrl: base.isResolved
+                ? base.thumbnailUrl
+                : (resolved.thumbnailUrl ?? base.thumbnailUrl),
+            vttUrl: base.isResolved
+                ? base.vttUrl
+                : (resolved.vttUrl ?? base.vttUrl),
             isResolved: base.isResolved || resolved.isResolved,
-            error: base.isResolved ? base.error : (resolved.error ?? base.error),
+            error: base.isResolved
+                ? base.error
+                : (resolved.error ?? base.error),
           ),
         );
       }
@@ -363,9 +379,12 @@ FeedVideo _feedProtoToDomain(feedv1.FeedVideo p) {
   // Flattened FeedVideo (v0.0.60): optional hlsUrl, thumbnailUrl, vttUrl, caption, previewUrl on FeedVideo.
   final caption = p.hasCaption() && p.caption.isNotEmpty ? p.caption : '';
   final hlsUrl = p.hasHlsUrl() && p.hlsUrl.isNotEmpty ? p.hlsUrl : null;
-  final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty ? p.thumbnailUrl : null;
+  final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty
+      ? p.thumbnailUrl
+      : null;
   final vttUrl = p.hasVttUrl() && p.vttUrl.isNotEmpty ? p.vttUrl : null;
-  final isResolved = hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
+  final isResolved =
+      hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
   return FeedVideo(
     id: p.videoId,
     creatorId: p.creatorId,

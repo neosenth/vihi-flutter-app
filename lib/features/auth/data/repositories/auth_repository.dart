@@ -1,5 +1,6 @@
 import 'package:connectrpc/connect.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 import 'package:vihi_api/notification/v1/notification.connect.client.dart';
@@ -44,8 +45,8 @@ class AuthRepository {
       final deviceType = defaultTargetPlatform == TargetPlatform.android
           ? notif.DeviceType.DEVICE_TYPE_ANDROID
           : defaultTargetPlatform == TargetPlatform.iOS
-              ? notif.DeviceType.DEVICE_TYPE_IOS
-              : notif.DeviceType.DEVICE_TYPE_WEB;
+          ? notif.DeviceType.DEVICE_TYPE_IOS
+          : notif.DeviceType.DEVICE_TYPE_WEB;
       final request = notif.RegisterDeviceRequest(
         fcmToken: token,
         deviceType: deviceType,

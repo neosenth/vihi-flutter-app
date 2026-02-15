@@ -564,4 +564,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stay => 'Stay';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get mediaPickerRecents => 'Recents';
+
+  @override
+  String get mediaPickerPhotos => 'Photos';
+
+  @override
+  String get mediaPickerVideos => 'Videos';
+
+  @override
+  String get mediaPickerAllAlbums => 'All Albums';
+
+  @override
+  String get mediaPickerSelectAlbum => 'Select album';
 }

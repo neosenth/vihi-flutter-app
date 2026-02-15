@@ -115,7 +115,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     ref.invalidate(currentUserProfileProvider);
     final u = result.data?.user;
     if (u != null) {
-      await ref.read(authStateProvider.notifier).updateUserProfile(
+      await ref
+          .read(authStateProvider.notifier)
+          .updateUserProfile(
             avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
           );
     }
@@ -139,7 +141,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       bio: _bioController.text.trim().isNotEmpty
           ? _bioController.text.trim()
           : null,
-      gender: _selectedGender != null && _selectedGender != Gender.GENDER_UNSPECIFIED
+      gender:
+          _selectedGender != null &&
+              _selectedGender != Gender.GENDER_UNSPECIFIED
           ? _selectedGender
           : null,
       dateOfBirth: _dateOfBirth != null
@@ -164,7 +168,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         u.firstName,
         u.lastName,
       ].where((s) => s.isNotEmpty).join(' ').trim();
-      await ref.read(authStateProvider.notifier).updateUserProfile(
+      await ref
+          .read(authStateProvider.notifier)
+          .updateUserProfile(
             displayName: displayName.isNotEmpty ? displayName : null,
           );
     }
@@ -206,13 +212,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           _loadUser(user);
           return _buildBody(context, user);
         },
-        loading: () =>
-            const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Something went wrong', style: TextStyle(color: Colors.grey[600])),
+              Text(
+                'Something went wrong',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => ref.invalidate(currentUserProfileProvider),
@@ -280,11 +288,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 color: AppColors.textSecondary,
                               )
                             : _uploadingAvatar
-                                ? const Padding(
-                                    padding: EdgeInsets.all(32),
-                                    child: CircularProgressIndicator(),
-                                  )
-                                : null,
+                            ? const Padding(
+                                padding: EdgeInsets.all(32),
+                                child: CircularProgressIndicator(),
+                              )
+                            : null,
                       ),
                       if (!_uploadingAvatar)
                         Positioned(
@@ -360,8 +368,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                   'currentUsername': user.username,
                                   'canChangeUsername': true,
                                   if (user.nextUsernameChangeAt > 0)
-                                    'nextUsernameChangeAt':
-                                        user.nextUsernameChangeAt.toInt(),
+                                    'nextUsernameChangeAt': user
+                                        .nextUsernameChangeAt
+                                        .toInt(),
                                 },
                               );
                             },
@@ -405,10 +414,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                   ),
                   items: [
-                    const DropdownMenuItem(
-                      value: null,
-                      child: Text('—'),
-                    ),
+                    const DropdownMenuItem(value: null, child: Text('—')),
                     ...Gender.values
                         .where((g) => g != Gender.GENDER_UNSPECIFIED)
                         .map(
@@ -468,8 +474,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   controller: _bioController,
                   maxLines: 3,
                   maxLength: _bioMaxLength,
-                  buildCounter: (context, {required currentLength, required isFocused, required maxLength}) =>
-                      const SizedBox.shrink(),
+                  buildCounter:
+                      (
+                        context, {
+                        required currentLength,
+                        required isFocused,
+                        required maxLength,
+                      }) => const SizedBox.shrink(),
                   decoration: InputDecoration(
                     labelText: context.l10n.bioAbout,
                     alignLabelWithHint: true,

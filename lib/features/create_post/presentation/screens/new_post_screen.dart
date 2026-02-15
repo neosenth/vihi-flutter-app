@@ -727,15 +727,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       },
                     ),
 
-                    // Change cover: enabled after export (and auto thumbnail) ready
+                    // Change cover: enabled when we have pre-export thumbnails or export ready
                     if (isDescriptionFirst)
                       Consumer(
                         builder: (context, ref, _) {
                           final export = ref.watch(videoExportProvider);
+                          final draft = ref.watch(createPostDraftProvider);
+                          final hasCompositionThumbs = draft.compositionThumbnails != null &&
+                              draft.compositionThumbnails!.isNotEmpty;
                           final canChangeCover =
-                              !export.isExporting &&
-                              export.processedFile != null &&
-                              export.error == null;
+                              hasCompositionThumbs ||
+                              (!export.isExporting &&
+                                  export.processedFile != null &&
+                                  export.error == null);
                           return Padding(
                             padding: const EdgeInsets.only(top: 8, bottom: 8),
                             child: TextButton.icon(

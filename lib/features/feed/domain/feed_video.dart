@@ -22,14 +22,17 @@ class CreatorSummary {
 /// Creator display (username, avatar) is resolved by [creatorId] via GetUserSummaries + cache.
 class FeedVideo {
   final String id;
+
   /// Creator user ID; use with GetUserSummaries (or creator resolver) to get username/avatar.
   final String creatorId;
   final String? hlsUrl;
   final String? thumbnailUrl;
   final String? vttUrl;
   final String username;
+
   /// Creator display name (from CreatorSummary / GetUserSummaries).
   final String? displayName;
+
   /// Creator avatar URL (from CreatorSummary / GetUserSummaries).
   final String? creatorAvatarUrl;
   final String caption;
@@ -37,14 +40,18 @@ class FeedVideo {
   final int commentCount;
   final int shareCount;
   final int saveCount;
+
   /// From feed API or local overrides after like.
   final bool? isLiked;
+
   /// From feed API or local overrides after bookmark.
   final bool? isBookmarked;
+
   /// From feed API or local overrides (user has commented on this video).
   final bool? isCommented;
   final bool isResolved;
   final String? error;
+
   /// Owner-only: from GetCreatorFeed when viewer == creator (processing/draft UI).
   final String? visibility;
   final String? videoStatus;
@@ -137,11 +144,9 @@ class FeedVideo {
 
   /// True when backend reports this video as processing (own profile).
   bool get isProcessing =>
-      videoStatus != null &&
-      videoStatus!.toUpperCase().contains('PROCESSING');
+      videoStatus != null && videoStatus!.toUpperCase().contains('PROCESSING');
 
   /// True when backend reports draft/private (own profile).
   bool get isDraft =>
-      visibility != null &&
-      visibility!.toUpperCase().contains('PRIVATE');
+      visibility != null && visibility!.toUpperCase().contains('PRIVATE');
 }

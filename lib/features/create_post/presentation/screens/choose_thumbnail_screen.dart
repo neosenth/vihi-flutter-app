@@ -101,11 +101,50 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   }
 
   Future<void> _maybeGenerate() async {
+    final draft = ref.read(createPostDraftProvider);
+    final compositionThumbs = draft.compositionThumbnails;
+    if (compositionThumbs != null && compositionThumbs.isNotEmpty) {
+      if (_thumbSourcePath == 'composition' && _thumbs.isNotEmpty) return;
+      await _applyCompositionThumbnails(compositionThumbs);
+      return;
+    }
     final export = ref.read(videoExportProvider);
     final processed = export.processedFile;
     if (processed == null) return;
     if (_thumbSourcePath == processed.path && _thumbs.isNotEmpty) return;
     await _generateFromFile(processed);
+  }
+
+  Future<void> _applyCompositionThumbnails(List<File> files) async {
+    if (!mounted) return;
+    setState(() => _isGenerating = true);
+    try {
+      final thumbs = <Uint8List>[];
+      for (final f in files) {
+        if (!f.existsSync()) continue;
+        thumbs.add(await f.readAsBytes());
+      }
+      if (!mounted || thumbs.isEmpty) return;
+      final draft = ref.read(createPostDraftProvider);
+      final existing = draft.selectedThumbnailFile;
+      int selectedIndex = 0;
+      if (existing != null && existing.existsSync()) {
+        final idx = files.indexWhere((f) => f.path == existing.path);
+        if (idx >= 0) selectedIndex = idx;
+      }
+      _invalidatePreGeneratedCovers();
+      setState(() {
+        _thumbs = thumbs;
+        _timestamps = List.generate(thumbs.length, (_) => Duration.zero);
+        _selectedIndex = selectedIndex;
+        _thumbSourcePath = 'composition';
+        _preGeneratedCovers = List<File?>.from(files);
+        _selectedThumbFile = files[selectedIndex];
+      });
+      await _persistSelected(selectedIndex);
+    } finally {
+      if (mounted) setState(() => _isGenerating = false);
+    }
   }
 
   void _clearCoverSelectionUIState() {
@@ -127,6 +166,11 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   void _invalidatePreGeneratedCovers() {
     // Bump generation so any in-flight background work becomes stale.
     _coverGeneration++;
+    // Composition thumbnails are owned by draft; do not delete.
+    if (_thumbSourcePath == 'composition') {
+      _preGeneratedCovers = const [];
+      return;
+    }
     // Do NOT delete selected thumb here; it may be needed by the next screen.
     // We only delete unused pre-generated covers.
     for (final f in _preGeneratedCovers) {
@@ -244,10 +288,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final hiResThumbs = await pve.ProVideoEditor.instance.getThumbnails(
         pve.ThumbnailConfigs(
           video: video,
-          outputSize: Size(
-            frameOutputSize.width,
-            frameOutputSize.height,
-          ),
+          outputSize: Size(frameOutputSize.width, frameOutputSize.height),
           // Critical: avoid center-crop inside the plugin.
           boxFit: pve.ThumbnailBoxFit.contain,
           timestamps: timestamps,
@@ -297,7 +338,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         // Keep any already generated entries (e.g., if user re-rendered on-demand)
         // but prefer pre-generated files for faster switching.
         final merged = List<File?>.from(_preGeneratedCovers);
-        final limit = merged.length < outFiles.length ? merged.length : outFiles.length;
+        final limit = merged.length < outFiles.length
+            ? merged.length
+            : outFiles.length;
         for (var i = 0; i < limit; i++) {
           if (outFiles[i] != null) merged[i] = outFiles[i];
         }
@@ -318,10 +361,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final frame = await codec.getNextFrame();
       final image = frame.image;
 
-      final inputSize = Size(
-        image.width.toDouble(),
-        image.height.toDouble(),
-      );
+      final inputSize = Size(image.width.toDouble(), image.height.toDouble());
       final outputSize = Size(targetW.toDouble(), targetH.toDouble());
       final fitted = applyBoxFit(BoxFit.contain, inputSize, outputSize);
 
@@ -340,10 +380,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       final canvas = Canvas(recorder, Offset.zero & outputSize);
 
       // Explicit background to avoid transparent letterbox bands.
-      canvas.drawRect(
-        Offset.zero & outputSize,
-        Paint()..color = Colors.black,
-      );
+      canvas.drawRect(Offset.zero & outputSize, Paint()..color = Colors.black);
 
       canvas.drawImageRect(
         image,
@@ -371,12 +408,15 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     if (index >= _timestamps.length) return;
     final export = ref.read(videoExportProvider);
     final exportReady =
-        !export.isExporting && export.processedFile != null && export.error == null;
+        !export.isExporting &&
+        export.processedFile != null &&
+        export.error == null;
     if (!exportReady) return;
 
     // If we already pre-generated the final reel cover, switching is instant.
-    final pregen =
-        index < _preGeneratedCovers.length ? _preGeneratedCovers[index] : null;
+    final pregen = index < _preGeneratedCovers.length
+        ? _preGeneratedCovers[index]
+        : null;
     if (pregen != null && pregen.existsSync()) {
       if (!mounted) return;
       setState(() {
@@ -391,10 +431,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     final processed = export.processedFile;
     if (processed == null) return;
 
-    final hiResBytes = await _renderCoverBytes(
-      processed,
-      _timestamps[index],
-    );
+    final hiResBytes = await _renderCoverBytes(processed, _timestamps[index]);
     if (hiResBytes == null || hiResBytes.isEmpty) return;
 
     // Ensure the final cover file is a true 9:16 (1080x1920) image without cropping.
@@ -430,10 +467,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
           video: video,
           // Industry standard reel cover resolution: 9:16 at 1080x1920.
           // Note: this is used for the saved cover file (upload + crisp preview).
-          outputSize: Size(
-            frameOutputSize.width,
-            frameOutputSize.height,
-          ),
+          outputSize: Size(frameOutputSize.width, frameOutputSize.height),
           // Critical: avoid center-crop inside the plugin.
           boxFit: pve.ThumbnailBoxFit.contain,
           timestamps: [timestamp],
@@ -552,12 +586,12 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     });
 
     final exportReady =
-        !export.isExporting && export.processedFile != null && export.error == null;
+        !export.isExporting &&
+        export.processedFile != null &&
+        export.error == null;
 
-    final canContinue =
-        exportReady && _selectedThumbFile != null;
-    final canDoneFromDescription =
-        widget.fromDescription && exportReady;
+    final canContinue = exportReady && _selectedThumbFile != null;
+    final canDoneFromDescription = widget.fromDescription && exportReady;
 
     const overlay = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -576,184 +610,196 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
           _handleBack();
         },
         child: Scaffold(
-        backgroundColor: Colors.black,
-        appBar: AppBar(
           backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          iconTheme: const IconThemeData(color: Colors.white),
-          title: const Text('Choose cover'),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: _handleBack,
-          ),
-          actions: [
-            TextButton(
-              onPressed: _editVideoWithConfirmation,
-              child: const Text(
-                'Edit video',
-                style: TextStyle(color: Colors.white),
-              ),
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            foregroundColor: Colors.white,
+            iconTheme: const IconThemeData(color: Colors.white),
+            title: const Text('Choose cover'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              onPressed: _handleBack,
             ),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-            if (export.isExporting) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Exporting your video…',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: export.progress.clamp(0.0, 1.0),
-                        minHeight: 6,
-                        backgroundColor: Colors.white12,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${(export.progress * 100).toStringAsFixed(0)}%',
-                      style: const TextStyle(color: Colors.white70),
-                    ),
-                  ],
+            actions: [
+              TextButton(
+                onPressed: _editVideoWithConfirmation,
+                child: const Text(
+                  'Edit video',
+                  style: TextStyle(color: Colors.white),
                 ),
               ),
             ],
-            if (export.error != null)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  export.error!,
-                  style: const TextStyle(color: Colors.redAccent),
-                ),
-              ),
-            Expanded(
-              child: Center(
-                child: _isGenerating
-                    ? const CircularProgressIndicator(color: AppColors.primary)
-                    : (!exportReady
-                          ? const Text(
-                              'Waiting for export…',
-                              style: TextStyle(color: Colors.white70),
-                            )
-                          : (_thumbs.isEmpty
-                          ? const Text(
-                              'Waiting for export…',
-                              style: TextStyle(color: Colors.white70),
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  width: 220,
-                                  child: AspectRatio(
-                                    aspectRatio: 9 / 16,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(24),
-                                        border: Border.all(
-                                          color: Colors.white12,
-                                        ),
-                                        color: Colors.black,
-                                      ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: _selectedThumbFile != null
-                                          ? Image.file(
-                                              _selectedThumbFile!,
-                                              fit: BoxFit.contain,
-                                            )
-                                          : Image.memory(
-                                              _thumbs[_selectedIndex],
-                                              fit: BoxFit.contain,
-                                            ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
-                                SizedBox(
-                                  height: 80,
-                                  child: ListView.separated(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: _thumbs.length,
-                                    separatorBuilder: (_, __) =>
-                                        const SizedBox(width: 10),
-                                    itemBuilder: (context, i) {
-                                      final selected = i == _selectedIndex;
-                                      return GestureDetector(
-                                        onTap: exportReady
-                                            ? () => _persistSelected(i)
-                                            : null,
-                                        child: Container(
-                                          width: 45,
-                                          height: 80,
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            border: Border.all(
-                                              color: selected
-                                                  ? AppColors.primary
-                                                  : Colors.white12,
-                                              width: selected ? 2 : 1,
-                                            ),
-                                          ),
-                                          clipBehavior: Clip.antiAlias,
-                                          child: Container(
-                                            color: Colors.black,
-                                            child: Image.memory(
-                                              _thumbs[i],
-                                              fit: BoxFit.contain,
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ))),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: widget.fromDescription
-                      ? (canDoneFromDescription ? _doneFromDescription : null)
-                      : (canContinue ? _next : null),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.white12,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                if (export.isExporting) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Exporting your video…',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: export.progress.clamp(0.0, 1.0),
+                            minHeight: 6,
+                            backgroundColor: Colors.white12,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${(export.progress * 100).toStringAsFixed(0)}%',
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Text(widget.fromDescription ? 'Done' : 'Next'),
+                ],
+                if (export.error != null)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      export.error!,
+                      style: const TextStyle(color: Colors.redAccent),
+                    ),
+                  ),
+                Expanded(
+                  child: Center(
+                    child: _isGenerating
+                        ? const CircularProgressIndicator(
+                            color: AppColors.primary,
+                          )
+                        : (!exportReady
+                              ? const Text(
+                                  'Waiting for export…',
+                                  style: TextStyle(color: Colors.white70),
+                                )
+                              : (_thumbs.isEmpty
+                                    ? const Text(
+                                        'Waiting for export…',
+                                        style: TextStyle(color: Colors.white70),
+                                      )
+                                    : Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          SizedBox(
+                                            width: 220,
+                                            child: AspectRatio(
+                                              aspectRatio: 9 / 16,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(24),
+                                                  border: Border.all(
+                                                    color: Colors.white12,
+                                                  ),
+                                                  color: Colors.black,
+                                                ),
+                                                clipBehavior: Clip.antiAlias,
+                                                child:
+                                                    _selectedThumbFile != null
+                                                    ? Image.file(
+                                                        _selectedThumbFile!,
+                                                        fit: BoxFit.contain,
+                                                      )
+                                                    : Image.memory(
+                                                        _thumbs[_selectedIndex],
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 18),
+                                          SizedBox(
+                                            height: 80,
+                                            child: ListView.separated(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 16,
+                                                  ),
+                                              scrollDirection: Axis.horizontal,
+                                              itemCount: _thumbs.length,
+                                              separatorBuilder: (_, __) =>
+                                                  const SizedBox(width: 10),
+                                              itemBuilder: (context, i) {
+                                                final selected =
+                                                    i == _selectedIndex;
+                                                return GestureDetector(
+                                                  onTap: exportReady
+                                                      ? () =>
+                                                            _persistSelected(i)
+                                                      : null,
+                                                  child: Container(
+                                                    width: 45,
+                                                    height: 80,
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: selected
+                                                            ? AppColors.primary
+                                                            : Colors.white12,
+                                                        width: selected ? 2 : 1,
+                                                      ),
+                                                    ),
+                                                    clipBehavior:
+                                                        Clip.antiAlias,
+                                                    child: Container(
+                                                      color: Colors.black,
+                                                      child: Image.memory(
+                                                        _thumbs[i],
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ))),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: widget.fromDescription
+                          ? (canDoneFromDescription
+                                ? _doneFromDescription
+                                : null)
+                          : (canContinue ? _next : null),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: Colors.white12,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(widget.fromDescription ? 'Done' : 'Next'),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            ],
           ),
         ),
-      ),
       ),
     );
   }

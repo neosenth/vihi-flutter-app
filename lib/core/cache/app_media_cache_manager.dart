@@ -11,13 +11,13 @@ import 'app_media_cache_config.dart';
 /// Cleared on logout; optionally clearable from settings.
 final class AppMediaCacheManager extends CacheManager {
   AppMediaCacheManager._()
-      : super(
-          Config(
-            AppMediaCacheConfig.cacheKey,
-            stalePeriod: AppMediaCacheConfig.stalePeriod,
-            maxNrOfCacheObjects: AppMediaCacheConfig.maxNrOfCacheObjects,
-          ),
-        );
+    : super(
+        Config(
+          AppMediaCacheConfig.cacheKey,
+          stalePeriod: AppMediaCacheConfig.stalePeriod,
+          maxNrOfCacheObjects: AppMediaCacheConfig.maxNrOfCacheObjects,
+        ),
+      );
 
   static final AppMediaCacheManager instance = AppMediaCacheManager._();
 }

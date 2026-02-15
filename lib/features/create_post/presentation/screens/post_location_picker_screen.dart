@@ -299,9 +299,9 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
       await _resolveAddressForSelection(latLng);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Location unavailable: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Location unavailable: $e')));
     }
   }
 
@@ -311,8 +311,8 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
     if (s == null) return;
     setState(() => _selecting = true);
     try {
-      final name =
-          (_selectedAddress ?? _selectedName ?? 'Selected location').trim();
+      final name = (_selectedAddress ?? _selectedName ?? 'Selected location')
+          .trim();
       Navigator.of(context).pop(
         PostLocation(
           placeName: name,
@@ -493,7 +493,8 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
-                      onPressed: (_selected == null || _selecting || _resolvingAddress)
+                      onPressed:
+                          (_selected == null || _selecting || _resolvingAddress)
                           ? null
                           : _select,
                       child: _selecting
@@ -514,4 +515,3 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
     );
   }
 }
-

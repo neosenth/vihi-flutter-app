@@ -7,11 +7,7 @@ import '../../../domain/entities/chat_message.dart';
 
 /// Bubble for VIDEO_SHARE: shared feed video link. Tap opens single-video screen (/v/:videoId).
 class VideoShareMessageBubble extends StatelessWidget {
-  const VideoShareMessageBubble({
-    super.key,
-    required this.message,
-    this.onTap,
-  });
+  const VideoShareMessageBubble({super.key, required this.message, this.onTap});
 
   final ChatMessage message;
   final VoidCallback? onTap;
@@ -68,20 +64,14 @@ class VideoShareMessageBubble extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ] else
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       'Shared video',
-                      style: TextStyle(
-                        color: Colors.white54,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ),
               ],

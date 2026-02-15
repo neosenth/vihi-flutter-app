@@ -22,6 +22,7 @@ class VideoScrubber extends StatefulWidget {
 
   final VideoPlayerPool pool;
   final FeedVideo video;
+
   /// When false, no bottom padding is added so the scrubber sticks to a bottom element (e.g. comment bar).
   final bool includeBottomSafeAreaPadding;
 
@@ -141,11 +142,7 @@ class _VideoScrubberState extends State<VideoScrubber> {
             : 0.0;
 
         return Padding(
-          padding: EdgeInsets.only(
-            left: 0,
-            right: 0,
-            bottom: bottomPadding,
-          ),
+          padding: EdgeInsets.only(left: 0, right: 0, bottom: bottomPadding),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final barWidth = constraints.maxWidth;
@@ -259,6 +256,8 @@ class _VttThumbnailImage extends StatefulWidget {
 
 class _VttThumbnailImageState extends State<_VttThumbnailImage> {
   ui.Image? _image;
+  ImageStream? _imageStream;
+  ImageStreamListener? _streamListener;
 
   @override
   void initState() {
@@ -274,21 +273,37 @@ class _VttThumbnailImageState extends State<_VttThumbnailImage> {
         oldWidget.cue.y != widget.cue.y ||
         oldWidget.cue.w != widget.cue.w ||
         oldWidget.cue.h != widget.cue.h) {
+      _removeListener();
       _image = null;
       _loadImage();
+    }
+  }
+
+  void _removeListener() {
+    if (_imageStream != null && _streamListener != null) {
+      _imageStream!.removeListener(_streamListener!);
+      _imageStream = null;
+      _streamListener = null;
     }
   }
 
   void _loadImage() {
     final provider = NetworkImage(widget.cue.imageUrl);
     final stream = provider.resolve(const ImageConfiguration());
-    stream.addListener(
-      ImageStreamListener((ImageInfo info, bool _) {
-        if (mounted) {
-          setState(() => _image = info.image);
-        }
-      }),
-    );
+    final listener = ImageStreamListener((ImageInfo info, bool _) {
+      if (mounted) {
+        setState(() => _image = info.image);
+      }
+    });
+    stream.addListener(listener);
+    _imageStream = stream;
+    _streamListener = listener;
+  }
+
+  @override
+  void dispose() {
+    _removeListener();
+    super.dispose();
   }
 
   @override

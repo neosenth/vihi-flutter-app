@@ -175,10 +175,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                 ),
               ),
             ),
-          if (_showHeartOverlay)
-            Center(
-              child: _HeartOverlay(),
-            ),
+          if (_showHeartOverlay) Center(child: _HeartOverlay()),
         ],
       ),
     );
@@ -209,9 +206,10 @@ class _HeartOverlayState extends State<_HeartOverlay>
         curve: const Interval(0, 0.3, curve: Curves.easeOut),
       ),
     );
-    _scale = Tween<double>(begin: 0.3, end: 1.2).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _scale = Tween<double>(
+      begin: 0.3,
+      end: 1.2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _controller.forward();
   }
 
@@ -227,7 +225,9 @@ class _HeartOverlayState extends State<_HeartOverlay>
       animation: _controller,
       builder: (context, child) {
         return Opacity(
-          opacity: _opacity.value * (1 - (_controller.value - 0.5).clamp(0.0, 1.0) * 2),
+          opacity:
+              _opacity.value *
+              (1 - (_controller.value - 0.5).clamp(0.0, 1.0) * 2),
           child: Transform.scale(
             scale: _scale.value,
             child: const Icon(

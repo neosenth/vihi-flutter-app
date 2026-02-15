@@ -371,7 +371,10 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      ProfileVideosGrid(userId: profile.userId, username: profile.displayName),
+                      ProfileVideosGrid(
+                        userId: profile.userId,
+                        username: profile.displayName,
+                      ),
                       Center(
                         child: Text(
                           'Jobs Done',
@@ -668,4 +671,3 @@ const List<_Review> _reviews = [
     text: 'Great work, neat and tidy. Highly recommended.',
   ),
 ];
-

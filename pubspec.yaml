@@ -83,6 +83,8 @@ dependencies:
   http: ^1.6.0
   visibility_detector: ^0.4.0+2
   scrollable_positioned_list: ^0.3.8
+  path: ^1.9.1
+  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -106,6 +108,8 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/stickers/
+    - assets/stickers/stickers.json
     - .env
 
   # fonts:

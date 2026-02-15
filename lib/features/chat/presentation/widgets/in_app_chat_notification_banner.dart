@@ -32,7 +32,8 @@ class _InAppChatNotificationBannerState
   Timer? _dismissTimer;
   double _slideOffset = -1; // -1 = off top, 0 = visible
   String? _lastPendingKey; // restarts timer when pending changes
-  bool _isExiting = false; // true while playing exit animation (don't re-trigger slide-in)
+  bool _isExiting =
+      false; // true while playing exit animation (don't re-trigger slide-in)
 
   @override
   void dispose() {
@@ -118,7 +119,9 @@ class _InAppChatNotificationBannerState
               onTap: () {
                 _dismissTimer?.cancel();
                 _dismissTimer = null;
-                ref.read(inAppChatNotificationNotifierProvider.notifier).clear();
+                ref
+                    .read(inAppChatNotificationNotifierProvider.notifier)
+                    .clear();
                 context.go(AppRoutes.chatWithUser(p.senderId));
               },
               borderRadius: BorderRadius.circular(8),
@@ -146,19 +149,17 @@ class _InAppChatNotificationBannerState
                         children: [
                           Text(
                             p.senderName,
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text(
                             p.contentPreview,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurface
                                       .withValues(alpha: 0.7),
                                 ),
                             maxLines: 2,
@@ -170,7 +171,9 @@ class _InAppChatNotificationBannerState
                     const SizedBox(width: AppSpacing.xs),
                     Icon(
                       Icons.chevron_right,
-                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.5),
                     ),
                   ],
                 ),

@@ -83,8 +83,8 @@ class ProfileVideosGrid extends ConsumerWidget {
         itemBuilder: (context, index) {
           final video = listState.videos[index];
           final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
-          final thumbnailUrl = video.hasThumbnailUrl() &&
-                  video.thumbnailUrl.isNotEmpty
+          final thumbnailUrl =
+              video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
               ? video.thumbnailUrl
               : null;
           return _VideoGridCell(
@@ -100,7 +100,7 @@ class ProfileVideosGrid extends ConsumerWidget {
             },
           );
         },
-    ),
+      ),
     );
   }
 }

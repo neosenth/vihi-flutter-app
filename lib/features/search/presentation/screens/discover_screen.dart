@@ -446,10 +446,7 @@ class _VideoTile extends StatelessWidget {
   const _VideoTile({required this.video, required this.onTap});
 
   static String _videoStatsLine(VideoSearchResult v) {
-    final parts = <String>[
-      '${v.viewCount} views',
-      '${v.likeCount} likes',
-    ];
+    final parts = <String>['${v.viewCount} views', '${v.likeCount} likes'];
     if (v.commentCount > 0) parts.add('${v.commentCount} comments');
     return parts.join(' · ');
   }

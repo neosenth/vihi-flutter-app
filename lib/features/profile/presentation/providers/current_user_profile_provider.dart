@@ -7,8 +7,9 @@ import '../../data/repositories/profile_repository.dart';
 /// Current user profile from GetMe. Used by profile tab and edit profile screen.
 /// Invalidate after updateUser, uploadAvatar, or updateUsername so UI refetches.
 /// When not authenticated, returns null without calling API.
-final currentUserProfileProvider =
-    FutureProvider.autoDispose<User?>((ref) async {
+final currentUserProfileProvider = FutureProvider.autoDispose<User?>((
+  ref,
+) async {
   final auth = await ref.watch(authStateProvider.future);
   if (auth.status != AuthStatus.authenticated) {
     return null;

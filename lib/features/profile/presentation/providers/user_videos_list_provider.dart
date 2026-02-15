@@ -69,7 +69,8 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     if (result.isSuccess && result.data != null) {
       final list = result.data!.videos;
       final pagination = result.data!.pagination;
-      final hasNext = pagination?.hasNext ?? (list.length >= kUserVideosPageSize);
+      final hasNext =
+          pagination?.hasNext ?? (list.length >= kUserVideosPageSize);
       state = UserVideosListState(
         videos: list,
         page: 2,
@@ -130,6 +131,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
 
 /// Family provider: pass [userId] (current user for own profile, or viewed user id).
 /// State is loaded automatically on first watch.
-final userVideosListProvider =
-    NotifierProvider.autoDispose.family<UserVideosListNotifier,
-        UserVideosListState, String>(UserVideosListNotifier.new);
+final userVideosListProvider = NotifierProvider.autoDispose
+    .family<UserVideosListNotifier, UserVideosListState, String>(
+      UserVideosListNotifier.new,
+    );

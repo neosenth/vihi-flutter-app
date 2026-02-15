@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/util/user_facing_error.dart';
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
@@ -61,14 +62,13 @@ class SharedVideoScreen extends ConsumerWidget {
               ),
             )
           : const SizedBox.shrink(),
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      ),
+      loading: () =>
+          const Center(child: CircularProgressIndicator(color: Colors.white)),
       error: (e, _) => Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            e.toString(),
+            userFacingErrorMessage(e, genericMessage: genericVideoLoadError),
             style: const TextStyle(color: Colors.white70),
             textAlign: TextAlign.center,
           ),

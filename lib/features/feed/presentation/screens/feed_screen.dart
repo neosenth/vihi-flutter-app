@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:media_kit/media_kit.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
@@ -17,6 +16,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
+import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
@@ -33,12 +33,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   bool _notificationPromptScheduled = false;
   bool _stuckLoadRetryScheduled = false;
 
-  late final Player _player;
-
   @override
   void initState() {
     super.initState();
-    _player = Player();
     _scheduleNotificationPermissionPrompt();
   }
 
@@ -62,7 +59,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   @override
   void dispose() {
     _notificationPromptTimer?.cancel();
-    _player.dispose();
     super.dispose();
   }
 
@@ -85,6 +81,23 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
 
+    // When upload has an HLS URL, prepend it to the feed so the global pool plays it (no separate Player).
+    final uploadUrl = uploadState.hlsUrl != null && uploadState.hlsUrl!.isNotEmpty
+        ? resolveHlsPlaybackUrl(uploadState.hlsUrl!)
+        : null;
+    final hasUploadVideo = uploadUrl != null;
+    final effectiveVideosAsync = (videosAsync.hasValue && hasUploadVideo)
+        ? AsyncValue.data([
+            FeedVideo(
+              id: 'upload',
+              hlsUrl: uploadUrl,
+              isResolved: true,
+              username: authState?.username ?? 'You',
+            ),
+            ...videosAsync.value!,
+          ])
+        : videosAsync;
+
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -98,17 +111,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     }
 
     ref.listen(videoPostProvider, (previous, next) {
-      // Only auto-play when we have a streaming URL (hlsUrl). Do not play
-      // localVideoPath while upload is in progress (avoids video playing in background on feed).
-      final nextPlayableUrl = next.hlsUrl;
-      final previousPlayableUrl = previous?.hlsUrl;
-      if (nextPlayableUrl != null &&
-          nextPlayableUrl.isNotEmpty &&
-          nextPlayableUrl != previousPlayableUrl) {
-        final url = resolveHlsPlaybackUrl(nextPlayableUrl);
-        _player.open(Media(url));
-        _player.play();
-      }
+      // Upload playback is handled by the global pool via effectiveVideos below.
       if (previous?.isUploading == true && next.isUploading == false) {
         if (next.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -134,15 +137,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         body: Stack(
           children: [
             FullScreenVideoPlayer(
-              videos: videosAsync,
+              videos: effectiveVideosAsync,
               initialIndex: 0,
               onLoadMore: feedNotifier.loadMore,
               onRetry: () => feedNotifier.refresh(),
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: false,
               isPoolOwnerVisible: isFeedTabVisible,
-              uploadHlsUrl: uploadState.hlsUrl,
-              uploadLocalPath: uploadState.localVideoPath,
+              uploadHlsUrl: hasUploadVideo ? null : uploadState.hlsUrl,
+              uploadLocalPath: hasUploadVideo ? null : uploadState.localVideoPath,
             ),
             SafeArea(
               child: Column(

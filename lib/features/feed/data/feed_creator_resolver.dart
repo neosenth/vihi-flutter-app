@@ -13,8 +13,7 @@ class FeedCreatorResolver {
   /// Resolves [creatorIds] (unique, non-empty) to a map id -> CreatorSummary.
   /// Uses cache first, then batches missing IDs and calls GetUserSummaries.
   Future<Map<String, CreatorSummary>> resolve(List<String> creatorIds) async {
-    final distinct =
-        creatorIds.where((id) => id.isNotEmpty).toSet().toList();
+    final distinct = creatorIds.where((id) => id.isNotEmpty).toSet().toList();
     if (distinct.isEmpty) return {};
 
     final result = <String, CreatorSummary>{};
@@ -32,10 +31,7 @@ class FeedCreatorResolver {
 
     const batchSize = 100;
     for (var i = 0; i < missing.length; i += batchSize) {
-      final batch = missing
-          .skip(i)
-          .take(batchSize)
-          .toList();
+      final batch = missing.skip(i).take(batchSize).toList();
       final apiResult = await _repository.getUserSummaries(batch);
       if (apiResult.isSuccess && apiResult.data != null) {
         final data = apiResult.data!;

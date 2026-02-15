@@ -46,6 +46,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     return mergedAsync.when(
       data: (merged) {
+        final shareVideoId = GoRouterState.of(
+          context,
+        ).uri.queryParameters['shareVideoId'];
         final unreadCounts = merged.unreadCounts;
         final List<Map<String, dynamic>> listItems;
         if (merged.restoredListItems != null &&
@@ -77,6 +80,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           isRefreshing: merged.isRefreshing,
           onRefresh: () =>
               ref.read(inboxStateNotifierProvider.notifier).refresh(),
+          shareVideoId: shareVideoId,
         );
       },
       loading: () => _buildScaffold(context, [], isLoading: false),
@@ -234,6 +238,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     bool isRefreshing = false,
     Map<String, int> unreadCounts = const {},
     Future<void> Function()? onRefresh,
+    String? shareVideoId,
   }) {
     final totalUnread = unreadCounts.values.fold<int>(
       0,
@@ -375,6 +380,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                         'conversationId': conversationId,
                                       if (otherUserId != null)
                                         'otherUserId': otherUserId,
+                                      if (shareVideoId != null &&
+                                          shareVideoId.isNotEmpty)
+                                        'shareVideoId': shareVideoId,
                                     },
                                   );
                                   if (context.mounted) {
@@ -413,6 +421,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       onTap:
           onTap ??
           () {
+            final shareVideoId = GoRouterState.of(
+              context,
+            ).uri.queryParameters['shareVideoId'];
             context.push(
               AppRoutes.chat,
               extra: {
@@ -420,6 +431,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 'userAvatar': avatarUrl,
                 if (conversationId != null) 'conversationId': conversationId,
                 if (otherUserId != null) 'otherUserId': otherUserId,
+                if (shareVideoId != null && shareVideoId.isNotEmpty)
+                  'shareVideoId': shareVideoId,
               },
             );
           },

@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// App lifecycle state; updated by VihiApp.didChangeAppLifecycleState. Banner only shows when resumed.
 final appLifecycleStateProvider =
     NotifierProvider<AppLifecycleNotifier, AppLifecycleState>(
-  AppLifecycleNotifier.new,
-);
+      AppLifecycleNotifier.new,
+    );
 
 class AppLifecycleNotifier extends Notifier<AppLifecycleState> {
   @override
@@ -42,8 +42,8 @@ class PendingInAppChatNotification {
 /// Tracks which chat screen is currently open so we don't show banner for that conversation.
 final currentOpenChatNotifierProvider =
     NotifierProvider<CurrentOpenChatNotifier, CurrentOpenChat>(
-  CurrentOpenChatNotifier.new,
-);
+      CurrentOpenChatNotifier.new,
+    );
 
 class CurrentOpenChatNotifier extends Notifier<CurrentOpenChat> {
   @override
@@ -63,10 +63,10 @@ class CurrentOpenChatNotifier extends Notifier<CurrentOpenChat> {
 
 /// Pending in-app notification to show (banner). Cleared on tap or dismiss.
 final inAppChatNotificationNotifierProvider =
-    NotifierProvider<InAppChatNotificationNotifier,
-        PendingInAppChatNotification?>(
-  InAppChatNotificationNotifier.new,
-);
+    NotifierProvider<
+      InAppChatNotificationNotifier,
+      PendingInAppChatNotification?
+    >(InAppChatNotificationNotifier.new);
 
 class InAppChatNotificationNotifier
     extends Notifier<PendingInAppChatNotification?> {

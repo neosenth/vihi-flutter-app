@@ -6,6 +6,7 @@ import '../../feed/domain/feed_video.dart';
 import '../../feed/domain/video_comment.dart';
 import 'video_interaction_overrides.dart';
 import '../data/repositories/interaction_repository.dart';
+import '../data/repositories/share_link_repository.dart';
 
 /// Shared callbacks for like, save, share, and comments used by feed and profile.
 /// Call repository and update [VideoInteractionOverridesNotifier] so UI updates without refetch.
@@ -13,11 +14,14 @@ class VideoInteractionCallbacks {
   VideoInteractionCallbacks({
     required InteractionRepository repo,
     required VideoInteractionOverridesNotifier overrides,
-  })  : _repo = repo,
-        _overrides = overrides;
+    ShareLinkRepository? shareLinkRepo,
+  }) : _repo = repo,
+       _overrides = overrides,
+       _shareLinkRepo = shareLinkRepo;
 
   final InteractionRepository _repo;
   final VideoInteractionOverridesNotifier _overrides;
+  final ShareLinkRepository? _shareLinkRepo;
 
   /// Toggle like. Updates overrides with new isLiked and likeCount.
   Future<void> onLike(FeedVideo video) async {
@@ -46,7 +50,7 @@ class VideoInteractionCallbacks {
     }
   }
 
-  /// Record share, open system share sheet with canonical link, and update overrides with share count.
+  /// Record share, open system share sheet with link (short URL if available, else canonical).
   Future<void> onShare(FeedVideo video) async {
     final result = await _repo.shareVideo(
       video.id,
@@ -56,9 +60,15 @@ class VideoInteractionCallbacks {
       if (result.data!.shareCount != null) {
         _overrides.setShareCount(video.id, result.data!.shareCount!);
       }
-      final shareUrl = result.data!.shareUrl;
-      if (shareUrl != null && shareUrl.isNotEmpty) {
-        await Share.share(shareUrl);
+      String? urlToShare = result.data!.shareUrl;
+      if (_shareLinkRepo != null) {
+        final short = await _shareLinkRepo.createShortLink(video.id);
+        if (short != null && short.shortUrl.isNotEmpty) {
+          urlToShare = short.shortUrl;
+        }
+      }
+      if (urlToShare != null && urlToShare.isNotEmpty) {
+        await Share.share(urlToShare);
       }
     }
   }
@@ -72,10 +82,17 @@ class VideoInteractionCallbacks {
 
   /// Post a comment and bump local comment count for the video.
   /// [currentCommentCount] should be the count before adding (e.g. from sheet's list length) so override stays correct.
-  Future<void> postComment(String videoId, String text, {int? currentCommentCount}) async {
+  Future<void> postComment(
+    String videoId,
+    String text, {
+    int? currentCommentCount,
+  }) async {
     final result = await _repo.createComment(videoId, text);
     if (result.isSuccess) {
-      _overrides.incrementCommentCount(videoId, currentCount: currentCommentCount ?? 0);
+      _overrides.incrementCommentCount(
+        videoId,
+        currentCount: currentCommentCount ?? 0,
+      );
       _overrides.setCommented(videoId, isCommented: true);
     } else {
       throw Exception(result.error);
@@ -99,8 +116,15 @@ class VideoInteractionCallbacks {
   }
 }
 
-final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((ref) {
+final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((
+  ref,
+) {
   final repo = ref.watch(interactionRepositoryProvider);
   final overrides = ref.read(videoInteractionOverridesProvider.notifier);
-  return VideoInteractionCallbacks(repo: repo, overrides: overrides);
+  final shareLinkRepo = ref.watch(shareLinkRepositoryProvider);
+  return VideoInteractionCallbacks(
+    repo: repo,
+    overrides: overrides,
+    shareLinkRepo: shareLinkRepo,
+  );
 });

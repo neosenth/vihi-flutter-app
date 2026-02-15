@@ -14,12 +14,16 @@ class AppConfig {
   /// When true, log request and response bodies for all API calls (env: LOG_API_REQUESTS, default false).
   final bool enableApiRequestLogging;
 
+  /// Base URL for share domain (web preview, short links). Used for optional CreateShortLink in share flow.
+  final String shareLinkBaseUrl;
+
   const AppConfig({
     required this.environment,
     required this.apiBaseUrl,
     required this.appName,
     required this.enableLogging,
     this.enableApiRequestLogging = false,
+    this.shareLinkBaseUrl = 'https://vihi.neosenth.com',
   });
 
   /// Development configuration
@@ -29,6 +33,7 @@ class AppConfig {
     appName: 'ViHi',
     enableLogging: true,
     enableApiRequestLogging: false,
+    shareLinkBaseUrl: 'https://vihi.neosenth.com',
   );
 
   /// Staging configuration
@@ -38,6 +43,7 @@ class AppConfig {
     appName: 'ViHi Staging',
     enableLogging: true,
     enableApiRequestLogging: false,
+    shareLinkBaseUrl: 'https://vihi.neosenth.com',
   );
 
   /// Production configuration
@@ -47,6 +53,7 @@ class AppConfig {
     appName: 'ViHi',
     enableLogging: false,
     enableApiRequestLogging: false,
+    shareLinkBaseUrl: 'https://vihi.neosenth.com',
   );
 
   bool get isDevelopment => environment == Environment.development;
@@ -78,5 +85,6 @@ final appConfigProvider = Provider<AppConfig>((ref) {
     appName: base.appName,
     enableLogging: base.enableLogging,
     enableApiRequestLogging: enableApiRequestLogging,
+    shareLinkBaseUrl: base.shareLinkBaseUrl,
   );
 });

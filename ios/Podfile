@@ -31,6 +31,8 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  # Explicit pod so AppDelegate Swift "import GoogleMaps" resolves (required by google_maps_flutter).
+  pod 'GoogleMaps'
   target 'RunnerTests' do
     inherit! :search_paths
   end

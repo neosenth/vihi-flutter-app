@@ -75,8 +75,8 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         _availabilityMessage = result.data!.available
             ? 'Available'
             : (result.data!.message.isNotEmpty
-                ? result.data!.message
-                : 'Not available');
+                  ? result.data!.message
+                  : 'Not available');
       } else {
         _availabilityMessage = result.error ?? 'Could not check';
       }
@@ -107,7 +107,9 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
     ref.invalidate(currentUserProfileProvider);
     final u = result.data?.user;
     if (u != null) {
-      await ref.read(authStateProvider.notifier).updateUserProfile(
+      await ref
+          .read(authStateProvider.notifier)
+          .updateUserProfile(
             username: u.username.isNotEmpty ? u.username : null,
           );
     }
@@ -116,11 +118,11 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUsername =
-        widget.extra?['currentUsername'] as String? ?? '';
+    final currentUsername = widget.extra?['currentUsername'] as String? ?? '';
     final canChange = widget.extra?['canChangeUsername'] == true;
     final nextChangeAt = widget.extra?['nextUsernameChangeAt'];
-    final nextDate = nextChangeAt != null && nextChangeAt is int && nextChangeAt > 0
+    final nextDate =
+        nextChangeAt != null && nextChangeAt is int && nextChangeAt > 0
         ? DateTime.fromMillisecondsSinceEpoch(nextChangeAt * 1000)
         : null;
 
@@ -179,10 +181,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           decoration: InputDecoration(
             labelText: 'Current username',
             prefixIcon: const Icon(Iconsax.sms_copy),
-            labelStyle: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6C757D),
-            ),
+            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -202,10 +201,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
                     ),
                   )
                 : null,
-            labelStyle: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6C757D),
-            ),
+            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
           onChanged: (_) {},
         ),
@@ -264,19 +260,13 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
       children: [
         Text(
           'You can only change your username once every 30 days.',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey[700],
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey[700]),
         ),
         if (nextDate != null) ...[
           const SizedBox(height: 16),
           Text(
             'Next change allowed: ${DateFormat.yMMMd().format(nextDate)}',
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey[600]),
           ),
         ],
         const SizedBox(height: 24),
@@ -286,10 +276,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           decoration: InputDecoration(
             labelText: 'Current username',
             prefixIcon: const Icon(Iconsax.sms_copy),
-            labelStyle: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6C757D),
-            ),
+            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
         ),
       ],

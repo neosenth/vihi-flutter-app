@@ -63,9 +63,9 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isCropping = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Crop failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Crop failed: $e')));
       }
     }
   }
@@ -105,10 +105,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
       body: SafeArea(
         child: CropImage(
           controller: _controller,
-          image: Image.file(
-            file,
-            fit: BoxFit.contain,
-          ),
+          image: Image.file(file, fit: BoxFit.contain),
           gridColor: Colors.white70,
           gridInnerColor: Colors.white70,
           gridCornerColor: Colors.white,

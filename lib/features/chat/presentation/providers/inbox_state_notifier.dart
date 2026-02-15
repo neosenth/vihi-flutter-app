@@ -249,8 +249,11 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final current = state.whenOrNull(data: (v) => v);
     if (current == null) return;
 
-    final inBase = current.baseConversations?.any((c) => c.id == conversationId) ?? false;
-    final inStream = current.streamDiscoveredConversations.containsKey(conversationId);
+    final inBase =
+        current.baseConversations?.any((c) => c.id == conversationId) ?? false;
+    final inStream = current.streamDiscoveredConversations.containsKey(
+      conversationId,
+    );
 
     if (!inBase && !inStream && !isFromMe && senderId.isNotEmpty) {
       _fetchAndAddStreamConversation(
@@ -423,8 +426,9 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
       final unreadDeltas = s.unreadDeltas;
       final streamDiscovered = s.streamDiscoveredConversations;
       final baseIds = base.map((c) => c.id).toSet();
-      final streamOnly =
-          streamDiscovered.values.where((c) => !baseIds.contains(c.id)).toList();
+      final streamOnly = streamDiscovered.values
+          .where((c) => !baseIds.contains(c.id))
+          .toList();
       final combined = [...base, ...streamOnly];
 
       final unreadCounts = <String, int>{};

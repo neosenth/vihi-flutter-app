@@ -53,6 +53,7 @@ class AppRoutes {
   static const String addPost = '/addPost';
   static const String editPost = '/editPost';
   static const String chooseThumbnail = '/chooseThumbnail';
+  static const String exportAndAnalysisProgress = '/exportAndAnalysisProgress';
   static const String postLocationPicker = '/postLocationPicker';
   static const String newJobPost = '/newJobPost';
 

@@ -567,4 +567,22 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stay => 'रुकें';
+
+  @override
+  String get select => 'चुनें';
+
+  @override
+  String get mediaPickerRecents => 'हाल के';
+
+  @override
+  String get mediaPickerPhotos => 'फ़ोटो';
+
+  @override
+  String get mediaPickerVideos => 'वीडियो';
+
+  @override
+  String get mediaPickerAllAlbums => 'सभी एल्बम';
+
+  @override
+  String get mediaPickerSelectAlbum => 'एल्बम चुनें';
 }

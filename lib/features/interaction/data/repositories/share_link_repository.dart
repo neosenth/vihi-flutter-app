@@ -1,0 +1,69 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/config/app_config.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+
+/// Result of creating a short link.
+class CreateShortLinkResult {
+  const CreateShortLinkResult({
+    required this.shortCode,
+    required this.shortUrl,
+  });
+
+  final String shortCode;
+  final String shortUrl;
+}
+
+/// Calls share-link-service POST /api/short-links to get a short URL for sharing.
+/// Optional: use shortUrl in share sheet instead of canonical URL.
+class ShareLinkRepository {
+  ShareLinkRepository({required String baseUrl, String? createdByUserId})
+    : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
+      _createdByUserId = createdByUserId;
+
+  final String _baseUrl;
+  final String? _createdByUserId;
+
+  /// Creates a short link for [videoId]. Returns null on failure (e.g. video not public, rate limit).
+  Future<CreateShortLinkResult?> createShortLink(String videoId) async {
+    final uri = Uri.parse('${_baseUrl}api/short-links');
+    final body = <String, dynamic>{'video_id': videoId};
+    if (_createdByUserId != null && _createdByUserId.isNotEmpty) {
+      body['created_by_user_id'] = _createdByUserId;
+    }
+    try {
+      final response = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode != 201) return null;
+      final data = jsonDecode(response.body) as Map<String, dynamic>?;
+      if (data == null) return null;
+      final shortUrl = data['short_url'] as String?;
+      final shortCode = data['short_code'] as String?;
+      if (shortUrl == null || shortUrl.isEmpty) return null;
+      return CreateShortLinkResult(
+        shortCode: shortCode ?? '',
+        shortUrl: shortUrl,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+final shareLinkRepositoryProvider = Provider<ShareLinkRepository>((ref) {
+  final config = ref.watch(appConfigProvider);
+  final auth = ref.watch(authStateProvider).value;
+  final userId = auth?.user?.id;
+  return ShareLinkRepository(
+    baseUrl: config.shareLinkBaseUrl,
+    createdByUserId: userId?.isNotEmpty == true ? userId : null,
+  );
+});

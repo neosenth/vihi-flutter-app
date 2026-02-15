@@ -21,12 +21,12 @@ class _CacheEntry {
   final int tsMs;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'displayName': displayName,
-        'avatarUrl': avatarUrl,
-        'tsMs': tsMs,
-      };
+    'id': id,
+    'username': username,
+    'displayName': displayName,
+    'avatarUrl': avatarUrl,
+    'tsMs': tsMs,
+  };
 
   static _CacheEntry? fromJson(Map<String, dynamic>? json) {
     if (json == null) return null;

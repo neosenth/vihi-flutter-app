@@ -13,7 +13,8 @@ class CreatePostDraftState {
 
   // Details (persist across screens + edit again)
   final String descriptionText;
-  final String locationText; // Display-only; keep in sync with [location] if set.
+  final String
+  locationText; // Display-only; keep in sync with [location] if set.
   final PostLocation? location;
 
   // Media outputs
@@ -22,6 +23,9 @@ class CreatePostDraftState {
   /// Preview thumbnail for description screen (one frame from edited source).
   /// Regenerated each time user goes to description (e.g. after back from editor).
   final File? previewThumbnailFile;
+
+  /// Thumbnails from composition (video + overlay) for cover selection / description.
+  final List<File>? compositionThumbnails;
 
   // Temp files we created during the draft lifecycle (best-effort cleanup).
   final List<String> tempFilePaths;
@@ -35,6 +39,7 @@ class CreatePostDraftState {
     this.location,
     this.selectedThumbnailFile,
     this.previewThumbnailFile,
+    this.compositionThumbnails,
     this.tempFilePaths = const [],
   });
 
@@ -50,6 +55,8 @@ class CreatePostDraftState {
     bool clearSelectedThumbnailFile = false,
     File? previewThumbnailFile,
     bool clearPreviewThumbnailFile = false,
+    List<File>? compositionThumbnails,
+    bool clearCompositionThumbnails = false,
     List<String>? tempFilePaths,
   }) {
     return CreatePostDraftState(
@@ -65,6 +72,9 @@ class CreatePostDraftState {
       previewThumbnailFile: clearPreviewThumbnailFile
           ? null
           : (previewThumbnailFile ?? this.previewThumbnailFile),
+      compositionThumbnails: clearCompositionThumbnails
+          ? null
+          : (compositionThumbnails ?? this.compositionThumbnails),
       tempFilePaths: tempFilePaths ?? this.tempFilePaths,
     );
   }
@@ -78,10 +88,7 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     return CreatePostDraftState(draftId: id);
   }
 
-  void ensureDraft({
-    required AssetEntity asset,
-    required bool isTask,
-  }) {
+  void ensureDraft({required AssetEntity asset, required bool isTask}) {
     final current = state.asset;
     if (current == null || current.id != asset.id || state.isTask != isTask) {
       // Starting a new draft or switching to a different asset: reset everything.
@@ -94,10 +101,7 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     state = state.copyWith(asset: asset, isTask: isTask);
   }
 
-  void updateDetails({
-    String? descriptionText,
-    String? locationText,
-  }) {
+  void updateDetails({String? descriptionText, String? locationText}) {
     state = state.copyWith(
       descriptionText: descriptionText,
       locationText: locationText,
@@ -109,7 +113,10 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       state = state.copyWith(clearLocation: true, locationText: '');
       return;
     }
-    state = state.copyWith(location: location, locationText: location.placeName);
+    state = state.copyWith(
+      location: location,
+      locationText: location.placeName,
+    );
   }
 
   void registerTempFile(File file) {
@@ -142,6 +149,18 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     state = state.copyWith(previewThumbnailFile: file);
   }
 
+  /// Sets thumbnails from composition (e.g. via getThumbnailsFromComposition) and first as preview.
+  void setCompositionThumbnails(List<File> files) {
+    if (files.isEmpty) return;
+    for (final f in files) {
+      registerTempFile(f);
+    }
+    state = state.copyWith(
+      compositionThumbnails: files,
+      previewThumbnailFile: files.first,
+    );
+  }
+
   Future<void> _deleteFileIfExists(String path) async {
     if (path.isEmpty) return;
     try {
@@ -167,6 +186,16 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       await _deleteFileIfExists(previewPath);
     }
 
+    // Delete composition thumbnail files.
+    final compositionPaths = state.compositionThumbnails
+            ?.map((f) => f.path)
+            .where((p) => p.isNotEmpty)
+            .toList() ??
+        [];
+    for (final p in compositionPaths) {
+      await _deleteFileIfExists(p);
+    }
+
     // Capture and delete exported video file (if any) before reset.
     final export = ref.read(videoExportProvider);
     final processedPath = export.processedFile?.path ?? '';
@@ -177,15 +206,15 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     // Stop any running export immediately (abandon result; completion handler will delete temp file).
     ref.read(videoExportProvider.notifier).reset();
 
-    // Clear thumbnail + preview + remove paths that no longer exist.
-    final kept = <String>[];
-    for (final p in state.tempFilePaths) {
-      if (p == thumbPath || p == previewPath || p == processedPath) continue;
-      kept.add(p);
-    }
+    // Clear thumbnail + preview + composition thumbnails; remove their paths from tempFilePaths.
+    final toRemove = {thumbPath, previewPath, processedPath, ...compositionPaths};
+    final kept = state.tempFilePaths
+        .where((p) => p.isNotEmpty && !toRemove.contains(p))
+        .toList();
     state = state.copyWith(
       clearSelectedThumbnailFile: true,
       clearPreviewThumbnailFile: true,
+      clearCompositionThumbnails: true,
       tempFilePaths: kept,
     );
   }
@@ -209,4 +238,3 @@ final createPostDraftProvider =
     NotifierProvider<CreatePostDraftNotifier, CreatePostDraftState>(
       CreatePostDraftNotifier.new,
     );
-

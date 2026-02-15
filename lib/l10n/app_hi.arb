@@ -211,6 +211,13 @@
   "backToEditorExportMessage": "यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?",
   "backExportGoBackMessage": "यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?",
   "goBack": "वापस जाएं",
-  "stay": "रुकें"
+  "stay": "रुकें",
+
+  "select": "चुनें",
+  "mediaPickerRecents": "हाल के",
+  "mediaPickerPhotos": "फ़ोटो",
+  "mediaPickerVideos": "वीडियो",
+  "mediaPickerAllAlbums": "सभी एल्बम",
+  "mediaPickerSelectAlbum": "एल्बम चुनें"
 }
 

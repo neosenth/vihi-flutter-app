@@ -39,8 +39,9 @@ import '../../features/profile/presentation/screens/blocked_accounts_screen.dart
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
-import '../../features/create_post/presentation/screens/edit_post_screen.dart';
+import '../../features/create_post/presentation/screens/create_post_video_editor_screen.dart';
 import '../../features/create_post/presentation/screens/choose_thumbnail_screen.dart';
+import '../../features/create_post/presentation/screens/export_and_analysis_progress_screen.dart';
 import '../../features/create_post/presentation/screens/new_post_screen.dart';
 import '../../features/create_post/presentation/screens/post_location_picker_screen.dart';
 import '../../features/create_post/presentation/screens/video_preview_screen.dart';
@@ -648,6 +649,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               userAvatar: extra?['userAvatar'],
               conversationId: extra?['conversationId'],
               otherUserId: extra?['otherUserId'],
+              shareVideoId: extra?['shareVideoId'],
             ),
           );
         },
@@ -675,17 +677,23 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           bool isPicker = false;
           bool isTask = false;
+          String? title;
           if (state.extra is Map) {
             final map = state.extra as Map;
             isPicker = map['isPicker'] ?? false;
             isTask = map['isTask'] ?? false;
+            title = map['title'] as String?;
           } else if (state.extra is bool) {
             isPicker = state.extra as bool;
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: AddPostScreen(isPicker: isPicker, isTask: isTask),
+            child: AddPostScreen(
+              isPicker: isPicker,
+              isTask: isTask,
+              title: title,
+            ),
           );
         },
       ),
@@ -705,7 +713,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: EditPostScreen(asset: asset!, isTask: isTask),
+            child: CreatePostVideoEditorScreen(asset: asset!, isTask: isTask),
           );
         },
       ),
@@ -731,6 +739,29 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               asset: asset!,
               isTask: isTask,
               fromDescription: fromDescription,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.exportAndAnalysisProgress,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          AssetEntity? asset;
+          bool isTask = false;
+          if (state.extra is Map) {
+            final map = state.extra as Map;
+            asset = map['asset'] as AssetEntity?;
+            isTask = map['isTask'] ?? false;
+          } else if (state.extra is AssetEntity) {
+            asset = state.extra as AssetEntity;
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ExportAndAnalysisProgressScreen(
+              asset: asset!,
+              isTask: isTask,
             ),
           );
         },
@@ -807,8 +838,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   void _onRoutePathChanged() {
     if (isVideoCommentSheetOpen) return;
     final config = _router.routerDelegate.currentConfiguration;
-    final topPath = config.lastOrNull?.matchedLocation ??
-        config.uri.path;
+    final topPath = config.lastOrNull?.matchedLocation ?? config.uri.path;
     if (_lastPath == topPath) return;
     final pool = ref.read(globalVideoPlayerPoolProvider);
     if (topPath != AppRoutes.feed) {
@@ -819,10 +849,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     }
     _lastPath = topPath;
   }
+
   _router.routerDelegate.addListener(_onRoutePathChanged);
-  ref.onDispose(() => _router.routerDelegate.removeListener(_onRoutePathChanged));
+  ref.onDispose(
+    () => _router.routerDelegate.removeListener(_onRoutePathChanged),
+  );
   final _initialConfig = _router.routerDelegate.currentConfiguration;
-  _lastPath = _initialConfig.lastOrNull?.matchedLocation ?? _initialConfig.uri.path;
+  _lastPath =
+      _initialConfig.lastOrNull?.matchedLocation ?? _initialConfig.uri.path;
   return _router;
 });
 

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pro_image_editor/pro_image_editor.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
+import '../../../video_editor/data/video_export_native.dart';
 import '../../domain/entities/post_metadata.dart';
 
 /// Export phase for progress display (single phase: pro_video_editor render only).
@@ -16,6 +17,9 @@ class VideoExportState {
   final double progress; // 0..1 across both phases
   final VideoExportPhase phase;
   final String? taskId;
+
+  /// Session token for custom editor export; used to cancel via [VideoExportNative.cancelExport].
+  final Object? exportSessionToken;
   final File? processedFile;
   final String? error;
 
@@ -24,6 +28,7 @@ class VideoExportState {
     this.progress = 0,
     this.phase = VideoExportPhase.none,
     this.taskId,
+    this.exportSessionToken,
     this.processedFile,
     this.error,
   });
@@ -33,6 +38,8 @@ class VideoExportState {
     double? progress,
     VideoExportPhase? phase,
     String? taskId,
+    Object? exportSessionToken,
+    bool clearExportSessionToken = false,
     File? processedFile,
     String? error,
   }) {
@@ -41,6 +48,9 @@ class VideoExportState {
       progress: progress ?? this.progress,
       phase: phase ?? this.phase,
       taskId: taskId ?? this.taskId,
+      exportSessionToken: clearExportSessionToken
+          ? null
+          : (exportSessionToken ?? this.exportSessionToken),
       processedFile: processedFile ?? this.processedFile,
       error: error,
     );
@@ -62,6 +72,44 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       _progressSub?.cancel();
     });
     return const VideoExportState();
+  }
+
+  /// Sets the processed file when using the custom video editor (export on device).
+  /// Call after the custom editor exports; downstream screens use [processedFile] as before.
+  void setProcessedFile(File file) {
+    state = state.copyWith(
+      isExporting: false,
+      progress: 1,
+      processedFile: file,
+      error: null,
+      taskId: null,
+    );
+  }
+
+  /// Marks export as started (e.g. when custom editor begins background export).
+  void setExportStarted() {
+    state = state.copyWith(
+      isExporting: true,
+      progress: 0,
+      error: null,
+      processedFile: null,
+      clearExportSessionToken: true,
+    );
+  }
+
+  /// Registers the export session token so [reset] can cancel it when user taps X.
+  void setExportSessionToken(Object sessionToken) {
+    state = state.copyWith(exportSessionToken: sessionToken);
+  }
+
+  /// Updates progress (0..1) during native export for the progress screen.
+  void setExportProgress(double progress) {
+    state = state.copyWith(progress: progress.clamp(0.0, 1.0));
+  }
+
+  /// Reports export failure (e.g. background export from custom editor).
+  void setExportFailed(String error) {
+    state = state.copyWith(isExporting: false, error: error);
   }
 
   Future<void> startExport({
@@ -231,12 +279,16 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
 
   void reset() {
     final taskId = state.taskId;
+    final exportSessionToken = state.exportSessionToken;
     final wasExporting = state.isExporting;
     _exportGeneration++;
     _progressSub?.cancel();
     state = const VideoExportState(phase: VideoExportPhase.none);
     if (wasExporting && taskId != null) {
       unawaited(_cancelNativeExport(taskId));
+    }
+    if (exportSessionToken != null) {
+      unawaited(VideoExportNative.cancelExport(exportSessionToken));
     }
   }
 }

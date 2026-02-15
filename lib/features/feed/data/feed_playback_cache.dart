@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,11 +20,11 @@ class _CacheEntry {
   final int tsMs;
 
   Map<String, dynamic> toJson() => {
-        'hlsUrl': hlsUrl,
-        'thumbnailUrl': thumbnailUrl,
-        'vttUrl': vttUrl,
-        'tsMs': tsMs,
-      };
+    'hlsUrl': hlsUrl,
+    'thumbnailUrl': thumbnailUrl,
+    'vttUrl': vttUrl,
+    'tsMs': tsMs,
+  };
 
   static _CacheEntry? fromJson(Map<String, dynamic>? json) {
     if (json == null) return null;
@@ -48,9 +49,11 @@ class FeedPlaybackCache {
   final int maxEntries;
 
   static const String _prefsKey = 'feed_playback_cache';
+  static const Duration _saveDebounce = Duration(seconds: 2);
 
   final Map<String, _CacheEntry> _memory = {};
   bool _loaded = false;
+  Timer? _saveDebounceTimer;
 
   Future<void> _loadFromDisk() async {
     if (_loaded) return;
@@ -129,6 +132,14 @@ class FeedPlaybackCache {
       }
       if (oldestKey != null) _memory.remove(oldestKey);
     }
-    await _saveToDisk();
+    _scheduleSaveToDisk();
+  }
+
+  void _scheduleSaveToDisk() {
+    _saveDebounceTimer?.cancel();
+    _saveDebounceTimer = Timer(_saveDebounce, () {
+      _saveDebounceTimer = null;
+      _saveToDisk();
+    });
   }
 }

@@ -16,7 +16,5 @@ void prefetchMedia(String url, {String? token}) {
       ? addMediaTokenToCdnUrl(url, token)
       : url;
   final key = mediaCacheKey(url);
-  unawaited(
-    AppMediaCacheManager.instance.downloadFile(resolved, key: key),
-  );
+  unawaited(AppMediaCacheManager.instance.downloadFile(resolved, key: key));
 }

@@ -11,4 +11,3 @@ class PostLocation {
     this.placeId,
   });
 }
-

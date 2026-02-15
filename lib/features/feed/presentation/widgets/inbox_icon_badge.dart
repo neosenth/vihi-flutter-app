@@ -14,7 +14,9 @@ class InboxIconBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(inboxTotalUnreadProvider);
-    final display = unread > 99 ? '99+' : (unread > 0 ? unread.toString() : null);
+    final display = unread > 99
+        ? '99+'
+        : (unread > 0 ? unread.toString() : null);
     return GestureDetector(
       onTap: () => context.push(AppRoutes.inbox),
       behavior: HitTestBehavior.opaque,
@@ -25,19 +27,21 @@ class InboxIconBadge extends ConsumerWidget {
           clipBehavior: Clip.none,
           children: [
             const Center(
-              child: Icon(
-                Iconsax.message_copy,
-                color: Colors.white,
-                size: 28,
-              ),
+              child: Icon(Iconsax.message_copy, color: Colors.white, size: 28),
             ),
             if (display != null)
               Positioned(
                 top: -2,
                 right: -2,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 18,
+                    minHeight: 18,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(9),

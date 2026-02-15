@@ -46,19 +46,22 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
+                  icon: const Icon(
+                    Iconsax.arrow_left_copy,
+                    color: Colors.white,
+                  ),
                   onPressed: () => context.pop(),
                 ),
               ),
             ),
           ),
           placeholderPage: _profilePlaceholder(context, videosAsync),
-          bottomCommentBarBuilder: (FeedVideo video, VoidCallback openComments) =>
-              VideoCommentBar(
-            video: video,
-            username: username.isEmpty ? 'user' : username,
-            onTap: openComments,
-          ),
+          bottomCommentBarBuilder:
+              (FeedVideo video, VoidCallback openComments) => VideoCommentBar(
+                video: video,
+                username: username.isEmpty ? 'user' : username,
+                onTap: openComments,
+              ),
         ),
       ),
     );

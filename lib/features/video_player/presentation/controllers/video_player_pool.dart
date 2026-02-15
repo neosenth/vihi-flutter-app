@@ -20,7 +20,7 @@ class VideoPlayerPool extends ChangeNotifier {
         VideoController(
           p,
           configuration: const VideoControllerConfiguration(
-            enableHardwareAcceleration: false,
+            enableHardwareAcceleration: true,
           ),
         ),
       );
@@ -249,6 +249,10 @@ class VideoPlayerPool extends ChangeNotifier {
 
         final player = _players[playerIndex!];
         final playbackUrl = resolveHlsPlaybackUrl(video.hlsUrl!);
+        if (playbackUrl == null || playbackUrl.isEmpty) {
+          player.pause();
+          continue;
+        }
         // Stop previous playback immediately so we don't hear old video after scroll.
         player.pause();
         player.setPlaylistMode(PlaylistMode.single);
@@ -301,7 +305,8 @@ class VideoPlayerPool extends ChangeNotifier {
       currentDuration.value = Duration.zero;
     }
     // Avoid notifyListeners() during build (e.g. after like/bookmark/share) to prevent setState-during-build.
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) => notifyListeners());
     } else {
       notifyListeners();

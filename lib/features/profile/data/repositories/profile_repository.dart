@@ -126,7 +126,7 @@ class ProfileRepository {
 
   /// Checks if a username is available (for validation before UpdateUsername).
   Future<ProfileResult<CheckUsernameAvailabilityResponse>>
-      checkUsernameAvailability(String username) async {
+  checkUsernameAvailability(String username) async {
     try {
       final request = CheckUsernameAvailabilityRequest(username: username);
       final response = await _userService.checkUsernameAvailability(request);

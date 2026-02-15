@@ -26,7 +26,10 @@ class LikeResult {
 
 /// Bookmark result: (isBookmarked, bookmarkCount).
 class BookmarkResult {
-  const BookmarkResult({required this.isBookmarked, required this.bookmarkCount});
+  const BookmarkResult({
+    required this.isBookmarked,
+    required this.bookmarkCount,
+  });
   final bool isBookmarked;
   final int bookmarkCount;
 }
@@ -36,6 +39,7 @@ class ShareResult {
   const ShareResult({required this.success, this.shareCount, this.shareUrl});
   final bool success;
   final int? shareCount;
+
   /// Canonical share link (e.g. https://vihi.neosenth.com/v/{videoId}).
   final String? shareUrl;
 }
@@ -51,11 +55,15 @@ class InteractionRepository {
   /// Like a video (idempotent toggle). Returns current isLiked and likeCount.
   Future<InteractionResult<LikeResult>> likeVideo(String videoId) async {
     try {
-      final response = await _client.likeVideo(iv1.LikeVideoRequest(videoId: videoId));
-      return InteractionResult.success(LikeResult(
-        isLiked: response.isLiked,
-        likeCount: response.likeCount.toInt(),
-      ));
+      final response = await _client.likeVideo(
+        iv1.LikeVideoRequest(videoId: videoId),
+      );
+      return InteractionResult.success(
+        LikeResult(
+          isLiked: response.isLiked,
+          likeCount: response.likeCount.toInt(),
+        ),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -64,13 +72,19 @@ class InteractionRepository {
   }
 
   /// Bookmark/save a video. Returns current isBookmarked and bookmarkCount.
-  Future<InteractionResult<BookmarkResult>> bookmarkVideo(String videoId) async {
+  Future<InteractionResult<BookmarkResult>> bookmarkVideo(
+    String videoId,
+  ) async {
     try {
-      final response = await _client.bookmarkVideo(iv1.BookmarkVideoRequest(videoId: videoId));
-      return InteractionResult.success(BookmarkResult(
-        isBookmarked: response.isBookmarked,
-        bookmarkCount: response.bookmarkCount.toInt(),
-      ));
+      final response = await _client.bookmarkVideo(
+        iv1.BookmarkVideoRequest(videoId: videoId),
+      );
+      return InteractionResult.success(
+        BookmarkResult(
+          isBookmarked: response.isBookmarked,
+          bookmarkCount: response.bookmarkCount.toInt(),
+        ),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -79,13 +93,19 @@ class InteractionRepository {
   }
 
   /// Remove bookmark. Returns updated bookmarkCount.
-  Future<InteractionResult<BookmarkResult>> removeBookmark(String videoId) async {
+  Future<InteractionResult<BookmarkResult>> removeBookmark(
+    String videoId,
+  ) async {
     try {
-      final response = await _client.removeBookmark(iv1.RemoveBookmarkRequest(videoId: videoId));
-      return InteractionResult.success(BookmarkResult(
-        isBookmarked: false,
-        bookmarkCount: response.bookmarkCount.toInt(),
-      ));
+      final response = await _client.removeBookmark(
+        iv1.RemoveBookmarkRequest(videoId: videoId),
+      );
+      return InteractionResult.success(
+        BookmarkResult(
+          isBookmarked: false,
+          bookmarkCount: response.bookmarkCount.toInt(),
+        ),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -103,11 +123,15 @@ class InteractionRepository {
         iv1.ShareVideoRequest(videoId: videoId, platform: platform),
       );
       final shareUrl = response.shareUrl.isNotEmpty ? response.shareUrl : null;
-      return InteractionResult.success(ShareResult(
-        success: response.success,
-        shareCount: response.shareCount > 0 ? response.shareCount.toInt() : null,
-        shareUrl: shareUrl,
-      ));
+      return InteractionResult.success(
+        ShareResult(
+          success: response.success,
+          shareCount: response.shareCount > 0
+              ? response.shareCount.toInt()
+              : null,
+          shareUrl: shareUrl,
+        ),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -165,7 +189,10 @@ class InteractionRepository {
   }
 
   /// Update a comment.
-  Future<InteractionResult<VideoComment>> updateComment(String commentId, String content) async {
+  Future<InteractionResult<VideoComment>> updateComment(
+    String commentId,
+    String content,
+  ) async {
     try {
       final response = await _client.updateComment(
         iv1.UpdateCommentRequest(commentId: commentId, content: content),
@@ -184,7 +211,9 @@ class InteractionRepository {
   /// Delete a comment.
   Future<InteractionResult<void>> deleteComment(String commentId) async {
     try {
-      await _client.deleteComment(iv1.DeleteCommentRequest(commentId: commentId));
+      await _client.deleteComment(
+        iv1.DeleteCommentRequest(commentId: commentId),
+      );
       return InteractionResult.success(null);
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);

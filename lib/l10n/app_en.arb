@@ -211,6 +211,13 @@
   "backToEditorExportMessage": "If you go back to the editor, the current export will be stopped and you'll need to export again. Go back?",
   "backExportGoBackMessage": "If you go back, export will be stopped and you'll need to export again. Continue?",
   "goBack": "Go back",
-  "stay": "Stay"
+  "stay": "Stay",
+
+  "select": "Select",
+  "mediaPickerRecents": "Recents",
+  "mediaPickerPhotos": "Photos",
+  "mediaPickerVideos": "Videos",
+  "mediaPickerAllAlbums": "All Albums",
+  "mediaPickerSelectAlbum": "Select album"
 }
 

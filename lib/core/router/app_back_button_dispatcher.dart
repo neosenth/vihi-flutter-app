@@ -64,7 +64,9 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
     // If Navigator reported it could pop but didn't (PopScope canPop=false),
     // the route still handled the back gesture (e.g. showed a confirm dialog).
     if (navCanPop) {
-      debugPrint('[Back] nav could pop but did not (e.g. PopScope), returning true');
+      debugPrint(
+        '[Back] nav could pop but did not (e.g. PopScope), returning true',
+      );
       return true;
     }
 
@@ -92,7 +94,9 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
 
     // Only intercept on shell tab roots
     if (!_shellRootPaths.contains(path)) {
-      debugPrint('[Back] path "$path" not in shell roots, delegating to super.didPopRoute()');
+      debugPrint(
+        '[Back] path "$path" not in shell roots, delegating to super.didPopRoute()',
+      );
       return super.didPopRoute();
     }
 

@@ -102,12 +102,15 @@ class VideoRepository {
       const initiateTimeout = Duration(seconds: 45);
       final initResp = await _videoClient
           .initiateVideoUpload(initReq)
-          .timeout(initiateTimeout, onTimeout: () {
-        throw TimeoutException(
-          'Upload could not start. Check your connection and try again.',
-          initiateTimeout,
-        );
-      });
+          .timeout(
+            initiateTimeout,
+            onTimeout: () {
+              throw TimeoutException(
+                'Upload could not start. Check your connection and try again.',
+                initiateTimeout,
+              );
+            },
+          );
 
       // Upload thumbnail first (small) so it's already in metadata before video upload.
       if (thumbnailFile != null) {

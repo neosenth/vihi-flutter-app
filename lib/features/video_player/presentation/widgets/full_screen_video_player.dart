@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/domain/feed_video.dart';
@@ -201,7 +204,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           widget.placeholderPage ?? _defaultLoadingPlaceholder(context),
       error: (error, _) =>
           widget.placeholderPage ??
-          _defaultErrorPlaceholder(context, error.toString(), widget.onRetry),
+          _defaultErrorPlaceholder(
+            context,
+            userFacingErrorMessage(error, genericMessage: genericFeedError),
+            widget.onRetry,
+          ),
     );
   }
 
@@ -211,6 +218,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       0,
       videos.isEmpty ? 0 : videos.length - 1,
     );
+    if (clampedIndex != _currentPageIndex && videos.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() => _currentPageIndex = clampedIndex);
+          _pool.setCurrentIndex(clampedIndex);
+          if (_pageController.hasClients) {
+            _pageController.jumpToPage(clampedIndex);
+          }
+        }
+      });
+    }
     if (videos.isNotEmpty &&
         (widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!)) {
       _pool.assign(videos, clampedIndex);
@@ -358,8 +376,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             widget.uploadLocalPath != null);
 
     // When comment bar is present (profile), place overlay near scrubber; otherwise leave room.
-    final overlayBottomOffset =
-        widget.bottomCommentBarBuilder != null ? 8.0 : 120.0;
+    final overlayBottomOffset = widget.bottomCommentBarBuilder != null
+        ? 8.0
+        : 120.0;
 
     final showOverlay = pageIndex == currentPageIndex;
     final overlayChild =
@@ -401,7 +420,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               currentUsername: effectiveCurrentUsername,
             ),
             onShare: effectiveOnShare != null
-                ? () => effectiveOnShare(video)
+                ? () => _showShareOptions(context, video, effectiveOnShare)
                 : null,
             onSave: effectiveOnSave != null
                 ? () => effectiveOnSave(video)
@@ -428,6 +447,42 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             ),
           ),
       ],
+    );
+  }
+
+  void _showShareOptions(
+    BuildContext context,
+    FeedVideo video,
+    void Function(FeedVideo) onShareLink,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Iconsax.link_copy),
+                title: const Text('Copy link'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  onShareLink(video);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Iconsax.message_copy),
+                title: const Text('Share to ViHi chat'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  context.push('${AppRoutes.inbox}?shareVideoId=${video.id}');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

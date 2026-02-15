@@ -11,6 +11,7 @@ class VideoSearchResult {
   final String creatorUsername;
   final String? creatorAvatarUrl;
   final int publishedAtMs;
+
   /// From feed-shaped search response (engagement + user state).
   final int commentCount;
   final int shareCount;

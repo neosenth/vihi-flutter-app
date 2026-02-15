@@ -1159,6 +1159,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stay'**
   String get stay;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @mediaPickerRecents.
+  ///
+  /// In en, this message translates to:
+  /// **'Recents'**
+  String get mediaPickerRecents;
+
+  /// No description provided for @mediaPickerPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get mediaPickerPhotos;
+
+  /// No description provided for @mediaPickerVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get mediaPickerVideos;
+
+  /// No description provided for @mediaPickerAllAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'All Albums'**
+  String get mediaPickerAllAlbums;
+
+  /// No description provided for @mediaPickerSelectAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Select album'**
+  String get mediaPickerSelectAlbum;
 }
 
 class _AppLocalizationsDelegate

@@ -23,34 +23,46 @@ class VideoInteractionState {
 }
 
 /// Notifier holding per-video interaction overrides (after local like/bookmark/comment/share).
-class VideoInteractionOverridesNotifier extends Notifier<Map<String, VideoInteractionState>> {
+class VideoInteractionOverridesNotifier
+    extends Notifier<Map<String, VideoInteractionState>> {
   @override
   Map<String, VideoInteractionState> build() => {};
 
-  void setLike(String videoId, {required bool isLiked, required int likeCount}) {
+  void setLike(
+    String videoId, {
+    required bool isLiked,
+    required int likeCount,
+  }) {
     state = {
       ...state,
-      videoId: _merge(state[videoId], VideoInteractionState(
-        isLiked: isLiked,
-        likeCount: likeCount,
-      )),
+      videoId: _merge(
+        state[videoId],
+        VideoInteractionState(isLiked: isLiked, likeCount: likeCount),
+      ),
     };
   }
 
-  void setBookmark(String videoId, {required bool isBookmarked, required int saveCount}) {
+  void setBookmark(
+    String videoId, {
+    required bool isBookmarked,
+    required int saveCount,
+  }) {
     state = {
       ...state,
-      videoId: _merge(state[videoId], VideoInteractionState(
-        isBookmarked: isBookmarked,
-        saveCount: saveCount,
-      )),
+      videoId: _merge(
+        state[videoId],
+        VideoInteractionState(isBookmarked: isBookmarked, saveCount: saveCount),
+      ),
     };
   }
 
   void setCommentCount(String videoId, int commentCount) {
     state = {
       ...state,
-      videoId: _merge(state[videoId], VideoInteractionState(commentCount: commentCount)),
+      videoId: _merge(
+        state[videoId],
+        VideoInteractionState(commentCount: commentCount),
+      ),
     };
   }
 
@@ -68,25 +80,37 @@ class VideoInteractionOverridesNotifier extends Notifier<Map<String, VideoIntera
     final base = prev?.commentCount ?? currentCount;
     state = {
       ...state,
-      videoId: _merge(prev, VideoInteractionState(commentCount: base > 0 ? base - 1 : 0)),
+      videoId: _merge(
+        prev,
+        VideoInteractionState(commentCount: base > 0 ? base - 1 : 0),
+      ),
     };
   }
 
   void setShareCount(String videoId, int shareCount) {
     state = {
       ...state,
-      videoId: _merge(state[videoId], VideoInteractionState(shareCount: shareCount)),
+      videoId: _merge(
+        state[videoId],
+        VideoInteractionState(shareCount: shareCount),
+      ),
     };
   }
 
   void setCommented(String videoId, {required bool isCommented}) {
     state = {
       ...state,
-      videoId: _merge(state[videoId], VideoInteractionState(isCommented: isCommented)),
+      videoId: _merge(
+        state[videoId],
+        VideoInteractionState(isCommented: isCommented),
+      ),
     };
   }
 
-  static VideoInteractionState _merge(VideoInteractionState? a, VideoInteractionState b) {
+  static VideoInteractionState _merge(
+    VideoInteractionState? a,
+    VideoInteractionState b,
+  ) {
     return VideoInteractionState(
       likeCount: b.likeCount ?? a?.likeCount,
       isLiked: b.isLiked ?? a?.isLiked,
@@ -100,6 +124,7 @@ class VideoInteractionOverridesNotifier extends Notifier<Map<String, VideoIntera
 }
 
 final videoInteractionOverridesProvider =
-    NotifierProvider<VideoInteractionOverridesNotifier, Map<String, VideoInteractionState>>(
-  VideoInteractionOverridesNotifier.new,
-);
+    NotifierProvider<
+      VideoInteractionOverridesNotifier,
+      Map<String, VideoInteractionState>
+    >(VideoInteractionOverridesNotifier.new);

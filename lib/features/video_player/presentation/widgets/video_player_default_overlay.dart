@@ -22,7 +22,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   Widget build(BuildContext context) {
     final video = widget.video;
     final avatarUrl = video.creatorAvatarUrl;
-    final username = video.username.isEmpty ? '@username' : '@${video.username}';
+    final username = video.username.isEmpty
+        ? '@username'
+        : '@${video.username}';
     final caption = video.caption;
 
     return Column(
