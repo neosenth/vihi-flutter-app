@@ -67,6 +67,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _isSwitchingPlaybackSegment = false;
   int _playbackSwitchRequestId = 0;
   Duration? _pendingSeekDuringSwitch;
+  bool _isTogglingPlayback = false;
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -563,28 +564,34 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
   }
 
-  void _togglePlayPause() {
+  void _togglePlayPause() async {
+    if (_isTogglingPlayback) return; // re-entrant guard
     final c = _controller;
     if (c == null || !c.value.isInitialized) return;
-    final comp = ref.read(videoEditorProvider);
-    final segment =
-        _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
-    if (segment == null) return;
-    if (c.value.isPlaying) {
-      c.pause();
-    } else {
-      final timelineEnd = comp.totalDuration;
-      if (_currentPosition.value >= timelineEnd &&
-          timelineEnd > Duration.zero) {
-        _onSeek(Duration.zero);
-      } else if (c.value.position >= segment.trimEnd &&
-          segment.trimEnd > Duration.zero) {
-        c.seekTo(segment.trimStart);
-        _currentPosition.value = _segmentTimelineStart(comp, segment.id);
+    _isTogglingPlayback = true;
+    try {
+      final comp = ref.read(videoEditorProvider);
+      final segment =
+          _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
+      if (segment == null) return;
+      if (c.value.isPlaying) {
+        await c.pause();
+      } else {
+        final timelineEnd = comp.totalDuration;
+        if (_currentPosition.value >= timelineEnd &&
+            timelineEnd > Duration.zero) {
+          _onSeek(Duration.zero);
+        } else if (c.value.position >= segment.trimEnd &&
+            segment.trimEnd > Duration.zero) {
+          await c.seekTo(segment.trimStart);
+          _currentPosition.value = _segmentTimelineStart(comp, segment.id);
+        }
+        await c.play();
       }
-      c.play();
+      if (mounted) setState(() {});
+    } finally {
+      _isTogglingPlayback = false;
     }
-    setState(() {});
   }
 
   void _onSeek(Duration position) {
