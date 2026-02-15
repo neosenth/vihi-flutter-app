@@ -101,6 +101,36 @@ private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: Stri
   }
 }
 
+private func extractThumbnail(videoPath: String, timeMs: Int, outputPath: String, quality: Int, maxHeight: Int, maxWidth: Int) -> String? {
+  let videoURL = URL(fileURLWithPath: videoPath)
+  guard FileManager.default.fileExists(atPath: videoPath) else { return nil }
+  let asset = AVURLAsset(url: videoURL)
+  let generator = AVAssetImageGenerator(asset: asset)
+  generator.appliesPreferredTrackTransform = true
+  generator.requestedTimeToleranceBefore = .zero
+  generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
+  
+  if maxHeight > 0 || maxWidth > 0 {
+      let w = maxWidth > 0 ? CGFloat(maxWidth) : CGFloat.infinity
+      let h = maxHeight > 0 ? CGFloat(maxHeight) : CGFloat.infinity
+      generator.maximumSize = CGSize(width: w, height: h)
+  }
+
+  let time = CMTime(seconds: Double(timeMs) / 1000, preferredTimescale: 600)
+  
+  do {
+      let cgImage = try generator.copyCGImage(at: time, actualTime: nil)
+      let uiImage = UIImage(cgImage: cgImage)
+      if let data = uiImage.jpegData(compressionQuality: CGFloat(quality) / 100.0) {
+          try data.write(to: URL(fileURLWithPath: outputPath))
+          return outputPath
+      }
+  } catch {
+      print("Thumbnail generation failed: \(error)")
+  }
+  return nil
+}
+
 // MARK: - Plugin & stream handler
 
 final class VideoExportPlugin: NSObject {
@@ -121,8 +151,34 @@ final class VideoExportPlugin: NSObject {
       result(nil)
     case "extractFrameAtTime":
       handleExtractFrameAtTime(call: call, result: result)
+    case "extractThumbnail":
+      handleExtractThumbnail(call: call, result: result)
     default:
       result(FlutterMethodNotImplemented)
+    }
+  }
+
+  private func handleExtractThumbnail(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let videoPath = args["videoPath"] as? String,
+          let outputPath = args["outputPath"] as? String else {
+      result(["error": "videoPath and outputPath required"])
+      return
+    }
+    let timeMs = (args["timeMs"] as? NSNumber)?.intValue ?? 0
+    let quality = (args["quality"] as? NSNumber)?.intValue ?? 75
+    let maxHeight = (args["maxHeight"] as? NSNumber)?.intValue ?? 0
+    let maxWidth = (args["maxWidth"] as? NSNumber)?.intValue ?? 0
+    
+    exportQueue.async {
+      let pathOrNil = extractThumbnail(videoPath: videoPath, timeMs: timeMs, outputPath: outputPath, quality: quality, maxHeight: maxHeight, maxWidth: maxWidth)
+      DispatchQueue.main.async {
+        if let path = pathOrNil {
+          result(["path": path])
+        } else {
+          result(["error": "Failed to extract thumbnail"])
+        }
+      }
     }
   }
 
