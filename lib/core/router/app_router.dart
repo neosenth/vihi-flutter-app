@@ -244,20 +244,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
   final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-  late final GoRouter _router;
-  final _feedVideoPauseObserver = _FeedVideoPauseObserver(
+  late final GoRouter router;
+  final feedVideoPauseObserver = _FeedVideoPauseObserver(
     ref: ref,
     getPath: () {
-      final config = _router.routerDelegate.currentConfiguration;
+      final config = router.routerDelegate.currentConfiguration;
       return config.lastOrNull?.matchedLocation ?? config.uri.path;
     },
   );
-  _router = GoRouter(
+  router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
     debugLogDiagnostics: true,
     refreshListenable: refreshNotifier,
-    observers: [_feedVideoPauseObserver],
+    observers: [feedVideoPauseObserver],
     redirect: (context, state) {
       final authState = ref.read(authStateProvider).value;
       final status = authState?.status ?? AuthStatus.initial;
@@ -834,30 +834,28 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   // Pause/play when route changes so feed video pauses for any overlay (inbox,
   // settings, etc.) without per-call-site logic. Use the leaf route's path from
   // the delegate so we see the top route even when pushed on the shell navigator.
-  String? _lastPath;
-  void _onRoutePathChanged() {
+  String? lastPath;
+  void onRoutePathChanged() {
     if (isVideoCommentSheetOpen) return;
-    final config = _router.routerDelegate.currentConfiguration;
+    final config = router.routerDelegate.currentConfiguration;
     final topPath = config.lastOrNull?.matchedLocation ?? config.uri.path;
-    if (_lastPath == topPath) return;
+    if (lastPath == topPath) return;
     final pool = ref.read(globalVideoPlayerPoolProvider);
     if (topPath != AppRoutes.feed) {
       pool.pauseAll();
-    } else if (_lastPath != null && _lastPath != AppRoutes.feed) {
+    } else if (lastPath != null && lastPath != AppRoutes.feed) {
       pool.seekTo(Duration.zero);
       pool.playCurrent();
     }
-    _lastPath = topPath;
+    lastPath = topPath;
   }
 
-  _router.routerDelegate.addListener(_onRoutePathChanged);
-  ref.onDispose(
-    () => _router.routerDelegate.removeListener(_onRoutePathChanged),
-  );
-  final _initialConfig = _router.routerDelegate.currentConfiguration;
-  _lastPath =
-      _initialConfig.lastOrNull?.matchedLocation ?? _initialConfig.uri.path;
-  return _router;
+  router.routerDelegate.addListener(onRoutePathChanged);
+  ref.onDispose(() => router.routerDelegate.removeListener(onRoutePathChanged));
+  final initialConfig = router.routerDelegate.currentConfiguration;
+  lastPath =
+      initialConfig.lastOrNull?.matchedLocation ?? initialConfig.uri.path;
+  return router;
 });
 
 /// Current top-level route path (e.g. /feed, /inbox). Uses the leaf route's

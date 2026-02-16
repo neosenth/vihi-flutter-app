@@ -206,21 +206,23 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         );
 
     if (!hasUsableSegments) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _thumbPaths = List.filled(_thumbCount, null);
           _thumbLoading = false;
         });
+      }
       return;
     }
     if (!mounted) return;
     final totalMs = _totalDuration.inMilliseconds;
     if (totalMs <= 0) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _thumbPaths = List.filled(_thumbCount, null);
           _thumbLoading = false;
         });
+      }
       return;
     }
     final id = ++_generationId;

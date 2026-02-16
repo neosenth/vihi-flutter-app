@@ -402,7 +402,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 // Gender dropdown
                 DropdownButtonFormField<Gender>(
-                  value: _selectedGender != Gender.GENDER_UNSPECIFIED
+                  initialValue: _selectedGender != Gender.GENDER_UNSPECIFIED
                       ? _selectedGender
                       : null,
                   decoration: InputDecoration(

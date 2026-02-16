@@ -70,7 +70,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       final list = result.data!.videos;
       final pagination = result.data!.pagination;
       final hasNext =
-          pagination?.hasNext ?? (list.length >= kUserVideosPageSize);
+          pagination.hasNext ?? (list.length >= kUserVideosPageSize);
       state = UserVideosListState(
         videos: list,
         page: 2,
@@ -113,7 +113,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       final newVideos = result.data!.videos;
       final pagination = result.data!.pagination;
       final hasNext =
-          pagination?.hasNext ?? (newVideos.length >= kUserVideosPageSize);
+          pagination.hasNext ?? (newVideos.length >= kUserVideosPageSize);
       state = state.copyWith(
         videos: [...state.videos, ...newVideos],
         page: state.page + 1,

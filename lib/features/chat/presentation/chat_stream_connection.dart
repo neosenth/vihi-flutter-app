@@ -31,10 +31,12 @@ class ChatStreamMessageEvent {
 /// Converts a stream Message to a domain ChatMessage.
 String? _normalizeMediaUrl(String? url) {
   if (url == null || url.isEmpty) return url;
-  if (url.startsWith('https://https://'))
+  if (url.startsWith('https://https://')) {
     return 'https://${url.substring('https://https://'.length)}';
-  if (url.startsWith('http://http://'))
+  }
+  if (url.startsWith('http://http://')) {
     return 'http://${url.substring('http://http://'.length)}';
+  }
   return url;
 }
 

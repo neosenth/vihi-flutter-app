@@ -376,10 +376,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                     extra: {
                                       'userName': msg['name'],
                                       'userAvatar': msg['avatarUrl'],
-                                      if (conversationId != null)
-                                        'conversationId': conversationId,
-                                      if (otherUserId != null)
-                                        'otherUserId': otherUserId,
+                                      'conversationId': ?conversationId,
+                                      'otherUserId': ?otherUserId,
                                       if (shareVideoId != null &&
                                           shareVideoId.isNotEmpty)
                                         'shareVideoId': shareVideoId,
@@ -429,8 +427,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               extra: {
                 'userName': name,
                 'userAvatar': avatarUrl,
-                if (conversationId != null) 'conversationId': conversationId,
-                if (otherUserId != null) 'otherUserId': otherUserId,
+                'conversationId': ?conversationId,
+                'otherUserId': ?otherUserId,
                 if (shareVideoId != null && shareVideoId.isNotEmpty)
                   'shareVideoId': shareVideoId,
               },

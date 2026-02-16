@@ -618,8 +618,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (!isVideoShare &&
         text.trim().isEmpty &&
         data == null &&
-        mediaUrl == null)
+        mediaUrl == null) {
       return;
+    }
     if (isVideoShare && (videoShareId == null || videoShareId.isEmpty)) {
       return;
     }
@@ -1799,7 +1800,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             localPath: file.path,
             text: caption.isNotEmpty ? caption : file.name,
             uploadKey: uploadKey,
-            extraData: {if (localThumb != null) 'thumbnail': localThumb},
+            extraData: {'thumbnail': ?localThumb},
           );
 
           _uploadAndUpdateMediaMessage(

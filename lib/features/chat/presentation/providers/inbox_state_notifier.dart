@@ -163,8 +163,9 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   void _persistInbox(InboxState? s) {
     if (s == null ||
         s.baseConversations == null ||
-        s.baseConversations!.isEmpty)
+        s.baseConversations!.isEmpty) {
       return;
+    }
     final items = _stateToListItems(s);
     if (items.isNotEmpty) {
       InboxCachePreferences.save(items);
@@ -407,8 +408,9 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
         for (final item in s.restoredSnapshot!) {
           final cid = item['conversationId'] as String?;
           final count = item['unreadCount'];
-          if (cid != null && count != null)
+          if (cid != null && count != null) {
             unreadCounts[cid] = count is int ? count : 0;
+          }
         }
         return AsyncValue.data(
           MergedInboxData(

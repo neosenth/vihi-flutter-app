@@ -921,8 +921,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                               onLayerScaleUpdate:
                                   (id, details, context, canvasW, canvasH) {
                                     if (_scaleStartSize == null ||
-                                        _lastLocalFocal == null)
+                                        _lastLocalFocal == null) {
                                       return;
+                                    }
                                     final box =
                                         context.findRenderObject()
                                             as RenderBox?;

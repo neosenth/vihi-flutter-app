@@ -121,8 +121,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
     try {
       final videoController = _videoControllers[index];
-      if (videoController == null || !videoController.value.isInitialized)
+      if (videoController == null || !videoController.value.isInitialized) {
         return;
+      }
 
       final video = pve.EditorVideo.file(File(file.path));
       final metadata = await pve.ProVideoEditor.instance.getMetadata(video);
@@ -1171,7 +1172,6 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         scaffoldBackgroundColor: const Color(0xFF00FF00),
         canvasColor: Colors.transparent,
         cardColor: Colors.transparent,
-        dialogBackgroundColor: const Color(0xFF00FF00),
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           surface: const Color(0xFF00FF00),
@@ -1185,6 +1185,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           elevation: 0,
           systemOverlayStyle: SystemUiOverlayStyle.light,
         ),
+        dialogTheme: DialogThemeData(backgroundColor: const Color(0xFF00FF00)),
       ),
       mainEditor: MainEditorConfigs(
         widgets: MainEditorWidgets(
@@ -1534,9 +1535,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
 
       debugPrint('[VideoExport] Path: ${file.path}');
       debugPrint(
-        '[VideoExport] Source: ${srcW}x${srcH}, Rot: ${metadata.rotation}',
+        '[VideoExport] Source: ${srcW}x$srcH, Rot: ${metadata.rotation}',
       );
-      debugPrint('[VideoExport] Crop: ${cropW}x${cropH} at ($cropX, $cropY)');
+      debugPrint('[VideoExport] Crop: ${cropW}x$cropH at ($cropX, $cropY)');
       debugPrint(
         '[VideoExport] Scale: $scaleX, Turned: ${parameters.rotateTurns}',
       );
