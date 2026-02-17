@@ -425,6 +425,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _onTextChanged() {
     setState(() {
       _isTyping = _textController.text.trim().isNotEmpty;
+      if (_showAttributes && _textController.text.isNotEmpty) {
+        _showAttributes = false;
+      }
     });
   }
 
@@ -1167,6 +1170,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
       } else {
         localThumb = await _generateImageThumbnailJpeg(file.path);
+        if (localThumb == null && videoThumbnails != null) {
+          localThumb = videoThumbnails[i];
+        }
       }
 
       String itemCaption = '';
@@ -2235,8 +2241,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
+        toolbarHeight: 68,
         titleSpacing: 0,
-        backgroundColor: AppColors.surface,
+        backgroundColor: const Color(0xFFF5F1EB),
         elevation: 0,
         bottom: (showResolveLoading || _isLoadingMessagesInBackground)
             ? const PreferredSize(
@@ -2246,57 +2253,81 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
               )
             : null,
-        leading: IconButton(
-          icon: const Icon(
-            Iconsax.arrow_left_copy,
-            color: AppColors.iconPrimary,
-          ),
-          onPressed: () {
+        leadingWidth: 48,
+        leading: GestureDetector(
+          onTap: () {
             ref.read(inboxStateNotifierProvider.notifier).refresh();
             context.pop();
           },
-        ),
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: AppColors.divider,
-              radius: 18,
-              child: Text(
-                _engineerName.isNotEmpty ? _engineerName[0].toUpperCase() : '?',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
+          child: Container(
+            width: 48,
+            height: 48,
+            padding: const EdgeInsets.all(12),
+            child: const Icon(
+              Iconsax.arrow_left_2_copy,
+              color: Color(0xFF292D32),
+              size: 24,
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _engineerName,
+          ),
+        ),
+        title: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: AppColors.divider,
+                radius: 24,
+                child: Text(
+                _engineerName.isNotEmpty ? _engineerName[0].toUpperCase() : '?',
                   style: const TextStyle(
-                    color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                Text(
-                  'Online',
-                  style: TextStyle(
-                    color: AppColors.success,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _engineerName,
+                    style: const TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      height: 1.6,
+                      letterSpacing: 16 * 0.02,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(
+                    height: 4,
+                  ), // Adjusted gap to better fit the line heights
+                  Text(
+                    'Online',
+                    style: TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      color: AppColors.success,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w300,
+                      height: 1.4,
+                      letterSpacing: 12 * 0.05,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
         actions: [
           PopupMenuButton<String>(
-            icon: const Icon(Iconsax.more_2_copy, color: AppColors.iconPrimary),
+            icon: const Icon(
+              Icons.more_vert,
+              color: Color(0xFF292D32),
+              size: 24,
+            ),
             onSelected: (value) {
               if (value == 'report') {
                 _showReportDialog();
@@ -2386,216 +2417,234 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Expanded(
                 child: Stack(
                   children: [
-                    Container(
-                      color: AppColors.backgroundSecondary,
-                      child: !hasMessages
-                          ? const Center(
-                              child: Text(
-                                'Start a conversation',
+                    GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () {
+                        FocusScope.of(context).unfocus();
+                        if (_showAttributes) {
+                          setState(() {
+                            _showAttributes = false;
+                          });
+                        }
+                      },
+                      child: Container(
+                        color: AppColors.backgroundSecondary,
+                        child: !hasMessages
+                            ? const Center(
+                                child: Text(
+                                  'Start a conversation',
                                 style: TextStyle(color: AppColors.textTertiary),
-                              ),
-                            )
-                          : Builder(
-                              builder: (context) {
-                                if (!_listInitialized) {
-                                  _ensureInitialListPosition();
-                                }
-                                final unreadIdx = _firstUnreadIndex();
+                                ),
+                              )
+                            : Builder(
+                                builder: (context) {
+                                  if (!_listInitialized) {
+                                    _ensureInitialListPosition();
+                                  }
+                                  final unreadIdx = _firstUnreadIndex();
 
-                                return NotificationListener<
-                                  UserScrollNotification
-                                >(
-                                  onNotification: (n) {
-                                    if (n.direction != ScrollDirection.idle) {
-                                      _userScrolledManually = true;
-                                    }
-                                    return false;
-                                  },
-                                  child: ScrollablePositionedList.builder(
-                                    itemScrollController: _itemScrollController,
-                                    itemPositionsListener:
-                                        _itemPositionsListener,
-                                    initialScrollIndex: _initialItemIndex.clamp(
-                                      0,
-                                      listItemCount > 0 ? listItemCount - 1 : 0,
-                                    ),
-                                    initialAlignment: _initialAlignment,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.md,
-                                      vertical: AppSpacing.md,
-                                    ),
-                                    itemCount: listItemCount,
-                                    itemBuilder: (context, index) {
-                                      if (index == 0) {
-                                        if (_hasMoreOlder) {
-                                          return _isLoadingOlder
-                                              ? const Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                    vertical: 12,
-                                                  ),
-                                                  child: Center(
-                                                    child: SizedBox(
-                                                      width: 24,
-                                                      height: 24,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                            strokeWidth: 2,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                )
-                                              : const SizedBox(height: 8);
+                                  return NotificationListener<
+                                    UserScrollNotification
+                                  >(
+                                    onNotification: (n) {
+                                      // Close keyboard and attachment menu on any scroll
+                                      if (n.direction != ScrollDirection.idle) {
+                                        _userScrolledManually = true;
+                                        FocusScope.of(context).unfocus();
+                                        if (_showAttributes) {
+                                          setState(() {
+                                            _showAttributes = false;
+                                          });
                                         }
-                                        return const SizedBox(height: 8);
                                       }
-
-                                      final virtual = index - _kHeaderItems;
-                                      final hasUnread = unreadIdx != null;
-                                      final dividerVirtualIndex = hasUnread
-                                          ? unreadIdx
-                                          : -1;
-                                      if (hasUnread &&
-                                          virtual == dividerVirtualIndex) {
-                                        return Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 16,
+                                      return false;
+                                    },
+                                    child: ScrollablePositionedList.builder(
+                                    itemScrollController: _itemScrollController,
+                                      itemPositionsListener:
+                                          _itemPositionsListener,
+                                    initialScrollIndex: _initialItemIndex.clamp(
+                                            0,
+                                      listItemCount > 0 ? listItemCount - 1 : 0,
                                           ),
-                                          child: Row(
-                                            children: const [
-                                              Expanded(
-                                                child: Divider(thickness: 1),
-                                              ),
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: 12,
-                                                ),
-                                                child: Text(
-                                                  'Unread messages',
-                                                  style: TextStyle(
-                                                    color:
-                                                        AppColors.textTertiary,
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Divider(thickness: 1),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }
-
-                                      final messageIndex =
-                                          hasUnread &&
-                                              virtual > dividerVirtualIndex
-                                          ? virtual - 1
-                                          : virtual;
-                                      if (messageIndex < 0 ||
-                                          messageIndex >= _messages.length) {
-                                        return const SizedBox.shrink();
-                                      }
-
-                                      final msg = _messages[messageIndex];
-                                      final bool isSystemMessage =
-                                          _isSystemMessage(msg.type);
-                                      final bubble = Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 24,
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment: isSystemMessage
-                                              ? CrossAxisAlignment.center
-                                              : msg.isMe
-                                              ? CrossAxisAlignment.end
-                                              : CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: isSystemMessage
-                                                  ? MainAxisAlignment.center
-                                                  : msg.isMe
-                                                  ? MainAxisAlignment.end
-                                                  : MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                if (!msg.isMe &&
-                                                    !isSystemMessage) ...[
-                                                  CircleAvatar(
-                                                    backgroundColor:
-                                                        AppColors.divider,
-                                                    radius: 16,
-                                                    child: Text(
-                                                      _engineerName.isNotEmpty
-                                                          ? _engineerName[0]
-                                                                .toUpperCase()
-                                                          : '?',
-                                                      style: const TextStyle(
-                                                        fontSize: 10,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color: AppColors
-                                                            .textPrimary,
+                                      initialAlignment: _initialAlignment,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                        vertical: AppSpacing.md,
+                                      ),
+                                      itemCount: listItemCount,
+                                      itemBuilder: (context, index) {
+                                        if (index == 0) {
+                                          if (_hasMoreOlder) {
+                                            return _isLoadingOlder
+                                                ? const Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                          vertical: 12,
+                                                        ),
+                                                    child: Center(
+                                                      child: SizedBox(
+                                                        width: 24,
+                                                        height: 24,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                            ),
                                                       ),
                                                     ),
+                                                  )
+                                                : const SizedBox(height: 8);
+                                          }
+                                          return const SizedBox(height: 8);
+                                        }
+
+                                        final virtual = index - _kHeaderItems;
+                                        final hasUnread = unreadIdx != null;
+                                        final dividerVirtualIndex = hasUnread
+                                            ? unreadIdx
+                                            : -1;
+                                        if (hasUnread &&
+                                            virtual == dividerVirtualIndex) {
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 16,
+                                            ),
+                                            child: Row(
+                                              children: const [
+                                                Expanded(
+                                                  child: Divider(thickness: 1),
+                                                ),
+                                                Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: 12,
                                                   ),
-                                                  const SizedBox(width: 8),
-                                                ],
-                                                Flexible(
-                                                  child: _buildMessageBubble(
-                                                    msg,
+                                                  child: Text(
+                                                    'Unread messages',
+                                                    style: TextStyle(
+                                                    color:
+                                                        AppColors.textTertiary,
+                                                      fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                    ),
                                                   ),
+                                                ),
+                                                Expanded(
+                                                  child: Divider(thickness: 1),
                                                 ),
                                               ],
                                             ),
-                                            if (!isSystemMessage)
-                                              Padding(
-                                                padding: EdgeInsets.only(
-                                                  top: 4,
-                                                  left: msg.isMe ? 0 : 40,
-                                                  right: msg.isMe ? 8 : 0,
-                                                ),
-                                                child: Text(
-                                                  DateFormat(
-                                                    'h:mm a',
-                                                  ).format(msg.time),
-                                                  style: const TextStyle(
-                                                    fontSize: 10,
+                                          );
+                                        }
+
+                                        final messageIndex =
+                                            hasUnread &&
+                                                virtual > dividerVirtualIndex
+                                            ? virtual - 1
+                                            : virtual;
+                                        if (messageIndex < 0 ||
+                                            messageIndex >= _messages.length) {
+                                          return const SizedBox.shrink();
+                                        }
+
+                                        final msg = _messages[messageIndex];
+                                        final bool isSystemMessage =
+                                            _isSystemMessage(msg.type);
+                                        final bubble = Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 24,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment: isSystemMessage
+                                                ? CrossAxisAlignment.center
+                                                : msg.isMe
+                                                ? CrossAxisAlignment.end
+                                                : CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                              mainAxisAlignment: isSystemMessage
+                                                    ? MainAxisAlignment.center
+                                                    : msg.isMe
+                                                    ? MainAxisAlignment.end
+                                                    : MainAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  if (!msg.isMe &&
+                                                      !isSystemMessage) ...[
+                                                    CircleAvatar(
+                                                      backgroundColor:
+                                                          AppColors.divider,
+                                                      radius: 16,
+                                                      child: Text(
+                                                        _engineerName.isNotEmpty
+                                                            ? _engineerName[0]
+                                                                  .toUpperCase()
+                                                            : '?',
+                                                        style: const TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: AppColors
+                                                              .textPrimary,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                  ],
+                                                  Flexible(
+                                                    child: _buildMessageBubble(
+                                                      msg,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              if (!isSystemMessage)
+                                                Padding(
+                                                  padding: EdgeInsets.only(
+                                                    top: 4,
+                                                    left: msg.isMe ? 0 : 40,
+                                                    right: msg.isMe ? 8 : 0,
+                                                  ),
+                                                  child: Text(
+                                                    DateFormat(
+                                                      'h:mm a',
+                                                    ).format(msg.time),
+                                                    style: const TextStyle(
+                                                      fontSize: 10,
                                                     color:
                                                         AppColors.textTertiary,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                          ],
-                                        ),
-                                      );
+                                            ],
+                                          ),
+                                        );
 
-                                      final shouldTrack =
-                                          !msg.isMe &&
-                                          msg.id != null &&
-                                          msg.id!.isNotEmpty &&
-                                          !msg.readByMe;
-                                      if (!shouldTrack) return bubble;
+                                        final shouldTrack =
+                                            !msg.isMe &&
+                                            msg.id != null &&
+                                            msg.id!.isNotEmpty &&
+                                            !msg.readByMe;
+                                        if (!shouldTrack) return bubble;
 
-                                      return VisibilityDetector(
+                                        return VisibilityDetector(
                                         key: ValueKey<String>('msg_${msg.id}'),
-                                        onVisibilityChanged: (info) {
-                                          if (!mounted) return;
-                                          if (info.visibleFraction >= 0.6) {
-                                            _onUnreadMessageVisible(
-                                              messageIndex,
-                                              msg,
-                                            );
-                                          }
-                                        },
-                                        child: bubble,
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
+                                          onVisibilityChanged: (info) {
+                                            if (!mounted) return;
+                                            if (info.visibleFraction >= 0.6) {
+                                              _onUnreadMessageVisible(
+                                                messageIndex,
+                                                msg,
+                                              );
+                                            }
+                                          },
+                                          child: bubble,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
                     ),
                     // Overlapping Attachment Menu
                     Positioned(
@@ -2638,45 +2687,60 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
               // Action Sections & Input
               if (!_isPickerOpen)
-                Container(
-                  color: AppColors.surface,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!_isJobCompleted) ...[
-                        if (_isHired && !_isTyping) ...[
-                          ActionChipsSection(
-                            isJobSeeker: _isJobSeeker,
-                            onSendMessage: (text) => _sendMessage(text),
-                            onSendLocation: _handleLocation,
-                            onScheduleTiming: _showScheduleDialog,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ] else if (!hasMessages && !_isHired) ...[
-                          QuickChatSection(
-                            isJobSeeker: _isJobSeeker,
-                            onSendMessage: (text) => _sendMessage(text),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
+                GestureDetector(
+                  onTap: () {
+                    if (_showAttributes) {
+                      setState(() => _showAttributes = false);
+                    }
+                  },
+                  child: Container(
+                    color: const Color(0xFFF4F4F4),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!_isJobCompleted) ...[
+                          if (_isHired && !_isTyping) ...[
+                            ActionChipsSection(
+                              isJobSeeker: _isJobSeeker,
+                              onSendMessage: (text) => _sendMessage(text),
+                              onSendLocation: _handleLocation,
+                              onScheduleTiming: _showScheduleDialog,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ] else if (!hasMessages && !_isHired) ...[
+                            QuickChatSection(
+                              isJobSeeker: _isJobSeeker,
+                              onSendMessage: (text) => _sendMessage(text),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                         ],
-                      ],
 
-                      ChatInputField(
-                        controller: _textController,
-                        onSendMessage: (text) => _sendMessage(text),
+                        ChatInputField(
+                          controller: _textController,
+                          onSendMessage: (text) => _sendMessage(text),
                         onToggleAttachments: () =>
                             setState(() => _showAttributes = !_showAttributes),
-                        onCameraTap: _handleCamera,
-                        isTyping: _isTyping,
-                        showAttachments: _showAttributes,
-                      ),
+                          onCameraTap: _handleCamera,
+                          isTyping: _isTyping,
+                          showAttachments: _showAttributes,
+                          onTap: () {
+                            if (_showAttributes) {
+                              setState(() => _showAttributes = false);
+                            }
+                          },
+                        ),
 
-                      SizedBox(
-                        height: MediaQuery.of(context).viewInsets.bottom > 0
-                            ? 0
-                            : 20,
-                      ),
-                    ],
+                        SafeArea(
+                          top: false,
+                          child: SizedBox(
+                            height: MediaQuery.of(context).viewInsets.bottom > 0
+                                ? 0
+                                : 10,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],

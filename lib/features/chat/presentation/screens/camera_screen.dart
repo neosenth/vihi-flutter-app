@@ -141,21 +141,53 @@ class _CameraScreenState extends State<CameraScreen>
     _selectedCameraIndex = (_selectedCameraIndex + 1) % _cameras.length;
     await _controller?.dispose();
     _controller = null;
+    setState(() {
+      _flashMode = FlashMode.off;
+    });
     _initializeCamera();
   }
 
-  void _toggleFlash() {
-    if (_controller == null) return;
-    setState(() {
+  Future<void> _toggleFlash() async {
+    if (_controller == null || !_controller!.value.isInitialized) return;
+
+    FlashMode nextMode;
+    if (_isPhotoMode) {
+      // Photo modes: off -> always -> auto -> off
       if (_flashMode == FlashMode.off) {
-        _flashMode = FlashMode.always;
+        nextMode = FlashMode.always;
       } else if (_flashMode == FlashMode.always) {
-        _flashMode = FlashMode.auto;
+        nextMode = FlashMode.auto;
       } else {
-        _flashMode = FlashMode.off;
+        nextMode = FlashMode.off;
       }
-      _controller!.setFlashMode(_flashMode);
-    });
+    } else {
+      // Video modes: off -> torch -> off (Torch is needed to keep the light on for video)
+      if (_flashMode == FlashMode.off ||
+          _flashMode == FlashMode.auto ||
+          _flashMode == FlashMode.always) {
+        nextMode = FlashMode.torch;
+      } else {
+        nextMode = FlashMode.off;
+      }
+    }
+
+    try {
+      await _controller!.setFlashMode(nextMode);
+      setState(() {
+        _flashMode = nextMode;
+      });
+    } catch (e) {
+      debugPrint('Error setting flash mode: $e');
+      // If torch fails/not supported, try always
+      if (nextMode == FlashMode.torch) {
+        try {
+          await _controller!.setFlashMode(FlashMode.always);
+          setState(() {
+            _flashMode = FlashMode.always;
+          });
+        } catch (_) {}
+      }
+    }
   }
 
   void _startTimer() {
@@ -353,15 +385,22 @@ class _CameraScreenState extends State<CameraScreen>
                     )
                   else
                     const SizedBox(width: 40),
-                  _circleButton(
-                    onTap: _toggleFlash,
-                    icon: _flashMode == FlashMode.off
-                        ? Iconsax.flash_1_copy
-                        : (_flashMode == FlashMode.always
-                              ? Iconsax.flash_copy
-                              : Iconsax.flash_slash_copy),
-                    size: 24,
-                  ),
+                  if (_cameras.isNotEmpty &&
+                      _cameras[_selectedCameraIndex].lensDirection !=
+                          CameraLensDirection.front)
+                    _circleButton(
+                      onTap: _toggleFlash,
+                      icon:
+                          (_flashMode == FlashMode.always ||
+                              _flashMode == FlashMode.torch)
+                          ? Iconsax.flash_copy
+                          : (_flashMode == FlashMode.auto
+                                ? Iconsax.flash_slash_copy
+                                : Iconsax.flash_1_copy),
+                      size: 24,
+                    )
+                  else
+                    const SizedBox(width: 48), // Spacer to maintain alignment
                 ],
               ),
             ),
@@ -485,6 +524,7 @@ class _CameraScreenState extends State<CameraScreen>
                                   backgroundColor: Colors.transparent,
                                   builder: (context) => ChatMediaPicker(
                                     skipPreview: true,
+                                    showCameraTile: false,
                                     onSend:
                                         (
                                           assets,

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -54,7 +53,6 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
   final PageController _pageController = PageController();
   late List<XFile> _files;
   int _currentIndex = 0;
-  bool _isExporting = false;
   final Map<int, Completer<void>> _exportCompleters = {};
 
   // Track active thumbnail generations to prevent redundant work
@@ -64,6 +62,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
   // Cache configs to prevent recreation
   final Map<int, ProImageEditorConfigs> _editorConfigs = {};
   final Map<int, bool> _hasFullThumbnails = {};
+  final Map<int, String> _futurePaths = {};
 
   @override
   void initState() {
@@ -335,17 +334,24 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
   }
 
   Future<void> _onSend() async {
-    if (_isExporting) return;
+    final List<String> captions = List<String>.generate(
+      _files.length,
+      (index) => _captionControllers[index]?.text ?? '',
+    );
 
-    final List<Future<void>> waitFutures = [];
+    final tempDir = await getTemporaryDirectory();
+
+    final List<XFile> resultFiles = List.from(_files);
+    final List<Future<void>> imageWaitFutures = [];
 
     // Trigger export for all modified editors
     for (int i = 0; i < _files.length; i++) {
       final editor = _editorKeys[i]?.currentState;
+      final file = _files[i];
       final isVideo =
-          _files[i].path.toLowerCase().endsWith('.mp4') ||
-          _files[i].path.toLowerCase().endsWith('.mov') ||
-          _files[i].path.toLowerCase().endsWith('.avi');
+          file.path.toLowerCase().endsWith('.mp4') ||
+          file.path.toLowerCase().endsWith('.mov') ||
+          file.path.toLowerCase().endsWith('.avi');
 
       bool needsExport = false;
       if (editor != null && editor.canUndo) {
@@ -355,39 +361,64 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       }
 
       if (needsExport && editor != null) {
+        // Pre-calculate the path where the media WILL be saved
+        final fileName = file.path.split('/').last;
+        final nameWithoutExt = fileName.contains('.')
+            ? fileName.substring(0, fileName.lastIndexOf('.'))
+            : fileName;
+        final timestamp = DateTime.now().millisecondsSinceEpoch;
+        final ext = isVideo ? 'mp4' : 'jpg';
+        final futurePath =
+            '${tempDir.path}/${nameWithoutExt}_edited_${timestamp}_$i.$ext';
+
+        _futurePaths[i] = futurePath;
+
+        // Register a completer with the tracker so ChatScreen knows to wait for this path
         final completer = Completer<void>();
         _exportCompleters[i] = completer;
-        waitFutures.add(completer.future);
+        MediaExportTracker.register(futurePath, completer.future);
+
+        // Update the result file path immediately so ChatScreen receives the target path
+        resultFiles[i] = XFile(futurePath);
+
+        // For images, use the original as a temporary thumbnail while rendering
+        if (!isVideo) {
+          _videoThumbPaths[i] = file.path;
+          imageWaitFutures.add(completer.future);
+        }
+
+        // Trigger the export task.
         editor.doneEditing();
       }
     }
 
-    if (waitFutures.isNotEmpty) {
-      if (mounted) setState(() => _isExporting = true);
+    if (imageWaitFutures.isNotEmpty) {
+      debugPrint(
+        '[MediaPreview] Waiting for ${imageWaitFutures.length} images...',
+      );
       try {
         await Future.wait(
-          waitFutures,
-        ).timeout(const Duration(minutes: 5), onTimeout: () => []);
+          imageWaitFutures,
+        ).timeout(const Duration(seconds: 5), onTimeout: () => []);
       } catch (e) {
-        debugPrint('Error during batch export: $e');
-      } finally {
-        if (mounted) {
-          setState(() => _isExporting = false);
-        }
+        debugPrint('[MediaPreview] Image export wait error/timeout: $e');
       }
     }
 
     if (mounted) {
-      final captions = List<String>.generate(
-        _files.length,
-        (index) => _captionControllers[index]?.text ?? '',
+      debugPrint(
+        '[MediaPreview] Popping with ${resultFiles.length} files. Tracks: ${_futurePaths.values}',
       );
-      context.pop({
-        'files': _files,
-        'captions': captions,
-        'videoThumbnails': _videoThumbPaths,
-        'source': widget.source,
-      });
+      // Give the editors a tiny moment to acknowledge doneEditing() before disposition
+      await Future.delayed(const Duration(milliseconds: 100));
+      if (mounted) {
+        context.pop({
+          'files': resultFiles,
+          'captions': captions,
+          'videoThumbnails': _videoThumbPaths,
+          'source': widget.source,
+        });
+      }
     }
   }
 
@@ -497,9 +528,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                           ),
                           onImageEditingComplete: (bytes) async {
                             try {
-                              final tempDir = await getTemporaryDirectory();
                               final path =
-                                  '${tempDir.path}/edited_${DateTime.now().millisecondsSinceEpoch}.jpg';
+                                  _futurePaths[index] ??
+                                  '${(await getTemporaryDirectory()).path}/edited_${DateTime.now().millisecondsSinceEpoch}.jpg';
                               await File(path).writeAsBytes(bytes);
                               if (mounted) {
                                 setState(() {
@@ -1055,23 +1086,6 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
               );
             },
           ),
-          if (_isExporting)
-            Container(
-              color: Colors.black54,
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(height: 16),
-                    Text(
-                      'Rendering media...',
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -1418,6 +1432,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           ? fileName.substring(0, fileName.lastIndexOf('.'))
           : fileName;
       final newPath =
+          _futurePaths[index] ??
           '${tempDir.path}/${nameWithoutExt}_edited_${DateTime.now().millisecondsSinceEpoch}.mp4';
 
       final exportTaskId = 'export_${DateTime.now().millisecondsSinceEpoch}';
@@ -1583,9 +1598,6 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           debugPrint('Error generating high-res original thumb: $e');
         }
       }
-
-      // Register for background tracking
-      MediaExportTracker.register(resultPath, Future.value());
 
       // Update file list with the target path after render is done
       _files[index] = XFile(resultPath);
