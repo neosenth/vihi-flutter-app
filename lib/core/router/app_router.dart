@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:camera/camera.dart';
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
@@ -27,7 +28,9 @@ import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.d
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/chat_media_preview_screen.dart';
+import '../../features/chat/presentation/screens/media_preview_screen.dart';
 import '../../features/chat/presentation/screens/chat_location_picker_screen.dart';
+import '../../features/chat/presentation/screens/camera_screen.dart';
 import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
@@ -613,6 +616,46 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const ChatLocationPickerScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.camera,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final isAddingMore = extra?['isAddingMore'] as bool? ?? false;
+          final initialSelectedPaths =
+              (extra?['initialSelectedPaths'] as List?)?.cast<String>() ??
+              const [];
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: CameraScreen(
+              isAddingMore: isAddingMore,
+              initialSelectedPaths: initialSelectedPaths,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.mediaPreview,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final files = (extra?['files'] as List?)?.cast<XFile>() ?? [];
+          final isDocument = extra?['isDocument'] as bool? ?? false;
+          final source =
+              extra?['source'] as MediaPreviewSource? ??
+              MediaPreviewSource.gallery;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: MediaPreviewScreen(
+              files: files,
+              isDocument: isDocument,
+              source: source,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.chatMediaPreview,

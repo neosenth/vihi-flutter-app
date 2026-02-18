@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/constants/app_spacing.dart';
 
 class ChatInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -10,6 +9,7 @@ class ChatInputField extends StatelessWidget {
   final VoidCallback onCameraTap;
   final bool isTyping;
   final bool showAttachments;
+  final VoidCallback? onTap;
 
   const ChatInputField({
     super.key,
@@ -19,37 +19,45 @@ class ChatInputField extends StatelessWidget {
     required this.onCameraTap,
     required this.isTyping,
     required this.showAttachments,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: const BoxDecoration(color: AppColors.surface),
+      height: 48,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: const BoxDecoration(color: Color(0xFFF4F4F4)),
       child: Row(
         children: [
           // Attachment Icon
           GestureDetector(
             onTap: onToggleAttachments,
-            child: Icon(
-              Iconsax.attach_circle_copy,
-              color: showAttachments
-                  ? AppColors.primary
-                  : AppColors.textPrimary,
-              size: 24,
+            child: Container(
+              width: 48,
+              height: 48,
+              padding: const EdgeInsets.all(8),
+              child: Transform.rotate(
+                angle: -0.7854, // -45 degrees in radians
+                child: Icon(
+                  Iconsax.paperclip_2_copy,
+                  color: showAttachments
+                      ? AppColors.primary
+                      : const Color(0xFF292D32),
+                  size: 32,
+                ),
+              ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: 4),
 
           // Text Input
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFFE0E0E0)),
               ),
               child: TextField(
                 controller: controller,
@@ -65,8 +73,8 @@ class ChatInputField extends StatelessWidget {
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                    horizontal: 12,
+                    vertical: 8,
                   ),
                   suffixIcon: !isTyping
                       ? const Icon(
@@ -77,11 +85,12 @@ class ChatInputField extends StatelessWidget {
                       : null,
                 ),
                 onSubmitted: onSendMessage,
+                onTap: onTap,
               ),
             ),
           ),
 
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: 4),
 
           if (isTyping) ...[
             // Orange Send Button when typing
@@ -90,14 +99,19 @@ class ChatInputField extends StatelessWidget {
               child: Container(
                 width: 48,
                 height: 48,
+                padding: const EdgeInsets.all(6),
                 decoration: const BoxDecoration(
                   color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Iconsax.send_2_copy,
-                  color: Colors.white,
-                  size: 24,
+                alignment: Alignment.center,
+                child: Transform.rotate(
+                  angle: 0.7854,
+                  child: const Icon(
+                    Iconsax.send_2_copy,
+                    color: Colors.white,
+                    size: 32,
+                  ),
                 ),
               ),
             ),
@@ -105,10 +119,16 @@ class ChatInputField extends StatelessWidget {
             // Camera Icon
             GestureDetector(
               onTap: onCameraTap,
-              child: const Icon(
-                Iconsax.camera_copy,
-                color: AppColors.textPrimary,
-                size: 24,
+              child: Container(
+                width: 48,
+                height: 48,
+                padding: const EdgeInsets.all(6),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Iconsax.camera_copy,
+                  color: Color(0xFF292D32),
+                  size: 32,
+                ),
               ),
             ),
           ],
@@ -136,17 +156,12 @@ class AttachmentMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 0),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: 37, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.radiusLg),
-        ),
-        border: const Border(
-          top: BorderSide(color: AppColors.border),
-          left: BorderSide(color: AppColors.border),
-          right: BorderSide(color: AppColors.border),
-        ),
+        color: const Color(
+          0xFFF4F4F4,
+        ), // Updated background color to match Figma
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -156,10 +171,10 @@ class AttachmentMenu extends StatelessWidget {
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildAttachmentOption(
-            icon: Iconsax.gallery_copy,
+            icon: Iconsax.gallery,
             color: AppColors.success,
             label: 'Gallery',
             onTap: () {
@@ -168,19 +183,19 @@ class AttachmentMenu extends StatelessWidget {
             },
           ),
           _buildAttachmentOption(
-            icon: Iconsax.camera_copy,
+            icon: Iconsax.camera,
             color: AppColors.iconSecondary,
             label: 'Camera',
             onTap: onCameraTap,
           ),
           _buildAttachmentOption(
-            icon: Iconsax.location_copy,
-            color: AppColors.success,
+            icon: Iconsax.location,
+            color: const Color(0xFF09CE9C),
             label: 'Location',
             onTap: onLocationTap,
           ),
           _buildAttachmentOption(
-            icon: Iconsax.document_copy,
+            icon: Iconsax.document,
             color: AppColors.info,
             label: 'File',
             onTap: onFileTap,
@@ -202,22 +217,27 @@ class AttachmentMenu extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(100),
+              // border: Border.all(color: AppColors.border), // Removed to match screenshot which shows no border
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
+
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: Icon(
+              icon,
+              color: color,
+              size: 36,
+            ), // Updated icon size to 36
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: 10),
           Text(
             label,
             style: const TextStyle(

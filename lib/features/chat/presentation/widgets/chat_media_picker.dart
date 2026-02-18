@@ -27,9 +27,11 @@ class ChatMediaPicker extends StatefulWidget {
     required this.onCancel,
     this.skipPreview = false,
     this.initialSelectedPaths = const [],
+    this.showCameraTile = true,
   });
 
   final List<String> initialSelectedPaths;
+  final bool showCameraTile;
 
   @override
   State<ChatMediaPicker> createState() => _ChatMediaPickerState();
@@ -284,12 +286,17 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                     ),
                   ),
                   const Spacer(),
+                  const SizedBox(width: 60),
+                  /*
                   SizedBox(
                     width: 60,
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
                         onTap: () => setState(() => _isHd = !_isHd),
+                        // Note: The HD toggle currently only updates the UI state.
+                        // Actual high-quality vs compressed logic is not yet implemented
+                        // in the message sending process.
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 4,
@@ -318,6 +325,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                       ),
                     ),
                   ),
+                  */
                 ],
               ),
             ),
@@ -332,130 +340,132 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                         ? CustomScrollView(
                             slivers: [
                               // Special Hero Row: 1x2 Camera Tile + 4 square Photo Tiles
-                              SliverPadding(
-                                padding: const EdgeInsets.all(2),
-                                sliver: SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 2),
-                                    child: LayoutBuilder(
-                                      builder: (context, constraints) {
-                                        final double totalWidth =
-                                            constraints.maxWidth;
-                                        final double tileWidth =
-                                            (totalWidth - 4) / 3;
-                                        // Square tiles for the main grid
-                                        final double tileHeight = tileWidth;
+                              if (_isPhotoSelected && widget.showCameraTile)
+                                SliverPadding(
+                                  padding: const EdgeInsets.all(2),
+                                  sliver: SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 2),
+                                      child: LayoutBuilder(
+                                        builder: (context, constraints) {
+                                          final double totalWidth =
+                                              constraints.maxWidth;
+                                          final double tileWidth =
+                                              (totalWidth - 4) / 3;
+                                          // Square tiles for the main grid
+                                          final double tileHeight = tileWidth;
 
-                                        return Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            // 1x2 CAMERA TILE (Large Portrait)
-                                            GestureDetector(
-                                              onTap: () async {
-                                                final result = await context
-                                                    .push(AppRoutes.camera);
-                                                if (result != null && mounted) {
-                                                  if (result is Map) {
-                                                    final files =
-                                                        (result['files']
-                                                                as List)
-                                                            .cast<XFile>();
-                                                    final caption =
-                                                        result['caption']
-                                                            as String? ??
-                                                        '';
-                                                    widget.onSend(
-                                                      files,
-                                                      caption,
-                                                      _isHd,
-                                                      null,
-                                                      result['videoThumbnails']
+                                          return Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              // 1x2 CAMERA TILE (Large Portrait)
+                                              GestureDetector(
+                                                onTap: () async {
+                                                  final result = await context
+                                                      .push(AppRoutes.camera);
+                                                  if (result != null &&
+                                                      mounted) {
+                                                    if (result is Map) {
+                                                      final files =
+                                                          (result['files']
+                                                                  as List)
+                                                              .cast<XFile>();
+                                                      final caption =
+                                                          result['caption']
+                                                              as String? ??
+                                                          '';
+                                                      widget.onSend(
+                                                        files,
+                                                        caption,
+                                                        _isHd,
+                                                        null,
+                                                        result['videoThumbnails']
                                                           as Map<int, String>?,
-                                                    );
-                                                  } else if (result
-                                                      is List<XFile>) {
-                                                    _syncSelectedAssetsWithFiles(
-                                                      result,
-                                                    );
+                                                      );
+                                                    } else if (result
+                                                        is List<XFile>) {
+                                                      _syncSelectedAssetsWithFiles(
+                                                        result,
+                                                      );
+                                                    }
                                                   }
-                                                }
-                                              },
-                                              child: Container(
-                                                width: tileWidth,
-                                                height: tileHeight * 2 + 2,
+                                                },
+                                                child: Container(
+                                                  width: tileWidth,
+                                                  height: tileHeight * 2 + 2,
                                                 color: const Color(0xFF4A4A4A),
-                                                child: Stack(
-                                                  children: [
-                                                    Positioned(
-                                                      top: 10,
-                                                      right: 10,
-                                                      child: Icon(
-                                                        Iconsax
-                                                            .record_circle_copy,
-                                                        color: Colors.white,
-                                                        size: 24,
+                                                  child: Stack(
+                                                    children: [
+                                                      Positioned(
+                                                        top: 10,
+                                                        right: 10,
+                                                        child: Icon(
+                                                          Iconsax
+                                                              .record_circle_copy,
+                                                          color: Colors.white,
+                                                          size: 24,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 2),
+                                              // Column 2
+                                              Column(
+                                                children: [
+                                                  if (_assets.isNotEmpty)
+                                                    SizedBox(
+                                                      width: tileWidth,
+                                                      height: tileHeight,
+                                                      child: _buildPhotoTile(
+                                                        _assets[0],
+                                                      ),
+                                                    ),
+                                                  if (_assets.length > 2) ...[
+                                                    const SizedBox(height: 2),
+                                                    SizedBox(
+                                                      width: tileWidth,
+                                                      height: tileHeight,
+                                                      child: _buildPhotoTile(
+                                                        _assets[2],
                                                       ),
                                                     ),
                                                   ],
-                                                ),
+                                                ],
                                               ),
-                                            ),
-                                            const SizedBox(width: 2),
-                                            // Column 2
-                                            Column(
-                                              children: [
-                                                if (_assets.isNotEmpty)
-                                                  SizedBox(
-                                                    width: tileWidth,
-                                                    height: tileHeight,
-                                                    child: _buildPhotoTile(
-                                                      _assets[0],
+                                              const SizedBox(width: 2),
+                                              // Column 3
+                                              Column(
+                                                children: [
+                                                  if (_assets.length > 1)
+                                                    SizedBox(
+                                                      width: tileWidth,
+                                                      height: tileHeight,
+                                                      child: _buildPhotoTile(
+                                                        _assets[1],
+                                                      ),
                                                     ),
-                                                  ),
-                                                if (_assets.length > 2) ...[
-                                                  const SizedBox(height: 2),
-                                                  SizedBox(
-                                                    width: tileWidth,
-                                                    height: tileHeight,
-                                                    child: _buildPhotoTile(
-                                                      _assets[2],
+                                                  if (_assets.length > 3) ...[
+                                                    const SizedBox(height: 2),
+                                                    SizedBox(
+                                                      width: tileWidth,
+                                                      height: tileHeight,
+                                                      child: _buildPhotoTile(
+                                                        _assets[3],
+                                                      ),
                                                     ),
-                                                  ),
+                                                  ],
                                                 ],
-                                              ],
-                                            ),
-                                            const SizedBox(width: 2),
-                                            // Column 3
-                                            Column(
-                                              children: [
-                                                if (_assets.length > 1)
-                                                  SizedBox(
-                                                    width: tileWidth,
-                                                    height: tileHeight,
-                                                    child: _buildPhotoTile(
-                                                      _assets[1],
-                                                    ),
-                                                  ),
-                                                if (_assets.length > 3) ...[
-                                                  const SizedBox(height: 2),
-                                                  SizedBox(
-                                                    width: tileWidth,
-                                                    height: tileHeight,
-                                                    child: _buildPhotoTile(
-                                                      _assets[3],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
-                                          ],
-                                        );
-                                      },
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
 
                               // Remaining Grid (3 Columns, Square)
                               SliverPadding(
@@ -472,7 +482,12 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                                       ),
                                   delegate: SliverChildBuilderDelegate(
                                     (context, index) {
-                                      final assetIndex = index + 4;
+                                      final bool shouldShowHero =
+                                          _isPhotoSelected &&
+                                          widget.showCameraTile;
+                                      final assetIndex = shouldShowHero
+                                          ? index + 4
+                                          : index;
                                       if (assetIndex < _assets.length) {
                                         return _buildPhotoTile(
                                           _assets[assetIndex],
@@ -480,9 +495,13 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                                       }
                                       return null;
                                     },
-                                    childCount: _assets.length > 4
-                                        ? _assets.length - 4
-                                        : 0,
+                                    childCount:
+                                        (_isPhotoSelected &&
+                                            widget.showCameraTile)
+                                        ? (_assets.length > 4
+                                              ? _assets.length - 4
+                                              : 0)
+                                        : _assets.length,
                                   ),
                                 ),
                               ),
@@ -749,7 +768,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                               widget.onSend(
                                 xFiles,
                                 _captionController.text,
-                                _isHd,
+                                false, // _isHd commented out as it's not functional
                                 null,
                                 null,
                               );
