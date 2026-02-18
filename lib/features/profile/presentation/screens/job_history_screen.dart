@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../app.dart';
+import '../../../job/data/repositories/job_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -31,15 +35,18 @@ class JobHistoryEntry {
   });
 }
 
-class JobHistoryScreen extends StatefulWidget {
+class JobHistoryScreen extends ConsumerStatefulWidget {
   const JobHistoryScreen({super.key});
 
   @override
-  State<JobHistoryScreen> createState() => _JobHistoryScreenState();
+  ConsumerState<JobHistoryScreen> createState() => _JobHistoryScreenState();
 }
 
-class _JobHistoryScreenState extends State<JobHistoryScreen> {
+class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
   JobHistoryFilter _selectedFilter = JobHistoryFilter.all;
+  List<JobHistoryEntry> _jobs = [];
+  bool _loading = true;
+  String? _error;
 
   static const Color _orangeAccent = Color(0xFFF16D34);
   static const Color _topBarBg = Color(0xFFE5DDEB);
@@ -52,40 +59,80 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
   static const Color _regularBg = Color(0xFFE8F4FD);
   static const Color _regularText = Color(0xFF2196F3);
 
-  final List<JobHistoryEntry> _jobs = [
-    JobHistoryEntry(
-      id: '1',
-      title: 'Switchboard Repair',
-      providerName: 'Rohit Sharma',
-      urgency: JobUrgency.urgent,
-      date: '15 Dec 2025',
-      rating: 4.0,
-    ),
-    JobHistoryEntry(
-      id: '2',
-      title: 'AC Wiring Checkup',
-      providerName: 'Rohit Sharma',
-      urgency: JobUrgency.regular,
-      date: '14 Nov 2025',
-      rating: 5.0,
-    ),
-    JobHistoryEntry(
-      id: '3',
-      title: 'Fan Repairing',
-      providerName: 'Rohit Sharma',
-      urgency: JobUrgency.urgent,
-      date: '10 Nov 2025',
-      rating: 3.0,
-    ),
-    JobHistoryEntry(
-      id: '4',
-      title: 'Switchboard Check',
-      providerName: 'Rohit Sharma',
-      urgency: JobUrgency.regular,
-      date: '5 Nov 2025',
-      rating: 4.5,
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadJobs();
+  }
+
+  Future<void> _loadJobs() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final repo = ref.read(jobRepositoryProvider);
+    final statusFilter = _selectedFilter == JobHistoryFilter.completed
+        ? 'completed'
+        : null;
+    final result = await repo.listMyPostedJobs(
+      statusFilter: statusFilter,
+      page: 1,
+      pageSize: 50,
+    );
+    if (!mounted) return;
+    if (result.isSuccess && result.data != null) {
+      final response = result.data as jobv1.ListMyPostedJobsResponse;
+      final all = response.jobs.map(_jobToEntry).toList();
+      List<JobHistoryEntry> filtered = all;
+      if (_selectedFilter == JobHistoryFilter.thisMonth) {
+        final now = DateTime.now();
+        final startOfMonth = DateTime(now.year, now.month, 1);
+        filtered = all.where((e) {
+          final d = _parseDate(e.date);
+          return d != null && !d.isBefore(startOfMonth);
+        }).toList();
+      }
+      setState(() {
+        _jobs = filtered;
+        _loading = false;
+        _error = null;
+      });
+    } else {
+      setState(() {
+        _jobs = [];
+        _loading = false;
+        _error = result.error ?? 'Failed to load jobs';
+      });
+    }
+  }
+
+  static JobHistoryEntry _jobToEntry(jobv1.Job job) {
+    final createdAtSec = job.createdAt.toInt();
+    final date = createdAtSec > 0
+        ? DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000)
+        : DateTime.now();
+    final dateStr = DateFormat('d MMM yyyy').format(date);
+    final urgency = job.urgency == jobv1.JobUrgency.JOB_URGENCY_URGENT
+        ? JobUrgency.urgent
+        : JobUrgency.regular;
+    final providerName = job.hiredUserId.isNotEmpty ? 'Hired' : '—';
+    return JobHistoryEntry(
+      id: job.id,
+      title: job.title.isNotEmpty ? job.title : 'Job',
+      providerName: providerName,
+      urgency: urgency,
+      date: dateStr,
+      rating: 0.0,
+    );
+  }
+
+  static DateTime? _parseDate(String dateStr) {
+    try {
+      return DateFormat('d MMM yyyy').parse(dateStr);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +171,10 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
                   _FilterPill(
                     label: 'All',
                     isSelected: _selectedFilter == JobHistoryFilter.all,
-                    onTap: () =>
-                        setState(() => _selectedFilter = JobHistoryFilter.all),
+                    onTap: () {
+                      setState(() => _selectedFilter = JobHistoryFilter.all);
+                      _loadJobs();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -134,9 +183,10 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
                   _FilterPill(
                     label: 'This Month',
                     isSelected: _selectedFilter == JobHistoryFilter.thisMonth,
-                    onTap: () => setState(
-                      () => _selectedFilter = JobHistoryFilter.thisMonth,
-                    ),
+                    onTap: () {
+                      setState(() => _selectedFilter = JobHistoryFilter.thisMonth);
+                      _loadJobs();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -145,9 +195,10 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
                   _FilterPill(
                     label: 'Completed',
                     isSelected: _selectedFilter == JobHistoryFilter.completed,
-                    onTap: () => setState(
-                      () => _selectedFilter = JobHistoryFilter.completed,
-                    ),
+                    onTap: () {
+                      setState(() => _selectedFilter = JobHistoryFilter.completed);
+                      _loadJobs();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -157,32 +208,66 @@ class _JobHistoryScreenState extends State<JobHistoryScreen> {
             ),
             // Job cards list
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.pagePaddingHorizontal,
-                  right: AppSpacing.pagePaddingHorizontal,
-                  bottom: AppSpacing.xl,
-                ),
-                itemCount: _jobs.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _JobHistoryCard(
-                      entry: _jobs[index],
-                      orangeAccent: _orangeAccent,
-                      textTitle: _textTitle,
-                      textBody: _textBody,
-                      dividerColor: _dividerColor,
-                      urgentBg: _urgentBg,
-                      regularBg: _regularBg,
-                      regularText: _regularText,
-                      onViewDetails: () {
-                        // Navigate to job details when implemented
-                      },
-                    ),
-                  );
-                },
-              ),
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: _textBody),
+                                ),
+                                const SizedBox(height: 16),
+                                TextButton(
+                                  onPressed: _loadJobs,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : _jobs.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No jobs yet.',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: _textMuted,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.only(
+                                left: AppSpacing.pagePaddingHorizontal,
+                                right: AppSpacing.pagePaddingHorizontal,
+                                bottom: AppSpacing.xl,
+                              ),
+                              itemCount: _jobs.length,
+                              itemBuilder: (context, index) {
+                                final entry = _jobs[index];
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _JobHistoryCard(
+                                    entry: entry,
+                                    orangeAccent: _orangeAccent,
+                                    textTitle: _textTitle,
+                                    textBody: _textBody,
+                                    dividerColor: _dividerColor,
+                                    urgentBg: _urgentBg,
+                                    regularBg: _regularBg,
+                                    regularText: _regularText,
+                                    onViewDetails: () => context.push(
+                                      AppRoutes.jobDetailWith(entry.id),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
             ),
           ],
         ),

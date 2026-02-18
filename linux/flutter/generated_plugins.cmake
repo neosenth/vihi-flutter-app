@@ -10,6 +10,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   pro_video_editor
   record_linux
   url_launcher_linux
+  video_cache_server
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

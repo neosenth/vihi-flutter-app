@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../feed/data/repositories/feed_repository.dart';
+import '../../../video_player/core/platform_video_snapshot_cache.dart';
 
 /// Page size for paginated user videos (grid + player load-more).
 const int kUserVideosPageSize = 10;
@@ -50,15 +51,35 @@ class UserVideosListState {
 class UserVideosListNotifier extends Notifier<UserVideosListState> {
   UserVideosListNotifier(this.userId);
   final String userId;
+  bool _bootstrapped = false;
 
   @override
   UserVideosListState build() {
     if (userId.isEmpty) return const UserVideosListState();
-    _loadInitial(userId);
+    if (!_bootstrapped) {
+      _bootstrapped = true;
+      _bootstrap();
+    }
     return const UserVideosListState(isLoading: true);
   }
 
-  Future<void> _loadInitial(String creatorId) async {
+  Future<void> _bootstrap() async {
+    final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
+    final cached = await snapshotCache.getProfileVideos(userId);
+    final hydrated = cached.isNotEmpty;
+    if (hydrated) {
+      state = state.copyWith(
+        videos: cached,
+        page: 2,
+        hasMore: true,
+        isLoading: false,
+        error: null,
+      );
+    }
+    await _loadInitialInternal(userId);
+  }
+
+  Future<void> _loadInitialInternal(String creatorId) async {
     final repository = ref.read(feedRepositoryProvider);
     final result = await repository.getCreatorFeed(
       creatorId: creatorId,
@@ -69,14 +90,15 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     if (result.isSuccess && result.data != null) {
       final list = result.data!.videos;
       final pagination = result.data!.pagination;
-      final hasNext =
-          pagination?.hasNext ?? (list.length >= kUserVideosPageSize);
+      final hasNext = pagination.hasNext;
       state = UserVideosListState(
         videos: list,
         page: 2,
         hasMore: hasNext,
         isLoading: false,
       );
+      final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
+      await snapshotCache.putProfileVideos(userId, list);
     } else {
       state = UserVideosListState(
         isLoading: false,
@@ -91,8 +113,8 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       state = const UserVideosListState();
       return;
     }
-    state = state.copyWith(isLoading: true, error: null);
-    await _loadInitial(userId);
+    state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
+    await _loadInitialInternal(userId);
   }
 
   /// Appends the next page. Call when user scrolls near end (e.g. index >= length - 4).
@@ -112,20 +134,40 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     if (result.isSuccess && result.data != null) {
       final newVideos = result.data!.videos;
       final pagination = result.data!.pagination;
-      final hasNext =
-          pagination?.hasNext ?? (newVideos.length >= kUserVideosPageSize);
+      final hasNext = pagination.hasNext;
+      final merged = _appendWithDedupe(state.videos, newVideos);
       state = state.copyWith(
-        videos: [...state.videos, ...newVideos],
+        videos: merged,
         page: state.page + 1,
         hasMore: hasNext,
         isLoadingMore: false,
       );
+      final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
+      await snapshotCache.putProfileVideos(userId, merged);
     } else {
       state = state.copyWith(
         isLoadingMore: false,
         error: result.error ?? 'Failed to load more',
       );
     }
+  }
+
+  static List<feedv1.FeedVideo> _appendWithDedupe(
+    List<feedv1.FeedVideo> existing,
+    List<feedv1.FeedVideo> incoming,
+  ) {
+    if (existing.isEmpty) return incoming;
+    final seen = <String>{};
+    final out = <feedv1.FeedVideo>[];
+    for (final v in existing) {
+      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      out.add(v);
+    }
+    for (final v in incoming) {
+      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      out.add(v);
+    }
+    return out;
   }
 }
 

@@ -60,10 +60,11 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       await _player.play();
       if (mounted) setState(() => _initialized = true);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = e.toString();
         });
+      }
     }
   }
 

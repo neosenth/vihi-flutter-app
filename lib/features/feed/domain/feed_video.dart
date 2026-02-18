@@ -17,6 +17,37 @@ class CreatorSummary {
   final bool isVerified;
 }
 
+/// Job summary for feed (when video is a job). From feed API JobSummary.
+class FeedJobSummary {
+  const FeedJobSummary({
+    required this.jobId,
+    this.title = '',
+    this.tags = const [],
+    this.budgetMin = 0,
+    this.budgetMax = 0,
+    this.currency = '',
+    this.jobStatus = '',
+    this.bidCount = 0,
+    this.jobType = '',
+    this.locationName = '',
+    this.deadline = 0,
+    this.urgency = '',
+  });
+
+  final String jobId;
+  final String title;
+  final List<String> tags;
+  final int budgetMin;
+  final int budgetMax;
+  final String currency;
+  final String jobStatus;
+  final int bidCount;
+  final String jobType;
+  final String locationName;
+  final int deadline;
+  final String urgency;
+}
+
 /// Domain model for a single video in the feed.
 /// Playback URLs are resolved asynchronously via [FeedPlaybackResolver].
 /// Creator display (username, avatar) is resolved by [creatorId] via GetUserSummaries + cache.
@@ -26,6 +57,7 @@ class FeedVideo {
   /// Creator user ID; use with GetUserSummaries (or creator resolver) to get username/avatar.
   final String creatorId;
   final String? hlsUrl;
+  final String? localFilePath;
   final String? thumbnailUrl;
   final String? vttUrl;
   final String username;
@@ -56,10 +88,15 @@ class FeedVideo {
   final String? visibility;
   final String? videoStatus;
 
+  /// When true, this video is a job post; [jobSummary] has title, status, bid count, etc.
+  final bool isJob;
+  final FeedJobSummary? jobSummary;
+
   const FeedVideo({
     required this.id,
     this.creatorId = '',
     this.hlsUrl,
+    this.localFilePath,
     this.thumbnailUrl,
     this.vttUrl,
     this.username = '',
@@ -77,12 +114,15 @@ class FeedVideo {
     this.error,
     this.visibility,
     this.videoStatus,
+    this.isJob = false,
+    this.jobSummary,
   });
 
   FeedVideo copyWith({
     String? id,
     String? creatorId,
     String? hlsUrl,
+    String? localFilePath,
     String? thumbnailUrl,
     String? vttUrl,
     String? username,
@@ -100,11 +140,14 @@ class FeedVideo {
     String? error,
     String? visibility,
     String? videoStatus,
+    bool? isJob,
+    FeedJobSummary? jobSummary,
   }) {
     return FeedVideo(
       id: id ?? this.id,
       creatorId: creatorId ?? this.creatorId,
       hlsUrl: hlsUrl ?? this.hlsUrl,
+      localFilePath: localFilePath ?? this.localFilePath,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       vttUrl: vttUrl ?? this.vttUrl,
       username: username ?? this.username,
@@ -122,6 +165,8 @@ class FeedVideo {
       error: error ?? this.error,
       visibility: visibility ?? this.visibility,
       videoStatus: videoStatus ?? this.videoStatus,
+      isJob: isJob ?? this.isJob,
+      jobSummary: jobSummary ?? this.jobSummary,
     );
   }
 
@@ -139,7 +184,9 @@ class FeedVideo {
     );
   }
 
-  bool get hasPlayableUrl => (hlsUrl != null && hlsUrl!.isNotEmpty);
+  bool get hasPlayableUrl =>
+      (hlsUrl != null && hlsUrl!.isNotEmpty) ||
+      (localFilePath != null && localFilePath!.isNotEmpty);
   bool get hasVttPreview => (vttUrl != null && vttUrl!.isNotEmpty);
 
   /// True when backend reports this video as processing (own profile).

@@ -211,8 +211,9 @@ class ChatFileSniffer {
     final m = mime.split(';').first.trim().toLowerCase();
 
     // Treat zip variants as zip.
-    if (m == 'application/x-zip-compressed')
+    if (m == 'application/x-zip-compressed') {
       return 'application/x-zip-compressed';
+    }
     if (m == 'application/zip') return 'application/zip';
 
     // Common image aliases.
@@ -222,14 +223,17 @@ class ChatFileSniffer {
     if (m == 'application/octet-stream') {
       if (nameLower.endsWith('.pdf')) return 'application/pdf';
       if (nameLower.endsWith('.doc')) return 'application/msword';
-      if (nameLower.endsWith('.docx'))
+      if (nameLower.endsWith('.docx')) {
         return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      }
       if (nameLower.endsWith('.xls')) return 'application/vnd.ms-excel';
-      if (nameLower.endsWith('.xlsx'))
+      if (nameLower.endsWith('.xlsx')) {
         return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      }
       if (nameLower.endsWith('.ppt')) return 'application/vnd.ms-powerpoint';
-      if (nameLower.endsWith('.pptx'))
+      if (nameLower.endsWith('.pptx')) {
         return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      }
       if (nameLower.endsWith('.txt')) return 'text/plain';
       if (nameLower.endsWith('.csv')) return 'text/csv';
       if (nameLower.endsWith('.zip')) return 'application/zip';
@@ -245,8 +249,9 @@ class ChatFileSniffer {
     if (contentType.startsWith('image/')) return SniffedFileKind.image;
     if (contentType.startsWith('video/')) return SniffedFileKind.video;
     if (contentType == 'application/zip' ||
-        contentType == 'application/x-zip-compressed')
+        contentType == 'application/x-zip-compressed') {
       return SniffedFileKind.archive;
+    }
     return SniffedFileKind.file;
   }
 }

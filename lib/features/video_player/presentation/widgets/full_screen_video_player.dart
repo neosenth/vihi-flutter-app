@@ -8,16 +8,15 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../feed/domain/video_comment.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../controllers/video_player_pool.dart';
-import 'video_actions_column.dart';
 import 'video_comments_bottom_sheet.dart'
     show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
-import 'video_player_default_overlay.dart';
+import 'video_player_chrome.dart';
 import 'video_player_page.dart';
-import 'video_scrubber.dart';
 
 /// Reusable full-screen vertical video player. Receives video list from parent
 /// (e.g. [AsyncValue] from feed or profile providers).
@@ -50,6 +49,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.onRetry,
     this.resumeOnAppLifecycleResumed = true,
     this.isPoolOwnerVisible,
+    this.startFromBeginningOnSurfaceOpen = true,
   });
 
   final AsyncValue<List<FeedVideo>> videos;
@@ -102,6 +102,11 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   /// When null or true, behavior is unchanged. Set from feed when feed tab is not visible.
   final bool? isPoolOwnerVisible;
 
+  /// When true (default), on first visible attach for this surface instance,
+  /// current video seeks to start and plays. This keeps reopen behavior
+  /// consistent across feed/profile/shared.
+  final bool startFromBeginningOnSurfaceOpen;
+
   @override
   ConsumerState<FullScreenVideoPlayer> createState() =>
       _FullScreenVideoPlayerState();
@@ -111,8 +116,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     with WidgetsBindingObserver {
   late final PageController _pageController;
   late final VideoPlayerPool _pool;
+  final PlaybackLifecycleCoordinator _lifecycleCoordinator =
+      const PlaybackLifecycleCoordinator();
   bool _ownsPool = false;
   int _currentPageIndex = 0;
+  bool _didApplySurfaceOpenStart = false;
   static const int _loadMoreThreshold = 4;
 
   @override
@@ -134,16 +142,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Only pause when app goes to background (paused). Do not pause on inactive
-    // (e.g. status bar / notification shade open) so playback continues.
-    if (state == AppLifecycleState.paused) {
-      if (!isVideoCommentSheetOpen) {
-        _pool.pauseAll();
-      }
-    } else if (state == AppLifecycleState.resumed &&
-        widget.resumeOnAppLifecycleResumed) {
-      _pool.playCurrent();
-    }
+    _lifecycleCoordinator.onAppLifecycleChanged(
+      state: state,
+      pool: _pool,
+      resumeOnForeground: widget.resumeOnAppLifecycleResumed,
+      isOwnerVisible:
+          widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!,
+      isCommentSheetOpen: isVideoCommentSheetOpen,
+    );
   }
 
   @override
@@ -232,6 +238,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     if (videos.isNotEmpty &&
         (widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!)) {
       _pool.assign(videos, clampedIndex);
+      if (widget.startFromBeginningOnSurfaceOpen &&
+          !_didApplySurfaceOpenStart) {
+        _didApplySurfaceOpenStart = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _pool.seekTo(Duration.zero).then((_) {
+            _pool.playCurrent();
+          });
+        });
+      }
     }
 
     final useBuiltIn = widget.onLike == null;
@@ -374,18 +390,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         (video.hasPlayableUrl ||
             widget.uploadHlsUrl != null ||
             widget.uploadLocalPath != null);
-
-    // When comment bar is present (profile), place overlay near scrubber; otherwise leave room.
-    final overlayBottomOffset = widget.bottomCommentBarBuilder != null
-        ? 8.0
-        : 120.0;
-
     final showOverlay = pageIndex == currentPageIndex;
-    final overlayChild =
-        widget.bottomLeadingOverlay ??
-        (widget.bottomLeadingOverlayBuilder != null
-            ? widget.bottomLeadingOverlayBuilder!(video)
-            : VideoPlayerDefaultOverlay(video: video));
 
     return Stack(
       fit: StackFit.expand,
@@ -403,49 +408,28 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               : null,
           child: placeholder,
         ),
-        Positioned(
-          right: 16,
-          bottom: overlayBottomOffset,
-          child: VideoActionsColumn(
-            video: video,
-            onLike: effectiveOnLike != null
-                ? () => effectiveOnLike(video)
-                : null,
-            onComment: () => _openCommentsSheet(
-              video,
-              fetchComments: effectiveFetchComments,
-              postComment: effectivePostComment,
-              updateComment: effectiveUpdateComment,
-              deleteComment: effectiveDeleteComment,
-              currentUsername: effectiveCurrentUsername,
-            ),
-            onShare: effectiveOnShare != null
-                ? () => _showShareOptions(context, video, effectiveOnShare)
-                : null,
-            onSave: effectiveOnSave != null
-                ? () => effectiveOnSave(video)
-                : null,
+        VideoPlayerChrome(
+          video: video,
+          pool: _pool,
+          showOverlay: showOverlay,
+          showScrubber: showScrubber,
+          includeBottomSafeAreaPadding: widget.bottomCommentBarBuilder == null,
+          bottomLeadingOverlay: widget.bottomLeadingOverlay,
+          bottomLeadingOverlayBuilder: widget.bottomLeadingOverlayBuilder,
+          onLike: effectiveOnLike != null ? () => effectiveOnLike(video) : null,
+          onComment: () => _openCommentsSheet(
+            video,
+            fetchComments: effectiveFetchComments,
+            postComment: effectivePostComment,
+            updateComment: effectiveUpdateComment,
+            deleteComment: effectiveDeleteComment,
+            currentUsername: effectiveCurrentUsername,
           ),
+          onShare: effectiveOnShare != null
+              ? () => _showShareOptions(context, video, effectiveOnShare)
+              : null,
+          onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
         ),
-        if (showOverlay)
-          Positioned(
-            left: 16,
-            right: 80,
-            bottom: overlayBottomOffset,
-            child: overlayChild,
-          ),
-        if (showScrubber)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: VideoScrubber(
-              pool: _pool,
-              video: video,
-              includeBottomSafeAreaPadding:
-                  widget.bottomCommentBarBuilder == null,
-            ),
-          ),
       ],
     );
   }

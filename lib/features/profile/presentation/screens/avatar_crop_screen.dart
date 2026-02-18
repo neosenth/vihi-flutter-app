@@ -52,7 +52,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
         interpolation: img.Interpolation.linear,
       );
       final jpegBytes = img.encodeJpg(resized, quality: 90);
-      if (jpegBytes == null || !mounted) return;
+      if (!mounted) return;
       final dir = await getTemporaryDirectory();
       final file = io.File(
         '${dir.path}/cropped_avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',

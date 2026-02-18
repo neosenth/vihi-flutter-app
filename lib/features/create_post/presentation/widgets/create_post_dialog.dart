@@ -1,17 +1,32 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
+import '../providers/video_post_provider.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 
 class CreatePostDialog extends StatelessWidget {
   const CreatePostDialog({super.key});
 
   static Future<void> show(BuildContext context) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final isPostInProgress = container.read(videoPostProvider).isPostInProgress;
+    if (isPostInProgress) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please wait for current post to finish.'),
+          ),
+        );
+      }
+      return;
+    }
+
     final result = await showDialog(
       context: context,
       barrierColor: Colors.black54,
@@ -19,6 +34,18 @@ class CreatePostDialog extends StatelessWidget {
     );
 
     if (context.mounted && result is Map) {
+      final lockNow =
+          ProviderScope.containerOf(context, listen: false)
+              .read(videoPostProvider)
+              .isPostInProgress;
+      if (lockNow) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please wait for current post to finish.'),
+          ),
+        );
+        return;
+      }
       final isTask = result['isTask'] ?? false;
       if (result['granted'] == true) {
         context.push(AppRoutes.addPost, extra: {'isTask': isTask});

@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 
+import '../../data/video_export_native.dart';
 import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_composition.dart';
@@ -206,21 +206,23 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         );
 
     if (!hasUsableSegments) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _thumbPaths = List.filled(_thumbCount, null);
           _thumbLoading = false;
         });
+      }
       return;
     }
     if (!mounted) return;
     final totalMs = _totalDuration.inMilliseconds;
     if (totalMs <= 0) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _thumbPaths = List.filled(_thumbCount, null);
           _thumbLoading = false;
         });
+      }
       return;
     }
     final id = ++_generationId;
@@ -289,14 +291,14 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
             continue;
           }
 
-          VideoThumbnail.thumbnailFile(
-                video: videoPath,
-                thumbnailPath: thumbFile,
-                imageFormat: ImageFormat.JPEG,
-                maxWidth: 0,
-                maxHeight: 128,
+          VideoExportNative.extractThumbnail(
+                // Consolidated into video export native class
+                videoPath: videoPath,
+                outputPath: thumbFile,
                 timeMs: localTimeMs,
                 quality: 70,
+                maxHeight: 128,
+                maxWidth: 0,
               )
               .then((String? resultPath) {
                 if (id != _generationId || !mounted) {

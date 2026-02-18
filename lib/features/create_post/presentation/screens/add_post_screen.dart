@@ -150,12 +150,13 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Future<void> _loadMediaForCurrentFilter({required bool append}) async {
     final path = _currentPath;
     if (path == null) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _mediaList = [];
           _isLoading = false;
           _isLoadingMore = false;
         });
+      }
       return;
     }
 
@@ -351,10 +352,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                           if (_currentFilter.type ==
                                   MediaPickerFilterType.specificAlbum &&
                               _currentFilter.path != null) {
-                            final name =
-                                _currentFilter.path!.name.length > 20
-                                    ? '${_currentFilter.path!.name.substring(0, 18)}...'
-                                    : _currentFilter.path!.name;
+                            final name = _currentFilter.path!.name.length > 20
+                                ? '${_currentFilter.path!.name.substring(0, 18)}...'
+                                : _currentFilter.path!.name;
                             list.add(
                               Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -736,7 +736,8 @@ class AssetEntityImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final future = thumbnailFuture ??
+    final future =
+        thumbnailFuture ??
         asset.thumbnailDataWithSize(
           thumbnailSize ?? const ThumbnailSize.square(400),
         );

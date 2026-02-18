@@ -68,6 +68,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   int _playbackSwitchRequestId = 0;
   Duration? _pendingSeekDuringSwitch;
   bool _isTogglingPlayback = false;
+  bool _isSeeking = false;
+  Duration? _pendingSeek;
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -301,6 +303,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   }) async {
     final requestId = ++_playbackSwitchRequestId;
     _isSwitchingPlaybackSegment = true;
+    _isSeeking = false;
+    _pendingSeek = null;
     final composition = ref.read(videoEditorProvider);
     final active = _segmentById(composition, _activePlaybackSegmentId);
     final canReuseController =
@@ -614,7 +618,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (activeId == mapped.segment.id &&
         _controller != null &&
         _controller!.value.isInitialized) {
-      _controller!.seekTo(mapped.localTime);
+      if (!_isSeeking) {
+        _performSerializedSeek(mapped.localTime);
+      } else {
+        _pendingSeek = mapped.localTime;
+      }
       if (shouldAutoplay && !_controller!.value.isPlaying) {
         _controller!.play();
       }
@@ -626,6 +634,27 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       localPosition: mapped.localTime,
       autoplay: shouldAutoplay,
     );
+  }
+
+  Future<void> _performSerializedSeek(Duration localTime) async {
+    _isSeeking = true;
+    try {
+      if (_controller != null && _controller!.value.isInitialized) {
+        await _controller!.seekTo(localTime);
+      }
+    } catch (_) {
+      // ignore
+    } finally {
+      if (mounted) {
+        if (_pendingSeek != null) {
+          final next = _pendingSeek!;
+          _pendingSeek = null;
+          _performSerializedSeek(next);
+        } else {
+          _isSeeking = false;
+        }
+      }
+    }
   }
 
   Future<void> _onReplaceVideo() async {
@@ -663,6 +692,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
 
     if (!mounted) return;
+
+    // Show preparing dialog
+    bool dialogOpen = true;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -680,7 +712,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           ],
         ),
       ),
-    );
+    ).then((_) {
+      // If dialog is dismissed by user (back button), update flag
+      dialogOpen = false;
+    });
 
     String? overlayPath;
     try {
@@ -710,7 +745,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         );
       }
       if (!mounted) return;
-      Navigator.of(context).pop(context);
+
+      // Close the preparing dialog to proceed
+      if (dialogOpen) {
+        Navigator.of(context).pop(context);
+        dialogOpen = false;
+      }
+
       await widget.callbacks.onExportRequested(composition);
       if (!mounted) return;
 
@@ -733,6 +774,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         }());
         final msg = VideoExportNative.mapExportError(nativeError);
         widget.callbacks.onExportFailed(msg);
+
+        // We do NOT show snackbar here if callbacks handled it, but VideoEditorScreen doesn't know.
+        // However, standard behavior is to show snackbar.
+        // Importantly, we do NOT pop anything here.
         if (mounted) {
           ScaffoldMessenger.of(
             context,
@@ -746,7 +791,14 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         return true;
       }());
       if (mounted) {
-        Navigator.of(context).pop(context);
+        // Only pop if the dialog is still open.
+        // If we are past the point where dialog was closed (e.g. during export),
+        // we must NOT pop, as that would close the Export screen.
+        if (dialogOpen) {
+          Navigator.of(context).pop(context);
+          dialogOpen = false;
+        }
+
         final msg = userFacingErrorMessage(
           e,
           genericMessage: 'Export failed. Please try again.',
@@ -869,8 +921,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                               onLayerScaleUpdate:
                                   (id, details, context, canvasW, canvasH) {
                                     if (_scaleStartSize == null ||
-                                        _lastLocalFocal == null)
+                                        _lastLocalFocal == null) {
                                       return;
+                                    }
                                     final box =
                                         context.findRenderObject()
                                             as RenderBox?;

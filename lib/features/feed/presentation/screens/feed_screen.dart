@@ -16,6 +16,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
+import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/feed_top_toggle.dart';
@@ -32,6 +33,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
   bool _stuckLoadRetryScheduled = false;
+  Timer? _uploadHandoffTimer;
+  String? _pendingUploadVideoId;
+  String? _preservedUploadLocalPath;
 
   @override
   void initState() {
@@ -59,7 +63,24 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   @override
   void dispose() {
     _notificationPromptTimer?.cancel();
+    _uploadHandoffTimer?.cancel();
     super.dispose();
+  }
+
+  void _completeUploadHandoff(WidgetRef ref) {
+    final localPath = _preservedUploadLocalPath;
+    _uploadHandoffTimer?.cancel();
+    _uploadHandoffTimer = null;
+    _pendingUploadVideoId = null;
+    _preservedUploadLocalPath = null;
+    ref.read(videoPostProvider.notifier).reset();
+    if (localPath != null && localPath.isNotEmpty) {
+      unawaited(
+        ref
+            .read(createPostDraftProvider.notifier)
+            .cleanupPreservedUploadFile(localPath),
+      );
+    }
   }
 
   static const SystemUiOverlayStyle _feedOverlayStyle = SystemUiOverlayStyle(
@@ -81,22 +102,44 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
 
-    // When upload has an HLS URL, prepend it to the feed so the global pool plays it (no separate Player).
+    // Local-first upload playback: synthetic upload item uses local path first, then HLS when ready.
     final uploadUrl = uploadState.hlsUrl != null && uploadState.hlsUrl!.isNotEmpty
         ? resolveHlsPlaybackUrl(uploadState.hlsUrl!)
         : null;
-    final hasUploadVideo = uploadUrl != null;
-    final effectiveVideosAsync = (videosAsync.hasValue && hasUploadVideo)
+    final uploadLocalPath = uploadState.localVideoPath != null &&
+            uploadState.localVideoPath!.isNotEmpty
+        ? uploadState.localVideoPath
+        : null;
+    final uploadVideoId = uploadState.videoId != null &&
+            uploadState.videoId!.isNotEmpty
+        ? uploadState.videoId!
+        : 'upload';
+    final hasUploadCandidate = uploadUrl != null || uploadLocalPath != null;
+
+    final effectiveVideosAsync = hasUploadCandidate
         ? AsyncValue.data([
             FeedVideo(
-              id: 'upload',
+              id: uploadVideoId,
               hlsUrl: uploadUrl,
+              localFilePath: uploadLocalPath,
               isResolved: true,
               username: authState?.username ?? 'You',
             ),
-            ...videosAsync.value!,
+            ...(videosAsync.hasValue
+                ? videosAsync.value!.where((v) => v.id != uploadVideoId)
+                : const <FeedVideo>[]),
           ])
         : videosAsync;
+
+    if (_pendingUploadVideoId != null &&
+        videosAsync.hasValue &&
+        videosAsync.value!.isNotEmpty &&
+        videosAsync.value!.first.id == _pendingUploadVideoId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _pendingUploadVideoId == null) return;
+        _completeUploadHandoff(ref);
+      });
+    }
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -120,11 +163,45 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               backgroundColor: Colors.green,
             ),
           );
-          ref.read(videoPostProvider.notifier).reset();
+          if (next.jobCreateFailed && next.jobFailureMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(next.jobFailureMessage!),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          // Soft-clear draft immediately after upload finishes, but preserve local file
+          // so feed can play local-first before HLS handoff.
+          unawaited(
+            ref
+                .read(createPostDraftProvider.notifier)
+                .softClearAfterUploadSuccess(
+                  preserveLocalVideoPath: next.localVideoPath,
+                ),
+          );
+
+          final uploadedVideoId = (next.videoId ?? '').trim();
+          if (uploadedVideoId.isNotEmpty) {
+            _pendingUploadVideoId = uploadedVideoId;
+            _preservedUploadLocalPath = next.localVideoPath;
+            feedNotifier.refresh();
+            _uploadHandoffTimer?.cancel();
+            _uploadHandoffTimer = Timer(const Duration(seconds: 45), () {
+              if (!mounted || _pendingUploadVideoId == null) return;
+              _completeUploadHandoff(ref);
+            });
+          } else {
+            _completeUploadHandoff(ref);
+          }
         } else if (next.error != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(next.error!), backgroundColor: Colors.red),
           );
+          _uploadHandoffTimer?.cancel();
+          _uploadHandoffTimer = null;
+          _pendingUploadVideoId = null;
+          _preservedUploadLocalPath = null;
           ref.read(videoPostProvider.notifier).reset();
         }
       }
@@ -142,10 +219,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               onLoadMore: feedNotifier.loadMore,
               onRetry: () => feedNotifier.refresh(),
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
-              resumeOnAppLifecycleResumed: false,
+              resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
-              uploadHlsUrl: hasUploadVideo ? null : uploadState.hlsUrl,
-              uploadLocalPath: hasUploadVideo ? null : uploadState.localVideoPath,
+              uploadHlsUrl: hasUploadCandidate ? null : uploadState.hlsUrl,
+              uploadLocalPath:
+                  hasUploadCandidate ? null : uploadState.localVideoPath,
             ),
             SafeArea(
               child: Column(

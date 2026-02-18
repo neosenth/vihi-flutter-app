@@ -171,6 +171,43 @@ class VideoExportPlugin(messenger: BinaryMessenger) : MethodCallHandler {
                     }
                 }
             }
+            "extractThumbnail" -> {
+                val videoPath = call.argument<String>("videoPath") ?: run {
+                    result.success(mapOf("error" to "videoPath required"))
+                    return
+                }
+                val outputPath = call.argument<String>("outputPath") ?: run {
+                    result.success(mapOf("error" to "outputPath required"))
+                    return
+                }
+                val timeMs = (call.argument<Number>("timeMs")?.toInt() ?: 0).coerceAtLeast(0)
+                val quality = (call.argument<Int>("quality") ?: 75)
+                val maxHeight = (call.argument<Int>("maxHeight") ?: 0)
+                val maxWidth = (call.argument<Int>("maxWidth") ?: 0)
+
+                executor.execute {
+                    try {
+                        val path = extractThumbnail(
+                            videoPath = videoPath,
+                            timeMs = timeMs,
+                            outputPath = outputPath,
+                            quality = quality,
+                            maxHeight = maxHeight,
+                            maxWidth = maxWidth
+                        )
+                        mainHandler.post {
+                            result.success(
+                                if (path != null) mapOf("path" to path)
+                                else mapOf("error" to "Failed to extract thumbnail")
+                            )
+                        }
+                    } catch (e: Exception) {
+                        mainHandler.post {
+                            result.success(mapOf("error" to (e.message ?: "Thumbnail failed")))
+                        }
+                    }
+                }
+            }
             else -> result.notImplemented()
         }
     }

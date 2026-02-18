@@ -1,0 +1,231 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/repositories/job_repository.dart';
+import '../providers/job_providers.dart';
+
+/// Shows a bottom sheet with job information and a form to place a bid.
+/// Displays quota (bids left today) and disables submit when quota is 0 or user is the poster.
+void showPlaceBidBottomSheet(BuildContext context, WidgetRef ref, String jobId) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+      child: _PlaceBidSheetContent(jobId: jobId),
+    ),
+  );
+}
+
+class _PlaceBidSheetContent extends ConsumerStatefulWidget {
+  const _PlaceBidSheetContent({required this.jobId});
+
+  final String jobId;
+
+  @override
+  ConsumerState<_PlaceBidSheetContent> createState() =>
+      _PlaceBidSheetContentState();
+}
+
+class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
+  static const int _maxPitchLength = 1000;
+  final _amountController = TextEditingController();
+  final _pitchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _pitchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final jobAsync = ref.watch(jobDetailProvider(widget.jobId));
+    final quotaAsync = ref.watch(bidQuotaProvider);
+    final auth = ref.watch(authStateProvider).value;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: jobAsync.when(
+        data: (result) {
+          if (result == null || !result.isSuccess || result.data?.job == null) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                result?.error ?? 'Job not found',
+                textAlign: TextAlign.center,
+              ),
+            );
+          }
+          final response = result.data as jobv1.GetJobResponse;
+          final job = response.job;
+          final isPoster = auth?.user?.id == job.posterId;
+          final remaining = quotaAsync.hasValue &&
+                  quotaAsync.value!.isSuccess &&
+                  quotaAsync.value!.data != null
+              ? (quotaAsync.value!.data as jobv1.GetMyBidQuotaResponse)
+                  .quota
+                  .remaining
+              : 0;
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                job.title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              if (job.description.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  job.description,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _Chip(
+                    label:
+                        '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
+                  ),
+                  if (job.currency.isNotEmpty &&
+                      (job.budgetMin.toInt() > 0 || job.budgetMax.toInt() > 0))
+                    _Chip(
+                      label:
+                          '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              if (isPoster)
+                Text(
+                  'You posted this job. View bids from the job detail.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else ...[
+                if (quotaAsync.hasValue && quotaAsync.value!.isSuccess)
+                  Text(
+                    'Bids left today: $remaining',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                if (remaining <= 0 && quotaAsync.hasValue) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'You have no bids left today. Try again tomorrow.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _amountController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Amount (INR)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _pitchController,
+                  maxLines: 3,
+                  maxLength: _maxPitchLength,
+                  decoration: const InputDecoration(
+                    labelText: 'Pitch (optional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: remaining <= 0
+                        ? null
+                        : () => _submitBid(context),
+                    child: const Text('Submit bid'),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+        loading: () => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (err, _) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Text(err.toString(), textAlign: TextAlign.center),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submitBid(BuildContext context) async {
+    final pitch = _pitchController.text.trim();
+    final amount = int.tryParse(_amountController.text.trim());
+    if (amount == null || amount <= 0) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enter a valid amount')),
+        );
+      }
+      return;
+    }
+    if (pitch.length > _maxPitchLength) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Pitch is too long')),
+        );
+      }
+      return;
+    }
+    Navigator.of(context).pop();
+    final repo = ref.read(jobRepositoryProvider);
+    final res = await repo.placeBid(
+      jobId: widget.jobId,
+      amount: amount,
+      pitch: pitch.isEmpty ? null : pitch,
+    );
+    if (!context.mounted) return;
+    if (res.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bid placed successfully')),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res.error ?? 'Failed to place bid')),
+      );
+    }
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+    );
+  }
+}

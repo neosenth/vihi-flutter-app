@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -312,10 +311,7 @@ Future<void> showEditToolSheet(
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.content_cut, color: Colors.white70),
-              title: const Text(
-                'Trim',
-                style: TextStyle(color: Colors.white),
-              ),
+              title: const Text('Trim', style: TextStyle(color: Colors.white)),
               subtitle: const Text(
                 'Drag the handles on the timeline',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
@@ -413,7 +409,8 @@ Future<void> showFiltersSheet(
                 itemCount: kFilterPresets.length,
                 itemBuilder: (context, index) {
                   final preset = kFilterPresets[index];
-                  final isSelected = currentFilterId == preset.id ||
+                  final isSelected =
+                      currentFilterId == preset.id ||
                       (currentFilterId == null && preset.id == 'none');
                   return Material(
                     color: Colors.transparent,
@@ -600,9 +597,10 @@ Future<void> _showMusicLibraryList(
                     ),
                     subtitle: track.artist != null || track.duration != null
                         ? Text(
-                            [track.artist, track.duration]
-                                .whereType<String>()
-                                .join(' • '),
+                            [
+                              track.artist,
+                              track.duration,
+                            ].whereType<String>().join(' • '),
                             style: const TextStyle(
                               color: Colors.white54,
                               fontSize: 12,
@@ -639,15 +637,18 @@ Future<List<StickerAssetEntry>> loadStickerManifest() async {
     final json = await rootBundle.loadString('assets/stickers/stickers.json');
     final list = jsonDecode(json) as List<dynamic>?;
     if (list == null) return [];
-    return list.map((e) {
-      final map = e as Map<String, dynamic>;
-      final tags = map['tags'] as List<dynamic>?;
-      return StickerAssetEntry(
-        id: map['id'] as String? ?? '',
-        path: map['path'] as String? ?? '',
-        tags: tags?.cast<String>(),
-      );
-    }).where((e) => e.path.isNotEmpty).toList();
+    return list
+        .map((e) {
+          final map = e as Map<String, dynamic>;
+          final tags = map['tags'] as List<dynamic>?;
+          return StickerAssetEntry(
+            id: map['id'] as String? ?? '',
+            path: map['path'] as String? ?? '',
+            tags: tags?.cast<String>(),
+          );
+        })
+        .where((e) => e.path.isNotEmpty)
+        .toList();
   } catch (_) {
     return [];
   }
@@ -713,12 +714,13 @@ Future<void> showStickerPickerSheet(
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 1,
-                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 4,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 1,
+                          ),
                       itemCount: manifest.length,
                       itemBuilder: (context, index) {
                         final entry = manifest[index];
@@ -726,7 +728,11 @@ Future<void> showStickerPickerSheet(
                           entry: entry,
                           onTap: () async {
                             Navigator.pop(ctx);
-                            await _addStickerFromAsset(ctx, entry, onAddStickerLayer);
+                            await _addStickerFromAsset(
+                              ctx,
+                              entry,
+                              onAddStickerLayer,
+                            );
                           },
                         );
                       },
@@ -789,12 +795,7 @@ Future<void> _addStickerFromAsset(
     const size = 120.0;
     final rect = Rect.fromLTWH(position.dx, position.dy, size, size);
     onAddStickerLayer(
-      StickerLayer(
-        id: id,
-        position: position,
-        rect: rect,
-        imageBytes: bytes,
-      ),
+      StickerLayer(id: id, position: position, rect: rect, imageBytes: bytes),
     );
   } catch (_) {}
 }
@@ -803,10 +804,7 @@ class _StickerAssetTile extends StatelessWidget {
   final StickerAssetEntry entry;
   final VoidCallback onTap;
 
-  const _StickerAssetTile({
-    required this.entry,
-    required this.onTap,
-  });
+  const _StickerAssetTile({required this.entry, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

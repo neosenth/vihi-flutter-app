@@ -103,8 +103,12 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         if (mounted) setState(() => _comments = list);
       } catch (e) {
         if (mounted) {
-          setState(() => _error =
-              userFacingErrorMessage(e, genericMessage: genericLoadError));
+          setState(
+            () => _error = userFacingErrorMessage(
+              e,
+              genericMessage: genericLoadError,
+            ),
+          );
         }
       } finally {
         if (mounted) setState(() => _loading = false);
@@ -163,7 +167,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Comment must be ${maxVideoCommentLength} characters or fewer',
+              'Comment must be $maxVideoCommentLength characters or fewer',
             ),
           ),
         );
@@ -223,7 +227,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Comment must be ${maxVideoCommentLength} characters or fewer',
+              'Comment must be $maxVideoCommentLength characters or fewer',
             ),
           ),
         );

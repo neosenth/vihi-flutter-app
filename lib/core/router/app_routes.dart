@@ -33,10 +33,24 @@ class AppRoutes {
   static const String updateUsername = '/profile/updateUsername';
   static const String jobHistory = '/jobHistory';
   static const String bidHistory = '/bidHistory';
+
+  /// Job detail (view job, place bid). Use [jobDetailWith] to build.
+  static const String jobDetailPath = '/job/:jobId';
+  static String jobDetailWith(String jobId) => '/job/$jobId';
   static const String blockedAccounts = '/blockedAccounts';
 
   // Chat
   static const String chat = '/chat';
+  static const String chatSharedVideoFeedPath = '/chat/shared-video/:videoId';
+  static String chatSharedVideoFeedWith(
+    String videoId, {
+    String? conversationId,
+  }) {
+    final base = '/chat/shared-video/$videoId';
+    if (conversationId == null || conversationId.isEmpty) return base;
+    final encoded = Uri.encodeQueryComponent(conversationId);
+    return '$base?conversationId=$encoded';
+  }
 
   /// Path pattern for deep link: open chat with user. Use [chatWithUser] to build.
   /// [userId] must be the stable user ID (UUID); do not use username.

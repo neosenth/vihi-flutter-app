@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../app.dart';
+import '../../../job/data/repositories/job_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -15,6 +19,7 @@ enum BidUrgency { urgent, regular }
 
 class BidHistoryEntry {
   final String id;
+  final String jobId;
   final String jobTitle;
   final String bidderName;
   final BidUrgency urgency;
@@ -23,6 +28,7 @@ class BidHistoryEntry {
 
   BidHistoryEntry({
     required this.id,
+    required this.jobId,
     required this.jobTitle,
     required this.bidderName,
     required this.urgency,
@@ -31,15 +37,18 @@ class BidHistoryEntry {
   });
 }
 
-class BidHistoryScreen extends StatefulWidget {
+class BidHistoryScreen extends ConsumerStatefulWidget {
   const BidHistoryScreen({super.key});
 
   @override
-  State<BidHistoryScreen> createState() => _BidHistoryScreenState();
+  ConsumerState<BidHistoryScreen> createState() => _BidHistoryScreenState();
 }
 
-class _BidHistoryScreenState extends State<BidHistoryScreen> {
+class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
   BidHistoryFilter _selectedFilter = BidHistoryFilter.all;
+  List<BidHistoryEntry> _bids = [];
+  bool _loading = true;
+  String? _error;
 
   static const Color _orangeAccent = Color(0xFFF16D34);
   static const Color _textTitle = Color(0xFF1D1B20);
@@ -52,40 +61,72 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
   static const Color _regularText = Color(0xFF2196F3);
   static const Color _appBarTitle = Color(0xFF49454F);
 
-  final List<BidHistoryEntry> _bids = [
-    BidHistoryEntry(
-      id: '1',
-      jobTitle: 'AC Unit Repair',
-      bidderName: 'Kailash Verma',
-      urgency: BidUrgency.urgent,
-      date: '15 Dec 2025',
-      bidAmount: 'Rs 1000',
-    ),
-    BidHistoryEntry(
-      id: '2',
-      jobTitle: 'Re-wiring',
-      bidderName: 'Kailash Verma',
-      urgency: BidUrgency.urgent,
-      date: '14 Nov 2025',
-      bidAmount: 'Rs 1250',
-    ),
-    BidHistoryEntry(
-      id: '3',
-      jobTitle: 'Inverter Repair',
-      bidderName: 'Kailash Verma',
-      urgency: BidUrgency.regular,
-      date: '10 Nov 2025',
-      bidAmount: 'Rs 800',
-    ),
-    BidHistoryEntry(
-      id: '4',
-      jobTitle: 'Switchboard Check',
-      bidderName: 'Kailash Verma',
-      urgency: BidUrgency.regular,
-      date: '5 Nov 2025',
-      bidAmount: 'Rs 600',
-    ),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadBids();
+  }
+
+  Future<void> _loadBids() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    final repo = ref.read(jobRepositoryProvider);
+    final statusFilter = _selectedFilter == BidHistoryFilter.pending
+        ? 'pending'
+        : _selectedFilter == BidHistoryFilter.accepted
+            ? 'accepted'
+            : null;
+    final result = await repo.getMyBids(
+      statusFilter: statusFilter,
+      page: 1,
+      pageSize: 50,
+    );
+    if (!mounted) return;
+    if (result.isSuccess && result.data != null) {
+      final response = result.data as jobv1.GetMyBidsResponse;
+      final list = response.bids.map(_bidToEntry).toList();
+      setState(() {
+        _bids = list;
+        _loading = false;
+        _error = null;
+      });
+    } else {
+      setState(() {
+        _bids = [];
+        _loading = false;
+        _error = result.error ?? 'Failed to load bids';
+      });
+    }
+  }
+
+  static BidHistoryEntry _bidToEntry(jobv1.Bid bid) {
+    final createdAtSec = bid.createdAt.toInt();
+    final date = createdAtSec > 0
+        ? DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000)
+        : DateTime.now();
+    final dateStr = DateFormat('d MMM yyyy').format(date);
+    final urgency = bid.status == jobv1.BidStatus.BID_STATUS_PENDING
+        ? BidUrgency.urgent
+        : BidUrgency.regular;
+    final bidderName = bid.hasBidder()
+        ? (bid.bidder.displayName.isNotEmpty
+            ? bid.bidder.displayName
+            : bid.bidder.username)
+        : '—';
+    final currency = bid.currency.isNotEmpty ? bid.currency : 'INR';
+    final amount = '$currency ${bid.amount.toInt()}';
+    return BidHistoryEntry(
+      id: bid.id,
+      jobId: bid.jobId,
+      jobTitle: 'Job',
+      bidderName: bidderName,
+      urgency: urgency,
+      date: dateStr,
+      bidAmount: amount,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +165,10 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
                   _FilterPill(
                     label: 'All',
                     isSelected: _selectedFilter == BidHistoryFilter.all,
-                    onTap: () =>
-                        setState(() => _selectedFilter = BidHistoryFilter.all),
+                    onTap: () {
+                      setState(() => _selectedFilter = BidHistoryFilter.all);
+                      _loadBids();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -134,9 +177,10 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
                   _FilterPill(
                     label: 'Pending',
                     isSelected: _selectedFilter == BidHistoryFilter.pending,
-                    onTap: () => setState(
-                      () => _selectedFilter = BidHistoryFilter.pending,
-                    ),
+                    onTap: () {
+                      setState(() => _selectedFilter = BidHistoryFilter.pending);
+                      _loadBids();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -145,9 +189,10 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
                   _FilterPill(
                     label: 'Accepted',
                     isSelected: _selectedFilter == BidHistoryFilter.accepted,
-                    onTap: () => setState(
-                      () => _selectedFilter = BidHistoryFilter.accepted,
-                    ),
+                    onTap: () {
+                      setState(() => _selectedFilter = BidHistoryFilter.accepted);
+                      _loadBids();
+                    },
                     accentColor: _orangeAccent,
                     borderGrey: _borderGrey,
                     textMuted: _textMuted,
@@ -157,32 +202,66 @@ class _BidHistoryScreenState extends State<BidHistoryScreen> {
             ),
             // Bid cards list
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.pagePaddingHorizontal,
-                  right: AppSpacing.pagePaddingHorizontal,
-                  bottom: AppSpacing.xl,
-                ),
-                itemCount: _bids.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _BidHistoryCard(
-                      entry: _bids[index],
-                      orangeAccent: _orangeAccent,
-                      textTitle: _textTitle,
-                      textBody: _textBody,
-                      dividerColor: _dividerColor,
-                      urgentBg: _urgentBg,
-                      regularBg: _regularBg,
-                      regularText: _regularText,
-                      onViewDetails: () {
-                        // Navigate to bid details when implemented
-                      },
-                    ),
-                  );
-                },
-              ),
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: _textBody),
+                                ),
+                                const SizedBox(height: 16),
+                                TextButton(
+                                  onPressed: _loadBids,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : _bids.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No bids yet.',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: _textMuted,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              padding: const EdgeInsets.only(
+                                left: AppSpacing.pagePaddingHorizontal,
+                                right: AppSpacing.pagePaddingHorizontal,
+                                bottom: AppSpacing.xl,
+                              ),
+                              itemCount: _bids.length,
+                              itemBuilder: (context, index) {
+                                final entry = _bids[index];
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _BidHistoryCard(
+                                    entry: entry,
+                                    orangeAccent: _orangeAccent,
+                                    textTitle: _textTitle,
+                                    textBody: _textBody,
+                                    dividerColor: _dividerColor,
+                                    urgentBg: _urgentBg,
+                                    regularBg: _regularBg,
+                                    regularText: _regularText,
+                                    onViewDetails: () => context.push(
+                                      AppRoutes.jobDetailWith(entry.jobId),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
             ),
           ],
         ),

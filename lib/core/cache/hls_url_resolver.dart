@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+
+import 'hls_proxy_cache.dart';
+
 /// Allowlisted hosts for HLS playback. Only URLs with these hosts are accepted.
 const Set<String> _hlsAllowedHosts = {'media.vihi.neosenth.com'};
 
@@ -13,11 +17,15 @@ String? resolveHlsPlaybackUrl(String hlsUrl) {
   if (u == null || !u.hasScheme || !u.hasAuthority) return null;
   if (u.scheme != 'https') return null;
   if (!_hlsAllowedHosts.contains(u.host.toLowerCase())) return null;
-  return hlsUrl;
+  final proxied = HlsProxyCache.instance.proxyUrl(hlsUrl);
+  if (kDebugMode && proxied == null) {
+    debugPrint('[HLSResolver] proxy unavailable, using direct URL host=${u.host}');
+  }
+  return proxied ?? hlsUrl;
 }
 
 /// Clears any HLS proxy cache. Call on logout.
 /// No-op when no proxy is used.
 Future<void> clearHlsCache() async {
-  // When integrating e.g. video_cache_server or a custom proxy, clear its cache here.
+  await HlsProxyCache.instance.clear();
 }

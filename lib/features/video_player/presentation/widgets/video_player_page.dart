@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
 import '../../../feed/domain/feed_video.dart';
+import '../../core/video_source_resolver.dart';
 import '../controllers/video_player_pool.dart';
 
 /// Single full-screen video page: video layer, tap-to-pause, and brief center play/pause indicator.
@@ -126,7 +127,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   Widget build(BuildContext context) {
     final controller = widget.pool.getControllerForPageIndex(widget.pageIndex);
     final media = widget.video.hasPlayableUrl
-        ? widget.video.hlsUrl
+        ? resolveVideoPlaybackSource(widget.video)
         : (widget.uploadHlsUrl ?? widget.uploadLocalPath);
 
     return GestureDetector(

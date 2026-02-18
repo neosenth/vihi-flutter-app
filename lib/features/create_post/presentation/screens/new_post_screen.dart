@@ -1171,6 +1171,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               ? _estimatedAmountController.text.trim()
               : null,
           urgency: widget.isTask ? _selectedUrgency : null,
+          isJob: widget.isTask,
         );
 
     // Navigate to feed immediately

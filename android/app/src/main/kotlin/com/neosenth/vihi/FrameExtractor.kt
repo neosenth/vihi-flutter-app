@@ -106,3 +106,77 @@ internal fun extractFrameAtTime(
         retriever?.release()
     }
 }
+
+/**
+ * Lightweight frame extraction for timeline thumbnails.
+ * Resizes to fit within [maxWidth] x [maxHeight] while maintaining aspect ratio.
+ * No overlays or color filters.
+ */
+internal fun extractThumbnail(
+    videoPath: String,
+    timeMs: Int,
+    outputPath: String,
+    quality: Int,
+    maxHeight: Int,
+    maxWidth: Int
+): String? {
+    var retriever: MediaMetadataRetriever? = null
+    try {
+        val file = File(videoPath)
+        if (!file.exists()) return null
+
+        retriever = MediaMetadataRetriever()
+        retriever.setDataSource(videoPath)
+        val timeUs = timeMs.toLong() * 1000L
+        // OPTION_CLOSEST_SYNC is faster and sufficient for thumbnails
+        val frame = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+        
+        if (frame == null) return null
+
+        val originalWidth = frame.width
+        val originalHeight = frame.height
+        var newWidth = originalWidth
+        var newHeight = originalHeight
+
+        if (maxHeight > 0 && maxWidth > 0) {
+            // Scale to fit within box
+            val ratio = kotlin.math.min(maxWidth.toFloat() / originalWidth, maxHeight.toFloat() / originalHeight)
+            newWidth = (originalWidth * ratio).toInt()
+            newHeight = (originalHeight * ratio).toInt()
+        } else if (maxHeight > 0) {
+            val ratio = maxHeight.toFloat() / originalHeight
+            newWidth = (originalWidth * ratio).toInt()
+            newHeight = maxHeight
+        } else if (maxWidth > 0) {
+            val ratio = maxWidth.toFloat() / originalWidth
+            newWidth = maxWidth
+            newHeight = (originalHeight * ratio).toInt()
+        }
+
+        val scaledBitmap = if (newWidth != originalWidth || newHeight != originalHeight) {
+            Bitmap.createScaledBitmap(frame, newWidth, newHeight, true)
+        } else {
+            frame
+        }
+        
+        if (scaledBitmap != frame) {
+            frame.recycle()
+        }
+
+        FileOutputStream(outputPath).use { fos ->
+            scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, fos)
+        }
+        
+        if (scaledBitmap != frame) {
+            scaledBitmap.recycle()
+        }
+
+        return outputPath
+    } catch (e: Exception) {
+        Log.e(TAG, "extractThumbnail failed", e)
+        try { File(outputPath).delete() } catch (_: Exception) {}
+        return null
+    } finally {
+        retriever?.release()
+    }
+}

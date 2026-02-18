@@ -194,3 +194,66 @@ class JobCompletedBubble extends StatelessWidget {
     );
   }
 }
+
+/// Smart message from job service (HIRE_CONFIRMATION, BID_ACCEPTED, JOB_COMPLETED, etc.)
+class SmartMessageBubble extends StatelessWidget {
+  const SmartMessageBubble({super.key, required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = message.data?['smart_message_type'] as String? ?? '';
+    final payload = message.data?['smart_message_payload'] as String? ?? '';
+    final (title, body) = _titleAndBody(type, payload);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.md,
+        horizontal: AppSpacing.md,
+      ),
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (body.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              body,
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  (String, String) _titleAndBody(String smartType, String payload) {
+    switch (smartType.toUpperCase()) {
+      case 'HIRE_CONFIRMATION':
+        return ('Hired 🎉', 'You have been hired for this job.');
+      case 'BID_ACCEPTED':
+        return ('Bid accepted', 'Your bid has been accepted by the poster.');
+      case 'JOB_COMPLETED':
+        return ('Job completed 🏆', 'This job has been marked as completed.');
+      case 'CANCEL_HIRING':
+        return ('Hiring cancelled', 'The hiring has been cancelled.');
+      default:
+        return (smartType.isNotEmpty ? smartType : 'Job update', payload);
+    }
+  }
+}

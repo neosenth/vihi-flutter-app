@@ -130,38 +130,118 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     switch (filterId) {
       case 'vintage':
         return [
-          0.9, 0.05, 0.05, 0, 20,
-          0.05, 0.9, 0.05, 0, 20,
-          0.05, 0.05, 0.9, 0, 20,
-          0, 0, 0, 1, 0,
+          0.9,
+          0.05,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.9,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.05,
+          0.9,
+          0,
+          20,
+          0,
+          0,
+          0,
+          1,
+          0,
         ];
       case 'bw':
         return [
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0, 0, 0, 1, 0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ];
       case 'vivid':
         return [
-          1.2, 0, 0, 0, 0,
-          0, 1.2, 0, 0, 0,
-          0, 0, 1.2, 0, 0,
-          0, 0, 0, 1, 0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ];
       case 'warm':
         return [
-          1.1, 0.05, 0, 0, 0,
-          0.05, 1.0, 0, 0, 0,
-          0, 0, 0.9, 0, 0,
-          0, 0, 0, 1, 0,
+          1.1,
+          0.05,
+          0,
+          0,
+          0,
+          0.05,
+          1.0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ];
       case 'cool':
         return [
-          0.9, 0, 0.05, 0, 0,
-          0, 1.0, 0.05, 0, 0,
-          0.05, 0.05, 1.1, 0, 0,
-          0, 0, 0, 1, 0,
+          0.9,
+          0,
+          0.05,
+          0,
+          0,
+          0,
+          1.0,
+          0.05,
+          0,
+          0,
+          0.05,
+          0.05,
+          1.1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ];
       default:
         return null;
@@ -279,8 +359,9 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     final visibleLayers = widget.composition.layers.where((layer) {
       if (layer.startTime != null || layer.endTime != null) {
         if (layer.startTime != null &&
-            widget.currentPosition < layer.startTime!)
+            widget.currentPosition < layer.startTime!) {
           return false;
+        }
         if (layer.endTime != null && widget.currentPosition > layer.endTime!) {
           return false;
         }
@@ -419,10 +500,7 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
             child: IgnorePointer(
               child: Container(
                 decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.lightBlueAccent,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: Colors.lightBlueAccent, width: 1.5),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -446,7 +524,11 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
   }
 
   List<Widget> _buildResizeHandles(
-      double w, double h, double handleSize, double halfHandle) {
+    double w,
+    double h,
+    double handleSize,
+    double halfHandle,
+  ) {
     Widget handle(double left, double top) {
       return Positioned(
         left: left,

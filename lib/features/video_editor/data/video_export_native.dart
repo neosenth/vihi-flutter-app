@@ -35,7 +35,6 @@ const String _kProgress = 'progress';
 const String _kCancelled = 'cancelled';
 const String _kAudioTracks = 'audioTracks'; // New key for multi-audio
 
-
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
 class VideoExportNative {
@@ -44,6 +43,7 @@ class VideoExportNative {
 
   /// Max wall-clock time for a single export attempt (long videos).
   static const Duration _exportTimeout = Duration(minutes: 10);
+
   /// Retry up to 2 times (3 attempts total) for transient failures.
   static const int _maxRetries = 2;
 
@@ -81,10 +81,14 @@ class VideoExportNative {
     if (lower.contains('no decodable frames')) {
       return 'One selected clip has no decodable frames in the chosen trim range.';
     }
-    if (lower.contains('codec') || lower.contains('encoder') || lower.contains('unsupported')) {
+    if (lower.contains('codec') ||
+        lower.contains('encoder') ||
+        lower.contains('unsupported')) {
       return 'Export is not supported on this device. Try another video or device.';
     }
-    if (lower.contains('out of memory') || lower.contains('oom') || lower.contains('memory')) {
+    if (lower.contains('out of memory') ||
+        lower.contains('oom') ||
+        lower.contains('memory')) {
       return 'Video is too long or complex. Try shortening the clip.';
     }
     if (lower.contains('timeout') || lower.contains('timed out')) {
@@ -93,7 +97,8 @@ class VideoExportNative {
     if (lower.contains('cancelled') || lower.contains('canceled')) {
       return 'Export was cancelled.';
     }
-    if (lower.contains('multi-segment') || lower.contains('multiple segments')) {
+    if (lower.contains('multi-segment') ||
+        lower.contains('multiple segments')) {
       return 'Export with multiple clips is not available yet on this build.';
     }
     return 'Export failed. Please try again.';
@@ -126,20 +131,19 @@ class VideoExportNative {
     final first = composition.primarySegment!;
     final trimStartMs = first.trimStart.inMilliseconds;
     final trimEndMs = first.trimEnd.inMilliseconds;
-    final totalDurationMs = serializedSegments.fold<int>(
-      0,
-      (sum, s) {
-        final start = s[_kTrimStartMs] as int;
-        final end = s[_kTrimEndMs] as int;
-        return sum + (end > start ? end - start : 0);
-      },
-    );
+    final totalDurationMs = serializedSegments.fold<int>(0, (sum, s) {
+      final start = s[_kTrimStartMs] as int;
+      final end = s[_kTrimEndMs] as int;
+      return sum + (end > start ? end - start : 0);
+    });
     if (totalDurationMs <= 0) return (null, null);
 
     String? lastNativeError;
     for (var attempt = 0; attempt <= _maxRetries; attempt++) {
       if (kDebugMode && attempt > 0) {
-        debugPrint('VideoExport: retry attempt ${attempt + 1}/${_maxRetries + 1}');
+        debugPrint(
+          'VideoExport: retry attempt ${attempt + 1}/${_maxRetries + 1}',
+        );
       }
       final result = await _runExportAttempt(
         composition: composition,
@@ -153,7 +157,9 @@ class VideoExportNative {
         nativeErrorOut: (String? e) => lastNativeError = e,
       );
       if (result != null) return (result, null);
-      if (lastNativeError != null && _isRetriableError(lastNativeError!) && attempt < _maxRetries) {
+      if (lastNativeError != null &&
+          _isRetriableError(lastNativeError!) &&
+          attempt < _maxRetries) {
         continue;
       }
       break;
@@ -223,15 +229,17 @@ class VideoExportNative {
     }
     if (composition.audioTracks.isNotEmpty) {
       args[_kAudioTracks] = composition.audioTracks
-          .map((t) => <String, dynamic>{
-                'path': t.path,
-                'startMs': t.startTime.inMilliseconds,
-                'endMs': t.endTime.inMilliseconds,
-                'muted': t.muted,
-                'vol': 1.0, // Future: per-track volume
-              })
+          .map(
+            (t) => <String, dynamic>{
+              'path': t.path,
+              'startMs': t.startTime.inMilliseconds,
+              'endMs': t.endTime.inMilliseconds,
+              'muted': t.muted,
+              'vol': 1.0, // Future: per-track volume
+            },
+          )
           .toList(growable: false);
-    } 
+    }
     // Fallback/Legacy: pass music/voice separately if needed, though new native code will prefer audioTracks
     if (composition.musicPath != null && composition.musicPath!.isNotEmpty) {
       args[_kMusicPath] = composition.musicPath;
@@ -240,7 +248,6 @@ class VideoExportNative {
         composition.voiceoverPath!.isNotEmpty) {
       args[_kVoicePath] = composition.voiceoverPath;
     }
-
 
     final completer = Completer<File?>();
     StreamSubscription<dynamic>? progressSub;
@@ -324,12 +331,14 @@ class VideoExportNative {
       }
       if (map[_kStarted] == true && map[_kSessionId] != null) {
         onSessionStarted?.call(map[_kSessionId]!);
-        return completer.future
-            .timeout(_exportTimeout, onTimeout: () {
-              progressSub?.cancel();
-              nativeErrorOut?.call('Export timed out');
-              return null;
-            });
+        return completer.future.timeout(
+          _exportTimeout,
+          onTimeout: () {
+            progressSub?.cancel();
+            nativeErrorOut?.call('Export timed out');
+            return null;
+          },
+        );
       }
       complete(null);
     } on PlatformException catch (e) {
@@ -413,6 +422,40 @@ class VideoExportNative {
       return p != null && p.isNotEmpty ? File(p) : null;
     } on PlatformException catch (_) {
       return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Extracts a lightweight thumbnail at [timeMs] (milliseconds) and writes a JPEG to [outputPath].
+  /// Optimized for speed and variable dimensions.
+  /// Returns the output file path on success, null on failure.
+  static Future<String?> extractThumbnail({
+    required String videoPath,
+    required String outputPath,
+    required int timeMs,
+    int quality = 75,
+    int maxHeight = 0,
+    int maxWidth = 0,
+  }) async {
+    if (kIsWeb) return null;
+    try {
+      final args = <String, dynamic>{
+        _kVideoPath: videoPath,
+        _kOutputPath: outputPath,
+        'timeMs': timeMs,
+        'quality': quality,
+        'maxHeight': maxHeight,
+        'maxWidth': maxWidth,
+      };
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'extractThumbnail',
+        args,
+      );
+      if (result == null) return null;
+      final map = Map<String, dynamic>.from(result);
+      if (map[_kError] != null) return null;
+      return map[_kPath] as String?;
     } catch (_) {
       return null;
     }

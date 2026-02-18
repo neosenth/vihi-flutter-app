@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:media_kit/media_kit.dart';
 import 'app.dart';
+import 'core/cache/hls_proxy_cache.dart';
 import 'core/services/notification_service.dart';
 import 'shared/providers/auth_state_provider.dart';
 
@@ -61,6 +62,7 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  await HlsProxyCache.instance.ensureInitialized();
   await Firebase.initializeApp();
   await NotificationService().initialize();
 

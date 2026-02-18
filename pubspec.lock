@@ -1954,6 +1954,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  video_cache_server:
+    dependency: "direct main"
+    description:
+      name: video_cache_server
+      sha256: "3a619b285d1fd1a994a53b7aa84f3afb7f25b976949aa5bb611ff36b74b04d2f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.5"
   video_player:
     dependency: "direct main"
     description:
@@ -2006,11 +2014,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.61"
-      resolved-ref: f31140a0bb6cc075e4d091fff1487dd643365a13
+      ref: "v0.0.73"
+      resolved-ref: c04551114171525cefd93c2ef4e7386060247f0e
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.61"
+    version: "0.0.73"
   visibility_detector:
     dependency: "direct main"
     description:

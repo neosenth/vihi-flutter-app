@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
@@ -28,7 +27,6 @@ class ProfileScreenViewer extends ConsumerStatefulWidget {
 class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
   bool _isFollowing = false;
   bool _followLoading = false;
-  int _currentReviewIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +71,7 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
     );
   }
 
-  Future<void> _toggleFollow(BuildContext context, String userId) async {
+  Future<void> _toggleFollow(String userId) async {
     if (_followLoading || userId.isEmpty) return;
     setState(() => _followLoading = true);
     final repo = ref.read(onboardingRepositoryProvider);
@@ -118,7 +116,6 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
   ) {
     return Column(
       children: [
-        // Top app bar row (back, title, menu)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
@@ -143,9 +140,8 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
             ],
           ),
         ),
-        // Profile header
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: [
               const SizedBox(height: 8),
@@ -163,204 +159,192 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          profile.bio ?? '',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
+                        if (profile.bio != null && profile.bio!.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            profile.bio!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.grey[600],
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
-              // Stats row with vertical dividers (match own profile)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _ProfileStat(value: profile.postsCount, label: 'Posts'),
-                    const _VerticalDividerStat(),
-                    _ProfileStat(
-                      value: profile.followersCount,
-                      label: 'Followers',
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Flexible(
+                          child: _ProfileStat(
+                            value: profile.postsCount,
+                            label: 'Posts',
+                          ),
+                        ),
+                        const _VerticalDividerStat(),
+                        Flexible(
+                          child: _ProfileStat(
+                            value: profile.followersCount,
+                            label: 'Followers',
+                          ),
+                        ),
+                        const _VerticalDividerStat(),
+                        Flexible(
+                          child: _ProfileStat(
+                            value: profile.rating,
+                            label: 'Ratings',
+                            showStar: true,
+                          ),
+                        ),
+                        const _VerticalDividerStat(),
+                        Flexible(
+                          child: _ProfileStat(
+                            value: profile.jobsDone,
+                            label: 'Jobs Done',
+                          ),
+                        ),
+                      ],
                     ),
-                    const _VerticalDividerStat(),
-                    _ProfileStat(
-                      value: profile.rating,
-                      label: 'Ratings',
-                      showStar: true,
-                    ),
-                    const _VerticalDividerStat(),
-                    _ProfileStat(value: profile.jobsDone, label: 'Jobs Done'),
-                  ],
-                ),
+                  );
+                },
               ),
               const SizedBox(height: 20),
-              // Follow / Message buttons (match sizing/colors of own profile)
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(
-                    width: 172,
-                    height: 34,
-                    child: OutlinedButton(
-                      onPressed: _followLoading
-                          ? null
-                          : () => _toggleFollow(context, profile.userId),
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE9ECEF),
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                  Expanded(
+                    child: SizedBox(
+                      height: 34,
+                      child: OutlinedButton(
+                        onPressed: _followLoading
+                            ? null
+                            : () => _toggleFollow(profile.userId),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFE9ECEF),
+                          side: BorderSide.none,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: _followLoading
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.black54,
-                              ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  _isFollowing
-                                      ? Iconsax.tick_circle_copy
-                                      : Iconsax.user_add_copy,
-                                  size: 18,
-                                  color: Colors.black,
+                        child: _followLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.black54,
                                 ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _isFollowing
-                                      ? context.l10n.following
-                                      : context.l10n.follow,
-                                  style: const TextStyle(
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _isFollowing
+                                        ? Iconsax.tick_circle_copy
+                                        : Iconsax.user_add_copy,
+                                    size: 18,
                                     color: Colors.black,
-                                    fontSize: 14,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      _isFollowing
+                                          ? context.l10n.following
+                                          : context.l10n.follow,
+                                      style: const TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 14,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  SizedBox(
-                    width: 172,
-                    height: 34,
-                    child: OutlinedButton(
-                      onPressed: () {
-                        final queryParams = <String, String>{
-                          'userName': profile.displayName,
-                        };
-                        if (profile.avatarUrl != null &&
-                            profile.avatarUrl!.isNotEmpty) {
-                          queryParams['userAvatar'] = profile.avatarUrl!;
-                        }
-                        context.push(
-                          Uri(
-                            path: '/chat/${profile.userId}',
-                            queryParameters: queryParams,
-                          ).toString(),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE9ECEF),
-                        side: BorderSide.none,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                  Expanded(
+                    child: SizedBox(
+                      height: 34,
+                      child: OutlinedButton(
+                        onPressed: () {
+                          final queryParams = <String, String>{
+                            'userName': profile.displayName,
+                          };
+                          if (profile.avatarUrl != null &&
+                              profile.avatarUrl!.isNotEmpty) {
+                            queryParams['userAvatar'] = profile.avatarUrl!;
+                          }
+                          context.push(
+                            Uri(
+                              path: '/chat/${profile.userId}',
+                              queryParameters: queryParams,
+                            ).toString(),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFE9ECEF),
+                          side: BorderSide.none,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                         ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Iconsax.message_copy,
-                            size: 18,
-                            color: Colors.black,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            context.l10n.messages,
-                            style: const TextStyle(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Iconsax.message_copy,
+                              size: 18,
                               color: Colors.black,
-                              fontSize: 14,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                context.l10n.messages,
+                                style: const TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              // Review cards horizontal list
-              SizedBox(
-                height: 120,
-                child: PageView.builder(
-                  controller: PageController(viewportFraction: 0.85),
-                  itemCount: _reviews.length,
-                  onPageChanged: (index) {
-                    setState(() {
-                      _currentReviewIndex = index;
-                    });
-                  },
-                  itemBuilder: (context, index) {
-                    final review = _reviews[index];
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: _ReviewCard(
-                        name: review.name,
-                        date: review.date,
-                        text: review.text,
-                      ),
-                    );
-                  },
-                ),
-              ),
             ],
           ),
         ),
-        const SizedBox(height: 10),
-        // Indicator dots between review cards and Videos/Jobs Done section
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            _reviews.length,
-            (index) => Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: index == _currentReviewIndex
-                    ? AppColors.primary
-                    : const Color(0xFFE0E0E0),
-              ),
-            ),
-          ),
-        ),
         const SizedBox(height: 16),
-        // Tabs and content (Videos / Jobs Done / Saved)
         Expanded(
           child: DefaultTabController(
             length: 3,
             child: Column(
               children: [
                 const TabBar(
+                  isScrollable: true,
                   labelColor: Colors.orange,
                   unselectedLabelColor: Colors.grey,
                   indicatorColor: Colors.orange,
+                  tabAlignment: TabAlignment.center,
                   tabs: [
                     Tab(text: 'Videos'),
                     Tab(text: 'Jobs Done'),
@@ -541,133 +525,3 @@ class _VerticalDividerStat extends StatelessWidget {
     return Container(width: 1, height: 40, color: const Color(0xFFCED4DA));
   }
 }
-
-class _ReviewCard extends StatelessWidget {
-  final String name;
-  final String date;
-  final String text;
-
-  const _ReviewCard({
-    required this.name,
-    required this.date,
-    required this.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.15),
-            offset: Offset(0, 1),
-            blurRadius: 3,
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const CircleAvatar(
-            radius: 20,
-            backgroundColor: Color(0xFFE0E0E0),
-            child: Icon(Iconsax.user_copy, size: 20, color: Colors.white),
-          ),
-          const SizedBox(width: 17),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            color: Color(0xFF212529),
-                            fontFamily: 'Poppins',
-                            fontSize: 18,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          date,
-                          style: const TextStyle(
-                            color: Color(0xFF6C757D),
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 10,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(width: 17),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        5,
-                        (_) => const Icon(
-                          Iconsax.star_copy,
-                          size: 16,
-                          color: Color(0xFFFFC107),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    color: Color(0xFF343A40),
-                    fontFamily: 'Nunito Sans',
-                    fontSize: 12,
-                    fontWeight: FontWeight.normal,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Review {
-  final String name;
-  final String date;
-  final String text;
-
-  const _Review({required this.name, required this.date, required this.text});
-}
-
-const List<_Review> _reviews = [
-  _Review(
-    name: 'Saksham',
-    date: '15 Dec 2025',
-    text: 'Arrived on time and fixed the issue quickly. Very professional.',
-  ),
-  _Review(
-    name: 'Ananya',
-    date: '02 Jan 2026',
-    text: 'Explained everything clearly and made sure everything was safe.',
-  ),
-  _Review(
-    name: 'Mohit',
-    date: '20 Jan 2026',
-    text: 'Great work, neat and tidy. Highly recommended.',
-  ),
-];

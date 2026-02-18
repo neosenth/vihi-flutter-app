@@ -2,6 +2,7 @@ import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import '../../../job/data/repositories/job_repository.dart';
 import '../../data/repositories/video_repository.dart';
 
 class VideoPostState {
@@ -21,6 +22,13 @@ class VideoPostState {
   final String? hlsUrl;
   final String? thumbnailUrl;
 
+  /// When true, video uploaded but job creation or is_job update failed (partial failure).
+  final bool jobCreateFailed;
+  /// User-safe message when jobCreateFailed is true (e.g. for snackbar).
+  final String? jobFailureMessage;
+
+  bool get isPostInProgress => isUploading || isProcessing;
+
   const VideoPostState({
     this.isUploading = false,
     this.isProcessing = false,
@@ -33,6 +41,8 @@ class VideoPostState {
     this.videoId,
     this.hlsUrl,
     this.thumbnailUrl,
+    this.jobCreateFailed = false,
+    this.jobFailureMessage,
   });
 
   VideoPostState copyWith({
@@ -47,6 +57,8 @@ class VideoPostState {
     String? videoId,
     String? hlsUrl,
     String? thumbnailUrl,
+    bool? jobCreateFailed,
+    Object? jobFailureMessage = _unset,
   }) {
     return VideoPostState(
       isUploading: isUploading ?? this.isUploading,
@@ -60,6 +72,9 @@ class VideoPostState {
       videoId: videoId ?? this.videoId,
       hlsUrl: hlsUrl ?? this.hlsUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
+      jobCreateFailed: jobCreateFailed ?? this.jobCreateFailed,
+      jobFailureMessage:
+          jobFailureMessage == _unset ? this.jobFailureMessage : jobFailureMessage as String?,
     );
   }
 }
@@ -81,6 +96,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    bool isJob = false,
   }) async {
     state = state.copyWith(
       isUploading: true,
@@ -93,6 +109,8 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       videoId: null,
       hlsUrl: null,
       thumbnailUrl: null,
+      jobCreateFailed: false,
+      jobFailureMessage: null,
     );
 
     try {
@@ -108,6 +126,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         mentions: mentions,
         estimatedAmount: estimatedAmount,
         urgency: urgency,
+        isJob: isJob,
       );
     } catch (e) {
       state = state.copyWith(
@@ -131,6 +150,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    bool isJob = false,
   }) async {
     final repository = ref.read(videoRepositoryProvider);
     final result = await repository.createVideoPost(
@@ -145,6 +165,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       mentions: mentions,
       estimatedAmount: estimatedAmount,
       urgency: urgency,
+      isJob: isJob,
       onUploadProgress: (progress, stage) {
         state = state.copyWith(uploadProgress: progress, uploadStage: stage);
       },
@@ -164,6 +185,22 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
+      // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
+      // Ensures is_job is set and CreateJob is sent even if processing is slow.
+      if (isJob) {
+        await _ensureVideoIsJobAndCreateJob(
+          videoId: videoId,
+          description: description,
+          hashtags: hashtags,
+          estimatedAmount: estimatedAmount,
+          urgency: urgency,
+          locationName: locationName,
+          latitude: latitude,
+          longitude: longitude,
+        );
+      }
+
+      // Poll for READY only for playback (hlsUrl); no longer blocks job creation.
       bool isReady = false;
       int attempts = 0;
       const maxAttempts = 15;
@@ -192,9 +229,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       }
 
       // When ready, switch local -> HLS.
-      //
-      // Prefer the hydrated GetVideo().videoUrl (predictable public URL) because
-      // GetPlaybackURLs may rely on cookies/tokens that native players don't automatically carry.
       if (isReady && readyVideo != null) {
         final candidate = readyVideo.videoUrl;
         if (candidate.isNotEmpty) {
@@ -207,8 +241,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         }
       }
 
-      // Also attempt GetPlaybackURLs (may include preferred CDN URL). If it fails or is empty,
-      // keep the existing hlsUrl from GetVideo().
       if (isReady) {
         final playback = await repository.getPlaybackURLs(videoId);
         if (playback.isSuccess) {
@@ -222,12 +254,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         }
       }
 
+      // Final state: preserve partial-failure message if job creation failed.
+      final bool jobFailed = state.jobCreateFailed;
       state = state.copyWith(
         isProcessing: false,
         isSuccess: true,
-        processingMessage: isReady
-            ? 'Video is live!'
-            : 'Video uploaded and processing...',
+        processingMessage: jobFailed
+            ? state.jobFailureMessage
+            : (isReady ? 'Video is live!' : 'Video uploaded and processing...'),
       );
       return true;
     } else {
@@ -242,6 +276,100 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
 
   void reset() {
     state = const VideoPostState();
+  }
+
+  static const _maxRetries = 3;
+  static const _retryDelays = [Duration(seconds: 1), Duration(seconds: 2), Duration(seconds: 3)];
+
+  /// Ensure video has is_job=true (patch if needed) and create job entry. Uses bounded retry.
+  Future<void> _ensureVideoIsJobAndCreateJob({
+    required String videoId,
+    required String description,
+    List<String>? hashtags,
+    String? estimatedAmount,
+    String? urgency,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+  }) async {
+    final repository = ref.read(videoRepositoryProvider);
+    final jobRepo = ref.read(jobRepositoryProvider);
+
+    // 1. Patch/verify is_job on video (in case initiate didn't persist it).
+    for (var i = 0; i < _maxRetries; i++) {
+      if (i > 0) await Future.delayed(_retryDelays[i]);
+      final updateResult = await repository.updateVideo(videoId, isJob: true);
+      if (updateResult.isSuccess) break;
+      if (i == _maxRetries - 1) {
+        state = state.copyWith(
+          jobCreateFailed: true,
+          jobFailureMessage: 'Video is live but could not mark as job. Please try again.',
+        );
+        return;
+      }
+    }
+
+    // 2. Create job entry (separate request per plan).
+    final title = description.split('\n').first.trim();
+    final (budgetMinRupees, budgetMaxRupees) = _parseBudgetRupees(estimatedAmount);
+    final budgetMinPaisa = budgetMinRupees * 100;
+    final budgetMaxPaisa = budgetMaxRupees * 100;
+    final jobUrgency = _mapUrgencyForJob(urgency);
+
+    for (var i = 0; i < _maxRetries; i++) {
+      if (i > 0) await Future.delayed(_retryDelays[i]);
+      final createResult = await jobRepo.createJob(
+        videoId: videoId,
+        title: title.isNotEmpty ? title : 'Job',
+        description: description,
+        tags: hashtags ?? [],
+        budgetMin: budgetMinPaisa,
+        budgetMax: budgetMaxPaisa,
+        currency: 'INR',
+        urgency: jobUrgency,
+        locationLat: latitude,
+        locationLng: longitude,
+        locationName: locationName ?? '',
+      );
+      if (createResult.isSuccess) return;
+      if (i == _maxRetries - 1) {
+        state = state.copyWith(
+          jobCreateFailed: true,
+          jobFailureMessage: 'Video is live but job creation failed. You can retry from your post.',
+        );
+      }
+    }
+  }
+
+  /// Parse "500" or "500-1000" to (min, max) in rupees. Returns (0, 0) if invalid.
+  static (int, int) _parseBudgetRupees(String? estimatedAmount) {
+    if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
+      return (0, 0);
+    }
+    final parts = estimatedAmount.trim().split(RegExp(r'[\s\-–—]+'));
+    if (parts.isEmpty) return (0, 0);
+    final first = int.tryParse(parts[0].replaceAll(RegExp(r'[^\d]'), ''));
+    if (first == null) return (0, 0);
+    if (parts.length >= 2) {
+      final second = int.tryParse(parts[1].replaceAll(RegExp(r'[^\d]'), ''));
+      if (second != null && second >= first) return (first, second);
+    }
+    return (first, first);
+  }
+
+  /// Map UI urgency to job service enum string.
+  static String? _mapUrgencyForJob(String? urgency) {
+    if (urgency == null || urgency.isEmpty) return null;
+    switch (urgency.toLowerCase()) {
+      case 'urgent':
+        return 'urgent';
+      case 'high_priority':
+        return 'urgent';
+      case 'custom':
+        return 'flexible';
+      default:
+        return 'normal';
+    }
   }
 }
 
