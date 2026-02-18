@@ -11,6 +11,7 @@ enum MessageType {
   connectionRequest,
   hired,
   jobCompleted,
+  smart, // Job smart message (server-sent: hire confirmation, bid accepted, etc.)
 }
 
 class ChatMessage {
@@ -68,6 +69,8 @@ class ChatMessage {
         return MessageType.hired;
       case 'job_completed':
         return MessageType.jobCompleted;
+      case 'smart':
+        return MessageType.smart;
       default:
         return MessageType.text;
     }

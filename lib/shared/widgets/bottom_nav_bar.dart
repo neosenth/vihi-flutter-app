@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../core/constants/app_animations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/router/app_router.dart';
+import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -17,7 +19,7 @@ const List<({IconData unselected, IconData selected})> _navIconConfig = [
   (unselected: Iconsax.user_copy, selected: Iconsax.user),
 ];
 
-class BottomNavBar extends StatelessWidget {
+class BottomNavBar extends ConsumerWidget {
   final int currentIndex;
 
   /// When set (e.g. from ShellRoute), tab taps use this instead of context.go.
@@ -44,8 +46,9 @@ class BottomNavBar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final isPostInProgress = ref.watch(videoPostProvider).isPostInProgress;
     final decoration = useLightStyle
         ? BoxDecoration(
             color: AppColors.surface,
@@ -83,6 +86,16 @@ class BottomNavBar extends StatelessWidget {
                 button: true,
                 child: InkWell(
                   onTap: () {
+                    if (isPostInProgress) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please wait for current post to finish.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
                     HapticFeedback.lightImpact();
                     CreatePostDialog.show(context);
                   },

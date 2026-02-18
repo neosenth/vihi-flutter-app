@@ -5,6 +5,8 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../core/cache/app_media_cache.dart';
 import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
+import '../../features/feed/data/feed_snapshot_cache.dart';
+import '../../features/video_player/core/platform_video_snapshot_cache.dart';
 
 /// Authentication state
 enum AuthStatus { initial, unauthenticated, authenticated, onboarding }
@@ -188,6 +190,8 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     await InboxCachePreferences.clear();
     await AppMediaCacheManager.instance.emptyCache();
     await clearHlsCache();
+    await FeedSnapshotCache.clearPersisted();
+    await PlatformVideoSnapshotCache.clearPersisted();
     state = const AsyncValue.data(
       AuthState(status: AuthStatus.unauthenticated),
     );

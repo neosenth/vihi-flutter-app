@@ -219,6 +219,58 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     );
   }
 
+  /// Clears draft session after a successful upload so next post starts fresh.
+  ///
+  /// Keeps [preserveLocalVideoPath] alive for local-first playback in feed.
+  Future<void> softClearAfterUploadSuccess({
+    String? preserveLocalVideoPath,
+  }) async {
+    // Delete current selected thumbnail file (if any).
+    final thumbPath = state.selectedThumbnailFile?.path ?? '';
+    if (thumbPath.isNotEmpty) {
+      await _deleteFileIfExists(thumbPath);
+    }
+
+    // Delete preview thumbnail.
+    final previewPath = state.previewThumbnailFile?.path ?? '';
+    if (previewPath.isNotEmpty) {
+      await _deleteFileIfExists(previewPath);
+    }
+
+    // Delete composition thumbnail files.
+    final compositionPaths = state.compositionThumbnails
+            ?.map((f) => f.path)
+            .where((p) => p.isNotEmpty)
+            .toList() ??
+        [];
+    for (final p in compositionPaths) {
+      await _deleteFileIfExists(p);
+    }
+
+    // Reset export state so next flow starts clean.
+    ref.read(videoExportProvider.notifier).reset();
+
+    final keepPath = preserveLocalVideoPath ?? '';
+    final preserved = <String>[];
+    if (keepPath.isNotEmpty) {
+      preserved.add(keepPath);
+    }
+
+    // Start a new empty draft session while preserving only the active local playback file path.
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
+    state = CreatePostDraftState(draftId: id, tempFilePaths: preserved);
+  }
+
+  /// Best-effort cleanup for a preserved upload file after handoff/reset.
+  Future<void> cleanupPreservedUploadFile(String? localVideoPath) async {
+    final p = localVideoPath ?? '';
+    if (p.isEmpty) return;
+    await _deleteFileIfExists(p);
+    state = state.copyWith(
+      tempFilePaths: state.tempFilePaths.where((x) => x != p).toList(),
+    );
+  }
+
   Future<void> discardDraftAndCleanupEverything() async {
     // Clean media outputs first (deletes processed file + selected thumb, resets export).
     await cleanupMediaOutputsButKeepDetails();

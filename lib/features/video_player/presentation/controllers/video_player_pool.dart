@@ -5,8 +5,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../feed/domain/feed_video.dart';
+import '../../core/video_source_resolver.dart';
 
 /// Pool of 11 players (current ± 5) for smooth vertical video playback.
 /// Uses video-id → player reuse so scrolling back to a video does not reopen it
@@ -25,6 +25,8 @@ class VideoPlayerPool extends ChangeNotifier {
         ),
       );
       _playerToVideoId.add(null);
+      _playerToPlaybackKey.add(null);
+      _playerToSource.add(null);
       _positionToPlayerIndex.add(i);
     }
   }
@@ -37,6 +39,8 @@ class VideoPlayerPool extends ChangeNotifier {
 
   /// For each player index, the video id that player has open (null if none).
   final List<String?> _playerToVideoId = [];
+  final List<String?> _playerToPlaybackKey = [];
+  final List<String?> _playerToSource = [];
 
   /// For each logical position (slot 0..10), the player index to show.
   final List<int> _positionToPlayerIndex = [];
@@ -163,6 +167,8 @@ class VideoPlayerPool extends ChangeNotifier {
       for (var i = 0; i < _windowSize; i++) {
         _players[i].pause();
         _playerToVideoId[i] = null;
+        _playerToPlaybackKey[i] = null;
+        _playerToSource[i] = null;
         _positionToPlayerIndex[i] = i;
       }
       currentPosition.value = Duration.zero;
@@ -177,14 +183,15 @@ class VideoPlayerPool extends ChangeNotifier {
     );
     _windowStart = newStart;
 
-    // Video ids in current window (for eviction: prefer evicting players outside window).
-    final windowVideoIds = <String>{};
+    // Playback keys in current window (for eviction: prefer evicting players outside window).
+    final windowVideoKeys = <String>{};
     for (int slot = 0; slot < _windowSize; slot++) {
       final pageIndex = _windowStart + slot;
       if (pageIndex < n) {
         final v = videos[pageIndex];
-        if (v.hasPlayableUrl && v.hlsUrl != null) {
-          windowVideoIds.add(v.id);
+        final source = _resolvePlaybackSource(v);
+        if (source != null) {
+          windowVideoKeys.add(_buildPlaybackKey(v, source));
         }
       }
     }
@@ -201,26 +208,34 @@ class VideoPlayerPool extends ChangeNotifier {
       }
 
       final video = videos[pageIndex];
-      final hasUrl = video.hasPlayableUrl && video.hlsUrl != null;
-      if (!hasUrl) {
+      final source = _resolvePlaybackSource(video);
+      if (source == null) {
         final pi = _positionToPlayerIndex[slot];
         _players[pi].pause();
         continue;
       }
 
       final videoId = video.id;
+      final playbackKey = _buildPlaybackKey(video, source);
       bool didOpen = false;
 
       // Reuse a player that already has this video open.
       int? reusePlayerIndex;
       for (int p = 0; p < _windowSize; p++) {
-        if (_playerToVideoId[p] == videoId && !assignedPlayers.contains(p)) {
+        if (_playerToVideoId[p] == videoId &&
+            _playerToPlaybackKey[p] == playbackKey &&
+            !assignedPlayers.contains(p)) {
           reusePlayerIndex = p;
           break;
         }
       }
 
       if (reusePlayerIndex != null) {
+        if (kDebugMode) {
+          debugPrint(
+            '[VideoPool] reuse player=$reusePlayerIndex key=$playbackKey page=$pageIndex',
+          );
+        }
         _positionToPlayerIndex[slot] = reusePlayerIndex;
         assignedPlayers.add(reusePlayerIndex);
       } else {
@@ -228,12 +243,12 @@ class VideoPlayerPool extends ChangeNotifier {
         int? playerIndex;
         for (int p = 0; p < _windowSize; p++) {
           if (assignedPlayers.contains(p)) continue;
-          final existingId = _playerToVideoId[p];
-          if (existingId == null) {
+          final existingKey = _playerToPlaybackKey[p];
+          if (existingKey == null) {
             playerIndex = p;
             break;
           }
-          if (!windowVideoIds.contains(existingId)) {
+          if (!windowVideoKeys.contains(existingKey)) {
             playerIndex = p;
             break;
           }
@@ -248,27 +263,29 @@ class VideoPlayerPool extends ChangeNotifier {
         }
 
         final player = _players[playerIndex!];
-        final playbackUrl = resolveHlsPlaybackUrl(video.hlsUrl!);
-        if (playbackUrl == null || playbackUrl.isEmpty) {
-          player.pause();
-          continue;
-        }
         // Stop previous playback immediately so we don't hear old video after scroll.
         player.pause();
         player.setPlaylistMode(PlaylistMode.single);
         _playerToVideoId[playerIndex] = videoId;
+        _playerToPlaybackKey[playerIndex] = playbackKey;
+        _playerToSource[playerIndex] = source;
         _positionToPlayerIndex[slot] = playerIndex;
         assignedPlayers.add(playerIndex);
         didOpen = true;
+        if (kDebugMode) {
+          debugPrint(
+            '[VideoPool] open player=$playerIndex key=$playbackKey page=$pageIndex source=$source',
+          );
+        }
 
         if (slot == _currentSlot) {
-          player.open(Media(playbackUrl)).then((_) {
+          player.open(Media(source)).then((_) {
             player.seek(Duration.zero).then((_) {
               player.play();
             });
           });
         } else {
-          player.open(Media(playbackUrl));
+          player.open(Media(source));
           player.pause();
         }
       }
@@ -317,6 +334,20 @@ class VideoPlayerPool extends ChangeNotifier {
     if (index == _currentIndex) return;
     if (index < 0 || (_videos.isNotEmpty && index >= _videos.length)) return;
     assign(_videos, index);
+  }
+
+  /// Prefer validated HLS URL. Fallback to local file for local-first playback.
+  String? _resolvePlaybackSource(FeedVideo video) {
+    return resolveVideoPlaybackSource(video);
+  }
+
+  String _buildPlaybackKey(FeedVideo video, String source) {
+    final isLocal = source.startsWith('file://');
+    final kind = isLocal ? 'local' : 'remote';
+    if (video.id.isNotEmpty) {
+      return '$kind:${video.id}';
+    }
+    return '$kind:$source';
   }
 
   void pauseAll() {

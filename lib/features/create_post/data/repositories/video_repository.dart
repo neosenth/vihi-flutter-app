@@ -53,6 +53,7 @@ class VideoRepository {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    bool isJob = false,
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     try {
@@ -61,21 +62,23 @@ class VideoRepository {
       final length = await file.length();
       final mimeType = _getMimeType(filename);
 
-      // Append task metadata to description if provided (temporary until backend supports it)
+      // For job posts, job metadata (budget, urgency, tags) is sent via CreateJob; keep caption clean.
       String finalDescription = description;
-      if (estimatedAmount != null && estimatedAmount.isNotEmpty) {
-        finalDescription += '\n\n💰 Estimated Amount: $estimatedAmount';
-      }
-      if (urgency != null && urgency.isNotEmpty) {
-        String urgencyLabel = urgency;
-        if (urgency == 'urgent') {
-          urgencyLabel = '🔴 Urgent';
-        } else if (urgency == 'high_priority') {
-          urgencyLabel = '⚡ High Priority';
-        } else if (urgency == 'custom') {
-          urgencyLabel = '✏️ Custom';
+      if (!isJob) {
+        if (estimatedAmount != null && estimatedAmount.isNotEmpty) {
+          finalDescription += '\n\n💰 Estimated Amount: $estimatedAmount';
         }
-        finalDescription += '\n🚨 Urgency: $urgencyLabel';
+        if (urgency != null && urgency.isNotEmpty) {
+          String urgencyLabel = urgency;
+          if (urgency == 'urgent') {
+            urgencyLabel = '🔴 Urgent';
+          } else if (urgency == 'high_priority') {
+            urgencyLabel = '⚡ High Priority';
+          } else if (urgency == 'custom') {
+            urgencyLabel = '✏️ Custom';
+          }
+          finalDescription += '\n🚨 Urgency: $urgencyLabel';
+        }
       }
 
       // 1. Initiate Upload (API uses caption; UI still calls it "description")
@@ -88,6 +91,9 @@ class VideoRepository {
         hashtags: hashtags ?? [],
         mentions: mentions ?? [],
       );
+      if (isJob) {
+        initReq.isJob = true;
+      }
 
       if (locationName != null || latitude != null) {
         initReq.location = videov1.Location(
@@ -351,6 +357,25 @@ class VideoRepository {
         return 'video/x-matroska';
       default:
         return 'application/octet-stream';
+    }
+  }
+
+  /// Update video metadata (e.g. set is_job for job postings).
+  Future<VideoResult<videov1.UpdateVideoResponse>> updateVideo(
+    String videoId, {
+    bool? isJob,
+  }) async {
+    try {
+      final request = videov1.UpdateVideoRequest(id: videoId);
+      if (isJob != null) {
+        request.isJob = isJob;
+      }
+      final response = await _videoClient.updateVideo(request);
+      return VideoResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return VideoResult.failure(e.message);
+    } catch (e) {
+      return VideoResult.failure(e.toString());
     }
   }
 

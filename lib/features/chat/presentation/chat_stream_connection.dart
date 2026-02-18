@@ -57,9 +57,17 @@ ChatMessage chatMessageFromProto(
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
     type = MessageType.file;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_SMART) {
+    type = MessageType.smart;
   }
   Map<String, dynamic>? data;
-  if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
+  if (type == MessageType.smart) {
+    data = {
+      'smart_message_type': m.smartMessageType,
+      'smart_message_payload': m.smartMessagePayload,
+      'job_id': m.jobId,
+    };
+  } else if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
     data = {'video_share_id': m.videoShareId};
   } else if (type == MessageType.location) {
     final geo = _normalizeMediaUrl(m.mediaUrl);

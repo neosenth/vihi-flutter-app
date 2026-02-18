@@ -10,6 +10,7 @@ import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
 import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
+import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
 import '../../features/video_player/presentation/widgets/video_comments_bottom_sheet.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
@@ -22,6 +23,7 @@ import '../../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/shared_video_screen.dart';
+import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/chat_media_preview_screen.dart';
@@ -35,6 +37,7 @@ import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
 import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
+import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
@@ -243,10 +246,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   }
 
   final rootNavigatorKey = GlobalKey<NavigatorState>();
+  const playbackLifecycleCoordinator = PlaybackLifecycleCoordinator();
 
   late final GoRouter router;
   final feedVideoPauseObserver = _FeedVideoPauseObserver(
     ref: ref,
+    lifecycleCoordinator: playbackLifecycleCoordinator,
     getPath: () {
       final config = router.routerDelegate.currentConfiguration;
       return config.lastOrNull?.matchedLocation ?? config.uri.path;
@@ -403,6 +408,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
           return _ShellBackHandler(
             child: _FeedVisibilityPauseController(
+              lifecycleCoordinator: playbackLifecycleCoordinator,
               child: ValueListenableBuilder<int>(
                 valueListenable: ShellPathHolder.currentBranchIndex,
                 builder: (_, index, child) {
@@ -573,6 +579,19 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      // Job detail (view job, place bid)
+      GoRoute(
+        path: AppRoutes.jobDetailPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final jobId = state.pathParameters['jobId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: JobDetailScreen(jobId: jobId),
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.viewProfile,
         parentNavigatorKey: rootNavigatorKey,
@@ -619,6 +638,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Deep-link: /chat/:userId (e.g. from notification tap)
       GoRoute(
+        path: AppRoutes.chatSharedVideoFeedPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final videoId = state.pathParameters['videoId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatSharedVideoFeedScreen(videoId: videoId),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.chatPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
@@ -650,6 +681,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               conversationId: extra?['conversationId'],
               otherUserId: extra?['otherUserId'],
               shareVideoId: extra?['shareVideoId'],
+              jobId: extra?['jobId'],
             ),
           );
         },
@@ -841,12 +873,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     final topPath = config.lastOrNull?.matchedLocation ?? config.uri.path;
     if (lastPath == topPath) return;
     final pool = ref.read(globalVideoPlayerPoolProvider);
-    if (topPath != AppRoutes.feed) {
-      pool.pauseAll();
-    } else if (lastPath != null && lastPath != AppRoutes.feed) {
-      pool.seekTo(Duration.zero);
-      pool.playCurrent();
-    }
+    playbackLifecycleCoordinator.onTopRouteChanged(
+      pool: pool,
+      currentPath: topPath,
+      ownerPath: AppRoutes.feed,
+      previousPath: lastPath,
+      isCommentSheetOpen: isVideoCommentSheetOpen,
+      seekToStartOnOwnerResume: true,
+    );
     lastPath = topPath;
   }
 
@@ -878,10 +912,15 @@ final Provider<String> currentRoutePathProvider = Provider<String>((ref) {
 /// stack) so we only resume when the user is actually on feed, not when e.g.
 /// popping from Chat back to Inbox (uri.path can still be /feed in that case).
 class _FeedVideoPauseObserver extends NavigatorObserver {
-  _FeedVideoPauseObserver({required this.ref, required this.getPath});
+  _FeedVideoPauseObserver({
+    required this.ref,
+    required this.getPath,
+    required this.lifecycleCoordinator,
+  });
 
   final Ref ref;
   final String Function() getPath;
+  final PlaybackLifecycleCoordinator lifecycleCoordinator;
 
   /// Path of the route that was just pushed. In didPush the delegate's
   /// currentConfiguration may still reflect the previous route, so we use
@@ -900,15 +939,21 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (isVideoCommentSheetOpen) return;
         final p = getPath();
-        if (p != AppRoutes.feed) {
-          ref.read(globalVideoPlayerPoolProvider).pauseAll();
-        }
+        lifecycleCoordinator.onTopRouteChanged(
+          pool: ref.read(globalVideoPlayerPoolProvider),
+          currentPath: p,
+          ownerPath: AppRoutes.feed,
+          isCommentSheetOpen: isVideoCommentSheetOpen,
+        );
       });
       return;
     }
-    if (path != AppRoutes.feed) {
-      ref.read(globalVideoPlayerPoolProvider).pauseAll();
-    }
+    lifecycleCoordinator.onTopRouteChanged(
+      pool: ref.read(globalVideoPlayerPoolProvider),
+      currentPath: path,
+      ownerPath: AppRoutes.feed,
+      isCommentSheetOpen: isVideoCommentSheetOpen,
+    );
   }
 
   @override
@@ -916,11 +961,14 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
     // Only resume when top route is feed (e.g. pop Inbox->Feed). Do not resume
     // when popping to another overlay (e.g. Chat->Inbox) — getPath uses leaf path.
     final topPath = getPath();
-    if (topPath == AppRoutes.feed) {
-      final pool = ref.read(globalVideoPlayerPoolProvider);
-      pool.seekTo(Duration.zero);
-      pool.playCurrent();
-    }
+    lifecycleCoordinator.onTopRouteChanged(
+      pool: ref.read(globalVideoPlayerPoolProvider),
+      currentPath: topPath,
+      ownerPath: AppRoutes.feed,
+      previousPath: _pathFromPushedRoute(route),
+      isCommentSheetOpen: isVideoCommentSheetOpen,
+      seekToStartOnOwnerResume: true,
+    );
   }
 }
 
@@ -928,9 +976,13 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
 /// overlay (e.g. inbox) is on top. Pauses feed video when feed is not visible
 /// and seeks to start + plays when feed becomes visible again.
 class _FeedVisibilityPauseController extends ConsumerStatefulWidget {
-  const _FeedVisibilityPauseController({required this.child});
+  const _FeedVisibilityPauseController({
+    required this.child,
+    required this.lifecycleCoordinator,
+  });
 
   final Widget child;
+  final PlaybackLifecycleCoordinator lifecycleCoordinator;
 
   @override
   ConsumerState<_FeedVisibilityPauseController> createState() =>
@@ -941,6 +993,9 @@ class _FeedVisibilityPauseControllerState
     extends ConsumerState<_FeedVisibilityPauseController> {
   bool? _wasFeedVisible; // null = not yet initialized
   bool _listenerAdded = false;
+  bool _transitionScheduled = false;
+  bool? _pendingWasVisible;
+  bool? _pendingIsVisible;
 
   @override
   void didChangeDependencies() {
@@ -963,6 +1018,29 @@ class _FeedVisibilityPauseControllerState
     if (mounted) setState(() {});
   }
 
+  void _scheduleVisibilityTransition() {
+    if (_transitionScheduled) return;
+    _transitionScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _transitionScheduled = false;
+      if (!mounted) return;
+      final wasVisible = _pendingWasVisible;
+      final isVisible = _pendingIsVisible;
+      _pendingWasVisible = null;
+      _pendingIsVisible = null;
+      if (wasVisible == null || isVisible == null || wasVisible == isVisible) {
+        return;
+      }
+      widget.lifecycleCoordinator.onSurfaceVisibilityChanged(
+        pool: ref.read(globalVideoPlayerPoolProvider),
+        wasVisible: wasVisible,
+        isVisible: isVisible,
+        isCommentSheetOpen: isVideoCommentSheetOpen,
+        seekToStartOnResume: true,
+      );
+    });
+  }
+
   static bool _computeFeedVisible(int branchIndex, String path) {
     return branchIndex == 0 && path == AppRoutes.feed;
   }
@@ -977,13 +1055,9 @@ class _FeedVisibilityPauseControllerState
     if (wasFeedVisible == null) {
       _wasFeedVisible = isFeedVisible;
     } else if (isFeedVisible != wasFeedVisible) {
-      final pool = ref.read(globalVideoPlayerPoolProvider);
-      if (wasFeedVisible && !isFeedVisible) {
-        pool.pauseAll();
-      } else if (!wasFeedVisible && isFeedVisible) {
-        pool.seekTo(Duration.zero);
-        pool.playCurrent();
-      }
+      _pendingWasVisible = wasFeedVisible;
+      _pendingIsVisible = isFeedVisible;
+      _scheduleVisibilityTransition();
       _wasFeedVisible = isFeedVisible;
     }
 

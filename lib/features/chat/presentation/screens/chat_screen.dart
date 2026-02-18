@@ -59,6 +59,7 @@ import '../widgets/message_bubbles/video_share_message_bubble.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
+import '../../../job/data/repositories/job_repository.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
@@ -69,6 +70,9 @@ class ChatScreen extends ConsumerStatefulWidget {
   /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE message on load.
   final String? shareVideoId;
 
+  /// When set (from job flow), enables job actions: Cancel hiring, Complete job.
+  final String? jobId;
+
   const ChatScreen({
     super.key,
     this.userName,
@@ -76,6 +80,7 @@ class ChatScreen extends ConsumerStatefulWidget {
     this.conversationId,
     this.otherUserId,
     this.shareVideoId,
+    this.jobId,
   });
 
   @override
@@ -279,6 +284,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _engineerName = widget.userName?.isNotEmpty == true
         ? widget.userName!
         : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
+    // When opened from job flow (Accept/Hire/Chat), show job as hired so Cancel/Complete are available.
+    if (widget.jobId != null && widget.jobId!.trim().isNotEmpty) {
+      _isHired = true;
+    }
 
     _textController.addListener(_onTextChanged);
     _itemPositionsListener.itemPositions.addListener(_maybeLoadOlderOnScroll);
@@ -1956,7 +1965,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showDialog(
       context: context,
       builder: (context) => HappyCodeDialog(
-        onSuccess: () {
+        onSuccess: () async {
+          final jobId = widget.jobId;
+          if (jobId != null && jobId.isNotEmpty) {
+            final result = await ref.read(jobRepositoryProvider).completeJob(jobId);
+            if (!mounted) return;
+            if (!result.isSuccess) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(result.error ?? 'Failed to complete job')),
+              );
+              return;
+            }
+          }
+          if (!mounted) return;
           setState(() {
             _isJobCompleted = true;
             _jobInProgress = false;
@@ -2050,8 +2071,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => CancelJobBottomSheet(
         onCancelJob: (reason) {
-          setState(() => _isHired = false);
-          AppSnackbar.show(context, message: 'Job cancelled successfully');
+          final jobId = widget.jobId;
+          if (jobId != null && jobId.isNotEmpty) {
+            ref.read(jobRepositoryProvider).cancelHiring(jobId, reason: reason).then((result) {
+              if (!mounted) return;
+              setState(() => _isHired = false);
+              AppSnackbar.show(
+                context,
+                message: result.isSuccess ? 'Job cancelled successfully' : (result.error ?? 'Failed to cancel hiring'),
+              );
+            });
+          } else {
+            setState(() => _isHired = false);
+            AppSnackbar.show(context, message: 'Job cancelled successfully');
+          }
         },
       ),
     );
@@ -2711,7 +2744,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return type == MessageType.hired ||
         type == MessageType.verificationSuccess ||
         type == MessageType.happyCode ||
-        type == MessageType.jobCompleted;
+        type == MessageType.jobCompleted ||
+        type == MessageType.smart;
   }
 
   Widget _buildMessageBubble(ChatMessage msg) {
@@ -2830,6 +2864,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return HappyCodeBubble(message: msg);
       case MessageType.jobCompleted:
         return const JobCompletedBubble();
+      case MessageType.smart:
+        return SmartMessageBubble(message: msg);
       default:
         return const SizedBox.shrink();
     }

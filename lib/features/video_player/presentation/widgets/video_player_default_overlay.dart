@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_video.dart';
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
@@ -31,6 +33,35 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (video.isJob) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Material(
+              color: Colors.white24,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                onTap: video.jobSummary?.jobId != null
+                    ? () => context.push(AppRoutes.jobDetailWith(video.jobSummary!.jobId))
+                    : null,
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  child: Text(
+                    video.jobSummary != null &&
+                            video.jobSummary!.bidCount > 0
+                        ? 'Job · ${video.jobSummary!.bidCount} bid${video.jobSummary!.bidCount == 1 ? '' : 's'}'
+                        : 'Job',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
         Row(
           children: [
             CircleAvatar(
