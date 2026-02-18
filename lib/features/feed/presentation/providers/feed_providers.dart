@@ -12,6 +12,7 @@ import '../../data/feed_snapshot_cache.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../../domain/feed_video.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../chat/data/repositories/chat_repository.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../../../interaction/presentation/video_interaction_overrides.dart';
@@ -101,44 +102,267 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
       yield [fresh];
     });
 
+class ChatSharedFeedTimelineArgs {
+  const ChatSharedFeedTimelineArgs({
+    required this.videoId,
+    this.conversationId,
+  });
+
+  final String videoId;
+  final String? conversationId;
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatSharedFeedTimelineArgs &&
+        other.videoId == videoId &&
+        other.conversationId == conversationId;
+  }
+
+  @override
+  int get hashCode => Object.hash(videoId, conversationId);
+}
+
+class ChatSharedFeedTimelineState {
+  const ChatSharedFeedTimelineState({
+    this.sharedVideos = const [],
+    this.sharedPage = 1,
+    this.hasMoreShared = false,
+    this.isLoading = false,
+    this.isLoadingMore = false,
+    this.error,
+  });
+
+  final List<FeedVideo> sharedVideos;
+  final int sharedPage;
+  final bool hasMoreShared;
+  final bool isLoading;
+  final bool isLoadingMore;
+  final String? error;
+
+  ChatSharedFeedTimelineState copyWith({
+    List<FeedVideo>? sharedVideos,
+    int? sharedPage,
+    bool? hasMoreShared,
+    bool? isLoading,
+    bool? isLoadingMore,
+    String? error,
+  }) {
+    return ChatSharedFeedTimelineState(
+      sharedVideos: sharedVideos ?? this.sharedVideos,
+      sharedPage: sharedPage ?? this.sharedPage,
+      hasMoreShared: hasMoreShared ?? this.hasMoreShared,
+      isLoading: isLoading ?? this.isLoading,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      error: error,
+    );
+  }
+}
+
+class ChatSharedFeedTimelineNotifier
+    extends Notifier<ChatSharedFeedTimelineState> {
+  ChatSharedFeedTimelineNotifier(this.args);
+
+  final ChatSharedFeedTimelineArgs args;
+  static const int _sharedPageSize = 20;
+  bool _bootstrapped = false;
+
+  ChatRepository get _chatRepo => ref.read(chatRepositoryProvider);
+  FeedPlaybackResolver get _resolver => ref.read(feedPlaybackResolverProvider);
+  FeedFeedNotifier get _feedNotifier =>
+      ref.read(feedFeedNotifierProvider(FeedMode.forYou).notifier);
+
+  @override
+  ChatSharedFeedTimelineState build() {
+    if (!_bootstrapped) {
+      _bootstrapped = true;
+      unawaited(_loadInitial());
+    }
+    return const ChatSharedFeedTimelineState(isLoading: true);
+  }
+
+  Future<void> refresh() async {
+    await _loadInitial();
+    await _feedNotifier.refresh();
+  }
+
+  Future<void> loadMore() async {
+    if (state.hasMoreShared) {
+      await _loadMoreShared();
+      return;
+    }
+    await _feedNotifier.loadMore();
+  }
+
+  Future<void> retrySharedLoad() async {
+    if (state.isLoading || state.isLoadingMore) return;
+    if (state.hasMoreShared) {
+      await _loadMoreShared();
+      return;
+    }
+    await _loadInitial();
+  }
+
+  Future<void> _loadInitial() async {
+    state = state.copyWith(isLoading: true, error: null);
+    final conversationId = (args.conversationId ?? '').trim();
+    if (conversationId.isEmpty) {
+      final fallback = await _resolver.resolveOne(args.videoId);
+      state = state.copyWith(
+        sharedVideos: [fallback],
+        sharedPage: 1,
+        hasMoreShared: false,
+        isLoading: false,
+        isLoadingMore: false,
+        error: null,
+      );
+      return;
+    }
+
+    final result = await _chatRepo.listConversationSharedVideos(
+      conversationId: conversationId,
+      page: 1,
+      pageSize: _sharedPageSize,
+      pivotVideoId: args.videoId,
+    );
+
+    if (!result.isSuccess || result.data == null) {
+      final fallback = await _resolver.resolveOne(args.videoId);
+      state = state.copyWith(
+        sharedVideos: [fallback],
+        sharedPage: 1,
+        hasMoreShared: false,
+        isLoading: false,
+        isLoadingMore: false,
+        error: result.error,
+      );
+      return;
+    }
+
+    final ids = _normalizeIdList(
+      result.data!.items
+          .map((item) => item.videoId)
+          .where((id) => id.isNotEmpty)
+          .toList(growable: false),
+      ensureFirst: args.videoId,
+    );
+    final resolved = await _resolveVideos(ids);
+    state = state.copyWith(
+      sharedVideos: resolved,
+      sharedPage: 1,
+      hasMoreShared: result.data!.pagination.hasNext,
+      isLoading: false,
+      isLoadingMore: false,
+      error: null,
+    );
+  }
+
+  Future<void> _loadMoreShared() async {
+    if (state.isLoadingMore || !state.hasMoreShared) return;
+    final conversationId = (args.conversationId ?? '').trim();
+    if (conversationId.isEmpty) {
+      state = state.copyWith(hasMoreShared: false);
+      return;
+    }
+    state = state.copyWith(isLoadingMore: true);
+    final nextPage = state.sharedPage + 1;
+
+    final result = await _chatRepo.listConversationSharedVideos(
+      conversationId: conversationId,
+      page: nextPage,
+      pageSize: _sharedPageSize,
+    );
+
+    if (!result.isSuccess || result.data == null) {
+      state = state.copyWith(isLoadingMore: false, error: result.error);
+      return;
+    }
+
+    final ids = _normalizeIdList(
+      result.data!.items
+          .map((item) => item.videoId)
+          .where((id) => id.isNotEmpty)
+          .toList(growable: false),
+    );
+    final resolved = await _resolveVideos(ids);
+    final merged = VideoHydrationPolicy.appendWithDedupe(
+      state.sharedVideos,
+      resolved,
+    );
+
+    state = state.copyWith(
+      sharedVideos: merged,
+      sharedPage: nextPage,
+      hasMoreShared: result.data!.pagination.hasNext,
+      isLoadingMore: false,
+      error: null,
+    );
+  }
+
+  Future<List<FeedVideo>> _resolveVideos(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    List<FeedVideo> latest = const [];
+    await for (final chunk in _resolver.resolve(ids)) {
+      latest = chunk;
+    }
+    return latest;
+  }
+
+  List<String> _normalizeIdList(List<String> ids, {String? ensureFirst}) {
+    final out = <String>[];
+    final seen = <String>{};
+    if (ensureFirst != null && ensureFirst.isNotEmpty) {
+      seen.add(ensureFirst);
+      out.add(ensureFirst);
+    }
+    for (final id in ids) {
+      if (id.isEmpty || seen.contains(id)) continue;
+      seen.add(id);
+      out.add(id);
+    }
+    return out;
+  }
+}
+
+final chatSharedFeedTimelineNotifierProvider = NotifierProvider.autoDispose
+    .family<
+      ChatSharedFeedTimelineNotifier,
+      ChatSharedFeedTimelineState,
+      ChatSharedFeedTimelineArgs
+    >(ChatSharedFeedTimelineNotifier.new);
+
 /// Timeline used when opening a shared video from chat:
-/// first item is the shared video, followed by deduped feed videos.
+/// API-backed shared queue first, then deduped feed videos.
 final chatSharedFeedTimelineProvider = Provider.autoDispose
-    .family<AsyncValue<List<FeedVideo>>, String>((ref, videoId) {
-      final sharedAsync = ref.watch(singleVideoForShareProvider(videoId));
+    .family<AsyncValue<List<FeedVideo>>, ChatSharedFeedTimelineArgs>((
+      ref,
+      args,
+    ) {
+      final sharedState = ref.watch(
+        chatSharedFeedTimelineNotifierProvider(args),
+      );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
 
-      return sharedAsync.when(
-        data: (sharedList) {
-          if (sharedList.isEmpty) {
-            if (feedAsync.hasValue && feedAsync.value!.isNotEmpty) {
-              return AsyncValue.data(feedAsync.value!);
-            }
-            return const AsyncValue.loading();
-          }
-          final shared = sharedList.first;
-          final merged = <FeedVideo>[shared];
-          if (feedAsync.hasValue) {
-            for (final v in feedAsync.value!) {
-              if (v.id == shared.id) continue;
-              merged.add(v);
-            }
-          }
-          return AsyncValue.data(merged);
-        },
-        loading: () {
-          if (feedAsync.hasValue && feedAsync.value!.isNotEmpty) {
-            return AsyncValue.data(feedAsync.value!);
-          }
-          return const AsyncValue.loading();
-        },
-        error: (error, stackTrace) {
-          if (feedAsync.hasValue && feedAsync.value!.isNotEmpty) {
-            return AsyncValue.data(feedAsync.value!);
-          }
-          return AsyncValue.error(error, stackTrace);
-        },
-      );
+      final merged = <FeedVideo>[...sharedState.sharedVideos];
+      if (feedAsync.hasValue) {
+        for (final v in feedAsync.value!) {
+          if (merged.any((e) => e.id == v.id)) continue;
+          merged.add(v);
+        }
+      }
+
+      if (merged.isNotEmpty) {
+        return AsyncValue.data(merged);
+      }
+      if (sharedState.error != null && !feedAsync.hasValue) {
+        return AsyncValue.error(sharedState.error!, StackTrace.current);
+      }
+      if (feedAsync.hasError) {
+        return AsyncValue.error(
+          feedAsync.error!,
+          feedAsync.stackTrace ?? StackTrace.current,
+        );
+      }
+      return const AsyncValue.loading();
     });
 
 final feedCreatorCacheProvider = Provider<FeedCreatorCache>((ref) {

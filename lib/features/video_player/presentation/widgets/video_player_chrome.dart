@@ -41,7 +41,20 @@ class VideoPlayerChrome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final overlayBottomOffset = includeBottomSafeAreaPadding ? 120.0 : 8.0;
+    final bottomSafeInset = includeBottomSafeAreaPadding
+        ? MediaQuery.of(context).padding.bottom
+        : 0.0;
+    const scrubberMaxHeight = 6.0;
+    const chromeGapAboveScrubber = 12.0;
+    const jobCtaHeightAllowance = 64.0;
+    final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
+    final hasJobCta = showOverlay && video.isJob;
+    final hasBidTarget =
+        video.jobSummary != null && video.jobSummary!.jobId.isNotEmpty;
+    final overlayBottomOffset =
+        scrubberTopOffset +
+        chromeGapAboveScrubber +
+        (hasJobCta ? jobCtaHeightAllowance : 0.0);
     final overlayChild =
         bottomLeadingOverlay ??
         (bottomLeadingOverlayBuilder != null
@@ -69,36 +82,41 @@ class VideoPlayerChrome extends ConsumerWidget {
             bottom: overlayBottomOffset,
             child: overlayChild,
           ),
-        if (showOverlay && video.isJob && video.jobSummary?.jobId != null)
+        if (hasJobCta)
           Positioned(
-            left: 24,
-            right: 24,
-            bottom: 72,
-            child: Center(
-              child: FilledButton(
-                onPressed: () => showPlaceBidBottomSheet(
-                  context,
-                  ref,
-                  video.jobSummary!.jobId,
+            left: 16,
+            right: 16,
+            bottom: scrubberTopOffset + 8,
+            child: FilledButton(
+              onPressed: hasBidTarget
+                  ? () => showPlaceBidBottomSheet(
+                      context,
+                      ref,
+                      video.jobSummary!.jobId,
+                    )
+                  : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: hasBidTarget
+                    ? Colors.deepOrange
+                    : Colors.white.withValues(alpha: 0.24),
+                disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
+                foregroundColor: Colors.white,
+                disabledForegroundColor: Colors.white70,
+                minimumSize: const Size.fromHeight(48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.deepOrange,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Text(
-                  'BID',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    letterSpacing: 0.5,
-                  ),
+              ),
+              child: Text(
+                hasBidTarget ? 'BID' : 'BID (Unavailable)',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  letterSpacing: 0.4,
                 ),
               ),
             ),

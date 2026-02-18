@@ -1968,11 +1968,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         onSuccess: () async {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
-            final result = await ref.read(jobRepositoryProvider).completeJob(jobId);
+            final result = await ref
+                .read(jobRepositoryProvider)
+                .completeJob(jobId);
             if (!mounted) return;
             if (!result.isSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(result.error ?? 'Failed to complete job')),
+                SnackBar(
+                  content: Text(result.error ?? 'Failed to complete job'),
+                ),
               );
               return;
             }
@@ -2073,14 +2077,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         onCancelJob: (reason) {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
-            ref.read(jobRepositoryProvider).cancelHiring(jobId, reason: reason).then((result) {
-              if (!mounted) return;
-              setState(() => _isHired = false);
-              AppSnackbar.show(
-                context,
-                message: result.isSuccess ? 'Job cancelled successfully' : (result.error ?? 'Failed to cancel hiring'),
-              );
-            });
+            ref
+                .read(jobRepositoryProvider)
+                .cancelHiring(jobId, reason: reason)
+                .then((result) {
+                  if (!mounted) return;
+                  setState(() => _isHired = false);
+                  AppSnackbar.show(
+                    context,
+                    message: result.isSuccess
+                        ? 'Job cancelled successfully'
+                        : (result.error ?? 'Failed to cancel hiring'),
+                  );
+                });
           } else {
             setState(() => _isHired = false);
             AppSnackbar.show(context, message: 'Job cancelled successfully');
@@ -2813,7 +2822,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaToken: mediaToken,
         );
       case MessageType.videoShare:
-        return VideoShareMessageBubble(message: msg);
+        return VideoShareMessageBubble(
+          message: msg,
+          conversationId: _effectiveConversationId,
+        );
       case MessageType.location:
         return LocationMessageBubble(
           message: msg,

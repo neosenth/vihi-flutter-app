@@ -42,8 +42,15 @@ class AppRoutes {
   // Chat
   static const String chat = '/chat';
   static const String chatSharedVideoFeedPath = '/chat/shared-video/:videoId';
-  static String chatSharedVideoFeedWith(String videoId) =>
-      '/chat/shared-video/$videoId';
+  static String chatSharedVideoFeedWith(
+    String videoId, {
+    String? conversationId,
+  }) {
+    final base = '/chat/shared-video/$videoId';
+    if (conversationId == null || conversationId.isEmpty) return base;
+    final encoded = Uri.encodeQueryComponent(conversationId);
+    return '$base?conversationId=$encoded';
+  }
 
   /// Path pattern for deep link: open chat with user. Use [chatWithUser] to build.
   /// [userId] must be the stable user ID (UUID); do not use username.

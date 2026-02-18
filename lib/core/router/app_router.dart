@@ -642,10 +642,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final videoId = state.pathParameters['videoId'] ?? '';
+          final conversationId = state.uri.queryParameters['conversationId'];
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ChatSharedVideoFeedScreen(videoId: videoId),
+            child: ChatSharedVideoFeedScreen(
+              videoId: videoId,
+              conversationId: conversationId,
+            ),
           );
         },
       ),

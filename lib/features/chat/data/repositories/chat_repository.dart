@@ -79,6 +79,29 @@ class ChatRepository {
     }
   }
 
+  /// List deduplicated platform shared videos in a conversation.
+  Future<ChatResult<ListConversationSharedVideosResponse>>
+  listConversationSharedVideos({
+    required String conversationId,
+    int page = 1,
+    int pageSize = 20,
+    String? pivotVideoId,
+  }) async {
+    try {
+      final req = ListConversationSharedVideosRequest(
+        conversationId: conversationId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        pivotVideoId: pivotVideoId ?? '',
+      );
+      final response = await _client.listConversationSharedVideos(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
   static const int maxMessageContentLength = 4000;
 
   /// Send a message. For video share use [messageType] MESSAGE_TYPE_VIDEO_SHARE and [videoShareId].

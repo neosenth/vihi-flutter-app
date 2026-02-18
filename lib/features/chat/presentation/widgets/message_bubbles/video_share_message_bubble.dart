@@ -14,9 +14,15 @@ import '../../../domain/entities/chat_message.dart';
 /// Bubble for VIDEO_SHARE: ID-only shared feed message.
 /// Tap opens chat shared->feed full-screen playback route.
 class VideoShareMessageBubble extends ConsumerWidget {
-  const VideoShareMessageBubble({super.key, required this.message, this.onTap});
+  const VideoShareMessageBubble({
+    super.key,
+    required this.message,
+    this.conversationId,
+    this.onTap,
+  });
 
   final ChatMessage message;
+  final String? conversationId;
   final VoidCallback? onTap;
 
   @override
@@ -38,7 +44,12 @@ class VideoShareMessageBubble extends ConsumerWidget {
               if (onTap != null) {
                 onTap!();
               } else {
-                context.push(AppRoutes.chatSharedVideoFeedWith(videoId));
+                context.push(
+                  AppRoutes.chatSharedVideoFeedWith(
+                    videoId,
+                    conversationId: conversationId,
+                  ),
+                );
               }
             }
           : null,
