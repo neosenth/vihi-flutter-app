@@ -133,12 +133,44 @@ While the app is running:
 
 ### Build APK (Android)
 ```bash
-flutter build apk --release
+flutter build apk --release \
+  --dart-define=APP_ENV=production \
+  --dart-define=ENFORCE_RELEASE_CHECKS=true
 ```
+
+### Build App Bundle (Android)
+```bash
+flutter build appbundle --release \
+  --dart-define=APP_ENV=production \
+  --dart-define=ENFORCE_RELEASE_CHECKS=true
+```
+
+### Local Android release signing (required once)
+
+Before local `--release` Android builds, configure signing files:
+
+```bash
+cd vihi-flutter-app/android
+cp key.properties.example key.properties
+```
+
+Then ensure:
+- Keystore exists at `android/app/release-keystore.jks`
+- `android/key.properties` has valid values for:
+  - `storePassword`
+  - `keyPassword`
+  - `keyAlias`
+  - `storeFile=release-keystore.jks`
+
+Important:
+- `android/key.properties` and `android/app/release-keystore.jks` are secrets and must never be committed.
+- Back up both files securely. Losing the keystore prevents signing updates for the same app key.
 
 ### Build IPA (iOS)
 ```bash
-flutter build ipa --release
+flutter build ipa --release \
+  --dart-define=APP_ENV=production \
+  --dart-define=ENFORCE_RELEASE_CHECKS=true
 ```
 
 ### Run Tests
@@ -222,3 +254,8 @@ flutter pub get
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
+
+## Release Validation
+
+- Android smoke checklist: `docs/ANDROID_RELEASE_SMOKE_CHECKLIST.md`
+- Play Internal release guide: `docs/ANDROID_PLAY_INTERNAL_RELEASE.md`

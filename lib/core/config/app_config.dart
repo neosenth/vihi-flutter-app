@@ -1,4 +1,5 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Environment configuration
@@ -74,17 +75,73 @@ bool _parseLogApiRequestsFromEnv() {
   return fromDefine == '1' || fromDefine == 'true' || fromDefine == 'yes';
 }
 
+String _readConfigValue(String key) {
+  final fromDotenv = dotenv.env[key]?.trim();
+  if (fromDotenv != null && fromDotenv.isNotEmpty) {
+    return fromDotenv;
+  }
+  return String.fromEnvironment(key, defaultValue: '').trim();
+}
+
+Environment _resolveEnvironment() {
+  final value = _readConfigValue('APP_ENV').toLowerCase();
+  switch (value) {
+    case 'dev':
+    case 'development':
+      return Environment.development;
+    case 'stage':
+    case 'staging':
+      return Environment.staging;
+    case 'prod':
+    case 'production':
+      return Environment.production;
+    case '':
+      return kReleaseMode ? Environment.production : Environment.development;
+    default:
+      if (kReleaseMode) {
+        throw StateError('Invalid APP_ENV value in release: $value');
+      }
+      return Environment.development;
+  }
+}
+
 /// Provider for app configuration
 final appConfigProvider = Provider<AppConfig>((ref) {
-  // TODO: Switch based on build flavor or environment variables
-  final base = AppConfig.development;
-  final enableApiRequestLogging = _parseLogApiRequestsFromEnv();
+  final env = _resolveEnvironment();
+  final base = switch (env) {
+    Environment.development => AppConfig.development,
+    Environment.staging => AppConfig.staging,
+    Environment.production => AppConfig.production,
+  };
+  if (kReleaseMode && base.environment == Environment.development) {
+    throw StateError('Release builds cannot run with development environment');
+  }
+
+  final configuredApiBaseUrl = _readConfigValue('API_BASE_URL');
+  final apiBaseUrl = configuredApiBaseUrl.isEmpty
+      ? base.apiBaseUrl
+      : configuredApiBaseUrl;
+  if (kReleaseMode && apiBaseUrl.startsWith('http://')) {
+    throw StateError('Release API_BASE_URL must use HTTPS');
+  }
+
+  final configuredShareBaseUrl = _readConfigValue('SHARE_LINK_BASE_URL');
+  final shareLinkBaseUrl = configuredShareBaseUrl.isEmpty
+      ? base.shareLinkBaseUrl
+      : configuredShareBaseUrl;
+  if (kReleaseMode && shareLinkBaseUrl.startsWith('http://')) {
+    throw StateError('Release SHARE_LINK_BASE_URL must use HTTPS');
+  }
+
+  final enableApiRequestLogging = kReleaseMode
+      ? false
+      : _parseLogApiRequestsFromEnv();
   return AppConfig(
     environment: base.environment,
-    apiBaseUrl: base.apiBaseUrl,
+    apiBaseUrl: apiBaseUrl,
     appName: base.appName,
     enableLogging: base.enableLogging,
     enableApiRequestLogging: enableApiRequestLogging,
-    shareLinkBaseUrl: base.shareLinkBaseUrl,
+    shareLinkBaseUrl: shareLinkBaseUrl,
   );
 });

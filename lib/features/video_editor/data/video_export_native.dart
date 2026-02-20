@@ -193,6 +193,9 @@ class VideoExportNative {
       return null;
     }
     final videoPath = segment.videoPath;
+    if (videoPath.isEmpty) {
+      return null;
+    }
     final startTime = DateTime.now();
     if (kDebugMode) {
       final platform = Platform.isAndroid
@@ -208,7 +211,13 @@ class VideoExportNative {
       );
     }
 
-    final dir = await getTemporaryDirectory();
+    Directory dir;
+    try {
+      dir = await getTemporaryDirectory();
+    } catch (e) {
+      nativeErrorOut?.call('Temporary directory unavailable: $e');
+      return null;
+    }
     final outputPath =
         '${dir.path}/video_editor_export_${DateTime.now().millisecondsSinceEpoch}.mp4';
 

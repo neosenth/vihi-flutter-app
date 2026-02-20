@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/auth_storage.dart';
+import '../../../../core/services/telemetry_service.dart';
 
 /// Result wrapper for auth operations
 class AuthResult<T> {
@@ -186,7 +187,12 @@ class AuthRepository {
           await _notificationService.unregisterDevice(
             notif.UnregisterDeviceRequest(deviceId: deviceId),
           );
-        } catch (_) {
+        } catch (e, st) {
+          await TelemetryService.instance.recordNonFatal(
+            e,
+            st,
+            reason: 'unregisterDevice failed during logout',
+          );
           // Don't block logout; device may already be removed
         }
       }
@@ -196,7 +202,12 @@ class AuthRepository {
       }
       await _storage.clearAll();
       return AuthResult.success(true);
-    } catch (e) {
+    } catch (e, st) {
+      await TelemetryService.instance.recordNonFatal(
+        e,
+        st,
+        reason: 'logout flow fallback clearAll',
+      );
       await _storage.clearAll();
       return AuthResult.success(true);
     }

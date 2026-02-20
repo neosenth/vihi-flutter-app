@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
 import '../../features/video_player/presentation/widgets/video_comments_bottom_sheet.dart';
+import '../services/telemetry_service.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
@@ -259,12 +261,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       return config.lastOrNull?.matchedLocation ?? config.uri.path;
     },
   );
+  final analyticsRouteObserver = _AnalyticsRouteObserver(
+    getPath: () {
+      final config = router.routerDelegate.currentConfiguration;
+      return config.lastOrNull?.matchedLocation ?? config.uri.path;
+    },
+  );
   router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initialLocation,
-    debugLogDiagnostics: true,
+    debugLogDiagnostics: kDebugMode,
     refreshListenable: refreshNotifier,
-    observers: [feedVideoPauseObserver],
+    observers: [feedVideoPauseObserver, analyticsRouteObserver],
     redirect: (context, state) {
       final authState = ref.read(authStateProvider).value;
       final status = authState?.status ?? AuthStatus.initial;
@@ -1015,6 +1023,37 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
       isCommentSheetOpen: isVideoCommentSheetOpen,
       seekToStartOnOwnerResume: true,
     );
+  }
+}
+
+class _AnalyticsRouteObserver extends NavigatorObserver {
+  _AnalyticsRouteObserver({required this.getPath});
+
+  final String Function() getPath;
+
+  Future<void> _logCurrentRoute() async {
+    await TelemetryService.instance.logScreenView(getPath());
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _logCurrentRoute();
+    });
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _logCurrentRoute();
+    });
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _logCurrentRoute();
+    });
   }
 }
 

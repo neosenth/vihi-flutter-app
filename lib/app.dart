@@ -12,6 +12,7 @@ import 'core/network/api_client.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/chat_providers.dart';
@@ -174,37 +175,9 @@ void _navigateFromNotificationPayload(GoRouter router, String? payload) {
 }
 
 void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
-  if (data.isEmpty) return;
-  final type = data['type'];
-  switch (type) {
-    case 'chat':
-      final userId = data['userId'];
-      if (userId == null || userId.isEmpty) break;
-      final userName = data['userName'];
-      final userAvatar = data['userAvatar'];
-      String path = AppRoutes.chatWithUser(userId);
-      if (userName != null || userAvatar != null) {
-        final params = <String, String>{};
-        if (userName != null) params['userName'] = userName;
-        if (userAvatar != null) params['userAvatar'] = userAvatar;
-        path = '$path?${Uri(queryParameters: params).query}';
-      }
-      router.go(path);
-      break;
-    case 'message':
-      // Backward compatibility: backend may send userId or sender_id for chat open
-      final chatUserId = data['userId'] ?? data['sender_id'];
-      if (chatUserId != null && chatUserId.isNotEmpty) {
-        router.go(AppRoutes.chatWithUser(chatUserId));
-      }
-      break;
-    case 'viewProfile':
-      final userId = data['userId'];
-      if (userId == null || userId.isEmpty) break;
-      router.go(AppRoutes.viewProfileWithUser(userId));
-      break;
-    default:
-      break;
+  final route = resolveNotificationRoute(data);
+  if (route != null && route.isNotEmpty) {
+    router.go(route);
   }
 }
 

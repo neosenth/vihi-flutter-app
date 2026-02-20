@@ -128,7 +128,11 @@ class NotificationService {
 
     // Listen for token refresh (e.g. reinstall, token expiry); re-register with backend.
     _messaging.onTokenRefresh.listen((String token) {
-      _onTokenRefresh?.call(token);
+      if (_onTokenRefresh != null) {
+        _onTokenRefresh!.call(token);
+      } else {
+        _pendingToken = token;
+      }
     });
 
     // Get FCM token only if notification permission already granted (e.g. from a previous session).
@@ -164,20 +168,23 @@ class NotificationService {
 
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification?.android;
+      final dataTitle = message.data['title']?.toString();
+      final dataBody = message.data['body']?.toString();
+      final title = notification?.title ?? dataTitle;
+      final body = notification?.body ?? dataBody;
 
-      // If `onMessage` is triggered with a notification, construct our own
-      // local notification to show to users using the created channel.
-      if (notification != null && android != null) {
+      // Show local notification for both notification+data and data-only pushes.
+      if (title != null && title.isNotEmpty) {
         _flutterLocalNotificationsPlugin.show(
-          id: notification.hashCode,
-          title: notification.title,
-          body: notification.body,
+          id: message.messageId.hashCode,
+          title: title,
+          body: body,
           notificationDetails: NotificationDetails(
             android: AndroidNotificationDetails(
               _channel.id,
               _channel.name,
               channelDescription: _channel.description,
-              icon: android.smallIcon,
+              icon: android?.smallIcon,
             ),
           ),
           payload: message.data.isNotEmpty ? jsonEncode(message.data) : null,
@@ -218,7 +225,11 @@ class NotificationService {
     try {
       final String? token = await _messaging.getToken();
       if (token != null) {
-        _onTokenRefresh?.call(token);
+        if (_onTokenRefresh != null) {
+          _onTokenRefresh!.call(token);
+        } else {
+          _pendingToken = token;
+        }
       }
     } catch (e) {
       debugPrint('Error getting FCM token after grant: $e');

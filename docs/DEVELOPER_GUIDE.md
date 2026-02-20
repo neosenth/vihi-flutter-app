@@ -68,7 +68,10 @@ flutter pub get
 
 ### Environment
 
-- Copy `.env.example` to `.env` and set variables (e.g. API URL overrides if needed). App config is in `lib/core/config/app_config.dart` (dev/staging/prod).
+- Copy `.env.example` to `.env` and set variables.
+- `APP_ENV`: `development` | `staging` | `production` (release defaults to production if not provided).
+- Optional: `API_BASE_URL`, `SHARE_LINK_BASE_URL` (must be `https` for release).
+- `ENFORCE_RELEASE_CHECKS=true` enables fail-fast validation for critical integrations (maps key, auth client id).
 
 ### Run
 
@@ -206,6 +209,7 @@ Do not duplicate permission explanation UI; use the shared flow so copy and beha
 - **Analyze**: `flutter analyze`. Fix errors and consider addressing lints (e.g. `avoid_print`, `use_build_context_synchronously`).
 - **Tests**: `flutter test`. Add unit/widget tests under `test/` as you add or change features.
 - **Build**: `flutter build apk` (Android), `flutter build ipa` (iOS). See README for more commands.
+- **Release smoke**: run `docs/ANDROID_RELEASE_SMOKE_CHECKLIST.md` before Play Internal rollout.
 
 ---
 
@@ -214,6 +218,8 @@ Do not duplicate permission explanation UI; use the shared flow so copy and beha
 - **README.md** – Setup, run, build, project structure summary, troubleshooting.
 - **docs/FIREBASE_SETUP.md** – Firebase configuration.
 - **docs/NOTIFICATION_DEEP_LINKING.md** – Notification payload and deep-link routes.
+- **docs/ANDROID_RELEASE_SMOKE_CHECKLIST.md** – Android release validation checklist.
+- **docs/ANDROID_PLAY_INTERNAL_RELEASE.md** – Internal rollout and rollback process.
 
 ---
 

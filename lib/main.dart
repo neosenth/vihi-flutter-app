@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,7 +10,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:media_kit/media_kit.dart';
 import 'app.dart';
 import 'core/cache/hls_proxy_cache.dart';
+import 'core/native/app_config_channel.dart';
 import 'core/services/notification_service.dart';
+import 'core/services/telemetry_service.dart';
 import 'shared/providers/auth_state_provider.dart';
 
 /// Provider for pre-loaded initial auth status.
@@ -59,15 +62,44 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
   return needsOnboarding ? AuthStatus.onboarding : AuthStatus.authenticated;
 }
 
+bool _enforceReleaseChecks() {
+  final fromEnv = dotenv.env['ENFORCE_RELEASE_CHECKS']?.trim().toLowerCase();
+  if (fromEnv == '1' || fromEnv == 'true' || fromEnv == 'yes') {
+    return true;
+  }
+  return const bool.fromEnvironment(
+    'ENFORCE_RELEASE_CHECKS',
+    defaultValue: false,
+  );
+}
+
+Future<void> _runReleaseValidationChecks({
+  required bool enforceChecks,
+  required String serverClientId,
+}) async {
+  final mapsApiConfigured = await AppConfigChannel.isMapsApiKeyConfigured();
+  if (!mapsApiConfigured) {
+    final message = 'Maps API key is not configured for this build.';
+    if (enforceChecks) {
+      throw StateError(message);
+    }
+    debugPrint('Release validation warning: $message');
+  }
+
+  if (serverClientId.isEmpty) {
+    final message =
+        'SERVER_CLIENT_ID is empty. Google Sign-In may fail in this build.';
+    if (enforceChecks) {
+      throw StateError(message);
+    }
+    debugPrint('Release validation warning: $message');
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
   await HlsProxyCache.instance.ensureInitialized();
-  await Firebase.initializeApp();
-  await NotificationService().initialize();
-
-  // Pre-load auth status so router can skip splash for authenticated users
-  final initialAuthStatus = await _determineInitialAuthStatus();
 
   // Load .env (optional; copy .env.example to .env and set SERVER_CLIENT_ID)
   try {
@@ -83,6 +115,21 @@ void main() async {
   if (serverClientId.isNotEmpty) {
     await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
   }
+
+  await Firebase.initializeApp();
+  await TelemetryService.instance.initialize(enableCollection: !kDebugMode);
+  await NotificationService().initialize();
+
+  // Validate critical integrations in release/profile validation builds.
+  if (!kDebugMode) {
+    await _runReleaseValidationChecks(
+      enforceChecks: _enforceReleaseChecks(),
+      serverClientId: serverClientId,
+    );
+  }
+
+  // Pre-load auth status so router can skip splash for authenticated users
+  final initialAuthStatus = await _determineInitialAuthStatus();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
