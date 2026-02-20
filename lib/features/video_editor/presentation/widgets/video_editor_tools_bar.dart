@@ -34,6 +34,7 @@ class VideoEditorToolsBar extends StatelessWidget {
   static const List<({VideoEditorTool tool, IconData icon, String label})>
   _tools = [
     (tool: VideoEditorTool.edit, icon: Icons.content_cut, label: 'Edit'),
+    (tool: VideoEditorTool.addClip, icon: Icons.add_box_outlined, label: 'Add'),
     (tool: VideoEditorTool.text, icon: Icons.text_fields, label: 'Text'),
     (
       tool: VideoEditorTool.sticker,
@@ -55,7 +56,7 @@ class VideoEditorToolsBar extends StatelessWidget {
   ];
 
   static const List<({VideoEditorEditAction action, IconData icon, String label})>
-      _editTools = [
+  _editTools = [
     (action: VideoEditorEditAction.delete, icon: Icons.delete_outline, label: 'Delete'),
     (action: VideoEditorEditAction.reorder, icon: Icons.swap_vert, label: 'Reorder'),
     (action: VideoEditorEditAction.crop, icon: Icons.crop, label: 'Crop'),
@@ -132,33 +133,36 @@ class _ToolPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white12,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                color: onTap != null ? Colors.white : Colors.white38,
-                size: 20,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: onTap != null ? Colors.white70 : Colors.white38,
-                  fontSize: 13,
-                ),
-              ),
-            ],
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xFF222222),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              color: onTap != null ? Colors.white : Colors.white38,
+              size: 22,
+            ),
           ),
-        ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: onTap != null ? Colors.white : Colors.white38,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

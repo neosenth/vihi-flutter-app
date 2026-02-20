@@ -763,12 +763,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           bool isPicker = false;
           bool isTask = false;
+          bool allowMultiSelect = false;
           String? title;
+          List<String> initialSelectedIds = [];
           if (state.extra is Map) {
             final map = state.extra as Map;
             isPicker = map['isPicker'] ?? false;
             isTask = map['isTask'] ?? false;
+            allowMultiSelect = map['allowMultiSelect'] ?? false;
             title = map['title'] as String?;
+            initialSelectedIds =
+                (map['initialSelectedIds'] as List<dynamic>?)
+                    ?.map((e) => e.toString())
+                    .toList() ??
+                [];
           } else if (state.extra is bool) {
             isPicker = state.extra as bool;
           }
@@ -778,7 +786,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             child: AddPostScreen(
               isPicker: isPicker,
               isTask: isTask,
+              allowMultiSelect: allowMultiSelect,
               title: title,
+              initialSelectedIds: initialSelectedIds,
             ),
           );
         },

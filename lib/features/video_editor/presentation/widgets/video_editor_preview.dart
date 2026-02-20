@@ -17,6 +17,7 @@ class VideoEditorPreview extends StatefulWidget {
   final VideoEditorComposition composition;
   final Duration currentPosition;
   final String? selectedLayerId;
+  final String? hiddenLayerId;
   final void Function(String layerId)? onLayerTap;
   final void Function(String layerId, Rect newRect)? onLayerMove;
   final void Function(
@@ -42,6 +43,7 @@ class VideoEditorPreview extends StatefulWidget {
     required this.composition,
     required this.currentPosition,
     this.selectedLayerId,
+    this.hiddenLayerId,
     this.onLayerTap,
     this.onLayerMove,
     this.onLayerScaleStart,
@@ -58,8 +60,6 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
   String? _scaleTargetLayerId;
   int? _firstPointerId;
   Offset? _firstPointerLocal;
-
-  static const double _ratio = 9 / 16;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +357,7 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     double canvasH,
   ) {
     final visibleLayers = widget.composition.layers.where((layer) {
+      if (layer.id == widget.hiddenLayerId) return false;
       if (layer.startTime != null || layer.endTime != null) {
         if (layer.startTime != null &&
             widget.currentPosition < layer.startTime!) {
@@ -591,11 +592,13 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
         decoration: _decorationFromLayer(layer),
         stylePresetId: layer.stylePresetId,
       );
+
       Widget textWidget = FittedBox(
         fit: BoxFit.contain,
         alignment: Alignment.center,
         child: Text(layer.text, style: style, textAlign: TextAlign.center),
       );
+
       if (layer.rotationRadians != 0) {
         textWidget = Transform.rotate(
           angle: layer.rotationRadians,

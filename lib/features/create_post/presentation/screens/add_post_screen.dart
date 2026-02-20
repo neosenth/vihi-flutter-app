@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ class AddPostScreen extends StatefulWidget {
   final bool isTask;
   final bool allowMultiSelect;
   final String? title;
+  final List<String> initialSelectedIds;
 
   const AddPostScreen({
     super.key,
@@ -22,6 +24,7 @@ class AddPostScreen extends StatefulWidget {
     this.isTask = false,
     this.allowMultiSelect = false,
     this.title,
+    this.initialSelectedIds = const [],
   });
 
   @override
@@ -42,7 +45,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   MediaPickerFilter _currentFilter = MediaPickerFilter.recents;
   List<AssetEntity> _mediaList = [];
-  AssetEntity? _selectedMedia;
+  List<AssetEntity> _selectedMediaList = [];
   bool _isLoading = true;
   int _page = 0;
   bool _hasMore = true;
@@ -62,7 +65,20 @@ class _AddPostScreenState extends State<AddPostScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    _loadInitialSelected();
     _fetchPathsAndInitialAssets();
+  }
+
+  Future<void> _loadInitialSelected() async {
+    if (widget.initialSelectedIds.isEmpty) return;
+    for (final id in widget.initialSelectedIds) {
+      final AssetEntity? asset = await AssetEntity.fromId(id);
+      if (asset != null && mounted) {
+        setState(() {
+          _selectedMediaList.add(asset);
+        });
+      }
+    }
   }
 
   @override
@@ -562,16 +578,22 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         width: 120,
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: _selectedMedia != null
+                          onPressed: _selectedMediaList.isNotEmpty
                               ? () async {
                                   if (mounted) {
-                                    if (widget.isPicker) {
-                                      context.pop(_selectedMedia);
+                                    if (widget.title != null &&
+                                        widget.title!.isNotEmpty) {
+                                      // Used as a pure picker (e.g. Replace Video) — pop back with the asset
+                                      context.pop(
+                                        widget.allowMultiSelect
+                                            ? _selectedMediaList
+                                            : _selectedMediaList.first,
+                                      );
                                     } else {
                                       await context.push(
                                         AppRoutes.editPost,
                                         extra: {
-                                          'asset': _selectedMedia,
+                                          'asset': _selectedMediaList.first,
                                           'isTask': widget.isTask,
                                         },
                                       );
@@ -615,9 +637,19 @@ class _AddPostScreenState extends State<AddPostScreen> {
       onTap: () async {
         final ImagePicker picker = ImagePicker();
         final XFile? video = await picker.pickVideo(source: ImageSource.camera);
-        if (video != null && mounted) {
-          // Handle captured video if needed
-        }
+        if (video == null || !mounted) return;
+
+        // Save to gallery and get AssetEntity so we can open the editor
+        final AssetEntity? asset = await PhotoManager.editor.saveVideo(
+          File(video.path),
+          title: 'vihi_${DateTime.now().millisecondsSinceEpoch}',
+        );
+        if (!mounted || asset == null) return;
+
+        await context.push(
+          AppRoutes.editPost,
+          extra: {'asset': asset, 'isTask': widget.isTask},
+        );
       },
       child: Container(
         color: _darkSurface,
@@ -642,13 +674,28 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   Widget _buildMediaItem(int index) {
     final asset = _mediaList[index];
-    final isSelected = _selectedMedia == asset;
+    final isSelected = _selectedMediaList.any((e) => e.id == asset.id);
+    final selectedIndex = _selectedMediaList.indexWhere(
+      (e) => e.id == asset.id,
+    );
 
     return GestureDetector(
       key: ValueKey(asset.id),
       onTap: () {
         setState(() {
-          _selectedMedia = isSelected ? null : asset;
+          if (widget.allowMultiSelect) {
+            if (isSelected) {
+              _selectedMediaList.removeWhere((e) => e.id == asset.id);
+            } else {
+              _selectedMediaList.add(asset);
+            }
+          } else {
+            if (isSelected) {
+              _selectedMediaList.clear();
+            } else {
+              _selectedMediaList = [asset];
+            }
+          }
         });
       },
       child: Stack(
@@ -694,11 +741,20 @@ class _AddPostScreenState extends State<AddPostScreen> {
                 border: Border.all(color: AppColors.primary, width: 2),
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),
-              child: isSelected
+              child: isSelected && !widget.allowMultiSelect
                   ? const Icon(
                       Iconsax.tick_circle_copy,
                       size: 16,
                       color: Colors.white,
+                    )
+                  : isSelected && widget.allowMultiSelect
+                  ? Text(
+                      '${selectedIndex + 1}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     )
                   : null,
             ),

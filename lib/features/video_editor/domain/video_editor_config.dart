@@ -5,6 +5,7 @@ class VideoEditorConfig {
   final Duration? maxDuration;
   final Set<VideoEditorTool> allowedTools;
   final String? initialVideoPath;
+  final String? initialAssetId;
   final String? initialMusicPath;
   final String? initialVoiceoverPath;
 
@@ -18,17 +19,17 @@ class VideoEditorConfig {
     this.maxDuration,
     this.allowedTools = const {
       VideoEditorTool.edit,
+      VideoEditorTool.addClip,
       VideoEditorTool.text,
       VideoEditorTool.sticker,
-      VideoEditorTool.voice,
       VideoEditorTool.reorder,
       VideoEditorTool.filters,
       VideoEditorTool.audio,
-      VideoEditorTool.captions,
       VideoEditorTool.drawing,
       VideoEditorTool.adj,
     },
     this.initialVideoPath,
+    this.initialAssetId,
     this.initialMusicPath,
     this.initialVoiceoverPath,
     this.showSwipeUpPreviewFirst = false,
@@ -40,6 +41,7 @@ class VideoEditorConfig {
 
 enum VideoEditorTool {
   edit,
+  addClip,
   text,
   sticker,
   voice,
