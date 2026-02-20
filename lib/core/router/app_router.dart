@@ -23,7 +23,6 @@ import '../../features/onboarding/presentation/screens/name_screen.dart';
 import '../../features/onboarding/presentation/screens/permissions_screen.dart';
 import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
-import '../../features/feed/presentation/screens/shared_video_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
@@ -578,7 +577,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: SharedVideoScreen(videoId: videoId),
+            child: ChatSharedVideoFeedScreen(videoId: videoId),
           );
         },
       ),

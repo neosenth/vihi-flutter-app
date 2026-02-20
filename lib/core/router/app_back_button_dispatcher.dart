@@ -69,14 +69,23 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       return true;
     }
 
-    // We're at a root. Prefer path from shell builder (StatefulShellRoute sets
-    // ShellPathHolder.currentPath so we know which tab is visible). Fallback to
-    // config.uri.path for non-shell roots.
+    // We're at a root. If the current router path is a non-shell route
+    // (for example /v/:videoId deep-link overlay), treat that as active first.
+    // Otherwise prefer path from shell builder, then fallback to router config.
     final holderPath = ShellPathHolder.currentPath ?? '';
-    String path = _normalizePath(holderPath);
     final config = router.routerDelegate.currentConfiguration;
-    if (path.isEmpty || path == '/') {
-      path = _normalizePath(config.uri.path);
+    final configPath = _normalizePath(config.uri.path);
+    String path;
+
+    if (configPath.isNotEmpty &&
+        configPath != '/' &&
+        !_shellRootPaths.contains(configPath)) {
+      path = configPath;
+    } else {
+      path = _normalizePath(holderPath);
+      if (path.isEmpty || path == '/') {
+        path = configPath;
+      }
       if (path.isEmpty && config.matches.isNotEmpty) {
         final topMatch = config.matches.last;
         path = _normalizePath(topMatch.matchedLocation);
@@ -96,6 +105,15 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       debugPrint(
         '[Back] path "$path" not in shell roots, delegating to super.didPopRoute()',
       );
+      if (router.canPop()) {
+        router.pop();
+        return true;
+      }
+      final fallbackShellPath = _normalizePath(holderPath);
+      if (_shellRootPaths.contains(fallbackShellPath)) {
+        router.go(fallbackShellPath);
+        return true;
+      }
       return super.didPopRoute();
     }
 

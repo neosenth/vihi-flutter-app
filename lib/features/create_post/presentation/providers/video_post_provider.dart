@@ -152,7 +152,57 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? urgency,
     bool isJob = false,
   }) async {
+    if (latitude == null || longitude == null) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'Location is required to create a post.',
+      );
+      return false;
+    }
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'Invalid location coordinates. Please pick your location again.',
+      );
+      return false;
+    }
+
     final repository = ref.read(videoRepositoryProvider);
+    final jobRepo = ref.read(jobRepositoryProvider);
+    String? reservationId;
+    bool reservationConsumed = false;
+
+    Future<void> releaseReservationIfNeeded() async {
+      if (!isJob || reservationConsumed || reservationId == null || reservationId.isEmpty) {
+        return;
+      }
+      await jobRepo.releaseJobPostSlot(reservationId);
+    }
+
+    if (isJob) {
+      final reserveResult = await jobRepo.reserveJobPostSlot();
+      if (!reserveResult.isSuccess || reserveResult.data == null) {
+        state = state.copyWith(
+          isUploading: false,
+          isProcessing: false,
+          error: reserveResult.error ?? 'Unable to reserve job posting slot right now.',
+        );
+        return false;
+      }
+      final reserveResp = reserveResult.data!;
+      if (!reserveResp.allowed || reserveResp.reservationId.isEmpty) {
+        state = state.copyWith(
+          isUploading: false,
+          isProcessing: false,
+          error: 'Daily job posting limit reached. Try again tomorrow.',
+        );
+        return false;
+      }
+      reservationId = reserveResp.reservationId;
+    }
+
     final result = await repository.createVideoPost(
       file: file,
       thumbnailFile: thumbnailFile,
@@ -166,6 +216,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       estimatedAmount: estimatedAmount,
       urgency: urgency,
       isJob: isJob,
+      jobPostReservationId: reservationId,
       onUploadProgress: (progress, stage) {
         state = state.copyWith(uploadProgress: progress, uploadStage: stage);
       },
@@ -188,8 +239,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
       // Ensures is_job is set and CreateJob is sent even if processing is slow.
       if (isJob) {
-        await _ensureVideoIsJobAndCreateJob(
+        final created = await _createJobWithReservation(
           videoId: videoId,
+          reservationId: reservationId ?? '',
           description: description,
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
@@ -198,6 +250,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           latitude: latitude,
           longitude: longitude,
         );
+        reservationConsumed = created;
       }
 
       // Poll for READY only for playback (hlsUrl); no longer blocks job creation.
@@ -265,6 +318,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       );
       return true;
     } else {
+      await releaseReservationIfNeeded();
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
@@ -281,35 +335,21 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   static const _maxRetries = 3;
   static const _retryDelays = [Duration(seconds: 1), Duration(seconds: 2), Duration(seconds: 3)];
 
-  /// Ensure video has is_job=true (patch if needed) and create job entry. Uses bounded retry.
-  Future<void> _ensureVideoIsJobAndCreateJob({
+  /// Create job entry tied to a reserved slot. Uses bounded retry and releases reservation on terminal failure.
+  Future<bool> _createJobWithReservation({
     required String videoId,
+    required String reservationId,
     required String description,
     List<String>? hashtags,
     String? estimatedAmount,
     String? urgency,
     String? locationName,
-    double? latitude,
-    double? longitude,
+    required double latitude,
+    required double longitude,
   }) async {
-    final repository = ref.read(videoRepositoryProvider);
     final jobRepo = ref.read(jobRepositoryProvider);
 
-    // 1. Patch/verify is_job on video (in case initiate didn't persist it).
-    for (var i = 0; i < _maxRetries; i++) {
-      if (i > 0) await Future.delayed(_retryDelays[i]);
-      final updateResult = await repository.updateVideo(videoId, isJob: true);
-      if (updateResult.isSuccess) break;
-      if (i == _maxRetries - 1) {
-        state = state.copyWith(
-          jobCreateFailed: true,
-          jobFailureMessage: 'Video is live but could not mark as job. Please try again.',
-        );
-        return;
-      }
-    }
-
-    // 2. Create job entry (separate request per plan).
+    // Create job entry (separate request per plan).
     final title = description.split('\n').first.trim();
     final (budgetMinRupees, budgetMaxRupees) = _parseBudgetRupees(estimatedAmount);
     final budgetMinPaisa = budgetMinRupees * 100;
@@ -320,6 +360,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       if (i > 0) await Future.delayed(_retryDelays[i]);
       final createResult = await jobRepo.createJob(
         videoId: videoId,
+        reservationId: reservationId,
         title: title.isNotEmpty ? title : 'Job',
         description: description,
         tags: hashtags ?? [],
@@ -331,14 +372,16 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         locationLng: longitude,
         locationName: locationName ?? '',
       );
-      if (createResult.isSuccess) return;
+      if (createResult.isSuccess) return true;
       if (i == _maxRetries - 1) {
+        await jobRepo.releaseJobPostSlot(reservationId);
         state = state.copyWith(
           jobCreateFailed: true,
           jobFailureMessage: 'Video is live but job creation failed. You can retry from your post.',
         );
       }
     }
+    return false;
   }
 
   /// Parse "500" or "500-1000" to (min, max) in rupees. Returns (0, 0) if invalid.

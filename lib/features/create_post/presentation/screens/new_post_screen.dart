@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -86,6 +90,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   String _selectedUrgency = ''; // 'urgent', 'high_priority', or 'custom'
   bool _isGeneratingDescription = false;
   bool _allowPop = false;
+  bool _autoLocationAttempted = false;
+  bool _locationPromptShown = false;
 
   Future<void> _backCleanupIfExporting() async {
     if (_allowPop) return;
@@ -195,6 +201,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         // Backwards compatibility with older drafts.
         _locationController.text = draft.locationText;
       }
+      unawaited(_autoSelectCurrentLocationIfNeeded());
     });
   }
 
@@ -346,6 +353,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<void> _pickLocation() async {
     if (ref.read(videoPostProvider).isUploading) return;
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final picked = await context.push<PostLocation>(
       AppRoutes.postLocationPicker,
     );
@@ -356,6 +364,114 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       _locationController.text = picked.placeName;
     });
     ref.read(createPostDraftProvider.notifier).setLocation(picked);
+  }
+
+  Future<void> _autoSelectCurrentLocationIfNeeded() async {
+    if (_autoLocationAttempted || _selectedLocation != null) return;
+    _autoLocationAttempted = true;
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _showLocationPromptBanner(
+          'Turn on location to auto-fill your current address.',
+          openLocationSettings: true,
+        );
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _showLocationPromptBanner(
+          'Enable location permission to auto-fill your current address.',
+        );
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
+      );
+      final reverse = await _reverseGeocode(pos.latitude, pos.longitude);
+      if (!mounted || _selectedLocation != null) return;
+
+      final address = reverse?['formatted_address']?.trim();
+      final placeId = reverse?['place_id']?.trim();
+      final fallbackName =
+          '${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)}';
+      final autoLocation = PostLocation(
+        placeName: (address != null && address.isNotEmpty)
+            ? address
+            : fallbackName,
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        placeId: (placeId != null && placeId.isNotEmpty) ? placeId : null,
+      );
+
+      setState(() {
+        _selectedLocation = autoLocation;
+        _locationController.text = autoLocation.placeName;
+      });
+      ref.read(createPostDraftProvider.notifier).setLocation(autoLocation);
+      if (_locationPromptShown) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }
+    } catch (_) {
+      _showLocationPromptBanner(
+        'Could not fetch your location automatically. You can still add it manually.',
+      );
+    }
+  }
+
+  Future<Map<String, String>?> _reverseGeocode(double lat, double lng) async {
+    final mapsApiKey = (dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '').trim();
+    if (mapsApiKey.isEmpty) return null;
+    final uri = Uri.https('maps.googleapis.com', '/maps/api/geocode/json', {
+      'latlng': '$lat,$lng',
+      'key': mapsApiKey,
+    });
+    final resp = await http.get(uri);
+    if (resp.statusCode != 200) return null;
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    final status = (body['status'] as String?) ?? 'UNKNOWN';
+    if (status != 'OK' && status != 'ZERO_RESULTS') return null;
+    final results = (body['results'] as List?) ?? const [];
+    if (results.isEmpty) return null;
+    final top = results.first as Map<String, dynamic>;
+    return {
+      'formatted_address': ((top['formatted_address'] as String?) ?? ''),
+      'place_id': ((top['place_id'] as String?) ?? ''),
+    };
+  }
+
+  void _showLocationPromptBanner(
+    String message, {
+    bool openLocationSettings = false,
+  }) {
+    if (!mounted || _locationPromptShown) return;
+    _locationPromptShown = true;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Settings',
+          onPressed: () async {
+            if (openLocationSettings) {
+              await Geolocator.openLocationSettings();
+            } else {
+              await Geolocator.openAppSettings();
+            }
+          },
+        ),
+      ),
+    );
   }
 
   // AI Description Generation
@@ -1153,6 +1269,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final longitude = _selectedLocation?.longitude;
     final locationName = _selectedLocation?.placeName;
     final placeId = _selectedLocation?.placeId;
+    if (latitude == null || longitude == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a location before posting.')),
+      );
+      return;
+    }
 
     // Start upload in background and navigate immediately
     ref

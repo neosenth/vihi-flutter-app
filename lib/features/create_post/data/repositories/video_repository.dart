@@ -54,9 +54,17 @@ class VideoRepository {
     String? estimatedAmount,
     String? urgency,
     bool isJob = false,
+    String? jobPostReservationId,
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     try {
+      if (latitude == null || longitude == null) {
+        return VideoResult.failure('Location is required to create a post.');
+      }
+      if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return VideoResult.failure('Invalid location coordinates.');
+      }
+
       _safeProgress(onUploadProgress, 0, 'Initiating upload...');
       final String filename = file.path.split('/').last;
       final length = await file.length();
@@ -93,16 +101,17 @@ class VideoRepository {
       );
       if (isJob) {
         initReq.isJob = true;
+        if (jobPostReservationId != null && jobPostReservationId.isNotEmpty) {
+          initReq.jobPostReservationId = jobPostReservationId;
+        }
       }
 
-      if (locationName != null || latitude != null) {
-        initReq.location = videov1.Location(
-          placeName: locationName ?? '',
-          latitude: latitude ?? 0.0,
-          longitude: longitude ?? 0.0,
-          placeId: placeId ?? '',
-        );
-      }
+      initReq.location = videov1.Location(
+        placeName: locationName ?? '',
+        latitude: latitude,
+        longitude: longitude,
+        placeId: placeId ?? '',
+      );
 
       // Using the latest Client from v0.0.45. Timeout so we don't stay stuck at "Initiating upload...".
       const initiateTimeout = Duration(seconds: 45);

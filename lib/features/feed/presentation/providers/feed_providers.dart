@@ -175,7 +175,8 @@ class ChatSharedFeedTimelineNotifier
   ChatSharedFeedTimelineState build() {
     if (!_bootstrapped) {
       _bootstrapped = true;
-      unawaited(_loadInitial());
+      // Defer async bootstrap until after initial state is established.
+      unawaited(Future<void>(() => _loadInitial()));
     }
     return const ChatSharedFeedTimelineState(isLoading: true);
   }
@@ -342,11 +343,23 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
 
-      final merged = <FeedVideo>[...sharedState.sharedVideos];
+      final merged = <FeedVideo>[];
+      // Always anchor the experience on the requested shared video first.
+      // While hydration is pending, keep a placeholder at index 0 instead of
+      // returning loading forever (which can show a stuck spinner).
+      if (sharedState.sharedVideos.isEmpty) {
+        merged.add(FeedVideo(id: args.videoId));
+      } else {
+        merged.addAll(sharedState.sharedVideos);
+      }
       if (feedAsync.hasValue) {
         for (final v in feedAsync.value!) {
-          if (merged.any((e) => e.id == v.id)) continue;
-          merged.add(v);
+          final existingIndex = merged.indexWhere((e) => e.id == v.id);
+          if (existingIndex == -1) {
+            merged.add(v);
+            continue;
+          }
+          merged[existingIndex] = _preferRicherVideo(merged[existingIndex], v);
         }
       }
 
@@ -364,6 +377,24 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       }
       return const AsyncValue.loading();
     });
+
+FeedVideo _preferRicherVideo(FeedVideo current, FeedVideo incoming) {
+  int richness(FeedVideo v) {
+    var score = 0;
+    if (v.creatorId.isNotEmpty) score += 2;
+    if (v.username.isNotEmpty) score += 2;
+    if ((v.creatorAvatarUrl ?? '').isNotEmpty) score += 2;
+    if (v.caption.isNotEmpty) score += 1;
+    if (v.likeCount > 0 || v.commentCount > 0 || v.shareCount > 0) score += 2;
+    if (v.isJob || v.jobSummary != null) score += 2;
+    if (v.hasPlayableUrl) score += 1;
+    if (v.isResolved) score += 1;
+    if ((v.error ?? '').isNotEmpty) score -= 2;
+    return score;
+  }
+
+  return richness(incoming) >= richness(current) ? incoming : current;
+}
 
 final feedCreatorCacheProvider = Provider<FeedCreatorCache>((ref) {
   return FeedCreatorCache(ttl: const Duration(hours: 24), maxEntries: 200);

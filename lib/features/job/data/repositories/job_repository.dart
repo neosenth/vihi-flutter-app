@@ -73,6 +73,41 @@ class JobRepository {
     }
   }
 
+  Future<JobResult<jobv1.GetMyJobPostingQuotaResponse>> getMyJobPostingQuota() async {
+    try {
+      final response = await _client.getMyJobPostingQuota(jobv1.GetMyJobPostingQuotaRequest());
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.ReserveJobPostSlotResponse>> reserveJobPostSlot() async {
+    try {
+      final response = await _client.reserveJobPostSlot(jobv1.ReserveJobPostSlotRequest());
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.ReleaseJobPostSlotResponse>> releaseJobPostSlot(String reservationId) async {
+    try {
+      final response = await _client.releaseJobPostSlot(
+        jobv1.ReleaseJobPostSlotRequest(reservationId: reservationId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
   Future<JobResult<jobv1.GetJobBidsResponse>> getJobBids(
     String jobId, {
     String? statusFilter,
@@ -175,16 +210,21 @@ class JobRepository {
     int? budgetMin,
     int? budgetMax,
     String? currency,
-    double? locationLat,
-    double? locationLng,
+    required double locationLat,
+    required double locationLng,
     String? locationName,
     double? serviceRadiusKm,
     int? deadline,
     int? jobStartBy,
     int? jobEndBy,
     String? estimatedDuration,
+    String? reservationId,
   }) async {
     try {
+      if (locationLat < -90 || locationLat > 90 || locationLng < -180 || locationLng > 180) {
+        return JobResult.failure('Invalid location coordinates.');
+      }
+
       final request = jobv1.CreateJobRequest(
         videoId: videoId,
         title: title,
@@ -195,14 +235,15 @@ class JobRepository {
         budgetMin: Int64(budgetMin ?? 0),
         budgetMax: Int64(budgetMax ?? 0),
         currency: currency ?? 'INR',
-        locationLat: locationLat ?? 0,
-        locationLng: locationLng ?? 0,
+        locationLat: locationLat,
+        locationLng: locationLng,
         locationName: locationName ?? '',
         serviceRadiusKm: serviceRadiusKm ?? 0,
         deadline: Int64(deadline ?? 0),
         jobStartBy: Int64(jobStartBy ?? 0),
         jobEndBy: Int64(jobEndBy ?? 0),
         estimatedDuration: estimatedDuration ?? '',
+        reservationId: reservationId ?? '',
       );
       final response = await _client.createJob(request);
       return JobResult.success(response);

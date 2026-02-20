@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/config/app_config.dart';
+import '../../../../core/storage/auth_storage.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
 /// Result of creating a short link.
@@ -20,12 +21,18 @@ class CreateShortLinkResult {
 /// Calls share-link-service POST /api/short-links to get a short URL for sharing.
 /// Optional: use shortUrl in share sheet instead of canonical URL.
 class ShareLinkRepository {
-  ShareLinkRepository({required String baseUrl, String? createdByUserId})
+  ShareLinkRepository({
+    required String baseUrl,
+    String? createdByUserId,
+    Future<String?> Function()? getAccessToken,
+  })
     : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
-      _createdByUserId = createdByUserId;
+      _createdByUserId = createdByUserId,
+      _getAccessToken = getAccessToken;
 
   final String _baseUrl;
   final String? _createdByUserId;
+  final Future<String?> Function()? _getAccessToken;
 
   /// Creates a short link for [videoId]. Returns null on failure (e.g. video not public, rate limit).
   Future<CreateShortLinkResult?> createShortLink(String videoId) async {
@@ -35,10 +42,15 @@ class ShareLinkRepository {
       body['created_by_user_id'] = _createdByUserId;
     }
     try {
+      final accessToken = await _getAccessToken?.call();
+      final headers = <String, String>{'Content-Type': 'application/json'};
+      if (accessToken != null && accessToken.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $accessToken';
+      }
       final response = await http
           .post(
             uri,
-            headers: {'Content-Type': 'application/json'},
+            headers: headers,
             body: jsonEncode(body),
           )
           .timeout(const Duration(seconds: 8));
@@ -61,9 +73,11 @@ class ShareLinkRepository {
 final shareLinkRepositoryProvider = Provider<ShareLinkRepository>((ref) {
   final config = ref.watch(appConfigProvider);
   final auth = ref.watch(authStateProvider).value;
+  final authStorage = ref.watch(authStorageProvider);
   final userId = auth?.user?.id;
   return ShareLinkRepository(
     baseUrl: config.shareLinkBaseUrl,
     createdByUserId: userId?.isNotEmpty == true ? userId : null,
+    getAccessToken: authStorage.getAccessToken,
   );
 });
