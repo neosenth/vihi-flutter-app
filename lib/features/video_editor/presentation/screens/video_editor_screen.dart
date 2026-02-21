@@ -73,6 +73,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _isTogglingPlayback = false;
   bool _isSeeking = false;
   Duration? _pendingSeek;
+  bool _isBoundaryCorrectingSeek =
+      false; // prevents infinite loop in _onControllerUpdate
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -152,6 +154,27 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
     if (segment == null) return;
     final local = _controller!.value.position;
+
+    // ── Enforce trim boundaries every tick ──────────────────────────────
+    // When trimStart is snapped forward (e.g. 0.2s → 1s), the player is
+    // briefly at a position before trimStart. Without correction the timeline
+    // position goes negative and freezes at 0.
+    // Guard with _isBoundaryCorrectingSeek so we don't loop on every tick.
+    if (!_isBoundaryCorrectingSeek &&
+        !_isSeeking &&
+        local < segment.trimStart) {
+      _isBoundaryCorrectingSeek = true;
+      _controller!
+          .seekTo(segment.trimStart)
+          .then((_) {
+            _isBoundaryCorrectingSeek = false;
+          })
+          .catchError((_) {
+            _isBoundaryCorrectingSeek = false;
+          });
+      return;
+    }
+
     final startOffset = _segmentTimelineStart(comp, segment.id);
     final abs = startOffset + (local - segment.trimStart);
     final clampedAbs = abs < Duration.zero
@@ -1504,10 +1527,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                           selectedSegmentId: _activeSegmentId(
                                             composition,
                                           ),
-                                          onSegmentSelected: (id) => setState(
-                                            () =>
-                                                _selectedTimelineSegmentId = id,
-                                          ),
+                                          onSegmentSelected: (id) {
+                                            setState(() {
+                                              _selectedTimelineSegmentId = id;
+                                              _isEditToolsExpanded = true;
+                                            });
+                                          },
                                           onSeek: _onSeek,
                                           onSegmentTrimChange:
                                               (segmentId, start, end) => ref
