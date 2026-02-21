@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
+import '../../../shared/models/action_metadata.dart';
 import '../data/repositories/chat_repository.dart';
 import '../domain/entities/chat_message.dart';
 
@@ -62,10 +63,21 @@ ChatMessage chatMessageFromProto(
   }
   Map<String, dynamic>? data;
   if (type == MessageType.smart) {
+    final payload = parseSmartMessagePayload(m.smartMessagePayload);
+    final metadata = ActionMetadata.fromMap(payload);
     data = {
       'smart_message_type': m.smartMessageType,
       'smart_message_payload': m.smartMessagePayload,
       'job_id': m.jobId,
+      ...payload,
+      'action_state': metadata.state.name,
+      'available_actions': metadata.availableActions,
+      'primary_action_id': metadata.primaryActionId,
+      'secondary_action_id': metadata.secondaryActionId,
+      if (metadata.primaryActionLabel.isNotEmpty)
+        'primary_action_label': metadata.primaryActionLabel,
+      if (metadata.secondaryActionLabel.isNotEmpty)
+        'secondary_action_label': metadata.secondaryActionLabel,
     };
   } else if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
     data = {'video_share_id': m.videoShareId};

@@ -161,6 +161,21 @@ class JobRepository {
     }
   }
 
+  Future<JobResult<jobv1.WithdrawBidResponse>> withdrawBid({
+    required String bidId,
+  }) async {
+    try {
+      final response = await _client.withdrawBid(
+        jobv1.WithdrawBidRequest(bidId: bidId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
   Future<JobResult<jobv1.AcceptBidResponse>> acceptBid({
     required String bidId,
   }) async {

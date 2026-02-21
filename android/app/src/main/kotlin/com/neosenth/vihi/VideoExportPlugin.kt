@@ -1,5 +1,8 @@
 package com.neosenth.vihi
 
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.EventChannel
@@ -17,7 +20,54 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Channel: com.neosenth.vihi/video_export
  * EventChannel: com.neosenth.vihi/video_export_progress (progress 0..1, path, error, cancelled)
  */
-class VideoExportPlugin(messenger: BinaryMessenger) : MethodCallHandler {
+class VideoExportPlugin(
+    messenger: BinaryMessenger,
+    private val appContext: Context
+) : MethodCallHandler {
+    private fun startExportForegroundService() {
+        val intent = Intent(appContext, VideoExportForegroundService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            appContext.startForegroundService(intent)
+        } else {
+            appContext.startService(intent)
+        }
+    }
+
+    private fun stopExportForegroundService() {
+        val intent = Intent(appContext, VideoExportForegroundService::class.java)
+        appContext.stopService(intent)
+    }
+
+    private fun isUnderRoot(path: String, root: String): Boolean {
+        val normalizedPath = if (path.endsWith("/")) path else "$path/"
+        val normalizedRoot = if (root.endsWith("/")) root else "$root/"
+        return normalizedPath.startsWith(normalizedRoot)
+    }
+
+    private fun isAllowedOutputPath(path: String): Boolean {
+        return try {
+            val canonical = java.io.File(path).canonicalPath
+            val roots = buildList {
+                add(appContext.cacheDir.canonicalPath)
+                add(appContext.filesDir.canonicalPath)
+                appContext.externalCacheDir?.canonicalPath?.let { add(it) }
+                appContext.getExternalFilesDir(null)?.canonicalPath?.let { add(it) }
+            }
+            roots.any { root -> isUnderRoot(canonical, root) }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun splitError(err: String?): Pair<String, String> {
+        if (err.isNullOrBlank()) return Pair("E_UNKNOWN", "Export failed")
+        val idx = err.indexOf('|')
+        if (idx <= 0) return Pair("E_UNKNOWN", err)
+        val code = err.substring(0, idx).ifBlank { "E_UNKNOWN" }
+        val message = err.substring(idx + 1).ifBlank { "Export failed" }
+        return Pair(code, message)
+    }
+
     private val methodChannel = MethodChannel(messenger, "com.neosenth.vihi/video_export").apply {
         setMethodCallHandler(this@VideoExportPlugin)
     }
@@ -68,13 +118,25 @@ class VideoExportPlugin(messenger: BinaryMessenger) : MethodCallHandler {
                     }
                 }
                 if (videoPath.isNullOrEmpty()) {
-                    result.success(mapOf("error" to "videoPath required"))
+                    result.success(mapOf("error" to mapOf("code" to "E_ARGS", "message" to "videoPath required")))
                     return
                 }
                 val outputPath = call.argument<String>("outputPath") ?: run {
-                    result.success(mapOf("error" to "outputPath required"))
+                    result.success(mapOf("error" to mapOf("code" to "E_ARGS", "message" to "outputPath required")))
                     return
                 }
+                if (!isAllowedOutputPath(outputPath)) {
+                    result.success(
+                        mapOf(
+                            "error" to mapOf(
+                                "code" to "E_PATH",
+                                "message" to "outputPath must be inside app sandbox"
+                            )
+                        )
+                    )
+                    return
+                }
+                val exportProfileRaw = call.argument<String>("exportProfile")
                 val overlayPath = call.argument<String>("overlayPath")
                 val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f)
                 val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.1f, 4f)
@@ -102,31 +164,47 @@ class VideoExportPlugin(messenger: BinaryMessenger) : MethodCallHandler {
                 cancelled.set(false)
                 val sink = progressSink
                 executor.execute {
-                    val runner = VideoExportRunner(
-                        videoPath = videoPath!!,
-                        trimStartMs = trimStartMs,
-                        trimEndMs = trimEndMs,
-                        segments = segmentSpecs,
-                        outputPath = outputPath,
-                        overlayPath = overlayPath,
-                        brightness = brightness,
-                        contrast = contrast,
-                        musicPath = musicPath,
-                        voicePath = voicePath,
-                        muteOriginal = muteOriginal,
-                        muteMusic = muteMusic,
-                        muteVoiceover = muteVoiceover,
-                        audioTracks = audioTracks,
-                        progressSink = sink,
-                        mainHandler = mainHandler,
-                        cancelled = cancelled
-                    )
-                    val err = runner.run()
-                    if (currentSessionId == sessionId) currentSessionId = null
-                    if (err != null && err != "cancelled") {
-                        mainHandler.post { sink?.success(mapOf("error" to err)) }
-                    } else if (cancelled.get()) {
-                        mainHandler.post { sink?.success(mapOf("cancelled" to true)) }
+                    startExportForegroundService()
+                    try {
+                        val runner = VideoExportRunner(
+                            videoPath = videoPath!!,
+                            trimStartMs = trimStartMs,
+                            trimEndMs = trimEndMs,
+                            segments = segmentSpecs,
+                            outputPath = outputPath,
+                            overlayPath = overlayPath,
+                            brightness = brightness,
+                            contrast = contrast,
+                            musicPath = musicPath,
+                            voicePath = voicePath,
+                            muteOriginal = muteOriginal,
+                            muteMusic = muteMusic,
+                            muteVoiceover = muteVoiceover,
+                            audioTracks = audioTracks,
+                            exportProfile = ExportProfile.fromRaw(exportProfileRaw),
+                            progressSink = sink,
+                            mainHandler = mainHandler,
+                            cancelled = cancelled
+                        )
+                        val err = runner.run()
+                        if (currentSessionId == sessionId) currentSessionId = null
+                        if (err != null && err != "cancelled") {
+                            val (code, message) = splitError(err)
+                            mainHandler.post {
+                                sink?.success(
+                                    mapOf(
+                                        "error" to mapOf(
+                                            "code" to code,
+                                            "message" to message
+                                        )
+                                    )
+                                )
+                            }
+                        } else if (cancelled.get()) {
+                            mainHandler.post { sink?.success(mapOf("cancelled" to true)) }
+                        }
+                    } finally {
+                        stopExportForegroundService()
                     }
                 }
                 result.success(mapOf("started" to true, "sessionId" to sessionId))

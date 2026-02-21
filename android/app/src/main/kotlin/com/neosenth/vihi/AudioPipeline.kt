@@ -124,7 +124,8 @@ internal fun resampleAndMix(
     segments: List<Triple<ByteBuffer, Int, Int>>,
     volumes: List<Float>,
     durationUs: Long,
-    cancelled: AtomicBoolean
+    cancelled: AtomicBoolean,
+    offsetsUs: List<Long> = emptyList()
 ): ByteBuffer? {
     val outFrames = ((durationUs * OUT_SAMPLE_RATE) / 1_000_000).toInt() * OUT_CHANNELS
     val outSize = outFrames * 2
@@ -136,14 +137,18 @@ internal fun resampleAndMix(
         val (pcm, sampleRate, channelCount) = segments[i]
         val vol = volumes[i].coerceIn(0f, 1f)
         if (vol <= 0f) continue
+        val offsetUs = if (i < offsetsUs.size) offsetsUs[i].coerceAtLeast(0L) else 0L
+        val offsetFramesOut = ((offsetUs * OUT_SAMPLE_RATE) / 1_000_000L).toInt()
         pcm.rewind()
         val inShort = pcm.asShortBuffer()
         val inFramesTotal = inShort.remaining() / channelCount
         val outFramesStereo = outFrames / OUT_CHANNELS
         for (f in 0 until outFramesStereo) {
+            if (f < offsetFramesOut) continue
+            val outFrameAfterOffset = f - offsetFramesOut
             val tUs = (f * 1_000_000L) / OUT_SAMPLE_RATE
             if (tUs >= durationUs) break
-            val inFrameIdx = (f * sampleRate.toLong()) / OUT_SAMPLE_RATE
+            val inFrameIdx = (outFrameAfterOffset * sampleRate.toLong()) / OUT_SAMPLE_RATE
             if (inFrameIdx >= inFramesTotal) break
             val inIdx = (inFrameIdx * channelCount).toInt()
             inShort.position(inIdx.coerceAtMost(inShort.capacity() - channelCount))

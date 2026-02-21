@@ -19,6 +19,7 @@ import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
+import '../widgets/bids_icon_badge.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
 
@@ -103,15 +104,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
 
     // Local-first upload playback: synthetic upload item uses local path first, then HLS when ready.
-    final uploadUrl = uploadState.hlsUrl != null && uploadState.hlsUrl!.isNotEmpty
+    final uploadUrl =
+        uploadState.hlsUrl != null && uploadState.hlsUrl!.isNotEmpty
         ? resolveHlsPlaybackUrl(uploadState.hlsUrl!)
         : null;
-    final uploadLocalPath = uploadState.localVideoPath != null &&
+    final uploadLocalPath =
+        uploadState.localVideoPath != null &&
             uploadState.localVideoPath!.isNotEmpty
         ? uploadState.localVideoPath
         : null;
-    final uploadVideoId = uploadState.videoId != null &&
-            uploadState.videoId!.isNotEmpty
+    final uploadVideoId =
+        uploadState.videoId != null && uploadState.videoId!.isNotEmpty
         ? uploadState.videoId!
         : 'upload';
     final hasUploadCandidate = uploadUrl != null || uploadLocalPath != null;
@@ -222,17 +225,20 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
               uploadHlsUrl: hasUploadCandidate ? null : uploadState.hlsUrl,
-              uploadLocalPath:
-                  hasUploadCandidate ? null : uploadState.localVideoPath,
+              uploadLocalPath: hasUploadCandidate
+                  ? null
+                  : uploadState.localVideoPath,
             ),
             SafeArea(
               child: Column(
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 34),
                   Stack(
                     alignment: Alignment.center,
+                    clipBehavior: Clip.none,
                     children: [
                       const Center(child: FeedTopToggle()),
+                      Positioned(left: 8, child: const BidsIconBadge()),
                       Positioned(right: 8, child: const InboxIconBadge()),
                     ],
                   ),

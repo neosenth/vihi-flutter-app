@@ -7,6 +7,7 @@ import '../../core/constants/app_animations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/router/app_router.dart';
+import '../../features/alerts/presentation/providers/notification_providers.dart';
 import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 import '../../l10n/app_localizations.dart';
@@ -49,6 +50,7 @@ class BottomNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final isPostInProgress = ref.watch(videoPostProvider).isPostInProgress;
+    final alertsUnread = ref.watch(alertsUnreadCountProvider);
     final decoration = useLightStyle
         ? BoxDecoration(
             color: AppColors.surface,
@@ -126,6 +128,7 @@ class BottomNavBar extends ConsumerWidget {
                 label: l10n.alerts,
                 isSelected: currentIndex == 3,
                 useLightStyle: useLightStyle,
+                badgeCount: alertsUnread,
                 onTap: () =>
                     onTabTap != null ? _onTap(3) : context.go(AppRoutes.alerts),
               ),
@@ -153,6 +156,7 @@ class _BottomNavItem extends StatelessWidget {
   final String label;
   final bool isSelected;
   final bool useLightStyle;
+  final int badgeCount;
   final VoidCallback onTap;
 
   const _BottomNavItem({
@@ -161,6 +165,7 @@ class _BottomNavItem extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.useLightStyle,
+    this.badgeCount = 0,
     required this.onTap,
   });
 
@@ -196,7 +201,37 @@ class _BottomNavItem extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(icon, color: c, size: 26),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Icon(icon, color: c, size: 26),
+                        if (badgeCount > 0)
+                          Positioned(
+                            top: -6,
+                            right: -10,
+                            child: Container(
+                              constraints: const BoxConstraints(
+                                minWidth: 16,
+                                minHeight: 16,
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.error,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                badgeCount > 99 ? '99+' : '$badgeCount',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.caption.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       label,

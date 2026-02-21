@@ -5,10 +5,12 @@ import android.media.MediaCodec
 import android.os.Build
 import android.os.Handler
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.opengl.GLES20
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import io.flutter.plugin.common.EventChannel
@@ -18,12 +20,29 @@ import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "VideoExportRunner"
-private const val TARGET_WIDTH = 1080
-private const val TARGET_HEIGHT = 1920
-private const val BITRATE = 8_000_000
-private const val FRAME_RATE = 30
 private const val I_FRAME_INTERVAL = 1
-private const val SEGMENT_STALL_TIMEOUT_MS = 6000L
+
+enum class ExportProfile(
+    val width: Int,
+    val height: Int,
+    val bitrate: Int,
+    val frameRate: Int,
+    val segmentStallTimeoutMs: Long
+) {
+    ULTRA(1080, 1920, 8_000_000, 30, 6000L),
+    BALANCED(720, 1280, 5_000_000, 30, 9000L),
+    SAFE(540, 960, 2_500_000, 24, 12000L);
+
+    companion object {
+        fun fromRaw(raw: String?): ExportProfile {
+            return when (raw?.lowercase()) {
+                "safe" -> SAFE
+                "balanced" -> BALANCED
+                else -> ULTRA
+            }
+        }
+    }
+}
 
 data class ExportSegment(
     val videoPath: String,
@@ -59,10 +78,41 @@ class VideoExportRunner(
     private val muteMusic: Boolean,
     private val muteVoiceover: Boolean,
     private val audioTracks: List<AudioTrackSpec> = emptyList(),
+    private val exportProfile: ExportProfile = ExportProfile.ULTRA,
     private val progressSink: EventChannel.EventSink?,
     private val mainHandler: Handler,
     private val cancelled: AtomicBoolean
 ) {
+    private val targetWidth = exportProfile.width
+    private val targetHeight = exportProfile.height
+    private val bitrate = exportProfile.bitrate
+    private val frameRate = exportProfile.frameRate
+    private val segmentStallTimeoutMs = exportProfile.segmentStallTimeoutMs
+    private val exportStartElapsedMs = SystemClock.elapsedRealtime()
+
+    private fun fail(code: String, message: String): String = "$code|$message"
+    private fun telemetry(
+        stage: String,
+        status: String,
+        code: String? = null,
+        details: Map<String, Any?> = emptyMap()
+    ) {
+        val payload = mutableMapOf<String, Any?>(
+            "type" to "telemetry",
+            "platform" to "android",
+            "stage" to stage,
+            "status" to status,
+            "profile" to exportProfile.name.lowercase(),
+            "manufacturer" to Build.MANUFACTURER,
+            "model" to Build.MODEL,
+            "sdkInt" to Build.VERSION.SDK_INT,
+            "elapsedMs" to (SystemClock.elapsedRealtime() - exportStartElapsedMs)
+        )
+        if (!code.isNullOrEmpty()) payload["code"] = code
+        payload.putAll(details)
+        mainHandler.post { progressSink?.success(payload) }
+    }
+
     private val segmentSpecs: List<ExportSegment> = if (!segments.isNullOrEmpty()) {
         segments.filter { it.videoPath.isNotEmpty() }
             .mapNotNull {
@@ -196,10 +246,11 @@ class VideoExportRunner(
         var videoTextureId = 0
 
         try {
-            if (segmentSpecs.isEmpty()) return "No valid segments provided"
+            telemetry("export", "start")
+            if (segmentSpecs.isEmpty()) return fail("E_INVALID_TRIM", "No valid segments provided")
             for (seg in segmentSpecs) {
                 val inputFile = File(seg.videoPath)
-                if (!inputFile.exists()) return "Video file not found: ${seg.videoPath}"
+                if (!inputFile.exists()) return fail("E_NOT_FOUND", "Video file not found: ${seg.videoPath}")
             }
 
             var audioFormat: MediaFormat? = null
@@ -212,12 +263,14 @@ class VideoExportRunner(
             if (hasAnyAudio && !cancelled.get()) {
                 val segments = mutableListOf<Triple<ByteBuffer, Int, Int>>()
                 val volumes = mutableListOf<Float>()
+                val offsetsUs = mutableListOf<Long>()
                 
                 // 1. Original audio from video segments
                 if (!muteOriginal) {
                     buildOriginalTimelinePcm(segmentSpecs, cancelled)?.let {
                         segments.add(it)
                         volumes.add(1f)
+                        offsetsUs.add(0L)
                     }
                 }
 
@@ -226,6 +279,7 @@ class VideoExportRunner(
                      decodeAudioToPcm(musicPath!!, 0L, trimDurationUs, cancelled)?.let { 
                          segments.add(it)
                          volumes.add(1f)
+                         offsetsUs.add(0L)
                      }
                 }
 
@@ -234,6 +288,7 @@ class VideoExportRunner(
                      decodeAudioToPcm(voicePath!!, 0L, trimDurationUs, cancelled)?.let { 
                          segments.add(it)
                          volumes.add(1f)
+                         offsetsUs.add(0L)
                      }
                 }
 
@@ -242,107 +297,26 @@ class VideoExportRunner(
                     if (cancelled.get()) break
                     if (track.muted) continue
                     if (track.path.isEmpty()) continue
-                    
-                    // The track's start/end times are absolute timeline times in ms.
-                    // We need to map them to the export timeline (which starts at 0 relative to trimStartMs?)
-                    // Actually, looking at the dart code:
-                    // 'startMs': t.startTime.inMilliseconds, 'endMs': t.endTime.inMilliseconds
-                    // These are absolute timeline positions.
-                    // The export video timeline starts at 0 (relative to the trimmed video).
-                    // But wait, the video export produces a video of length (trimEnd - trimStart).
-                    // If the user adds an audio track at time T, where is T relative to the video?
-                    // The video segments are flattened. 
-                    // Let's assume the timeline starts at 0.
-                    // If the user's composition has a video from 0 to 10s, and audio from 2s to 5s.
-                    // The export should contain that audio from 2s to 5s.
-                    // The `trimStartMs` passed to Runner is the trim of the *first segment* if single segment,
-                    // or it seems unused if multi-segment?
-                    // In `VideoExportNative.dart`:
-                    // final trimStartMs = first.trimStart.inMilliseconds;
-                    // REVISIT: The `trimStartMs` in Runner seems to be used for the SINGLE video clip case.
-                    // For multi-segment, we iterate `segmentSpecs`.
-                    // The `audioTracks` times are absolute composition times.
-                    // The exported video is the sequence of segments.
-                    // If we export the WHOLE composition, the audio tracks should align with 0..totalDuration.
-                    // If we export a TRIMMED version (e.g. user selected a range), then we need to offset/clip audio.
-                    // Currently `VideoExportNative.dart` calculates `trimStartMs` from the first segment.
-                    // But `serializedSegments` contains the list.
-                    // Logic check: The export usually exports the *entire* composition logic as seen in the timeline?
-                    // Or does it support trimming the whole composition?
-                    // The `trimStartMs` arg in `export` seems to come from `composition.primarySegment`. 
-                    // If there are multiple segments, `trimStartMs` might be irrelevant or confusing.
-                    // However, `audioTracks` from Dart are definitely absolute timeline positions (0 = start of composition).
-                    // So we should map them directly to the output timeline 0..duration.
-                    
-                    // We need to decode the audio file.
-                    // `decodeAudioToPcm` takes `startUs` and `durationUs` relative to the AUDIO FILE.
-                    // But `audioTracks` has `startMs` (timeline pos) and `endMs` (timeline pos).
-                    // It doesn't strictly say which part of the audio file to use, assuming the WHOLE audio file 
-                    // is placed at `startMs`? 
-                    // Looking at `AudioTrack` domain model: it has `startTime` and `endTime`. 
-                    // It does NOT seem to have an inner "trim" of the audio source itself yet.
-                    // So we assume the audio file plays from 0 at `startMs`?
-                    // OR, does `endTime - startTime` imply the duration?
-                    // If the audio file is longer, we truncate? 
-                    // Let's assume we play the audio file from its beginning, starting at `track.startMs` on timeline.
-                    // And we clip it if `track.endMs` < `track.startMs + fileDuration`.
-                    // But wait, `decodeAudioToPcm` extracts a specific range from the source file.
-                    // We need to know which part of the source file to play.
-                    // If the model lacks inner trim, we assume we play from 0 of source.
-                    
-                    // We need to padding silence if `track.startMs > 0`.
-                    // `decodeAudioToPcm` returns a buffer of the extracted audio.
-                    // We can't easily insert silence in `decodeAudioToPcm`.
-                    // Instead, we can decode the audio, and then in `resampleAndMix`, we can mix it at an offset?
-                    // `resampleAndMix` currently mixes everything starting at 0.
-                    // It iterates frames 0..outFrames.
-                    // We need to modify `resampleAndMix` or wrapper to handle offsets.
-                    // OR, simpler for now:
-                    // If we want to support offsets, `segments` in `resampleAndMix` should accept an offset.
-                    // But `resampleAndMix` takes `List<ByteBuffer>`.
-                    
-                    // Let's refine `resampleAndMix` to accept `List<MixedAudioSource>`.
-                    // But that changes the signature significantly.
-                    // Alternative: Pad the byte buffer with 0s?
-                    // 1 sec of silence = 44100 * 2 channels * 2 bytes = 176k bytes. 
-                    // Doable.
-                    
                     val trackStartUs = track.startMs * 1000L
                     val trackEndUs = track.endMs * 1000L
                     val trackDurationUs = (trackEndUs - trackStartUs).coerceAtLeast(0L)
                     if (trackDurationUs <= 0) continue
+                    if (trackStartUs >= trimDurationUs) continue
 
-                    // Decode the file. transform from startMs..endMs (timeline) -> 0..duration (source)?
-                    // Assuming source plays from 0.
                     val decoded = decodeAudioToPcm(track.path, 0L, trackDurationUs, cancelled) ?: continue
-                    
-                    // Apply offset (silence padding)
-                    // If track.startMs > 0, prepend silence.
-                    // Warning: massive allocations if track starts at 10min? 
-                    // Better to handle offset in mixing loop. 
-                    // But `resampleAndMix` is simple.
-                    // Let's go with padding for now as MVP.
-                    
-                    var finalBuffer = decoded.first
-                    if (trackStartUs > 0) {
-                        val silenceFrames = (trackStartUs / 1000000.0 * 44100).toInt()
-                        val silenceBytes = silenceFrames * 2 * 2 // stereo 16bit
-                        val padded = ByteBuffer.allocateDirect(silenceBytes + finalBuffer.remaining())
-                        padded.order(ByteOrder.nativeOrder())
-                        // Zeroes are silence
-                        val zeros = ByteArray(silenceBytes)
-                        padded.put(zeros)
-                        padded.put(finalBuffer)
-                        padded.flip()
-                        finalBuffer = padded
-                    }
-                    
-                    segments.add(Triple(finalBuffer, decoded.second, decoded.third))
+                    segments.add(Triple(decoded.first, decoded.second, decoded.third))
                     volumes.add(track.volume)
+                    offsetsUs.add(trackStartUs)
                 }
 
                 if (segments.isNotEmpty() && !cancelled.get()) {
-                    resampleAndMix(segments, volumes, trimDurationUs, cancelled)?.let { mixedPcm ->
+                    resampleAndMix(
+                        segments = segments,
+                        volumes = volumes,
+                        durationUs = trimDurationUs,
+                        cancelled = cancelled,
+                        offsetsUs = offsetsUs
+                    )?.let { mixedPcm ->
                         encodePcmToAac(mixedPcm, trimDurationUs, cancelled)?.let { (format, encSamples) ->
                             audioFormat = format
                             encSamples.forEach { aes -> audioSamples.add(Sample(1, aes.buffer, aes.info)) }
@@ -350,17 +324,11 @@ class VideoExportRunner(
                     }
                 }
                 if (!cancelled.get() && hasAnyAudio && (audioFormat == null || audioSamples.isEmpty())) {
-                    return "Failed to produce audio track"
+                    return fail("E_AUDIO", "Failed to produce audio track")
                 }
             }
 
-            val encoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, TARGET_WIDTH, TARGET_HEIGHT).apply {
-                setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE, BITRATE)
-                setInteger(MediaFormat.KEY_FRAME_RATE, FRAME_RATE)
-                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL)
-            }
-            val encoderResult = createVideoEncoderWithFallback(encoderFormat)
+            val encoderResult = createVideoEncoderWithFallback()
             encoder = encoderResult.first ?: return encoderResult.second!!
             encoderSurface = encoder.createInputSurface()
             encoder.start()
@@ -376,7 +344,7 @@ class VideoExportRunner(
             GLES20.glBindTexture(android.opengl.GLES11Ext.GL_TEXTURE_EXTERNAL_OES, 0)
 
             surfaceTexture = SurfaceTexture(videoTextureId).apply {
-                setDefaultBufferSize(TARGET_WIDTH, TARGET_HEIGHT)
+                setDefaultBufferSize(targetWidth, targetHeight)
             }
             decoderSurface = Surface(surfaceTexture)
             val glDrawer = VideoGlDrawer(videoTextureId, surfaceTexture!!, overlayPath, brightness, contrast)
@@ -394,6 +362,15 @@ class VideoExportRunner(
             var lastRenderedVideoPtsUs = -1L
             for (seg in segmentSpecs) {
                 if (cancelled.get()) break
+                telemetry(
+                    stage = "segment",
+                    status = "start",
+                    details = mapOf(
+                        "pathHash" to seg.videoPath.hashCode(),
+                        "startMs" to seg.trimStartMs,
+                        "endMs" to seg.trimEndMs
+                    )
+                )
                 var segmentExtractor: MediaExtractor? = null
                 var segmentDecoder: MediaCodec? = null
                 val segStartUs = seg.trimStartMs * 1000L
@@ -419,10 +396,10 @@ class VideoExportRunner(
                             break
                         }
                     }
-                    if (videoTrackIndex < 0) return "No video track found: ${seg.videoPath}"
+                    if (videoTrackIndex < 0) return fail("E_NO_VIDEO_TRACK", "No video track found: ${seg.videoPath}")
                     segmentExtractor.selectTrack(videoTrackIndex)
                     val videoFormat = segmentExtractor.getTrackFormat(videoTrackIndex)
-                    val mime = videoFormat.getString(MediaFormat.KEY_MIME) ?: return "No MIME type"
+                    val mime = videoFormat.getString(MediaFormat.KEY_MIME) ?: return fail("E_NO_MIME", "No MIME type")
                     val videoWidth = videoFormat.getInteger(MediaFormat.KEY_WIDTH)
                     val videoHeight = videoFormat.getInteger(MediaFormat.KEY_HEIGHT)
                     val rotation = if (videoFormat.containsKey(MediaFormat.KEY_ROTATION)) {
@@ -441,8 +418,8 @@ class VideoExportRunner(
                     var outputDone = false
                     while (!outputDone && !cancelled.get()) {
                         val nowMs = System.currentTimeMillis()
-                        if (inputDone && (nowMs - lastActivityAtMs) > SEGMENT_STALL_TIMEOUT_MS) {
-                            return "Segment decode stalled for ${SEGMENT_STALL_TIMEOUT_MS}ms"
+                        if (inputDone && (nowMs - lastActivityAtMs) > segmentStallTimeoutMs) {
+                            return fail("E_STALL", "Segment decode stalled for ${segmentStallTimeoutMs}ms")
                         }
                         lastProgressReport = drainEncoder(
                             encoder, encoderBufferInfo, videoOutputFormatRef, trimDurationUs,
@@ -512,11 +489,19 @@ class VideoExportRunner(
                         }
                     }
                     if (segmentFramesRendered <= 0) {
-                        return "Segment produced no decodable frames"
+                        return fail("E_NO_FRAMES", "Segment produced no decodable frames")
                     }
                     Log.d(
                         TAG,
                         "segment done queued=$segmentSamplesQueued rendered=$segmentFramesRendered"
+                    )
+                    telemetry(
+                        stage = "segment",
+                        status = "ok",
+                        details = mapOf(
+                            "queuedSamples" to segmentSamplesQueued,
+                            "renderedFrames" to segmentFramesRendered
+                        )
                     )
                 } finally {
                     try {
@@ -568,7 +553,7 @@ class VideoExportRunner(
             muxerStarted = muxerStartedRef[0]
             if (!muxerStartedRef[0]) {
                 File(outputPath).takeIf { it.exists() }?.delete()
-                return "Encoder did not produce video format"
+                return fail("E_CODEC", "Encoder did not produce video format")
             }
             if (audioTrackIndexRef[0] >= 0 && audioSamples.isNotEmpty()) {
                 audioSamples.forEach { s ->
@@ -586,13 +571,30 @@ class VideoExportRunner(
             encoderSurface?.release()
             encoderSurface = null
             egl.release()
+            val outFile = File(outputPath)
+            if (!outFile.exists() || outFile.length() <= 0L) {
+                telemetry("export", "error", "E_OUTPUT_INVALID")
+                return fail("E_OUTPUT_INVALID", "Export completed but output file is missing or empty")
+            }
 
+            telemetry(
+                stage = "export",
+                status = "ok",
+                details = mapOf(
+                    "outputBytes" to outFile.length(),
+                    "width" to targetWidth,
+                    "height" to targetHeight,
+                    "fps" to frameRate,
+                    "bitrate" to bitrate
+                )
+            )
             mainHandler.post { progressSink?.success(mapOf("path" to outputPath)) }
             return null
         } catch (e: Exception) {
             Log.e(TAG, "Export failed", e)
             File(outputPath).takeIf { it.exists() }?.delete()
-            return e.message ?: "Export failed"
+            telemetry("export", "error", "E_EXCEPTION", mapOf("message" to (e.message ?: "Export failed")))
+            return fail("E_EXCEPTION", e.message ?: "Export failed")
         } finally {
             decoderSurface?.release()
             surfaceTexture?.release()
@@ -611,37 +613,121 @@ class VideoExportRunner(
     }
 
     /**
-     * Tries AVC (H.264) encoder first; on failure tries HEVC (H.265) on API 24+.
+     * Tries hardware AVC first, then generic AVC, then HEVC fallbacks on API 24+.
      * Returns (codec, null) on success or (null, errorMessage) on failure.
      */
-    private fun createVideoEncoderWithFallback(avcFormat: MediaFormat): Pair<MediaCodec?, String?> {
+    private fun createVideoEncoderWithFallback(): Pair<MediaCodec?, String?> {
+        val avcHw = tryCreateEncoder(
+            mime = MediaFormat.MIMETYPE_VIDEO_AVC,
+            codecName = selectEncoderName(MediaFormat.MIMETYPE_VIDEO_AVC, hardwareOnly = true),
+        )
+        if (avcHw.first != null) return avcHw
+
+        val avcAny = tryCreateEncoder(
+            mime = MediaFormat.MIMETYPE_VIDEO_AVC,
+            codecName = null,
+        )
+        if (avcAny.first != null) return avcAny
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val hevcHw = tryCreateEncoder(
+                mime = MediaFormat.MIMETYPE_VIDEO_HEVC,
+                codecName = selectEncoderName(MediaFormat.MIMETYPE_VIDEO_HEVC, hardwareOnly = true),
+            )
+            if (hevcHw.first != null) return hevcHw
+
+            val hevcAny = tryCreateEncoder(
+                mime = MediaFormat.MIMETYPE_VIDEO_HEVC,
+                codecName = null,
+            )
+            if (hevcAny.first != null) return hevcAny
+        }
+        return Pair(
+            null,
+            fail(
+                "E_CODEC_UNSUPPORTED",
+                "Unsupported codec: ${avcHw.second ?: avcAny.second ?: "encoder failed"}"
+            )
+        )
+    }
+
+    private fun isSoftwareCodec(name: String): Boolean {
+        val n = name.lowercase()
+        return n.contains("omx.google") || n.contains("c2.android") || n.contains(".sw.") || n.contains("software")
+    }
+
+    private fun selectEncoderName(mime: String, hardwareOnly: Boolean): String? {
         return try {
-            val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-            codec.configure(avcFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            val list = MediaCodecList(MediaCodecList.ALL_CODECS)
+            list.codecInfos
+                .asSequence()
+                .filter { it.isEncoder }
+                .filter { info ->
+                    info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
+                }
+                .map { it.name }
+                .filter { name -> !hardwareOnly || !isSoftwareCodec(name) }
+                .firstOrNull()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun buildEncoderFormat(
+        mime: String,
+        desiredBitrate: Int,
+        desiredFrameRate: Int,
+        codecName: String?
+    ): MediaFormat {
+        var finalBitrate = desiredBitrate
+        var finalFrameRate = desiredFrameRate
+        if (codecName != null) {
+            try {
+                val info = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos.firstOrNull { it.name == codecName }
+                if (info != null) {
+                    val caps = info.getCapabilitiesForType(mime)
+                    val videoCaps = caps.videoCapabilities
+                    finalBitrate = desiredBitrate.coerceIn(
+                        videoCaps.bitrateRange.lower,
+                        videoCaps.bitrateRange.upper
+                    )
+                    if (!videoCaps.areSizeAndRateSupported(targetWidth, targetHeight, desiredFrameRate.toDouble())) {
+                        val frRange = videoCaps.getSupportedFrameRatesFor(targetWidth, targetHeight)
+                        finalFrameRate = frRange.upper.toInt().coerceAtLeast(15).coerceAtMost(desiredFrameRate)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not query codec capabilities for $codecName", e)
+            }
+        }
+
+        return MediaFormat.createVideoFormat(mime, targetWidth, targetHeight).apply {
+            setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+            setInteger(MediaFormat.KEY_BIT_RATE, finalBitrate)
+            setInteger(MediaFormat.KEY_FRAME_RATE, finalFrameRate)
+            setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL)
+        }
+    }
+
+    private fun tryCreateEncoder(mime: String, codecName: String?): Pair<MediaCodec?, String?> {
+        val codecLabel = codecName ?: "default"
+        return try {
+            val format = buildEncoderFormat(
+                mime = mime,
+                desiredBitrate = bitrate,
+                desiredFrameRate = frameRate,
+                codecName = codecName
+            )
+            val codec = if (codecName != null) {
+                MediaCodec.createByCodecName(codecName)
+            } else {
+                MediaCodec.createEncoderByType(mime)
+            }
+            codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             Pair(codec, null)
         } catch (e: Exception) {
-            Log.w(TAG, "AVC encoder failed, trying HEVC", e)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                try {
-                    val hevcFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_HEVC, TARGET_WIDTH, TARGET_HEIGHT).apply {
-                        setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                        setInteger(MediaFormat.KEY_BIT_RATE, BITRATE)
-                        setInteger(MediaFormat.KEY_FRAME_RATE, FRAME_RATE)
-                        setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL)
-                    }
-                    val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_HEVC)
-                    codec.configure(hevcFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-                    Pair(codec, null)
-                } catch (e2: Exception) {
-                    Log.e(TAG, "HEVC fallback failed", e2)
-                    Pair(null, "Unsupported codec: ${e.message ?: "encoder failed"}")
-                }
-            } else {
-                Pair(null, "Unsupported codec: ${e.message ?: "encoder failed"}")
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Encoder creation failed", e)
-            Pair(null, "Unsupported codec: ${e.message ?: "encoder failed"}")
+            Log.w(TAG, "Encoder init failed mime=$mime codec=$codecLabel", e)
+            Pair(null, e.message ?: "encoder failed")
         }
     }
 

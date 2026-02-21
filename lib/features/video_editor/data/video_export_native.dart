@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/video_editor_composition.dart';
 
@@ -34,6 +35,15 @@ const String _kSessionId = 'sessionId';
 const String _kProgress = 'progress';
 const String _kCancelled = 'cancelled';
 const String _kAudioTracks = 'audioTracks'; // New key for multi-audio
+const String _kErrorCode = 'code';
+const String _kErrorMessage = 'message';
+const String _kExportProfile = 'exportProfile';
+
+enum ExportQualityProfile {
+  ultra, // 1080p target
+  balanced, // 720p target
+  safe, // 540p target
+}
 
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
@@ -46,11 +56,51 @@ class VideoExportNative {
 
   /// Retry up to 2 times (3 attempts total) for transient failures.
   static const int _maxRetries = 2;
+  static const String _kPreferredProfileKey = 'video_export.preferred_profile';
 
   /// Maps native/platform error messages to user-safe, actionable strings.
   static String mapExportError(String? nativeError) {
     if (nativeError == null || nativeError.isEmpty) {
       return 'Export failed. Please try again.';
+    }
+    final code = _extractErrorCode(nativeError);
+    if (code != null) {
+      switch (code) {
+        case 'E_NOT_FOUND':
+          return 'Video file not found.';
+        case 'E_ARGS':
+          return 'Export request is invalid. Please try again.';
+        case 'E_PATH':
+          return 'Export path is invalid on this device. Please try again.';
+        case 'E_NO_VIDEO_TRACK':
+        case 'E_NO_MIME':
+          return 'This video has no playable video track.';
+        case 'E_INVALID_TRIM':
+          return 'Selected clip range is invalid. Adjust the trim and try again.';
+        case 'E_READER':
+        case 'E_READER_START':
+          return 'One of the selected clips cannot be read. Try replacing that clip.';
+        case 'E_WRITER_INPUT':
+          return 'Export setup failed on this device. Please try again.';
+        case 'E_AUDIO':
+        case 'E_AUDIO_APPEND':
+          return 'Audio processing failed during export. Try muting one audio source.';
+        case 'E_STALL':
+          return 'Export got stuck on one clip. Try trimming that clip slightly and export again.';
+        case 'E_NO_FRAMES':
+          return 'One selected clip has no decodable frames in the chosen trim range.';
+        case 'E_CODEC':
+        case 'E_CODEC_UNSUPPORTED':
+          return 'Export is not supported on this device. Try another video or device.';
+        case 'E_MEMORY':
+          return 'Video is too long or complex. Try shortening the clip.';
+        case 'E_TIMEOUT':
+          return 'Export took too long. Try a shorter clip.';
+        case 'E_CANCELLED':
+          return 'Export was cancelled.';
+        case 'E_MULTI_SEGMENT':
+          return 'Export with multiple clips is not available yet on this build.';
+      }
     }
     final lower = nativeError.toLowerCase();
     if (lower.contains('not found') || lower.contains('no such file')) {
@@ -104,6 +154,13 @@ class VideoExportNative {
     return 'Export failed. Please try again.';
   }
 
+  static String? _extractErrorCode(String nativeError) {
+    final idx = nativeError.indexOf('|');
+    if (idx <= 0) return null;
+    final code = nativeError.substring(0, idx).trim();
+    return code.isEmpty ? null : code;
+  }
+
   /// Exports [composition] to a video file using native APIs.
   /// [overlayPngPath] is the rasterized overlay (null if no layers).
   /// [onSessionStarted] is called with an opaque session token for cancellation.
@@ -138,16 +195,24 @@ class VideoExportNative {
     });
     if (totalDurationMs <= 0) return (null, null);
 
+    final preferredProfile = await _loadPreferredProfile();
+    final attemptProfiles = _profilesForStart(preferredProfile)
+        .take(_maxRetries + 1)
+        .toList(growable: false);
+
     String? lastNativeError;
-    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
+    for (var attempt = 0; attempt < attemptProfiles.length; attempt++) {
+      final profile = attemptProfiles[attempt];
       if (kDebugMode && attempt > 0) {
         debugPrint(
-          'VideoExport: retry attempt ${attempt + 1}/${_maxRetries + 1}',
+          'VideoExport: retry attempt ${attempt + 1}/${attemptProfiles.length} '
+          'profile=${profile.name} preferred=${preferredProfile.name}',
         );
       }
       final result = await _runExportAttempt(
         composition: composition,
         serializedSegments: serializedSegments,
+        profile: profile,
         overlayPngPath: overlayPngPath,
         trimStartMs: trimStartMs,
         trimEndMs: trimEndMs,
@@ -156,10 +221,14 @@ class VideoExportNative {
         onProgress: onProgress,
         nativeErrorOut: (String? e) => lastNativeError = e,
       );
-      if (result != null) return (result, null);
-      if (lastNativeError != null &&
-          _isRetriableError(lastNativeError!) &&
-          attempt < _maxRetries) {
+      if (result != null) {
+        if (profile != preferredProfile) {
+          await _storePreferredProfile(profile);
+        }
+        return (result, null);
+      }
+      if (attempt < attemptProfiles.length - 1 &&
+          (lastNativeError == null || _isRetriableError(lastNativeError!))) {
         continue;
       }
       break;
@@ -168,6 +237,18 @@ class VideoExportNative {
   }
 
   static bool _isRetriableError(String nativeError) {
+    final code = _extractErrorCode(nativeError);
+    if (code != null) {
+      return code == 'E_CODEC' ||
+          code == 'E_CODEC_UNSUPPORTED' ||
+          code == 'E_RESOURCE' ||
+          code == 'E_TIMEOUT' ||
+          code == 'E_STALL' ||
+          code == 'E_MEMORY' ||
+          code == 'E_WRITER_INPUT' ||
+          code == 'E_READER_START' ||
+          code == 'E_EXCEPTION';
+    }
     final lower = nativeError.toLowerCase();
     return lower.contains('codec') ||
         lower.contains('resource') ||
@@ -176,9 +257,52 @@ class VideoExportNative {
         lower.contains('temporarily');
   }
 
+  static List<ExportQualityProfile> _profilesForStart(
+    ExportQualityProfile start,
+  ) {
+    switch (start) {
+      case ExportQualityProfile.safe:
+        return const [ExportQualityProfile.safe];
+      case ExportQualityProfile.balanced:
+        return const [
+          ExportQualityProfile.balanced,
+          ExportQualityProfile.safe,
+        ];
+      case ExportQualityProfile.ultra:
+        return const [
+          ExportQualityProfile.ultra,
+          ExportQualityProfile.balanced,
+          ExportQualityProfile.safe,
+        ];
+    }
+  }
+
+  static Future<ExportQualityProfile> _loadPreferredProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kPreferredProfileKey);
+      return ExportQualityProfile.values.firstWhere(
+        (p) => p.name == raw,
+        orElse: () => ExportQualityProfile.ultra,
+      );
+    } catch (_) {
+      return ExportQualityProfile.ultra;
+    }
+  }
+
+  static Future<void> _storePreferredProfile(ExportQualityProfile profile) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kPreferredProfileKey, profile.name);
+    } catch (_) {
+      // Ignore persistence failures; export flow should continue.
+    }
+  }
+
   static Future<File?> _runExportAttempt({
     required VideoEditorComposition composition,
     required List<Map<String, dynamic>> serializedSegments,
+    required ExportQualityProfile profile,
     String? overlayPngPath,
     required int trimStartMs,
     required int trimEndMs,
@@ -232,6 +356,7 @@ class VideoExportNative {
       _kMuteOriginal: composition.muteOriginal,
       _kMuteMusic: composition.muteMusic,
       _kMuteVoiceover: composition.muteVoiceover,
+      _kExportProfile: profile.name,
     };
     if (overlayPngPath != null && overlayPngPath.isNotEmpty) {
       args[_kOverlayPath] = overlayPngPath;
@@ -287,6 +412,18 @@ class VideoExportNative {
       (dynamic event) {
         if (event is! Map) return;
         final map = Map<String, dynamic>.from(event);
+        if (map['type'] == 'telemetry') {
+          if (kDebugMode) {
+            final stage = map['stage'];
+            final status = map['status'];
+            final code = map['code'];
+            final profile = map['profile'];
+            debugPrint(
+              'VideoExport telemetry: stage=$stage status=$status code=$code profile=$profile payload=$map',
+            );
+          }
+          return;
+        }
         if (map[_kPath] != null) {
           final p = map[_kPath] as String?;
           if (kDebugMode) {
@@ -295,7 +432,7 @@ class VideoExportNative {
           }
           complete(p != null && p.isNotEmpty ? File(p) : null);
         } else if (map[_kError] != null) {
-          final err = map[_kError] as String?;
+          final err = _normalizeNativeError(map[_kError]);
           if (kDebugMode) debugPrint('VideoExport: error $err');
           complete(null, err);
         } else if (map[_kCancelled] == true) {
@@ -333,7 +470,7 @@ class VideoExportNative {
         return completer.future;
       }
       if (map[_kError] != null) {
-        final err = map[_kError] as String?;
+        final err = _normalizeNativeError(map[_kError]);
         if (kDebugMode) debugPrint('VideoExport: error $err');
         complete(null, err);
         return completer.future;
@@ -356,6 +493,22 @@ class VideoExportNative {
       complete(null);
     }
     return completer.future;
+  }
+
+  static String? _normalizeNativeError(dynamic err) {
+    if (err == null) return null;
+    if (err is String) return err;
+    if (err is Map) {
+      final map = Map<String, dynamic>.from(err);
+      final code = map[_kErrorCode]?.toString();
+      final message = map[_kErrorMessage]?.toString();
+      if (code != null && code.isNotEmpty) {
+        if (message != null && message.isNotEmpty) return '$code|$message';
+        return code;
+      }
+      if (message != null && message.isNotEmpty) return message;
+    }
+    return err.toString();
   }
 
   /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory

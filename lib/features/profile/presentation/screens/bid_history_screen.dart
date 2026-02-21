@@ -1,41 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
-import '../../../../app.dart';
-import '../../../job/data/repositories/job_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/router/app_router.dart';
-
-/// Filter for bid history list
-enum BidHistoryFilter { all, pending, accepted }
-
-/// Bid urgency for status tag
-enum BidUrgency { urgent, regular }
-
-class BidHistoryEntry {
-  final String id;
-  final String jobId;
-  final String jobTitle;
-  final String bidderName;
-  final BidUrgency urgency;
-  final String date;
-  final String bidAmount;
-
-  BidHistoryEntry({
-    required this.id,
-    required this.jobId,
-    required this.jobTitle,
-    required this.bidderName,
-    required this.urgency,
-    required this.date,
-    required this.bidAmount,
-  });
-}
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../job/presentation/providers/job_providers.dart';
 
 class BidHistoryScreen extends ConsumerStatefulWidget {
   const BidHistoryScreen({super.key});
@@ -45,91 +20,101 @@ class BidHistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
-  BidHistoryFilter _selectedFilter = BidHistoryFilter.all;
-  List<BidHistoryEntry> _bids = [];
-  bool _loading = true;
-  String? _error;
-
-  static const Color _orangeAccent = Color(0xFFF16D34);
-  static const Color _textTitle = Color(0xFF1D1B20);
-  static const Color _textBody = Color(0xFF49454F);
-  static const Color _textMuted = Color(0xFF6C757D);
-  static const Color _borderGrey = Color(0xFFAAAAAA);
-  static const Color _dividerColor = Color(0xFFE9ECEF);
-  static const Color _urgentBg = Color(0xFFFFF3ED);
-  static const Color _regularBg = Color(0xFFE8F4FD);
-  static const Color _regularText = Color(0xFF2196F3);
-  static const Color _appBarTitle = Color(0xFF49454F);
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _loadBids();
+    _scrollController.addListener(_onScroll);
   }
 
-  Future<void> _loadBids() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final repo = ref.read(jobRepositoryProvider);
-    final statusFilter = _selectedFilter == BidHistoryFilter.pending
-        ? 'pending'
-        : _selectedFilter == BidHistoryFilter.accepted
-            ? 'accepted'
-            : null;
-    final result = await repo.getMyBids(
-      statusFilter: statusFilter,
-      page: 1,
-      pageSize: 50,
-    );
-    if (!mounted) return;
-    if (result.isSuccess && result.data != null) {
-      final response = result.data as jobv1.GetMyBidsResponse;
-      final list = response.bids.map(_bidToEntry).toList();
-      setState(() {
-        _bids = list;
-        _loading = false;
-        _error = null;
-      });
-    } else {
-      setState(() {
-        _bids = [];
-        _loading = false;
-        _error = result.error ?? 'Failed to load bids';
-      });
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final threshold = _scrollController.position.maxScrollExtent - 300;
+    if (_scrollController.position.pixels >= threshold) {
+      ref.read(myBidsProvider.notifier).loadMore();
     }
   }
 
-  static BidHistoryEntry _bidToEntry(jobv1.Bid bid) {
-    final createdAtSec = bid.createdAt.toInt();
-    final date = createdAtSec > 0
-        ? DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000)
-        : DateTime.now();
-    final dateStr = DateFormat('d MMM yyyy').format(date);
-    final urgency = bid.status == jobv1.BidStatus.BID_STATUS_PENDING
-        ? BidUrgency.urgent
-        : BidUrgency.regular;
-    final bidderName = bid.hasBidder()
-        ? (bid.bidder.displayName.isNotEmpty
-            ? bid.bidder.displayName
-            : bid.bidder.username)
-        : '—';
-    final currency = bid.currency.isNotEmpty ? bid.currency : 'INR';
-    final amount = '$currency ${bid.amount.toInt()}';
-    return BidHistoryEntry(
-      id: bid.id,
-      jobId: bid.jobId,
-      jobTitle: 'Job',
-      bidderName: bidderName,
-      urgency: urgency,
-      date: dateStr,
-      bidAmount: amount,
+  Future<void> _confirmCancelBid(jobv1.Bid bid) async {
+    final notifier = ref.read(myBidsProvider.notifier);
+    final allowed = notifier.canWithdraw(bid.status);
+    if (!allowed) return;
+
+    final shouldCancel = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Cancel this Bid?',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          content: const Text(
+            'Are you sure you want to cancel this bid? This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Keep Bid'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Confirm Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldCancel != true || !mounted) return;
+    final result = await notifier.withdrawBid(bid.id);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (result.isSuccess) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Bid cancelled successfully')),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(result.error ?? 'Failed to cancel bid')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final bidsState = ref.watch(myBidsProvider);
+    final bidNotifier = ref.read(myBidsProvider.notifier);
+    final quotaAsync = ref.watch(bidQuotaProvider);
+
+    final quotaLabel = quotaAsync.maybeWhen(
+      data: (result) {
+        if (result != null && !result.isSuccess) {
+          return 'Quota unavailable';
+        }
+        final quota = result?.data?.quota;
+        if (quota == null) return '--/-- Left';
+        return '${quota.remaining}/${quota.dailyLimit} Left';
+      },
+      loading: () => '.../... Left',
+      orElse: () => '--/-- Left',
+    );
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -137,178 +122,212 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
-          onPressed: () => context.push(AppRoutes.settings),
+          onPressed: () => context.pop(),
         ),
         centerTitle: true,
-        title: Text(
-          context.l10n.bidHistory,
+        title: const Text(
+          'My Bids',
           style: const TextStyle(
             fontSize: 18,
-            fontFamily: 'Poppins',
-            fontWeight: FontWeight.w500,
-            color: _appBarTitle,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF303030),
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3ED),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  quotaLabel,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Filter pills: All, Pending, Accepted
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pagePaddingHorizontal,
-                vertical: AppSpacing.md,
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () async {
+            ref.invalidate(bidQuotaProvider);
+            await ref.read(myBidsProvider.notifier).refresh();
+          },
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePaddingHorizontal,
+                  vertical: AppSpacing.md,
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _FilterPill(
+                        label: 'All',
+                        isSelected: bidsState.selectedTab == MyBidsTab.all,
+                        onTap: () => bidNotifier.switchTab(MyBidsTab.all),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPill(
+                        label: 'Hired',
+                        isSelected: bidsState.selectedTab == MyBidsTab.hired,
+                        onTap: () => bidNotifier.switchTab(MyBidsTab.hired),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPill(
+                        label: 'Pending',
+                        isSelected: bidsState.selectedTab == MyBidsTab.pending,
+                        onTap: () => bidNotifier.switchTab(MyBidsTab.pending),
+                      ),
+                      const SizedBox(width: 8),
+                      _FilterPill(
+                        label: 'Rejected',
+                        isSelected: bidsState.selectedTab == MyBidsTab.rejected,
+                        onTap: () => bidNotifier.switchTab(MyBidsTab.rejected),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: Row(
-                children: [
-                  _FilterPill(
-                    label: 'All',
-                    isSelected: _selectedFilter == BidHistoryFilter.all,
-                    onTap: () {
-                      setState(() => _selectedFilter = BidHistoryFilter.all);
-                      _loadBids();
-                    },
-                    accentColor: _orangeAccent,
-                    borderGrey: _borderGrey,
-                    textMuted: _textMuted,
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterPill(
-                    label: 'Pending',
-                    isSelected: _selectedFilter == BidHistoryFilter.pending,
-                    onTap: () {
-                      setState(() => _selectedFilter = BidHistoryFilter.pending);
-                      _loadBids();
-                    },
-                    accentColor: _orangeAccent,
-                    borderGrey: _borderGrey,
-                    textMuted: _textMuted,
-                  ),
-                  const SizedBox(width: 8),
-                  _FilterPill(
-                    label: 'Accepted',
-                    isSelected: _selectedFilter == BidHistoryFilter.accepted,
-                    onTap: () {
-                      setState(() => _selectedFilter = BidHistoryFilter.accepted);
-                      _loadBids();
-                    },
-                    accentColor: _orangeAccent,
-                    borderGrey: _borderGrey,
-                    textMuted: _textMuted,
-                  ),
-                ],
+              Expanded(
+                child: _buildBody(
+                  context,
+                  bidsState: bidsState,
+                  scrollController: _scrollController,
+                  onRetry: () => bidNotifier.refresh(),
+                  onCancelBid: _confirmCancelBid,
+                  onViewDetails: (jobId) =>
+                      context.push(AppRoutes.jobDetailWith(jobId)),
+                ),
               ),
-            ),
-            // Bid cards list
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _error!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: _textBody),
-                                ),
-                                const SizedBox(height: 16),
-                                TextButton(
-                                  onPressed: _loadBids,
-                                  child: const Text('Retry'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : _bids.isEmpty
-                          ? Center(
-                              child: Text(
-                                'No bids yet.',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: _textMuted,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.only(
-                                left: AppSpacing.pagePaddingHorizontal,
-                                right: AppSpacing.pagePaddingHorizontal,
-                                bottom: AppSpacing.xl,
-                              ),
-                              itemCount: _bids.length,
-                              itemBuilder: (context, index) {
-                                final entry = _bids[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _BidHistoryCard(
-                                    entry: entry,
-                                    orangeAccent: _orangeAccent,
-                                    textTitle: _textTitle,
-                                    textBody: _textBody,
-                                    dividerColor: _dividerColor,
-                                    urgentBg: _urgentBg,
-                                    regularBg: _regularBg,
-                                    regularText: _regularText,
-                                    onViewDetails: () => context.push(
-                                      AppRoutes.jobDetailWith(entry.jobId),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final Color accentColor;
-  final Color borderGrey;
-  final Color textMuted;
+Widget _buildBody(
+  BuildContext context, {
+  required MyBidsState bidsState,
+  required ScrollController scrollController,
+  required Future<void> Function() onRetry,
+  required Future<void> Function(jobv1.Bid bid) onCancelBid,
+  required void Function(String jobId) onViewDetails,
+}) {
+  if (bidsState.isLoading && bidsState.visibleBids.isEmpty) {
+    return const Center(
+      child: CircularProgressIndicator(color: AppColors.primary),
+    );
+  }
 
+  if (bidsState.error != null && bidsState.visibleBids.isEmpty) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              bidsState.error!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF4F4F4F)),
+            ),
+            const SizedBox(height: 12),
+            TextButton(onPressed: () => onRetry(), child: const Text('Retry')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  if (bidsState.visibleBids.isEmpty) {
+    return const Center(
+      child: Text(
+        'No bids yet.',
+        style: TextStyle(color: Color(0xFF6C757D), fontSize: 15),
+      ),
+    );
+  }
+
+  return ListView.builder(
+    controller: scrollController,
+    padding: const EdgeInsets.only(
+      left: AppSpacing.pagePaddingHorizontal,
+      right: AppSpacing.pagePaddingHorizontal,
+      bottom: AppSpacing.xl,
+    ),
+    itemCount: bidsState.visibleBids.length + (bidsState.hasMore ? 1 : 0),
+    itemBuilder: (context, index) {
+      if (index >= bidsState.visibleBids.length) {
+        if (!bidsState.isLoadingMore) return const SizedBox.shrink();
+        return const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
+        );
+      }
+
+      final bid = bidsState.visibleBids[index];
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _BidCard(
+          bid: bid,
+          isCancelling: bidsState.withdrawingBidIds.contains(bid.id),
+          onCancel: () => onCancelBid(bid),
+          onViewDetails: bid.jobId.isEmpty
+              ? null
+              : () => onViewDetails(bid.jobId),
+        ),
+      );
+    },
+  );
+}
+
+class _FilterPill extends StatelessWidget {
   const _FilterPill({
     required this.label,
     required this.isSelected,
     required this.onTap,
-    required this.accentColor,
-    required this.borderGrey,
-    required this.textMuted,
   });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? accentColor : borderGrey,
-            width: 1,
+            color: isSelected ? AppColors.primary : const Color(0xFFAAAAAA),
           ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Nunito Sans',
             fontSize: 14,
-            fontWeight: FontWeight.normal,
-            height: 1.5,
-            color: isSelected ? accentColor : textMuted,
+            color: isSelected ? AppColors.primary : const Color(0xFF6C757D),
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -316,179 +335,248 @@ class _FilterPill extends StatelessWidget {
   }
 }
 
-class _BidHistoryCard extends StatelessWidget {
-  final BidHistoryEntry entry;
-  final Color orangeAccent;
-  final Color textTitle;
-  final Color textBody;
-  final Color dividerColor;
-  final Color urgentBg;
-  final Color regularBg;
-  final Color regularText;
-  final VoidCallback onViewDetails;
-
-  const _BidHistoryCard({
-    required this.entry,
-    required this.orangeAccent,
-    required this.textTitle,
-    required this.textBody,
-    required this.dividerColor,
-    required this.urgentBg,
-    required this.regularBg,
-    required this.regularText,
+class _BidCard extends ConsumerWidget {
+  const _BidCard({
+    required this.bid,
+    required this.isCancelling,
+    required this.onCancel,
     required this.onViewDetails,
   });
 
+  final jobv1.Bid bid;
+  final bool isCancelling;
+  final VoidCallback onCancel;
+  final VoidCallback? onViewDetails;
+
   @override
-  Widget build(BuildContext context) {
-    final isUrgent = entry.urgency == BidUrgency.urgent;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final statusUi = _statusMeta(bid.status);
+    final amountText = '\u20b9${bid.amount.toInt()}';
+    final createdAt = _createdAtFromBid(bid);
+    final relative = _relativeTime(createdAt);
+    final canCancel = ref.read(myBidsProvider.notifier).canWithdraw(bid.status);
+    final jobAsync = bid.jobId.isEmpty ? null : ref.watch(jobDetailProvider(bid.jobId));
+    final jobResult = jobAsync?.maybeWhen(data: (result) => result, orElse: () => null);
+    final job = (jobResult != null && jobResult.isSuccess) ? jobResult.data?.job : null;
+    final videoId = (job?.videoId ?? '').trim();
+    final title = (job?.title ?? '').trim().isNotEmpty
+        ? job!.title
+        : (bid.jobId.isEmpty
+              ? 'Job'
+              : 'Job ${bid.jobId.length > 8 ? bid.jobId.substring(0, 8) : bid.jobId}');
+    final thumbAsync = videoId.isEmpty
+        ? null
+        : ref.watch(singleVideoForShareProvider(videoId));
+    final thumbnailUrl = thumbAsync?.maybeWhen(
+      data: (videos) {
+        if (videos.isEmpty) return null;
+        final u = videos.first.thumbnailUrl;
+        return (u != null && u.isNotEmpty) ? SafeUrl.sanitizeNetworkUrl(u) : null;
+      },
+      orElse: () => null,
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            offset: const Offset(0, 0),
-            blurRadius: 4,
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: job title + bidder left, urgency pill + date right
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              GestureDetector(
+                onTap: videoId.isEmpty
+                    ? null
+                    : () => context.push(AppRoutes.chatSharedVideoFeedWith(videoId)),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    height: 64,
+                    width: 56,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (thumbnailUrl != null)
+                          CachedNetworkImage(
+                            imageUrl: thumbnailUrl,
+                            fit: BoxFit.cover,
+                          )
+                        else
+                          Container(color: const Color(0xFFE9ECEF)),
+                        Center(
+                          child: Container(
+                            height: 22,
+                            width: 22,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.65),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 31 / 2,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF202124),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: statusUi.background,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            statusUi.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: statusUi.foreground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
                     Text(
-                      entry.jobTitle,
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 20,
-                        fontWeight: FontWeight.w500,
-                        height: 1.5,
-                        color: textTitle,
+                      amountText,
+                      style: const TextStyle(
+                        fontSize: 31 / 2,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      entry.bidderName,
-                      style: TextStyle(
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5,
-                        color: textBody,
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        relative,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6C757D),
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isUrgent ? urgentBg : regularBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      isUrgent ? 'Urgent' : 'Regular',
-                      style: TextStyle(
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5,
-                        color: isUrgent ? orangeAccent : regularText,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    entry.date,
-                    style: TextStyle(
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 14,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
-                      color: textBody,
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Divider(color: dividerColor, thickness: 1, height: 1),
-          const SizedBox(height: 12),
-          // Bottom row: BID AMOUNT label + amount left, View Details right
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: Color(0xFFE9ECEF)),
+          const SizedBox(height: 8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'BID AMOUNT',
-                    style: TextStyle(
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 12,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
-                      color: textTitle,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    entry.bidAmount,
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 18,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
-                      color: textBody,
-                    ),
-                  ),
-                ],
-              ),
-              GestureDetector(
-                onTap: onViewDetails,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'View Details',
-                      style: TextStyle(
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 16,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5,
-                        color: orangeAccent,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(
-                      Iconsax.arrow_right_copy,
-                      size: 12,
-                      color: orangeAccent,
-                    ),
-                  ],
+              TextButton(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 24),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+                onPressed: onViewDetails,
+                child: const Text('View Details'),
               ),
+              const Spacer(),
+              if (canCancel)
+                TextButton.icon(
+                  onPressed: isCancelling ? null : onCancel,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFFCF2E2E),
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 24),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: isCancelling
+                      ? const SizedBox(
+                          height: 13,
+                          width: 13,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Iconsax.close_circle_copy, size: 14),
+                  label: Text(isCancelling ? 'Cancelling...' : 'Cancel Bid'),
+                ),
             ],
           ),
         ],
       ),
     );
   }
+}
+
+DateTime _createdAtFromBid(jobv1.Bid bid) {
+  final createdAtSec = bid.createdAt.toInt();
+  if (createdAtSec <= 0) return DateTime.now().toUtc();
+  return DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000, isUtc: true);
+}
+
+String _relativeTime(DateTime createdAtUtc) {
+  final diff = DateTime.now().toUtc().difference(createdAtUtc);
+  if (diff.inMinutes < 1) return 'Just now';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} mins ago';
+  if (diff.inHours < 24) return '${diff.inHours} hrs ago';
+  return '${diff.inDays} days ago';
+}
+
+_StatusUi _statusMeta(jobv1.BidStatus status) {
+  switch (status) {
+    case jobv1.BidStatus.BID_STATUS_PENDING:
+      return const _StatusUi('PENDING', Color(0xFFFFF3ED), Color(0xFFF16D34));
+    case jobv1.BidStatus.BID_STATUS_ACCEPTED:
+      return const _StatusUi('ACCEPTED', Color(0xFFECFDF3), Color(0xFF027A48));
+    case jobv1.BidStatus.BID_STATUS_REJECTED:
+      return const _StatusUi('REJECTED', Color(0xFFFEECEC), Color(0xFFCF2E2E));
+    case jobv1.BidStatus.BID_STATUS_WITHDRAWN:
+      return const _StatusUi('WITHDRAWN', Color(0xFFF2F4F7), Color(0xFF667085));
+    case jobv1.BidStatus.BID_STATUS_HIRED:
+      return const _StatusUi('HIRED', Color(0xFFEAF2FF), Color(0xFF155EEF));
+    case jobv1.BidStatus.BID_STATUS_UNSPECIFIED:
+      return const _StatusUi('UNKNOWN', Color(0xFFF2F4F7), Color(0xFF667085));
+  }
+  return const _StatusUi('UNKNOWN', Color(0xFFF2F4F7), Color(0xFF667085));
+}
+
+class _StatusUi {
+  const _StatusUi(this.label, this.background, this.foreground);
+
+  final String label;
+  final Color background;
+  final Color foreground;
 }

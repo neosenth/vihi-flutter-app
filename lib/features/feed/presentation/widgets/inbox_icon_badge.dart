@@ -21,18 +21,18 @@ class InboxIconBadge extends ConsumerWidget {
       onTap: () => context.push(AppRoutes.inbox),
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        height: 40,
-        width: 40,
+        height: 44,
+        width: 44,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             const Center(
-              child: Icon(Iconsax.message_copy, color: Colors.white, size: 28),
+              child: Icon(Iconsax.send_2_copy, color: Colors.white, size: 28),
             ),
             if (display != null)
               Positioned(
-                top: -2,
-                right: -2,
+                top: 0,
+                right: 0,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
@@ -45,7 +45,7 @@ class InboxIconBadge extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     borderRadius: BorderRadius.circular(9),
-                    border: Border.all(color: Colors.black87, width: 1),
+                    // border: Border.all(color: Colors.black87, width: 1),
                   ),
                   alignment: Alignment.center,
                   child: Text(

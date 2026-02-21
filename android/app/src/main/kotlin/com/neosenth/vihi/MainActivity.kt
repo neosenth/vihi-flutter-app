@@ -10,7 +10,10 @@ class MainActivity : FlutterActivity() {
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
-    videoExportPlugin = VideoExportPlugin(flutterEngine.dartExecutor.binaryMessenger)
+    videoExportPlugin = VideoExportPlugin(
+      messenger = flutterEngine.dartExecutor.binaryMessenger,
+      appContext = applicationContext
+    )
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, configChannelName)
       .setMethodCallHandler { call, result ->
         when (call.method) {

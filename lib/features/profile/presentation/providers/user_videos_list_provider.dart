@@ -52,9 +52,19 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   UserVideosListNotifier(this.userId);
   final String userId;
   bool _bootstrapped = false;
+  bool _disposed = false;
+  bool _disposeRegistered = false;
+
+  bool get _canUseRef => !_disposed && ref.mounted;
 
   @override
   UserVideosListState build() {
+    if (!_disposeRegistered) {
+      _disposeRegistered = true;
+      ref.onDispose(() {
+        _disposed = true;
+      });
+    }
     if (userId.isEmpty) return const UserVideosListState();
     if (!_bootstrapped) {
       _bootstrapped = true;
@@ -66,6 +76,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   Future<void> _bootstrap() async {
     final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
     final cached = await snapshotCache.getProfileVideos(userId);
+    if (!_canUseRef) return;
     final hydrated = cached.isNotEmpty;
     if (hydrated) {
       state = state.copyWith(
@@ -76,6 +87,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         error: null,
       );
     }
+    if (!_canUseRef) return;
     await _loadInitialInternal(userId);
   }
 
@@ -86,6 +98,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       page: 1,
       pageSize: kUserVideosPageSize,
     );
+    if (!_canUseRef) return;
 
     if (result.isSuccess && result.data != null) {
       final list = result.data!.videos;
@@ -97,6 +110,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         hasMore: hasNext,
         isLoading: false,
       );
+      if (!_canUseRef) return;
       final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
       await snapshotCache.putProfileVideos(userId, list);
     } else {
@@ -110,15 +124,19 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   /// Loads the first page. Called automatically in [build] when [userId] is set.
   Future<void> loadInitial() async {
     if (userId.isEmpty) {
-      state = const UserVideosListState();
+      if (_canUseRef) {
+        state = const UserVideosListState();
+      }
       return;
     }
+    if (!_canUseRef) return;
     state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
     await _loadInitialInternal(userId);
   }
 
   /// Appends the next page. Call when user scrolls near end (e.g. index >= length - 4).
   Future<void> loadMore() async {
+    if (!_canUseRef) return;
     if (userId.isEmpty) return;
     if (state.isLoadingMore || !state.hasMore) return;
 
@@ -130,6 +148,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       page: state.page,
       pageSize: kUserVideosPageSize,
     );
+    if (!_canUseRef) return;
 
     if (result.isSuccess && result.data != null) {
       final newVideos = result.data!.videos;
@@ -142,6 +161,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         hasMore: hasNext,
         isLoadingMore: false,
       );
+      if (!_canUseRef) return;
       final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
       await snapshotCache.putProfileVideos(userId, merged);
     } else {

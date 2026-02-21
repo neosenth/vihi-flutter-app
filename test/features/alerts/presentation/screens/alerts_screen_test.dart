@@ -1,0 +1,203 @@
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/features/alerts/presentation/providers/notification_providers.dart';
+import 'package:vihi/features/alerts/presentation/screens/alerts_screen.dart';
+import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+
+class _StaticAlertsNotifier extends AlertsNotifier {
+  _StaticAlertsNotifier(this.initialState, {this.onMarkSeenOnView});
+
+  final AlertsState initialState;
+  final VoidCallback? onMarkSeenOnView;
+
+  @override
+  AlertsState build() => initialState;
+
+  @override
+  Future<void> markSeenOnView() async {
+    onMarkSeenOnView?.call();
+  }
+
+  @override
+  Future<void> markAsRead(String notificationId) async {}
+}
+
+Widget _buildHarness(AlertsState state, {VoidCallback? onMarkSeenOnView}) {
+  return ProviderScope(
+    overrides: [
+      alertsNotifierProvider.overrideWith(
+        () => _StaticAlertsNotifier(state, onMarkSeenOnView: onMarkSeenOnView),
+      ),
+    ],
+    child: MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const AlertsScreen(),
+    ),
+  );
+}
+
+notif.Notification _notification({
+  required String id,
+  required notif.NotificationType type,
+  Map<String, String> data = const {},
+}) {
+  final n = notif.Notification()
+    ..id = id
+    ..type = type
+    ..title = 'title'
+    ..body = 'body'
+    ..createdAt = Int64(1730000000);
+  n.data.addAll(data);
+  return n;
+}
+
+void main() {
+  testWidgets('bid cards render accepted state with chat action', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'bid-1',
+          type: notif.NotificationType.NOTIFICATION_TYPE_NEW_BID,
+          data: {
+            'bid_id': 'bid-1',
+            'action_state': 'accepted',
+            'primary_action_id': 'OPEN_CHAT',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accepted'), findsOneWidget);
+    expect(find.text('Chat'), findsOneWidget);
+  });
+
+  testWidgets('bid cards render denied state from action metadata', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'bid-2',
+          type: notif.NotificationType.NOTIFICATION_TYPE_NEW_BID,
+          data: {'bid_id': 'bid-2', 'action_state': 'denied'},
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Denied'), findsOneWidget);
+    expect(find.text('Accept'), findsNothing);
+  });
+
+  testWidgets('smart message cards render server-driven action buttons', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'smart-1',
+          type: notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE,
+          data: {
+            'action_state': 'pending',
+            'available_actions': 'ACCEPT_BID,DENY_BID',
+            'primary_action_id': 'ACCEPT_BID',
+            'secondary_action_id': 'DENY_BID',
+            'primary_action_label': 'Approve',
+            'secondary_action_label': 'Decline',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Approve'), findsOneWidget);
+    expect(find.text('Decline'), findsOneWidget);
+    expect(find.byType(Wrap), findsWidgets);
+  });
+
+  testWidgets('viewed policy triggers markSeenOnView only once', (
+    tester,
+  ) async {
+    var markSeenCalls = 0;
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'n-1',
+          type: notif.NotificationType.NOTIFICATION_TYPE_LIKE,
+        ),
+      ],
+      unreadCount: 3,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(
+      _buildHarness(
+        state,
+        onMarkSeenOnView: () {
+          markSeenCalls++;
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(markSeenCalls, 1);
+  });
+
+  testWidgets(
+    'bid action does not optimistic-complete when bid_id is missing',
+    (tester) async {
+      final state = AlertsState(
+        notifications: [
+          _notification(
+            id: 'bid-missing-id',
+            type: notif.NotificationType.NOTIFICATION_TYPE_NEW_BID,
+            data: const {'amount': '1200'},
+          ),
+        ],
+        unreadCount: 0,
+        isLoading: false,
+        hasMore: false,
+      );
+
+      await tester.pumpWidget(_buildHarness(state));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Accept'), findsOneWidget);
+      await tester.tap(find.text('Accept').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Accepted'), findsNothing);
+      expect(find.text('Accept'), findsOneWidget);
+    },
+  );
+}
