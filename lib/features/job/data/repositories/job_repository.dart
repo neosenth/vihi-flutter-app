@@ -63,8 +63,9 @@ class JobRepository {
 
   Future<JobResult<jobv1.GetMyBidQuotaResponse>> getMyBidQuota() async {
     try {
-      final response =
-          await _client.getMyBidQuota(jobv1.GetMyBidQuotaRequest());
+      final response = await _client.getMyBidQuota(
+        jobv1.GetMyBidQuotaRequest(),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -73,9 +74,12 @@ class JobRepository {
     }
   }
 
-  Future<JobResult<jobv1.GetMyJobPostingQuotaResponse>> getMyJobPostingQuota() async {
+  Future<JobResult<jobv1.GetMyJobPostingQuotaResponse>>
+  getMyJobPostingQuota() async {
     try {
-      final response = await _client.getMyJobPostingQuota(jobv1.GetMyJobPostingQuotaRequest());
+      final response = await _client.getMyJobPostingQuota(
+        jobv1.GetMyJobPostingQuotaRequest(),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -84,9 +88,12 @@ class JobRepository {
     }
   }
 
-  Future<JobResult<jobv1.ReserveJobPostSlotResponse>> reserveJobPostSlot() async {
+  Future<JobResult<jobv1.ReserveJobPostSlotResponse>>
+  reserveJobPostSlot() async {
     try {
-      final response = await _client.reserveJobPostSlot(jobv1.ReserveJobPostSlotRequest());
+      final response = await _client.reserveJobPostSlot(
+        jobv1.ReserveJobPostSlotRequest(),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -95,7 +102,9 @@ class JobRepository {
     }
   }
 
-  Future<JobResult<jobv1.ReleaseJobPostSlotResponse>> releaseJobPostSlot(String reservationId) async {
+  Future<JobResult<jobv1.ReleaseJobPostSlotResponse>> releaseJobPostSlot(
+    String reservationId,
+  ) async {
     try {
       final response = await _client.releaseJobPostSlot(
         jobv1.ReleaseJobPostSlotRequest(reservationId: reservationId),
@@ -117,10 +126,7 @@ class JobRepository {
     try {
       final request = jobv1.GetJobBidsRequest(
         jobId: jobId,
-        pagination: commonv1.PaginationRequest(
-          page: page,
-          pageSize: pageSize,
-        ),
+        pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
       );
       if (statusFilter != null && statusFilter.isNotEmpty) {
         request.statusFilter = _parseBidStatus(statusFilter);
@@ -141,10 +147,7 @@ class JobRepository {
   }) async {
     try {
       final request = jobv1.GetMyBidsRequest(
-        pagination: commonv1.PaginationRequest(
-          page: page,
-          pageSize: pageSize,
-        ),
+        pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
       );
       if (statusFilter != null && statusFilter.isNotEmpty) {
         request.statusFilter = _parseBidStatus(statusFilter);
@@ -162,8 +165,9 @@ class JobRepository {
     required String bidId,
   }) async {
     try {
-      final response =
-          await _client.acceptBid(jobv1.AcceptBidRequest(bidId: bidId));
+      final response = await _client.acceptBid(
+        jobv1.AcceptBidRequest(bidId: bidId),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -176,8 +180,9 @@ class JobRepository {
     required String bidId,
   }) async {
     try {
-      final response =
-          await _client.rejectBid(jobv1.RejectBidRequest(bidId: bidId));
+      final response = await _client.rejectBid(
+        jobv1.RejectBidRequest(bidId: bidId),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -190,8 +195,9 @@ class JobRepository {
     required String bidId,
   }) async {
     try {
-      final response =
-          await _client.hireBidder(jobv1.HireBidderRequest(bidId: bidId));
+      final response = await _client.hireBidder(
+        jobv1.HireBidderRequest(bidId: bidId),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -221,7 +227,10 @@ class JobRepository {
     String? reservationId,
   }) async {
     try {
-      if (locationLat < -90 || locationLat > 90 || locationLng < -180 || locationLng > 180) {
+      if (locationLat < -90 ||
+          locationLat > 90 ||
+          locationLng < -180 ||
+          locationLng > 180) {
         return JobResult.failure('Invalid location coordinates.');
       }
 
@@ -230,8 +239,12 @@ class JobRepository {
         title: title,
         description: description ?? '',
         tags: tags ?? [],
-        jobType: jobType != null ? _parseJobType(jobType) : jobv1.JobType.JOB_TYPE_UNSPECIFIED,
-        urgency: urgency != null ? _parseUrgency(urgency) : jobv1.JobUrgency.JOB_URGENCY_UNSPECIFIED,
+        jobType: jobType != null
+            ? _parseJobType(jobType)
+            : jobv1.JobType.JOB_TYPE_UNSPECIFIED,
+        urgency: urgency != null
+            ? _parseUrgency(urgency)
+            : jobv1.JobUrgency.JOB_URGENCY_UNSPECIFIED,
         budgetMin: Int64(budgetMin ?? 0),
         budgetMax: Int64(budgetMax ?? 0),
         currency: currency ?? 'INR',
@@ -261,10 +274,7 @@ class JobRepository {
   }) async {
     try {
       final request = jobv1.ListMyPostedJobsRequest(
-        pagination: commonv1.PaginationRequest(
-          page: page,
-          pageSize: pageSize,
-        ),
+        pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
       );
       if (statusFilter != null && statusFilter.isNotEmpty) {
         request.statusFilter = _parseJobStatus(statusFilter);
@@ -280,8 +290,9 @@ class JobRepository {
 
   Future<JobResult<jobv1.CancelJobResponse>> cancelJob(String jobId) async {
     try {
-      final response =
-          await _client.cancelJob(jobv1.CancelJobRequest(jobId: jobId));
+      final response = await _client.cancelJob(
+        jobv1.CancelJobRequest(jobId: jobId),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -295,10 +306,9 @@ class JobRepository {
     String? summary,
   }) async {
     try {
-      final response = await _client.completeJob(jobv1.CompleteJobRequest(
-        jobId: jobId,
-        summary: summary ?? '',
-      ));
+      final response = await _client.completeJob(
+        jobv1.CompleteJobRequest(jobId: jobId, summary: summary ?? ''),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);
@@ -313,11 +323,109 @@ class JobRepository {
     bool reopenJob = true,
   }) async {
     try {
-      final response = await _client.cancelHiring(jobv1.CancelHiringRequest(
+      final response = await _client.cancelHiring(
+        jobv1.CancelHiringRequest(
+          jobId: jobId,
+          reason: reason ?? '',
+          reopenJob: reopenJob,
+        ),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.SubmitRatingResponse>> submitRating({
+    required String jobId,
+    required int score,
+    String reviewText = '',
+    List<String> photoUrls = const [],
+    List<String> videoUrls = const [],
+  }) async {
+    try {
+      final req = jobv1.SubmitRatingRequest(
         jobId: jobId,
-        reason: reason ?? '',
-        reopenJob: reopenJob,
-      ));
+        score: score,
+        reviewText: reviewText,
+        photoUrls: photoUrls,
+        videoUrls: videoUrls,
+      );
+      final response = await _client.submitRating(req);
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.GetUserRatingSummaryResponse>> getUserRatingSummary(
+    String userId,
+  ) async {
+    try {
+      final response = await _client.getUserRatingSummary(
+        jobv1.GetUserRatingSummaryRequest(userId: userId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.GetJobRatingsResponse>> getJobRatings(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.getJobRatings(
+        jobv1.GetJobRatingsRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.InitiateReviewMediaUploadResponse>>
+  initiateReviewMediaUpload({
+    required String filename,
+    required int fileSize,
+    required String contentType,
+    required bool isVideo,
+  }) async {
+    try {
+      final req = jobv1.InitiateReviewMediaUploadRequest(
+        filename: filename,
+        fileSize: Int64(fileSize),
+        contentType: contentType,
+        mediaKind: isVideo
+            ? jobv1.ReviewMediaKind.REVIEW_MEDIA_KIND_VIDEO
+            : jobv1.ReviewMediaKind.REVIEW_MEDIA_KIND_IMAGE,
+      );
+      final response = await _client.initiateReviewMediaUpload(req);
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.ConfirmReviewMediaUploadResponse>>
+  confirmReviewMediaUpload({
+    required String uploadId,
+    required String etag,
+  }) async {
+    try {
+      final response = await _client.confirmReviewMediaUpload(
+        jobv1.ConfirmReviewMediaUploadRequest(uploadId: uploadId, etag: etag),
+      );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
       return JobResult.failure(e.message);

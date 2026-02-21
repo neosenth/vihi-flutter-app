@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -929,6 +930,92 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           );
         }
         final confirmResult = await repo.confirmMediaUpload(
+          uploadId: uploadId,
+          etag: etag,
+        );
+        if (!confirmResult.isSuccess || confirmResult.data == null) {
+          return (
+            mediaUrl: null,
+            thumbnailUrl: null,
+            error: confirmResult.error ?? 'Confirm failed',
+          );
+        }
+        return (
+          mediaUrl: confirmResult.data!.mediaUrl,
+          thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
+              ? confirmResult.data!.thumbnailUrl
+              : null,
+          error: null,
+        );
+      } finally {
+        client.close();
+      }
+    } catch (e) {
+      return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
+    }
+  }
+
+  Future<({String? mediaUrl, String? thumbnailUrl, String? error})>
+  _uploadReviewMediaFile({
+    required String filePath,
+    required String filename,
+    required String contentType,
+    required bool isVideo,
+  }) async {
+    final file = File(filePath);
+    if (!file.existsSync()) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
+    }
+    final fileSize = await file.length();
+    final repo = ref.read(jobRepositoryProvider);
+    final initResult = await repo.initiateReviewMediaUpload(
+      filename: filename,
+      fileSize: fileSize,
+      contentType: contentType,
+      isVideo: isVideo,
+    );
+    if (!initResult.isSuccess || initResult.data == null) {
+      return (
+        mediaUrl: null,
+        thumbnailUrl: null,
+        error: initResult.error ?? 'Upload not allowed',
+      );
+    }
+    final uploadId = initResult.data!.uploadId;
+    final uploadUrl = initResult.data!.uploadUrl;
+    final headers = initResult.data!.headers;
+    if (uploadUrl.isEmpty) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
+    }
+    try {
+      final client = HttpClient();
+      try {
+        final req = await client.putUrl(Uri.parse(uploadUrl));
+        if (headers.isNotEmpty) {
+          for (final e in headers.entries) {
+            req.headers.set(e.key, e.value);
+          }
+        }
+        req.contentLength = fileSize;
+        await req.addStream(file.openRead());
+        final response = await req.close();
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          return (
+            mediaUrl: null,
+            thumbnailUrl: null,
+            error: 'Upload failed (${response.statusCode})',
+          );
+        }
+        var etag = response.headers.value('etag') ?? '';
+        etag = etag.replaceAll('"', '');
+        if (etag.isEmpty) {
+          return (
+            mediaUrl: null,
+            thumbnailUrl: null,
+            error: 'Upload response invalid',
+          );
+        }
+        final confirmResult = await repo.confirmReviewMediaUpload(
           uploadId: uploadId,
           etag: etag,
         );
@@ -2011,13 +2098,85 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       context: context,
       builder: (context) => RatingDialog(
         engineerName: _engineerName,
-        onSubmit: (rating, review) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Thank you for your feedback!')),
+        onSubmit: (rating, review, attachments) async {
+          await _submitJobRating(
+            rating: rating,
+            review: review,
+            attachments: attachments,
           );
         },
       ),
     );
+  }
+
+  Future<void> _submitJobRating({
+    required int rating,
+    required String review,
+    required List<XFile> attachments,
+  }) async {
+    final jobId = widget.jobId;
+    if (jobId == null || jobId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No job context found for rating')),
+      );
+      return;
+    }
+    if (rating < 1 || rating > 5) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a rating between 1 and 5')),
+      );
+      return;
+    }
+
+    final photoUrls = <String>[];
+    final videoUrls = <String>[];
+    for (var i = 0; i < attachments.length; i++) {
+      final item = attachments[i];
+      final isVideo = _looksLikeVideoPath(item.path);
+      final contentType = _contentTypeFromPath(item.path, isVideo: isVideo);
+      final ext = _preferredExtensionForContentType(contentType);
+      final filename =
+          'review_${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}_$i$ext';
+
+      final upload = await _uploadReviewMediaFile(
+        filePath: item.path,
+        filename: filename,
+        contentType: contentType,
+        isVideo: isVideo,
+      );
+      if (upload.error != null || upload.mediaUrl == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(upload.error ?? 'Failed to upload attachment'),
+          ),
+        );
+        return;
+      }
+      if (isVideo) {
+        videoUrls.add(upload.mediaUrl!);
+      } else {
+        photoUrls.add(upload.mediaUrl!);
+      }
+    }
+
+    final result = await ref
+        .read(jobRepositoryProvider)
+        .submitRating(
+          jobId: jobId,
+          score: rating,
+          reviewText: review,
+          photoUrls: photoUrls,
+          videoUrls: videoUrls,
+        );
+    if (!result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error ?? 'Failed to submit rating')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Thanks for your feedback!')));
   }
 
   void _showScheduleDialog() {
@@ -2321,7 +2480,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 backgroundColor: AppColors.divider,
                 radius: 24,
                 child: Text(
-                _engineerName.isNotEmpty ? _engineerName[0].toUpperCase() : '?',
+                  _engineerName.isNotEmpty
+                      ? _engineerName[0].toUpperCase()
+                      : '?',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -2476,7 +2637,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             ? const Center(
                                 child: Text(
                                   'Start a conversation',
-                                style: TextStyle(color: AppColors.textTertiary),
+                                  style: TextStyle(
+                                    color: AppColors.textTertiary,
+                                  ),
                                 ),
                               )
                             : Builder(
@@ -2503,12 +2666,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       return false;
                                     },
                                     child: ScrollablePositionedList.builder(
-                                    itemScrollController: _itemScrollController,
+                                      itemScrollController:
+                                          _itemScrollController,
                                       itemPositionsListener:
                                           _itemPositionsListener,
-                                    initialScrollIndex: _initialItemIndex.clamp(
+                                      initialScrollIndex: _initialItemIndex
+                                          .clamp(
                                             0,
-                                      listItemCount > 0 ? listItemCount - 1 : 0,
+                                            listItemCount > 0
+                                                ? listItemCount - 1
+                                                : 0,
                                           ),
                                       initialAlignment: _initialAlignment,
                                       padding: const EdgeInsets.symmetric(
@@ -2521,7 +2688,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           if (_hasMoreOlder) {
                                             return _isLoadingOlder
                                                 ? const Padding(
-                                                  padding: EdgeInsets.symmetric(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
                                                           vertical: 12,
                                                         ),
                                                     child: Center(
@@ -2563,10 +2731,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                   child: Text(
                                                     'Unread messages',
                                                     style: TextStyle(
-                                                    color:
-                                                        AppColors.textTertiary,
+                                                      color: AppColors
+                                                          .textTertiary,
                                                       fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ),
@@ -2603,7 +2772,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                 : CrossAxisAlignment.start,
                                             children: [
                                               Row(
-                                              mainAxisAlignment: isSystemMessage
+                                                mainAxisAlignment:
+                                                    isSystemMessage
                                                     ? MainAxisAlignment.center
                                                     : msg.isMe
                                                     ? MainAxisAlignment.end
@@ -2653,8 +2823,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                     ).format(msg.time),
                                                     style: const TextStyle(
                                                       fontSize: 10,
-                                                    color:
-                                                        AppColors.textTertiary,
+                                                      color: AppColors
+                                                          .textTertiary,
                                                     ),
                                                   ),
                                                 ),
@@ -2670,7 +2840,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                         if (!shouldTrack) return bubble;
 
                                         return VisibilityDetector(
-                                        key: ValueKey<String>('msg_${msg.id}'),
+                                          key: ValueKey<String>(
+                                            'msg_${msg.id}',
+                                          ),
                                           onVisibilityChanged: (info) {
                                             if (!mounted) return;
                                             if (info.visibleFraction >= 0.6) {
@@ -2762,8 +2934,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ChatInputField(
                           controller: _textController,
                           onSendMessage: (text) => _sendMessage(text),
-                        onToggleAttachments: () =>
-                            setState(() => _showAttributes = !_showAttributes),
+                          onToggleAttachments: () => setState(
+                            () => _showAttributes = !_showAttributes,
+                          ),
                           onCameraTap: _handleCamera,
                           isTyping: _isTyping,
                           showAttachments: _showAttributes,

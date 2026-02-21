@@ -8,6 +8,7 @@ class ViewerProfileData {
   final String followersCount;
   final String rating;
   final String jobsDone;
+  final String totalRatings;
 
   const ViewerProfileData({
     required this.userId,
@@ -18,5 +19,6 @@ class ViewerProfileData {
     this.followersCount = '0',
     this.rating = '0',
     this.jobsDone = '0',
+    this.totalRatings = '0',
   });
 }

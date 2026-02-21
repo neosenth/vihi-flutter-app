@@ -202,7 +202,9 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                         const _VerticalDividerStat(),
                         Flexible(
                           child: _ProfileStat(
-                            value: profile.rating,
+                            value: profile.totalRatings == '0'
+                                ? profile.rating
+                                : '${profile.rating} (${profile.totalRatings})',
                             label: 'Ratings',
                             showStar: true,
                           ),
@@ -220,6 +222,16 @@ class _ProfileScreenViewerState extends ConsumerState<ProfileScreenViewer> {
                 },
               ),
               const SizedBox(height: 20),
+              if (profile.totalRatings != '0')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '${profile.totalRatings} total reviews from completed gigs',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ),
               Row(
                 children: [
                   Expanded(

@@ -3,6 +3,8 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+import 'package:vihi_api/job/v1/job.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -28,6 +30,7 @@ class ProfileRepository {
   ProfileRepository(this._transport);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
+  JobServiceClient get _jobService => JobServiceClient(_transport);
 
   /// Gets the current authenticated user (for profile / edit screens).
   Future<ProfileResult<GetMeResponse>> getMe() async {
@@ -193,13 +196,22 @@ class ProfileRepository {
       return ProfileResult.failure('User ID is required');
     }
     try {
-      final request = GetUserRequest(id: userId);
-      final response = await _userService.getUser(request);
-      final user = response.user;
+      final futures = await Future.wait([
+        _userService.getUser(GetUserRequest(id: userId)),
+        _jobService.getUserRatingSummary(
+          jobv1.GetUserRatingSummaryRequest(userId: userId),
+        ),
+      ]);
+      final user = (futures[0] as GetUserResponse).user;
+      final ratingSummary =
+          (futures[1] as jobv1.GetUserRatingSummaryResponse).summary;
       final displayName = [
         user.firstName,
         user.lastName,
       ].where((s) => s.isNotEmpty).join(' ').trim();
+      final totalJobsDone =
+          ratingSummary.completedJobsAsWorker +
+          ratingSummary.completedJobsAsPoster;
       final data = ViewerProfileData(
         userId: user.id,
         displayName: displayName.isEmpty ? user.username : displayName,
@@ -208,8 +220,9 @@ class ProfileRepository {
         followersCount: user.followerCount.toString(),
         postsCount:
             '0', // Not in PublicUser; can be wired from feed/video API later
-        rating: '0',
-        jobsDone: '0',
+        rating: ratingSummary.avgRating.toStringAsFixed(1),
+        jobsDone: totalJobsDone.toString(),
+        totalRatings: ratingSummary.totalRatings.toString(),
       );
       return ProfileResult.success(data);
     } on ConnectException catch (e) {

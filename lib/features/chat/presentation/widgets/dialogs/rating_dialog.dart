@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class RatingDialog extends StatefulWidget {
   final String engineerName;
-  final Function(int rating, String review) onSubmit;
+  final Future<void> Function(
+    int rating,
+    String review,
+    List<XFile> attachments,
+  )
+  onSubmit;
 
   const RatingDialog({
     super.key,
@@ -17,13 +23,69 @@ class RatingDialog extends StatefulWidget {
 }
 
 class _RatingDialogState extends State<RatingDialog> {
+  static const int _maxAttachments = 8;
+
   int _rating = 0;
   final TextEditingController _reviewController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
+  final List<XFile> _attachments = [];
+  bool _submitting = false;
 
   @override
   void dispose() {
     _reviewController.dispose();
     super.dispose();
+  }
+
+  bool _isVideo(String path) {
+    final p = path.toLowerCase();
+    return p.endsWith('.mp4') ||
+        p.endsWith('.mov') ||
+        p.endsWith('.m4v') ||
+        p.endsWith('.webm') ||
+        p.endsWith('.mkv') ||
+        p.endsWith('.avi');
+  }
+
+  Future<void> _pickAttachments() async {
+    if (_attachments.length >= _maxAttachments) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Attachment limit reached')));
+      return;
+    }
+    final picked = await _imagePicker.pickMultipleMedia();
+    if (picked.isEmpty) return;
+    final remaining = _maxAttachments - _attachments.length;
+    setState(() {
+      _attachments.addAll(picked.take(remaining));
+    });
+  }
+
+  Future<void> _submit() async {
+    if (_rating < 1 || _submitting) {
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      await widget.onSubmit(
+        _rating,
+        _reviewController.text.trim(),
+        List<XFile>.unmodifiable(_attachments),
+      );
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to submit review')));
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
   }
 
   @override
@@ -142,7 +204,7 @@ class _RatingDialogState extends State<RatingDialog> {
               SizedBox(
                 width: double.infinity,
                 child: TextButton.icon(
-                  onPressed: () {},
+                  onPressed: _submitting ? null : _pickAttachments,
                   icon: const Icon(
                     Iconsax.gallery_add_copy,
                     size: 20,
@@ -163,14 +225,33 @@ class _RatingDialogState extends State<RatingDialog> {
                   ),
                 ),
               ),
+              if (_attachments.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _attachments.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final item = entry.value;
+                    final label = _isVideo(item.path) ? 'Video' : 'Image';
+                    return Chip(
+                      label: Text('$label ${idx + 1}'),
+                      onDeleted: _submitting
+                          ? null
+                          : () {
+                              setState(() {
+                                _attachments.removeAt(idx);
+                              });
+                            },
+                    );
+                  }).toList(),
+                ),
+              ],
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
-                    widget.onSubmit(_rating, _reviewController.text);
-                    Navigator.pop(context);
-                  },
+                  onPressed: _submitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     elevation: 0,
@@ -180,10 +261,22 @@ class _RatingDialogState extends State<RatingDialog> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: const Text(
-                    'Submit',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
+                  child: _submitting
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Submit',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                 ),
               ),
             ],
