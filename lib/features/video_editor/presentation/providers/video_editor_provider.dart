@@ -98,6 +98,7 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
                   videoPath: newVideoPath,
                   trimStart: Duration.zero,
                   trimEnd: duration,
+                  originalDuration: duration,
                 )
               : s,
         )

@@ -48,14 +48,20 @@ class CreatePostDialog extends StatelessWidget {
       }
       final isTask = result['isTask'] ?? false;
       if (result['granted'] == true) {
-        context.push(AppRoutes.addPost, extra: {'isTask': isTask});
+        context.push(
+          AppRoutes.addPost,
+          extra: {'isTask': isTask, 'isPicker': true},
+        );
       } else if (result['check_permission'] == true) {
         await PermissionService.requestPermission(
           context,
           kind: PermissionKind.cameraAndGallery,
           onGranted: () {
             if (context.mounted) {
-              context.push(AppRoutes.addPost, extra: {'isTask': isTask});
+              context.push(
+                AppRoutes.addPost,
+                extra: {'isTask': isTask, 'isPicker': true},
+              );
             }
           },
           onDenied: () {},

@@ -1,2 +1,107 @@
 [
+  {
+    "id": "briefcase",
+    "path": "assets/stickers/briefcase.png",
+    "tags": [
+      "job",
+      "work",
+      "business",
+      "briefcase"
+    ]
+  },
+  {
+    "id": "handshake",
+    "path": "assets/stickers/handshake.png",
+    "tags": [
+      "deal",
+      "handshake",
+      "partnership",
+      "agreement"
+    ]
+  },
+  {
+    "id": "laptop",
+    "path": "assets/stickers/laptop.png",
+    "tags": [
+      "tech",
+      "coding",
+      "laptop",
+      "remote",
+      "work"
+    ]
+  },
+  {
+    "id": "money_bag",
+    "path": "assets/stickers/money_bag.png",
+    "tags": [
+      "money",
+      "salary",
+      "cash",
+      "bonus"
+    ]
+  },
+  {
+    "id": "chart_up",
+    "path": "assets/stickers/chart_up.png",
+    "tags": [
+      "growth",
+      "stonks",
+      "chart",
+      "success",
+      "increase"
+    ]
+  },
+  {
+    "id": "magnifying_glass",
+    "path": "assets/stickers/magnifying_glass.png",
+    "tags": [
+      "search",
+      "hiring",
+      "find",
+      "looking",
+      "jobsearch"
+    ]
+  },
+  {
+    "id": "graduation_cap",
+    "path": "assets/stickers/graduation_cap.png",
+    "tags": [
+      "education",
+      "degree",
+      "learn",
+      "student",
+      "graduate"
+    ]
+  },
+  {
+    "id": "necktie",
+    "path": "assets/stickers/necktie.png",
+    "tags": [
+      "professional",
+      "interview",
+      "formal",
+      "tie"
+    ]
+  },
+  {
+    "id": "trophy",
+    "path": "assets/stickers/trophy.png",
+    "tags": [
+      "award",
+      "achievement",
+      "winner",
+      "prize"
+    ]
+  },
+  {
+    "id": "rocket",
+    "path": "assets/stickers/rocket.png",
+    "tags": [
+      "startup",
+      "launch",
+      "moon",
+      "grow",
+      "fast"
+    ]
+  }
 ]

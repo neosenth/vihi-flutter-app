@@ -57,10 +57,10 @@ class VideoEditorPlaybackBar extends StatelessWidget {
                   : (pos > duration ? duration : pos);
               return Text(
                 '${formatDuration(clampedPos)} / ${formatDuration(duration)}',
-                style: const TextStyle(
-                  color: Color(0xFFFFCC00),
+                style: TextStyle(
+                  color: Theme.of(context).primaryColor,
                   fontSize: 14,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               );
             },
