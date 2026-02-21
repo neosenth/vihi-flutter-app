@@ -142,17 +142,17 @@ class _CreatePostVideoEditorScreenState
 
     final config = VideoEditorConfig(
       initialVideoPath: _videoPath,
+      initialAssetId: widget.asset.id,
       showSwipeUpPreviewFirst: true,
       audioProvider: CreatePostEditorAudioProvider(),
       allowedTools: const {
         VideoEditorTool.edit,
+        VideoEditorTool.addClip,
         VideoEditorTool.text,
         VideoEditorTool.sticker,
-        VideoEditorTool.voice,
         VideoEditorTool.reorder,
         VideoEditorTool.filters,
         VideoEditorTool.audio,
-        VideoEditorTool.captions,
         VideoEditorTool.drawing,
         VideoEditorTool.adj,
       },
@@ -175,9 +175,9 @@ class _CreatePostVideoEditorScreenState
         Navigator.of(context).pop();
         final primary = composition.primarySegment;
         if (primary != null) {
-          ref.read(videoExportProvider.notifier).setProcessedFile(
-                File(primary.videoPath),
-              );
+          ref
+              .read(videoExportProvider.notifier)
+              .setProcessedFile(File(primary.videoPath));
         }
         context.push(
           AppRoutes.exportAndAnalysisProgress,

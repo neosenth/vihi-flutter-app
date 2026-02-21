@@ -24,6 +24,7 @@ class VideoEditorTimeline extends StatefulWidget {
   final void Function() onReplaceVideo;
   final VoidCallback? onAddAudio;
   final VoidCallback? onAddText;
+  final VoidCallback? onAddClip;
   final void Function(bool muteOriginal) onMuteOriginal;
   final void Function(bool muteMusic) onMuteMusic;
   final void Function(bool muteVoiceover) onMuteVoiceover;
@@ -38,6 +39,9 @@ class VideoEditorTimeline extends StatefulWidget {
   /// Called when the user starts dragging/scrolling the timeline (e.g. to pause playback).
   final VoidCallback? onUserScrollStart;
 
+  /// External state determining if a video track handles should be shown
+  final bool isVideoTrackSelected;
+
   const VideoEditorTimeline({
     super.key,
     required this.currentPosition,
@@ -50,12 +54,14 @@ class VideoEditorTimeline extends StatefulWidget {
     required this.onReplaceVideo,
     this.onAddAudio,
     this.onAddText,
+    this.onAddClip,
     required this.onMuteOriginal,
     required this.onMuteMusic,
     required this.onMuteVoiceover,
     this.onAudioTrackMuteToggle,
     this.onOverlayTrackTap,
     this.isPlaying = false,
+    this.isVideoTrackSelected = false,
     this.onUserScrollStart,
   });
 
@@ -104,11 +110,10 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
   /// True while user is dragging the timeline; disables _onPositionChanged so drag and programmatic scroll don't fight.
   bool _isUserDraggingTimeline = false;
 
-  /// True when the user has tapped the video track to show the yellow overlay and edit bar.
-  bool _isVideoTrackSelected = false;
-
   /// True when user is dragging a trim handle; disables scroll physics.
   bool _isDraggingTrimHandle = false;
+  Duration? _localDragTrimStart;
+  Duration? _localDragTrimEnd;
 
   bool get _hasSegments => widget.composition.hasSegments;
 
@@ -170,6 +175,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
   void _onPositionChanged() {
     if (!_scrollController.hasClients) return;
     if (_isUserDraggingTimeline) return;
+    if (_isDraggingTrimHandle) return;
     final totalMs = _totalDuration.inMilliseconds;
     if (totalMs <= 0) return;
     final currentMs = widget.currentPositionNotifier.value.inMilliseconds.clamp(
@@ -410,24 +416,22 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
             builder: (context, constraints) {
               final viewportWidth = constraints.maxWidth;
               final halfViewport = viewportWidth / 2;
+              final addClipWidth = widget.onAddClip != null ? 52.0 : 0.0;
               final contentWidth =
-                  halfViewport + totalStripWidth + halfViewport;
+                  halfViewport + totalStripWidth + addClipWidth + halfViewport;
               const addSectionHeight = 44.0;
-              const addSpacing = 6.0;
               final hasAddAudio = widget.onAddAudio != null;
               final hasAddText = widget.onAddText != null;
-              final addRowsHeight = (hasAddAudio
-                  ? addSectionHeight +
-                        (hasAddText ? addSpacing + addSectionHeight : 0)
-                  : (hasAddText ? addSectionHeight : 0));
 
               // Main track + timestamp
               final mainHeight =
                   _trackHeight + 16 + 4; // +4 for ruler bottom padding
               // Secondary rows (clipped to max)
               final secondaryHeight = _secondaryClampedHeight;
-              // Add buttons
-              final addHeight = addRowsHeight > 0 ? 8 + addRowsHeight : 0.0;
+              // Add buttons — each present row gets a 2px top separator
+              final addAudioPart = hasAddAudio ? 2.0 + addSectionHeight : 0.0;
+              final addTextPart = hasAddText ? 2.0 + addSectionHeight : 0.0;
+              final addHeight = addAudioPart + addTextPart;
               final contentHeight = mainHeight + secondaryHeight + addHeight;
 
               return SizedBox(
@@ -435,6 +439,43 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    // Fixed continuous track backgrounds behind the scrollable content
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        ignoring:
+                            true, // Will let touches pass to scrollview, except where manually handled
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: mainHeight - _trackHeight),
+                            // Video Track background layer
+                            Container(
+                              height: _trackHeight,
+                              color: const Color(0xFF1A1A1A),
+                            ),
+                            if (_secondaryRowCount > 0)
+                              Container(
+                                height: secondaryHeight,
+                                color: const Color(0xFF1A1A1A),
+                              ),
+                            if (hasAddAudio) ...[
+                              Container(height: 2, color: Colors.black),
+                              Container(
+                                height: addSectionHeight,
+                                color: const Color(0xFF222222),
+                              ),
+                            ],
+                            if (hasAddText) ...[
+                              Container(height: 2, color: Colors.black),
+                              Container(
+                                height: addSectionHeight,
+                                color: const Color(0xFF222222),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                     NotificationListener<ScrollNotification>(
                       onNotification: (notification) {
                         if (notification is ScrollStartNotification &&
@@ -481,69 +522,102 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                                       _buildSecondaryRows(totalStripWidth),
                                     // ── Add buttons ──
                                     if (hasAddAudio || hasAddText) ...[
-                                      const SizedBox(height: 8),
-                                      if (hasAddAudio)
+                                      if (hasAddAudio) ...[
+                                        const SizedBox(height: 2),
                                         _AddTrackButton(
-                                          icon: Icons.music_note,
+                                          icon: Icons.add,
                                           label: 'Add audio',
                                           onTap: widget.onAddAudio!,
                                           fullWidth: true,
                                         ),
-                                      if (hasAddAudio && hasAddText)
-                                        const SizedBox(height: addSpacing),
-                                      if (hasAddText)
+                                      ],
+                                      if (hasAddText) ...[
+                                        const SizedBox(height: 2),
                                         _AddTrackButton(
-                                          icon: Icons.text_fields,
+                                          icon: Icons.add,
                                           label: 'Add text',
                                           onTap: widget.onAddText!,
                                           fullWidth: true,
                                         ),
+                                      ],
                                     ],
                                   ],
                                 ),
                               ),
+                              if (widget.onAddClip != null)
+                                GestureDetector(
+                                  onTap: widget.onAddClip,
+                                  child: Container(
+                                    width: 44,
+                                    height: _trackHeight,
+                                    margin: const EdgeInsets.only(
+                                      top: 20,
+                                      left: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: const Icon(
+                                      Icons.add,
+                                      color: Colors.white,
+                                      size: 24,
+                                    ),
+                                  ),
+                                ),
                               SizedBox(width: halfViewport),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    // ── Center playhead with triangle ──
+                    // ── Mute icon pinned to the left edge ──
+                    Positioned(
+                      left: 0,
+                      top: mainHeight - _trackHeight,
+                      child: Container(
+                        height: _trackHeight,
+                        padding: const EdgeInsets.only(left: 12, right: 24),
+                        alignment: Alignment.centerLeft,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.8),
+                              Colors.black.withValues(alpha: 0.0),
+                            ],
+                            stops: const [0.5, 1.0],
+                          ),
+                        ),
+                        child: _MuteIcon(
+                          muted: widget.composition.muteOriginal,
+                          onTap: () => widget.onMuteOriginal(
+                            !widget.composition.muteOriginal,
+                          ),
+                        ),
+                      ),
+                    ),
+                    // ── Center playhead line with vertical pill ──
                     Positioned.fill(
                       child: IgnorePointer(
                         child: Center(
                           child: SizedBox(
-                            width: 12,
-                            height: contentHeight,
+                            width: 14,
                             child: Stack(
                               alignment: Alignment.topCenter,
+                              clipBehavior: Clip.none,
                               children: [
-                                // Small triangle at top
-                                Positioned(
-                                  top: 0,
-                                  child: CustomPaint(
-                                    size: const Size(10, 6),
-                                    painter: _PlayheadTrianglePainter(),
-                                  ),
-                                ),
-                                // Line below triangle
-                                Positioned(
-                                  top: 5,
-                                  bottom: 0,
-                                  child: Container(
-                                    width: 2,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(1),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.5,
-                                          ),
-                                          blurRadius: 2,
-                                        ),
-                                      ],
-                                    ),
+                                // Full vertical playhead line
+                                Container(
+                                  width: 2,
+                                  height: contentHeight,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(1),
                                   ),
                                 ),
                               ],
@@ -556,11 +630,6 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                 ),
               );
             },
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Tap on a track to trim. Pinch to zoom.',
-            style: TextStyle(color: Colors.white54, fontSize: 12),
           ),
         ],
       ),
@@ -633,9 +702,12 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                 final segId = _segmentIdAtAbsolute(absolute);
                 if (segId != null) {
                   widget.onSegmentSelected?.call(segId);
+                } else if (widget.composition.primarySegment != null) {
+                  widget.onSegmentSelected?.call(
+                    widget.composition.primarySegment!.id,
+                  );
                 }
               }
-              setState(() => _isVideoTrackSelected = true);
             },
             child: Stack(
               clipBehavior: Clip.none,
@@ -645,32 +717,6 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                 _buildSelectionOverlay(totalStripWidth),
                 _buildTrimHandlesOverlay(totalStripWidth, thumbWidth),
               ],
-            ),
-          ),
-          // Mute icon pinned to the right edge
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.7),
-                    Colors.black.withValues(alpha: 0.0),
-                  ],
-                  stops: const [0.3, 1.0],
-                ),
-              ),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.only(left: 12, right: 2),
-              child: _MuteIcon(
-                muted: widget.composition.muteOriginal,
-                onTap: () =>
-                    widget.onMuteOriginal(!widget.composition.muteOriginal),
-              ),
             ),
           ),
         ],
@@ -973,7 +1019,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
   }
 
   Widget _buildSelectionOverlay(double totalStripWidth) {
-    if (!_isVideoTrackSelected) return const SizedBox.shrink();
+    if (!widget.isVideoTrackSelected) return const SizedBox.shrink();
     final totalMs = _totalDuration.inMilliseconds;
     if (totalMs <= 0) return const SizedBox.shrink();
     final segRange = _segmentAbsoluteRange(_effectiveSelectedSegmentId);
@@ -1004,7 +1050,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
   Widget _buildTrimHandlesOverlay(double totalStripWidth, double thumbWidth) {
     // Only show trim handles when track is explicitly selected
-    if (!_isVideoTrackSelected) return const SizedBox.shrink();
+    if (!widget.isVideoTrackSelected) return const SizedBox.shrink();
     final totalMs = _totalDuration.inMilliseconds;
     if (totalMs <= 0) return const SizedBox.shrink();
     final segmentId = _effectiveSelectedSegmentId;
@@ -1014,64 +1060,125 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
     }
     if (widget.onSegmentTrimChange == null) return const SizedBox.shrink();
 
+    final seg = widget.composition.segments
+        .where((s) => s.id == segmentId)
+        .firstOrNull;
+    if (seg == null) return const SizedBox.shrink();
+
     final activeStart = segmentRange.start;
     final activeEnd = segmentRange.end;
-    final leftFrac = _durationToFraction(activeStart);
-    final rightFrac = _durationToFraction(activeEnd);
-    final leftPx = (leftFrac * totalStripWidth).clamp(0.0, totalStripWidth);
-    final rightPx = (rightFrac * totalStripWidth).clamp(0.0, totalStripWidth);
+
+    // Calculate un-dragged pixel bounds
+    final baseLeftPx = (_durationToFraction(activeStart) * totalStripWidth)
+        .clamp(0.0, totalStripWidth);
+    final baseRightPx = (_durationToFraction(activeEnd) * totalStripWidth)
+        .clamp(0.0, totalStripWidth);
+
+    double leftPx = baseLeftPx;
+    double rightPx = baseRightPx;
+
+    // Apply visual drag overrides smoothly without shrinking parent track
+    final isLocalDragging =
+        _isDraggingTrimHandle &&
+        _localDragTrimStart != null &&
+        _localDragTrimEnd != null;
+    if (isLocalDragging) {
+      final startDiffPx =
+          ((_localDragTrimStart! - seg.trimStart).inMilliseconds / 1000.0) *
+          _pixelsPerSecond;
+      final endDiffPx =
+          ((_localDragTrimEnd! - seg.trimEnd).inMilliseconds / 1000.0) *
+          _pixelsPerSecond;
+      leftPx = (baseLeftPx + startDiffPx).clamp(0.0, totalStripWidth);
+      rightPx = (baseRightPx + endDiffPx).clamp(0.0, totalStripWidth);
+    }
 
     Widget buildHandle({required bool isLeft}) {
-      return Listener(
-        onPointerDown: (_) {
-          setState(() => _isDraggingTrimHandle = true);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragDown: (_) {
+          // Immediately stop any timeline scrolling by disabling the physics
+          setState(() {
+            _isDraggingTrimHandle = true;
+          });
         },
-        onPointerUp: (_) {
-          setState(() => _isDraggingTrimHandle = false);
+        onHorizontalDragStart: (d) {
+          setState(() {
+            _isDraggingTrimHandle = true;
+            _localDragTrimStart = seg.trimStart;
+            _localDragTrimEnd = seg.trimEnd;
+          });
         },
-        onPointerCancel: (_) {
-          setState(() => _isDraggingTrimHandle = false);
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragUpdate: (d) {
-            // Look up segment fresh each drag event to avoid stale closures
-            final seg = widget.composition.segments
-                .where((s) => s.id == segmentId)
-                .firstOrNull;
-            if (seg == null) return;
-
-            // Convert pixel delta to duration delta
-            final deltaPx = d.delta.dx;
-            final deltaDuration = Duration(
-              milliseconds: (deltaPx / _pixelsPerSecond * 1000).round(),
-            );
-
-            if (isLeft) {
-              // Move trimStart, keeping trimEnd fixed
-              final newTrimStart = seg.trimStart + deltaDuration;
-              final maxTrimStart = seg.trimEnd - _minTrimDuration;
-              final clamped = newTrimStart < Duration.zero
-                  ? Duration.zero
-                  : (newTrimStart > maxTrimStart ? maxTrimStart : newTrimStart);
-              widget.onSegmentTrimChange!(segmentId, clamped, seg.trimEnd);
-            } else {
-              // Move trimEnd, keeping trimStart fixed
-              final newTrimEnd = seg.trimEnd + deltaDuration;
-              final minTrimEnd = seg.trimStart + _minTrimDuration;
-              final clamped = newTrimEnd < minTrimEnd ? minTrimEnd : newTrimEnd;
-              widget.onSegmentTrimChange!(segmentId, seg.trimStart, clamped);
+        onHorizontalDragEnd: (d) {
+          if (_localDragTrimStart != null && _localDragTrimEnd != null) {
+            if (seg.trimStart != _localDragTrimStart ||
+                seg.trimEnd != _localDragTrimEnd) {
+              widget.onSegmentTrimChange!(
+                segmentId,
+                _localDragTrimStart!,
+                _localDragTrimEnd!,
+              );
             }
-          },
+          }
+          setState(() {
+            _isDraggingTrimHandle = false;
+            _localDragTrimStart = null;
+            _localDragTrimEnd = null;
+          });
+        },
+        onHorizontalDragCancel: () {
+          setState(() {
+            _isDraggingTrimHandle = false;
+            _localDragTrimStart = null;
+            _localDragTrimEnd = null;
+          });
+        },
+        onHorizontalDragUpdate: (d) {
+          if (_localDragTrimStart == null || _localDragTrimEnd == null) return;
+
+          final deltaPx = d.delta.dx;
+          final deltaDuration = Duration(
+            milliseconds: (deltaPx / _pixelsPerSecond * 1000).round(),
+          );
+
+          setState(() {
+            if (isLeft) {
+              final newStart = _localDragTrimStart! + deltaDuration;
+              final maxStart = _localDragTrimEnd! - _minTrimDuration;
+              _localDragTrimStart = newStart < Duration.zero
+                  ? Duration.zero
+                  : (newStart > maxStart ? maxStart : newStart);
+
+              final seekTarget =
+                  activeStart + (_localDragTrimStart! - seg.trimStart);
+              widget.onSeek(seekTarget);
+            } else {
+              final newEnd = _localDragTrimEnd! + deltaDuration;
+              final minEnd = _localDragTrimStart! + _minTrimDuration;
+              var clampedEnd = newEnd < minEnd ? minEnd : newEnd;
+              if (seg.originalDuration > Duration.zero &&
+                  clampedEnd > seg.originalDuration) {
+                clampedEnd = seg.originalDuration;
+              }
+              _localDragTrimEnd = clampedEnd;
+
+              final seekTarget =
+                  activeStart + (_localDragTrimEnd! - seg.trimStart);
+              widget.onSeek(seekTarget);
+            }
+          });
+        },
+        child: Container(
+          color: Colors.transparent, // Expand hit test area implicitly
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+          ), // add invisible padding
           child: Container(
             width: _handleWidth,
             height: _trackHeight + 8,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFD600),
-              borderRadius: BorderRadius.horizontal(
-                left: isLeft ? const Radius.circular(6) : Radius.zero,
-                right: isLeft ? Radius.zero : const Radius.circular(6),
-              ),
+              color: Theme.of(context).primaryColor,
+              borderRadius: BorderRadius.circular(8),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black38,
@@ -1081,13 +1188,13 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
               ],
             ),
             alignment: Alignment.center,
-            child: Container(
-              width: 3,
-              height: 16,
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(1.5),
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 1.5, height: 14, color: Colors.grey.shade400),
+                const SizedBox(width: 2),
+                Container(width: 1.5, height: 14, color: Colors.grey.shade400),
+              ],
             ),
           ),
         ),
@@ -1097,14 +1204,44 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Left handle
+        // Darken the inactive left area (trimmed out)
+        if (leftPx > 0)
+          Positioned(
+            left: 0,
+            top: 0,
+            child: IgnorePointer(
+              child: Container(
+                width: leftPx.clamp(0.0, totalStripWidth),
+                height: _trackHeight,
+                color: Colors.black.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+        // Darken the inactive right area (trimmed out)
+        if (rightPx < totalStripWidth)
+          Positioned(
+            left: rightPx,
+            top: 0,
+            child: IgnorePointer(
+              child: Container(
+                width: (totalStripWidth - rightPx).clamp(0.0, totalStripWidth),
+                height: _trackHeight,
+                color: Colors.black.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+        // Left handle (Shifted left to account for added padding)
         Positioned(
-          left: leftPx - _handleWidth,
+          left: leftPx - 16,
           top: -4,
           child: buildHandle(isLeft: true),
         ),
-        // Right handle
-        Positioned(left: rightPx, top: -4, child: buildHandle(isLeft: false)),
+        // Right handle (Shifted left to account for handle width AND new 16px padding on both sides)
+        Positioned(
+          left: rightPx - _handleWidth - 16,
+          top: -4,
+          child: buildHandle(isLeft: false),
+        ),
         // Top border between handles
         Positioned(
           left: leftPx,
@@ -1112,8 +1249,8 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
           child: IgnorePointer(
             child: Container(
               width: (rightPx - leftPx).clamp(0.0, totalStripWidth),
-              height: 3,
-              color: const Color(0xFFFFD600),
+              height: 4,
+              color: Theme.of(context).primaryColor,
             ),
           ),
         ),
@@ -1124,8 +1261,8 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
           child: IgnorePointer(
             child: Container(
               width: (rightPx - leftPx).clamp(0.0, totalStripWidth),
-              height: 3,
-              color: const Color(0xFFFFD600),
+              height: 4,
+              color: Theme.of(context).primaryColor,
             ),
           ),
         ),
@@ -1175,49 +1312,28 @@ class _AddTrackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        Icon(icon, color: Colors.white70, size: 18),
-        const SizedBox(width: 8),
-        Text(
-          '+ $label',
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
-        ),
-      ],
-    );
-    return Material(
-      color: Colors.white12,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: fullWidth
-              ? SizedBox(width: double.infinity, child: content)
-              : content,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        height: 44,
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Icon(icon, color: Colors.white60, size: 24),
+            const SizedBox(width: 12),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white60,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-/// Paints a small downward-pointing triangle for the playhead indicator.
-class _PlayheadTrianglePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..close();
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

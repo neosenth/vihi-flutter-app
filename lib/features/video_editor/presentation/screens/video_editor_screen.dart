@@ -1,11 +1,9 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
-import 'dart:ui' show Offset, Size;
+import 'package:go_router/go_router.dart';
+import 'package:photo_manager/photo_manager.dart';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
@@ -26,6 +24,8 @@ import '../widgets/video_editor_timeline.dart';
 import '../widgets/video_editor_tool_panels.dart';
 import '../widgets/video_editor_tools_bar.dart'
     show VideoEditorEditAction, VideoEditorToolsBar;
+import '../../../../core/router/app_router.dart';
+import 'reorder_segments_screen.dart';
 
 /// Reusable video editor screen. Takes [config] and [callbacks]; no dependency on create_post or routes.
 class VideoEditorScreen extends ConsumerStatefulWidget {
@@ -45,10 +45,12 @@ class VideoEditorScreen extends ConsumerStatefulWidget {
 class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     with SingleTickerProviderStateMixin {
   VideoPlayerController? _controller;
+  String? _controllerVideoPath;
   final ValueNotifier<Duration> _currentPosition = ValueNotifier(Duration.zero);
   String? _selectedLayerId;
   Size? _scaleStartSize;
-  Offset? _lastLocalFocal;
+  Offset? _scaleStartPos;
+  Offset? _scaleStartLocalFocal;
 
   /// Preview-first (collapsible) mode only.
   String? _pendingMusicPath;
@@ -62,6 +64,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
 
   /// When true, tools bar shows edit row (Back, Delete, Reorder, Crop, Split, Replace).
   bool _isEditToolsExpanded = false;
+  bool _isOverlayActive = false;
   String? _selectedTimelineSegmentId;
   String? _activePlaybackSegmentId;
   bool _isSwitchingPlaybackSegment = false;
@@ -70,6 +73,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _isTogglingPlayback = false;
   bool _isSeeking = false;
   Duration? _pendingSeek;
+  bool _isBoundaryCorrectingSeek =
+      false; // prevents infinite loop in _onControllerUpdate
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -94,11 +99,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     });
   }
 
-  Future<void> _initVideo(String path) async {
+  Future<void> _initVideo(String path, {String? assetId}) async {
     final file = File(path);
     if (!file.existsSync()) return;
     final controller = VideoPlayerController.file(file);
     _controller = controller;
+    _controllerVideoPath = path;
     controller.addListener(_onControllerUpdate);
     try {
       await controller.initialize();
@@ -107,8 +113,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       final segment = VideoSegment(
         id: _newSegmentId(),
         videoPath: path,
+        assetId: assetId ?? widget.config.initialAssetId,
         trimStart: Duration.zero,
         trimEnd: duration,
+        originalDuration: duration,
       );
       if (widget.config.showSwipeUpPreviewFirst) {
         ref.read(videoEditorProvider.notifier).reset();
@@ -146,6 +154,27 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
     if (segment == null) return;
     final local = _controller!.value.position;
+
+    // ── Enforce trim boundaries every tick ──────────────────────────────
+    // When trimStart is snapped forward (e.g. 0.2s → 1s), the player is
+    // briefly at a position before trimStart. Without correction the timeline
+    // position goes negative and freezes at 0.
+    // Guard with _isBoundaryCorrectingSeek so we don't loop on every tick.
+    if (!_isBoundaryCorrectingSeek &&
+        !_isSeeking &&
+        local < segment.trimStart) {
+      _isBoundaryCorrectingSeek = true;
+      _controller!
+          .seekTo(segment.trimStart)
+          .then((_) {
+            _isBoundaryCorrectingSeek = false;
+          })
+          .catchError((_) {
+            _isBoundaryCorrectingSeek = false;
+          });
+      return;
+    }
+
     final startOffset = _segmentTimelineStart(comp, segment.id);
     final abs = startOffset + (local - segment.trimStart);
     final clampedAbs = abs < Duration.zero
@@ -266,6 +295,21 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _snapController.forward(from: 0);
   }
 
+  /// Collapses to preview mode (hides timeline when entering full-screen tools like Text).
+  void _collapseToPreviewMode() {
+    if (_expansion <= 0.0) return;
+    if (_snapAnimation != null) {
+      _snapAnimation!.removeListener(_onSnapTick);
+      _snapAnimation = null;
+    }
+    _snapAnimation = Tween<double>(
+      begin: _expansion,
+      end: 0.0,
+    ).animate(CurvedAnimation(parent: _snapController, curve: Curves.easeOut));
+    _snapAnimation!.addListener(_onSnapTick);
+    _snapController.forward(from: 0);
+  }
+
   String? _activeSegmentId(VideoEditorComposition composition) {
     if (!composition.hasSegments) return null;
     final requested = _selectedTimelineSegmentId;
@@ -305,13 +349,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _isSwitchingPlaybackSegment = true;
     _isSeeking = false;
     _pendingSeek = null;
-    final composition = ref.read(videoEditorProvider);
-    final active = _segmentById(composition, _activePlaybackSegmentId);
     final canReuseController =
         _controller != null &&
         _controller!.value.isInitialized &&
-        active != null &&
-        active.videoPath == segment.videoPath;
+        _controllerVideoPath == segment.videoPath;
     VideoPlayerController? newController;
     try {
       final targetLocal = (localPosition ?? segment.trimStart);
@@ -344,6 +385,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       newController.addListener(_onControllerUpdate);
       final prev = _controller;
       _controller = newController;
+      _controllerVideoPath = segment.videoPath;
       _activePlaybackSegmentId = segment.id;
       _selectedTimelineSegmentId ??= segment.id;
       if (prev != null) {
@@ -423,13 +465,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     VideoEditorComposition composition,
     String segmentId,
   ) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.video,
-      allowMultiple: false,
+    if (!mounted) return;
+    final AssetEntity? asset = await context.push<AssetEntity>(
+      AppRoutes.addPost,
+      extra: {'isPicker': true, 'isTask': false, 'title': 'Replace Video'},
     );
-    if (!mounted || result == null || result.files.isEmpty) return;
-    final path = result.files.single.path;
-    if (path == null || path.isEmpty) return;
+    if (!mounted || asset == null) return;
+    final file = await asset.file;
+    if (!mounted || file == null) return;
+    final path = file.path;
+    if (path.isEmpty) return;
     final duration = await _readVideoDuration(path);
     if (duration == null || !mounted) return;
     ref
@@ -473,7 +518,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       } catch (_) {}
       _controller = null;
       _currentPosition.value = Duration.zero;
-      setState(() {});
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
       return;
     }
     _selectedTimelineSegmentId = _activeSegmentId(updated);
@@ -546,15 +593,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         }
         break;
       case VideoEditorEditAction.reorder:
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Reorder is not available with a single clip. Coming in a future update.',
-              ),
-            ),
-          );
-        }
+        _onReorderClip();
         break;
       case VideoEditorEditAction.split:
         if (composition.hasSegments && segmentId != null) {
@@ -636,6 +675,31 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     );
   }
 
+  /// Re-initializes the video controller if it was disposed (e.g. during export).
+  /// Restores the controller for the active segment at the current timeline position.
+  Future<void> _reinitControllerIfNeeded() async {
+    if (_controller != null || _isSwitchingPlaybackSegment || !mounted) return;
+    final composition = ref.read(videoEditorProvider);
+    if (!composition.hasSegments) return;
+
+    final segment =
+        _segmentById(composition, _activePlaybackSegmentId) ??
+        composition.primarySegment;
+    if (segment == null) return;
+
+    final timelineStart = _segmentTimelineStart(composition, segment.id);
+    final diff = _currentPosition.value - timelineStart;
+    final relativePos = diff < Duration.zero
+        ? Duration.zero
+        : (diff > segment.duration ? segment.duration : diff);
+
+    await _switchToSegment(
+      segment,
+      localPosition: segment.trimStart + relativePos,
+      autoplay: false,
+    );
+  }
+
   Future<void> _performSerializedSeek(Duration localTime) async {
     _isSeeking = true;
     try {
@@ -658,13 +722,19 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   }
 
   Future<void> _onReplaceVideo() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.video,
-      allowMultiple: false,
+    if (!mounted) return;
+    // Open the in-app video gallery picker
+    final AssetEntity? asset = await context.push<AssetEntity>(
+      AppRoutes.addPost,
+      extra: {'isPicker': true, 'isTask': false, 'title': 'Replace Video'},
     );
-    if (!mounted || result == null || result.files.isEmpty) return;
-    final path = result.files.single.path;
-    if (path == null || path.isEmpty) return;
+    if (!mounted || asset == null) return;
+
+    final file = await asset.file;
+    if (!mounted || file == null) return;
+    final path = file.path;
+    if (path.isEmpty) return;
+
     _playbackSwitchRequestId++;
     _isSwitchingPlaybackSegment = false;
     _pendingSeekDuringSwitch = null;
@@ -678,6 +748,143 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _controller = null;
     setState(() {});
     await _initVideo(path);
+  }
+
+  Future<void> _onAddClip() async {
+    if (!mounted) return;
+
+    final composition = ref.read(videoEditorProvider);
+    final existingAssetIds = composition.segments
+        .map((s) => s.assetId)
+        .where((id) => id != null)
+        .cast<String>()
+        .toList();
+
+    // Open the in-app video gallery picker with multi-select allowing us to add or remove clips
+    final List<AssetEntity>? assets = await context.push<List<AssetEntity>>(
+      AppRoutes.addPost,
+      extra: {
+        'isPicker': true,
+        'isTask': false,
+        'title': 'Edit Clips',
+        'allowMultiSelect': true,
+        'initialSelectedIds': existingAssetIds,
+      },
+    );
+    if (!mounted || assets == null) return;
+
+    final updatedSegments = <VideoSegment>[];
+    String? newActivatedSegmentId;
+    bool needsPlaybackRestart = false;
+
+    // Process returned list: if an asset is already in editor, keep it exactly as is.
+    // Otherwise, load its file and append it as a new segment.
+    for (final asset in assets) {
+      final existingIndex = composition.segments.indexWhere(
+        (s) => s.assetId == asset.id,
+      );
+      if (existingIndex != -1) {
+        updatedSegments.add(composition.segments[existingIndex]);
+      } else {
+        final file = await asset.file;
+        if (file == null || file.path.isEmpty) continue;
+
+        final duration = Duration(seconds: asset.duration);
+        final segment = VideoSegment(
+          id: _newSegmentId(),
+          assetId: asset.id,
+          videoPath: file.path,
+          trimStart: Duration.zero,
+          trimEnd: duration,
+          originalDuration: duration,
+        );
+        updatedSegments.add(segment);
+        newActivatedSegmentId ??= segment.id;
+      }
+    }
+
+    if (updatedSegments.isEmpty) {
+      ref.read(videoEditorProvider.notifier).clearSegments();
+      _selectedTimelineSegmentId = null;
+      _activePlaybackSegmentId = null;
+      _controller?.pause();
+      setState(() {});
+      return;
+    }
+
+    // Check if our current playback segment was deleted
+    if (_activePlaybackSegmentId != null) {
+      final stillExists = updatedSegments.any(
+        (s) => s.id == _activePlaybackSegmentId,
+      );
+      if (!stillExists) {
+        _activePlaybackSegmentId = updatedSegments.first.id;
+        needsPlaybackRestart = true;
+      }
+    } else {
+      _activePlaybackSegmentId = updatedSegments.first.id;
+      needsPlaybackRestart = true;
+    }
+
+    if (_selectedTimelineSegmentId != null) {
+      final stillExists = updatedSegments.any(
+        (s) => s.id == _selectedTimelineSegmentId,
+      );
+      if (!stillExists) {
+        _selectedTimelineSegmentId = null;
+      }
+    }
+
+    ref.read(videoEditorProvider.notifier).setSegments(updatedSegments);
+
+    if (newActivatedSegmentId != null) {
+      _selectedTimelineSegmentId = newActivatedSegmentId;
+    }
+
+    setState(() {});
+
+    if (needsPlaybackRestart) {
+      final seg = updatedSegments.firstWhere(
+        (s) => s.id == _activePlaybackSegmentId,
+      );
+
+      await _switchToSegment(seg, localPosition: seg.trimStart);
+    }
+  }
+
+  Future<void> _onReorderClip() async {
+    if (!mounted) return;
+    final composition = ref.read(videoEditorProvider);
+    if (composition.segments.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Reorder is not available with a single clip.'),
+        ),
+      );
+      return;
+    }
+
+    final reorderedSegments = await Navigator.push<List<VideoSegment>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ReorderSegmentsScreen(segments: composition.segments),
+      ),
+    );
+
+    if (reorderedSegments != null && mounted) {
+      ref.read(videoEditorProvider.notifier).setSegments(reorderedSegments);
+
+      // Update UI and potentially reset controller to the newly first clip if needed
+      if (_activePlaybackSegmentId != reorderedSegments.first.id) {
+        _activePlaybackSegmentId = reorderedSegments.first.id;
+        final seg = reorderedSegments.first;
+
+        await _switchToSegment(seg, localPosition: seg.trimStart);
+      } else {
+        setState(() {});
+      }
+    }
   }
 
   Future<void> _onExport() async {
@@ -755,6 +962,18 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       await widget.callbacks.onExportRequested(composition);
       if (!mounted) return;
 
+      // Release the video player BEFORE export to free the hardware codec slot.
+      // Keeping the decoder running while starting the encoder causes NO_MEMORY.
+      _controller?.removeListener(_onControllerUpdate);
+      try {
+        await _controller?.pause();
+      } catch (_) {}
+      try {
+        await _controller?.dispose();
+      } catch (_) {}
+      _controller = null;
+      _controllerVideoPath = null;
+
       widget.callbacks.onExportStarted();
       final (file, nativeError) = await VideoExportService().export(
         composition,
@@ -820,6 +1039,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   @override
   Widget build(BuildContext context) {
     final composition = ref.watch(videoEditorProvider);
+
+    // If controller was disposed (e.g. for export) and we are back on this screen, re-init.
+    if (_controller == null &&
+        !_isSwitchingPlaybackSegment &&
+        composition.hasSegments) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reinitControllerIfNeeded();
+      });
+    }
+
     return _buildUnifiedLayout(context, composition);
   }
 
@@ -828,16 +1057,22 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     VideoEditorComposition composition,
   ) {
     final media = MediaQuery.of(context);
-    final statusBarHeight = media.padding.top;
-    final bottomPadding = media.padding.bottom;
+    final statusBarHeight = media.viewPadding.top;
+    final bottomPadding = media.viewPadding.bottom;
     final screenWidth = media.size.width;
     final safeHeight = media.size.height - statusBarHeight - bottomPadding;
 
+    // Ensure there is always a minimum space for the bottom tools in both modes.
+    final minBottom = 140.0;
+
     // Preview mode (expansion == 0): video is 9:16 at full width, flush to top.
-    final preview916Height = (screenWidth * 16 / 9).clamp(0.0, safeHeight);
+    // Clamp to (safeHeight - minBottom) so the "Next" button area never overflows.
+    final preview916Height = (screenWidth * 16 / 9).clamp(
+      0.0,
+      safeHeight - minBottom,
+    );
 
     // Edit mode (expansion == 1): bottom panel expands for tools.
-    final minBottom = 80.0;
     final preferredMaxBottom = safeHeight * 0.6;
     final maxBottom = preferredMaxBottom < minBottom
         ? minBottom
@@ -850,14 +1085,18 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     final bottomHeight = safeHeight - topHeight;
 
     // Opacity helpers for mode transitions.
-    final previewOverlayOpacity = (1.0 - _expansion * 5).clamp(0.0, 1.0);
-    final editOverlayOpacity = _expansion.clamp(0.0, 1.0);
+    final previewOverlayOpacity = _isOverlayActive
+        ? 0.0
+        : (1.0 - _expansion * 5).clamp(0.0, 1.0);
+    final editOverlayOpacity = _isOverlayActive
+        ? 0.0
+        : _expansion.clamp(0.0, 1.0);
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SafeArea(
-        top: true,
-        bottom: true,
+      resizeToAvoidBottomInset: false,
+      body: Padding(
+        padding: EdgeInsets.only(top: statusBarHeight, bottom: bottomPadding),
         child: Column(
           children: [
             // ── Top: resizable video preview ───────────────────────────
@@ -886,8 +1125,38 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                               composition: composition,
                               currentPosition: position,
                               selectedLayerId: _selectedLayerId,
-                              onLayerTap: (id) =>
-                                  setState(() => _selectedLayerId = id),
+                              hiddenLayerId: _isOverlayActive
+                                  ? _selectedLayerId
+                                  : null,
+                              onLayerTap: (id) {
+                                if (_selectedLayerId == id) {
+                                  final found = composition.layers
+                                      .where((l) => l.id == id)
+                                      .toList();
+                                  if (found.isNotEmpty &&
+                                      found.first is TextLayer) {
+                                    _collapseToPreviewMode();
+                                    setState(() => _isOverlayActive = true);
+                                    showTextToolSheet(
+                                      context,
+                                      initialLayer: found.first as TextLayer,
+                                      onAddTextLayer: (layer) {
+                                        ref
+                                            .read(videoEditorProvider.notifier)
+                                            .updateLayer(id, layer);
+                                      },
+                                    ).then((_) {
+                                      if (mounted) {
+                                        setState(
+                                          () => _isOverlayActive = false,
+                                        );
+                                      }
+                                    });
+                                  }
+                                } else {
+                                  setState(() => _selectedLayerId = id);
+                                }
+                              },
                               onLayerMove: (id, newRect) {
                                 final found = composition.layers
                                     .where((l) => l.id == id)
@@ -913,15 +1182,19 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                     .toList();
                                 if (found.isEmpty) return;
                                 final layer = found.first;
-                                _scaleStartSize = layer.rect.size;
-                                _lastLocalFocal = box.globalToLocal(
-                                  details.focalPoint,
-                                );
+                                setState(() {
+                                  _scaleStartSize = layer.rect.size;
+                                  _scaleStartPos = layer.rect.topLeft;
+                                  _scaleStartLocalFocal = box.globalToLocal(
+                                    details.focalPoint,
+                                  );
+                                });
                               },
                               onLayerScaleUpdate:
                                   (id, details, context, canvasW, canvasH) {
                                     if (_scaleStartSize == null ||
-                                        _lastLocalFocal == null) {
+                                        _scaleStartPos == null ||
+                                        _scaleStartLocalFocal == null) {
                                       return;
                                     }
                                     final box =
@@ -931,15 +1204,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                     final currentLocal = box.globalToLocal(
                                       details.focalPoint,
                                     );
-                                    final delta =
-                                        currentLocal - _lastLocalFocal!;
+                                    final totalDelta =
+                                        currentLocal - _scaleStartLocalFocal!;
                                     final found = composition.layers
                                         .where((l) => l.id == id)
                                         .toList();
                                     if (found.isEmpty) return;
                                     final layer = found.first;
-                                    final newLeft = layer.rect.left + delta.dx;
-                                    final newTop = layer.rect.top + delta.dy;
+                                    final newLeft =
+                                        _scaleStartPos!.dx + totalDelta.dx;
+                                    final newTop =
+                                        _scaleStartPos!.dy + totalDelta.dy;
                                     final newPos = Offset(newLeft, newTop);
                                     final isPinch = details.pointerCount >= 2;
                                     final newW = isPinch
@@ -975,7 +1250,6 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                         Size(newW, newH),
                                       );
                                     }
-                                    _lastLocalFocal = currentLocal;
                                     ref
                                         .read(videoEditorProvider.notifier)
                                         .updateLayer(id, updated);
@@ -988,7 +1262,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                   setState(() {
                                     _selectedLayerId = null;
                                     _scaleStartSize = null;
-                                    _lastLocalFocal = null;
+                                    _scaleStartPos = null;
+                                    _scaleStartLocalFocal = null;
                                   });
                                 });
                               },
@@ -1154,23 +1429,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                   color: Colors.white,
                                 ),
                               ),
-                              onPressed: () {
-                                if (_snapAnimation != null) {
-                                  _snapAnimation!.removeListener(_onSnapTick);
-                                }
-                                _snapAnimation =
-                                    Tween<double>(
-                                      begin: _expansion,
-                                      end: 0.0,
-                                    ).animate(
-                                      CurvedAnimation(
-                                        parent: _snapController,
-                                        curve: Curves.easeOut,
-                                      ),
-                                    );
-                                _snapAnimation!.addListener(_onSnapTick);
-                                _snapController.forward(from: 0);
-                              },
+                              onPressed: _collapseToPreviewMode,
                             ),
                           ),
                         ),
@@ -1217,162 +1476,243 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Expanded(
-                      child: Opacity(
-                        opacity: _expansion.clamp(0.0, 1.0),
-                        child: IgnorePointer(
-                          ignoring: _expansion < 0.3,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              const SizedBox(height: 8),
-                              VideoEditorPlaybackBar(
-                                isInitialized:
-                                    _controller?.value.isInitialized ?? false,
-                                isPlaying:
-                                    _controller?.value.isPlaying ?? false,
-                                currentPositionNotifier: _currentPosition,
-                                composition: composition,
-                                onTogglePlayPause: _togglePlayPause,
-                                canUndo: ref
-                                    .read(videoEditorProvider.notifier)
-                                    .canUndo,
-                                canRedo: ref
-                                    .read(videoEditorProvider.notifier)
-                                    .canRedo,
-                                onUndo: () => ref
-                                    .read(videoEditorProvider.notifier)
-                                    .undo(),
-                                onRedo: () => ref
-                                    .read(videoEditorProvider.notifier)
-                                    .redo(),
-                              ),
-                              Expanded(
-                                child: VideoEditorTimeline(
-                                  currentPosition: _currentPosition.value,
-                                  currentPositionNotifier: _currentPosition,
-                                  composition: composition,
-                                  selectedSegmentId: _activeSegmentId(
-                                    composition,
-                                  ),
-                                  onSegmentSelected: (id) => setState(
-                                    () => _selectedTimelineSegmentId = id,
-                                  ),
-                                  onSeek: _onSeek,
-                                  onSegmentTrimChange:
-                                      (segmentId, start, end) => ref
-                                          .read(videoEditorProvider.notifier)
-                                          .setSegmentTrim(
-                                            segmentId,
-                                            start,
-                                            end,
-                                          ),
-                                  onReplaceVideo: _onReplaceVideo,
-                                  onAddAudio: () =>
-                                      _onToolTap(VideoEditorTool.audio),
-                                  onAddText: () =>
-                                      _onToolTap(VideoEditorTool.text),
-                                  onMuteOriginal: (m) => ref
-                                      .read(videoEditorProvider.notifier)
-                                      .setMuteOriginal(m),
-                                  onMuteMusic: (m) => ref
-                                      .read(videoEditorProvider.notifier)
-                                      .setMuteMusic(m),
-                                  onMuteVoiceover: (m) => ref
-                                      .read(videoEditorProvider.notifier)
-                                      .setMuteVoiceover(m),
-                                  onAudioTrackMuteToggle: (trackId, muted) =>
-                                      ref
-                                          .read(videoEditorProvider.notifier)
-                                          .toggleAudioTrackMute(trackId),
-                                  onOverlayTrackTap: (layerId) => setState(
-                                    () => _selectedLayerId = layerId,
-                                  ),
-                                  isPlaying:
-                                      _controller?.value.isPlaying ?? false,
-                                  onUserScrollStart: () {
-                                    if (_controller?.value.isPlaying == true) {
-                                      _controller?.pause();
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Container(
-                      color: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: SizedBox(
-                        height: 56,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Opacity(
-                              opacity: (1 - _expansion).clamp(0.0, 1.0),
-                              child: IgnorePointer(
-                                ignoring: _expansion >= 0.5,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                  ),
-                                  child: Row(
+                      child: ClipRect(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return OverflowBox(
+                              alignment: Alignment.topCenter,
+                              minHeight: 0,
+                              maxHeight: constraints.maxHeight < 400
+                                  ? 400
+                                  : constraints.maxHeight,
+                              child: Opacity(
+                                opacity: _expansion.clamp(0.0, 1.0),
+                                child: IgnorePointer(
+                                  ignoring: _expansion < 0.3,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.max,
                                     children: [
+                                      const SizedBox(height: 8),
+                                      VideoEditorPlaybackBar(
+                                        isInitialized:
+                                            _controller?.value.isInitialized ??
+                                            false,
+                                        isPlaying:
+                                            _controller?.value.isPlaying ??
+                                            false,
+                                        currentPositionNotifier:
+                                            _currentPosition,
+                                        composition: composition,
+                                        onTogglePlayPause: _togglePlayPause,
+                                        canUndo: ref
+                                            .read(videoEditorProvider.notifier)
+                                            .canUndo,
+                                        canRedo: ref
+                                            .read(videoEditorProvider.notifier)
+                                            .canRedo,
+                                        onUndo: () => ref
+                                            .read(videoEditorProvider.notifier)
+                                            .undo(),
+                                        onRedo: () => ref
+                                            .read(videoEditorProvider.notifier)
+                                            .redo(),
+                                      ),
                                       Expanded(
-                                        child: FilledButton(
-                                          onPressed: _expandToEditMode,
-                                          style: FilledButton.styleFrom(
-                                            backgroundColor: const Color(
-                                              0xFF0A84FF,
-                                            ),
-                                            foregroundColor: Colors.white,
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(24),
-                                            ),
+                                        child: VideoEditorTimeline(
+                                          currentPosition:
+                                              _currentPosition.value,
+                                          currentPositionNotifier:
+                                              _currentPosition,
+                                          composition: composition,
+                                          selectedSegmentId: _activeSegmentId(
+                                            composition,
                                           ),
-                                          child: const Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text('Next'),
-                                              SizedBox(width: 4),
-                                              Icon(
-                                                Icons.arrow_forward,
-                                                size: 18,
+                                          onSegmentSelected: (id) {
+                                            setState(() {
+                                              _selectedTimelineSegmentId = id;
+                                              _isEditToolsExpanded = true;
+                                            });
+                                          },
+                                          onSeek: _onSeek,
+                                          onSegmentTrimChange:
+                                              (segmentId, start, end) => ref
+                                                  .read(
+                                                    videoEditorProvider
+                                                        .notifier,
+                                                  )
+                                                  .setSegmentTrim(
+                                                    segmentId,
+                                                    start,
+                                                    end,
+                                                  ),
+                                          onReplaceVideo: _onReplaceVideo,
+                                          onAddAudio: () =>
+                                              _onToolTap(VideoEditorTool.audio),
+                                          onAddText: () =>
+                                              _onToolTap(VideoEditorTool.text),
+                                          onAddClip: _onAddClip,
+                                          onMuteOriginal: (m) => ref
+                                              .read(
+                                                videoEditorProvider.notifier,
+                                              )
+                                              .setMuteOriginal(m),
+                                          onMuteMusic: (m) => ref
+                                              .read(
+                                                videoEditorProvider.notifier,
+                                              )
+                                              .setMuteMusic(m),
+                                          onMuteVoiceover: (m) => ref
+                                              .read(
+                                                videoEditorProvider.notifier,
+                                              )
+                                              .setMuteVoiceover(m),
+                                          onAudioTrackMuteToggle:
+                                              (trackId, muted) => ref
+                                                  .read(
+                                                    videoEditorProvider
+                                                        .notifier,
+                                                  )
+                                                  .toggleAudioTrackMute(
+                                                    trackId,
+                                                  ),
+                                          onOverlayTrackTap: (layerId) =>
+                                              setState(
+                                                () =>
+                                                    _selectedLayerId = layerId,
                                               ),
-                                            ],
-                                          ),
+                                          isPlaying:
+                                              _controller?.value.isPlaying ??
+                                              false,
+                                          isVideoTrackSelected:
+                                              _isEditToolsExpanded,
+                                          onUserScrollStart: () {
+                                            if (_controller?.value.isPlaying ==
+                                                true) {
+                                              _controller?.pause();
+                                            }
+                                          },
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
-                            ),
-                            Opacity(
-                              opacity: _expansion >= 0.8
-                                  ? ((_expansion - 0.8) / 0.2).clamp(0.0, 1.0)
-                                  : 0.0,
-                              child: IgnorePointer(
-                                ignoring: _expansion < 0.8,
-                                child: VideoEditorToolsBar(
-                                  config: widget.config,
-                                  onToolTap: _onToolTap,
-                                  isEditMode: _isEditToolsExpanded,
-                                  onBack: () => setState(
-                                    () => _isEditToolsExpanded = false,
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    Container(
+                      color: Colors.black,
+                      padding: const EdgeInsets.only(top: 4, bottom: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // ── Hint text for timeline editing ──
+                          Opacity(
+                            opacity: _isOverlayActive
+                                ? 0.0
+                                : (_expansion >= 0.8
+                                      ? ((_expansion - 0.8) / 0.2).clamp(
+                                          0.0,
+                                          1.0,
+                                        )
+                                      : 0.0),
+                            child: IgnorePointer(
+                              ignoring: _expansion < 0.8 || _isOverlayActive,
+                              child: const Padding(
+                                padding: EdgeInsets.only(bottom: 4),
+                                child: Text(
+                                  'Tap on a track to trim. Pinch to zoom.',
+                                  style: TextStyle(
+                                    color: Colors.white54,
+                                    fontSize: 12,
                                   ),
-                                  onEditAction: _onEditAction,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          SizedBox(
+                            height: 96,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Opacity(
+                                  opacity: _isOverlayActive
+                                      ? 0.0
+                                      : (1 - _expansion).clamp(0.0, 1.0),
+                                  child: IgnorePointer(
+                                    ignoring:
+                                        _expansion >= 0.5 || _isOverlayActive,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: FilledButton(
+                                              onPressed: _expandToEditMode,
+                                              style: FilledButton.styleFrom(
+                                                backgroundColor: const Color(
+                                                  0xFF0A84FF,
+                                                ),
+                                                foregroundColor: Colors.white,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 12,
+                                                    ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(24),
+                                                ),
+                                              ),
+                                              child: const Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text('Next'),
+                                                  SizedBox(width: 4),
+                                                  Icon(
+                                                    Icons.arrow_forward,
+                                                    size: 18,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Opacity(
+                                  opacity: _expansion >= 0.8
+                                      ? ((_expansion - 0.8) / 0.2).clamp(
+                                          0.0,
+                                          1.0,
+                                        )
+                                      : 0.0,
+                                  child: IgnorePointer(
+                                    ignoring: _expansion < 0.8,
+                                    child: VideoEditorToolsBar(
+                                      config: widget.config,
+                                      onToolTap: _onToolTap,
+                                      isEditMode: _isEditToolsExpanded,
+                                      onBack: () {
+                                        setState(() {
+                                          _isEditToolsExpanded = false;
+                                          _selectedTimelineSegmentId = null;
+                                        });
+                                      },
+                                      onEditAction: _onEditAction,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -1389,9 +1729,19 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     final notifier = ref.read(videoEditorProvider.notifier);
     switch (tool) {
       case VideoEditorTool.edit:
-        setState(() => _isEditToolsExpanded = true);
+        setState(() {
+          _isEditToolsExpanded = true;
+          _selectedTimelineSegmentId ??=
+              _activePlaybackSegmentId ??
+              ref.read(videoEditorProvider).primarySegment?.id;
+        });
+        break;
+      case VideoEditorTool.addClip:
+        _onAddClip();
         break;
       case VideoEditorTool.text:
+        _collapseToPreviewMode();
+        setState(() => _isOverlayActive = true);
         showTextToolSheet(
           context,
           onAddTextLayer: (layer) {
@@ -1402,9 +1752,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               );
             }
           },
-        );
+        ).then((_) {
+          if (mounted) setState(() => _isOverlayActive = false);
+        });
         break;
       case VideoEditorTool.sticker:
+        _collapseToPreviewMode();
+        setState(() => _isOverlayActive = true);
         showStickerPickerSheet(
           context,
           onAddStickerLayer: (layer) {
@@ -1415,27 +1769,27 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               );
             }
           },
-        );
+        ).then((_) {
+          if (mounted) setState(() => _isOverlayActive = false);
+        });
         break;
       case VideoEditorTool.reorder:
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Reorder is not available with a single clip. Coming in a future update.',
-              ),
-            ),
-          );
-        }
+        _onReorderClip();
         break;
       case VideoEditorTool.filters:
+        _collapseToPreviewMode();
+        setState(() => _isOverlayActive = true);
         showFiltersSheet(
           context,
           currentFilterId: ref.read(videoEditorProvider).filterId,
           onFilterSelected: (id) => notifier.setFilterId(id),
-        );
+        ).then((_) {
+          if (mounted) setState(() => _isOverlayActive = false);
+        });
         break;
       case VideoEditorTool.drawing:
+        _collapseToPreviewMode();
+        setState(() => _isOverlayActive = true);
         showDrawingCanvas(
           context,
           onAddDrawingLayer: (layer) {
@@ -1446,8 +1800,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               );
             }
           },
-        );
+        ).then((_) {
+          if (mounted) setState(() => _isOverlayActive = false);
+        });
         break;
+
       case VideoEditorTool.audio:
         pickAudioFile(
           context,

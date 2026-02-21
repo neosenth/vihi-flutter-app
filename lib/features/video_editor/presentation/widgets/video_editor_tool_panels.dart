@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -29,17 +30,59 @@ const List<({String id, String label})> kTextStylePresets = [
   (id: 'blockOffset', label: 'Block Offset'),
 ];
 
-/// Text tool: bottom sheet with text field, font size, color, font. On confirm calls [onAddTextLayer].
+enum TextToolTab {
+  keyboard,
+  fonts,
+  color,
+  style,
+  effects,
+  background,
+  alignment,
+}
+
+/// Text tool: full-screen transparent overlay with centered text and toolbar above keyboard.
 Future<void> showTextToolSheet(
   BuildContext context, {
+  TextLayer? initialLayer,
   required void Function(TextLayer layer) onAddTextLayer,
 }) async {
-  String text = '';
-  double fontSize = 24;
-  int color = 0xFFFFFFFF;
-  String? fontFamily = kTextOverlayFonts.first.fontFamily;
-  String? stylePresetId = kTextStylePresets.first.id;
-  final colors = [
+  if (!context.mounted) return;
+
+  await showGeneralDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.2),
+    transitionDuration: const Duration(milliseconds: 200),
+    pageBuilder: (ctx, anim1, anim2) {
+      return _TextEditorSheet(
+        initialLayer: initialLayer,
+        onConfirm: onAddTextLayer,
+      );
+    },
+  );
+}
+
+class _TextEditorSheet extends StatefulWidget {
+  final TextLayer? initialLayer;
+  final void Function(TextLayer layer) onConfirm;
+
+  const _TextEditorSheet({this.initialLayer, required this.onConfirm});
+
+  @override
+  State<_TextEditorSheet> createState() => _TextEditorSheetState();
+}
+
+class _TextEditorSheetState extends State<_TextEditorSheet> {
+  late TextEditingController _textController;
+  late double _fontSize;
+  late int _textColor;
+  late String? _fontFamily;
+  late String? _stylePresetId;
+  late int _textAlign;
+  late int _backgroundColor;
+  TextToolTab _activeTab = TextToolTab.keyboard;
+
+  final List<int> _colors = [
     0xFFFFFFFF,
     0xFFFF0000,
     0xFF00FF00,
@@ -47,238 +90,617 @@ Future<void> showTextToolSheet(
     0xFFFFFF00,
     0xFFFF00FF,
     0xFF000000,
+    0xFF8E8E93,
+    0xFFFF9500,
+    0xFF4CD964,
   ];
 
-  if (!context.mounted) return;
-  await showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: const Color(0xFF2a2a2a),
-    isScrollControlled: true,
-    builder: (ctx) {
-      return StatefulBuilder(
-        builder: (context, setModalState) {
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
+  @override
+  void initState() {
+    super.initState();
+    final l = widget.initialLayer;
+    _textController = TextEditingController(text: l?.text ?? '');
+    _fontSize = l?.fontSize ?? 32;
+    _textColor = l?.color ?? 0xFFFFFFFF;
+    _fontFamily = l?.fontFamily ?? kTextOverlayFonts.first.fontFamily;
+    _stylePresetId = l?.stylePresetId ?? kTextStylePresets.first.id;
+    _textAlign = 1; // Default to center
+    _backgroundColor = 0; // Default to transparent
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  void _onAlignmentTap() {
+    setState(() {
+      _textAlign = (_textAlign + 1) % 3;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                // Top Bar
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: _onDone,
+                        child: const Text(
+                          'Done',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Centered Editor
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Vertical Size Slider (Left)
+                      Positioned(
+                        left: 0,
+                        top: 100,
+                        bottom: 100,
+                        child: RotatedBox(
+                          quarterTurns: 3,
+                          child: SizedBox(
+                            width: 300,
+                            child: SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                trackHeight: 2,
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 6,
+                                ),
+                                overlayShape: const RoundSliderOverlayShape(
+                                  overlayRadius: 12,
+                                ),
+                              ),
+                              child: Slider(
+                                value: _fontSize,
+                                min: 12,
+                                max: 120,
+                                onChanged: (v) => setState(() => _fontSize = v),
+                                activeColor: Colors.white,
+                                inactiveColor: Colors.white24,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Text Field
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 48),
+                        child: IntrinsicWidth(
+                          stepWidth: 1.0,
+                          child: TextField(
+                            controller: _textController,
+                            autofocus: true,
+                            maxLines: null,
+                            textAlign: _textAlign == 0
+                                ? TextAlign.left
+                                : (_textAlign == 2
+                                      ? TextAlign.right
+                                      : TextAlign.center),
+                            style: getOverlayTextStyle(
+                              _fontFamily,
+                              _fontSize,
+                              Color(_textColor),
+                              stylePresetId: _stylePresetId,
+                            ).copyWith(backgroundColor: Colors.transparent),
+                            decoration: InputDecoration(
+                              hintText: 'Type something...',
+                              hintStyle: const TextStyle(color: Colors.white54),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              errorBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
+                              counterText: '',
+                              filled: _backgroundColor != 0,
+                              fillColor: Color(_backgroundColor),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                            ),
+                            cursorColor: const Color(0xFFD4814A),
+                            maxLength: maxOverlayTextLength,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Bottom Tools
+                Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      autofocus: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 18),
-                      decoration: const InputDecoration(
-                        hintText: 'Enter text',
-                        hintStyle: TextStyle(color: Colors.white54),
-                        border: OutlineInputBorder(),
-                        counterText: '',
+                    if (_activeTab != TextToolTab.keyboard)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _buildActivePanel(),
                       ),
-                      maxLength: maxOverlayTextLength,
-                      onChanged: (v) => text = v,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Size',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    Slider(
-                      value: fontSize,
-                      min: 12,
-                      max: 72,
-                      onChanged: (v) => setModalState(() => fontSize = v),
-                      activeColor: Colors.white70,
-                    ),
-                    Text(
-                      'Color',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: colors.map((c) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: GestureDetector(
-                            onTap: () => setModalState(() => color = c),
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: Color(c),
-                                shape: BoxShape.circle,
-                                border: color == c
-                                    ? Border.all(color: Colors.white, width: 3)
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Style',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: kTextStylePresets.map((p) {
-                          final isSelected = stylePresetId == p.id;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: GestureDetector(
-                              onTap: () =>
-                                  setModalState(() => stylePresetId = p.id),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? Colors.white24
-                                      : Colors.white10,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: Colors.white70,
-                                          width: 1.5,
-                                        )
-                                      : null,
-                                ),
-                                child: Text(
-                                  p.label,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: VideoEditorTextToolbar(
+                        activeTab: _activeTab,
+                        onTabChanged: (tab) {
+                          if (tab == TextToolTab.alignment) {
+                            _onAlignmentTap();
+                          } else {
+                            setState(() => _activeTab = tab);
+                          }
+                        },
+                        textAlign: _textAlign,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Font',
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: kTextOverlayFonts.map((f) {
-                          final isSelected = fontFamily == f.fontFamily;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: GestureDetector(
-                              onTap: () => setModalState(
-                                () => fontFamily = f.fontFamily,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? Colors.white24
-                                      : Colors.white10,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: isSelected
-                                      ? Border.all(
-                                          color: Colors.white70,
-                                          width: 1.5,
-                                        )
-                                      : null,
-                                ),
-                                child: Text(
-                                  f.label,
-                                  style: getOverlayTextStyle(
-                                    f.fontFamily,
-                                    14,
-                                    Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          child: const Text(
-                            'Cancel',
-                            style: TextStyle(color: Colors.white70),
-                          ),
-                        ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed: () {
-                            final t = text.trim();
-                            if (t.isEmpty) return;
-                            if (t.length > maxOverlayTextLength) return;
-                            final id = const Uuid().v4();
-                            const position = Offset(40, 200);
-                            final size = measureTextOverlaySize(
-                              t,
-                              fontSize,
-                              color,
-                              fontFamily,
-                              stylePresetId,
-                            );
-                            final width = size.width.clamp(
-                              48.0,
-                              logicalPreviewWidth - position.dx,
-                            );
-                            final height = size.height.clamp(
-                              24.0,
-                              logicalPreviewHeight - position.dy,
-                            );
-                            final rect = Rect.fromLTWH(
-                              position.dx,
-                              position.dy,
-                              width,
-                              height,
-                            );
-                            final layer = TextLayer(
-                              id: id,
-                              position: position,
-                              rect: rect,
-                              text: t,
-                              fontSize: fontSize,
-                              color: color,
-                              fontFamily: fontFamily,
-                              stylePresetId: stylePresetId,
-                            );
-                            Navigator.pop(ctx);
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              onAddTextLayer(layer);
-                            });
-                          },
-                          child: const Text('Add'),
-                        ),
-                      ],
                     ),
                   ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivePanel() {
+    switch (_activeTab) {
+      case TextToolTab.fonts:
+        return _buildFontPanel();
+      case TextToolTab.color:
+        return _buildColorPanel(isBackground: false);
+      case TextToolTab.style:
+        return _buildStylePanel();
+      case TextToolTab.effects:
+        return _buildEffectsPanel();
+      case TextToolTab.background:
+        return _buildColorPanel(isBackground: true);
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildFontPanel() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: kTextOverlayFonts.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final font = kTextOverlayFonts[index];
+          final isSelected = _fontFamily == font.fontFamily;
+          return GestureDetector(
+            onTap: () => setState(() => _fontFamily = font.fontFamily),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected ? Colors.white : Colors.white10,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Text(
+                font.label,
+                style: getOverlayTextStyle(
+                  font.fontFamily,
+                  14,
+                  isSelected ? Colors.black : Colors.white,
                 ),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildColorPanel({required bool isBackground}) {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _colors.length + (isBackground ? 1 : 0),
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          if (isBackground && index == 0) {
+            final isNone = _backgroundColor == 0;
+            return GestureDetector(
+              onTap: () => setState(() => _backgroundColor = 0),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white30),
+                  color: isNone ? Colors.white10 : Colors.transparent,
+                ),
+                child: const Icon(
+                  Icons.format_color_reset,
+                  color: Colors.white70,
+                  size: 20,
+                ),
+              ),
+            );
+          }
+          final colorVal = _colors[isBackground ? index - 1 : index];
+          final isSelected = isBackground
+              ? _backgroundColor == colorVal
+              : _textColor == colorVal;
+          return GestureDetector(
+            onTap: () => setState(() {
+              if (isBackground) {
+                _backgroundColor = colorVal;
+              } else {
+                _textColor = colorVal;
+              }
+            }),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: Color(colorVal),
+                shape: BoxShape.circle,
+                border: isSelected
+                    ? Border.all(color: Colors.white, width: 3)
+                    : null,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildStylePanel() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: 2,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              // Note: Current TextLayer doesn't have explicit italic,
+              // we could use this space for future bold/italic support.
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white10,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Text(
+                index == 0 ? 'Bold' : 'Italic',
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEffectsPanel() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: kTextStylePresets.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final preset = kTextStylePresets[index];
+          final isSelected = _stylePresetId == preset.id;
+          return GestureDetector(
+            onTap: () => setState(() => _stylePresetId = preset.id),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isSelected ? Colors.white : Colors.white10,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Text(
+                preset.label,
+                style: TextStyle(
+                  color: isSelected ? Colors.black : Colors.white,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _onDone() {
+    final t = _textController.text.trim();
+    if (t.isEmpty) {
+      Navigator.pop(context);
+      return;
+    }
+    final id = widget.initialLayer?.id ?? const Uuid().v4();
+    final pos = widget.initialLayer?.position ?? const Offset(40, 200);
+
+    final size = measureTextOverlaySize(
+      t,
+      _fontSize,
+      _textColor,
+      _fontFamily,
+      _stylePresetId,
+    );
+
+    final rect = Rect.fromLTWH(
+      pos.dx,
+      pos.dy,
+      size.width.clamp(48.0, logicalPreviewWidth - pos.dx),
+      size.height.clamp(24.0, logicalPreviewHeight - pos.dy),
+    );
+
+    final layer = TextLayer(
+      id: id,
+      position: pos,
+      rect: rect,
+      text: t,
+      fontSize: _fontSize,
+      color: _textColor,
+      fontFamily: _fontFamily,
+      stylePresetId: _stylePresetId,
+      startTime: widget.initialLayer?.startTime,
+      endTime: widget.initialLayer?.endTime,
+    );
+
+    Navigator.pop(context);
+    widget.onConfirm(layer);
+  }
+}
+
+class VideoEditorTextToolbar extends StatelessWidget {
+  final TextToolTab activeTab;
+  final ValueChanged<TextToolTab> onTabChanged;
+  final int textAlign;
+
+  const VideoEditorTextToolbar({
+    super.key,
+    required this.activeTab,
+    required this.onTabChanged,
+    required this.textAlign,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1C1C1E),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _ToolbarItem(
+            icon: Icons.keyboard_alt_outlined,
+            isSelected: activeTab == TextToolTab.keyboard,
+            onTap: () => onTabChanged(TextToolTab.keyboard),
+          ),
+          _ToolbarItem(
+            label: 'Aa',
+            isSelected: activeTab == TextToolTab.fonts,
+            onTap: () => onTabChanged(TextToolTab.fonts),
+          ),
+          _ToolbarItem(
+            widget: const _ColorWheelIcon(),
+            isSelected: activeTab == TextToolTab.color,
+            onTap: () => onTabChanged(TextToolTab.color),
+          ),
+          _ToolbarItem(
+            widget: _CustomAIcon(type: 'style'),
+            isSelected: activeTab == TextToolTab.style,
+            onTap: () => onTabChanged(TextToolTab.style),
+          ),
+          _ToolbarItem(
+            widget: _CustomAIcon(type: 'effects'),
+            isSelected: activeTab == TextToolTab.effects,
+            onTap: () => onTabChanged(TextToolTab.effects),
+          ),
+          _ToolbarItem(
+            widget: _CustomAIcon(type: 'background'),
+            isSelected: activeTab == TextToolTab.background,
+            onTap: () => onTabChanged(TextToolTab.background),
+          ),
+          _ToolbarItem(
+            icon: textAlign == 0
+                ? Icons.format_align_left
+                : (textAlign == 2
+                      ? Icons.format_align_right
+                      : Icons.format_align_center),
+            isSelected: false,
+            onTap: () => onTabChanged(TextToolTab.alignment),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolbarItem extends StatelessWidget {
+  final IconData? icon;
+  final String? label;
+  final Widget? widget;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ToolbarItem({
+    this.icon,
+    this.label,
+    this.widget,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.white12 : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child:
+              widget ??
+              (icon != null
+                  ? Icon(icon, color: Colors.white, size: 24)
+                  : Text(
+                      label!,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    )),
+        ),
+      ),
+    );
+  }
+}
+
+class _ColorWheelIcon extends StatelessWidget {
+  const _ColorWheelIcon();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: SweepGradient(
+          colors: [
+            Colors.red,
+            Colors.yellow,
+            Colors.green,
+            Colors.cyan,
+            Colors.blue,
+            Colors.purple,
+            Colors.red,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomAIcon extends StatelessWidget {
+  final String type;
+  const _CustomAIcon({required this.type});
+
+  @override
+  Widget build(BuildContext context) {
+    if (type == 'background') {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.white, width: 1.5),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: const Text(
+          'A',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
       );
-    },
-  );
+    }
+    if (type == 'effects') {
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          const Text(
+            'A',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
+          ),
+          CustomPaint(
+            size: const Size(20, 20),
+            painter: _DottedCirclePainter(),
+          ),
+        ],
+      );
+    }
+    // Style (Slanted A)
+    return const SizedBox(
+      width: 20,
+      height: 20,
+      child: Center(
+        child: Text(
+          'AA',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            fontStyle: FontStyle.italic,
+            letterSpacing: -4,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DottedCirclePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white70
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+
+    final radius = size.width / 2;
+    final center = Offset(size.width / 2, size.height / 2);
+
+    double currentAngle = 0;
+    while (currentAngle < 360) {
+      final rad = currentAngle * math.pi / 180;
+      final start = Offset(
+        center.dx + radius * math.cos(rad),
+        center.dy + radius * math.sin(rad),
+      );
+      canvas.drawCircle(start, 0.8, paint..style = PaintingStyle.fill);
+      currentAngle += 15;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Edit tool: bottom sheet with Trim, Replace video, Delete (replace).
@@ -664,115 +1086,153 @@ Future<void> showStickerPickerSheet(
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
-    backgroundColor: const Color(0xFF2C2C2E),
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.2),
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
-    builder: (ctx) => DraggableScrollableSheet(
-      initialChildSize: 0.6,
-      minChildSize: 0.3,
-      maxChildSize: 0.9,
-      expand: false,
-      builder: (_, scrollController) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search',
-                  hintStyle: const TextStyle(color: Colors.white54),
-                  prefixIcon: const Icon(Icons.search, color: Colors.white54),
-                  filled: true,
-                  fillColor: Colors.white12,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView(
-                controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+    builder: (ctx) => ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.55),
+          child: DraggableScrollableSheet(
+            initialChildSize: 0.6,
+            minChildSize: 0.3,
+            maxChildSize: 0.9,
+            expand: false,
+            builder: (_, scrollController) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (manifest.isNotEmpty)
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 4,
-                            mainAxisSpacing: 8,
-                            crossAxisSpacing: 8,
-                            childAspectRatio: 1,
-                          ),
-                      itemCount: manifest.length,
-                      itemBuilder: (context, index) {
-                        final entry = manifest[index];
-                        return _StickerAssetTile(
-                          entry: entry,
-                          onTap: () async {
-                            Navigator.pop(ctx);
-                            await _addStickerFromAsset(
-                              ctx,
-                              entry,
-                              onAddStickerLayer,
-                            );
-                          },
-                        );
-                      },
+                  const SizedBox(height: 12),
+                  Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2.5),
                     ),
-                  if (manifest.isNotEmpty) const SizedBox(height: 16),
-                  Material(
-                    color: Colors.white12,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        await _pickStickerFromDevice(ctx, onAddStickerLayer);
-                      },
-                      borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.photo_library,
-                              color: Colors.white70,
-                              size: 32,
-                            ),
-                            SizedBox(width: 16),
-                            Text(
-                              'Pick from device',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
+                  ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search',
+                        hintStyle: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.15),
+                        contentPadding: EdgeInsets.zero,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
                         ),
                       ),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      children: [
+                        if (manifest.isNotEmpty)
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 4,
+                                  mainAxisSpacing: 8,
+                                  crossAxisSpacing: 8,
+                                  childAspectRatio: 1,
+                                ),
+                            itemCount: manifest.length,
+                            itemBuilder: (context, index) {
+                              final entry = manifest[index];
+                              return _StickerAssetTile(
+                                entry: entry,
+                                onTap: () async {
+                                  Navigator.pop(ctx);
+                                  await _addStickerFromAsset(
+                                    ctx,
+                                    entry,
+                                    onAddStickerLayer,
+                                  );
+                                },
+                              );
+                            },
+                          ),
+                        if (manifest.isNotEmpty) const SizedBox(height: 16),
+                        Material(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(16),
+                          clipBehavior: Clip.hardEdge,
+                          child: InkWell(
+                            onTap: () async {
+                              Navigator.pop(ctx);
+                              await _pickStickerFromDevice(
+                                ctx,
+                                onAddStickerLayer,
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 20,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.add_photo_alternate_rounded,
+                                      color: Colors.white,
+                                      size: 28,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  const Text(
+                                    'Pick from device gallery',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     ),
@@ -880,23 +1340,35 @@ Future<void> showDrawingCanvas(
   required void Function(DrawingLayer layer) onAddDrawingLayer,
 }) async {
   if (!context.mounted) return;
-  await Navigator.of(context).push<void>(
-    MaterialPageRoute(
-      builder: (ctx) => _DrawingCanvasScreen(
-        onDone: (imagePath, rect) {
-          final id = const Uuid().v4();
-          onAddDrawingLayer(
-            DrawingLayer(
-              id: id,
-              position: rect.topLeft,
-              rect: rect,
-              imagePath: imagePath,
-            ),
-          );
-        },
-      ),
+  await showGeneralDialog<void>(
+    context: context,
+    pageBuilder: (ctx, a1, a2) => _DrawingCanvasScreen(
+      onDone: (imagePath, rect) {
+        final id = const Uuid().v4();
+        onAddDrawingLayer(
+          DrawingLayer(
+            id: id,
+            position: rect.topLeft,
+            rect: rect,
+            imagePath: imagePath,
+          ),
+        );
+      },
     ),
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.2),
+    transitionDuration: const Duration(milliseconds: 250),
+    transitionBuilder: (ctx, anim1, anim2, child) {
+      return FadeTransition(opacity: anim1, child: child);
+    },
   );
+}
+
+class _Stroke {
+  final List<Offset> points;
+  final Color color;
+
+  _Stroke(this.points, this.color);
 }
 
 class _DrawingCanvasScreen extends StatefulWidget {
@@ -909,8 +1381,21 @@ class _DrawingCanvasScreen extends StatefulWidget {
 }
 
 class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
-  final List<List<Offset>> _strokes = [];
+  final List<_Stroke> _strokes = [];
   final GlobalKey _repaintKey = GlobalKey();
+  Color _activeColor = Colors.white;
+
+  static const List<Color> _drawingColors = [
+    Colors.white,
+    Colors.black,
+    Colors.red,
+    Colors.blue,
+    Colors.green,
+    Colors.yellow,
+    Colors.orange,
+    Colors.purple,
+    Colors.pink,
+  ];
 
   void _captureAndDone() async {
     final boundary =
@@ -926,10 +1411,11 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
           '${dir.path}/video_editor_drawing_${DateTime.now().millisecondsSinceEpoch}.png';
       final file = File(path);
       await file.writeAsBytes(byteData.buffer.asUint8List());
-      final w = image.width.toDouble();
-      final h = image.height.toDouble();
       if (mounted) {
-        widget.onDone(path, Rect.fromLTWH(0, 0, w, h));
+        widget.onDone(
+          path,
+          const Rect.fromLTWH(0, 0, logicalPreviewWidth, logicalPreviewHeight),
+        );
         Navigator.of(context).pop();
       }
     } catch (_) {}
@@ -937,73 +1423,200 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
+    final safeHeight = media.height - padding.top - padding.bottom;
+    final screenWidth = media.width;
+    final minBottom = 140.0;
+    final preview916Height = (screenWidth * 16 / 9).clamp(
+      0.0,
+      safeHeight - minBottom,
+    );
+
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('Draw', style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.black,
-        actions: [
-          TextButton(
-            onPressed: _strokes.isEmpty ? null : _captureAndDone,
-            child: const Text('Done', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final w = constraints.maxWidth;
-          final h = constraints.maxHeight;
-          return RepaintBoundary(
-            key: _repaintKey,
-            child: SizedBox(
-              width: w,
-              height: h,
-              child: GestureDetector(
-                onPanStart: (d) {
-                  setState(() {
-                    _strokes.add([d.localPosition]);
-                  });
-                },
-                onPanUpdate: (d) {
-                  setState(() {
-                    _strokes.last.add(d.localPosition);
-                  });
-                },
-                child: CustomPaint(
-                  size: Size(w, h),
-                  painter: _DrawingPainter(strokes: _strokes),
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // ── Video-Aligned Drawing Area ────────────────
+            Positioned(
+              top: 0,
+              left: 0,
+              width: screenWidth,
+              height: preview916Height,
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: logicalPreviewWidth,
+                  height: logicalPreviewHeight,
+                  child: RepaintBoundary(
+                    key: _repaintKey,
+                    child: Container(
+                      color: Colors.transparent,
+                      child: GestureDetector(
+                        onPanStart: (d) {
+                          setState(() {
+                            _strokes.add(
+                              _Stroke([d.localPosition], _activeColor),
+                            );
+                          });
+                        },
+                        onPanUpdate: (d) {
+                          setState(() {
+                            _strokes.last.points.add(d.localPosition);
+                          });
+                        },
+                        child: CustomPaint(
+                          size: const Size(
+                            logicalPreviewWidth,
+                            logicalPreviewHeight,
+                          ),
+                          painter: _DrawingPainter(strokes: _strokes),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          );
-        },
+
+            // ── Top Action Bar ─────────────────────
+            Positioned(
+              top: 16,
+              left: 16,
+              right: 16,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close, color: Colors.white),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      if (_strokes.isNotEmpty)
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.3),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _strokes.removeLast();
+                              });
+                            },
+                            icon: const Icon(Icons.undo, color: Colors.white),
+                          ),
+                        ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: _strokes.isEmpty
+                        ? () => Navigator.pop(context)
+                        : _captureAndDone,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      backgroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                    child: const Text(
+                      'Done',
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // ── Bottom Color Selector ─────────────────────
+            Positioned(
+              bottom: 24,
+              left: 0,
+              right: 0,
+              child: SizedBox(
+                height: 44,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _drawingColors.length,
+                  separatorBuilder: (context, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final color = _drawingColors[index];
+                    final isSelected = color == _activeColor;
+                    return GestureDetector(
+                      onTap: () => setState(() => _activeColor = color),
+                      child: Container(
+                        width: 44,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: isSelected
+                              ? Border.all(color: Colors.white, width: 3)
+                              : Border.all(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  width: 1,
+                                ),
+                          boxShadow: [
+                            if (isSelected)
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.3),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _DrawingPainter extends CustomPainter {
-  final List<List<Offset>> strokes;
+  final List<_Stroke> strokes;
 
   _DrawingPainter({required this.strokes});
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
     for (final stroke in strokes) {
-      if (stroke.length < 2) continue;
-      for (int i = 0; i < stroke.length - 1; i++) {
-        canvas.drawLine(stroke[i], stroke[i + 1], paint);
+      if (stroke.points.length < 2) continue;
+      paint.color = stroke.color;
+      for (int i = 0; i < stroke.points.length - 1; i++) {
+        canvas.drawLine(stroke.points[i], stroke.points[i + 1], paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _DrawingPainter old) => old.strokes != strokes;
+  bool shouldRepaint(covariant _DrawingPainter old) => true;
 }
 
 /// Audio tool: pick audio file, calls [onMusicSelected].
@@ -1088,7 +1701,15 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
       final dir = await getTemporaryDirectory();
       final p =
           '${dir.path}/voiceover_${DateTime.now().millisecondsSinceEpoch}.m4a';
-      await widget.recorder.start(const RecordConfig(), path: p);
+      await widget.recorder.start(
+        const RecordConfig(
+          encoder: AudioEncoder.aacLc,
+          sampleRate: 44100,
+          numChannels: 1, // mono is sufficient for voice and uses less memory
+          bitRate: 128000,
+        ),
+        path: p,
+      );
       setState(() => _isRecording = true);
     }
   }
