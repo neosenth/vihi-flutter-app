@@ -1,5 +1,4 @@
 import AVFoundation
-import AudioToolbox
 import CoreImage
 import Flutter
 import UIKit
@@ -74,70 +73,101 @@ private enum ExportProfile {
 
 // MARK: - Phase 5: Extract frame (thumbnails)
 
-private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: String, overlayPath: String?, brightness: Float, contrast: Float) -> String? {
+private func buildFrameComposition(videoPath: String) -> (AVMutableComposition, AVAsset)? {
   let videoURL = URL(fileURLWithPath: videoPath)
   guard FileManager.default.fileExists(atPath: videoPath) else { return nil }
   let asset = AVURLAsset(url: videoURL)
-  let generator = AVAssetImageGenerator(asset: asset)
-  generator.appliesPreferredTrackTransform = true
-  generator.requestedTimeToleranceBefore = .zero
-  generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
-  let time = CMTime(seconds: Double(timeMs) / 1000, preferredTimescale: 600)
-  var resultImage: CGImage?
-  let semaphore = DispatchSemaphore(value: 0)
-  generator.generateCGImagesAsynchronously(forTimes: [NSValue(time: time)]) { _, cgImage, _, _, _ in
-    resultImage = cgImage
-    semaphore.signal()
-  }
-  semaphore.wait()
-  guard let cgImage = resultImage else { return nil }
-
-  let srcW = CGFloat(cgImage.width)
-  let srcH = CGFloat(cgImage.height)
-  let scale = min(CGFloat(targetWidth) / srcW, CGFloat(targetHeight) / srcH)
-  let drawW = srcW * scale
-  let drawH = srcH * scale
-  let offsetX = (CGFloat(targetWidth) - drawW) / 2
-  let offsetY = (CGFloat(targetHeight) - drawH) / 2
-
-  let srcImage = CIImage(cgImage: cgImage)
-  let scaleTransform = CGAffineTransform(scaleX: scale, y: scale)
-  let moveTransform = CGAffineTransform(translationX: offsetX, y: offsetY)
-  let scaledImage = srcImage.transformed(by: scaleTransform.concatenating(moveTransform))
-  let blackRect = CGRect(x: 0, y: 0, width: targetWidth, height: targetHeight)
-  let blackImage = CIImage(color: CIColor(red: 0, green: 0, blue: 0)).cropped(to: blackRect)
-  var composite = scaledImage.composited(over: blackImage)
-
-  let brightnessVal = CGFloat(brightness / 100.0)
-  let contrastVal = CGFloat(contrast)
-  if let filter = CIFilter(name: "CIColorMatrix") {
-    filter.setValue(composite, forKey: kCIInputImageKey)
-    filter.setValue(CIVector(x: contrastVal, y: 0, z: 0, w: brightnessVal), forKey: "inputRVector")
-    filter.setValue(CIVector(x: 0, y: contrastVal, z: 0, w: brightnessVal), forKey: "inputGVector")
-    filter.setValue(CIVector(x: 0, y: 0, z: contrastVal, w: brightnessVal), forKey: "inputBVector")
-    filter.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
-    if let outImg = filter.outputImage { composite = outImg }
-  }
-
-  if let overlayPath = overlayPath, FileManager.default.fileExists(atPath: overlayPath),
-     let uiImage = UIImage(contentsOfFile: overlayPath), let overlayCg = uiImage.cgImage {
-    let overlayImg = CIImage(cgImage: overlayCg)
-    let overlayFlipped = overlayImg.transformed(by: CGAffineTransform(scaleX: 1, y: -1).translatedBy(x: 0, y: -CGFloat(targetHeight)))
-    composite = overlayFlipped.composited(over: composite)
-  }
-
-  let ciContext = CIContext(options: [.useSoftwareRenderer: false])
-  let renderRect = CGRect(x: 0, y: 0, width: targetWidth, height: targetHeight)
-  let cropped = composite.cropped(to: renderRect)
-  guard let cgOut = ciContext.createCGImage(cropped, from: renderRect) else {
-    try? FileManager.default.removeItem(atPath: outputPath)
-    return nil
-  }
-  guard let jpegData = UIImage(cgImage: cgOut).jpegData(compressionQuality: frameExtractJpegQuality) else {
-    try? FileManager.default.removeItem(atPath: outputPath)
+  guard let srcVideoTrack = asset.tracks(withMediaType: .video).first else { return nil }
+  let composition = AVMutableComposition()
+  guard let dstVideoTrack = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
     return nil
   }
   do {
+    try dstVideoTrack.insertTimeRange(
+      CMTimeRange(start: .zero, duration: asset.duration),
+      of: srcVideoTrack,
+      at: .zero
+    )
+    dstVideoTrack.preferredTransform = srcVideoTrack.preferredTransform
+  } catch {
+    return nil
+  }
+  return (composition, asset)
+}
+
+private func buildFrameVideoComposition(
+  composition: AVMutableComposition,
+  renderSize: CGSize,
+  overlayPath: String?,
+  brightness: Float,
+  contrast: Float
+) -> AVVideoComposition {
+  let hasOverlay = overlayPath != nil && !(overlayPath?.isEmpty ?? true)
+  let hasColorAdjustments = abs(brightness) > 0.01 || abs(contrast - 1.0) > 0.01
+  var overlayImage: CIImage?
+  if hasOverlay, let overlayPath, FileManager.default.fileExists(atPath: overlayPath),
+     let image = UIImage(contentsOfFile: overlayPath)?.cgImage {
+    let base = CIImage(cgImage: image)
+    let sx = renderSize.width / max(1.0, base.extent.width)
+    let sy = renderSize.height / max(1.0, base.extent.height)
+    overlayImage = base.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
+  }
+  let brightnessValue = CGFloat(brightness / 100.0)
+  let contrastValue = CGFloat(contrast)
+  return AVVideoComposition(asset: composition) { request in
+    var source = request.sourceImage
+    let sourceExtent = source.extent
+    let sx = renderSize.width / max(1.0, sourceExtent.width)
+    let sy = renderSize.height / max(1.0, sourceExtent.height)
+    let scale = min(sx, sy)
+    let drawW = sourceExtent.width * scale
+    let drawH = sourceExtent.height * scale
+    let offsetX = (renderSize.width - drawW) / 2
+    let offsetY = (renderSize.height - drawH) / 2
+    let normalized = source.transformed(
+      by: CGAffineTransform(translationX: -sourceExtent.origin.x, y: -sourceExtent.origin.y)
+        .scaledBy(x: scale, y: scale)
+        .translatedBy(x: offsetX / max(scale, 0.0001), y: offsetY / max(scale, 0.0001))
+    )
+    let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0))
+      .cropped(to: CGRect(origin: .zero, size: renderSize))
+    var output = normalized.composited(over: black)
+    if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
+      filter.setValue(output, forKey: kCIInputImageKey)
+      filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
+      filter.setValue(contrastValue, forKey: kCIInputContrastKey)
+      if let filtered = filter.outputImage {
+        output = filtered
+      }
+    }
+    if let overlay = overlayImage {
+      output = overlay.composited(over: output)
+    }
+    request.finish(with: output.cropped(to: CGRect(origin: .zero, size: renderSize)), context: nil)
+  }
+}
+
+private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: String, overlayPath: String?, brightness: Float, contrast: Float) -> String? {
+  guard let (composition, sourceAsset) = buildFrameComposition(videoPath: videoPath) else { return nil }
+  let generator = AVAssetImageGenerator(asset: composition)
+  generator.appliesPreferredTrackTransform = true
+  generator.requestedTimeToleranceBefore = .zero
+  generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
+  generator.videoComposition = buildFrameVideoComposition(
+    composition: composition,
+    renderSize: CGSize(width: targetWidth, height: targetHeight),
+    overlayPath: overlayPath,
+    brightness: brightness,
+    contrast: contrast
+  )
+  let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, CMTimeGetSeconds(sourceAsset.duration) - 0.001))
+  let time = CMTime(seconds: timeSec, preferredTimescale: 600)
+  do {
+    let cgOut = try generator.copyCGImage(at: time, actualTime: nil)
+    guard let jpegData = UIImage(cgImage: cgOut).jpegData(compressionQuality: frameExtractJpegQuality) else {
+      try? FileManager.default.removeItem(atPath: outputPath)
+      return nil
+    }
     try jpegData.write(to: URL(fileURLWithPath: outputPath))
     return outputPath
   } catch {
@@ -147,10 +177,8 @@ private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: Stri
 }
 
 private func extractThumbnail(videoPath: String, timeMs: Int, outputPath: String, quality: Int, maxHeight: Int, maxWidth: Int) -> String? {
-  let videoURL = URL(fileURLWithPath: videoPath)
-  guard FileManager.default.fileExists(atPath: videoPath) else { return nil }
-  let asset = AVURLAsset(url: videoURL)
-  let generator = AVAssetImageGenerator(asset: asset)
+  guard let (composition, sourceAsset) = buildFrameComposition(videoPath: videoPath) else { return nil }
+  let generator = AVAssetImageGenerator(asset: composition)
   generator.appliesPreferredTrackTransform = true
   generator.requestedTimeToleranceBefore = .zero
   generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
@@ -161,7 +189,8 @@ private func extractThumbnail(videoPath: String, timeMs: Int, outputPath: String
       generator.maximumSize = CGSize(width: w, height: h)
   }
 
-  let time = CMTime(seconds: Double(timeMs) / 1000, preferredTimescale: 600)
+  let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, CMTimeGetSeconds(sourceAsset.duration) - 0.001))
+  let time = CMTime(seconds: timeSec, preferredTimescale: 600)
   
   do {
       let cgImage = try generator.copyCGImage(at: time, actualTime: nil)
@@ -174,6 +203,11 @@ private func extractThumbnail(videoPath: String, timeMs: Int, outputPath: String
       print("Thumbnail generation failed: \(error)")
   }
   return nil
+}
+
+private enum ExportOutcome {
+  case success(path: String)
+  case error(String)
 }
 
 // MARK: - Plugin & stream handler
@@ -217,6 +251,7 @@ final class VideoExportPlugin: NSObject {
     var payload: [String: Any] = [
       "type": "telemetry",
       "platform": "ios",
+      "engine": "avcomposition",
       "stage": stage,
       "status": status,
       "deviceModel": UIDevice.current.model,
@@ -367,31 +402,6 @@ final class VideoExportPlugin: NSObject {
 
     exportQueue.async { [weak self] in
       guard let self = self else { return }
-      self.telemetry(
-        sink: sink,
-        stage: "export",
-        status: "start",
-        profile: (args["exportProfile"] as? String) ?? "ultra"
-      )
-      let runner = VideoExportRunner(
-        videoPath: resolvedVideoPath,
-        trimStartMs: trimStartMs,
-        trimEndMs: trimEndMs,
-        segments: exportSegments,
-        outputPath: outputPath,
-        overlayPath: overlayPath,
-        brightness: brightness,
-        contrast: contrast,
-        musicPath: musicPath,
-        voicePath: voicePath,
-        muteOriginal: muteOriginal,
-        muteMusic: muteMusic,
-        muteVoiceover: muteVoiceover,
-        exportProfile: exportProfile,
-        audioTracks: audioTracks,
-        eventSink: sink,
-        isCancelled: { [weak self] in self?.cancelled ?? true }
-      )
       var backgroundTask: UIBackgroundTaskIdentifier = .invalid
       DispatchQueue.main.sync {
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "video_export") { [weak self] in
@@ -406,13 +416,58 @@ final class VideoExportPlugin: NSObject {
         }
       }
 
-      let outcome = runner.run()
+      let engineTag = "avcomposition"
+      self.telemetry(
+        sink: sink,
+        stage: "export",
+        status: "start",
+        profile: (args["exportProfile"] as? String) ?? "ultra",
+        details: ["engine": engineTag]
+      )
+
+      let outcome = AVCompositionExportEngine(
+        segments: exportSegments,
+        outputPath: outputPath,
+        overlayPath: overlayPath,
+        brightness: brightness,
+        contrast: contrast,
+        musicPath: musicPath,
+        voicePath: voicePath,
+        muteOriginal: muteOriginal,
+        muteMusic: muteMusic,
+        muteVoiceover: muteVoiceover,
+        exportProfile: exportProfile,
+        audioTracks: audioTracks,
+        sink: sink,
+        isCancelled: { [weak self] in self?.cancelled ?? true }
+      ).run()
+
       if self.cancelled {
-        self.telemetry(sink: sink, stage: "export", status: "error", code: "E_CANCELLED")
+        self.telemetry(
+          sink: sink,
+          stage: "export",
+          status: "error",
+          code: "E_CANCELLED",
+          details: [
+            "engine": engineTag,
+            "segmentCount": exportSegments.count,
+            "audioTrackCount": audioTracks.count
+          ]
+        )
         sink?(["cancelled": true])
       } else if case .error(let msg) = outcome {
         let (code, message) = self.splitError(msg)
-        self.telemetry(sink: sink, stage: "export", status: "error", code: code)
+        self.telemetry(
+          sink: sink,
+          stage: "export",
+          status: "error",
+          code: code,
+          details: [
+            "engine": engineTag,
+            "segmentCount": exportSegments.count,
+            "audioTrackCount": audioTracks.count
+          ]
+        )
         sink?(["error": ["code": code, "message": message]])
       } else if case .success(let path) = outcome {
         let attrs = try? FileManager.default.attributesOfItem(atPath: path)
@@ -422,10 +477,427 @@ final class VideoExportPlugin: NSObject {
           stage: "export",
           status: "ok",
           profile: (args["exportProfile"] as? String) ?? "ultra",
-          details: ["outputBytes": bytes]
+          details: [
+            "outputBytes": bytes,
+            "engine": engineTag,
+            "segmentCount": exportSegments.count,
+            "audioTrackCount": audioTracks.count
+          ]
         )
       }
     }
+  }
+}
+
+private final class AVCompositionExportEngine {
+  let segments: [ExportSegment]
+  let outputPath: String
+  let overlayPath: String?
+  let brightness: Float
+  let contrast: Float
+  let musicPath: String?
+  let voicePath: String?
+  let muteOriginal: Bool
+  let muteMusic: Bool
+  let muteVoiceover: Bool
+  let exportProfile: ExportProfile
+  let audioTracks: [AudioTrackSpec]
+  let sink: FlutterEventSink?
+  let isCancelled: () -> Bool
+
+  init(
+    segments: [ExportSegment],
+    outputPath: String,
+    overlayPath: String?,
+    brightness: Float,
+    contrast: Float,
+    musicPath: String?,
+    voicePath: String?,
+    muteOriginal: Bool,
+    muteMusic: Bool,
+    muteVoiceover: Bool,
+    exportProfile: ExportProfile,
+    audioTracks: [AudioTrackSpec],
+    sink: FlutterEventSink?,
+    isCancelled: @escaping () -> Bool
+  ) {
+    self.segments = segments
+    self.outputPath = outputPath
+    self.overlayPath = overlayPath
+    self.brightness = brightness
+    self.contrast = contrast
+    self.musicPath = musicPath
+    self.voicePath = voicePath
+    self.muteOriginal = muteOriginal
+    self.muteMusic = muteMusic
+    self.muteVoiceover = muteVoiceover
+    self.exportProfile = exportProfile
+    self.audioTracks = audioTracks
+    self.sink = sink
+    self.isCancelled = isCancelled
+  }
+
+  func run() -> ExportOutcome {
+    let effectiveSegments = segments.filter { $0.durationMs > 0 }
+    guard !effectiveSegments.isEmpty else {
+      return .error("E_INVALID_TRIM|No valid segments provided")
+    }
+    for seg in effectiveSegments {
+      let inputUrl = URL(fileURLWithPath: seg.videoPath)
+      guard FileManager.default.fileExists(atPath: inputUrl.path) else {
+        return .error("E_NOT_FOUND|Video file not found: \(seg.videoPath)")
+      }
+    }
+
+    let trimDurationMs = effectiveSegments.reduce(0) { $0 + $1.durationMs }
+    guard trimDurationMs > 0 else {
+      return .error("E_INVALID_TRIM|Invalid trim range")
+    }
+
+    let composition = AVMutableComposition()
+    guard let dstVideoTrack = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+      return .error("E_WRITER|Failed to create video composition track")
+    }
+    var dstOriginalAudioTrack: AVMutableCompositionTrack?
+    if !muteOriginal {
+      dstOriginalAudioTrack = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
+    }
+
+    var cursor = CMTime.zero
+    for seg in effectiveSegments {
+      let asset = AVURLAsset(url: URL(fileURLWithPath: seg.videoPath))
+      guard let srcVideoTrack = asset.tracks(withMediaType: .video).first else {
+        return .error("E_NO_VIDEO_TRACK|No video track in source")
+      }
+      let start = CMTime(value: CMTimeValue(seg.trimStartMs), timescale: 1000)
+      let duration = CMTime(value: CMTimeValue(seg.durationMs), timescale: 1000)
+      guard CMTimeCompare(duration, .zero) > 0 else {
+        return .error("E_INVALID_TRIM|Invalid trim range")
+      }
+      do {
+        try dstVideoTrack.insertTimeRange(CMTimeRange(start: start, duration: duration), of: srcVideoTrack, at: cursor)
+        dstVideoTrack.preferredTransform = srcVideoTrack.preferredTransform
+        if !muteOriginal,
+           let srcAudioTrack = asset.tracks(withMediaType: .audio).first,
+           let dstAudio = dstOriginalAudioTrack {
+          try dstAudio.insertTimeRange(CMTimeRange(start: start, duration: duration), of: srcAudioTrack, at: cursor)
+        }
+      } catch {
+        return .error("E_READER|Failed reading source tracks")
+      }
+      cursor = CMTimeAdd(cursor, duration)
+    }
+
+    var audioMixInputParams: [AVMutableAudioMixInputParameters] = []
+    var appendedExternalAudio = false
+    let trimDurationTime = CMTime(value: CMTimeValue(trimDurationMs), timescale: 1000)
+
+    func appendExternalAudio(path: String?, startMs: Int, endMs: Int, volume: Float) {
+      guard let path, !path.isEmpty else { return }
+      guard FileManager.default.fileExists(atPath: path) else { return }
+      let boundedStartMs = max(0, startMs)
+      let boundedEndMs = min(max(endMs, boundedStartMs), trimDurationMs)
+      let playDurationMs = boundedEndMs - boundedStartMs
+      guard playDurationMs > 0 else { return }
+
+      let asset = AVURLAsset(url: URL(fileURLWithPath: path))
+      guard let srcAudio = asset.tracks(withMediaType: .audio).first else { return }
+      guard let dstAudio = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return }
+
+      let insertAt = CMTime(value: CMTimeValue(boundedStartMs), timescale: 1000)
+      let srcDuration = asset.duration
+      let maxCopy = CMTimeMinimum(srcDuration, CMTime(value: CMTimeValue(playDurationMs), timescale: 1000))
+      guard CMTimeCompare(maxCopy, .zero) > 0 else { return }
+
+      do {
+        try dstAudio.insertTimeRange(CMTimeRange(start: .zero, duration: maxCopy), of: srcAudio, at: insertAt)
+        let params = AVMutableAudioMixInputParameters(track: dstAudio)
+        params.setVolume(max(0, volume), at: insertAt)
+        audioMixInputParams.append(params)
+        appendedExternalAudio = true
+      } catch {
+        return
+      }
+    }
+
+    if !muteMusic {
+      appendExternalAudio(path: musicPath, startMs: 0, endMs: trimDurationMs, volume: 1.0)
+    }
+    if !muteVoiceover {
+      appendExternalAudio(path: voicePath, startMs: 0, endMs: trimDurationMs, volume: 1.0)
+    }
+    for track in audioTracks where !track.muted {
+      appendExternalAudio(
+        path: track.path,
+        startMs: track.startMs,
+        endMs: track.endMs,
+        volume: track.volume
+      )
+    }
+
+    if !muteOriginal, let originalTrack = dstOriginalAudioTrack {
+      let params = AVMutableAudioMixInputParameters(track: originalTrack)
+      params.setVolume(1.0, at: .zero)
+      audioMixInputParams.append(params)
+    }
+
+    let requestedAnyAudio =
+      (!muteOriginal) ||
+      (!muteMusic && musicPath != nil && !(musicPath?.isEmpty ?? true)) ||
+      (!muteVoiceover && voicePath != nil && !(voicePath?.isEmpty ?? true)) ||
+      audioTracks.contains { !$0.muted && !$0.path.isEmpty && $0.endMs > $0.startMs && $0.startMs < trimDurationMs }
+    let hasOriginalAudio = !muteOriginal && !composition.tracks(withMediaType: .audio).isEmpty
+    if requestedAnyAudio && !(hasOriginalAudio || appendedExternalAudio) {
+      return .error("E_AUDIO|Failed to produce audio track")
+    }
+
+    guard CMTimeCompare(composition.duration, .zero) > 0 else {
+      return .error("E_NO_VIDEO_TRACK|No video track in source")
+    }
+
+    let hasOverlay = overlayPath != nil && !(overlayPath?.isEmpty ?? true)
+    let hasColorAdjustments = abs(brightness) > 0.01 || abs(contrast - 1.0) > 0.01
+    var videoComposition: AVVideoComposition?
+    if hasOverlay || hasColorAdjustments {
+      let renderSize = CGSize(width: exportProfile.outputWidth, height: exportProfile.outputHeight)
+      var overlayImage: CIImage?
+      if hasOverlay, let overlayPath, FileManager.default.fileExists(atPath: overlayPath),
+         let image = UIImage(contentsOfFile: overlayPath)?.cgImage {
+        let base = CIImage(cgImage: image)
+        let sx = renderSize.width / max(1.0, base.extent.width)
+        let sy = renderSize.height / max(1.0, base.extent.height)
+        overlayImage = base.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
+      }
+      let brightnessValue = CGFloat(brightness / 100.0)
+      let contrastValue = CGFloat(contrast)
+      let composedAsset = composition
+      let vc = AVVideoComposition(asset: composedAsset) { request in
+        var source = request.sourceImage
+        let sourceExtent = source.extent
+        let sx = renderSize.width / max(1.0, sourceExtent.width)
+        let sy = renderSize.height / max(1.0, sourceExtent.height)
+        let scale = min(sx, sy)
+        let drawW = sourceExtent.width * scale
+        let drawH = sourceExtent.height * scale
+        let offsetX = (renderSize.width - drawW) / 2
+        let offsetY = (renderSize.height - drawH) / 2
+        let normalized = source.transformed(
+          by: CGAffineTransform(translationX: -sourceExtent.origin.x, y: -sourceExtent.origin.y)
+            .scaledBy(x: scale, y: scale)
+            .translatedBy(x: offsetX / max(scale, 0.0001), y: offsetY / max(scale, 0.0001))
+        )
+        let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0))
+          .cropped(to: CGRect(origin: .zero, size: renderSize))
+        var output = normalized.composited(over: black)
+        if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
+          filter.setValue(output, forKey: kCIInputImageKey)
+          filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
+          filter.setValue(contrastValue, forKey: kCIInputContrastKey)
+          if let filtered = filter.outputImage {
+            output = filtered
+          }
+        }
+        if let overlay = overlayImage {
+          output = overlay.composited(over: output)
+        }
+        request.finish(with: output.cropped(to: CGRect(origin: .zero, size: renderSize)), context: nil)
+      }
+      videoComposition = vc
+    }
+
+    let outUrl = URL(fileURLWithPath: outputPath)
+    try? FileManager.default.removeItem(at: outUrl)
+
+    guard let reader = try? AVAssetReader(asset: composition) else {
+      return .error("E_READER|Could not create asset reader")
+    }
+    let videoTracks = composition.tracks(withMediaType: .video)
+    guard !videoTracks.isEmpty else {
+      return .error("E_NO_VIDEO_TRACK|No video track in source")
+    }
+    let videoOutputSettings: [String: Any] = [
+      kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+    ]
+    let videoOutput = AVAssetReaderVideoCompositionOutput(
+      videoTracks: videoTracks,
+      videoSettings: videoOutputSettings
+    )
+    if let videoComposition {
+      videoOutput.videoComposition = videoComposition
+    }
+    guard reader.canAdd(videoOutput) else {
+      return .error("E_READER_START|Could not configure video reader output")
+    }
+    reader.add(videoOutput)
+
+    var audioOutput: AVAssetReaderAudioMixOutput?
+    if !composition.tracks(withMediaType: .audio).isEmpty {
+      let out = AVAssetReaderAudioMixOutput(audioTracks: composition.tracks(withMediaType: .audio), audioSettings: nil)
+      if !audioMixInputParams.isEmpty {
+        let mix = AVMutableAudioMix()
+        mix.inputParameters = audioMixInputParams
+        out.audioMix = mix
+      }
+      if reader.canAdd(out) {
+        reader.add(out)
+        audioOutput = out
+      }
+    }
+    reader.timeRange = CMTimeRange(start: .zero, duration: trimDurationTime)
+
+    guard let writer = try? AVAssetWriter(outputURL: outUrl, fileType: .mp4) else {
+      return .error("E_WRITER|Could not create asset writer")
+    }
+    let videoSettings: [String: Any] = [
+      AVVideoCodecKey: AVVideoCodecType.h264,
+      AVVideoWidthKey: exportProfile.outputWidth,
+      AVVideoHeightKey: exportProfile.outputHeight,
+      AVVideoCompressionPropertiesKey: [
+        AVVideoAverageBitRateKey: exportProfile.bitrate,
+        AVVideoExpectedSourceFrameRateKey: exportProfile.frameRate
+      ]
+    ]
+    let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+    videoInput.expectsMediaDataInRealTime = false
+    guard writer.canAdd(videoInput) else {
+      return .error("E_WRITER_INPUT|Video writer input could not be added")
+    }
+    writer.add(videoInput)
+
+    var audioInput: AVAssetWriterInput?
+    if audioOutput != nil {
+      let audioSettings: [String: Any] = [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: audioSampleRate,
+        AVNumberOfChannelsKey: audioChannels,
+        AVEncoderBitRateKey: aacBitRate
+      ]
+      let inAudio = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
+      inAudio.expectsMediaDataInRealTime = false
+      if writer.canAdd(inAudio) {
+        writer.add(inAudio)
+        audioInput = inAudio
+      }
+    }
+
+    guard writer.startWriting() else {
+      return .error("E_WRITER|Could not start asset writer")
+    }
+    guard reader.startReading() else {
+      writer.cancelWriting()
+      return .error("E_READER_START|Could not start asset reader")
+    }
+    writer.startSession(atSourceTime: .zero)
+
+    let writeQueue = DispatchQueue(label: "com.neosenth.vihi.avcomposition.writer")
+    let completionGroup = DispatchGroup()
+    var writeError: String?
+    var videoDone = false
+    var audioDone = (audioOutput == nil || audioInput == nil)
+    let durationSec = max(0.001, Double(trimDurationMs) / 1000.0)
+
+    completionGroup.enter()
+    videoInput.requestMediaDataWhenReady(on: writeQueue) {
+      while videoInput.isReadyForMoreMediaData {
+        if self.isCancelled() {
+          writeError = "E_CANCELLED|Export cancelled"
+          videoInput.markAsFinished()
+          videoDone = true
+          completionGroup.leave()
+          return
+        }
+        guard let sample = videoOutput.copyNextSampleBuffer() else {
+          videoInput.markAsFinished()
+          videoDone = true
+          completionGroup.leave()
+          return
+        }
+        let pts = CMSampleBufferGetPresentationTimeStamp(sample)
+        let progress = max(0.0, min(1.0, CMTimeGetSeconds(pts) / durationSec))
+        self.sink?(["progress": progress])
+        if !videoInput.append(sample) {
+          writeError = "E_WRITER_APPEND|Failed to append video sample"
+          videoInput.markAsFinished()
+          videoDone = true
+          completionGroup.leave()
+          return
+        }
+      }
+    }
+
+    if let audioOutput, let audioInput {
+      completionGroup.enter()
+      audioInput.requestMediaDataWhenReady(on: writeQueue) {
+        while audioInput.isReadyForMoreMediaData {
+          if self.isCancelled() {
+            writeError = "E_CANCELLED|Export cancelled"
+            audioInput.markAsFinished()
+            audioDone = true
+            completionGroup.leave()
+            return
+          }
+          guard let sample = audioOutput.copyNextSampleBuffer() else {
+            audioInput.markAsFinished()
+            audioDone = true
+            completionGroup.leave()
+            return
+          }
+          if !audioInput.append(sample) {
+            writeError = "E_AUDIO_APPEND|Failed to append audio sample"
+            audioInput.markAsFinished()
+            audioDone = true
+            completionGroup.leave()
+            return
+          }
+        }
+      }
+    }
+
+    while !(videoDone && audioDone) {
+      if isCancelled() {
+        writeError = "E_CANCELLED|Export cancelled"
+        break
+      }
+      usleep(50_000)
+    }
+    completionGroup.wait()
+
+    if let writeError {
+      reader.cancelReading()
+      writer.cancelWriting()
+      return .error(writeError)
+    }
+    if reader.status == .failed {
+      writer.cancelWriting()
+      return .error("E_READER|\(reader.error?.localizedDescription ?? "Reader failed")")
+    }
+
+    let finishSem = DispatchSemaphore(value: 0)
+    writer.finishWriting {
+      finishSem.signal()
+    }
+    finishSem.wait()
+
+    if writer.status != .completed {
+      return .error("E_WRITER|\(writer.error?.localizedDescription ?? "Export failed")")
+    }
+    let attrs = try? FileManager.default.attributesOfItem(atPath: outputPath)
+    let bytes = (attrs?[.size] as? NSNumber)?.intValue ?? 0
+    if bytes <= 0 {
+      return .error("E_OUTPUT_INVALID|Output file is missing or empty")
+    }
+    sink?([
+      "type": "telemetry",
+      "platform": "ios",
+      "stage": "audio",
+      "status": "ok",
+      "engine": "avcomposition",
+      "strategy": muteOriginal ? "muted" : "avcomposition_native",
+      "fallbackAttempted": "none",
+      "fallbackResult": "none",
+    ])
+    sink?(["path": outputPath])
+    return .success(path: outputPath)
   }
 }
 
@@ -444,714 +916,5 @@ final class VideoExportProgressStreamHandler: NSObject, FlutterStreamHandler {
   func onCancel(withArguments arguments: Any?) -> FlutterError? {
     plugin.setEventSink(nil)
     return nil
-  }
-}
-
-// MARK: - Audio pipeline (Phase 4.8)
-
-private struct AudioSegment {
-  let data: Data
-  let sampleRate: Int
-  let channelCount: Int
-}
-
-private func decodeAudioToPcm(assetURL: URL, startSeconds: Double, durationSeconds: Double, isCancelled: () -> Bool) -> AudioSegment? {
-  let asset = AVURLAsset(url: assetURL)
-  guard let track = asset.tracks(withMediaType: .audio).first else { return nil }
-  let startTime = CMTime(seconds: startSeconds, preferredTimescale: 600)
-  let timeRange = CMTimeRange(start: startTime, duration: CMTime(seconds: durationSeconds, preferredTimescale: 600))
-  guard let reader = try? AVAssetReader(asset: asset) else { return nil }
-  reader.timeRange = timeRange
-  let outputSettings: [String: Any] = [
-    AVFormatIDKey: kAudioFormatLinearPCM,
-    AVLinearPCMIsBigEndianKey: false,
-    AVLinearPCMIsFloatKey: false,
-    AVLinearPCMBitDepthKey: 16,
-    "AVLinearPCMIsNonInterleaved": false
-  ]
-  let output = AVAssetReaderTrackOutput(track: track, outputSettings: outputSettings)
-  reader.add(output)
-  guard reader.startReading() else { return nil }
-  var chunks = Data()
-  var sampleRate: Int = 44100
-  var channelCount: Int = 2
-  while let sampleBuffer = output.copyNextSampleBuffer(), !isCancelled() {
-    guard let formatDesc = CMSampleBufferGetFormatDescription(sampleBuffer) else { continue }
-    let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(formatDesc)
-    guard let basic = asbd?.pointee else { continue }
-    sampleRate = Int(basic.mSampleRate)
-    channelCount = Int(basic.mChannelsPerFrame)
-    guard let block = CMSampleBufferGetDataBuffer(sampleBuffer) else { continue }
-    var length = 0
-    var dataPtr: UnsafeMutablePointer<Int8>?
-    guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &length, dataPointerOut: &dataPtr) == noErr,
-          let ptr = dataPtr, length > 0 else { continue }
-    chunks.append(Data(bytes: ptr, count: length))
-  }
-  guard chunks.count > 0 else { return nil }
-  return AudioSegment(data: chunks, sampleRate: sampleRate, channelCount: channelCount)
-}
-
-private func resampleAndMix(
-  segments: [AudioSegment],
-  volumes: [Float],
-  durationSeconds: Double,
-  isCancelled: () -> Bool,
-  offsetsSeconds: [Double] = []
-) -> Data? {
-  let outFrames = Int(durationSeconds * Double(audioSampleRate)) * audioChannels
-  let outBytes = outFrames * 2
-  var mix = Data(count: outBytes)
-  mix.withUnsafeMutableBytes { mixPtr in
-    guard let base = mixPtr.baseAddress?.assumingMemoryBound(to: Int16.self) else { return }
-    for (idx, seg) in segments.enumerated() {
-      if isCancelled() { return }
-      let vol = (idx < volumes.count) ? min(1.0, max(0, Double(volumes[idx]))) : 1.0
-      if vol <= 0 { continue }
-      let offsetSec = idx < offsetsSeconds.count ? max(0, offsetsSeconds[idx]) : 0
-      let offsetFrames = Int(offsetSec * Double(audioSampleRate))
-      let inRate = seg.sampleRate
-      let inCh = seg.channelCount
-      let inFramesTotal = seg.data.count / (2 * inCh)
-      let outFramesStereo = outFrames / audioChannels
-      seg.data.withUnsafeBytes { inPtr in
-        guard let inBase = inPtr.baseAddress?.assumingMemoryBound(to: Int16.self) else { return }
-        for f in 0..<outFramesStereo {
-          if f < offsetFrames { continue }
-          let outFrameAfterOffset = f - offsetFrames
-          let tSec = Double(f) / Double(audioSampleRate)
-          if tSec >= durationSeconds { break }
-          let inFrameIdx = Int((Double(outFrameAfterOffset) * Double(inRate)) / Double(audioSampleRate))
-          if inFrameIdx >= inFramesTotal { break }
-          let inIdx = inFrameIdx * inCh
-          var left: Int32
-          var right: Int32
-          if inCh == 1 {
-            let s = Int32(inBase[inIdx])
-            left = s
-            right = s
-          } else {
-            left = Int32(inBase[inIdx])
-            right = inCh >= 2 ? Int32(inBase[inIdx + 1]) : left
-          }
-          let pos = f * audioChannels
-          let curL = Int32(base[pos])
-          let curR = Int32(base[pos + 1])
-          base[pos] = Int16(clamping: curL + Int32(Double(left) * vol))
-          base[pos + 1] = Int16(clamping: curR + Int32(Double(right) * vol))
-        }
-      }
-    }
-  }
-  return mix
-}
-
-private func encodePcmToAac(pcmData: Data, durationSeconds: Double, isCancelled: () -> Bool) -> [(CMSampleBuffer, CMTime)]? {
-  var inputDesc = AudioStreamBasicDescription(
-    mSampleRate: Float64(audioSampleRate),
-    mFormatID: kAudioFormatLinearPCM,
-    mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
-    mBytesPerPacket: UInt32(audioChannels * 2),
-    mFramesPerPacket: 1,
-    mBytesPerFrame: UInt32(audioChannels * 2),
-    mChannelsPerFrame: UInt32(audioChannels),
-    mBitsPerChannel: 16,
-    mReserved: 0
-  )
-  var outputDesc = AudioStreamBasicDescription(
-    mSampleRate: Float64(audioSampleRate),
-    mFormatID: kAudioFormatMPEG4AAC,
-    mFormatFlags: 0,
-    mBytesPerPacket: 0,
-    mFramesPerPacket: 1024,
-    mBytesPerFrame: 0,
-    mChannelsPerFrame: UInt32(audioChannels),
-    mBitsPerChannel: 0,
-    mReserved: 0
-  )
-  var converter: AudioConverterRef?
-  guard AudioConverterNew(&inputDesc, &outputDesc, &converter) == noErr, let conv = converter else { return nil }
-  defer { AudioConverterDispose(conv) }
-
-  var cookieSize: UInt32 = 0
-  AudioConverterGetPropertyInfo(conv, kAudioConverterCompressionMagicCookie, &cookieSize, nil)
-  var cookie = [UInt8](repeating: 0, count: Int(cookieSize))
-  if cookieSize > 0 {
-    AudioConverterGetProperty(conv, kAudioConverterCompressionMagicCookie, &cookieSize, &cookie)
-  }
-
-  let bytesPerInputPacket = 1024 * (audioChannels * 2)
-  var offset = 0
-  var presentationTime = CMTime.zero
-  let ptsIncrement = CMTime(value: 1024, timescale: CMTimeScale(audioSampleRate))
-  var result: [(CMSampleBuffer, CMTime)] = []
-
-  var maxOutSize: UInt32 = 768
-  var propSize = UInt32(MemoryLayout<UInt32>.size)
-  AudioConverterGetProperty(conv, kAudioConverterPropertyMaximumOutputPacketSize, &propSize, &maxOutSize)
-
-  while offset + bytesPerInputPacket <= pcmData.count, !isCancelled() {
-    let inChunk = pcmData.subdata(in: offset..<(offset + bytesPerInputPacket))
-    offset += bytesPerInputPacket
-    var outData = Data(count: Int(maxOutSize))
-    var outSize = UInt32(maxOutSize)
-    let status = inChunk.withUnsafeBytes { inPtr in
-      outData.withUnsafeMutableBytes { outPtr in
-        AudioConverterConvertBuffer(conv, UInt32(bytesPerInputPacket), UnsafeMutableRawPointer(mutating: inPtr.baseAddress!), &outSize, outPtr.baseAddress!)
-      }
-    }
-    if status != noErr { break }
-    if outSize == 0 { break }
-    outData = outData.prefix(Int(outSize))
-    var formatDesc: CMFormatDescription?
-    var asbdCopy = outputDesc
-    CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: &asbdCopy, layoutSize: 0, layout: nil, magicCookieSize: Int(cookieSize), magicCookie: &cookie, extensions: nil, formatDescriptionOut: &formatDesc)
-    guard let format = formatDesc else { break }
-    var blockBuffer: CMBlockBuffer?
-    outData.withUnsafeBytes { ptr in
-      guard let base = ptr.baseAddress else { return }
-      CMBlockBufferCreateWithMemoryBlock(allocator: kCFAllocatorDefault, memoryBlock: nil, blockLength: outData.count, blockAllocator: kCFAllocatorDefault, customBlockSource: nil, offsetToData: 0, dataLength: outData.count, flags: 0, blockBufferOut: &blockBuffer)
-      CMBlockBufferReplaceDataBytes(with: base, blockBuffer: blockBuffer!, offsetIntoDestination: 0, dataLength: outData.count)
-    }
-    guard let block = blockBuffer else { break }
-    var sampleBuffer: CMSampleBuffer?
-    var timing = CMSampleTimingInfo(duration: ptsIncrement, presentationTimeStamp: presentationTime, decodeTimeStamp: .invalid)
-    var sampleSize = Int(outSize)
-    CMSampleBufferCreate(allocator: kCFAllocatorDefault, dataBuffer: block, dataReady: true, makeDataReadyCallback: nil, refcon: nil, formatDescription: format, sampleCount: 1, sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 1, sampleSizeArray: &sampleSize, sampleBufferOut: &sampleBuffer)
-    if let sb = sampleBuffer {
-      result.append((sb, presentationTime))
-    }
-    presentationTime = CMTimeAdd(presentationTime, ptsIncrement)
-  }
-  return result.isEmpty ? nil : result
-}
-
-// MARK: - Export runner
-
-private enum ExportOutcome {
-  case success(path: String)
-  case error(String)
-}
-
-private final class VideoExportRunner {
-  let videoPath: String
-  let trimStartMs: Int
-  let trimEndMs: Int
-  let segments: [ExportSegment]
-  let outputPath: String
-  let overlayPath: String?
-  let brightness: Float
-  let contrast: Float
-  let musicPath: String?
-  let voicePath: String?
-  let muteOriginal: Bool
-  let muteMusic: Bool
-  let muteVoiceover: Bool
-  let exportProfile: ExportProfile
-  let audioTracks: [AudioTrackSpec]
-  let eventSink: FlutterEventSink?
-  let isCancelled: () -> Bool
-
-  private var outputWidth: Int { exportProfile.outputWidth }
-  private var outputHeight: Int { exportProfile.outputHeight }
-  private var outputBitrate: Int { exportProfile.bitrate }
-  private var outputFrameRate: Int { exportProfile.frameRate }
-
-  private func fail(_ code: String, _ message: String) -> String {
-    return "\(code)|\(message)"
-  }
-
-  init(videoPath: String, trimStartMs: Int, trimEndMs: Int, segments: [ExportSegment], outputPath: String,
-       overlayPath: String?, brightness: Float, contrast: Float,
-       musicPath: String?, voicePath: String?, muteOriginal: Bool, muteMusic: Bool, muteVoiceover: Bool,
-       exportProfile: ExportProfile,
-       audioTracks: [AudioTrackSpec] = [],
-       eventSink: FlutterEventSink?, isCancelled: @escaping () -> Bool) {
-    self.videoPath = videoPath
-    self.trimStartMs = max(0, trimStartMs)
-    self.trimEndMs = max(trimStartMs, trimEndMs)
-    if segments.isEmpty {
-      self.segments = [
-        ExportSegment(
-          videoPath: videoPath,
-          trimStartMs: max(0, trimStartMs),
-          trimEndMs: max(trimStartMs, trimEndMs)
-        )
-      ]
-    } else {
-      self.segments = segments.filter { !$0.videoPath.isEmpty }.map {
-        ExportSegment(
-          videoPath: $0.videoPath,
-          trimStartMs: max(0, $0.trimStartMs),
-          trimEndMs: max(max(0, $0.trimStartMs), $0.trimEndMs)
-        )
-      }
-    }
-    self.outputPath = outputPath
-    self.overlayPath = overlayPath
-    self.brightness = brightness
-    self.contrast = contrast
-    self.musicPath = musicPath
-    self.voicePath = voicePath
-    self.muteOriginal = muteOriginal
-    self.muteMusic = muteMusic
-    self.muteVoiceover = muteVoiceover
-    self.exportProfile = exportProfile
-    self.audioTracks = audioTracks
-    self.eventSink = eventSink
-    self.isCancelled = isCancelled
-  }
-
-  func run() -> ExportOutcome {
-    let runStartMs = Int(Date().timeIntervalSince1970 * 1000)
-    func telemetry(
-      stage: String,
-      status: String,
-      code: String? = nil,
-      details: [String: Any] = [:]
-    ) {
-      var payload: [String: Any] = [
-        "type": "telemetry",
-        "platform": "ios",
-        "stage": stage,
-        "status": status,
-        "profile": {
-          switch exportProfile {
-          case .ultra: return "ultra"
-          case .balanced: return "balanced"
-          case .safe: return "safe"
-          }
-        }(),
-        "elapsedMs": Int(Date().timeIntervalSince1970 * 1000) - runStartMs
-      ]
-      if let code, !code.isEmpty { payload["code"] = code }
-      details.forEach { payload[$0.key] = $0.value }
-      DispatchQueue.main.async { self.eventSink?(payload) }
-    }
-
-    telemetry(stage: "export", status: "start")
-    let effectiveSegments = segments.filter { $0.durationMs > 0 }
-    guard !effectiveSegments.isEmpty else { return .error(fail("E_INVALID_TRIM", "Invalid trim range")) }
-    for seg in effectiveSegments where !FileManager.default.fileExists(atPath: seg.videoPath) {
-      return .error(fail("E_NOT_FOUND", "Video file not found"))
-    }
-    let trimDurationMs = effectiveSegments.reduce(0) { $0 + $1.durationMs }
-    guard trimDurationMs > 0 else { return .error(fail("E_INVALID_TRIM", "Invalid trim range")) }
-
-    let outputURL = URL(fileURLWithPath: outputPath)
-    if FileManager.default.fileExists(atPath: outputPath) {
-      try? FileManager.default.removeItem(at: outputURL)
-    }
-
-    guard let writer = try? AVAssetWriter(outputURL: outputURL, fileType: .mp4) else {
-      return .error(fail("E_WRITER", "Could not create asset writer"))
-    }
-
-    let videoSettings: [String: Any] = [
-      AVVideoCodecKey: AVVideoCodecType.h264,
-      AVVideoWidthKey: outputWidth,
-      AVVideoHeightKey: outputHeight,
-      AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: outputBitrate,
-        AVVideoExpectedSourceFrameRateKey: outputFrameRate
-      ]
-    ]
-    let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
-    videoInput.expectsMediaDataInRealTime = false
-    guard writer.canAdd(videoInput) else {
-      return .error(fail("E_WRITER_INPUT", "Video writer input could not be added"))
-    }
-    writer.add(videoInput)
-
-    let needOriginal = !muteOriginal
-    let needMusic = (musicPath != nil && !musicPath!.isEmpty && !muteMusic)
-    let needVoice = (voicePath != nil && !voicePath!.isEmpty && !muteVoiceover)
-    let hasExtraTracks = !audioTracks.isEmpty
-    let hasAnyAudio = needOriginal || needMusic || needVoice || hasExtraTracks
-    var audioSamples: [(CMSampleBuffer, CMTime)] = []
-    var audioInput: AVAssetWriterInput?
-
-    if hasAnyAudio {
-      let trimDurationSec = Double(trimDurationMs) / 1000
-      var mixSegments: [AudioSegment] = []
-      var volumes: [Float] = []
-      var offsetsSeconds: [Double] = []
-      if needOriginal {
-        if let originalTimeline = buildOriginalTimelineAudio(segments: effectiveSegments) {
-          mixSegments.append(originalTimeline)
-          volumes.append(1)
-          offsetsSeconds.append(0)
-        }
-      }
-      if needMusic, let path = musicPath, FileManager.default.fileExists(atPath: path), !isCancelled() {
-        let url = URL(fileURLWithPath: path)
-        if let seg = decodeAudioToPcm(assetURL: url, startSeconds: 0, durationSeconds: trimDurationSec, isCancelled: isCancelled) {
-          mixSegments.append(seg)
-          volumes.append(1)
-          offsetsSeconds.append(0)
-        }
-      }
-      if needVoice, let path = voicePath, FileManager.default.fileExists(atPath: path), !isCancelled() {
-        let url = URL(fileURLWithPath: path)
-        if let seg = decodeAudioToPcm(assetURL: url, startSeconds: 0, durationSeconds: trimDurationSec, isCancelled: isCancelled) {
-          mixSegments.append(seg)
-          volumes.append(1)
-          offsetsSeconds.append(0)
-        }
-      }
-      
-      // Phase 4.5: Multi-track audio mixing
-      for track in audioTracks {
-        if isCancelled() { break }
-        if track.muted { continue }
-        if track.startMs >= trimDurationMs { continue }
-        let trackDurationMs = max(0, track.endMs - track.startMs)
-        guard trackDurationMs > 0 else { continue }
-        
-        // Decode the file from source start; timeline placement is handled by offsetsSeconds in mixing.
-        
-        let url = URL(fileURLWithPath: track.path)
-        guard FileManager.default.fileExists(atPath: track.path) else { continue }
-        
-        if let seg = decodeAudioToPcm(assetURL: url, startSeconds: 0, durationSeconds: Double(trackDurationMs) / 1000.0, isCancelled: isCancelled) {
-          mixSegments.append(AudioSegment(data: seg.data, sampleRate: seg.sampleRate, channelCount: seg.channelCount))
-          volumes.append(track.volume)
-          offsetsSeconds.append(Double(track.startMs) / 1000.0)
-        }
-      }
-
-      if !mixSegments.isEmpty, !isCancelled(),
-         let mixed = resampleAndMix(
-           segments: mixSegments,
-           volumes: volumes,
-           durationSeconds: trimDurationSec,
-           isCancelled: isCancelled,
-           offsetsSeconds: offsetsSeconds
-         ),
-         let encoded = encodePcmToAac(pcmData: mixed, durationSeconds: trimDurationSec, isCancelled: isCancelled), !encoded.isEmpty {
-        audioSamples = encoded
-        let audioSettings: [String: Any] = [
-          AVFormatIDKey: kAudioFormatMPEG4AAC,
-          AVSampleRateKey: audioSampleRate,
-          AVNumberOfChannelsKey: audioChannels,
-          AVEncoderBitRateKey: aacBitRate
-        ]
-        audioInput = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
-        audioInput?.expectsMediaDataInRealTime = false
-        if let audioInput, writer.canAdd(audioInput) {
-          writer.add(audioInput)
-        } else {
-          audioInput = nil
-          audioSamples.removeAll()
-        }
-      }
-      if hasAnyAudio && audioSamples.isEmpty {
-        return .error(fail("E_AUDIO", "Failed to produce audio track"))
-      }
-    }
-
-    let pixelBufferAttributes: [String: Any] = [
-      kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
-      kCVPixelBufferWidthKey as String: outputWidth,
-      kCVPixelBufferHeightKey as String: outputHeight
-    ]
-    let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-      assetWriterInput: videoInput,
-      sourcePixelBufferAttributes: pixelBufferAttributes
-    )
-
-    writer.startWriting()
-    writer.startSession(atSourceTime: .zero)
-
-    let ciContext = CIContext(options: [.useSoftwareRenderer: false])
-    var overlayImage: CIImage?
-    if let overlayPath = overlayPath, FileManager.default.fileExists(atPath: overlayPath),
-       let uiImage = UIImage(contentsOfFile: overlayPath),
-       let cgImage = uiImage.cgImage {
-      overlayImage = CIImage(cgImage: cgImage)
-    }
-
-    let totalDurationSec = Double(trimDurationMs) / 1000
-    var lastProgressReport: Double = 0
-    let finished = DispatchSemaphore(value: 0)
-    var finalOutcome: ExportOutcome = .error(fail("E_UNKNOWN", "Unknown"))
-    var audioIndex = 0
-    var segmentTimelineOffsetSec: Double = 0
-    let minVideoFrameStep = 1.0 / 60000.0
-    var lastVideoPtsSec = -1.0
-    let readerOutputSettings: [String: Any] = [
-      kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
-    ]
-
-    for seg in effectiveSegments where !isCancelled() {
-      telemetry(
-        stage: "segment",
-        status: "start",
-        details: [
-          "pathHash": seg.videoPath.hashValue,
-          "startMs": seg.trimStartMs,
-          "endMs": seg.trimEndMs
-        ]
-      )
-      let videoURL = URL(fileURLWithPath: seg.videoPath)
-      let asset = AVURLAsset(url: videoURL)
-      guard let track = asset.tracks(withMediaType: .video).first else {
-        audioInput?.markAsFinished()
-        videoInput.markAsFinished()
-        writer.cancelWriting()
-        try? FileManager.default.removeItem(at: outputURL)
-        return .error(fail("E_NO_VIDEO_TRACK", "No video track"))
-      }
-      guard let reader = try? AVAssetReader(asset: asset) else {
-        audioInput?.markAsFinished()
-        videoInput.markAsFinished()
-        writer.cancelWriting()
-        try? FileManager.default.removeItem(at: outputURL)
-        return .error(fail("E_READER", "Could not create asset reader"))
-      }
-      let trimStart = CMTime(seconds: Double(seg.trimStartMs) / 1000, preferredTimescale: 600)
-      let trimDuration = CMTime(seconds: Double(seg.durationMs) / 1000, preferredTimescale: 600)
-      let trackTransform = track.preferredTransform
-      reader.timeRange = CMTimeRange(start: trimStart, duration: trimDuration)
-      let trackOutput = AVAssetReaderTrackOutput(track: track, outputSettings: readerOutputSettings)
-      reader.add(trackOutput)
-      guard reader.startReading() else {
-        audioInput?.markAsFinished()
-        videoInput.markAsFinished()
-        writer.cancelWriting()
-        try? FileManager.default.removeItem(at: outputURL)
-        return .error(fail("E_READER_START", "Could not start asset reader"))
-      }
-
-      while !isCancelled() {
-        guard videoInput.isReadyForMoreMediaData else {
-          Thread.sleep(forTimeInterval: 0.01)
-          continue
-        }
-        var reachedSegmentEnd = false
-        autoreleasepool {
-          guard let sampleBuffer = trackOutput.copyNextSampleBuffer() else {
-            reachedSegmentEnd = true
-            return
-          }
-          let presentationTime = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
-          let frameTime = CMTimeGetSeconds(presentationTime) - CMTimeGetSeconds(trimStart)
-          if frameTime < 0 { return }
-
-          guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-          guard let processed = self.processFrame(
-            source: pixelBuffer,
-            trackTransform: trackTransform,
-            overlay: overlayImage,
-            brightness: self.brightness,
-            contrast: self.contrast,
-            context: ciContext
-          ) else { return }
-
-          var timelineTime = segmentTimelineOffsetSec + frameTime
-          if timelineTime <= lastVideoPtsSec {
-            timelineTime = lastVideoPtsSec + minVideoFrameStep
-          }
-          lastVideoPtsSec = timelineTime
-          let outTime = CMTime(seconds: timelineTime, preferredTimescale: 60000)
-          while let audioIn = audioInput, audioIndex < audioSamples.count, CMTimeCompare(audioSamples[audioIndex].1, outTime) <= 0 {
-            while !audioIn.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.005) }
-            if !audioIn.append(audioSamples[audioIndex].0) {
-              audioInput?.markAsFinished()
-              videoInput.markAsFinished()
-              writer.cancelWriting()
-              try? FileManager.default.removeItem(at: outputURL)
-              finalOutcome = .error(fail("E_AUDIO_APPEND", "Failed to append audio sample"))
-              return
-            }
-            audioIndex += 1
-          }
-          if !adaptor.append(processed, withPresentationTime: outTime) {
-            audioInput?.markAsFinished()
-            videoInput.markAsFinished()
-            writer.cancelWriting()
-            try? FileManager.default.removeItem(at: outputURL)
-            finalOutcome = .error(fail("E_WRITER_APPEND", "Failed to append frame"))
-            return
-          }
-          let progress = min(1.0, timelineTime / totalDurationSec)
-          if progress - lastProgressReport >= 0.01 {
-            lastProgressReport = progress
-            DispatchQueue.main.async { self.eventSink?(["progress": progress]) }
-          }
-        }
-        if reachedSegmentEnd { break }
-        if case .error = finalOutcome { return finalOutcome }
-      }
-      if reader.status == .failed {
-        audioInput?.markAsFinished()
-        videoInput.markAsFinished()
-        writer.cancelWriting()
-        try? FileManager.default.removeItem(at: outputURL)
-        telemetry(stage: "segment", status: "error", code: "E_READER")
-        return .error(fail("E_READER", reader.error?.localizedDescription ?? "Failed reading segment"))
-      }
-      telemetry(stage: "segment", status: "ok")
-      segmentTimelineOffsetSec += Double(seg.durationMs) / 1000
-    }
-
-    if !isCancelled() {
-      while let audioIn = audioInput, audioIndex < audioSamples.count {
-        if !audioIn.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.01); continue }
-        if !audioIn.append(audioSamples[audioIndex].0) {
-          audioInput?.markAsFinished()
-          videoInput.markAsFinished()
-          writer.cancelWriting()
-          try? FileManager.default.removeItem(at: outputURL)
-          return .error(fail("E_AUDIO_APPEND", "Failed to append audio sample"))
-        }
-        audioIndex += 1
-      }
-    }
-
-    audioInput?.markAsFinished()
-    videoInput.markAsFinished()
-    if isCancelled() {
-      writer.cancelWriting()
-      try? FileManager.default.removeItem(at: outputURL)
-      telemetry(stage: "export", status: "error", code: "E_CANCELLED")
-      return .error(fail("E_CANCELLED", "cancelled"))
-    }
-    writer.finishWriting {
-      if writer.status == .completed {
-        let outPath = self.outputPath
-        let fileExists = FileManager.default.fileExists(atPath: outPath)
-        let fileSize = (try? FileManager.default.attributesOfItem(atPath: outPath)[.size] as? NSNumber)?.intValue ?? 0
-        if fileExists && fileSize > 0 {
-          let outAsset = AVURLAsset(url: URL(fileURLWithPath: outPath))
-          if !outAsset.tracks(withMediaType: .video).isEmpty {
-            finalOutcome = .success(path: outPath)
-            telemetry(
-              stage: "export",
-              status: "ok",
-              details: [
-                "outputBytes": fileSize,
-                "width": outputWidth,
-                "height": outputHeight,
-                "fps": outputFrameRate,
-                "bitrate": outputBitrate
-              ]
-            )
-            DispatchQueue.main.async { self.eventSink?(["path": outPath]) }
-          } else {
-            finalOutcome = .error(self.fail("E_OUTPUT_INVALID", "Export output has no playable video track"))
-            telemetry(stage: "export", status: "error", code: "E_OUTPUT_INVALID")
-            try? FileManager.default.removeItem(at: outputURL)
-          }
-        } else {
-          finalOutcome = .error(self.fail("E_OUTPUT_INVALID", "Export output file missing or empty"))
-          telemetry(stage: "export", status: "error", code: "E_OUTPUT_INVALID")
-          try? FileManager.default.removeItem(at: outputURL)
-        }
-      } else if writer.status == .failed, let err = writer.error {
-        finalOutcome = .error(self.fail("E_WRITER", err.localizedDescription))
-        telemetry(stage: "export", status: "error", code: "E_WRITER")
-        try? FileManager.default.removeItem(at: outputURL)
-      }
-      finished.signal()
-    }
-    finished.wait()
-    return finalOutcome
-  }
-
-  private func buildOriginalTimelineAudio(segments: [ExportSegment]) -> AudioSegment? {
-    var normalizedChunks: [Data] = []
-    var totalBytes = 0
-    for seg in segments {
-      if isCancelled() { return nil }
-      let videoURL = URL(fileURLWithPath: seg.videoPath)
-      let startSeconds = Double(seg.trimStartMs) / 1000
-      let durationSeconds = Double(seg.durationMs) / 1000
-      guard durationSeconds > 0 else { continue }
-      guard let decoded = decodeAudioToPcm(
-        assetURL: videoURL,
-        startSeconds: startSeconds,
-        durationSeconds: durationSeconds,
-        isCancelled: isCancelled
-      ) else { continue }
-      guard let normalized = resampleAndMix(
-        segments: [decoded],
-        volumes: [1],
-        durationSeconds: durationSeconds,
-        isCancelled: isCancelled
-      ) else { continue }
-      normalizedChunks.append(normalized)
-      totalBytes += normalized.count
-    }
-    guard totalBytes > 0 else { return nil }
-    var timeline = Data(capacity: totalBytes)
-    normalizedChunks.forEach { timeline.append($0) }
-    return AudioSegment(data: timeline, sampleRate: audioSampleRate, channelCount: audioChannels)
-  }
-
-  private func processFrame(
-    source: CVPixelBuffer,
-    trackTransform: CGAffineTransform,
-    overlay: CIImage?,
-    brightness: Float,
-    contrast: Float,
-    context: CIContext
-  ) -> CVPixelBuffer? {
-    let transformed = CIImage(cvPixelBuffer: source).transformed(by: trackTransform)
-    let extent = transformed.extent
-    let normalizedSource = transformed.transformed(
-      by: CGAffineTransform(translationX: -extent.origin.x, y: -extent.origin.y)
-    )
-    let w = max(1, abs(extent.width))
-    let h = max(1, abs(extent.height))
-    let scale = min(CGFloat(outputWidth) / w, CGFloat(outputHeight) / h)
-    let newW = w * scale
-    let newH = h * scale
-    let offsetX = (CGFloat(outputWidth) - newW) / 2
-    let offsetY = (CGFloat(outputHeight) - newH) / 2
-
-    let scaleTransform = CGAffineTransform(scaleX: scale, y: scale)
-    let moveTransform = CGAffineTransform(translationX: offsetX, y: offsetY)
-    let scaledImage = normalizedSource.transformed(by: scaleTransform.concatenating(moveTransform))
-
-    let blackRect = CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight)
-    let blackImage = CIImage(color: CIColor(red: 0, green: 0, blue: 0)).cropped(to: blackRect)
-    var composite = scaledImage.composited(over: blackImage)
-
-    let brightnessVal = CGFloat(brightness / 100.0)
-    let contrastVal = CGFloat(contrast)
-    if let filter = CIFilter(name: "CIColorMatrix") {
-      filter.setValue(composite, forKey: kCIInputImageKey)
-      filter.setValue(CIVector(x: contrastVal, y: 0, z: 0, w: brightnessVal), forKey: "inputRVector")
-      filter.setValue(CIVector(x: 0, y: contrastVal, z: 0, w: brightnessVal), forKey: "inputGVector")
-      filter.setValue(CIVector(x: 0, y: 0, z: contrastVal, w: brightnessVal), forKey: "inputBVector")
-      filter.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
-      if let outImg = filter.outputImage {
-        composite = outImg
-      }
-    }
-
-    if let overlay = overlay {
-      let overlayScaled = overlay.transformed(by: CGAffineTransform(scaleX: 1, y: -1).translatedBy(x: 0, y: -CGFloat(outputHeight)))
-      composite = overlayScaled.composited(over: composite)
-    }
-
-    var outBuffer: CVPixelBuffer?
-    let attrs: [String: Any] = [
-      kCVPixelBufferCGImageCompatibilityKey as String: true,
-      kCVPixelBufferCGBitmapContextCompatibilityKey as String: true
-    ]
-    CVPixelBufferCreate(
-      kCFAllocatorDefault,
-      outputWidth,
-      outputHeight,
-      kCVPixelFormatType_32BGRA,
-      attrs as CFDictionary,
-      &outBuffer
-    )
-    guard let buffer = outBuffer else { return nil }
-    let rect = CGRect(x: 0, y: 0, width: outputWidth, height: outputHeight)
-    context.render(composite, to: buffer, bounds: rect, colorSpace: CGColorSpaceCreateDeviceRGB())
-    return buffer
   }
 }

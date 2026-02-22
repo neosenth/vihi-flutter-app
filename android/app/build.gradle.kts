@@ -61,6 +61,11 @@ android {
     dependencies {
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
         implementation("com.google.android.play:core:1.10.3")
+        val media3Version = "1.9.0"
+        implementation("androidx.media3:media3-common:$media3Version")
+        implementation("androidx.media3:media3-transformer:$media3Version")
+        implementation("androidx.media3:media3-effect:$media3Version")
+        implementation("androidx.media3:media3-muxer:$media3Version")
     }
 
     kotlinOptions {

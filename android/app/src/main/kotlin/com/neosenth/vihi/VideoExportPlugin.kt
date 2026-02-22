@@ -14,6 +14,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Native video export. Replaces FFmpeg with MediaCodec/MediaMuxer.
@@ -24,18 +25,53 @@ class VideoExportPlugin(
     messenger: BinaryMessenger,
     private val appContext: Context
 ) : MethodCallHandler {
+    init {
+        setFrameExtractorAppContext(appContext)
+    }
+    private val activeExportCount = AtomicInteger(0)
+    private val stopForegroundServiceRunnable = Runnable {
+        if (activeExportCount.get() == 0) {
+            stopExportForegroundService()
+        }
+    }
     private fun startExportForegroundService() {
         val intent = Intent(appContext, VideoExportForegroundService::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            appContext.startForegroundService(intent)
-        } else {
-            appContext.startService(intent)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                appContext.startForegroundService(intent)
+            } else {
+                appContext.startService(intent)
+            }
+        } catch (t: Throwable) {
+            android.util.Log.e("VideoExportPlugin", "Failed to start foreground service", t)
         }
     }
 
     private fun stopExportForegroundService() {
         val intent = Intent(appContext, VideoExportForegroundService::class.java)
-        appContext.stopService(intent)
+        try {
+            appContext.stopService(intent)
+        } catch (t: Throwable) {
+            android.util.Log.e("VideoExportPlugin", "Failed to stop foreground service", t)
+        }
+    }
+
+    private fun acquireForegroundService() {
+        val newCount = activeExportCount.incrementAndGet()
+        mainHandler.removeCallbacks(stopForegroundServiceRunnable)
+        if (newCount == 1) {
+            mainHandler.post { startExportForegroundService() }
+        }
+    }
+
+    private fun releaseForegroundService() {
+        val current = activeExportCount.decrementAndGet()
+        if (current <= 0) {
+            activeExportCount.set(0)
+            mainHandler.removeCallbacks(stopForegroundServiceRunnable)
+            // Delay stop slightly to avoid start/stop races on rapid retry loops.
+            mainHandler.postDelayed(stopForegroundServiceRunnable, 1500L)
+        }
     }
 
     private fun isUnderRoot(path: String, root: String): Boolean {
@@ -163,14 +199,14 @@ class VideoExportPlugin(
                 currentSessionId = sessionId
                 cancelled.set(false)
                 val sink = progressSink
+                acquireForegroundService()
                 executor.execute {
-                    startExportForegroundService()
                     try {
-                        val runner = VideoExportRunner(
-                            videoPath = videoPath!!,
-                            trimStartMs = trimStartMs,
-                            trimEndMs = trimEndMs,
-                            segments = segmentSpecs,
+                        val profile = ExportProfile.fromRaw(exportProfileRaw)
+                        android.util.Log.d("VideoExportPlugin", "Using modern export engine")
+                        val err = AndroidMedia3ExportEngine(
+                            appContext = appContext,
+                            segmentSpecs = segmentSpecs,
                             outputPath = outputPath,
                             overlayPath = overlayPath,
                             brightness = brightness,
@@ -181,15 +217,18 @@ class VideoExportPlugin(
                             muteMusic = muteMusic,
                             muteVoiceover = muteVoiceover,
                             audioTracks = audioTracks,
-                            exportProfile = ExportProfile.fromRaw(exportProfileRaw),
+                            exportProfile = profile,
                             progressSink = sink,
                             mainHandler = mainHandler,
                             cancelled = cancelled
-                        )
-                        val err = runner.run()
+                        ).run()
                         if (currentSessionId == sessionId) currentSessionId = null
                         if (err != null && err != "cancelled") {
                             val (code, message) = splitError(err)
+                            android.util.Log.e(
+                                "VideoExportPlugin",
+                                "Export end ERROR code=$code profile=${profile.name.lowercase()} message=$message"
+                            )
                             mainHandler.post {
                                 sink?.success(
                                     mapOf(
@@ -201,10 +240,19 @@ class VideoExportPlugin(
                                 )
                             }
                         } else if (cancelled.get()) {
+                            android.util.Log.d(
+                                "VideoExportPlugin",
+                                "Export end CANCELLED profile=${profile.name.lowercase()}"
+                            )
                             mainHandler.post { sink?.success(mapOf("cancelled" to true)) }
+                        } else {
+                            android.util.Log.d(
+                                "VideoExportPlugin",
+                                "Export end OK profile=${profile.name.lowercase()}"
+                            )
                         }
                     } finally {
-                        stopExportForegroundService()
+                        releaseForegroundService()
                     }
                 }
                 result.success(mapOf("started" to true, "sessionId" to sessionId))

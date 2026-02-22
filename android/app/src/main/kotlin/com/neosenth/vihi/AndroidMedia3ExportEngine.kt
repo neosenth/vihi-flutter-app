@@ -1,0 +1,604 @@
+package com.neosenth.vihi
+
+import android.graphics.BitmapFactory
+import android.content.Context
+import android.media.MediaExtractor
+import android.media.MediaMetadataRetriever
+import android.media.MediaMuxer
+import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import android.util.Log
+import android.webkit.MimeTypeMap
+import androidx.media3.common.Effect
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.DefaultGainProvider
+import androidx.media3.common.audio.GainProcessor
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.BitmapOverlay
+import androidx.media3.effect.Brightness
+import androidx.media3.effect.Contrast
+import androidx.media3.effect.OverlayEffect
+import androidx.media3.effect.Presentation
+import androidx.media3.effect.StaticOverlaySettings
+import androidx.media3.transformer.AudioEncoderSettings
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Effects
+import androidx.media3.transformer.ProgressHolder
+import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
+import java.io.File
+import java.nio.ByteBuffer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+private const val MEDIA3_TAG = "AndroidMedia3Export"
+
+@OptIn(UnstableApi::class)
+class AndroidMedia3ExportEngine(
+    private val appContext: Context,
+    private val segmentSpecs: List<ExportSegment>,
+    private val outputPath: String,
+    private val overlayPath: String?,
+    private val brightness: Float,
+    private val contrast: Float,
+    private val musicPath: String?,
+    private val voicePath: String?,
+    private val muteOriginal: Boolean,
+    private val muteMusic: Boolean,
+    private val muteVoiceover: Boolean,
+    private val audioTracks: List<AudioTrackSpec>,
+    private val exportProfile: ExportProfile,
+    private val progressSink: io.flutter.plugin.common.EventChannel.EventSink?,
+    private val mainHandler: Handler,
+    private val cancelled: AtomicBoolean
+) {
+    private val tempSanitizedFiles = mutableListOf<File>()
+    private val sanitizedPathCache = mutableMapOf<String, String>()
+    private var sanitizeCreatedCount = 0
+    private var sanitizeReuseCount = 0
+    private var lastSanitizeRotationHint = 0
+    companion object {
+        fun canHandle(
+            segmentSpecs: List<ExportSegment>,
+            _overlayPath: String?,
+            _brightness: Float,
+            _contrast: Float,
+            _hasMusic: Boolean,
+            _hasVoice: Boolean,
+            _hasActiveExtraTracks: Boolean
+        ): Boolean {
+            return segmentSpecs.isNotEmpty()
+        }
+    }
+
+    private fun fail(code: String, message: String): String = "$code|$message"
+    private fun normalizeTrackVolume(value: Float): Float = value.coerceIn(0f, 2f)
+    private fun totalDurationMs(): Long = segmentSpecs.sumOf { (it.trimEndMs - it.trimStartMs).coerceAtLeast(0L) }
+    private fun hasActiveExtraTracks(totalMs: Long): Boolean {
+        return audioTracks.any { !it.muted && it.path.isNotEmpty() && it.endMs > it.startMs && it.startMs < totalMs }
+    }
+    private fun buildAudioEffects(volume: Float): Effects {
+        if (kotlin.math.abs(volume - 1f) < 0.001f) {
+            return Effects(emptyList(), emptyList())
+        }
+        val gainProvider = DefaultGainProvider.Builder(volume).build()
+        val gainProcessor = GainProcessor(gainProvider)
+        val audioProcessors: List<AudioProcessor> = listOf(gainProcessor)
+        return Effects(audioProcessors, emptyList())
+    }
+    private fun buildMainVideoEffects(): Effects {
+        val effects = mutableListOf<Effect>()
+        effects.add(
+            Presentation.createForWidthAndHeight(
+                exportProfile.width,
+                exportProfile.height,
+                Presentation.LAYOUT_SCALE_TO_FIT
+            )
+        )
+        if (kotlin.math.abs(contrast - 1f) > 0.0001f) {
+            effects.add(Contrast(contrast))
+        }
+        if (kotlin.math.abs(brightness) > 0.0001f) {
+            effects.add(Brightness((brightness / 100f).coerceIn(-1f, 1f)))
+        }
+        if (!overlayPath.isNullOrEmpty()) {
+            val bitmap = BitmapFactory.decodeFile(overlayPath)
+            if (bitmap != null) {
+                val overlaySettings = StaticOverlaySettings.Builder()
+                    .setBackgroundFrameAnchor(0f, 0f)
+                    .setOverlayFrameAnchor(0f, 0f)
+                    .setScale(1f, 1f)
+                    .build()
+                val overlay = BitmapOverlay.createStaticBitmapOverlay(bitmap, overlaySettings)
+                effects.add(OverlayEffect(listOf(overlay)))
+            }
+        }
+        return Effects(emptyList(), effects)
+    }
+    private fun buildExternalAudioItem(
+        path: String,
+        keepDurationMs: Long,
+        volume: Float
+    ): EditedMediaItem? {
+        if (path.isEmpty() || keepDurationMs <= 0L) return null
+        val src = File(path)
+        if (!src.exists()) return null
+        val resolvedMimeType = resolveMimeType(path = path, preferAudio = true)
+        val mediaItem = MediaItem.Builder()
+            .setUri(path)
+            .setMimeType(resolvedMimeType)
+            .setClippingConfiguration(
+                MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(0L)
+                    .setEndPositionMs(keepDurationMs)
+                    .build()
+            )
+            .build()
+        return EditedMediaItem.Builder(mediaItem)
+            .setRemoveVideo(true)
+            .setEffects(buildAudioEffects(volume))
+            .build()
+    }
+    private fun resolveMimeType(path: String, preferAudio: Boolean): String {
+        var resolved: String? = null
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(path)
+            resolved = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_MIMETYPE)
+        } catch (_: Throwable) {
+            // Fall through to extension-based inference.
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Throwable) {
+                // no-op
+            }
+        }
+        if (resolved.isNullOrBlank()) {
+            val extension = MimeTypeMap.getFileExtensionFromUrl(path).orEmpty().lowercase()
+            if (extension.isNotEmpty()) {
+                resolved = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+            }
+        }
+        val fallback = if (preferAudio) MimeTypes.AUDIO_AAC else MimeTypes.VIDEO_H264
+        val candidate = resolved?.trim().orEmpty()
+        val trackType = if (candidate.isNotEmpty()) MimeTypes.getTrackType(candidate) else -1
+        val normalized = when (trackType) {
+            androidx.media3.common.C.TRACK_TYPE_AUDIO -> if (preferAudio) candidate else fallback
+            androidx.media3.common.C.TRACK_TYPE_VIDEO -> if (!preferAudio) candidate else fallback
+            else -> fallback
+        }
+        Log.v(
+            MEDIA3_TAG,
+            "Resolved MIME path=$path preferAudio=$preferAudio raw=$candidate trackType=$trackType final=$normalized"
+        )
+        return normalized
+    }
+
+    private fun telemetry(
+        stage: String,
+        status: String,
+        code: String? = null,
+        details: Map<String, Any?> = emptyMap(),
+        startElapsedMs: Long
+    ) {
+        val payload = mutableMapOf<String, Any?>(
+            "type" to "telemetry",
+            "platform" to "android",
+            "stage" to stage,
+            "status" to status,
+            "profile" to exportProfile.name.lowercase(),
+            "engine" to "media3",
+            "manufacturer" to Build.MANUFACTURER,
+            "model" to Build.MODEL,
+            "sdkInt" to Build.VERSION.SDK_INT,
+            "elapsedMs" to (SystemClock.elapsedRealtime() - startElapsedMs)
+        )
+        if (!code.isNullOrEmpty()) payload["code"] = code
+        payload.putAll(details)
+        mainHandler.post { progressSink?.success(payload) }
+    }
+    private fun sanitizeToAvOnly(inputPath: String): String {
+        sanitizedPathCache[inputPath]?.let { cached ->
+            if (cached == inputPath || File(cached).exists()) {
+                sanitizeReuseCount += 1
+                return cached
+            }
+        }
+        val input = File(inputPath)
+        if (!input.exists()) {
+            sanitizedPathCache[inputPath] = inputPath
+            return inputPath
+        }
+        val outFile = File(
+            appContext.cacheDir,
+            "media3_sanitized_${SystemClock.elapsedRealtimeNanos()}_${input.nameWithoutExtension}.mp4"
+        )
+        var extractor: MediaExtractor? = null
+        var muxer: MediaMuxer? = null
+        var rotationHint = 0
+        val rotationRetriever = MediaMetadataRetriever()
+        try {
+            try {
+                rotationRetriever.setDataSource(inputPath)
+                rotationHint = rotationRetriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+                    ?.toIntOrNull()
+                    ?.let { ((it % 360) + 360) % 360 } ?: 0
+            } catch (_: Throwable) {
+                rotationHint = 0
+            }
+            extractor = MediaExtractor()
+            extractor.setDataSource(inputPath)
+            muxer = MediaMuxer(outFile.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            if (rotationHint in listOf(90, 180, 270)) {
+                muxer.setOrientationHint(rotationHint)
+            }
+            val trackMap = mutableMapOf<Int, Int>()
+            var maxInputSize = 1 * 1024 * 1024
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(android.media.MediaFormat.KEY_MIME).orEmpty()
+                val type = MimeTypes.getTrackType(mime)
+                if (type == androidx.media3.common.C.TRACK_TYPE_AUDIO ||
+                    type == androidx.media3.common.C.TRACK_TYPE_VIDEO
+                ) {
+                    trackMap[i] = muxer.addTrack(format)
+                    if (format.containsKey(android.media.MediaFormat.KEY_MAX_INPUT_SIZE)) {
+                        maxInputSize = maxOf(
+                            maxInputSize,
+                            format.getInteger(android.media.MediaFormat.KEY_MAX_INPUT_SIZE)
+                        )
+                    }
+                }
+            }
+            if (trackMap.isEmpty()) {
+                return inputPath
+            }
+            muxer.start()
+            val buffer = ByteBuffer.allocateDirect(maxInputSize.coerceAtLeast(64 * 1024))
+            val info = android.media.MediaCodec.BufferInfo()
+            for ((srcTrack, dstTrack) in trackMap) {
+                extractor.selectTrack(srcTrack)
+                while (true) {
+                    info.offset = 0
+                    info.size = extractor.readSampleData(buffer, 0)
+                    if (info.size < 0) break
+                    info.presentationTimeUs = extractor.sampleTime
+                    info.flags = extractor.sampleFlags
+                    muxer.writeSampleData(dstTrack, buffer, info)
+                    extractor.advance()
+                }
+                extractor.unselectTrack(srcTrack)
+            }
+            tempSanitizedFiles.add(outFile)
+            sanitizedPathCache[inputPath] = outFile.absolutePath
+            sanitizeCreatedCount += 1
+            lastSanitizeRotationHint = rotationHint
+            return outFile.absolutePath
+        } catch (t: Throwable) {
+            Log.w(MEDIA3_TAG, "AV-only sanitization failed; using original path", t)
+            if (outFile.exists()) outFile.delete()
+            sanitizedPathCache[inputPath] = inputPath
+            return inputPath
+        } finally {
+            try {
+                extractor?.release()
+            } catch (_: Throwable) {
+                // no-op
+            }
+            try {
+                muxer?.stop()
+            } catch (_: Throwable) {
+                // no-op
+            }
+            try {
+                muxer?.release()
+            } catch (_: Throwable) {
+                // no-op
+            }
+            try {
+                rotationRetriever.release()
+            } catch (_: Throwable) {
+                // no-op
+            }
+        }
+    }
+    private fun cleanupTempSanitizedFiles() {
+        for (f in tempSanitizedFiles) {
+            try {
+                if (f.exists()) f.delete()
+            } catch (_: Throwable) {
+                // no-op
+            }
+        }
+        tempSanitizedFiles.clear()
+        sanitizedPathCache.clear()
+        sanitizeCreatedCount = 0
+        sanitizeReuseCount = 0
+        lastSanitizeRotationHint = 0
+    }
+    private fun cleanupRuntime(transformerThread: HandlerThread?) {
+        cleanupTempSanitizedFiles()
+        if (transformerThread != null) {
+            try {
+                transformerThread.quitSafely()
+            } catch (_: Throwable) {
+                // no-op
+            }
+        }
+    }
+
+    fun run(): String? {
+        val startElapsedMs = SystemClock.elapsedRealtime()
+        if (segmentSpecs.isEmpty()) return fail("E_INVALID_TRIM", "No valid segments provided")
+        for (seg in segmentSpecs) {
+            val inputFile = File(seg.videoPath)
+            if (!inputFile.exists()) return fail("E_NOT_FOUND", "Video file not found: ${seg.videoPath}")
+            if (seg.trimEndMs <= seg.trimStartMs) {
+                return fail("E_INVALID_TRIM", "Invalid segment trim range")
+            }
+        }
+
+        telemetry(stage = "export", status = "start", startElapsedMs = startElapsedMs)
+        val totalDurationMs = totalDurationMs()
+        val hasMusic = !musicPath.isNullOrEmpty() && !muteMusic
+        val hasVoice = !voicePath.isNullOrEmpty() && !muteVoiceover
+        val hasExtraTracks = hasActiveExtraTracks(totalDurationMs)
+        val mainVideoEffects = buildMainVideoEffects()
+        val mainEditedItems = segmentSpecs.map { seg ->
+            val sanitizedPath = sanitizeToAvOnly(seg.videoPath)
+            val resolvedMimeType = resolveMimeType(path = sanitizedPath, preferAudio = false)
+            val clipped = MediaItem.Builder()
+                .setUri(sanitizedPath)
+                .setMimeType(resolvedMimeType)
+                .setClippingConfiguration(
+                    MediaItem.ClippingConfiguration.Builder()
+                        .setStartPositionMs(seg.trimStartMs.coerceAtLeast(0L))
+                        .setEndPositionMs(seg.trimEndMs.coerceAtLeast(seg.trimStartMs))
+                        .build()
+                )
+                .build()
+            EditedMediaItem.Builder(clipped)
+                .setRemoveAudio(muteOriginal)
+                .setFrameRate(exportProfile.frameRate)
+                .setEffects(mainVideoEffects)
+                .build()
+        }
+        val sequences = mutableListOf<EditedMediaItemSequence>()
+        val mainSequence = EditedMediaItemSequence.Builder(mainEditedItems)
+            .setIsLooping(false)
+            .build()
+        sequences.add(mainSequence)
+
+        if (hasMusic) {
+            val keepMs = totalDurationMs.coerceAtLeast(1L)
+            val item = buildExternalAudioItem(musicPath!!, keepMs, 1f)
+            if (item != null) {
+                sequences.add(
+                    EditedMediaItemSequence.Builder(listOf(item))
+                        .setIsLooping(false)
+                        .build()
+                )
+            }
+        }
+        if (hasVoice) {
+            val keepMs = totalDurationMs.coerceAtLeast(1L)
+            val item = buildExternalAudioItem(voicePath!!, keepMs, 1f)
+            if (item != null) {
+                sequences.add(
+                    EditedMediaItemSequence.Builder(listOf(item))
+                        .setIsLooping(false)
+                        .build()
+                )
+            }
+        }
+        for (track in audioTracks) {
+            if (track.muted || track.path.isEmpty()) continue
+            if (track.endMs <= track.startMs || track.startMs >= totalDurationMs) continue
+            val effectiveStartMs = track.startMs.coerceAtLeast(0L)
+            val effectiveEndMs = track.endMs.coerceAtMost(totalDurationMs).coerceAtLeast(effectiveStartMs)
+            val effectiveDurMs = (effectiveEndMs - effectiveStartMs).coerceAtLeast(0L)
+            if (effectiveDurMs <= 0L) continue
+            val item = buildExternalAudioItem(track.path, effectiveDurMs, normalizeTrackVolume(track.volume))
+            if (item != null) {
+                val seqBuilder = EditedMediaItemSequence.Builder(listOf(item))
+                if (effectiveStartMs > 0L) {
+                    seqBuilder.addGap(effectiveStartMs * 1000L)
+                }
+                sequences.add(seqBuilder.setIsLooping(false).build())
+            }
+        }
+        val composition = try {
+            Composition.Builder(sequences).build()
+        } catch (t: Throwable) {
+            Log.e(MEDIA3_TAG, "Failed to build Media3 composition", t)
+            cleanupRuntime(null)
+            return fail("E_CODEC_UNSUPPORTED", t.message ?: "Failed to build composition")
+        }
+
+        val videoSettings = VideoEncoderSettings.Builder()
+            .setBitrate(exportProfile.bitrate)
+            .setiFrameIntervalSeconds(1f)
+            .build()
+        val audioSettings = AudioEncoderSettings.Builder()
+            .setBitrate(128_000)
+            .build()
+        val encoderFactory = DefaultEncoderFactory.Builder(appContext)
+            .setEnableFallback(true)
+            .setRequestedVideoEncoderSettings(videoSettings)
+            .setRequestedAudioEncoderSettings(audioSettings)
+            .build()
+        val transformerThread = HandlerThread("media3-transformer-thread").apply { start() }
+        val transformerHandler = Handler(transformerThread.looper)
+        val transformerReadyLatch = CountDownLatch(1)
+        var transformerCreateError: Throwable? = null
+        var transformer: Transformer? = null
+        val latch = CountDownLatch(1)
+        var completed = false
+        var error: String? = null
+
+        transformerHandler.post {
+            try {
+                transformer = Transformer.Builder(appContext)
+                    .setLooper(transformerThread.looper)
+                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                    .setVideoMimeType(MimeTypes.VIDEO_H264)
+                    .setMaxDelayBetweenMuxerSamplesMs(exportProfile.segmentStallTimeoutMs)
+                    .setEnsureFileStartsOnVideoFrameEnabled(true)
+                    .setEncoderFactory(encoderFactory)
+                    .addListener(object : Transformer.Listener {
+                        override fun onCompleted(composition: Composition, result: ExportResult) {
+                            completed = true
+                            latch.countDown()
+                        }
+
+                        override fun onError(
+                            composition: Composition,
+                            result: ExportResult,
+                            exception: ExportException
+                        ) {
+                            error = fail("E_CODEC", exception.message ?: "Media3 export failed")
+                            latch.countDown()
+                        }
+                    })
+                    .build()
+            } catch (t: Throwable) {
+                transformerCreateError = t
+            } finally {
+                transformerReadyLatch.countDown()
+            }
+        }
+        if (!transformerReadyLatch.await(10, TimeUnit.SECONDS) || transformer == null) {
+            val t = transformerCreateError
+            cleanupRuntime(transformerThread)
+            return fail("E_EXCEPTION", t?.message ?: "Failed to initialize transformer")
+        }
+
+        try {
+            val startLatch = CountDownLatch(1)
+            var startError: Throwable? = null
+            transformerHandler.post {
+                try {
+                    transformer?.start(composition, outputPath)
+                } catch (t: Throwable) {
+                    startError = t
+                    latch.countDown()
+                } finally {
+                    startLatch.countDown()
+                }
+            }
+            startLatch.await(10, TimeUnit.SECONDS)
+            if (startError != null) throw startError as Throwable
+            val progressHolder = ProgressHolder()
+            var lastProgress = -1f
+            while (!latch.await(200, TimeUnit.MILLISECONDS)) {
+                if (cancelled.get()) {
+                    val cancelLatch = CountDownLatch(1)
+                    transformerHandler.post {
+                        try {
+                            transformer?.cancel()
+                        } finally {
+                            cancelLatch.countDown()
+                        }
+                    }
+                    cancelLatch.await(2, TimeUnit.SECONDS)
+                    cleanupRuntime(transformerThread)
+                    return "cancelled"
+                }
+                val progressLatch = CountDownLatch(1)
+                var state = Transformer.PROGRESS_STATE_NOT_STARTED
+                var progressError: Throwable? = null
+                transformerHandler.post {
+                    try {
+                        state = transformer?.getProgress(progressHolder) ?: Transformer.PROGRESS_STATE_NOT_STARTED
+                    } catch (t: Throwable) {
+                        progressError = t
+                    } finally {
+                        progressLatch.countDown()
+                    }
+                }
+                progressLatch.await(2, TimeUnit.SECONDS)
+                if (progressError != null) throw progressError as Throwable
+                if (state != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                    val p = (progressHolder.progress / 100f).coerceIn(0f, 1f)
+                    if (p - lastProgress >= 0.01f || p >= 1f) {
+                        lastProgress = p
+                        mainHandler.post { progressSink?.success(mapOf("progress" to p.toDouble())) }
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            Log.e(MEDIA3_TAG, "Media3 export crash", t)
+            cleanupRuntime(transformerThread)
+            return fail("E_EXCEPTION", t.message ?: "Media3 export crash")
+        }
+
+        if (error != null) {
+            telemetry(
+                stage = "export",
+                status = "error",
+                code = "E_CODEC",
+                details = mapOf(
+                    "reason" to error,
+                    "segmentCount" to segmentSpecs.size,
+                    "sequenceCount" to sequences.size,
+                    "sanitizedFilesCreated" to sanitizeCreatedCount,
+                    "sanitizedFilesReused" to sanitizeReuseCount
+                ),
+                startElapsedMs = startElapsedMs
+            )
+            cleanupRuntime(transformerThread)
+            return error
+        }
+        if (!completed) {
+            cleanupRuntime(transformerThread)
+            return fail("E_TIMEOUT", "Media3 export did not complete")
+        }
+
+        val out = File(outputPath)
+        if (!out.exists() || out.length() <= 0L) {
+            return fail("E_OUTPUT_INVALID", "Output file is missing or empty")
+        }
+        telemetry(
+            stage = "audio",
+            status = "ok",
+            details = mapOf(
+                "strategy" to if (muteOriginal) "muted" else "media3_native_mixed",
+                "fallbackAttempted" to "none",
+                "fallbackResult" to "none",
+                "segmentCount" to segmentSpecs.size,
+                "hasMusic" to hasMusic,
+                "hasVoice" to hasVoice,
+                "hasActiveExtraTracks" to hasExtraTracks
+            ),
+            startElapsedMs = startElapsedMs
+        )
+        telemetry(
+            stage = "export",
+            status = "ok",
+            details = mapOf(
+                "outputBytes" to out.length(),
+                "segmentCount" to segmentSpecs.size,
+                "sequenceCount" to sequences.size,
+                "sanitizedFilesCreated" to sanitizeCreatedCount,
+                "sanitizedFilesReused" to sanitizeReuseCount,
+                "lastSanitizeRotationHint" to lastSanitizeRotationHint
+            ),
+            startElapsedMs = startElapsedMs
+        )
+        mainHandler.post { progressSink?.success(mapOf("path" to outputPath)) }
+        cleanupRuntime(transformerThread)
+        return null
+    }
+}

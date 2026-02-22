@@ -222,6 +222,13 @@ class VideoExportNative {
         nativeErrorOut: (String? e) => lastNativeError = e,
       );
       if (result != null) {
+        if (kDebugMode) {
+          final size = await result.length();
+          debugPrint(
+            'VideoExport end OK profile=${profile.name} preferredBefore=${preferredProfile.name} '
+            'segments=${serializedSegments.length} durationMs=$totalDurationMs sizeBytes=$size path=${result.path}',
+          );
+        }
         if (profile != preferredProfile) {
           await _storePreferredProfile(profile);
         }
@@ -233,14 +240,28 @@ class VideoExportNative {
       }
       break;
     }
+    if (kDebugMode) {
+      debugPrint(
+        'VideoExport end ERROR preferredStart=${preferredProfile.name} '
+        'attempts=${attemptProfiles.map((p) => p.name).join(",")} error=$lastNativeError',
+      );
+    }
     return (null, lastNativeError);
   }
 
   static bool _isRetriableError(String nativeError) {
     final code = _extractErrorCode(nativeError);
     if (code != null) {
+      if (code == 'E_AUDIO') {
+        final lower = nativeError.toLowerCase();
+        if (lower.contains('mixed_encode_failed') ||
+            lower.contains('mixed_resample_failed') ||
+            lower.contains('no_decoded_pcm') ||
+            lower.contains('passthrough_failed')) {
+          return true;
+        }
+      }
       return code == 'E_CODEC' ||
-          code == 'E_CODEC_UNSUPPORTED' ||
           code == 'E_RESOURCE' ||
           code == 'E_TIMEOUT' ||
           code == 'E_STALL' ||
