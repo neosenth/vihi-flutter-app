@@ -19,9 +19,7 @@ void main() {
     // Basic framework smoke test independent of native plugin setup.
     await tester.pumpWidget(
       const ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(body: Text('ViHi')),
-        ),
+        child: MaterialApp(home: Scaffold(body: Text('ViHi'))),
       ),
     );
 

@@ -10,7 +10,7 @@ import '../domain/entities/post_metadata.dart';
 /// [EditorAudioProvider] implementation for create-post using [RoyaltyFreeMusic].
 class CreatePostEditorAudioProvider implements EditorAudioProvider {
   CreatePostEditorAudioProvider({List<RoyaltyFreeMusic>? library})
-      : _library = library ?? libraryMusic;
+    : _library = library ?? libraryMusic;
 
   static const List<RoyaltyFreeMusic> libraryMusic = [
     RoyaltyFreeMusic(

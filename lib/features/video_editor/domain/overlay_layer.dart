@@ -43,6 +43,7 @@ class TextLayer extends OverlayLayer {
 
   /// Font weight 100–900. Null = normal (400).
   final int? fontWeight;
+
   /// Optional style preset id (e.g. 'none', 'hardShadow', 'neon', 'shimmer').
   final String? stylePresetId;
   @override

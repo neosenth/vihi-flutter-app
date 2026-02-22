@@ -24,6 +24,7 @@ class VideoPostState {
 
   /// When true, video uploaded but job creation or is_job update failed (partial failure).
   final bool jobCreateFailed;
+
   /// User-safe message when jobCreateFailed is true (e.g. for snackbar).
   final String? jobFailureMessage;
 
@@ -73,8 +74,9 @@ class VideoPostState {
       hlsUrl: hlsUrl ?? this.hlsUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       jobCreateFailed: jobCreateFailed ?? this.jobCreateFailed,
-      jobFailureMessage:
-          jobFailureMessage == _unset ? this.jobFailureMessage : jobFailureMessage as String?,
+      jobFailureMessage: jobFailureMessage == _unset
+          ? this.jobFailureMessage
+          : jobFailureMessage as String?,
     );
   }
 }
@@ -160,7 +162,10 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       );
       return false;
     }
-    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+    if (latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180) {
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
@@ -175,7 +180,10 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     bool reservationConsumed = false;
 
     Future<void> releaseReservationIfNeeded() async {
-      if (!isJob || reservationConsumed || reservationId == null || reservationId.isEmpty) {
+      if (!isJob ||
+          reservationConsumed ||
+          reservationId == null ||
+          reservationId.isEmpty) {
         return;
       }
       await jobRepo.releaseJobPostSlot(reservationId);
@@ -187,7 +195,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         state = state.copyWith(
           isUploading: false,
           isProcessing: false,
-          error: reserveResult.error ?? 'Unable to reserve job posting slot right now.',
+          error:
+              reserveResult.error ??
+              'Unable to reserve job posting slot right now.',
         );
         return false;
       }
@@ -333,7 +343,11 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }
 
   static const _maxRetries = 3;
-  static const _retryDelays = [Duration(seconds: 1), Duration(seconds: 2), Duration(seconds: 3)];
+  static const _retryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+  ];
 
   /// Create job entry tied to a reserved slot. Uses bounded retry and releases reservation on terminal failure.
   Future<bool> _createJobWithReservation({
@@ -351,7 +365,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
 
     // Create job entry (separate request per plan).
     final title = description.split('\n').first.trim();
-    final (budgetMinRupees, budgetMaxRupees) = _parseBudgetRupees(estimatedAmount);
+    final (budgetMinRupees, budgetMaxRupees) = _parseBudgetRupees(
+      estimatedAmount,
+    );
     final budgetMinPaisa = budgetMinRupees * 100;
     final budgetMaxPaisa = budgetMaxRupees * 100;
     final jobUrgency = _mapUrgencyForJob(urgency);
@@ -377,7 +393,8 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         await jobRepo.releaseJobPostSlot(reservationId);
         state = state.copyWith(
           jobCreateFailed: true,
-          jobFailureMessage: 'Video is live but job creation failed. You can retry from your post.',
+          jobFailureMessage:
+              'Video is live but job creation failed. You can retry from your post.',
         );
       }
     }

@@ -69,7 +69,9 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
         height: MediaQuery.of(context).size.height * 0.7,
         decoration: const BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusXl),
+          ),
         ),
         child: Column(
           children: [
@@ -85,16 +87,22 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.sm,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    AppLocalizations.of(context)?.mediaPickerSelectAlbum ?? 'Select album',
+                    AppLocalizations.of(context)?.mediaPickerSelectAlbum ??
+                        'Select album',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
@@ -108,24 +116,30 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _albums.isEmpty
-                      ? Center(
-                          child: Text(
-                            'No albums found',
-                            style: TextStyle(color: AppColors.textSecondary),
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
-                          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.xs),
-                          itemCount: _albums.length,
-                          itemBuilder: (context, index) {
-                            final album = _albums[index];
-                            return _AlbumTile(
-                              album: album,
-                              onTap: () => Navigator.pop(context, album),
-                            );
-                          },
-                        ),
+                  ? Center(
+                      child: Text(
+                        'No albums found',
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.md,
+                        0,
+                        AppSpacing.md,
+                        AppSpacing.xl,
+                      ),
+                      separatorBuilder: (_, __) =>
+                          const SizedBox(height: AppSpacing.xs),
+                      itemCount: _albums.length,
+                      itemBuilder: (context, index) {
+                        final album = _albums[index];
+                        return _AlbumTile(
+                          album: album,
+                          onTap: () => Navigator.pop(context, album),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -135,10 +149,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
 }
 
 class _AlbumTile extends StatelessWidget {
-  const _AlbumTile({
-    required this.album,
-    required this.onTap,
-  });
+  const _AlbumTile({required this.album, required this.onTap});
 
   final AssetPathEntity album;
   final VoidCallback onTap;
@@ -149,7 +160,10 @@ class _AlbumTile extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.sm,
+        ),
         child: Row(
           children: [
             Container(
@@ -161,19 +175,25 @@ class _AlbumTile extends StatelessWidget {
               ),
               clipBehavior: Clip.antiAlias,
               child: FutureBuilder<Uint8List?>(
-                future: album.getAssetListPaged(page: 0, size: 1).then(
+                future: album
+                    .getAssetListPaged(page: 0, size: 1)
+                    .then(
                       (assets) => assets.isNotEmpty
-                          ? assets.first.thumbnailDataWithSize(const ThumbnailSize.square(120))
+                          ? assets.first.thumbnailDataWithSize(
+                              const ThumbnailSize.square(120),
+                            )
                           : null,
                     ),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
-                    return Image.memory(
-                      snapshot.data!,
-                      fit: BoxFit.cover,
-                    );
+                  if (snapshot.connectionState == ConnectionState.done &&
+                      snapshot.data != null) {
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
                   }
-                  return const Icon(Iconsax.gallery_copy, color: Colors.grey, size: 28);
+                  return const Icon(
+                    Iconsax.gallery_copy,
+                    color: Colors.grey,
+                    size: 28,
+                  );
                 },
               ),
             ),

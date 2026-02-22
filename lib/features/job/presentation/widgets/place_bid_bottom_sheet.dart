@@ -8,7 +8,11 @@ import '../providers/job_providers.dart';
 
 /// Shows a bottom sheet with job information and a form to place a bid.
 /// Displays quota (bids left today) and disables submit when quota is 0 or user is the poster.
-void showPlaceBidBottomSheet(BuildContext context, WidgetRef ref, String jobId) {
+void showPlaceBidBottomSheet(
+  BuildContext context,
+  WidgetRef ref,
+  String jobId,
+) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -63,12 +67,13 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
-          final remaining = quotaAsync.hasValue &&
+          final remaining =
+              quotaAsync.hasValue &&
                   quotaAsync.value!.isSuccess &&
                   quotaAsync.value!.data != null
               ? (quotaAsync.value!.data as jobv1.GetMyBidQuotaResponse)
-                  .quota
-                  .remaining
+                    .quota
+                    .remaining
               : 0;
 
           return Column(
@@ -77,9 +82,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
             children: [
               Text(
                 job.title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               if (job.description.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -124,8 +129,8 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   Text(
                     'You have no bids left today. Try again tomorrow.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -178,17 +183,17 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
     final amount = int.tryParse(_amountController.text.trim());
     if (amount == null || amount <= 0) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Enter a valid amount')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Enter a valid amount')));
       }
       return;
     }
     if (pitch.length > _maxPitchLength) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pitch is too long')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Pitch is too long')));
       }
       return;
     }
@@ -201,9 +206,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
     );
     if (!context.mounted) return;
     if (res.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bid placed successfully')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bid placed successfully')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(res.error ?? 'Failed to place bid')),

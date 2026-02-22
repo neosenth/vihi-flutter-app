@@ -9,37 +9,39 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const MethodChannel channel = MethodChannel('com.neosenth.vihi/video_export');
-  const MethodChannel pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+  const MethodChannel pathProviderChannel = MethodChannel(
+    'plugins.flutter.io/path_provider',
+  );
 
   final List<MethodCall> log = <MethodCall>[];
 
   setUp(() {
     log.clear();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      channel,
-      (MethodCall methodCall) async {
-        log.add(methodCall);
-        if (methodCall.method == 'export') {
-           return {'started': true, 'sessionId': 'test-session-id'};
-        }
-        return null;
-      },
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+          log.add(methodCall);
+          if (methodCall.method == 'export') {
+            return {'started': true, 'sessionId': 'test-session-id'};
+          }
+          return null;
+        });
 
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
-      pathProviderChannel,
-      (MethodCall methodCall) async {
-        if (methodCall.method == 'getTemporaryDirectory') {
-          return '/tmp';
-        }
-        return null;
-      },
-    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, (
+          MethodCall methodCall,
+        ) async {
+          if (methodCall.method == 'getTemporaryDirectory') {
+            return '/tmp';
+          }
+          return null;
+        });
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(pathProviderChannel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, null);
   });
 
   test('VideoExportNative.export passes audioTracks to platform channel', () async {
@@ -51,7 +53,7 @@ void main() {
       endTime: Duration(seconds: 10),
       muted: false,
     );
-     final audioTrack2 = AudioTrack(
+    final audioTrack2 = AudioTrack(
       id: 'a2',
       path: '/path/to/sfx.mp3',
       label: 'SFX',
@@ -82,12 +84,12 @@ void main() {
     // But `export` is async.
     // Let's just check if the call was made. We can't await `export` because it waits for completion.
     // We can run it un-awaited? or better, mock the event channel to send success immediately.
-    
+
     // For now, let's just trigger it and check logs.
     Future<void> runExport() async {
-       await VideoExportNative.export(composition);
+      await VideoExportNative.export(composition);
     }
-    
+
     // Fire and forget, but give it a bit of time to make the channel call
     runExport();
     await Future.delayed(Duration(milliseconds: 100));
@@ -96,16 +98,16 @@ void main() {
     final call = log.first;
     expect(call.method, 'export');
     final args = call.arguments as Map;
-    
+
     expect(args['audioTracks'], isNotNull);
     final tracks = args['audioTracks'] as List;
     expect(tracks, hasLength(2));
-    
+
     expect(tracks[0]['path'], '/path/to/music.mp3');
     expect(tracks[0]['startMs'], 0);
     expect(tracks[0]['endMs'], 10000);
     expect(tracks[0]['muted'], false);
-    
+
     expect(tracks[1]['path'], '/path/to/sfx.mp3');
     expect(tracks[1]['startMs'], 5000);
     expect(tracks[1]['endMs'], 7000);

@@ -25,10 +25,9 @@ class ShareLinkRepository {
     required String baseUrl,
     String? createdByUserId,
     Future<String?> Function()? getAccessToken,
-  })
-    : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
-      _createdByUserId = createdByUserId,
-      _getAccessToken = getAccessToken;
+  }) : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
+       _createdByUserId = createdByUserId,
+       _getAccessToken = getAccessToken;
 
   final String _baseUrl;
   final String? _createdByUserId;
@@ -48,11 +47,7 @@ class ShareLinkRepository {
         headers['Authorization'] = 'Bearer $accessToken';
       }
       final response = await http
-          .post(
-            uri,
-            headers: headers,
-            body: jsonEncode(body),
-          )
+          .post(uri, headers: headers, body: jsonEncode(body))
           .timeout(const Duration(seconds: 8));
       if (response.statusCode != 201) return null;
       final data = jsonDecode(response.body) as Map<String, dynamic>?;

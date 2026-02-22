@@ -58,8 +58,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 Text(
                   job.title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 if (job.description.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -74,10 +74,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   runSpacing: 8,
                   children: [
                     _Chip(
-                      label: '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
+                      label:
+                          '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
                     ),
                     if (job.currency.isNotEmpty &&
-                        (job.budgetMin.toInt() > 0 || job.budgetMax.toInt() > 0))
+                        (job.budgetMin.toInt() > 0 ||
+                            job.budgetMax.toInt() > 0))
                       _Chip(
                         label:
                             '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
@@ -92,10 +94,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     spacing: 6,
                     runSpacing: 6,
                     children: job.tags
-                        .map((t) => Chip(
-                              label: Text(t),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ))
+                        .map(
+                          (t) => Chip(
+                            label: Text(t),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        )
                         .toList(),
                   ),
                 ],
@@ -111,7 +116,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => showPlaceBidBottomSheet(context, ref, widget.jobId),
+                      onPressed: () =>
+                          showPlaceBidBottomSheet(context, ref, widget.jobId),
                       icon: const Icon(Iconsax.tag_copy, size: 20),
                       label: const Text('Place bid'),
                     ),
@@ -121,8 +127,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   Text(
                     'Bids',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   bidsAsync.when(
@@ -133,7 +139,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           style: Theme.of(context).textTheme.bodySmall,
                         );
                       }
-                      final bids = (bidsResult.data as jobv1.GetJobBidsResponse).bids;
+                      final bids =
+                          (bidsResult.data as jobv1.GetJobBidsResponse).bids;
                       if (bids.isEmpty) {
                         return Text(
                           'No bids yet.',
@@ -141,24 +148,30 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                         );
                       }
                       return Column(
-                        children: bids.map((bid) => _BidTile(
-                          bid: bid,
-                          onAccept: () => _acceptBid(bid.id),
-                          onReject: () => _rejectBid(bid.id),
-                          onHire: () => _hireBidder(bid.id, bid),
-                          onChat: bid.conversationId.isNotEmpty
-                              ? () => _openChat(bid)
-                              : null,
-                        )).toList(),
+                        children: bids
+                            .map(
+                              (bid) => _BidTile(
+                                bid: bid,
+                                onAccept: () => _acceptBid(bid.id),
+                                onReject: () => _rejectBid(bid.id),
+                                onHire: () => _hireBidder(bid.id, bid),
+                                onChat: bid.conversationId.isNotEmpty
+                                    ? () => _openChat(bid)
+                                    : null,
+                              ),
+                            )
+                            .toList(),
                       );
                     },
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )),
+                      child: Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
                     ),
                     error: (e, _) => Text(
                       e.toString(),
@@ -185,12 +198,14 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     final repo = ref.read(jobRepositoryProvider);
     final result = await repo.acceptBid(bidId: bidId);
     if (!mounted) return;
-      if (result.isSuccess && result.data != null) {
-        final response = result.data as jobv1.AcceptBidResponse;
-        ref.invalidate(jobDetailProvider(widget.jobId));
-        ref.invalidate(jobBidsProvider(widget.jobId));
-        if (response.conversationId.isNotEmpty && response.bid.hasBidder()) {
-          context.push(AppRoutes.chat, extra: {
+    if (result.isSuccess && result.data != null) {
+      final response = result.data as jobv1.AcceptBidResponse;
+      ref.invalidate(jobDetailProvider(widget.jobId));
+      ref.invalidate(jobBidsProvider(widget.jobId));
+      if (response.conversationId.isNotEmpty && response.bid.hasBidder()) {
+        context.push(
+          AppRoutes.chat,
+          extra: {
             'conversationId': response.conversationId,
             'otherUserId': response.bid.bidderId,
             'userName': response.bid.bidder.displayName.isNotEmpty
@@ -198,11 +213,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 : response.bid.bidder.username,
             'userAvatar': response.bid.bidder.avatarUrl,
             'jobId': widget.jobId,
-          });
-        }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bid accepted')),
-      );
+          },
+        );
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bid accepted')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result.error ?? 'Failed to accept bid')),
@@ -217,9 +233,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     ref.invalidate(jobDetailProvider(widget.jobId));
     ref.invalidate(jobBidsProvider(widget.jobId));
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bid rejected')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bid rejected')));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result.error ?? 'Failed to reject bid')),
@@ -231,47 +247,55 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     final repo = ref.read(jobRepositoryProvider);
     final result = await repo.hireBidder(bidId: bidId);
     if (!mounted) return;
-      if (result.isSuccess && result.data != null) {
-        final response = result.data as jobv1.HireBidderResponse;
-        ref.invalidate(jobDetailProvider(widget.jobId));
-        ref.invalidate(jobBidsProvider(widget.jobId));
-        if (response.conversationId.isNotEmpty) {
-          context.push(AppRoutes.chat, extra: {
+    if (result.isSuccess && result.data != null) {
+      final response = result.data as jobv1.HireBidderResponse;
+      ref.invalidate(jobDetailProvider(widget.jobId));
+      ref.invalidate(jobBidsProvider(widget.jobId));
+      if (response.conversationId.isNotEmpty) {
+        context.push(
+          AppRoutes.chat,
+          extra: {
             'conversationId': response.conversationId,
             'otherUserId': response.bid.bidderId,
             'userName': response.bid.hasBidder()
                 ? (response.bid.bidder.displayName.isNotEmpty
-                    ? response.bid.bidder.displayName
-                    : response.bid.bidder.username)
+                      ? response.bid.bidder.displayName
+                      : response.bid.bidder.username)
                 : null,
             'userAvatar': response.bid.hasBidder()
                 ? response.bid.bidder.avatarUrl
                 : null,
             'jobId': widget.jobId,
-          });
-        }
+          },
+        );
+      }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hired! You can chat in the conversation.')),
+        const SnackBar(
+          content: Text('Hired! You can chat in the conversation.'),
+        ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Failed to hire')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.error ?? 'Failed to hire')));
     }
   }
 
   void _openChat(jobv1.Bid bid) {
-    context.push(AppRoutes.chat, extra: {
-      'conversationId': bid.conversationId,
-      'otherUserId': bid.bidderId,
-      'userName': bid.hasBidder()
-          ? (bid.bidder.displayName.isNotEmpty
-              ? bid.bidder.displayName
-              : bid.bidder.username)
-          : null,
-      'userAvatar': bid.hasBidder() ? bid.bidder.avatarUrl : null,
-      'jobId': widget.jobId,
-    });
+    context.push(
+      AppRoutes.chat,
+      extra: {
+        'conversationId': bid.conversationId,
+        'otherUserId': bid.bidderId,
+        'userName': bid.hasBidder()
+            ? (bid.bidder.displayName.isNotEmpty
+                  ? bid.bidder.displayName
+                  : bid.bidder.username)
+            : null,
+        'userAvatar': bid.hasBidder() ? bid.bidder.avatarUrl : null,
+        'jobId': widget.jobId,
+      },
+    );
   }
 }
 
@@ -299,8 +323,8 @@ class _BidTile extends StatelessWidget {
 
     final bidderName = bid.hasBidder()
         ? (bid.bidder.displayName.isNotEmpty
-            ? bid.bidder.displayName
-            : bid.bidder.username)
+              ? bid.bidder.displayName
+              : bid.bidder.username)
         : 'Bidder';
 
     return Card(
@@ -314,13 +338,18 @@ class _BidTile extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  backgroundImage: bid.hasBidder() && bid.bidder.avatarUrl.isNotEmpty
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                  backgroundImage:
+                      bid.hasBidder() && bid.bidder.avatarUrl.isNotEmpty
                       ? NetworkImage(bid.bidder.avatarUrl)
                       : null,
                   child: bid.hasBidder() && bid.bidder.avatarUrl.isEmpty
                       ? Text(
-                          bidderName.isNotEmpty ? bidderName[0].toUpperCase() : '?',
+                          bidderName.isNotEmpty
+                              ? bidderName[0].toUpperCase()
+                              : '?',
                           style: Theme.of(context).textTheme.titleMedium,
                         )
                       : null,
@@ -333,8 +362,8 @@ class _BidTile extends StatelessWidget {
                       Text(
                         bidderName,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       Text(
                         '${bid.currency.isNotEmpty ? bid.currency : 'INR'} ${bid.amount.toInt()}',
@@ -344,9 +373,14 @@ class _BidTile extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -382,10 +416,7 @@ class _BidTile extends StatelessWidget {
                     ),
                   ],
                   if (isAccepted)
-                    FilledButton(
-                      onPressed: onHire,
-                      child: const Text('Hire'),
-                    ),
+                    FilledButton(onPressed: onHire, child: const Text('Hire')),
                   if (isHired && onChat != null)
                     FilledButton.icon(
                       onPressed: onChat,
@@ -436,4 +467,3 @@ class _Chip extends StatelessWidget {
     );
   }
 }
-

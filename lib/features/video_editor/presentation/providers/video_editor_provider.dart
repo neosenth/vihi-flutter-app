@@ -89,7 +89,11 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
     state = state.copyWith(segments: next);
   }
 
-  void replaceSegment(String segmentId, String newVideoPath, Duration duration) {
+  void replaceSegment(
+    String segmentId,
+    String newVideoPath,
+    Duration duration,
+  ) {
     _pushUndo();
     final next = state.segments
         .map(
@@ -123,18 +127,10 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
         continue;
       }
       next.add(
-        s.copyWith(
-          id: _newSegmentId(),
-          trimStart: s.trimStart,
-          trimEnd: split,
-        ),
+        s.copyWith(id: _newSegmentId(), trimStart: s.trimStart, trimEnd: split),
       );
       next.add(
-        s.copyWith(
-          id: _newSegmentId(),
-          trimStart: split,
-          trimEnd: s.trimEnd,
-        ),
+        s.copyWith(id: _newSegmentId(), trimStart: split, trimEnd: s.trimEnd),
       );
     }
     state = state.copyWith(segments: next);
@@ -142,9 +138,7 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
 
   void clearSegments() {
     _pushUndo();
-    state = state.copyWith(
-      clearSegments: true,
-    );
+    state = state.copyWith(clearSegments: true);
   }
 
   // ── Overlay layers ──────────────────────────────────────────────────
@@ -197,13 +191,15 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
     );
   }
 
-  void updateAudioTrackTiming(
-      String trackId, Duration start, Duration end) {
+  void updateAudioTrackTiming(String trackId, Duration start, Duration end) {
     _pushUndo();
     state = state.copyWith(
       audioTracks: state.audioTracks
-          .map((t) =>
-              t.id == trackId ? t.copyWith(startTime: start, endTime: end) : t)
+          .map(
+            (t) => t.id == trackId
+                ? t.copyWith(startTime: start, endTime: end)
+                : t,
+          )
           .toList(),
     );
   }
@@ -235,10 +231,7 @@ class VideoEditorNotifier extends Notifier<VideoEditorComposition> {
 
   void setFilterId(String? filterId) {
     _pushUndo();
-    state = state.copyWith(
-      filterId: filterId,
-      clearFilterId: filterId == null,
-    );
+    state = state.copyWith(filterId: filterId, clearFilterId: filterId == null);
   }
 
   void setMuteOriginal(bool mute) {

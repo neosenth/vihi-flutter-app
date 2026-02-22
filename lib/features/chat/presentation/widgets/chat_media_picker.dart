@@ -381,7 +381,10 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                                                         _isHd,
                                                         null,
                                                         result['videoThumbnails']
-                                                          as Map<int, String>?,
+                                                            as Map<
+                                                              int,
+                                                              String
+                                                            >?,
                                                       );
                                                     } else if (result
                                                         is List<XFile>) {
@@ -394,7 +397,9 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                                                 child: Container(
                                                   width: tileWidth,
                                                   height: tileHeight * 2 + 2,
-                                                color: const Color(0xFF4A4A4A),
+                                                  color: const Color(
+                                                    0xFF4A4A4A,
+                                                  ),
                                                   child: Stack(
                                                     children: [
                                                       Positioned(

@@ -245,34 +245,44 @@ void main() {
     test('addAudioTrack respects maxAudioTracks limit', () {
       final notifier = container.read(videoEditorProvider.notifier);
       for (int i = 0; i < maxAudioTracks; i++) {
-        notifier.addAudioTrack(AudioTrack(
-          id: 'a$i',
-          path: '/audio$i.mp3',
-          endTime: Duration(seconds: 10),
-        ));
+        notifier.addAudioTrack(
+          AudioTrack(
+            id: 'a$i',
+            path: '/audio$i.mp3',
+            endTime: Duration(seconds: 10),
+          ),
+        );
       }
-      final added = notifier.addAudioTrack(AudioTrack(
-        id: 'overflow',
-        path: '/overflow.mp3',
-        endTime: Duration(seconds: 10),
-      ));
+      final added = notifier.addAudioTrack(
+        AudioTrack(
+          id: 'overflow',
+          path: '/overflow.mp3',
+          endTime: Duration(seconds: 10),
+        ),
+      );
       expect(added, false);
-      expect(container.read(videoEditorProvider).audioTracks.length,
-          maxAudioTracks);
+      expect(
+        container.read(videoEditorProvider).audioTracks.length,
+        maxAudioTracks,
+      );
     });
 
     test('removeAudioTrack removes by id', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a2',
-        path: '/audio2.mp3',
-        endTime: Duration(seconds: 20),
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a2',
+          path: '/audio2.mp3',
+          endTime: Duration(seconds: 20),
+        ),
+      );
       notifier.removeAudioTrack('a1');
       final c = container.read(videoEditorProvider);
       expect(c.audioTracks.length, 1);
@@ -281,28 +291,35 @@ void main() {
 
     test('toggleAudioTrackMute toggles mute flag', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
-      expect(container.read(videoEditorProvider).audioTracks.first.muted,
-          false);
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
+      expect(
+        container.read(videoEditorProvider).audioTracks.first.muted,
+        false,
+      );
+      notifier.toggleAudioTrackMute('a1');
+      expect(container.read(videoEditorProvider).audioTracks.first.muted, true);
       notifier.toggleAudioTrackMute('a1');
       expect(
-          container.read(videoEditorProvider).audioTracks.first.muted, true);
-      notifier.toggleAudioTrackMute('a1');
-      expect(container.read(videoEditorProvider).audioTracks.first.muted,
-          false);
+        container.read(videoEditorProvider).audioTracks.first.muted,
+        false,
+      );
     });
 
     test('updateAudioTrackTiming changes start and end time', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
       notifier.updateAudioTrackTiming(
         'a1',
         Duration(seconds: 5),
@@ -315,11 +332,13 @@ void main() {
 
     test('addAudioTrack supports undo', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
       expect(container.read(videoEditorProvider).audioTracks.length, 1);
       notifier.undo();
       expect(container.read(videoEditorProvider).audioTracks, isEmpty);
@@ -327,11 +346,13 @@ void main() {
 
     test('removeAudioTrack supports undo/redo', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
       notifier.removeAudioTrack('a1');
       expect(container.read(videoEditorProvider).audioTracks, isEmpty);
       notifier.undo();
@@ -342,28 +363,34 @@ void main() {
 
     test('multiple audio tracks can coexist', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'music1',
-        path: '/music.mp3',
-        label: 'Sugar - Maroon 5',
-        endTime: Duration(seconds: 30),
-        type: AudioTrackType.music,
-      ));
-      notifier.addAudioTrack(AudioTrack(
-        id: 'voice1',
-        path: '/voice.mp3',
-        label: 'Narration',
-        endTime: Duration(seconds: 20),
-        type: AudioTrackType.voiceover,
-      ));
-      notifier.addAudioTrack(AudioTrack(
-        id: 'sfx1',
-        path: '/sfx.mp3',
-        label: 'Whoosh',
-        startTime: Duration(seconds: 5),
-        endTime: Duration(seconds: 8),
-        type: AudioTrackType.sfx,
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'music1',
+          path: '/music.mp3',
+          label: 'Sugar - Maroon 5',
+          endTime: Duration(seconds: 30),
+          type: AudioTrackType.music,
+        ),
+      );
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'voice1',
+          path: '/voice.mp3',
+          label: 'Narration',
+          endTime: Duration(seconds: 20),
+          type: AudioTrackType.voiceover,
+        ),
+      );
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'sfx1',
+          path: '/sfx.mp3',
+          label: 'Whoosh',
+          startTime: Duration(seconds: 5),
+          endTime: Duration(seconds: 8),
+          type: AudioTrackType.sfx,
+        ),
+      );
       final c = container.read(videoEditorProvider);
       expect(c.audioTracks.length, 3);
       expect(c.audioTrackById('music1')?.type, AudioTrackType.music);
@@ -374,11 +401,13 @@ void main() {
 
     test('reset clears audio tracks', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addAudioTrack(AudioTrack(
-        id: 'a1',
-        path: '/audio.mp3',
-        endTime: Duration(seconds: 30),
-      ));
+      notifier.addAudioTrack(
+        AudioTrack(
+          id: 'a1',
+          path: '/audio.mp3',
+          endTime: Duration(seconds: 30),
+        ),
+      );
       notifier.reset();
       expect(container.read(videoEditorProvider).audioTracks, isEmpty);
     });
@@ -387,23 +416,29 @@ void main() {
 
     test('textLayers returns only TextLayer instances', () {
       final notifier = container.read(videoEditorProvider.notifier);
-      notifier.addLayer(TextLayer(
-        id: 't1',
-        position: Offset.zero,
-        rect: Rect.fromLTWH(0, 0, 100, 50),
-        text: 'Hello',
-      ));
-      notifier.addLayer(StickerLayer(
-        id: 's1',
-        position: Offset(10, 10),
-        rect: Rect.fromLTWH(10, 10, 80, 80),
-      ));
-      notifier.addLayer(TextLayer(
-        id: 't2',
-        position: Offset(20, 20),
-        rect: Rect.fromLTWH(20, 20, 100, 50),
-        text: 'World',
-      ));
+      notifier.addLayer(
+        TextLayer(
+          id: 't1',
+          position: Offset.zero,
+          rect: Rect.fromLTWH(0, 0, 100, 50),
+          text: 'Hello',
+        ),
+      );
+      notifier.addLayer(
+        StickerLayer(
+          id: 's1',
+          position: Offset(10, 10),
+          rect: Rect.fromLTWH(10, 10, 80, 80),
+        ),
+      );
+      notifier.addLayer(
+        TextLayer(
+          id: 't2',
+          position: Offset(20, 20),
+          rect: Rect.fromLTWH(20, 20, 100, 50),
+          text: 'World',
+        ),
+      );
       final c = container.read(videoEditorProvider);
       expect(c.layers.length, 3);
       expect(c.textLayers.length, 2);

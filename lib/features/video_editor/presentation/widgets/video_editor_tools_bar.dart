@@ -3,13 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/video_editor_config.dart';
 
 /// Edit bar actions shown when Edit is expanded in the tools bar.
-enum VideoEditorEditAction {
-  delete,
-  reorder,
-  crop,
-  split,
-  replace,
-}
+enum VideoEditorEditAction { delete, reorder, crop, split, replace }
 
 /// Bottom tool bar: horizontal scrollable pills (Audio, Text, Voice, etc.). Dark theme.
 /// When [isEditMode] is true, shows edit row: Back, Delete, Reorder, Crop, Split, Replace.
@@ -55,13 +49,31 @@ class VideoEditorToolsBar extends StatelessWidget {
     (tool: VideoEditorTool.links, icon: Icons.link, label: 'Links'),
   ];
 
-  static const List<({VideoEditorEditAction action, IconData icon, String label})>
+  static const List<
+    ({VideoEditorEditAction action, IconData icon, String label})
+  >
   _editTools = [
-    (action: VideoEditorEditAction.delete, icon: Icons.delete_outline, label: 'Delete'),
-    (action: VideoEditorEditAction.reorder, icon: Icons.swap_vert, label: 'Reorder'),
+    (
+      action: VideoEditorEditAction.delete,
+      icon: Icons.delete_outline,
+      label: 'Delete',
+    ),
+    (
+      action: VideoEditorEditAction.reorder,
+      icon: Icons.swap_vert,
+      label: 'Reorder',
+    ),
     (action: VideoEditorEditAction.crop, icon: Icons.crop, label: 'Crop'),
-    (action: VideoEditorEditAction.split, icon: Icons.call_split, label: 'Split'),
-    (action: VideoEditorEditAction.replace, icon: Icons.video_file_outlined, label: 'Replace'),
+    (
+      action: VideoEditorEditAction.split,
+      icon: Icons.call_split,
+      label: 'Split',
+    ),
+    (
+      action: VideoEditorEditAction.replace,
+      icon: Icons.video_file_outlined,
+      label: 'Replace',
+    ),
   ];
 
   @override

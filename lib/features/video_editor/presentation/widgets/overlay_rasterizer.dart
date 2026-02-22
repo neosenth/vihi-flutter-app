@@ -211,11 +211,7 @@ class _OverlayExportContent extends StatelessWidget {
       Widget textWidget = FittedBox(
         fit: BoxFit.contain,
         alignment: Alignment.center,
-        child: Text(
-          layer.text,
-          style: style,
-          textAlign: TextAlign.center,
-        ),
+        child: Text(layer.text, style: style, textAlign: TextAlign.center),
       );
       if (layer.rotationRadians != 0) {
         textWidget = Transform.rotate(

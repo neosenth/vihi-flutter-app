@@ -36,17 +36,14 @@ class VideoEditorComposition {
 
   VideoSegment? get primarySegment => hasSegments ? segments.first : null;
 
-  Duration get totalDuration => segments.fold(
-        Duration.zero,
-        (sum, seg) => sum + seg.duration,
-      );
+  Duration get totalDuration =>
+      segments.fold(Duration.zero, (sum, seg) => sum + seg.duration);
 
   /// Kept as an alias while callers transition to [totalDuration].
   Duration get trimDuration => totalDuration;
 
   /// Returns only [TextLayer] layers for timeline display.
-  List<TextLayer> get textLayers =>
-      layers.whereType<TextLayer>().toList();
+  List<TextLayer> get textLayers => layers.whereType<TextLayer>().toList();
 
   /// Returns the segment that contains [absoluteTime] on the composition timeline.
   VideoSegment? segmentAtAbsoluteTime(Duration absoluteTime) {

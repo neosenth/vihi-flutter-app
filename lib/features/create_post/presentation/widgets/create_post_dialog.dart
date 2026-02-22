@@ -34,10 +34,10 @@ class CreatePostDialog extends StatelessWidget {
     );
 
     if (context.mounted && result is Map) {
-      final lockNow =
-          ProviderScope.containerOf(context, listen: false)
-              .read(videoPostProvider)
-              .isPostInProgress;
+      final lockNow = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(videoPostProvider).isPostInProgress;
       if (lockNow) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

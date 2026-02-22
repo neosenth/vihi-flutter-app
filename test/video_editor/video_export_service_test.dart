@@ -22,11 +22,7 @@ void main() {
     test('export with empty segment videoPath returns (null, null)', () async {
       const composition = VideoEditorComposition(
         segments: [
-          VideoSegment(
-            id: 's1',
-            videoPath: '',
-            trimEnd: Duration(seconds: 10),
-          ),
+          VideoSegment(id: 's1', videoPath: '', trimEnd: Duration(seconds: 10)),
         ],
       );
       final (file, nativeError) = await service.export(composition);
@@ -34,19 +30,23 @@ void main() {
       expect(nativeError, isNull);
     });
 
-    test('export with non-existent video path returns null file', () async {
-      const composition = VideoEditorComposition(
-        segments: [
-          VideoSegment(
-            id: 's1',
-            videoPath: '/nonexistent/video.mp4',
-            trimEnd: Duration(seconds: 10),
-          ),
-        ],
-      );
-      final (file, nativeError) = await service.export(composition);
-      expect(file, isNull);
-    }, skip: 'Requires platform channels (path_provider) in unit test');
+    test(
+      'export with non-existent video path returns null file',
+      () async {
+        const composition = VideoEditorComposition(
+          segments: [
+            VideoSegment(
+              id: 's1',
+              videoPath: '/nonexistent/video.mp4',
+              trimEnd: Duration(seconds: 10),
+            ),
+          ],
+        );
+        final (file, nativeError) = await service.export(composition);
+        expect(file, isNull);
+      },
+      skip: 'Requires platform channels (path_provider) in unit test',
+    );
 
     test('export with zero trim duration returns (null, null)', () async {
       const composition = VideoEditorComposition(
@@ -64,18 +64,25 @@ void main() {
       expect(nativeError, isNull);
     });
 
-    test('export accepts optional overlayPngPath without throwing', () async {
-      const composition = VideoEditorComposition(
-        segments: [
-          VideoSegment(
-            id: 's1',
-            videoPath: '/nonexistent.mp4',
-            trimEnd: Duration(seconds: 10),
-          ),
-        ],
-      );
-      final (file, nativeError) = await service.export(composition, overlayPngPath: '/tmp/overlay.png');
-      expect(file, isNull);
-    }, skip: 'Requires platform channels (path_provider) in unit test');
+    test(
+      'export accepts optional overlayPngPath without throwing',
+      () async {
+        const composition = VideoEditorComposition(
+          segments: [
+            VideoSegment(
+              id: 's1',
+              videoPath: '/nonexistent.mp4',
+              trimEnd: Duration(seconds: 10),
+            ),
+          ],
+        );
+        final (file, nativeError) = await service.export(
+          composition,
+          overlayPngPath: '/tmp/overlay.png',
+        );
+        expect(file, isNull);
+      },
+      skip: 'Requires platform channels (path_provider) in unit test',
+    );
   });
 }

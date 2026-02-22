@@ -20,7 +20,8 @@ class NotificationRepository {
 
   final Transport _transport;
 
-  NotificationServiceClient get _client => NotificationServiceClient(_transport);
+  NotificationServiceClient get _client =>
+      NotificationServiceClient(_transport);
 
   Future<NotificationResult<notif.GetNotificationsResponse>> getNotifications({
     int page = 1,
@@ -33,8 +34,7 @@ class NotificationRepository {
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         unreadOnly: unreadOnly,
         typeFilter:
-            typeFilter ??
-            notif.NotificationType.NOTIFICATION_TYPE_UNSPECIFIED,
+            typeFilter ?? notif.NotificationType.NOTIFICATION_TYPE_UNSPECIFIED,
       );
       final res = await _client.getNotifications(req);
       return NotificationResult.success(res);
@@ -60,7 +60,8 @@ class NotificationRepository {
     }
   }
 
-  Future<NotificationResult<notif.MarkAllAsReadResponse>> markAllAsRead() async {
+  Future<NotificationResult<notif.MarkAllAsReadResponse>>
+  markAllAsRead() async {
     try {
       final res = await _client.markAllAsRead(notif.MarkAllAsReadRequest());
       return NotificationResult.success(res);
@@ -71,7 +72,8 @@ class NotificationRepository {
     }
   }
 
-  Future<NotificationResult<notif.GetUnreadCountResponse>> getUnreadCount() async {
+  Future<NotificationResult<notif.GetUnreadCountResponse>>
+  getUnreadCount() async {
     try {
       final res = await _client.getUnreadCount(notif.GetUnreadCountRequest());
       return NotificationResult.success(res);

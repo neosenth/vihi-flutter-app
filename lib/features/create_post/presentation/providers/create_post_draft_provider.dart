@@ -187,7 +187,8 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     }
 
     // Delete composition thumbnail files.
-    final compositionPaths = state.compositionThumbnails
+    final compositionPaths =
+        state.compositionThumbnails
             ?.map((f) => f.path)
             .where((p) => p.isNotEmpty)
             .toList() ??
@@ -207,7 +208,12 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     ref.read(videoExportProvider.notifier).reset();
 
     // Clear thumbnail + preview + composition thumbnails; remove their paths from tempFilePaths.
-    final toRemove = {thumbPath, previewPath, processedPath, ...compositionPaths};
+    final toRemove = {
+      thumbPath,
+      previewPath,
+      processedPath,
+      ...compositionPaths,
+    };
     final kept = state.tempFilePaths
         .where((p) => p.isNotEmpty && !toRemove.contains(p))
         .toList();
@@ -238,7 +244,8 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     }
 
     // Delete composition thumbnail files.
-    final compositionPaths = state.compositionThumbnails
+    final compositionPaths =
+        state.compositionThumbnails
             ?.map((f) => f.path)
             .where((p) => p.isNotEmpty)
             .toList() ??

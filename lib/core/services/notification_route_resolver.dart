@@ -19,7 +19,8 @@ String? resolveNotificationRoute(Map<String, String> data) {
       }
       return path;
     case 'message':
-      final chatUserId = data['userId'] ?? data['sender_id'] ?? data['senderId'];
+      final chatUserId =
+          data['userId'] ?? data['sender_id'] ?? data['senderId'];
       if (chatUserId == null || chatUserId.isEmpty) return null;
       return AppRoutes.chatWithUser(chatUserId);
     case 'view_profile':

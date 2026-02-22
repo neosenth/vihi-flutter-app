@@ -196,9 +196,9 @@ class VideoExportNative {
     if (totalDurationMs <= 0) return (null, null);
 
     final preferredProfile = await _loadPreferredProfile();
-    final attemptProfiles = _profilesForStart(preferredProfile)
-        .take(_maxRetries + 1)
-        .toList(growable: false);
+    final attemptProfiles = _profilesForStart(
+      preferredProfile,
+    ).take(_maxRetries + 1).toList(growable: false);
 
     String? lastNativeError;
     for (var attempt = 0; attempt < attemptProfiles.length; attempt++) {
@@ -264,10 +264,7 @@ class VideoExportNative {
       case ExportQualityProfile.safe:
         return const [ExportQualityProfile.safe];
       case ExportQualityProfile.balanced:
-        return const [
-          ExportQualityProfile.balanced,
-          ExportQualityProfile.safe,
-        ];
+        return const [ExportQualityProfile.balanced, ExportQualityProfile.safe];
       case ExportQualityProfile.ultra:
         return const [
           ExportQualityProfile.ultra,
@@ -290,7 +287,9 @@ class VideoExportNative {
     }
   }
 
-  static Future<void> _storePreferredProfile(ExportQualityProfile profile) async {
+  static Future<void> _storePreferredProfile(
+    ExportQualityProfile profile,
+  ) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kPreferredProfileKey, profile.name);

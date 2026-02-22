@@ -13,8 +13,10 @@ class EditorAudioTrack {
   final String title;
   final String? artist;
   final String? duration;
+
   /// Remote URL; if set, host should download to a local path before passing to composition.
   final String? url;
+
   /// Local asset or file path.
   final String? assetPath;
 }

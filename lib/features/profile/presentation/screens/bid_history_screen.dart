@@ -138,7 +138,10 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF3ED),
                   borderRadius: BorderRadius.circular(10),
@@ -355,9 +358,16 @@ class _BidCard extends ConsumerWidget {
     final createdAt = _createdAtFromBid(bid);
     final relative = _relativeTime(createdAt);
     final canCancel = ref.read(myBidsProvider.notifier).canWithdraw(bid.status);
-    final jobAsync = bid.jobId.isEmpty ? null : ref.watch(jobDetailProvider(bid.jobId));
-    final jobResult = jobAsync?.maybeWhen(data: (result) => result, orElse: () => null);
-    final job = (jobResult != null && jobResult.isSuccess) ? jobResult.data?.job : null;
+    final jobAsync = bid.jobId.isEmpty
+        ? null
+        : ref.watch(jobDetailProvider(bid.jobId));
+    final jobResult = jobAsync?.maybeWhen(
+      data: (result) => result,
+      orElse: () => null,
+    );
+    final job = (jobResult != null && jobResult.isSuccess)
+        ? jobResult.data?.job
+        : null;
     final videoId = (job?.videoId ?? '').trim();
     final title = (job?.title ?? '').trim().isNotEmpty
         ? job!.title
@@ -371,7 +381,9 @@ class _BidCard extends ConsumerWidget {
       data: (videos) {
         if (videos.isEmpty) return null;
         final u = videos.first.thumbnailUrl;
-        return (u != null && u.isNotEmpty) ? SafeUrl.sanitizeNetworkUrl(u) : null;
+        return (u != null && u.isNotEmpty)
+            ? SafeUrl.sanitizeNetworkUrl(u)
+            : null;
       },
       orElse: () => null,
     );
@@ -398,7 +410,9 @@ class _BidCard extends ConsumerWidget {
               GestureDetector(
                 onTap: videoId.isEmpty
                     ? null
-                    : () => context.push(AppRoutes.chatSharedVideoFeedWith(videoId)),
+                    : () => context.push(
+                        AppRoutes.chatSharedVideoFeedWith(videoId),
+                      ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: SizedBox(

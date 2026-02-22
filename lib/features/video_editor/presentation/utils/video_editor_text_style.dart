@@ -24,22 +24,46 @@ TextStyle getOverlayTextStyle(
   TextStyle base;
   switch (fontFamily) {
     case 'Roboto':
-      base = GoogleFonts.roboto(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.roboto(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     case 'Open Sans':
-      base = GoogleFonts.openSans(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.openSans(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     case 'Lato':
-      base = GoogleFonts.lato(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.lato(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     case 'Oswald':
-      base = GoogleFonts.oswald(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.oswald(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     case 'Montserrat':
-      base = GoogleFonts.montserrat(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.montserrat(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     case 'Playfair Display':
-      base = GoogleFonts.playfairDisplay(fontSize: fontSize, color: color, fontWeight: fontWeight);
+      base = GoogleFonts.playfairDisplay(
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+      );
       break;
     default:
       base = TextStyle(
@@ -59,11 +83,7 @@ TextStyle getOverlayTextStyle(
     decorationColor: base.color,
     decorationStyle: TextDecorationStyle.solid,
   );
-  return _applyTextPreset(
-    base,
-    color: color,
-    stylePresetId: stylePresetId,
-  );
+  return _applyTextPreset(base, color: color, stylePresetId: stylePresetId);
 }
 
 TextStyle _applyTextPreset(
@@ -75,70 +95,34 @@ TextStyle _applyTextPreset(
     case 'hardShadow':
       return base.copyWith(
         shadows: const [
-          Shadow(
-            color: Colors.black87,
-            offset: Offset(2, 2),
-            blurRadius: 0,
-          ),
+          Shadow(color: Colors.black87, offset: Offset(2, 2), blurRadius: 0),
         ],
       );
     case 'neon':
       return base.copyWith(
         shadows: [
-          Shadow(
-            color: color.withValues(alpha: 0.85),
-            blurRadius: 6,
-          ),
-          Shadow(
-            color: color.withValues(alpha: 0.65),
-            blurRadius: 14,
-          ),
-          Shadow(
-            color: color.withValues(alpha: 0.4),
-            blurRadius: 24,
-          ),
+          Shadow(color: color.withValues(alpha: 0.85), blurRadius: 6),
+          Shadow(color: color.withValues(alpha: 0.65), blurRadius: 14),
+          Shadow(color: color.withValues(alpha: 0.4), blurRadius: 24),
         ],
       );
     case 'shimmer':
       return base.copyWith(
         shadows: [
-          const Shadow(
-            color: Colors.white70,
-            blurRadius: 1.5,
-          ),
-          Shadow(
-            color: color.withValues(alpha: 0.45),
-            blurRadius: 8,
-          ),
+          const Shadow(color: Colors.white70, blurRadius: 1.5),
+          Shadow(color: color.withValues(alpha: 0.45), blurRadius: 8),
         ],
       );
     case 'halo':
       return base.copyWith(
-        shadows: const [
-          Shadow(
-            color: Colors.white,
-            blurRadius: 10,
-          ),
-        ],
+        shadows: const [Shadow(color: Colors.white, blurRadius: 10)],
       );
     case 'blockOffset':
       return base.copyWith(
         shadows: const [
-          Shadow(
-            color: Colors.black87,
-            offset: Offset(1, 1),
-            blurRadius: 0,
-          ),
-          Shadow(
-            color: Colors.black87,
-            offset: Offset(2, 2),
-            blurRadius: 0,
-          ),
-          Shadow(
-            color: Colors.black87,
-            offset: Offset(3, 3),
-            blurRadius: 0,
-          ),
+          Shadow(color: Colors.black87, offset: Offset(1, 1), blurRadius: 0),
+          Shadow(color: Colors.black87, offset: Offset(2, 2), blurRadius: 0),
+          Shadow(color: Colors.black87, offset: Offset(3, 3), blurRadius: 0),
         ],
       );
     default:

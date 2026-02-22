@@ -19,7 +19,9 @@ String? resolveHlsPlaybackUrl(String hlsUrl) {
   if (!_hlsAllowedHosts.contains(u.host.toLowerCase())) return null;
   final proxied = HlsProxyCache.instance.proxyUrl(hlsUrl);
   if (kDebugMode && proxied == null) {
-    debugPrint('[HLSResolver] proxy unavailable, using direct URL host=${u.host}');
+    debugPrint(
+      '[HLSResolver] proxy unavailable, using direct URL host=${u.host}',
+    );
   }
   return proxied ?? hlsUrl;
 }

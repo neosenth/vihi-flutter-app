@@ -849,7 +849,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         builder: (context, ref, _) {
                           final export = ref.watch(videoExportProvider);
                           final draft = ref.watch(createPostDraftProvider);
-                          final hasCompositionThumbs = draft.compositionThumbnails != null &&
+                          final hasCompositionThumbs =
+                              draft.compositionThumbnails != null &&
                               draft.compositionThumbnails!.isNotEmpty;
                           final canChangeCover =
                               hasCompositionThumbs ||
@@ -1271,7 +1272,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final placeId = _selectedLocation?.placeId;
     if (latitude == null || longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a location before posting.')),
+        const SnackBar(
+          content: Text('Please select a location before posting.'),
+        ),
       );
       return;
     }

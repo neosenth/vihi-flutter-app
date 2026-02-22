@@ -61,7 +61,10 @@ class VideoRepository {
       if (latitude == null || longitude == null) {
         return VideoResult.failure('Location is required to create a post.');
       }
-      if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      if (latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180) {
         return VideoResult.failure('Invalid location coordinates.');
       }
 

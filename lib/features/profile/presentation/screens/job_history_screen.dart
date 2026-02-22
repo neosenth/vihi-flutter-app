@@ -184,7 +184,9 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
                     label: 'This Month',
                     isSelected: _selectedFilter == JobHistoryFilter.thisMonth,
                     onTap: () {
-                      setState(() => _selectedFilter = JobHistoryFilter.thisMonth);
+                      setState(
+                        () => _selectedFilter = JobHistoryFilter.thisMonth,
+                      );
                       _loadJobs();
                     },
                     accentColor: _orangeAccent,
@@ -196,7 +198,9 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
                     label: 'Completed',
                     isSelected: _selectedFilter == JobHistoryFilter.completed,
                     onTap: () {
-                      setState(() => _selectedFilter = JobHistoryFilter.completed);
+                      setState(
+                        () => _selectedFilter = JobHistoryFilter.completed,
+                      );
                       _loadJobs();
                     },
                     accentColor: _orangeAccent,
@@ -211,63 +215,59 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _error!,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(color: _textBody),
-                                ),
-                                const SizedBox(height: 16),
-                                TextButton(
-                                  onPressed: _loadJobs,
-                                  child: const Text('Retry'),
-                                ),
-                              ],
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _error!,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: _textBody),
                             ),
+                            const SizedBox(height: 16),
+                            TextButton(
+                              onPressed: _loadJobs,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : _jobs.isEmpty
+                  ? Center(
+                      child: Text(
+                        'No jobs yet.',
+                        style: TextStyle(fontSize: 16, color: _textMuted),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.pagePaddingHorizontal,
+                        right: AppSpacing.pagePaddingHorizontal,
+                        bottom: AppSpacing.xl,
+                      ),
+                      itemCount: _jobs.length,
+                      itemBuilder: (context, index) {
+                        final entry = _jobs[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _JobHistoryCard(
+                            entry: entry,
+                            orangeAccent: _orangeAccent,
+                            textTitle: _textTitle,
+                            textBody: _textBody,
+                            dividerColor: _dividerColor,
+                            urgentBg: _urgentBg,
+                            regularBg: _regularBg,
+                            regularText: _regularText,
+                            onViewDetails: () =>
+                                context.push(AppRoutes.jobDetailWith(entry.id)),
                           ),
-                        )
-                      : _jobs.isEmpty
-                          ? Center(
-                              child: Text(
-                                'No jobs yet.',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: _textMuted,
-                                ),
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.only(
-                                left: AppSpacing.pagePaddingHorizontal,
-                                right: AppSpacing.pagePaddingHorizontal,
-                                bottom: AppSpacing.xl,
-                              ),
-                              itemCount: _jobs.length,
-                              itemBuilder: (context, index) {
-                                final entry = _jobs[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _JobHistoryCard(
-                                    entry: entry,
-                                    orangeAccent: _orangeAccent,
-                                    textTitle: _textTitle,
-                                    textBody: _textBody,
-                                    dividerColor: _dividerColor,
-                                    urgentBg: _urgentBg,
-                                    regularBg: _regularBg,
-                                    regularText: _regularText,
-                                    onViewDetails: () => context.push(
-                                      AppRoutes.jobDetailWith(entry.id),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

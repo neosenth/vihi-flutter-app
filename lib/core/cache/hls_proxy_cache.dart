@@ -73,4 +73,3 @@ class HlsProxyCache {
     return 'HlsProxyCache(proxy=$_proxyUrlCount, cached=$_cachedUrlCount, fallback=$_fallbackCount, ready=$isReady)';
   }
 }
-

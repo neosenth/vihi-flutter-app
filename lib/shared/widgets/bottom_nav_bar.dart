@@ -214,7 +214,9 @@ class _BottomNavItem extends StatelessWidget {
                                 minWidth: 16,
                                 minHeight: 16,
                               ),
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: AppColors.error,
                                 borderRadius: BorderRadius.circular(999),

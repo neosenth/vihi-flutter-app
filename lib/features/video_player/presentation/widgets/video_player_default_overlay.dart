@@ -41,14 +41,18 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 onTap: video.jobSummary?.jobId != null
-                    ? () => context.push(AppRoutes.jobDetailWith(video.jobSummary!.jobId))
+                    ? () => context.push(
+                        AppRoutes.jobDetailWith(video.jobSummary!.jobId),
+                      )
                     : null,
                 borderRadius: BorderRadius.circular(16),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   child: Text(
-                    video.jobSummary != null &&
-                            video.jobSummary!.bidCount > 0
+                    video.jobSummary != null && video.jobSummary!.bidCount > 0
                         ? 'Job · ${video.jobSummary!.bidCount} bid${video.jobSummary!.bidCount == 1 ? '' : 's'}'
                         : 'Job',
                     style: const TextStyle(
