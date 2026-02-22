@@ -6,8 +6,12 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 
 import '../../../../app.dart';
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../../../shared/models/action_metadata.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../providers/notification_providers.dart';
@@ -183,19 +187,38 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final isPending = actionState == ActionUiState.pending;
     final actionKey = _actionKeyFor(item);
     final isBusy = _actionInFlight.contains(actionKey);
+    final bidTitleStyle = AppTypography.h4.copyWith(
+      fontSize: _scaled(context, 18),
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      color: const Color(0xFF1D1B20),
+    );
+    final bidBodyStyle = AppTypography.bodyLarge.copyWith(
+      fontSize: _scaled(context, 15),
+      color: AppColors.textPrimary,
+      height: 1.2,
+    );
+    final bidTimeStyle = AppTypography.bodySmall.copyWith(
+      fontSize: _scaled(context, 13),
+      color: AppColors.textSecondary,
+      height: 1.2,
+    );
 
     return InkWell(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       onTap: () => _handleNotificationTap(item),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm + 4,
+          vertical: AppSpacing.sm + 4,
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 4,
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 6,
               offset: const Offset(0, 0),
             ),
           ],
@@ -203,8 +226,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _avatar(item, radius: 26),
-            const SizedBox(width: 12),
+            _avatar(item, radius: _scaled(context, 24)),
+            const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,12 +236,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     children: [
                       Text(
                         'Bid alert',
-                        style: const TextStyle(
-                          fontSize: 26,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1D1B20),
-                        ),
+                        style: bidTitleStyle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const Spacer(),
                       _pricePill(rupeeAmount),
@@ -228,8 +248,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                   if (isBestMatch) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
+                        horizontal: AppSpacing.sm + 2,
+                        vertical: AppSpacing.xs - 1,
                       ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
@@ -242,22 +262,21 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12,
+                          fontSize: 11,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                   ],
                   Text(
                     '${_actorName(item)} has made a bid.',
-                    style: const TextStyle(fontSize: 22, height: 1.1),
+                    style: bidBodyStyle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    _timeAgo(item.createdAt.toInt()),
-                    style: TextStyle(color: Colors.grey[600], fontSize: 21),
-                  ),
-                  const SizedBox(height: 8),
+                  Text(_timeAgo(item.createdAt.toInt()), style: bidTimeStyle),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
                       if (isAccepted) ...[
@@ -277,6 +296,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                         _actionButton(
                           label: 'Chat',
                           color: const Color(0xFFF16D34),
+                          compact: true,
                           onTap: () => _openChat(item),
                         ),
                       ] else if (isRejected) ...[
@@ -294,6 +314,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                           label: 'Deny',
                           color: const Color(0xFFF8D7DA),
                           textColor: const Color(0xFFB02A37),
+                          compact: true,
                           onTap: isBusy
                               ? () {}
                               : () => _handleBidDecision(item, accept: false),
@@ -302,6 +323,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                         _actionButton(
                           label: 'Accept',
                           color: const Color(0xFF28A745),
+                          compact: true,
                           onTap: isBusy
                               ? () {}
                               : () => _handleBidDecision(item, accept: true),
@@ -333,7 +355,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             _thumbnail(item),
           ],
         ),
@@ -346,38 +368,51 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final subtitle = _subtitleFor(item);
     final actionWidgets = _buildActionWidgets(item);
     return InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
       onTap: () => _handleNotificationTap(item),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpacing.md - 2),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
           border: Border.all(color: const Color(0xFFE9ECEF)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _avatar(item, radius: 24),
-            const SizedBox(width: 12),
+            _avatar(item, radius: _scaled(context, 22)),
+            const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: AppTypography.labelLarge.copyWith(
+                      fontSize: _scaled(context, 17),
                       fontWeight: FontWeight.w700,
-                      fontSize: 18,
-                      color: Color(0xFF1D1B20),
+                      color: const Color(0xFF1D1B20),
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 15)),
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: _scaled(context, 15),
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     _timeAgo(item.createdAt.toInt()),
-                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: _scaled(context, 13),
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   if (actionWidgets.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -394,39 +429,81 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   }
 
   Widget _avatar(notif.Notification item, {required double radius}) {
-    final avatarUrl = (item.actor.avatarUrl).trim();
-    if (avatarUrl.isEmpty) {
+    final rawAvatarUrl = item.actor.avatarUrl.trim().isNotEmpty
+        ? item.actor.avatarUrl.trim()
+        : (item.data['actor_avatar_url'] ?? '').trim();
+    final avatarUrl = SafeUrl.sanitizeNetworkUrl(rawAvatarUrl);
+    if (avatarUrl == null) {
       return CircleAvatar(
         radius: radius,
-        backgroundColor: Colors.grey.shade300,
+        backgroundColor: AppColors.border,
         child: const Icon(Iconsax.user_copy, color: Colors.white),
       );
     }
     return CircleAvatar(
       radius: radius,
-      backgroundColor: Colors.grey.shade200,
-      backgroundImage: CachedNetworkImageProvider(avatarUrl),
+      backgroundColor: AppColors.border,
+      backgroundImage: CachedNetworkImageProvider(
+        avatarUrl,
+        cacheKey: mediaCacheKey(avatarUrl),
+        cacheManager: AppMediaCacheManager.instance,
+      ),
     );
   }
 
   Widget _thumbnail(notif.Notification item) {
-    final thumb =
+    final rawThumb =
         item.data['thumbnail_url'] ??
         item.data['video_thumbnail'] ??
         item.data['thumbnail'] ??
         '';
-    if (thumb.trim().isEmpty) return const SizedBox.shrink();
+    final thumb = SafeUrl.sanitizeNetworkUrl(rawThumb.trim());
+    if (thumb == null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
+        child: Container(
+          width: 58,
+          height: 78,
+          color: AppColors.border,
+          alignment: Alignment.center,
+          child: const Icon(
+            Iconsax.gallery_slash_copy,
+            color: Colors.white70,
+            size: 20,
+          ),
+        ),
+      );
+    }
     return GestureDetector(
       onTap: () => _openVideoFromNotification(item),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
         child: SizedBox(
-          width: 54,
-          height: 74,
+          width: 58,
+          height: 78,
           child: CachedNetworkImage(
             imageUrl: thumb,
+            cacheKey: mediaCacheKey(thumb),
+            cacheManager: AppMediaCacheManager.instance,
             fit: BoxFit.cover,
-            errorWidget: (_, __, ___) => Container(color: Colors.grey.shade300),
+            placeholder: (_, __) => Container(
+              color: AppColors.border,
+              alignment: Alignment.center,
+              child: const Icon(
+                Iconsax.gallery_copy,
+                color: Colors.white70,
+                size: 20,
+              ),
+            ),
+            errorWidget: (_, __, ___) => Container(
+              color: AppColors.border,
+              alignment: Alignment.center,
+              child: const Icon(
+                Iconsax.gallery_slash_copy,
+                color: Colors.white70,
+                size: 20,
+              ),
+            ),
           ),
         ),
       ),
@@ -435,17 +512,17 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
   Widget _pricePill(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         border: Border.all(color: const Color(0xFF4DA3FF)),
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: AppTypography.labelMedium.copyWith(
           color: Color(0xFF0A74DA),
           fontWeight: FontWeight.w700,
-          fontSize: 14,
+          fontSize: 13,
         ),
       ),
     );
@@ -456,21 +533,25 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     required Color color,
     Color textColor = Colors.white,
     required VoidCallback onTap,
+    bool compact = false,
   }) {
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
       child: InkWell(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 18 : 14,
+            vertical: compact ? 7 : 6,
+          ),
           child: Text(
             label,
-            style: TextStyle(
+            style: AppTypography.buttonMedium.copyWith(
               color: textColor,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
+              fontSize: compact ? 14 : 13,
             ),
           ),
         ),
@@ -914,14 +995,25 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   }
 
   String _actorName(notif.Notification item) {
-    if (item.actor.username.isNotEmpty) return item.actor.username;
+    final protoName = item.actor.username.trim();
+    if (protoName.isNotEmpty) return protoName;
+    final displayName = (item.data['actor_display_name'] ?? '').trim();
+    if (displayName.isNotEmpty) return displayName;
     if ((item.data['actor_username'] ?? '').isNotEmpty) {
-      return item.data['actor_username']!;
+      return item.data['actor_username']!.trim();
     }
-    return 'Someone';
+    if ((item.data['sender_display_name'] ?? '').isNotEmpty) {
+      return item.data['sender_display_name']!.trim();
+    }
+    if ((item.data['sender_username'] ?? '').isNotEmpty) {
+      return item.data['sender_username']!.trim();
+    }
+    return 'A user';
   }
 
   String _titleFor(notif.Notification item) {
+    final serverTitle = item.title.trim();
+    if (serverTitle.isNotEmpty) return serverTitle;
     final type = item.type;
     switch (type) {
       case notif.NotificationType.NOTIFICATION_TYPE_LIKE:
@@ -958,15 +1050,14 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
   String _subtitleFor(notif.Notification item) {
     final actor = _actorName(item);
-    if (item.body.isNotEmpty) {
-      if (item.type == notif.NotificationType.NOTIFICATION_TYPE_COMMENT ||
-          item.type == notif.NotificationType.NOTIFICATION_TYPE_REPLY) {
-        return '$actor commented: "${item.body}"';
-      }
-      if (item.type == notif.NotificationType.NOTIFICATION_TYPE_LIKE) {
-        return '$actor has liked your video.';
-      }
-      return item.body;
+    final body = item.body.trim();
+    if (body.isNotEmpty) {
+      return body;
+    }
+    if (item.type == notif.NotificationType.NOTIFICATION_TYPE_MESSAGE ||
+        item.type == notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE) {
+      final preview = (item.data['message_preview'] ?? '').trim();
+      if (preview.isNotEmpty) return preview;
     }
     if (item.type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW) {
       return '$actor started following you.';
@@ -987,6 +1078,16 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     if (months < 12) return '$months mo ago';
     final years = (diff.inDays / 365).floor();
     return '$years y ago';
+  }
+
+  double _scaled(BuildContext context, double base) {
+    final width = MediaQuery.sizeOf(context).width;
+    final factor = width <= 360
+        ? 0.92
+        : width >= 430
+        ? 1.04
+        : 1.0;
+    return base * factor;
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/features/alerts/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/alerts/presentation/screens/alerts_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
@@ -141,6 +142,50 @@ void main() {
     expect(find.text('Approve'), findsOneWidget);
     expect(find.text('Decline'), findsOneWidget);
     expect(find.byType(Wrap), findsWidgets);
+  });
+
+  testWidgets('smart message title uses smart_message_type formatting', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        (_notification(
+          id: 'smart-2',
+          type: notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE,
+          data: const {'smart_message_type': 'HIRE_CONFIRMATION'},
+        )..title = ''),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hire Confirmation'), findsOneWidget);
+  });
+
+  testWidgets('avatar falls back to icon when url is unsafe or empty', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'no-avatar',
+          type: notif.NotificationType.NOTIFICATION_TYPE_COMMENT,
+          data: const {'actor_avatar_url': 'http://invalid.local/avatar.png'},
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Iconsax.user_copy), findsOneWidget);
   });
 
   testWidgets('viewed policy triggers markSeenOnView only once', (

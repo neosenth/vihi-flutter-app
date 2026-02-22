@@ -168,10 +168,15 @@ class NotificationService {
 
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification?.android;
-      final dataTitle = message.data['title']?.toString();
-      final dataBody = message.data['body']?.toString();
-      final title = notification?.title ?? dataTitle;
-      final body = notification?.body ?? dataBody;
+      final dataTitle = message.data['title']?.toString().trim();
+      final rawDataBody = message.data['body']?.toString().trim();
+      final dataBody = (rawDataBody?.isNotEmpty ?? false)
+          ? rawDataBody
+          : message.data['message_preview']?.toString().trim();
+      final notifTitle = notification?.title?.trim();
+      final notifBody = notification?.body?.trim();
+      final title = (notifTitle?.isNotEmpty ?? false) ? notifTitle : dataTitle;
+      final body = (notifBody?.isNotEmpty ?? false) ? notifBody : dataBody;
 
       // Show local notification for both notification+data and data-only pushes.
       if (title != null && title.isNotEmpty) {
@@ -185,6 +190,7 @@ class NotificationService {
               _channel.name,
               channelDescription: _channel.description,
               icon: android?.smallIcon,
+              styleInformation: BigTextStyleInformation(body ?? ''),
             ),
           ),
           payload: message.data.isNotEmpty ? jsonEncode(message.data) : null,
