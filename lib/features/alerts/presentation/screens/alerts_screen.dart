@@ -1008,7 +1008,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     if ((item.data['sender_username'] ?? '').isNotEmpty) {
       return item.data['sender_username']!.trim();
     }
-    return 'A user';
+    return '';
   }
 
   String _titleFor(notif.Notification item) {
@@ -1060,9 +1060,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       if (preview.isNotEmpty) return preview;
     }
     if (item.type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW) {
-      return '$actor started following you.';
+      return actor.isEmpty
+          ? 'You have a new follower.'
+          : '$actor started following you.';
     }
-    return '$actor sent an update.';
+    return actor.isEmpty ? 'You have a new update.' : '$actor sent an update.';
   }
 
   String _timeAgo(int unixSeconds) {
