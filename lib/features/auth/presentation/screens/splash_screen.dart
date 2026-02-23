@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_animations.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 
 /// Asset paths for splash screen.
-const _splashBgAsset = 'assets/images/splash-bg.png';
 const _logoAsset = 'assets/images/vihi-logo-280px.png';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -128,25 +128,42 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: AnimatedBuilder(
         animation: _bgFadeAnimation,
         builder: (context, child) {
           return Stack(
             fit: StackFit.expand,
             children: [
-              // White background (visible until splash-bg fades in)
-              Container(color: Colors.white),
-              // Splash background image fades in
+              // Base modern gradient that complements the brand mark.
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFFF8F2),
+                      Color(0xFFFFEBDD),
+                      Color(0xFFFFF3EA),
+                    ],
+                    stops: [0.0, 0.62, 1.0],
+                  ),
+                ),
+              ),
+              // Subtle animated brand tint for depth.
               Opacity(
                 opacity: _bgFadeAnimation.value,
                 child: Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage(_splashBgAsset),
-                      fit: BoxFit.cover,
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.2),
+                      radius: 1.15,
+                      colors: [
+                        AppColors.primary.withValues(alpha: 0.22),
+                        AppColors.primaryLight.withValues(alpha: 0.12),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
                     ),
                   ),
                 ),
@@ -195,8 +212,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 offset: Offset(0, -logoOffset),
                 child: Image.asset(
                   _logoAsset,
-                  width: 140,
-                  height: 140,
+                  width: 160,
+                  height: 160,
                   fit: BoxFit.contain,
                 ),
               ),

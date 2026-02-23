@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_typography.dart';
 
 /// Progress indicator for onboarding flow
 class VihiProgressIndicator extends StatelessWidget {
@@ -74,6 +75,7 @@ class VihiLoadingOverlay extends StatelessWidget {
                     Text(
                       message!,
                       style: const TextStyle(
+                        fontFamily: AppTypography.bodyFontFamily,
                         color: AppColors.textOnPrimary,
                         fontSize: 14,
                       ),

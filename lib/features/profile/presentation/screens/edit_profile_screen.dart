@@ -13,9 +13,11 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 
@@ -197,7 +199,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         title: Text(
           context.l10n.editProfile,
           style: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTypography.headingFontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -319,7 +321,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 Text(
                   context.l10n.changePhoto,
                   style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                    fontFamily: AppTypography.bodyFontFamily,
                     fontSize: 18,
                     color: Color(0xFF0C1014),
                   ),
@@ -327,37 +329,28 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 TextFormField(
                   controller: _firstNameController,
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: context.l10n.firstName,
                     prefixIcon: const Icon(Iconsax.user_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _lastNameController,
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: context.l10n.lastName,
                     prefixIcon: const Icon(Iconsax.user_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // Username: read-only, with optional "Change" to update-username screen
                 InputDecorator(
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: context.l10n.username,
                     prefixIcon: const Icon(Iconsax.sms_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                     suffixIcon: user.canChangeUsername
                         ? TextButton(
                             onPressed: () {
@@ -405,13 +398,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   initialValue: _selectedGender != Gender.GENDER_UNSPECIFIED
                       ? _selectedGender
                       : null,
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: context.l10n.gender,
                     prefixIcon: const Icon(Iconsax.user_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                   items: [
                     const DropdownMenuItem(value: null, child: Text('—')),
@@ -429,13 +419,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 // Date of birth
                 InputDecorator(
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: 'Date of birth',
                     prefixIcon: const Icon(Iconsax.calendar_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                   child: InkWell(
                     onTap: () async {
@@ -463,7 +450,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   child: Text(
                     '$_bioRemaining/$_bioMaxLength',
                     style: const TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.bodyFontFamily,
                       fontSize: 12,
                       color: Color(0xFF495057),
                     ),
@@ -481,26 +468,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         required isFocused,
                         required maxLength,
                       }) => const SizedBox.shrink(),
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: context.l10n.bioAbout,
                     alignLabelWithHint: true,
                     prefixIcon: const Icon(Iconsax.info_circle_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _countryController,
-                  decoration: InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: 'Country',
                     prefixIcon: const Icon(Iconsax.global_copy),
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF6C757D),
-                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl * 2),
@@ -532,7 +513,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     child: Text(
                       context.l10n.cancel,
                       style: const TextStyle(
-                        fontFamily: 'Montserrat',
+                        fontFamily: AppTypography.headingFontFamily,
                         fontSize: 16,
                         color: Colors.white,
                       ),
@@ -562,7 +543,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         : Text(
                             context.l10n.save,
                             style: const TextStyle(
-                              fontFamily: 'Nunito Sans',
+                              fontFamily: AppTypography.headingFontFamily,
                               fontSize: 16,
                               color: Colors.white,
                             ),

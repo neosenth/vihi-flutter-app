@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/util/user_facing_error.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../feed/domain/video_comment.dart';
 
 /// Maximum allowed comment length (client-side). Backend should enforce the same.
@@ -139,9 +140,13 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         content: TextField(
           controller: textController,
           style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
+          decoration: VihiInputDecorations.standard(
+            context,
             hintText: 'Comment text',
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+            fillColor: Colors.white12,
+            enabledBorderColor: Colors.white24,
+            focusedBorderColor: Colors.white54,
+            errorBorderColor: Colors.redAccent,
             counterText: '',
           ),
           maxLines: 3,
@@ -441,21 +446,13 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         controller: _controller,
                         focusNode: _focusNode,
                         style: const TextStyle(color: Colors.white),
-                        decoration: InputDecoration(
+                        decoration: VihiInputDecorations.standard(
+                          context,
                           hintText: 'Add a comment...',
-                          hintStyle: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.5),
-                          ),
-                          filled: true,
                           fillColor: Colors.white12,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
+                          enabledBorderColor: Colors.white24,
+                          focusedBorderColor: Colors.white54,
+                          errorBorderColor: Colors.redAccent,
                           counterText: '',
                         ),
                         maxLength: maxVideoCommentLength,

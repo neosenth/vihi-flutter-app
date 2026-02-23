@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_typography.dart';
 
 /// Shared snackbar helper with consistent style and optional action.
 class AppSnackbar {
@@ -21,7 +22,11 @@ class AppSnackbar {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(color: AppColors.textOnPrimary, fontSize: 14),
+          style: const TextStyle(
+            fontFamily: AppTypography.bodyFontFamily,
+            color: AppColors.textOnPrimary,
+            fontSize: 14,
+          ),
         ),
         backgroundColor: AppColors.textPrimary,
         duration: duration,

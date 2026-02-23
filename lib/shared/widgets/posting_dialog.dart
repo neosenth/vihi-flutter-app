@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_typography.dart';
+
 class PostingDialog extends StatelessWidget {
   final String username;
 
@@ -27,6 +29,7 @@ class PostingDialog extends StatelessWidget {
             Text(
               'Posting to @$username',
               style: const TextStyle(
+                fontFamily: AppTypography.bodyFontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
                 color: Colors.black87,

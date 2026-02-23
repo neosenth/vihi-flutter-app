@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/job_repository.dart';
 import '../providers/job_providers.dart';
@@ -137,9 +138,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                 TextField(
                   controller: _amountController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: 'Amount (INR)',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -147,9 +148,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   controller: _pitchController,
                   maxLines: 3,
                   maxLength: _maxPitchLength,
-                  decoration: const InputDecoration(
+                  decoration: VihiInputDecorations.standard(
+                    context,
                     labelText: 'Pitch (optional)',
-                    border: OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 20),

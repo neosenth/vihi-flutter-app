@@ -9,12 +9,13 @@ import 'package:otp_autofill/otp_autofill.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/auth_provider.dart';
+
+const _otpIllustrationAsset = 'assets/images/auth/otp_illustration.png';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phoneNumber;
@@ -109,6 +110,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final phoneAuthState = ref.watch(phoneAuthProvider);
 
     ref.listen<String?>(smsOtpAutofillProvider, (previous, next) {
@@ -140,10 +144,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_copy),
           onPressed: () => context.pop(),
@@ -160,41 +164,25 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 duration: const Duration(milliseconds: 200),
                 child: isKeyboardVisible
                     ? const SizedBox.shrink()
-                    : Container(
-                        height: 120,
-                        margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundSecondary,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusLg,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Iconsax.sms_copy,
-                            size: 48,
-                            color: AppColors.textSecondary,
-                          ),
+                    : SizedBox(
+                        height: 200,
+                        child: Image.asset(
+                          _otpIllustrationAsset,
+                          fit: BoxFit.contain,
                         ),
                       ),
               ),
+              const SizedBox(height: AppSpacing.md),
               // Title
               Text(
                 context.l10n.otpTitle,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
+                style: textTheme.displayLarge,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 context.l10n.otpSubtitle,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
+                style: textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -212,24 +200,23 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     fieldHeight: 56,
                     fieldWidth: 48,
-                    activeFillColor: AppColors.background,
-                    inactiveFillColor: AppColors.background,
-                    selectedFillColor: AppColors.background,
+                    activeFillColor: colorScheme.surface,
+                    inactiveFillColor: colorScheme.surface,
+                    selectedFillColor: colorScheme.surface,
                     activeColor: phoneAuthState.error != null
-                        ? AppColors.error
-                        : AppColors.borderFocused,
-                    inactiveColor: AppColors.border,
-                    selectedColor: AppColors.borderFocused,
-                    errorBorderColor: AppColors.error,
+                        ? colorScheme.error
+                        : colorScheme.primary,
+                    inactiveColor: colorScheme.outline,
+                    selectedColor: colorScheme.primary,
+                    errorBorderColor: colorScheme.error,
                   ),
-                  textStyle: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                  textStyle: (textTheme.headlineMedium ?? const TextStyle()).copyWith(
+                    fontWeight: FontWeight.w700,
                     color: phoneAuthState.error != null
-                        ? AppColors.error
-                        : AppColors.primary,
+                        ? colorScheme.error
+                        : colorScheme.onSurface,
                   ),
-                  cursorColor: AppColors.primary,
+                  cursorColor: colorScheme.primary,
                   animationDuration: const Duration(milliseconds: 300),
                   enableActiveFill: true,
                   keyboardType: TextInputType.number,
@@ -248,7 +235,9 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   phoneAuthState.error!,
-                  style: const TextStyle(color: AppColors.error, fontSize: 14),
+                  style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                    color: colorScheme.error,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -259,10 +248,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 children: [
                   Text(
                     '${context.l10n.didNotReceiveCode} ',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                    ),
+                    style: textTheme.bodySmall,
                   ),
                   if (_canResend)
                     GestureDetector(
@@ -282,9 +268,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       },
                       child: Text(
                         context.l10n.resendCode,
-                        style: const TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 14,
+                        style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                          color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -292,9 +277,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   else
                     Text(
                       context.l10n.resendCodeIn(_resendSeconds),
-                      style: const TextStyle(
-                        color: AppColors.textTertiary,
-                        fontSize: 14,
+                      style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                        color: colorScheme.outline,
                       ),
                     ),
                 ],

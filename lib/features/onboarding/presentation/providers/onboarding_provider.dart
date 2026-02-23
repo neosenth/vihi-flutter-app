@@ -4,8 +4,8 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../data/repositories/onboarding_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 
-/// Onboarding step (4 steps total)
-enum OnboardingStep { name, dateOfBirth, profilePicture, permissions }
+/// Onboarding step (3 steps total)
+enum OnboardingStep { name, dateOfBirth, profilePicture }
 
 /// Onboarding state
 class OnboardingState {
@@ -72,62 +72,70 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
 
   Future<bool> saveName(String firstName, String lastName) async {
     state = state.copyWith(
-      isLoading: true,
+      isLoading: false,
       error: null,
       firstName: firstName,
       lastName: lastName,
+      currentStep: OnboardingStep.dateOfBirth,
     );
-
-    final repository = ref.read(onboardingRepositoryProvider);
-    final authStateNotifier = ref.read(authStateProvider.notifier);
-
-    final result = await repository.updateProfile(
-      firstName: firstName,
-      lastName: lastName,
-    );
-
-    if (result.isSuccess) {
-      final displayName = '$firstName $lastName'.trim();
-      await authStateNotifier.updateUserProfile(displayName: displayName);
-      state = state.copyWith(
-        isLoading: false,
-        currentStep: OnboardingStep.dateOfBirth,
-      );
-      return true;
-    } else {
-      state = state.copyWith(isLoading: false, error: result.error);
-      return false;
-    }
+    return true;
   }
 
   Future<bool> saveDateOfBirth(String dob) async {
-    state = state.copyWith(isLoading: true, error: null, dateOfBirth: dob);
-
-    final repository = ref.read(onboardingRepositoryProvider);
-    final result = await repository.updateProfile(dateOfBirth: dob);
-
-    if (result.isSuccess) {
-      state = state.copyWith(
-        isLoading: false,
-        currentStep: OnboardingStep.profilePicture,
-      );
-      return true;
-    } else {
-      state = state.copyWith(isLoading: false, error: result.error);
-      return false;
-    }
+    state = state.copyWith(
+      isLoading: false,
+      error: null,
+      dateOfBirth: dob,
+      currentStep: OnboardingStep.profilePicture,
+    );
+    return true;
   }
 
   Future<bool> saveProfilePicture({
     required String username,
     dynamic imageFile,
   }) async {
+    return submitOnboarding(
+      firstName: state.firstName ?? '',
+      lastName: state.lastName ?? '',
+      dateOfBirth: state.dateOfBirth ?? '',
+      username: username,
+      imageFile: imageFile,
+    );
+  }
+
+  Future<bool> submitOnboarding({
+    required String firstName,
+    required String lastName,
+    required String dateOfBirth,
+    required String username,
+    dynamic imageFile,
+  }) async {
+    if (state.isLoading) return false;
+
     state = state.copyWith(isLoading: true, error: null, username: username);
 
     final repository = ref.read(onboardingRepositoryProvider);
     final authStateNotifier = ref.read(authStateProvider.notifier);
+    final displayName = '$firstName $lastName'.trim();
 
-    String? newAvatarUrl;
+    final profileResult = await repository.updateProfile(
+      firstName: firstName,
+      lastName: lastName,
+      dateOfBirth: dateOfBirth,
+    );
+    if (!profileResult.isSuccess) {
+      state = state.copyWith(
+        isLoading: false,
+        error: profileResult.error,
+        firstName: firstName,
+        lastName: lastName,
+        dateOfBirth: dateOfBirth,
+      );
+      return false;
+    }
+
+    String? newAvatarUrl = state.avatarUrl;
 
     if (imageFile != null) {
       final uploadResult = await repository.uploadAvatar(imageFile);
@@ -146,14 +154,14 @@ class OnboardingNotifier extends Notifier<OnboardingState> {
     }
 
     await authStateNotifier.updateUserProfile(
+      displayName: displayName,
       username: username,
       avatarUrl: newAvatarUrl,
     );
 
-    state = state.copyWith(
-      isLoading: false,
-      currentStep: OnboardingStep.permissions,
-    );
+    await authStateNotifier.completeOnboarding();
+
+    state = state.copyWith(isLoading: false);
     return true;
   }
 

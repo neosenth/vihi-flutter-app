@@ -7,6 +7,7 @@ import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/dialogs/app_alert_dialog.dart';
@@ -34,7 +35,7 @@ class SettingsScreen extends ConsumerWidget {
           context.l10n.settings,
           style: const TextStyle(
             fontSize: 18,
-            fontFamily: 'Poppins',
+            fontFamily: AppTypography.headingFontFamily,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
@@ -231,7 +232,7 @@ class _SettingsSectionTitle extends StatelessWidget {
       text,
       style: const TextStyle(
         fontSize: 18,
-        fontFamily: 'Nunito Sans',
+        fontFamily: AppTypography.headingFontFamily,
         fontWeight: FontWeight.w600,
         color: AppColors.textPrimary,
       ),
@@ -276,7 +277,7 @@ class _SettingsRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontSize: 16,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.bodyFontFamily,
                       color: effectiveColor,
                     ),
                   ),
@@ -286,7 +287,7 @@ class _SettingsRow extends StatelessWidget {
                       subtitle!,
                       style: const TextStyle(
                         fontSize: 12,
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: AppTypography.bodyFontFamily,
                         color: AppColors.textPrimary,
                       ),
                     ),

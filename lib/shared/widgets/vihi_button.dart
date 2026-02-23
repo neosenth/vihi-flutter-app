@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/constants/app_typography.dart';
 
 /// Button variants matching the UI design
 enum VihiButtonVariant { filled, outlined, text }
@@ -146,7 +147,10 @@ class VihiSocialButton extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Text(
               text,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              style: AppTypography.buttonMedium.copyWith(
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
             ),
           ],
         ),

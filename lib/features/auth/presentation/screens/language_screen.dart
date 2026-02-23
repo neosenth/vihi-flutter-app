@@ -1,30 +1,60 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 
-class LanguageScreen extends ConsumerWidget {
+class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LanguageScreen> createState() => _LanguageScreenState();
+}
+
+class _LanguageScreenState extends ConsumerState<LanguageScreen> {
+  late final TextEditingController _searchController;
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     final localeState = ref.watch(localeProvider).value;
     final selectedCode = localeState?.locale.languageCode ?? 'en';
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 600;
     final topPadding = isCompact ? AppSpacing.md : AppSpacing.xl;
-    final titleFontSize = isCompact ? 24.0 : 28.0;
-    final subtitleFontSize = isCompact ? 13.0 : 14.0;
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredLanguages = supportedLanguages
+        .where((lang) {
+          if (query.isEmpty) return true;
+          return lang.name.toLowerCase().contains(query) ||
+              lang.nativeName.toLowerCase().contains(query) ||
+              lang.code.toLowerCase().contains(query) ||
+              lang.displayName.toLowerCase().contains(query) ||
+              lang.region.toLowerCase().contains(query);
+        })
+        .toList(growable: false);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
@@ -34,59 +64,62 @@ class LanguageScreen extends ConsumerWidget {
               SizedBox(height: topPadding),
               Text(
                 context.l10n.chooseLanguageTitle,
-                style: TextStyle(
-                  fontSize: titleFontSize,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                  height: 1.2,
-                ),
+                style: textTheme.displayLarge,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 context.l10n.chooseLanguageSubtitle,
-                style: TextStyle(
-                  fontSize: subtitleFontSize,
-                  color: AppColors.textSecondary,
-                ),
+                style: textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.xl),
-              // Language grid – responsive aspect ratio so cards have enough height on all screens
+              SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
+              _SearchLanguageField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value),
+              ),
+              const SizedBox(height: AppSpacing.lg),
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = (constraints.maxWidth - 16) / 2;
-                    final screenHeight = MediaQuery.sizeOf(context).height;
-                    // Taller cards on small screens so content fits; min height ~180px
-                    final minCardHeight = screenHeight < 600 ? 180.0 : 172.0;
-                    final aspectRatio = width / minCardHeight;
-                    return GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        childAspectRatio: aspectRatio,
-                      ),
-                      itemCount: supportedLanguages.length,
-                      itemBuilder: (context, index) {
-                        final lang = supportedLanguages[index];
-                        final isSelected = selectedCode == lang.code;
+                child: filteredLanguages.isEmpty
+                    ? Center(
+                        child: Text(
+                          context.l10n.searchLanguage,
+                          style: textTheme.bodyMedium,
+                        ),
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = (constraints.maxWidth - 14) / 2;
+                          final minCardHeight = screenHeight < 600
+                              ? 130.0
+                              : 122.0;
+                          final aspectRatio = width / minCardHeight;
+                          return GridView.builder(
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 14,
+                                  mainAxisSpacing: 14,
+                                  childAspectRatio: aspectRatio,
+                                ),
+                            itemCount: filteredLanguages.length,
+                            itemBuilder: (context, index) {
+                              final lang = filteredLanguages[index];
+                              final isSelected = selectedCode == lang.code;
 
-                        return _LanguageCard(
-                          language: lang,
-                          isSelected: isSelected,
-                          onTap: () {
-                            // Change language immediately
-                            ref
-                                .read(localeProvider.notifier)
-                                .setLocaleByCode(lang.code);
-                          },
-                        );
-                      },
-                    );
-                  },
-                ),
+                              return _LanguageCard(
+                                language: lang,
+                                isSelected: isSelected,
+                                onTap: () {
+                                  ref
+                                      .read(localeProvider.notifier)
+                                      .setLocaleByCode(lang.code);
+                                },
+                              );
+                            },
+                          );
+                        },
+                      ),
               ),
               SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
               VihiButton(
@@ -102,33 +135,23 @@ class LanguageScreen extends ConsumerWidget {
   }
 }
 
-class _ScriptCircle extends StatelessWidget {
-  final LanguageOption language;
+class _SearchLanguageField extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
 
-  const _ScriptCircle({required this.language});
+  const _SearchLanguageField({
+    required this.controller,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
-    const size = 72.0;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final scale = screenHeight < 600 ? 0.85 : 1.0;
-    final circleSize = size * scale;
-    return Container(
-      width: circleSize,
-      height: circleSize,
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          language.script,
-          style: TextStyle(
-            fontSize: (language.code == 'en' ? 32 : 28) * scale,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primary,
-          ),
-        ),
+    return SizedBox(
+      height: 56,
+      child: VihiSearchField(
+        controller: controller,
+        onChanged: onChanged,
+        hintText: context.l10n.searchLanguage,
       ),
     );
   }
@@ -147,56 +170,82 @@ class _LanguageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final inputTheme = theme.inputDecorationTheme;
+    final unselectedBorderColor =
+        inputTheme.enabledBorder?.borderSide.color ??
+        inputTheme.border?.borderSide.color ??
+        colorScheme.outline;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.05)
-              : AppColors.background,
+          color: colorScheme.surface,
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.border,
-            width: isSelected ? 2 : 1,
+            color: isSelected ? colorScheme.primary : unselectedBorderColor,
+            width: isSelected ? 1.6 : 1.0,
           ),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: theme.shadowColor.withValues(alpha: 0.12),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _ScriptCircle(language: language),
-              const SizedBox(height: 16),
-              Text(
-                language.nativeName,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 8),
-              _SelectionIndicator(isSelected: isSelected),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _FlagCircle(language: language),
+                const Spacer(),
+                _SelectionIndicator(isSelected: isSelected),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              language.displayName,
+              style: textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              language.region,
+              style: textTheme.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _FlagCircle extends StatelessWidget {
+  final LanguageOption language;
+
+  const _FlagCircle({required this.language});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF0EBF4),
+        shape: BoxShape.circle,
+      ),
+      child: Center(
+        child: Text(language.flagEmoji, style: const TextStyle(fontSize: 22)),
       ),
     );
   }
@@ -209,20 +258,27 @@ class _SelectionIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.primary : Colors.transparent,
+        color: Colors.transparent,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: isSelected ? AppColors.primary : AppColors.border,
-          width: 2,
-        ),
+        border: Border.all(color: colorScheme.primary, width: 2),
       ),
       child: isSelected
-          ? const Icon(Iconsax.tick_circle_copy, color: Colors.white, size: 16)
+          ? Center(
+              child: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: colorScheme.primary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            )
           : null,
     );
   }

@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/native/app_config_channel.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../domain/entities/post_location.dart';
 
 class _Prediction {
@@ -343,31 +344,24 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-            child: TextField(
+            child: VihiSearchField(
               controller: _searchController,
               onChanged: _onSearchChanged,
+              hintText: hasPlacesKey
+                  ? 'Search for a place'
+                  : 'Set GOOGLE_MAPS_API_KEY to enable search',
               enabled: hasPlacesKey,
-              decoration: InputDecoration(
-                hintText: hasPlacesKey
-                    ? 'Search for a place'
-                    : 'Set GOOGLE_MAPS_API_KEY to enable search',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _loadingPredictions
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : null,
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _loadingPredictions
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : null,
             ),
           ),
           if (_predictions.isNotEmpty)

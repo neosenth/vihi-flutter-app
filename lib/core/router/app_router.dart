@@ -20,10 +20,7 @@ import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/onboarding/presentation/screens/date_of_birth_screen.dart';
-import '../../features/onboarding/presentation/screens/name_screen.dart';
-import '../../features/onboarding/presentation/screens/permissions_screen.dart';
-import '../../features/onboarding/presentation/screens/profile_picture_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -362,31 +359,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const NameScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.onboardingDob,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const DateOfBirthScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.onboardingProfile,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const ProfilePictureScreen(),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.onboardingPermissions,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const PermissionsScreen(),
+          child: const OnboardingFlowScreen(),
         ),
       ),
       // Follow suggestions route removed - not used in current flow

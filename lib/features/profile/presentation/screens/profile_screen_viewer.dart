@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/dialogs/app_modal_bottom_sheet.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
@@ -476,7 +477,7 @@ class _BottomSheetActionRow extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Nunito Sans',
+            fontFamily: AppTypography.bodyFontFamily,
             fontSize: 16,
             color: color,
           ),

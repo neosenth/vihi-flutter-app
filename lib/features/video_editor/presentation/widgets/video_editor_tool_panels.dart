@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../utils/text_overlay_measure.dart';
 import '../utils/video_editor_text_style.dart';
 import '../../domain/editor_audio_provider.dart';
@@ -1117,21 +1118,21 @@ Future<void> showStickerPickerSheet(
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
-                      decoration: InputDecoration(
+                      decoration: VihiInputDecorations.search(
+                        context,
                         hintText: 'Search',
-                        hintStyle: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
                         prefixIcon: Icon(
                           Icons.search,
-                          color: Colors.white.withValues(alpha: 0.6),
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
-                        filled: true,
+                        suffixIcon: const SizedBox.shrink(),
+                      ).copyWith(
                         fillColor: Colors.white.withValues(alpha: 0.15),
-                        contentPadding: EdgeInsets.zero,
-                        border: OutlineInputBorder(
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),

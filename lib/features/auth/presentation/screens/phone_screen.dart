@@ -8,11 +8,13 @@ import 'package:intl_phone_field/phone_number.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/auth_provider.dart';
+
+const _phoneIllustrationAsset = 'assets/images/auth/phone_illustration.png';
 
 class PhoneScreen extends ConsumerStatefulWidget {
   const PhoneScreen({super.key});
@@ -27,6 +29,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
     final phoneAuthState = ref.watch(phoneAuthProvider);
 
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
@@ -55,10 +60,10 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_copy),
           onPressed: () => context.pop(),
@@ -75,64 +80,33 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 duration: const Duration(milliseconds: 200),
                 child: isKeyboardVisible
                     ? const SizedBox.shrink()
-                    : Container(
-                        height: 120,
-                        margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundSecondary,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusLg,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Iconsax.mobile_copy,
-                            size: 48,
-                            color: AppColors.textSecondary,
-                          ),
+                    : SizedBox(
+                        height: 200,
+                        child: Image.asset(
+                          _phoneIllustrationAsset,
+                          fit: BoxFit.contain,
                         ),
                       ),
               ),
+              const SizedBox(height: AppSpacing.md),
               // Title
               Text(
                 context.l10n.phoneScreenTitle,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                  height: 1.2,
-                ),
+                style: textTheme.displayLarge,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 context.l10n.phoneScreenSubtitle,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
+                style: textTheme.bodySmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
               // Phone input
               IntlPhoneField(
-                decoration: InputDecoration(
+                decoration: VihiInputDecorations.standard(
+                  context,
                   labelText: context.l10n.phoneNumber,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    borderSide: const BorderSide(color: AppColors.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    borderSide: const BorderSide(
-                      color: AppColors.borderFocused,
-                      width: 2,
-                    ),
-                  ),
                 ),
                 initialCountryCode: 'IN',
                 onChanged: (phone) {
@@ -169,7 +143,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
                       context.l10n.or,
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: textTheme.bodyMedium,
                     ),
                   ),
                   const Expanded(child: Divider()),
@@ -186,7 +160,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   width: 24,
                   height: 24,
                   errorWidget: (_, _, _) =>
-                      const Icon(Iconsax.mobile_copy, size: 24),
+                      Icon(Iconsax.mobile_copy, size: 24, color: colorScheme.onSurface),
                 ),
                 isLoading: ref.watch(googleAuthProvider).isLoading,
                 onPressed: () {

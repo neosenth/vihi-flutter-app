@@ -2,7 +2,163 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_spacing.dart';
+
+class VihiInputDecorations {
+  VihiInputDecorations._();
+
+  static OutlineInputBorder _outlineFromTheme(
+    BuildContext context, {
+    required InputBorder? fallback,
+  }) {
+    final border = fallback;
+    if (border is OutlineInputBorder) return border;
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
+    );
+  }
+
+  static InputDecoration standard(
+    BuildContext context, {
+    String? labelText,
+    String? hintText,
+    String? errorText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    bool filled = true,
+    Color? fillColor,
+    EdgeInsetsGeometry? contentPadding,
+    String? counterText,
+    bool alignLabelWithHint = false,
+    Color? enabledBorderColor,
+    Color? focusedBorderColor,
+    Color? errorBorderColor,
+    FloatingLabelBehavior? floatingLabelBehavior,
+  }) {
+    final theme = Theme.of(context);
+    final inputTheme = theme.inputDecorationTheme;
+    final colorScheme = theme.colorScheme;
+
+    final enabled = _outlineFromTheme(
+      context,
+      fallback: inputTheme.enabledBorder ?? inputTheme.border,
+    );
+    final focused = _outlineFromTheme(
+      context,
+      fallback: inputTheme.focusedBorder ?? inputTheme.enabledBorder ?? inputTheme.border,
+    );
+    final error = _outlineFromTheme(
+      context,
+      fallback: inputTheme.errorBorder ?? inputTheme.enabledBorder ?? inputTheme.border,
+    );
+    final focusedError = _outlineFromTheme(
+      context,
+      fallback: inputTheme.focusedErrorBorder ?? inputTheme.errorBorder ?? inputTheme.border,
+    );
+
+    return InputDecoration(
+      labelText: labelText,
+      hintText: hintText,
+      errorText: errorText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      counterText: counterText,
+      alignLabelWithHint: alignLabelWithHint,
+      filled: filled,
+      fillColor: fillColor ?? colorScheme.surface,
+      contentPadding: contentPadding ?? inputTheme.contentPadding,
+      labelStyle: inputTheme.labelStyle,
+      floatingLabelStyle: inputTheme.floatingLabelStyle,
+      hintStyle: inputTheme.hintStyle,
+      errorStyle: inputTheme.errorStyle,
+      floatingLabelBehavior: floatingLabelBehavior,
+      border: enabled.copyWith(
+        borderSide: enabled.borderSide.copyWith(
+          color: enabledBorderColor ?? enabled.borderSide.color,
+        ),
+      ),
+      enabledBorder: enabled.copyWith(
+        borderSide: enabled.borderSide.copyWith(
+          color: enabledBorderColor ?? enabled.borderSide.color,
+        ),
+      ),
+      focusedBorder: focused.copyWith(
+        borderSide: focused.borderSide.copyWith(
+          color: focusedBorderColor ?? focused.borderSide.color,
+        ),
+      ),
+      errorBorder: error.copyWith(
+        borderSide: error.borderSide.copyWith(
+          color: errorBorderColor ?? error.borderSide.color,
+        ),
+      ),
+      focusedErrorBorder: focusedError.copyWith(
+        borderSide: focusedError.borderSide.copyWith(
+          color: errorBorderColor ?? focusedError.borderSide.color,
+        ),
+      ),
+    );
+  }
+
+  static InputDecoration search(
+    BuildContext context, {
+    required String hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    String? counterText,
+  }) {
+    return standard(
+      context,
+      hintText: hintText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      counterText: counterText,
+      labelText: null,
+      filled: true,
+      floatingLabelBehavior: FloatingLabelBehavior.never,
+    );
+  }
+}
+
+class VihiLabeledField extends StatelessWidget {
+  final String label;
+  final Widget field;
+  final TextStyle? labelStyle;
+  final double leftInset;
+  final double labelBottomSpacing;
+  final TextAlign labelTextAlign;
+
+  const VihiLabeledField({
+    super.key,
+    required this.label,
+    required this.field,
+    this.labelStyle,
+    this.leftInset = AppSpacing.sm,
+    this.labelBottomSpacing = AppSpacing.sm,
+    this.labelTextAlign = TextAlign.start,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(left: leftInset),
+          child: Text(
+            label,
+            style: labelStyle ?? theme.textTheme.labelMedium,
+            textAlign: labelTextAlign,
+          ),
+        ),
+        SizedBox(height: labelBottomSpacing),
+        field,
+      ],
+    );
+  }
+}
 
 /// Text field widget with floating label
 class VihiTextField extends StatelessWidget {
@@ -25,6 +181,9 @@ class VihiTextField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? errorText;
   final InputDecoration? decoration;
+  final bool readOnly;
+  final TextStyle? style;
+  final VoidCallback? onTap;
 
   const VihiTextField({
     super.key,
@@ -47,14 +206,18 @@ class VihiTextField extends StatelessWidget {
     this.focusNode,
     this.errorText,
     this.decoration,
+    this.readOnly = false,
+    this.style,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Use custom decoration if provided, otherwise build default
+    final theme = Theme.of(context);
     final inputDecoration =
         decoration ??
-        InputDecoration(
+        VihiInputDecorations.standard(
+          context,
           labelText: label,
           hintText: hint,
           errorText: errorText,
@@ -77,14 +240,77 @@ class VihiTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       obscureText: obscureText,
+      readOnly: readOnly,
+      onTap: onTap,
       enabled: enabled,
       autofocus: autofocus,
       maxLength: maxLength,
       maxLines: maxLines,
       inputFormatters: inputFormatters,
       focusNode: focusNode,
-      style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
+      style: style ?? theme.textTheme.bodyMedium,
       decoration: finalDecoration,
+    );
+  }
+}
+
+class VihiSearchField extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
+  final String hintText;
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+  final bool autofocus;
+  final bool enabled;
+  final int? maxLength;
+  final TextInputType keyboardType;
+  final TextInputAction? textInputAction;
+
+  const VihiSearchField({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    this.onChanged,
+    this.onSubmitted,
+    this.focusNode,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.autofocus = false,
+    this.enabled = true,
+    this.maxLength,
+    this.keyboardType = TextInputType.text,
+    this.textInputAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      enabled: enabled,
+      maxLength: maxLength,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textAlignVertical: TextAlignVertical.center,
+      style: theme.textTheme.bodyMedium,
+      decoration: VihiInputDecorations.search(
+        context,
+        hintText: hintText,
+        counterText: '',
+        prefixIcon: prefixIcon,
+        suffixIcon:
+            suffixIcon ??
+            Icon(
+              Icons.search_rounded,
+              color: theme.colorScheme.primary,
+            ),
+      ),
     );
   }
 }
@@ -99,6 +325,7 @@ class VihiClearableTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final bool autofocus;
   final String? errorText;
+  final InputDecoration? decoration;
 
   const VihiClearableTextField({
     super.key,
@@ -110,6 +337,7 @@ class VihiClearableTextField extends StatefulWidget {
     this.keyboardType,
     this.autofocus = false,
     this.errorText,
+    this.decoration,
   });
 
   @override
@@ -155,6 +383,7 @@ class _VihiClearableTextFieldState extends State<VihiClearableTextField> {
       keyboardType: widget.keyboardType,
       autofocus: widget.autofocus,
       errorText: widget.errorText,
+      decoration: widget.decoration,
       suffixIcon: _showClear
           ? IconButton(
               icon: const Icon(Iconsax.close_circle_copy, size: 20),

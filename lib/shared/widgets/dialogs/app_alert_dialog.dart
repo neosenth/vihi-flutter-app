@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_animations.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/constants/app_typography.dart';
 
 /// Shared confirm/cancel alert with consistent styling and optional fade/scale animation.
 /// Use [AppAlert.show] for destructive actions (e.g. block, delete) with [isDestructive] true.
@@ -84,6 +85,8 @@ class AppAlertDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
@@ -98,17 +101,15 @@ class AppAlertDialog extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+              style: textTheme.titleLarge?.copyWith(
                 color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               message,
-              style: const TextStyle(
-                fontSize: 14,
+              style: textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
                 height: 1.4,
               ),
@@ -122,7 +123,7 @@ class AppAlertDialog extends StatelessWidget {
                     onPressed: onCancel,
                     child: Text(
                       cancelLabel!,
-                      style: const TextStyle(
+                      style: AppTypography.buttonMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -149,8 +150,7 @@ class AppAlertDialog extends StatelessWidget {
                   ),
                   child: Text(
                     confirmLabel,
-                    style: const TextStyle(
-                      fontSize: 14,
+                    style: AppTypography.buttonMedium.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),

@@ -9,6 +9,7 @@ import '../../../../app.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 
 /// Filter for job history list
@@ -150,7 +151,7 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
           context.l10n.jobHistory,
           style: const TextStyle(
             fontSize: 18,
-            fontFamily: 'Poppins',
+            fontFamily: AppTypography.headingFontFamily,
             fontWeight: FontWeight.w600,
             color: _textTitle,
           ),
@@ -310,7 +311,7 @@ class _FilterPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Nunito Sans',
+            fontFamily: AppTypography.bodyFontFamily,
             fontSize: 14,
             fontWeight: FontWeight.normal,
             height: 1.5,
@@ -375,7 +376,7 @@ class _JobHistoryCard extends StatelessWidget {
                     Text(
                       entry.title,
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: AppTypography.headingFontFamily,
                         fontSize: 20,
                         fontWeight: FontWeight.w500,
                         height: 1.5,
@@ -386,7 +387,7 @@ class _JobHistoryCard extends StatelessWidget {
                     Text(
                       entry.providerName,
                       style: TextStyle(
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: AppTypography.bodyFontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.normal,
                         height: 1.5,
@@ -411,7 +412,7 @@ class _JobHistoryCard extends StatelessWidget {
                     child: Text(
                       isUrgent ? 'Urgent' : 'Regular',
                       style: TextStyle(
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: AppTypography.bodyFontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.normal,
                         height: 1.5,
@@ -423,7 +424,7 @@ class _JobHistoryCard extends StatelessWidget {
                   Text(
                     entry.date,
                     style: TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.bodyFontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                       height: 1.5,
@@ -453,7 +454,7 @@ class _JobHistoryCard extends StatelessWidget {
                   Text(
                     entry.rating.toStringAsFixed(1),
                     style: TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.bodyFontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                       height: 1.5,
@@ -470,7 +471,7 @@ class _JobHistoryCard extends StatelessWidget {
                     Text(
                       'View Details',
                       style: TextStyle(
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: AppTypography.bodyFontFamily,
                         fontSize: 16,
                         fontWeight: FontWeight.normal,
                         height: 1.5,

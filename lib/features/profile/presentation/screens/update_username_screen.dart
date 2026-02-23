@@ -9,7 +9,9 @@ import 'package:intl/intl.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 
@@ -142,7 +144,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         title: const Text(
           'Change username',
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: AppTypography.headingFontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -178,17 +180,18 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         TextFormField(
           readOnly: true,
           initialValue: currentUsername,
-          decoration: InputDecoration(
+          decoration: VihiInputDecorations.standard(
+            context,
             labelText: 'Current username',
             prefixIcon: const Icon(Iconsax.sms_copy),
-            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
         TextFormField(
           controller: _newUsernameController,
           focusNode: _focusNode,
-          decoration: InputDecoration(
+          decoration: VihiInputDecorations.standard(
+            context,
             labelText: 'New username',
             prefixIcon: const Icon(Iconsax.sms_copy),
             suffixIcon: _checking
@@ -201,7 +204,6 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
                     ),
                   )
                 : null,
-            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
           onChanged: (_) {},
         ),
@@ -240,7 +242,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
               : Text(
                   context.l10n.save,
                   style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                    fontFamily: AppTypography.headingFontFamily,
                     fontSize: 16,
                     color: Colors.white,
                   ),
@@ -273,10 +275,10 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
         TextFormField(
           readOnly: true,
           initialValue: currentUsername.isEmpty ? '—' : currentUsername,
-          decoration: InputDecoration(
+          decoration: VihiInputDecorations.standard(
+            context,
             labelText: 'Current username',
             prefixIcon: const Icon(Iconsax.sms_copy),
-            labelStyle: const TextStyle(fontSize: 14, color: Color(0xFF6C757D)),
           ),
         ),
       ],

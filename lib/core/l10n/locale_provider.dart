@@ -10,12 +10,18 @@ class LanguageOption {
   final String name;
   final String nativeName;
   final String script;
+  final String displayName;
+  final String region;
+  final String flagEmoji;
 
   const LanguageOption({
     required this.code,
     required this.name,
     required this.nativeName,
     required this.script,
+    required this.displayName,
+    required this.region,
+    required this.flagEmoji,
   });
 }
 
@@ -26,8 +32,19 @@ const supportedLanguages = [
     name: 'English',
     nativeName: 'English',
     script: 'E',
+    displayName: 'English',
+    region: 'India',
+    flagEmoji: '🇮🇳',
   ),
-  LanguageOption(code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', script: 'हि'),
+  LanguageOption(
+    code: 'hi',
+    name: 'Hindi',
+    nativeName: 'हिन्दी',
+    script: 'हि',
+    displayName: 'हिन्दी',
+    region: 'भारत',
+    flagEmoji: '🇮🇳',
+  ),
 ];
 
 /// Supported locales for Flutter

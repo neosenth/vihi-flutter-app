@@ -7,8 +7,10 @@ import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 
 class BlockedAccountEntry {
   final String id;
@@ -37,9 +39,6 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
 
   static const Color _orangeAccent = Color(0xFFF16D34);
   static const Color _appBarTitle = Color(0xFF49454F);
-  static const Color _searchBg = Color.fromRGBO(248, 249, 250, 1);
-  static const Color _searchPlaceholder = Color.fromRGBO(108, 117, 125, 1);
-  static const Color _searchClearIcon = Color.fromRGBO(153, 153, 153, 1);
   static const Color _cardText = Color(0xFF212529);
   static const Color _dividerColor = Color(0xFFE9ECEF);
 
@@ -72,7 +71,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
           context.l10n.blockedAccounts,
           style: const TextStyle(
             fontSize: 18,
-            fontFamily: 'Poppins',
+            fontFamily: AppTypography.headingFontFamily,
             fontWeight: FontWeight.w500,
             color: _appBarTitle,
           ),
@@ -88,59 +87,17 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                 horizontal: AppSpacing.pagePaddingHorizontal,
                 vertical: AppSpacing.md,
               ),
-              child: Container(
+              child: SizedBox(
                 height: 48,
-                decoration: BoxDecoration(
-                  color: _searchBg,
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 11,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Iconsax.search_normal_copy,
-                      size: 20,
-                      color: _searchPlaceholder,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        focusNode: _searchFocusNode,
-                        decoration: InputDecoration(
-                          hintText: context.l10n.search,
-                          hintStyle: TextStyle(
-                            color: _searchPlaceholder,
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 16,
-                            letterSpacing: 0,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                          isDense: true,
-                        ),
-                        style: TextStyle(
-                          fontFamily: 'Nunito Sans',
-                          fontSize: 16,
-                          color: _cardText,
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => _searchController.clear(),
-                      child: Icon(
-                        Iconsax.close_circle_copy,
-                        size: 20,
-                        color: _searchClearIcon,
-                      ),
-                    ),
-                  ],
+                child: VihiSearchField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  hintText: context.l10n.search,
+                  prefixIcon: const Icon(Iconsax.search_normal_copy, size: 20),
+                  suffixIcon: IconButton(
+                    icon: const Icon(Iconsax.close_circle_copy, size: 20),
+                    onPressed: () => _searchController.clear(),
+                  ),
                 ),
               ),
             ),
@@ -237,7 +194,7 @@ class _BlockedAccountCard extends StatelessWidget {
                   entry.name,
                   style: TextStyle(
                     color: cardText,
-                    fontFamily: 'Poppins',
+                    fontFamily: AppTypography.headingFontFamily,
                     fontSize: 18,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w600,
@@ -249,7 +206,7 @@ class _BlockedAccountCard extends StatelessWidget {
                   entry.username,
                   style: TextStyle(
                     color: cardText,
-                    fontFamily: 'Nunito Sans',
+                    fontFamily: AppTypography.bodyFontFamily,
                     fontSize: 16,
                     letterSpacing: 0,
                     fontWeight: FontWeight.normal,
@@ -280,7 +237,7 @@ class _BlockedAccountCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color.fromRGBO(241, 109, 52, 1),
-                  fontFamily: 'Nunito Sans',
+                  fontFamily: AppTypography.bodyFontFamily,
                   fontSize: 16,
                   letterSpacing: 0,
                   fontWeight: FontWeight.normal,

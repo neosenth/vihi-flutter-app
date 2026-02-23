@@ -24,6 +24,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/network/media_url.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
@@ -2498,7 +2499,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   Text(
                     _engineerName,
                     style: const TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.headingFontFamily,
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -2512,7 +2513,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   Text(
                     'Online',
                     style: TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: AppTypography.bodyFontFamily,
                       color: AppColors.success,
                       fontSize: 12,
                       fontWeight: FontWeight.w300,

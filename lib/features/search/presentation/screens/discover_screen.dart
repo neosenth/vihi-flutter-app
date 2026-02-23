@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/video_search_result.dart';
@@ -105,58 +106,25 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Container(
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: TextField(
-                controller: _searchController,
-                focusNode: _focusNode,
-                autofocus: true,
-                maxLength: 150,
-                onChanged: _onQueryChanged,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: AppColors.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  counterText: '',
-                  hintText: context.l10n.search,
-                  hintStyle: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 16,
-                  ),
-                  prefixIcon: const Icon(
-                    Iconsax.search_normal_copy,
-                    color: AppColors.textSecondary,
-                    size: 20,
-                  ),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(
-                            Iconsax.close_circle_copy,
-                            color: AppColors.textSecondary,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            ref
-                                .read(userSearchProvider.notifier)
-                                .clearSuggestions();
-                            ref.read(userSearchProvider.notifier).search('');
-                            setState(() {});
-                          },
-                        )
-                      : null,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                ),
-              ),
+            child: VihiSearchField(
+              controller: _searchController,
+              focusNode: _focusNode,
+              autofocus: true,
+              maxLength: 150,
+              onChanged: _onQueryChanged,
+              hintText: context.l10n.search,
+              prefixIcon: const Icon(Iconsax.search_normal_copy, size: 20),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Iconsax.close_circle_copy, size: 20),
+                      onPressed: () {
+                        _searchController.clear();
+                        ref.read(userSearchProvider.notifier).clearSuggestions();
+                        ref.read(userSearchProvider.notifier).search('');
+                        setState(() {});
+                      },
+                    )
+                  : null,
             ),
           ),
           if (searchState.autocompleteSuggestions.isNotEmpty)

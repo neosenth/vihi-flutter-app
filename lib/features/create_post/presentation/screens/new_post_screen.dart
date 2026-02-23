@@ -21,6 +21,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/video_post_provider.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../domain/entities/post_metadata.dart';
@@ -882,41 +883,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         // Description Field
                         CompositedTransformTarget(
                           link: _layerLink,
-                          child: TextField(
+                          child: VihiTextField(
                             controller: _descriptionController,
                             focusNode: _descriptionFocusNode,
                             maxLines: 4,
                             enabled: !isUploading,
-                            style: const TextStyle(fontSize: 16),
-                            decoration: InputDecoration(
+                            decoration: VihiInputDecorations.standard(
+                              context,
                               labelText: 'Description(AI Generated)',
-                              labelStyle: const TextStyle(
-                                color: Color(0xFFE91E63),
-                              ),
                               hintText: 'Description',
-                              hintStyle: const TextStyle(color: Colors.grey),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFE91E63),
-                                  width: 2,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFE91E63),
-                                  width: 2,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFE91E63),
-                                  width: 2,
-                                ),
-                              ),
-                              contentPadding: const EdgeInsets.all(16),
+                              alignLabelWithHint: true,
                             ),
                           ),
                         ),
@@ -990,37 +966,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                     const SizedBox(height: 16),
 
                     // Location
-                    TextField(
+                    VihiTextField(
                       controller: _locationController,
                       readOnly: true,
                       enabled: !isUploading,
                       onTap: _pickLocation,
-                      decoration: InputDecoration(
+                      decoration: VihiInputDecorations.standard(
+                        context,
                         hintText: 'Add location',
-                        hintStyle: const TextStyle(color: Colors.grey),
                         suffixIcon: const Icon(Iconsax.location_copy),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade300,
-                            width: 2,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade300,
-                            width: 2,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(
-                            color: AppColors.primary,
-                            width: 2,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.all(16),
                       ),
                     ),
 
@@ -1028,35 +982,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     // Estimated Amount (Only for Task Posts)
                     if (widget.isTask) ...[
-                      TextField(
+                      VihiTextField(
                         controller: _estimatedAmountController,
                         enabled: !isUploading,
                         keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
+                        decoration: VihiInputDecorations.standard(
+                          context,
                           hintText: 'Estimated amount',
-                          hintStyle: const TextStyle(color: Colors.grey),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(
-                              color: Colors.grey.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide(
-                              color: Colors.grey.shade300,
-                              width: 2,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: const BorderSide(
-                              color: AppColors.primary,
-                              width: 2,
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.all(16),
                         ),
                       ),
 
@@ -1212,14 +1144,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         'isTask': widget.isTask,
         'fromDescription': true,
       },
-    );
-  }
-
-  void _goToChooseThumbnail() {
-    if (widget.asset == null) return;
-    context.push(
-      AppRoutes.chooseThumbnail,
-      extra: {'asset': widget.asset!, 'isTask': widget.isTask},
     );
   }
 

@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-/// Font options for text overlay: display label and font family name for [TextLayer].
+import '../../../../core/constants/app_typography.dart';
+
+/// Font options for text overlay: local-only app font families for [TextLayer].
 const List<({String label, String? fontFamily})> kTextOverlayFonts = [
-  (label: 'Roboto', fontFamily: 'Roboto'),
-  (label: 'Open Sans', fontFamily: 'Open Sans'),
-  (label: 'Lato', fontFamily: 'Lato'),
-  (label: 'Oswald', fontFamily: 'Oswald'),
-  (label: 'Montserrat', fontFamily: 'Montserrat'),
-  (label: 'Playfair Display', fontFamily: 'Playfair Display'),
+  (label: 'Nunito Sans', fontFamily: AppTypography.bodyFontFamily),
+  (label: 'Poppins', fontFamily: AppTypography.headingFontFamily),
 ];
 
-/// Returns a [TextStyle] for overlay text. Uses Google Fonts for [kTextOverlayFonts] families
-/// so the font is loaded at runtime in preview and export.
+/// Returns a [TextStyle] for overlay text using bundled local font assets only.
 TextStyle getOverlayTextStyle(
   String? fontFamily,
   double fontSize,
@@ -21,58 +17,12 @@ TextStyle getOverlayTextStyle(
   TextDecoration? decoration,
   String? stylePresetId,
 }) {
-  TextStyle base;
-  switch (fontFamily) {
-    case 'Roboto':
-      base = GoogleFonts.roboto(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    case 'Open Sans':
-      base = GoogleFonts.openSans(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    case 'Lato':
-      base = GoogleFonts.lato(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    case 'Oswald':
-      base = GoogleFonts.oswald(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    case 'Montserrat':
-      base = GoogleFonts.montserrat(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    case 'Playfair Display':
-      base = GoogleFonts.playfairDisplay(
-        fontSize: fontSize,
-        color: color,
-        fontWeight: fontWeight,
-      );
-      break;
-    default:
-      base = TextStyle(
-        fontSize: fontSize,
-        color: color,
-        fontFamily: fontFamily,
-        fontWeight: fontWeight,
-      );
-  }
+  var base = TextStyle(
+    fontSize: fontSize,
+    color: color,
+    fontFamily: fontFamily ?? AppTypography.bodyFontFamily,
+    fontWeight: fontWeight,
+  );
   if (decoration != null) {
     base = base.copyWith(decoration: decoration);
   } else {
