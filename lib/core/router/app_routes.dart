@@ -35,6 +35,15 @@ class AppRoutes {
   static const String jobDetailPath = '/job/:jobId';
   static String jobDetailWith(String jobId) => '/job/$jobId';
   static const String blockedAccounts = '/blockedAccounts';
+  static const String appLanguage = '/appLanguage';
+  static const String notifications = '/notifications';
+  static const String helpAndSupport = '/helpAndSupport';
+  static const String location = '/location';
+  static const String contactSupport = '/contactSupport';
+  static const String reportProblem = '/reportProblem';
+  static const String termsAndPrivacy = '/termsAndPrivacy';
+  static const String ratingsReviews = '/ratingsReviews';
+  static const String customerReviews = '/customerReviews';
 
   // Chat
   static const String chat = '/chat';

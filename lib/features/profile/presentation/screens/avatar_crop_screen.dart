@@ -2,6 +2,7 @@ import 'dart:io' as io;
 import 'dart:ui' as ui;
 
 import 'package:crop_image/crop_image.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
@@ -86,7 +87,7 @@ class _AvatarCropScreenState extends State<AvatarCropScreen> {
         foregroundColor: Colors.white,
         title: const Text('Crop avatar'),
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Iconsax.close_circle_copy),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
