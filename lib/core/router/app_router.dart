@@ -41,6 +41,7 @@ import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
+import '../../features/profile/presentation/screens/followers_following_screen.dart';
 import '../../features/profile/presentation/screens/help_and_support_screen.dart';
 import '../../features/profile/presentation/screens/contact_support_screen.dart';
 import '../../features/profile/presentation/screens/location_screen.dart';
@@ -556,6 +557,27 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const AppNotificationsScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.followersFollowing,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final username = extra?['username'] as String? ?? '';
+          final initialTabString = extra?['initialTab'] as String? ?? 'followers';
+          final initialTab =
+              initialTabString == 'following'
+                  ? FollowersTab.following
+                  : FollowersTab.followers;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: FollowersFollowingScreen(
+              username: username,
+              initialTab: initialTab,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.helpAndSupport,

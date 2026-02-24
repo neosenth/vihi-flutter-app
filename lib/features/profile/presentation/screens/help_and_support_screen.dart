@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -62,9 +63,9 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
           icon: const Icon(Iconsax.arrow_left_copy, color: _HelpSupportColors.title),
           onPressed: () => context.go(AppRoutes.settings),
         ),
-        title: const Text(
-          'Help and Support',
-          style: TextStyle(
+        title: Text(
+          context.l10n.helpSupport,
+          style: const TextStyle(
             color: _HelpSupportColors.title,
             fontSize: 18,
             fontWeight: FontWeight.w500,
@@ -93,27 +94,18 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
                   letterSpacing: 0.5,
                 ),
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ContactCard(
-                      icon: Iconsax.message,
-                      label: 'Live Chat',
-                      onTap: () {},
-                    ),
+              const SizedBox(height: AppSpacing.lg),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: _ContactCard(
+                    icon: Iconsax.sms_copy,
+                    label: 'Contact Support',
+                    onTap: () => context.push(AppRoutes.contactSupport),
                   ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: _ContactCard(
-                      icon: Iconsax.sms,
-                      label: 'Email Support',
-                      onTap: () => context.push(AppRoutes.contactSupport),
-                    ),
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpacing.xxl),
               // FREQUENTLY ASKED QUESTIONS
               const Text(
                 'FREQUENTLY ASKED QUESTIONS',
@@ -125,7 +117,7 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
                   letterSpacing: 0.5,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               ...List.generate(_faqItems.length, (index) {
                 final item = _faqItems[index];
                 final isExpanded = _expandedIndex == index;

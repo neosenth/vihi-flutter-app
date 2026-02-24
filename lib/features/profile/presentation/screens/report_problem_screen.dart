@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 
@@ -24,10 +25,12 @@ class ReportProblemScreen extends StatefulWidget {
 }
 
 class _ReportProblemScreenState extends State<ReportProblemScreen> {
+  final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
 
   @override
   void dispose() {
+    _titleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -51,9 +54,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           },
         ),
         centerTitle: true,
-        title: const Text(
-          'Report problem',
-          style: TextStyle(
+        title: Text(
+          context.l10n.reportProblem,
+          style: const TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -71,6 +74,65 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   vertical: AppSpacing.pagePaddingVertical,
                 ),
                 children: [
+                  // ISSUE TITLE
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'ISSUE TITLE',
+                          style: TextStyle(
+                            color: Color(0xFF212529),
+                            fontFamily: 'Nunito Sans',
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFE9ECEF),
+                        width: 1,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 15,
+                    ),
+                    child: TextField(
+                      controller: _titleController,
+                      maxLines: 1,
+                      decoration: const InputDecoration(
+                        hintText: 'eg. Unable to upload job video',
+                        hintStyle: TextStyle(
+                          color: Color(0xFF6C757D),
+                          fontFamily: 'Nunito Sans',
+                          fontSize: 16,
+                          height: 1.5,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: const TextStyle(
+                        color: Color(0xFF212529),
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 16,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+
                   // DESCRIPTION
                   const Text(
                     'DESCRIPTION',
@@ -81,14 +143,14 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AppSpacing.md),
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: _ReportProblemColors.border,
-                        width: 3,
+                        width: 1,
                       ),
                     ),
                     child: Column(

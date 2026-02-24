@@ -164,20 +164,43 @@ class _ProfileContent extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         Flexible(
-                          child: _ProfileStat(value: '0', label: 'Posts'),
-                        ),
-                        const _VerticalDividerStat(),
-                        Flexible(
                           child: _ProfileStat(
-                            value: _formatCount(followers.toInt()),
-                            label: 'Followers',
+                            value: '0',
+                            label: 'Posts',
                           ),
                         ),
                         const _VerticalDividerStat(),
                         Flexible(
-                          child: _ProfileStat(
-                            value: _formatCount(following.toInt()),
-                            label: 'Following',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => context.push(
+                              AppRoutes.followersFollowing,
+                              extra: {
+                                'username': user.username,
+                                'initialTab': 'followers',
+                              },
+                            ),
+                            child: _ProfileStat(
+                              value: _formatCount(followers.toInt()),
+                              label: 'Followers',
+                            ),
+                          ),
+                        ),
+                        const _VerticalDividerStat(),
+                        Flexible(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => context.push(
+                              AppRoutes.followersFollowing,
+                              extra: {
+                                'username': user.username,
+                                'initialTab': 'following',
+                              },
+                            ),
+                            child: _ProfileStat(
+                              value: _formatCount(following.toInt()),
+                              label: 'Following',
+                            ),
                           ),
                         ),
                       ],
