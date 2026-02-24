@@ -41,6 +41,15 @@ import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
+import '../../features/profile/presentation/screens/help_and_support_screen.dart';
+import '../../features/profile/presentation/screens/contact_support_screen.dart';
+import '../../features/profile/presentation/screens/location_screen.dart';
+import '../../features/profile/presentation/screens/report_problem_screen.dart';
+import '../../features/profile/presentation/screens/terms_and_privacy_screen.dart';
+import '../../features/profile/presentation/screens/ratings_reviews_screen.dart';
+import '../../features/profile/presentation/screens/customer_reviews_screen.dart';
+import '../../features/profile/presentation/screens/app_language_screen.dart' as profile_language;
+import '../../features/profile/presentation/screens/app_notifications_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/create_post_video_editor_screen.dart';
@@ -530,6 +539,88 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.appLanguage,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const profile_language.LanguageScreen(fromProfile: true),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const AppNotificationsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.helpAndSupport,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const HelpAndSupportScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.contactSupport,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ContactSupportScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.location,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const LocationScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.reportProblem,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const ReportProblemScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.termsAndPrivacy,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const TermsAndPrivacyScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.ratingsReviews,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const RatingsReviewsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.customerReviews,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const CustomerReviewsScreen(),
+        ),
+      ),
+
       GoRoute(
         path: AppRoutes.userVideosPath,
         parentNavigatorKey: rootNavigatorKey,

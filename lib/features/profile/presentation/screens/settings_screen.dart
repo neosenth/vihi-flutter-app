@@ -96,7 +96,7 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.star_copy,
                 title: context.l10n.ratingsAndReviews,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.ratingsReviews),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
@@ -113,20 +113,20 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.notification_copy,
                 title: context.l10n.notificationSettings,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.notifications),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Iconsax.language_circle_copy,
                 title: context.l10n.language,
                 subtitle: 'English',
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.appLanguage),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Iconsax.location_copy,
                 title: context.l10n.locationSettings,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.location),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               Consumer(
@@ -162,19 +162,19 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.info_circle_copy,
                 title: context.l10n.helpSupport,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.helpAndSupport),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Iconsax.danger_copy,
                 title: context.l10n.reportProblem,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.reportProblem),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Iconsax.shield_tick_copy,
                 title: context.l10n.termsAndPrivacyPolicy,
-                onTap: () {},
+                onTap: () => context.push(AppRoutes.termsAndPrivacy),
               ),
 
               const SizedBox(height: AppSpacing.lg),

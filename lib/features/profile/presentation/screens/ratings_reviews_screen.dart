@@ -1,0 +1,415 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/router/app_router.dart';
+
+enum _SortOrder { newest, oldest }
+
+class RatingsReviewsScreen extends StatefulWidget {
+  const RatingsReviewsScreen({super.key});
+
+  @override
+  State<RatingsReviewsScreen> createState() => _RatingsReviewsScreenState();
+}
+
+class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
+  static const double _averageRating = 4.4;
+  static const int _totalReviews = 120;
+
+  final List<_Review> _reviews = const [
+    _Review(
+      name: 'Saksham',
+      date: '15 Dec 2025',
+      rating: 4.5,
+      text: '“Arrived on time and fixed the issue quickly. Very professional.”',
+      hasMedia: true,
+    ),
+    _Review(
+      name: 'Charu',
+      date: '15 Dec 2025',
+      rating: 4.0,
+      text:
+          '“Great experience with Rahul! Explained the problem well and gave some tips related to maintenance”',
+      hasMedia: false,
+    ),
+    _Review(
+      name: 'Aryan',
+      date: '15 Dec 2025',
+      rating: 3.5,
+      text:
+          'The installation of our new AC unit was flawless. You can see the clean setup in the video below.',
+      hasMedia: true,
+    ),
+  ];
+
+  _SortOrder _sortOrder = _SortOrder.newest;
+
+  List<_Review> get _sortedReviews =>
+      _sortOrder == _SortOrder.newest ? _reviews : _reviews.reversed.toList();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.settings);
+            }
+          },
+        ),
+        centerTitle: true,
+        title: const Text(
+          'Ratings and reviews',
+          style: TextStyle(
+            fontSize: 18,
+            fontFamily: 'Poppins',
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Summary card
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pagePaddingHorizontal,
+                vertical: AppSpacing.pagePaddingVertical,
+              ),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F9FA),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _averageRating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontSize: 40,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(5, (index) {
+                        final starValue = index + 1;
+                        return Icon(
+                          Iconsax.star_copy,
+                          size: 20,
+                          color: starValue <= _averageRating
+                              ? const Color(0xFFF6B11E)
+                              : const Color(0xFFE0E0E0),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Based on $_totalReviews reviews',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Nunito Sans',
+                        color: Colors.black,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Header row: All reviews / Sort by
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pagePaddingHorizontal,
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    'All reviews',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Poppins',
+                      color: Color(0xFF212529),
+                      height: 1.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  PopupMenuButton<_SortOrder>(
+                    onSelected: (value) {
+                      setState(() => _sortOrder = value);
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: _SortOrder.newest,
+                        child: Text('Newest'),
+                      ),
+                      const PopupMenuItem(
+                        value: _SortOrder.oldest,
+                        child: Text('Oldest'),
+                      ),
+                    ],
+                    offset: const Offset(0, 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Sort by: ${_sortOrder == _SortOrder.newest ? 'Newest' : 'Oldest'}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontFamily: 'Nunito Sans',
+                            color: Color(0xFFF16D34),
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Iconsax.arrow_down_1,
+                          size: 16,
+                          color: Color(0xFFF16D34),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Reviews list
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.pagePaddingHorizontal,
+                  vertical: 8,
+                ),
+                itemCount: _sortedReviews.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  return _ReviewCard(review: _sortedReviews[index]);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Review {
+  final String name;
+  final String date;
+  final double rating;
+  final String text;
+  final bool hasMedia;
+
+  const _Review({
+    required this.name,
+    required this.date,
+    required this.rating,
+    required this.text,
+    required this.hasMedia,
+  });
+}
+
+class _ReviewCard extends StatelessWidget {
+  final _Review review;
+
+  const _ReviewCard({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.15),
+            offset: Offset(0, 1),
+            blurRadius: 3,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Avatar placeholder
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFE9ECEF),
+                ),
+                child: Center(
+                  child: Text(
+                    review.name.substring(0, 1).toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF212529),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      review.name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Poppins',
+                        color: Color(0xFF212529),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      review.date,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontFamily: 'Nunito Sans',
+                        color: Color(0xFF6C757D),
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(5, (index) {
+                  final starValue = index + 1;
+                  return Icon(
+                    Iconsax.star_copy,
+                    size: 16,
+                    color: starValue <= review.rating
+                        ? const Color(0xFFF6B11E)
+                        : const Color(0xFFE0E0E0),
+                  );
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            review.text,
+            style: const TextStyle(
+              fontSize: 12,
+              fontFamily: 'Nunito Sans',
+              color: Color(0xFF343A40),
+              height: 1.5,
+            ),
+          ),
+          if (review.hasMedia) ...[
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: () => _openMedia(context),
+              child: const _MediaPreview(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _openMedia(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: AspectRatio(
+            aspectRatio: 9 / 16,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15.27),
+                child: const _MediaPreview(),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _MediaPreview extends StatelessWidget {
+  const _MediaPreview();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 150,
+      height: 169,
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(15.27)),
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.centerLeft,
+          colors: [Colors.white, Color(0xFF353535)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+              ),
+              child: const Icon(
+                Iconsax.play_circle_copy,
+                size: 18,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
