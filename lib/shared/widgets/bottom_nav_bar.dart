@@ -86,7 +86,7 @@ class BottomNavBar extends ConsumerWidget {
               Semantics(
                 label: l10n.addPost,
                 button: true,
-                child: InkWell(
+                child: GestureDetector(
                   onTap: () {
                     if (isPostInProgress) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -101,22 +101,19 @@ class BottomNavBar extends ConsumerWidget {
                     HapticFeedback.lightImpact();
                     CreatePostDialog.show(context);
                   },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 6,
-                      horizontal: 16,
+                  child: Container(
+                    width: 54,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.primary, width: 1.5),
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
+                    child: const Center(
+                      child: Icon(
                         Iconsax.add_copy,
-                        color: Colors.white,
-                        size: 26,
+                        color: AppColors.primary,
+                        size: 24,
                       ),
                     ),
                   ),

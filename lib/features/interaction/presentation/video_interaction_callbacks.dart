@@ -80,14 +80,22 @@ class VideoInteractionCallbacks {
     return [];
   }
 
+  /// Fetch replies for a comment.
+  Future<List<VideoComment>> fetchReplies(String commentId) async {
+    final result = await _repo.getCommentReplies(commentId);
+    if (result.isSuccess && result.data != null) return result.data!;
+    return [];
+  }
+
   /// Post a comment and bump local comment count for the video.
   /// [currentCommentCount] should be the count before adding (e.g. from sheet's list length) so override stays correct.
   Future<void> postComment(
     String videoId,
     String text, {
+    String? parentId,
     int? currentCommentCount,
   }) async {
-    final result = await _repo.createComment(videoId, text);
+    final result = await _repo.createComment(videoId, text, parentId: parentId);
     if (result.isSuccess) {
       _overrides.incrementCommentCount(
         videoId,
@@ -113,6 +121,46 @@ class VideoInteractionCallbacks {
     } else if (!result.isSuccess) {
       throw Exception(result.error);
     }
+  }
+
+  /// Report a video.
+  Future<bool> onReportVideo(
+    String videoId, {
+    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    String? details,
+  }) async {
+    final result = await _repo.reportVideo(
+      videoId,
+      reason: reason,
+      details: details,
+    );
+    return result.isSuccess && result.data == true;
+  }
+
+  /// Report a comment.
+  Future<bool> onReportComment(
+    String commentId, {
+    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    String? details,
+  }) async {
+    final result = await _repo.reportComment(
+      commentId,
+      reason: reason,
+      details: details,
+    );
+    return result.isSuccess && result.data == true;
+  }
+
+  /// Like/unlike a comment. Returns updated comment state (isLiked, likeCount).
+  Future<LikeResult?> onLikeComment(VideoComment comment) async {
+    final result = comment.isLiked
+        ? await _repo.unlikeComment(comment.id)
+        : await _repo.likeComment(comment.id);
+
+    if (result.isSuccess && result.data != null) {
+      return result.data;
+    }
+    return null;
   }
 }
 

@@ -756,6 +756,28 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       unawaited(_snapshotCache.put(mode.name, all));
     }
   }
+
+  Future<void> markNotInterested({
+    required String videoId,
+    feedv1.ContentType contentType = feedv1.ContentType.CONTENT_TYPE_VIDEO,
+    String? contentId,
+    String? reason,
+  }) async {
+    // Remove from local list immediately for better UX
+    state = state.copyWith(
+      videos: state.videos.where((v) => v.id != videoId).toList(),
+    );
+    unawaited(_snapshotCache.put(mode.name, state.videos));
+
+    // Call API (fire and forget for now, as video is already removed from UI)
+    unawaited(
+      _feedRepo.notInterested(
+        contentType: contentType,
+        contentId: contentId ?? videoId,
+        reason: reason,
+      ),
+    );
+  }
 }
 
 /// Feed state is kept alive (no autoDispose) so when navigating away and back
