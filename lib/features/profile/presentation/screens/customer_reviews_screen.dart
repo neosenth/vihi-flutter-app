@@ -48,7 +48,7 @@ class CustomerReviewsScreen extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Color(0xFF494D4F)),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Color(0xFF494D4F)),
           onPressed: () {
             if (context.canPop()) {
               context.pop();

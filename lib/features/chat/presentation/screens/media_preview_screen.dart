@@ -1262,7 +1262,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                     children: [
                       _topButton(
                         onTap: () => editor.close(),
-                        icon: Iconsax.arrow_left_copy,
+                        icon: Iconsax.arrow_left_2_copy,
                       ),
                       Row(
                         children: [
@@ -1307,7 +1307,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                     children: [
                       _topButton(
                         onTap: () => editor.close(),
-                        icon: Iconsax.arrow_left_copy,
+                        icon: Iconsax.arrow_left_2_copy,
                       ),
                       Row(
                         children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 
@@ -10,14 +11,16 @@ class ContactSupportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Color(0xFF494D4F)),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Color(0xFF494D4F)),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -27,9 +30,9 @@ class ContactSupportScreen extends StatelessWidget {
           },
         ),
         centerTitle: true,
-        title: const Text(
-          'Contact Support',
-          style: TextStyle(
+        title: Text(
+          'Contact',
+          style: const TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
             fontWeight: FontWeight.w500,
@@ -46,67 +49,68 @@ class ContactSupportScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 4),
-              const Text(
-                'You can get in touch with us through below platforms. '
-                'Our team will reach out to you as soon as it would be possible.',
-                style: TextStyle(
-                  color: Color(0xFF1F2121),
-                  fontSize: 16,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                // Figma copy
+                'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFF1F2121),
+                  fontSize: 14,
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 24),
-              // Card
+              const SizedBox(height: AppSpacing.xl),
+              // Customer Support card
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FA),
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color.fromRGBO(0, 0, 0, 0.25),
-                      offset: Offset(0, 0),
-                      blurRadius: 4,
-                    ),
-                  ],
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
+                  horizontal: 12,
+                  vertical: 16,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Customer Support',
-                      style: TextStyle(
-                        color: Color(0xFF6F7680),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        height: 1.5,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        'Customer Support',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: const Color(0xFF343A40),
+                              fontFamily: 'Poppins',
+                              fontSize: 18,
+                              height: 1.5,
+                            ),
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: AppSpacing.md),
                     // Contact number row
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
-                          width: 48,
-                          height: 48,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE9ECEF),
-                            borderRadius: BorderRadius.circular(100),
+                            color: colorScheme.primary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(80),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Iconsax.call_calling_copy,
-                            color: Color(0xFF6F7680),
-                            size: 24,
+                            color: colorScheme.primary,
+                            size: 20,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -115,7 +119,8 @@ class ContactSupportScreen extends StatelessWidget {
                               'Contact number',
                               style: TextStyle(
                                 color: Color(0xFF6F7680),
-                                fontSize: 16,
+                                fontFamily: 'Nunito Sans',
+                                fontSize: 14,
                                 height: 1.5,
                               ),
                             ),
@@ -123,8 +128,9 @@ class ContactSupportScreen extends StatelessWidget {
                             Text(
                               '+1 (999) 123-4567',
                               style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
+                                color: Color(0xFF212529),
+                                fontFamily: 'Nunito Sans',
+                                fontSize: 14,
                                 height: 1.5,
                               ),
                             ),
@@ -132,25 +138,25 @@ class ContactSupportScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
                     // Email row
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
-                          width: 48,
-                          height: 48,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE9ECEF),
-                            borderRadius: BorderRadius.circular(100),
+                            color: colorScheme.primary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(80),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Iconsax.sms_copy,
-                            color: Color(0xFF6F7680),
-                            size: 24,
+                            color: colorScheme.primary,
+                            size: 20,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
@@ -159,7 +165,8 @@ class ContactSupportScreen extends StatelessWidget {
                               'Email address',
                               style: TextStyle(
                                 color: Color(0xFF6F7680),
-                                fontSize: 16,
+                                fontFamily: 'Nunito Sans',
+                                fontSize: 14,
                                 height: 1.5,
                               ),
                             ),
@@ -167,8 +174,9 @@ class ContactSupportScreen extends StatelessWidget {
                             Text(
                               'help@vihiapp.com',
                               style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
+                                color: Color(0xFF212529),
+                                fontFamily: 'Nunito Sans',
+                                fontSize: 14,
                                 height: 1.5,
                               ),
                             ),
@@ -177,6 +185,108 @@ class ContactSupportScreen extends StatelessWidget {
                       ],
                     ),
                   ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              // Report a problem card (clickable)
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => context.push(AppRoutes.reportProblem),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: const Color(0xFFE9ECEF),
+                        width: 1,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 16,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(80),
+                          ),
+                          child: Icon(
+                            Iconsax.danger_copy,
+                            color: colorScheme.primary,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                context.l10n.reportProblem,
+                                style: const TextStyle(
+                                  color: Color(0xFF212529),
+                                  fontFamily: 'Nunito Sans',
+                                  fontSize: 16,
+                                  height: 1.5,
+                                ),
+                              ),
+                              const SizedBox(height: 0),
+                              const Text(
+                                'Submit an issue or a technical complaint here',
+                                style: TextStyle(
+                                  color: Color(0xFF6F7680),
+                                  fontFamily: 'Nunito Sans',
+                                  fontSize: 14,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Iconsax.arrow_right_3,
+                          size: 18,
+                          color: colorScheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              // Submit button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                  onPressed: () => context.push(AppRoutes.reportProblem),
+                  child: const Text(
+                    'Submit',
+                    style: TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ],

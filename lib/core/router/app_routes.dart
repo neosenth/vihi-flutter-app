@@ -44,6 +44,7 @@ class AppRoutes {
   static const String termsAndPrivacy = '/termsAndPrivacy';
   static const String ratingsReviews = '/ratingsReviews';
   static const String customerReviews = '/customerReviews';
+  static const String followersFollowing = '/followersFollowing';
 
   // Chat
   static const String chat = '/chat';

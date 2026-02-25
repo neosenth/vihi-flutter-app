@@ -279,7 +279,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(Iconsax.arrow_left_copy, color: _darkText),
+            icon: const Icon( Iconsax.arrow_left_2_copy, color: _darkText),
             onPressed: () => context.pop(),
           ),
           title: Text(

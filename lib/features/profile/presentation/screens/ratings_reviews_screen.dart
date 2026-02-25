@@ -59,7 +59,10 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: AppColors.textPrimary),
+          icon: const Icon(
+            Iconsax.arrow_left_2_copy,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () {
             if (context.canPop()) {
               context.pop();

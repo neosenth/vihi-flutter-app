@@ -87,7 +87,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+             Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.go(AppRoutes.feed),
@@ -232,14 +232,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       itemBuilder: (context, index) {
         final item = searchState.results[index];
         return switch (item) {
-          DiscoverResultUser(:final user) => _UserTile(
-            user: user,
-            isFollowing: searchState.followingIds.contains(user.id),
-            isLoading: searchState.followLoadingIds.contains(user.id),
-            onFollowTap: () {
-              ref.read(userSearchProvider.notifier).toggleFollow(user);
-            },
-          ),
+          DiscoverResultUser(:final user) => _UserTile(user: user),
           DiscoverResultVideo(:final video) => _VideoTile(
             video: video,
             onTap: () =>
@@ -257,16 +250,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
 class _UserTile extends StatelessWidget {
   final UserSearchResult user;
-  final bool isFollowing;
-  final bool isLoading;
-  final VoidCallback onFollowTap;
 
-  const _UserTile({
-    required this.user,
-    required this.isFollowing,
-    required this.isLoading,
-    required this.onFollowTap,
-  });
+  const _UserTile({required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -289,68 +274,25 @@ class _UserTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    username.isNotEmpty ? username : 'user',
+                    fullName.isNotEmpty
+                        ? fullName
+                        : (username.isNotEmpty ? username : 'user'),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  if (fullName.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      fullName,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
+                  const SizedBox(height: 2),
+                  Text(
+                    username.isNotEmpty ? '@$username' : '',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
-                  ],
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              height: 32,
-              child: isLoading
-                  ? const SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: Padding(
-                        padding: EdgeInsets.all(6),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    )
-                  : TextButton(
-                      onPressed: onFollowTap,
-                      style: TextButton.styleFrom(
-                        backgroundColor: isFollowing
-                            ? AppColors.backgroundSecondary
-                            : AppColors.primary,
-                        foregroundColor: isFollowing
-                            ? AppColors.textPrimary
-                            : Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          side: isFollowing
-                              ? const BorderSide(color: AppColors.border)
-                              : BorderSide.none,
-                        ),
-                      ),
-                      child: Text(
-                        isFollowing
-                            ? context.l10n.following
-                            : context.l10n.follow,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
             ),
           ],
         ),

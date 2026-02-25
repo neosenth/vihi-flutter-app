@@ -183,6 +183,46 @@ class OnboardingRepository {
     }
   }
 
+  /// Get list of users who follow the given user (followers).
+  Future<OnboardingResult<GetFollowersResponse>> getFollowers(
+    String userId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final request = GetFollowersRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getFollowers(request);
+      return OnboardingResult.success(response);
+    } on ConnectException catch (e) {
+      return OnboardingResult.failure(e.message);
+    } catch (e) {
+      return OnboardingResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get list of users the given user follows (following).
+  Future<OnboardingResult<GetFollowingResponse>> getFollowing(
+    String userId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final request = GetFollowingRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getFollowing(request);
+      return OnboardingResult.success(response);
+    } on ConnectException catch (e) {
+      return OnboardingResult.failure(e.message);
+    } catch (e) {
+      return OnboardingResult.failure(_extractErrorMessage(e));
+    }
+  }
+
   /// Upload avatar image
   Future<OnboardingResult<ConfirmAvatarUploadResponse>> uploadAvatar(
     dynamic imageFile, // File from dart:io

@@ -149,7 +149,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy),
+          icon: const Icon(Iconsax.arrow_left_2_copy),
           onPressed: () => context.pop(),
         ),
       ),
@@ -210,12 +210,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                     selectedColor: colorScheme.primary,
                     errorBorderColor: colorScheme.error,
                   ),
-                  textStyle: (textTheme.headlineMedium ?? const TextStyle()).copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: phoneAuthState.error != null
-                        ? colorScheme.error
-                        : colorScheme.onSurface,
-                  ),
+                  textStyle: (textTheme.headlineMedium ?? const TextStyle())
+                      .copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: phoneAuthState.error != null
+                            ? colorScheme.error
+                            : colorScheme.onSurface,
+                      ),
                   cursorColor: colorScheme.primary,
                   animationDuration: const Duration(milliseconds: 300),
                   enableActiveFill: true,
@@ -268,18 +269,18 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                       },
                       child: Text(
                         context.l10n.resendCode,
-                        style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: (textTheme.bodySmall ?? const TextStyle())
+                            .copyWith(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     )
                   else
                     Text(
                       context.l10n.resendCodeIn(_resendSeconds),
-                      style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
-                        color: colorScheme.outline,
-                      ),
+                      style: (textTheme.bodySmall ?? const TextStyle())
+                          .copyWith(color: colorScheme.outline),
                     ),
                 ],
               ),

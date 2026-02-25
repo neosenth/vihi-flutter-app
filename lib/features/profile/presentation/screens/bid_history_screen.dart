@@ -121,7 +121,7 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
           onPressed: () => context.pop(),
         ),
         centerTitle: true,

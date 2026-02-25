@@ -248,7 +248,7 @@ class _EditPostScreenState extends ConsumerState<EditPostScreen> {
               elevation: 0,
               leading: IconButton(
                 onPressed: _discardAndLeaveFlow,
-                icon: const Icon(Iconsax.arrow_left_copy, color: Colors.white),
+                icon: const Icon( Iconsax.arrow_left_2_copy, color: Colors.white),
                 tooltip: 'Back',
               ),
               actions: [

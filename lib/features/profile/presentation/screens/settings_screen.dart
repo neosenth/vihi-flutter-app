@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+            Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.go(AppRoutes.profile),
@@ -50,34 +50,6 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search bar
-              Container(
-                height: 44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  color: const Color(0xFFF1F3F5),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.search,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Iconsax.search_normal_copy,
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-
               // Account
               _SettingsSectionTitle(context.l10n.account),
               const SizedBox(height: AppSpacing.sm),
@@ -163,12 +135,6 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Iconsax.info_circle_copy,
                 title: context.l10n.helpSupport,
                 onTap: () => context.push(AppRoutes.helpAndSupport),
-              ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.danger_copy,
-                title: context.l10n.reportProblem,
-                onTap: () => context.push(AppRoutes.reportProblem),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(

@@ -48,7 +48,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+            Iconsax.arrow_left_2_copy,
             color: _TermsPrivacyColors.title,
           ),
           onPressed: () {

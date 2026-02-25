@@ -1,0 +1,514 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/user/v1/user.pb.dart';
+
+import '../../../../app.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../onboarding/data/repositories/onboarding_repository.dart';
+import '../providers/current_user_profile_provider.dart';
+import '../providers/followers_following_provider.dart';
+
+enum FollowersTab { followers, following }
+
+class FollowersFollowingScreen extends ConsumerWidget {
+  const FollowersFollowingScreen({
+    super.key,
+    required this.username,
+    this.userId,
+    this.initialTab = FollowersTab.followers,
+  });
+
+  /// Name shown in the app bar (can be @handle or display name).
+  final String username;
+
+  /// Whose followers/following to show. When null, falls back to current user.
+  final String? userId;
+
+  final FollowersTab initialTab;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncUser = ref.watch(currentUserProfileProvider);
+    final currentUserId = asyncUser.when(
+      data: (u) => u?.id ?? '',
+      loading: () => '',
+      error: (_, __) => '',
+    );
+    final listUserId = userId ?? currentUserId;
+
+    return DefaultTabController(
+      length: 2,
+      initialIndex: initialTab == FollowersTab.followers ? 0 : 1,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundSecondary,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: const Icon(
+              Iconsax.arrow_left_2_copy,
+              color: AppColors.iconPrimary,
+            ),
+            onPressed: () => context.pop(),
+          ),
+          centerTitle: true,
+          title: Text(
+            username,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontFamily: 'Nunito Sans',
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: Column(
+            children: [
+              const _FollowersTabBar(),
+              const Divider(height: 1, color: AppColors.divider),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _FollowersList(
+                      listUserId: listUserId,
+                      currentUserId: currentUserId,
+                      mode: FollowersTab.followers,
+                    ),
+                    _FollowersList(
+                      listUserId: listUserId,
+                      currentUserId: currentUserId,
+                      mode: FollowersTab.following,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FollowersTabBar extends StatelessWidget {
+  const _FollowersTabBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      child: TabBar(
+        labelColor: AppColors.primary,
+        unselectedLabelColor: const Color(0xFF494D4F),
+        labelStyle: const TextStyle(
+          fontFamily: 'Nunito Sans',
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontFamily: 'Nunito Sans',
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        indicatorColor: AppColors.primary,
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.label,
+        tabs: [
+          const Tab(text: 'Followers'),
+          Tab(text: context.l10n.following),
+        ],
+      ),
+    );
+  }
+}
+
+class _FollowerItem {
+  const _FollowerItem({
+    required this.userId,
+    required this.username,
+    required this.name,
+    required this.status,
+  });
+
+  final String userId;
+  final String username;
+  final String name;
+  final _FollowStatus status;
+
+  _FollowerItem copyWith({_FollowStatus? status}) => _FollowerItem(
+    userId: userId,
+    username: username,
+    name: name,
+    status: status ?? this.status,
+  );
+}
+
+enum _FollowStatus { followBack, message, requested }
+
+class _FollowersList extends ConsumerStatefulWidget {
+  const _FollowersList({
+    required this.listUserId,
+    required this.currentUserId,
+    required this.mode,
+  });
+
+  /// Whose followers/following we are showing.
+  final String listUserId;
+
+  /// The logged-in user's ID, used to compute follow / message state.
+  final String currentUserId;
+  final FollowersTab mode;
+
+  @override
+  ConsumerState<_FollowersList> createState() => _FollowersListState();
+}
+
+class _FollowersListState extends ConsumerState<_FollowersList> {
+  final Set<String> _loadingIds = <String>{};
+
+  /// IDs we followed in this session so we show Message without waiting for refetch.
+  final Set<String> _justFollowedIds = <String>{};
+
+  /// Builds one row. Message if we already follow them.
+  static _FollowerItem _userToItem(
+    PublicUser u,
+    Set<String> followingIds,
+    Set<String> justFollowedIds,
+  ) {
+    final id = u.id;
+    final usernameStr = u.username.isEmpty ? id : u.username;
+    final handle = usernameStr.startsWith('@') ? usernameStr : '@$usernameStr';
+    final name = [
+      u.firstName,
+      u.lastName,
+    ].where((s) => s.isNotEmpty).join(' ').trim();
+    final displayName = name.isEmpty ? usernameStr : name;
+    final alreadyFollow =
+        followingIds.contains(id) || justFollowedIds.contains(id);
+    final status = alreadyFollow
+        ? _FollowStatus.message
+        : _FollowStatus.followBack;
+    return _FollowerItem(
+      userId: id,
+      username: handle,
+      name: displayName,
+      status: status,
+    );
+  }
+
+  Future<void> _handleAction(BuildContext context, _FollowerItem item) async {
+    // If already Message / Requested, go to chat
+    if (item.status != _FollowStatus.followBack) {
+      context.push(
+        AppRoutes.chat,
+        extra: {'otherUserId': item.userId, 'userName': item.name},
+      );
+      return;
+    }
+
+    // Follow -> call API, then update state and refresh data
+    setState(() => _loadingIds.add(item.userId));
+    final repo = ref.read(onboardingRepositoryProvider);
+    final result = await repo.followUser(item.userId);
+    if (!mounted) return;
+    setState(() => _loadingIds.remove(item.userId));
+    if (result.isSuccess && mounted) {
+      setState(() => _justFollowedIds.add(item.userId));
+      // Refresh the viewed user's lists and the current user's following set.
+      ref.invalidate(followersProvider(widget.listUserId));
+      ref.invalidate(followingProvider(widget.currentUserId));
+      ref.invalidate(currentUserProfileProvider);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    // List content comes from the viewed user's lists.
+    final asyncUsers = widget.mode == FollowersTab.followers
+        ? ref.watch(followersProvider(widget.listUserId))
+        : ref.watch(followingProvider(widget.listUserId));
+    // Follow/message state is based on who the CURRENT user follows.
+    final asyncFollowing = ref.watch(followingProvider(widget.currentUserId));
+    final followingIds = asyncFollowing.when(
+      data: (list) => list.map((u) => u.id).toSet(),
+      loading: () => <String>{},
+      error: (_, __) => <String>{},
+    );
+
+    return asyncUsers.when(
+      data: (users) {
+        final myId = widget.currentUserId;
+        PublicUser? me;
+        final others = <PublicUser>[];
+        for (final u in users) {
+          if (u.id == myId) {
+            me = u;
+          } else {
+            others.add(u);
+          }
+        }
+
+        final items = others
+            .map((u) => _userToItem(u, followingIds, _justFollowedIds))
+            .toList();
+
+        if (me == null && items.isEmpty) {
+          return Center(
+            child: Text(
+              widget.mode == FollowersTab.followers
+                  ? 'No followers yet'
+                  : 'Not following anyone yet',
+              style: const TextStyle(
+                fontFamily: 'Nunito Sans',
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
+            vertical: AppSpacing.md,
+          ),
+          itemCount: (me != null ? 1 : 0) + items.length,
+          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (context, index) {
+            // If current user is in the list, show them first without button.
+            if (me != null && index == 0) {
+              return _SelfFollowerRow(user: me);
+            }
+            final itemIndex = me != null ? index - 1 : index;
+            final item = items[itemIndex];
+            final isLoading = _loadingIds.contains(item.userId);
+            return _FollowerRow(
+              item: item,
+              colorScheme: colorScheme,
+              isLoading: isLoading,
+              onPressed: () => _handleAction(context, item),
+            );
+          },
+        );
+      },
+      loading: () => const Center(
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      ),
+      error: (err, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Text(
+            err.toString(),
+            style: const TextStyle(
+              fontFamily: 'Nunito Sans',
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Row for the currently logged-in user when they appear in someone else's
+/// followers/following list – shown at the top, without any action button.
+class _SelfFollowerRow extends StatelessWidget {
+  const _SelfFollowerRow({required this.user});
+
+  final PublicUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () {
+        // Route to own profile tab (with bottom nav).
+        context.go(AppRoutes.profile);
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const CircleAvatar(radius: 24, backgroundColor: Color(0xFFE0E0E0)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user.username.isNotEmpty ? '@${user.username}' : '@me',
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                        user.firstName,
+                        user.lastName,
+                      ].where((s) => s.isNotEmpty).join(' ').trim().isEmpty
+                      ? user.username
+                      : [
+                          user.firstName,
+                          user.lastName,
+                        ].where((s) => s.isNotEmpty).join(' ').trim(),
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 12,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FollowerRow extends StatelessWidget {
+  const _FollowerRow({
+    required this.item,
+    required this.colorScheme,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final _FollowerItem item;
+  final ColorScheme colorScheme;
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () {
+        // Open that user's profile; redirect logic will send to own tab if it's you.
+        context.push(AppRoutes.viewProfileWithUser(item.userId));
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const CircleAvatar(radius: 24, backgroundColor: Color(0xFFE0E0E0)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.username,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  item.name,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 12,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          _FollowerActionChip(
+            item: item,
+            colorScheme: colorScheme,
+            isLoading: isLoading,
+            onPressed: onPressed,
+          ),
+          const SizedBox(width: 12),
+          const Icon(
+            Iconsax.close_circle_copy,
+            size: 16,
+            color: AppColors.iconSecondary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FollowerActionChip extends StatelessWidget {
+  const _FollowerActionChip({
+    required this.item,
+    required this.colorScheme,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final _FollowerItem item;
+  final ColorScheme colorScheme;
+  final bool isLoading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (item.status) {
+      _FollowStatus.followBack => 'Follow',
+      _FollowStatus.message => 'Message',
+      _FollowStatus.requested => 'Requested',
+    };
+
+    final bool filled = item.status == _FollowStatus.followBack;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: isLoading ? null : onPressed,
+        child: Container(
+          decoration: BoxDecoration(
+            color: filled ? AppColors.primary : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: AppColors.primary,
+              width: filled ? 0 : 0.75,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          child: isLoading
+              ? SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      filled ? Colors.white : AppColors.primary,
+                    ),
+                  ),
+                )
+              : Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 14,
+                    color: filled ? Colors.white : AppColors.primary,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
