@@ -14,8 +14,6 @@ import '../../../../shared/widgets/vihi_button.dart';
 class _AppLanguageColors {
   static const Color title = Color(0xFF494D4F); // 73, 69, 79
   static const Color listText = Color(0xFF1F2121); // 31, 33, 33
-  static const Color searchBg = Color(0xFFF8F9FA);
-  static const Color searchBorder = Color(0xFFE9ECEF);
   static const Color divider = Color(0xFFE9ECEF);
 }
 
@@ -30,32 +28,7 @@ class LanguageScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageScreenState extends ConsumerState<LanguageScreen> {
-  final _searchController = TextEditingController();
-  String _searchQuery = '';
   String? _selectedCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _searchController.addListener(() {
-      setState(
-        () => _searchQuery = _searchController.text.trim().toLowerCase(),
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  List<LanguageOption> get _filteredLanguages {
-    if (_searchQuery.isEmpty) return supportedLanguages;
-    return supportedLanguages
-        .where((l) => l.name.toLowerCase().contains(_searchQuery))
-        .toList();
-  }
 
   /// Effective selected code: user-tapped value or current locale.
   String _effectiveSelectedCode(WidgetRef ref) {
@@ -64,7 +37,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredLanguages;
+    final filtered = supportedLanguages;
     final effectiveSelected = _effectiveSelectedCode(ref);
 
     return Scaffold(
@@ -74,7 +47,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: _AppLanguageColors.title),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: _AppLanguageColors.title),
           onPressed: () {
             if (widget.fromProfile) {
               context.go(AppRoutes.settings);
@@ -98,52 +71,6 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Search bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pagePaddingHorizontal,
-                8,
-                AppSpacing.pagePaddingHorizontal,
-                16,
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _AppLanguageColors.searchBg,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: _AppLanguageColors.searchBorder,
-                    width: 1,
-                  ),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    hintText: 'Search',
-                    hintStyle: TextStyle(
-                      color: _AppLanguageColors.title.withValues(alpha: 0.6),
-                      fontSize: 16,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
-                    ),
-                    prefixIcon: Icon(
-                      Iconsax.search_normal_1,
-                      color: _AppLanguageColors.title,
-                      size: 22,
-                    ),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 14,
-                    ),
-                  ),
-                  style: const TextStyle(
-                    color: _AppLanguageColors.listText,
-                    fontSize: 16,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ),
             // Language list with dividers
             Expanded(
               child: ListView.separated(

@@ -106,7 +106,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+             Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.pop(),
@@ -252,7 +252,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+             Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.pop(),

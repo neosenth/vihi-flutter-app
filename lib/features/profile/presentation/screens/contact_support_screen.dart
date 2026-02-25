@@ -20,7 +20,7 @@ class ContactSupportScreen extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Color(0xFF494D4F)),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Color(0xFF494D4F)),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -54,10 +54,10 @@ class ContactSupportScreen extends StatelessWidget {
                 // Figma copy
                 'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF1F2121),
-                      fontSize: 14,
-                      height: 1.5,
-                    ),
+                  color: const Color(0xFF1F2121),
+                  fontSize: 14,
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               // Customer Support card
@@ -66,10 +66,7 @@ class ContactSupportScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: const Color(0xFFE9ECEF),
-                    width: 1,
-                  ),
+                  border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
                 ),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -86,7 +83,8 @@ class ContactSupportScreen extends StatelessWidget {
                       ),
                       child: Text(
                         'Customer Support',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               color: const Color(0xFF343A40),
                               fontFamily: 'Poppins',
                               fontSize: 18,

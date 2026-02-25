@@ -10,7 +10,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
-import '../../../../shared/widgets/vihi_text_field.dart';
 
 class BlockedAccountEntry {
   final String id;
@@ -63,7 +62,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
           onPressed: () => context.push(AppRoutes.settings),
         ),
         centerTitle: true,
@@ -81,26 +80,6 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Search bar - SidebarsearchfieldWidget: height 48, radius 100, padding 11
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pagePaddingHorizontal,
-                vertical: AppSpacing.md,
-              ),
-              child: SizedBox(
-                height: 48,
-                child: VihiSearchField(
-                  controller: _searchController,
-                  focusNode: _searchFocusNode,
-                  hintText: context.l10n.search,
-                  prefixIcon: const Icon(Iconsax.search_normal_copy, size: 20),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Iconsax.close_circle_copy, size: 20),
-                    onPressed: () => _searchController.clear(),
-                  ),
-                ),
-              ),
-            ),
             // Blocked accounts list with dividers between rows
             Expanded(
               child: ListView.separated(

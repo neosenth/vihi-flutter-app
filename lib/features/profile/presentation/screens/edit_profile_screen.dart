@@ -190,7 +190,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-            Iconsax.arrow_left_copy,
+            Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.go(AppRoutes.profile),

@@ -65,7 +65,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy),
+          icon: const Icon(Iconsax.arrow_left_2_copy),
           onPressed: () => context.pop(),
         ),
       ),
@@ -141,10 +141,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   const Expanded(child: Divider()),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      context.l10n.or,
-                      style: textTheme.bodyMedium,
-                    ),
+                    child: Text(context.l10n.or, style: textTheme.bodyMedium),
                   ),
                   const Expanded(child: Divider()),
                 ],
@@ -159,8 +156,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   cacheManager: AppMediaCacheManager.instance,
                   width: 24,
                   height: 24,
-                  errorWidget: (_, _, _) =>
-                      Icon(Iconsax.mobile_copy, size: 24, color: colorScheme.onSurface),
+                  errorWidget: (_, _, _) => Icon(
+                    Iconsax.mobile_copy,
+                    size: 24,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
                 isLoading: ref.watch(googleAuthProvider).isLoading,
                 onPressed: () {

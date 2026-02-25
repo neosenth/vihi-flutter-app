@@ -67,7 +67,7 @@ class _LocationScreenState extends State<LocationScreen> {
           ),
           leading: IconButton(
             icon: const Icon(
-              Iconsax.arrow_left_copy,
+              Iconsax.arrow_left_2_copy,
               color: _LocationDesign.appBarTitle,
             ),
             onPressed: () {

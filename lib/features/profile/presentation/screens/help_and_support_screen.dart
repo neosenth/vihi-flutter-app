@@ -60,7 +60,10 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: _HelpSupportColors.title),
+          icon: const Icon(
+            Iconsax.arrow_left_2_copy,
+            color: _HelpSupportColors.title,
+          ),
           onPressed: () => context.go(AppRoutes.settings),
         ),
         title: Text(
@@ -241,9 +244,7 @@ class _FaqTile extends StatelessWidget {
                     ),
                   ),
                   Icon(
-                    isExpanded
-                        ? Iconsax.arrow_up_2
-                        : Iconsax.arrow_down_2,
+                    isExpanded ? Iconsax.arrow_up_2 : Iconsax.arrow_down_2,
                     size: 24,
                     color: _HelpSupportColors.sectionHeader,
                   ),

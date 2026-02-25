@@ -47,7 +47,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
                 alignment: Alignment.centerLeft,
                 child: IconButton(
                   icon: const Icon(
-                    Iconsax.arrow_left_copy,
+                    Iconsax.arrow_left_2_copy,
                     color: Colors.white,
                   ),
                   onPressed: () => context.pop(),

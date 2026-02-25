@@ -32,7 +32,6 @@ import '../../features/chat/presentation/screens/camera_screen.dart';
 import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
-import '../../features/profile/presentation/screens/profile_screen_viewer.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
@@ -324,6 +323,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         if (isAuthRoute || isOnboardingRoute) {
           return AppRoutes.feed;
         }
+        // Viewing own profile by id → show profile tab (with bottom nav)
+        final viewUserId = state.pathParameters['userId'] ??
+            state.uri.queryParameters['userId'];
+        if (viewUserId != null &&
+            viewUserId.isNotEmpty &&
+            (currentPath == '/viewProfile' ||
+                currentPath.startsWith('/viewProfile/'))) {
+          final currentUserId = authState?.user?.id;
+          if (currentUserId != null && viewUserId == currentUserId) {
+            return AppRoutes.profile;
+          }
+        }
         return null;
       }
 
@@ -427,7 +438,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
         branches: [
-          StatefulShellBranch(
+      StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
@@ -536,7 +547,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ProfileScreenViewer(userId: userId),
+            child: ProfileScreen(userId: userId),
           );
         },
       ),
@@ -564,6 +575,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           final username = extra?['username'] as String? ?? '';
+          final userId = extra?['userId'] as String?;
           final initialTabString = extra?['initialTab'] as String? ?? 'followers';
           final initialTab =
               initialTabString == 'following'
@@ -574,6 +586,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             state: state,
             child: FollowersFollowingScreen(
               username: username,
+              userId: userId,
               initialTab: initialTab,
             ),
           );
@@ -696,7 +709,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ProfileScreenViewer(userId: userId),
+            child: ProfileScreen(userId: userId),
           );
         },
       ),

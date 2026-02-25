@@ -73,7 +73,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_copy, color: Colors.black),
+          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
           onPressed: () => context.go(AppRoutes.feed),
         ),
         title: Text(
