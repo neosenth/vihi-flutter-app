@@ -24,6 +24,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   Widget build(BuildContext context) {
     final video = widget.video;
     final avatarUrl = video.creatorAvatarUrl;
+    final creatorId = video.creatorId;
     final username = video.username.isEmpty
         ? '@username'
         : '@${video.username}';
@@ -66,37 +67,45 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             ),
           ),
         ],
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: Colors.white24,
-              backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
-                  ? NetworkImage(avatarUrl)
-                  : null,
-              child: (avatarUrl == null || avatarUrl.isEmpty)
-                  ? Text(
-                      video.username.isNotEmpty
-                          ? video.username[0].toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                      ),
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              username,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
+        InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            if (creatorId.isNotEmpty) {
+              context.push(AppRoutes.viewProfileWithUser(creatorId));
+            }
+          },
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: Colors.white24,
+                backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
+                    ? NetworkImage(avatarUrl)
+                    : null,
+                child: (avatarUrl == null || avatarUrl.isEmpty)
+                    ? Text(
+                        video.username.isNotEmpty
+                            ? video.username[0].toUpperCase()
+                            : '?',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 18,
+                        ),
+                      )
+                    : null,
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              Text(
+                username,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
         if (caption.isNotEmpty) ...[
           const SizedBox(height: 8),

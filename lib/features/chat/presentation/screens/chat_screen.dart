@@ -2475,55 +2475,62 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppColors.divider,
-                radius: 24,
-                child: Text(
-                  _engineerName.isNotEmpty
-                      ? _engineerName[0].toUpperCase()
-                      : '?',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(32),
+            onTap: () {
+              final otherId = widget.otherUserId?.trim();
+              if (otherId != null && otherId.isNotEmpty) {
+                context.push(AppRoutes.viewProfileWithUser(otherId));
+              }
+            },
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: AppColors.divider,
+                  radius: 24,
+                  child: Text(
+                    _engineerName.isNotEmpty
+                        ? _engineerName[0].toUpperCase()
+                        : '?',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _engineerName,
-                    style: const TextStyle(
-                      fontFamily: AppTypography.headingFontFamily,
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      height: 1.6,
-                      letterSpacing: 16 * 0.02,
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _engineerName,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.headingFontFamily,
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        height: 1.6,
+                        letterSpacing: 16 * 0.02,
+                      ),
                     ),
-                  ),
-                  const SizedBox(
-                    height: 4,
-                  ), // Adjusted gap to better fit the line heights
-                  Text(
-                    'Online',
-                    style: TextStyle(
-                      fontFamily: AppTypography.bodyFontFamily,
-                      color: AppColors.success,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w300,
-                      height: 1.4,
-                      letterSpacing: 12 * 0.05,
+                    const SizedBox(height: 4),
+                    Text(
+                      'Online',
+                      style: TextStyle(
+                        fontFamily: AppTypography.bodyFontFamily,
+                        color: AppColors.success,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w300,
+                        height: 1.4,
+                        letterSpacing: 12 * 0.05,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
