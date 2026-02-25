@@ -338,6 +338,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   interactionCallbacks.deleteComment(
                     commentId,
                     videoId: videoId,
+                    amount: amount,
                   )
             : null);
     final effectiveOnLikeComment =

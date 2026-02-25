@@ -326,13 +326,17 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     final toRemove = <String>{c.id};
     _gatherDescendantIds(c.id, toRemove);
 
+    // If the comment has replies but they weren't fully loaded into memory,
+    // toRemove.length will be an undercount. We use replyCount as a fallback.
+    final loadedAmount = toRemove.length;
+    final expectedAmount = 1 + c.replyCount;
+    final finalAmount = loadedAmount > expectedAmount
+        ? loadedAmount
+        : expectedAmount;
+
     setState(() => _deletingCommentId = c.id);
     try {
-      await widget.deleteComment!(
-        c.id,
-        widget.videoId,
-        amount: toRemove.length,
-      );
+      await widget.deleteComment!(c.id, widget.videoId, amount: finalAmount);
       if (mounted) {
         setState(() {
           _comments.removeWhere((x) => toRemove.contains(x.id));

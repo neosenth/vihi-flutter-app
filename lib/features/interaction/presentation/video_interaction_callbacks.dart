@@ -113,11 +113,15 @@ class VideoInteractionCallbacks {
     if (!result.isSuccess) throw Exception(result.error);
   }
 
-  /// Delete a comment and decrement local comment count. Caller should pass videoId for count update.
-  Future<void> deleteComment(String commentId, {String? videoId}) async {
+  /// Delete a comment and decrement local comment count. Caller should pass videoId and amount for count update.
+  Future<void> deleteComment(
+    String commentId, {
+    String? videoId,
+    int? amount,
+  }) async {
     final result = await _repo.deleteComment(commentId);
     if (result.isSuccess && videoId != null) {
-      _overrides.decrementCommentCount(videoId);
+      _overrides.decrementCommentCount(videoId, amount: amount ?? 1);
     } else if (!result.isSuccess) {
       throw Exception(result.error);
     }
