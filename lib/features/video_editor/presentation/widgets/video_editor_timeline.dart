@@ -38,6 +38,7 @@ class VideoEditorTimeline extends StatefulWidget {
 
   /// Called when the user starts dragging/scrolling the timeline (e.g. to pause playback).
   final VoidCallback? onUserScrollStart;
+  final VoidCallback? onUserScrollEnd;
 
   /// External state determining if a video track handles should be shown
   final bool isVideoTrackSelected;
@@ -63,6 +64,7 @@ class VideoEditorTimeline extends StatefulWidget {
     this.isPlaying = false,
     this.isVideoTrackSelected = false,
     this.onUserScrollStart,
+    this.onUserScrollEnd,
   });
 
   @override
@@ -483,6 +485,9 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                           _isUserDraggingTimeline = true;
                           widget.onUserScrollStart?.call();
                         } else if (notification is ScrollEndNotification) {
+                          if (_isUserDraggingTimeline) {
+                            widget.onUserScrollEnd?.call();
+                          }
                           _isUserDraggingTimeline = false;
                         }
                         return false;

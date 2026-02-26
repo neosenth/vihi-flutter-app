@@ -56,7 +56,7 @@ private fun buildFrameEffects(
         effects.add(Contrast(contrast))
     }
     if (kotlin.math.abs(brightness) > 0.0001f) {
-        effects.add(Brightness((brightness / 100f).coerceIn(-1f, 1f)))
+        effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
     }
     if (!overlayPath.isNullOrEmpty()) {
         val bitmap = BitmapFactory.decodeFile(overlayPath)

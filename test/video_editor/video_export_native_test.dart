@@ -26,6 +26,7 @@ void main() {
     List<AudioTrack> audioTracks = const [],
     String? musicPath,
     String? voicePath,
+    String? filterId,
   }) {
     return VideoEditorComposition(
       segments: [
@@ -38,6 +39,7 @@ void main() {
       audioTracks: audioTracks,
       musicPath: musicPath,
       voiceoverPath: voicePath,
+      filterId: filterId,
     );
   }
 
@@ -199,8 +201,19 @@ void main() {
     expect(args.containsKey('segments'), isTrue);
     expect(args.containsKey('outputPath'), isTrue);
     expect(args.containsKey('exportProfile'), isTrue);
+    expect(args.containsKey('filterId'), isTrue);
     expect(args.containsKey('clientExportId'), isTrue);
     expect(args.containsKey('clientAttemptIndex'), isTrue);
+  });
+
+  test('export passes selected filter id to native plugin', () async {
+    await VideoExportNative.export(buildComposition(filterId: 'vintage'));
+    expect(log, isNotEmpty);
+    final args = log.first.arguments as Map;
+    expect(args['filterId'], 'vintage');
+    final matrix = args['filterMatrix'] as List?;
+    expect(matrix, isNotNull);
+    expect(matrix?.length, 20);
   });
 
   test(

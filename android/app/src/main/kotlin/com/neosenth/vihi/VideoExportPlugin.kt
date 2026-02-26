@@ -178,6 +178,9 @@ class VideoExportPlugin(
                 val overlayPath = call.argument<String>("overlayPath")
                 val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f)
                 val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.1f, 4f)
+                val filterId = call.argument<String>("filterId")
+                val filterMatrix = call.argument<List<Number>>("filterMatrix")
+                    ?.map { it.toFloat() }
                 val musicPath = call.argument<String>("musicPath")
                 val voicePath = call.argument<String>("voicePath")
                 val muteOriginal = call.argument<Boolean>("muteOriginal") ?: false
@@ -213,6 +216,8 @@ class VideoExportPlugin(
                             overlayPath = overlayPath,
                             brightness = brightness,
                             contrast = contrast,
+                            filterId = filterId,
+                            filterMatrix = filterMatrix,
                             musicPath = musicPath,
                             voicePath = voicePath,
                             muteOriginal = muteOriginal,

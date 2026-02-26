@@ -24,8 +24,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
 import androidx.media3.effect.Brightness
 import androidx.media3.effect.Contrast
+import androidx.media3.effect.HslAdjustment
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.RgbAdjustment
+import androidx.media3.effect.RgbMatrix
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.transformer.AudioEncoderSettings
 import androidx.media3.transformer.Composition
@@ -54,6 +57,8 @@ class AndroidMedia3ExportEngine(
     private val overlayPath: String?,
     private val brightness: Float,
     private val contrast: Float,
+    private val filterId: String?,
+    private val filterMatrix: List<Float>?,
     private val musicPath: String?,
     private val voicePath: String?,
     private val muteOriginal: Boolean,
@@ -141,7 +146,7 @@ class AndroidMedia3ExportEngine(
             effects.add(Contrast(contrast))
         }
         if (!strategy.disableColorEffects && kotlin.math.abs(brightness) > 0.0001f) {
-            effects.add(Brightness((brightness / 100f).coerceIn(-1f, 1f)))
+            effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
         }
         if (!strategy.disableOverlay && !overlayPath.isNullOrEmpty()) {
             val bitmap = BitmapFactory.decodeFile(overlayPath)
@@ -155,7 +160,94 @@ class AndroidMedia3ExportEngine(
                 effects.add(OverlayEffect(listOf(overlay)))
             }
         }
+        val matrixEffect = buildRgbMatrixEffectFromPreview(filterMatrix)
+        if (matrixEffect != null) {
+            effects.add(matrixEffect)
+        } else {
+            val normalizedFilter = filterId?.trim()?.lowercase()
+            when (normalizedFilter) {
+                "bw" -> {
+                    effects.add(
+                        HslAdjustment.Builder()
+                            .adjustSaturation(-100f)
+                            .build()
+                    )
+                }
+                "vivid" -> {
+                    effects.add(
+                        HslAdjustment.Builder()
+                            .adjustSaturation(25f)
+                            .build()
+                    )
+                }
+                "warm" -> {
+                    effects.add(
+                        RgbAdjustment.Builder()
+                            .setRedScale(1.08f)
+                            .setGreenScale(1.0f)
+                            .setBlueScale(0.92f)
+                            .build()
+                    )
+                }
+                "cool" -> {
+                    effects.add(
+                        RgbAdjustment.Builder()
+                            .setRedScale(0.92f)
+                            .setGreenScale(1.0f)
+                            .setBlueScale(1.08f)
+                            .build()
+                    )
+                }
+                "vintage" -> {
+                    effects.add(
+                        HslAdjustment.Builder()
+                            .adjustSaturation(-20f)
+                            .adjustLightness(4f)
+                            .build()
+                    )
+                    effects.add(
+                        RgbAdjustment.Builder()
+                            .setRedScale(1.06f)
+                            .setGreenScale(1.0f)
+                            .setBlueScale(0.9f)
+                            .build()
+                    )
+                }
+            }
+        }
         return Effects(emptyList(), effects)
+    }
+
+    private fun buildRgbMatrixEffectFromPreview(raw: List<Float>?): Effect? {
+        if (raw == null || raw.size != 20) return null
+        val m = raw.map { if (it.isFinite()) it else 0f }
+        val offsetScale = 1f / 255f
+        val a00 = m[0]
+        val a01 = m[1]
+        val a02 = m[2]
+        val a10 = m[5]
+        val a11 = m[6]
+        val a12 = m[7]
+        val a20 = m[10]
+        val a21 = m[11]
+        val a22 = m[12]
+        val a30 = m[15]
+        val a31 = m[16]
+        val a32 = m[17]
+        val t0 = m[4] * offsetScale
+        val t1 = m[9] * offsetScale
+        val t2 = m[14] * offsetScale
+        val t3 = m[19] * offsetScale
+        val glMatrix = floatArrayOf(
+            a00, a10, a20, a30,
+            a01, a11, a21, a31,
+            a02, a12, a22, a32,
+            t0, t1, t2, 1f + t3
+        )
+        return object : RgbMatrix {
+            override fun getMatrix(presentationTimeUs: Long, useHdr: Boolean): FloatArray = glMatrix
+            override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
+        }
     }
     private fun buildExternalAudioItem(
         path: String,
@@ -387,8 +479,8 @@ class AndroidMedia3ExportEngine(
                 frameRate = minOf(firstFps, 24),
                 bitrate = (exportProfile.bitrate * 0.55f).toInt().coerceAtLeast(1_000_000),
                 timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
-                disableOverlay = true,
-                disableColorEffects = true
+                disableOverlay = false,
+                disableColorEffects = false
             )
         )
         if (supportsHevc) {
@@ -401,8 +493,8 @@ class AndroidMedia3ExportEngine(
                     frameRate = minOf(firstFps, 24),
                     bitrate = (exportProfile.bitrate * 0.65f).toInt().coerceAtLeast(1_000_000),
                     timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
-                    disableOverlay = true,
-                    disableColorEffects = true
+                    disableOverlay = false,
+                    disableColorEffects = false
                 )
             )
         }

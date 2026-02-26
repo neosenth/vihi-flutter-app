@@ -1752,20 +1752,26 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
   }
 }
 
-/// Adj tool: brightness/contrast sliders. Calls [onAdjChanged].
+/// Adj tool: brightness/contrast sliders with live preview and apply/cancel.
 Future<void> showAdjSheet(
   BuildContext context, {
   required double initialBrightness,
   required double initialContrast,
-  required void Function(double brightness, double contrast) onAdjChanged,
+  required void Function(double brightness, double contrast)
+  onAdjPreviewChanged,
+  required void Function(double brightness, double contrast) onAdjCommitted,
+  required void Function(double brightness, double contrast) onAdjCancelled,
 }) async {
   double brightness = initialBrightness;
   double contrast = initialContrast;
+  var didApply = false;
 
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: const Color(0xFF2a2a2a),
+    isDismissible: true,
+    enableDrag: true,
     builder: (ctx) {
       return StatefulBuilder(
         builder: (context, setModalState) {
@@ -1789,7 +1795,10 @@ Future<void> showAdjSheet(
                     value: brightness,
                     min: -1,
                     max: 1,
-                    onChanged: (v) => setModalState(() => brightness = v),
+                    onChanged: (v) {
+                      setModalState(() => brightness = v);
+                      onAdjPreviewChanged(brightness, contrast);
+                    },
                     activeColor: Colors.white70,
                   ),
                   Text(
@@ -1800,13 +1809,17 @@ Future<void> showAdjSheet(
                     value: contrast,
                     min: 0.5,
                     max: 2,
-                    onChanged: (v) => setModalState(() => contrast = v),
+                    onChanged: (v) {
+                      setModalState(() => contrast = v);
+                      onAdjPreviewChanged(brightness, contrast);
+                    },
                     activeColor: Colors.white70,
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: () {
-                      onAdjChanged(brightness, contrast);
+                      didApply = true;
+                      onAdjCommitted(brightness, contrast);
                       Navigator.pop(ctx);
                     },
                     child: const Text('Apply'),
@@ -1819,4 +1832,7 @@ Future<void> showAdjSheet(
       );
     },
   );
+  if (!didApply) {
+    onAdjCancelled(initialBrightness, initialContrast);
+  }
 }

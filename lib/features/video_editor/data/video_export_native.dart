@@ -39,6 +39,8 @@ const String _kAudioTracks = 'audioTracks'; // New key for multi-audio
 const String _kErrorCode = 'code';
 const String _kErrorMessage = 'message';
 const String _kExportProfile = 'exportProfile';
+const String _kFilterId = 'filterId';
+const String _kFilterMatrix = 'filterMatrix';
 const String _kClientExportId = 'clientExportId';
 const String _kClientAttemptIndex = 'clientAttemptIndex';
 
@@ -383,6 +385,8 @@ class VideoExportNative {
       _kOutputPath: outputPath,
       _kBrightness: composition.brightness,
       _kContrast: composition.contrast == 0 ? 1.0 : composition.contrast,
+      _kFilterId: composition.filterId,
+      _kFilterMatrix: _filterMatrixFromId(composition.filterId),
       _kMuteOriginal: composition.muteOriginal,
       _kMuteMusic: composition.muteMusic,
       _kMuteVoiceover: composition.muteVoiceover,
@@ -607,6 +611,129 @@ class VideoExportNative {
       if (message != null && message.isNotEmpty) return message;
     }
     return err.toString();
+  }
+
+  static List<double>? _filterMatrixFromId(String? filterId) {
+    if (filterId == null || filterId == 'none') return null;
+    switch (filterId) {
+      case 'vintage':
+        return const <double>[
+          0.9,
+          0.05,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.9,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.05,
+          0.9,
+          0,
+          20,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ];
+      case 'bw':
+        return const <double>[
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ];
+      case 'vivid':
+        return const <double>[
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ];
+      case 'warm':
+        return const <double>[
+          1.1,
+          0.05,
+          0,
+          0,
+          0,
+          0.05,
+          1.0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ];
+      case 'cool':
+        return const <double>[
+          0.9,
+          0,
+          0.05,
+          0,
+          0,
+          0,
+          1.0,
+          0.05,
+          0,
+          0,
+          0.05,
+          0.05,
+          1.1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ];
+      default:
+        return null;
+    }
   }
 
   /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory

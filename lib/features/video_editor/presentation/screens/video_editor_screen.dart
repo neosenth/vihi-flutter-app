@@ -45,6 +45,8 @@ class VideoEditorScreen extends ConsumerStatefulWidget {
 
 class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     with SingleTickerProviderStateMixin {
+  static const Duration _timelineDragSeekInterval = Duration(milliseconds: 33);
+
   VideoPlayerController? _controller;
   String? _controllerVideoPath;
   final ValueNotifier<Duration> _currentPosition = ValueNotifier(Duration.zero);
@@ -74,6 +76,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _isTogglingPlayback = false;
   bool _isSeeking = false;
   Duration? _pendingSeek;
+  Timer? _timelineDragSeekTimer;
+  Duration? _pendingTimelineDragSeek;
+  Duration? _latestTimelineDragSeekRequest;
+  bool _isTimelineDragging = false;
+  bool _didPushImmediateTimelineSeekInDrag = false;
   bool _isBoundaryCorrectingSeek =
       false; // prevents infinite loop in _onControllerUpdate
   bool _isExportFlowBusy = false;
@@ -206,6 +213,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _snapController.dispose();
     _controller?.removeListener(_onControllerUpdate);
     _controller?.dispose();
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
     _controller = null;
     _currentPosition.dispose();
     super.dispose();
@@ -680,6 +689,61 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       localPosition: mapped.localTime,
       autoplay: shouldAutoplay,
     );
+  }
+
+  void _scheduleTimelineDragSeekFlush() {
+    if (_timelineDragSeekTimer?.isActive ?? false) return;
+    _timelineDragSeekTimer = Timer(_timelineDragSeekInterval, () {
+      _timelineDragSeekTimer = null;
+      final target = _pendingTimelineDragSeek;
+      _pendingTimelineDragSeek = null;
+      if (target != null) {
+        _onSeek(target);
+      }
+      if (_isTimelineDragging && _pendingTimelineDragSeek != null) {
+        _scheduleTimelineDragSeekFlush();
+      }
+    });
+  }
+
+  void _onTimelineSeek(Duration position) {
+    _latestTimelineDragSeekRequest = position;
+    if (!_isTimelineDragging) {
+      _onSeek(position);
+      return;
+    }
+    if (!_didPushImmediateTimelineSeekInDrag) {
+      _didPushImmediateTimelineSeekInDrag = true;
+      _onSeek(position);
+      return;
+    }
+    _pendingTimelineDragSeek = position;
+    _scheduleTimelineDragSeekFlush();
+  }
+
+  void _onTimelineScrollStart() {
+    _isTimelineDragging = true;
+    _didPushImmediateTimelineSeekInDrag = false;
+    _latestTimelineDragSeekRequest = null;
+    _pendingTimelineDragSeek = null;
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
+    if (_controller?.value.isPlaying == true) {
+      _controller?.pause();
+    }
+  }
+
+  void _onTimelineScrollEnd() {
+    _isTimelineDragging = false;
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
+    _pendingTimelineDragSeek = null;
+    final target = _latestTimelineDragSeekRequest;
+    _latestTimelineDragSeekRequest = null;
+    _didPushImmediateTimelineSeekInDrag = false;
+    if (target != null) {
+      _onSeek(target);
+    }
   }
 
   /// Re-initializes the video controller if it was disposed (e.g. during export).
@@ -1396,7 +1460,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                   color: Colors.white,
                                   size: 28,
                                 ),
-                                onPressed: () => unawaited(_requestExitEditor()),
+                                onPressed: () =>
+                                    unawaited(_requestExitEditor()),
                               ),
                             ),
                           ),
@@ -1642,7 +1707,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               _isEditToolsExpanded = true;
                                             });
                                           },
-                                          onSeek: _onSeek,
+                                          onSeek: _onTimelineSeek,
                                           onSegmentTrimChange:
                                               (segmentId, start, end) => ref
                                                   .read(
@@ -1694,12 +1759,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               false,
                                           isVideoTrackSelected:
                                               _isEditToolsExpanded,
-                                          onUserScrollStart: () {
-                                            if (_controller?.value.isPlaying ==
-                                                true) {
-                                              _controller?.pause();
-                                            }
-                                          },
+                                          onUserScrollStart:
+                                              _onTimelineScrollStart,
+                                          onUserScrollEnd: _onTimelineScrollEnd,
                                         ),
                                       ),
                                     ],
@@ -1933,7 +1995,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           initialContrast: ref.read(videoEditorProvider).contrast == 0
               ? 1.0
               : ref.read(videoEditorProvider).contrast,
-          onAdjChanged: (b, c) => notifier.setAdj(brightness: b, contrast: c),
+          onAdjPreviewChanged: (b, c) =>
+              notifier.setAdj(brightness: b, contrast: c),
+          onAdjCommitted: (b, c) => notifier.setAdj(brightness: b, contrast: c),
+          onAdjCancelled: (b, c) => notifier.setAdj(brightness: b, contrast: c),
         );
         break;
       case VideoEditorTool.links:
