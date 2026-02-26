@@ -87,7 +87,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(
-             Iconsax.arrow_left_2_copy,
+            Iconsax.arrow_left_2_copy,
             color: AppColors.textPrimary,
           ),
           onPressed: () => context.go(AppRoutes.feed),
@@ -119,7 +119,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       icon: const Icon(Iconsax.close_circle_copy, size: 20),
                       onPressed: () {
                         _searchController.clear();
-                        ref.read(userSearchProvider.notifier).clearSuggestions();
+                        ref
+                            .read(userSearchProvider.notifier)
+                            .clearSuggestions();
                         ref.read(userSearchProvider.notifier).search('');
                         setState(() {});
                       },

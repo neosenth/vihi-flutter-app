@@ -125,7 +125,10 @@ class _ChatSharedTopBar extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                icon: const Icon( Iconsax.arrow_left_2_copy, color: Colors.white),
+                icon: const Icon(
+                  Iconsax.arrow_left_2_copy,
+                  color: Colors.white,
+                ),
                 onPressed: onBack,
               ),
               const SizedBox(width: 4),

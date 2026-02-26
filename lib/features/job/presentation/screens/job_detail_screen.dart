@@ -31,7 +31,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon( Iconsax.arrow_left_2_copy),
+          icon: const Icon(Iconsax.arrow_left_2_copy),
           onPressed: () => context.pop(),
         ),
         title: const Text('Job'),

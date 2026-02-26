@@ -1118,25 +1118,26 @@ Future<void> showStickerPickerSheet(
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
-                      decoration: VihiInputDecorations.search(
-                        context,
-                        hintText: 'Search',
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                        suffixIcon: const SizedBox.shrink(),
-                      ).copyWith(
-                        fillColor: Colors.white.withValues(alpha: 0.15),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
+                      decoration:
+                          VihiInputDecorations.search(
+                            context,
+                            hintText: 'Search',
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: Colors.white.withValues(alpha: 0.7),
+                            ),
+                            suffixIcon: const SizedBox.shrink(),
+                          ).copyWith(
+                            fillColor: Colors.white.withValues(alpha: 0.15),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,

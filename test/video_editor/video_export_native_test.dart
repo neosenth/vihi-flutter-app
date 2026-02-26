@@ -19,7 +19,8 @@ void main() {
   const StandardMethodCodec eventCodec = StandardMethodCodec();
 
   final List<MethodCall> log = <MethodCall>[];
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   VideoEditorComposition buildComposition({
     List<AudioTrack> audioTracks = const [],
@@ -65,12 +66,12 @@ void main() {
     File('/tmp/final.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
     File('/tmp/done.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
     messenger.setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-          log.add(methodCall);
-          if (methodCall.method == 'export') {
-            return {'started': true, 'sessionId': 'test-session-id'};
-          }
-          return null;
-        });
+      log.add(methodCall);
+      if (methodCall.method == 'export') {
+        return {'started': true, 'sessionId': 'test-session-id'};
+      }
+      return null;
+    });
 
     messenger.setMockMessageHandler(progressChannel, (ByteData? message) async {
       final call = eventCodec.decodeMethodCall(message);
@@ -87,13 +88,13 @@ void main() {
     });
 
     messenger.setMockMethodCallHandler(pathProviderChannel, (
-          MethodCall methodCall,
-        ) async {
-          if (methodCall.method == 'getTemporaryDirectory') {
-            return '/tmp';
-          }
-          return null;
-        });
+      MethodCall methodCall,
+    ) async {
+      if (methodCall.method == 'getTemporaryDirectory') {
+        return '/tmp';
+      }
+      return null;
+    });
   });
 
   tearDown(() {
@@ -102,46 +103,51 @@ void main() {
     messenger.setMockMessageHandler(progressChannel, null);
   });
 
-  test('VideoExportNative.export passes audioTracks to platform channel', () async {
-    final audioTrack1 = AudioTrack(
-      id: 'a1',
-      path: '/path/to/music.mp3',
-      label: 'Music',
-      startTime: Duration(seconds: 0),
-      endTime: Duration(seconds: 10),
-      muted: false,
-    );
-    final audioTrack2 = AudioTrack(
-      id: 'a2',
-      path: '/path/to/sfx.mp3',
-      label: 'SFX',
-      startTime: Duration(seconds: 5),
-      endTime: Duration(seconds: 7),
-      muted: true, // Should be passed as muted=true
-    );
+  test(
+    'VideoExportNative.export passes audioTracks to platform channel',
+    () async {
+      final audioTrack1 = AudioTrack(
+        id: 'a1',
+        path: '/path/to/music.mp3',
+        label: 'Music',
+        startTime: Duration(seconds: 0),
+        endTime: Duration(seconds: 10),
+        muted: false,
+      );
+      final audioTrack2 = AudioTrack(
+        id: 'a2',
+        path: '/path/to/sfx.mp3',
+        label: 'SFX',
+        startTime: Duration(seconds: 5),
+        endTime: Duration(seconds: 7),
+        muted: true, // Should be passed as muted=true
+      );
 
-    final composition = buildComposition(audioTracks: [audioTrack1, audioTrack2]);
-    await VideoExportNative.export(composition);
+      final composition = buildComposition(
+        audioTracks: [audioTrack1, audioTrack2],
+      );
+      await VideoExportNative.export(composition);
 
-    expect(log, hasLength(1));
-    final call = log.first;
-    expect(call.method, 'export');
-    final args = call.arguments as Map;
+      expect(log, hasLength(1));
+      final call = log.first;
+      expect(call.method, 'export');
+      final args = call.arguments as Map;
 
-    expect(args['audioTracks'], isNotNull);
-    final tracks = args['audioTracks'] as List;
-    expect(tracks, hasLength(2));
+      expect(args['audioTracks'], isNotNull);
+      final tracks = args['audioTracks'] as List;
+      expect(tracks, hasLength(2));
 
-    expect(tracks[0]['path'], '/path/to/music.mp3');
-    expect(tracks[0]['startMs'], 0);
-    expect(tracks[0]['endMs'], 10000);
-    expect(tracks[0]['muted'], false);
+      expect(tracks[0]['path'], '/path/to/music.mp3');
+      expect(tracks[0]['startMs'], 0);
+      expect(tracks[0]['endMs'], 10000);
+      expect(tracks[0]['muted'], false);
 
-    expect(tracks[1]['path'], '/path/to/sfx.mp3');
-    expect(tracks[1]['startMs'], 5000);
-    expect(tracks[1]['endMs'], 7000);
-    expect(tracks[1]['muted'], true);
-  });
+      expect(tracks[1]['path'], '/path/to/sfx.mp3');
+      expect(tracks[1]['startMs'], 5000);
+      expect(tracks[1]['endMs'], 7000);
+      expect(tracks[1]['muted'], true);
+    },
+  );
 
   test('mapExportError keeps structured code contract', () {
     const expectedByCode = <String, String>{
@@ -150,20 +156,31 @@ void main() {
       'E_PATH|x': 'Export path is invalid on this device. Please try again.',
       'E_NO_VIDEO_TRACK|x': 'This video has no playable video track.',
       'E_NO_MIME|x': 'This video has no playable video track.',
-      'E_INVALID_TRIM|x': 'Selected clip range is invalid. Adjust the trim and try again.',
-      'E_READER|x': 'One of the selected clips cannot be read. Try replacing that clip.',
-      'E_READER_START|x': 'One of the selected clips cannot be read. Try replacing that clip.',
-      'E_WRITER_INPUT|x': 'Export setup failed on this device. Please try again.',
-      'E_AUDIO|x': 'Audio processing failed during export. Try muting one audio source.',
-      'E_AUDIO_APPEND|x': 'Audio processing failed during export. Try muting one audio source.',
-      'E_STALL|x': 'Export got stuck on one clip. Try trimming that clip slightly and export again.',
-      'E_NO_FRAMES|x': 'One selected clip has no decodable frames in the chosen trim range.',
-      'E_CODEC|x': 'Export is not supported on this device. Try another video or device.',
-      'E_CODEC_UNSUPPORTED|x': 'Export is not supported on this device. Try another video or device.',
+      'E_INVALID_TRIM|x':
+          'Selected clip range is invalid. Adjust the trim and try again.',
+      'E_READER|x':
+          'One of the selected clips cannot be read. Try replacing that clip.',
+      'E_READER_START|x':
+          'One of the selected clips cannot be read. Try replacing that clip.',
+      'E_WRITER_INPUT|x':
+          'Export setup failed on this device. Please try again.',
+      'E_AUDIO|x':
+          'Audio processing failed during export. Try muting one audio source.',
+      'E_AUDIO_APPEND|x':
+          'Audio processing failed during export. Try muting one audio source.',
+      'E_STALL|x':
+          'Export got stuck on one clip. Try trimming that clip slightly and export again.',
+      'E_NO_FRAMES|x':
+          'One selected clip has no decodable frames in the chosen trim range.',
+      'E_CODEC|x':
+          'Export is not supported on this device. Try another video or device.',
+      'E_CODEC_UNSUPPORTED|x':
+          'Export is not supported on this device. Try another video or device.',
       'E_MEMORY|x': 'Video is too long or complex. Try shortening the clip.',
       'E_TIMEOUT|x': 'Export took too long. Try a shorter clip.',
       'E_CANCELLED|x': 'Export was cancelled.',
-      'E_MULTI_SEGMENT|x': 'Export with multiple clips is not available yet on this build.',
+      'E_MULTI_SEGMENT|x':
+          'Export with multiple clips is not available yet on this build.',
     };
     expectedByCode.forEach((native, expected) {
       expect(VideoExportNative.mapExportError(native), expected);
@@ -184,49 +201,59 @@ void main() {
     expect(args.containsKey('exportProfile'), isTrue);
   });
 
-  test('export retries with profile cascade and stores preferred profile', () async {
-    final responses = <Map<String, dynamic>>[
-      {
-        'error': {'code': 'E_CODEC', 'message': 'first'},
-      },
-      {
-        'error': {'code': 'E_CODEC', 'message': 'second'},
-      },
-      {'path': '/tmp/final.mp4'},
-    ];
-    messenger.setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-      log.add(methodCall);
-      if (methodCall.method != 'export') return null;
-      return responses.removeAt(0);
-    });
-    final (file, err) = await VideoExportNative.export(buildComposition());
-    expect(err, isNull);
-    expect(file, isNotNull);
-    expect(log.length, 3);
-    final profiles = log
-        .map((c) => (c.arguments as Map)['exportProfile'])
-        .toList(growable: false);
-    expect(profiles, ['ultra', 'balanced', 'safe']);
+  test(
+    'export retries with profile cascade and stores preferred profile',
+    () async {
+      final responses = <Map<String, dynamic>>[
+        {
+          'error': {'code': 'E_CODEC', 'message': 'first'},
+        },
+        {
+          'error': {'code': 'E_CODEC', 'message': 'second'},
+        },
+        {'path': '/tmp/final.mp4'},
+      ];
+      messenger.setMockMethodCallHandler(channel, (
+        MethodCall methodCall,
+      ) async {
+        log.add(methodCall);
+        if (methodCall.method != 'export') return null;
+        return responses.removeAt(0);
+      });
+      final (file, err) = await VideoExportNative.export(buildComposition());
+      expect(err, isNull);
+      expect(file, isNotNull);
+      expect(log.length, 3);
+      final profiles = log
+          .map((c) => (c.arguments as Map)['exportProfile'])
+          .toList(growable: false);
+      expect(profiles, ['ultra', 'balanced', 'safe']);
 
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('video_export.preferred_profile'), 'safe');
-  });
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('video_export.preferred_profile'), 'safe');
+    },
+  );
 
-  test('export normalizes map error payload and stops on non-retriable error', () async {
-    messenger.setMockMethodCallHandler(channel, (MethodCall methodCall) async {
-      log.add(methodCall);
-      if (methodCall.method == 'export') {
-        return {
-          'error': {'code': 'E_PATH', 'message': 'bad output'},
-        };
-      }
-      return null;
-    });
-    final (file, err) = await VideoExportNative.export(buildComposition());
-    expect(file, isNull);
-    expect(err, 'E_PATH|bad output');
-    expect(log.length, 1);
-  });
+  test(
+    'export normalizes map error payload and stops on non-retriable error',
+    () async {
+      messenger.setMockMethodCallHandler(channel, (
+        MethodCall methodCall,
+      ) async {
+        log.add(methodCall);
+        if (methodCall.method == 'export') {
+          return {
+            'error': {'code': 'E_PATH', 'message': 'bad output'},
+          };
+        }
+        return null;
+      });
+      final (file, err) = await VideoExportNative.export(buildComposition());
+      expect(file, isNull);
+      expect(err, 'E_PATH|bad output');
+      expect(log.length, 1);
+    },
+  );
 
   test('event channel progress and session callback contract', () async {
     final seenProgress = <double>[];
@@ -239,7 +266,12 @@ void main() {
       return null;
     });
     installProgressEmitter(<Map<String, dynamic>>[
-      {'type': 'telemetry', 'stage': 'export', 'status': 'start', 'engine': 'media3'},
+      {
+        'type': 'telemetry',
+        'stage': 'export',
+        'status': 'start',
+        'engine': 'media3',
+      },
       {'progress': 0.4},
       {'progress': 1.2},
       {'path': '/tmp/done.mp4'},
