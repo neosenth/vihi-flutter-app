@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -38,6 +39,8 @@ const String _kAudioTracks = 'audioTracks'; // New key for multi-audio
 const String _kErrorCode = 'code';
 const String _kErrorMessage = 'message';
 const String _kExportProfile = 'exportProfile';
+const String _kClientExportId = 'clientExportId';
+const String _kClientAttemptIndex = 'clientAttemptIndex';
 
 enum ExportQualityProfile {
   ultra, // 1080p target
@@ -57,6 +60,7 @@ class VideoExportNative {
   /// Retry up to 2 times (3 attempts total) for transient failures.
   static const int _maxRetries = 2;
   static const String _kPreferredProfileKey = 'video_export.preferred_profile';
+  static const String _kFailureClusterPrefix = 'video_export.failure_cluster.';
 
   /// Maps native/platform error messages to user-safe, actionable strings.
   static String mapExportError(String? nativeError) {
@@ -196,6 +200,8 @@ class VideoExportNative {
     if (totalDurationMs <= 0) return (null, null);
 
     final preferredProfile = await _loadPreferredProfile();
+    final clientExportId =
+        DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     final attemptProfiles = _profilesForStart(
       preferredProfile,
     ).take(_maxRetries + 1).toList(growable: false);
@@ -217,6 +223,8 @@ class VideoExportNative {
         trimStartMs: trimStartMs,
         trimEndMs: trimEndMs,
         totalDurationMs: totalDurationMs,
+        clientExportId: clientExportId,
+        clientAttemptIndex: attempt,
         onSessionStarted: onSessionStarted,
         onProgress: onProgress,
         nativeErrorOut: (String? e) => lastNativeError = e,
@@ -327,6 +335,8 @@ class VideoExportNative {
     required int trimStartMs,
     required int trimEndMs,
     required int totalDurationMs,
+    required String clientExportId,
+    required int clientAttemptIndex,
     void Function(Object sessionId)? onSessionStarted,
     void Function(double progress)? onProgress,
     void Function(String?)? nativeErrorOut,
@@ -377,6 +387,8 @@ class VideoExportNative {
       _kMuteMusic: composition.muteMusic,
       _kMuteVoiceover: composition.muteVoiceover,
       _kExportProfile: profile.name,
+      _kClientExportId: clientExportId,
+      _kClientAttemptIndex: clientAttemptIndex,
     };
     if (overlayPngPath != null && overlayPngPath.isNotEmpty) {
       args[_kOverlayPath] = overlayPngPath;
@@ -433,6 +445,8 @@ class VideoExportNative {
         if (event is! Map) return;
         final map = Map<String, dynamic>.from(event);
         if (map['type'] == 'telemetry') {
+          unawaited(_recordFailureCluster(map));
+          unawaited(_recordNonFatalExportTelemetry(map));
           if (kDebugMode) {
             final stage = map['stage'];
             final status = map['status'];
@@ -457,7 +471,7 @@ class VideoExportNative {
           complete(null, err);
         } else if (map[_kCancelled] == true) {
           if (kDebugMode) debugPrint('VideoExport: cancelled');
-          complete(null);
+          complete(null, 'E_CANCELLED|cancelled');
         } else if (map[_kProgress] != null) {
           final v = map[_kProgress];
           if (v is num) {
@@ -513,6 +527,70 @@ class VideoExportNative {
       complete(null);
     }
     return completer.future;
+  }
+
+  static Future<void> _recordFailureCluster(Map<String, dynamic> telemetry) async {
+    try {
+      if (telemetry['type'] != 'telemetry' ||
+          telemetry['stage'] != 'export' ||
+          telemetry['status'] != 'error') {
+        return;
+      }
+      final code = telemetry['code']?.toString();
+      if (code == null || code.isEmpty) return;
+      final manufacturer =
+          telemetry['manufacturer']?.toString().toLowerCase() ?? 'unknown';
+      final model = telemetry['model']?.toString().toLowerCase() ?? 'unknown';
+      final sdk = telemetry['sdkInt']?.toString() ?? '0';
+      final profile = telemetry['profile']?.toString().toLowerCase() ?? 'na';
+      final strategy = telemetry['strategyId']?.toString().toLowerCase() ?? 'na';
+      final subcode =
+          telemetry['errorSubcode']?.toString().toLowerCase() ?? 'unknown';
+      final clusterKey =
+          '$manufacturer|$model|sdk$sdk|$profile|$strategy|$code|$subcode';
+      final prefs = await SharedPreferences.getInstance();
+      final key = '$_kFailureClusterPrefix$clusterKey';
+      final next = (prefs.getInt(key) ?? 0) + 1;
+      await prefs.setInt(key, next);
+      if (kDebugMode) {
+        debugPrint('VideoExport cluster: $clusterKey count=$next');
+      }
+    } catch (_) {
+      // Never block export flow on telemetry persistence failures.
+    }
+  }
+
+  static Future<void> _recordNonFatalExportTelemetry(
+    Map<String, dynamic> telemetry,
+  ) async {
+    try {
+      if (telemetry['type'] != 'telemetry' ||
+          telemetry['stage'] != 'export' ||
+          telemetry['status'] != 'error') {
+        return;
+      }
+      final reason = telemetry['reason']?.toString() ?? 'unknown';
+      final code = telemetry['code']?.toString() ?? 'E_UNKNOWN';
+      final strategy = telemetry['strategyId']?.toString() ?? 'na';
+      await FirebaseCrashlytics.instance.recordError(
+        StateError('Video export failed: $code strategy=$strategy reason=$reason'),
+        StackTrace.current,
+        reason: 'video_export_nonfatal',
+        information: [
+          'manufacturer=${telemetry['manufacturer']}',
+          'model=${telemetry['model']}',
+          'sdkInt=${telemetry['sdkInt']}',
+          'profile=${telemetry['profile']}',
+          'strategyId=$strategy',
+          'errorSubcode=${telemetry['errorSubcode']}',
+          'exportSessionId=${telemetry['exportSessionId']}',
+          'clientExportId=${telemetry['clientExportId']}',
+          'clientAttemptIndex=${telemetry['clientAttemptIndex']}',
+        ],
+      );
+    } catch (_) {
+      // Ignore when Crashlytics is unavailable in test/local environments.
+    }
   }
 
   static String? _normalizeNativeError(dynamic err) {

@@ -173,6 +173,8 @@ class VideoExportPlugin(
                     return
                 }
                 val exportProfileRaw = call.argument<String>("exportProfile")
+                val clientExportId = call.argument<String>("clientExportId")
+                val clientAttemptIndex = call.argument<Number>("clientAttemptIndex")?.toInt()
                 val overlayPath = call.argument<String>("overlayPath")
                 val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f)
                 val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.1f, 4f)
@@ -218,6 +220,9 @@ class VideoExportPlugin(
                             muteVoiceover = muteVoiceover,
                             audioTracks = audioTracks,
                             exportProfile = profile,
+                            exportSessionId = sessionId,
+                            clientExportId = clientExportId,
+                            clientAttemptIndex = clientAttemptIndex,
                             progressSink = sink,
                             mainHandler = mainHandler,
                             cancelled = cancelled

@@ -2,7 +2,10 @@ package com.neosenth.vihi
 
 import android.graphics.BitmapFactory
 import android.content.Context
+import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.media.MediaMuxer
 import android.os.Build
@@ -58,10 +61,39 @@ class AndroidMedia3ExportEngine(
     private val muteVoiceover: Boolean,
     private val audioTracks: List<AudioTrackSpec>,
     private val exportProfile: ExportProfile,
+    private val exportSessionId: String,
+    private val clientExportId: String?,
+    private val clientAttemptIndex: Int?,
     private val progressSink: io.flutter.plugin.common.EventChannel.EventSink?,
     private val mainHandler: Handler,
     private val cancelled: AtomicBoolean
 ) {
+    private data class InputVideoInfo(
+        val mimeType: String,
+        val codecString: String?,
+        val width: Int,
+        val height: Int,
+        val frameRate: Int
+    )
+
+    private data class CapabilitySnapshot(
+        val inputInfo: InputVideoInfo?,
+        val avcSupported: Boolean,
+        val hevcSupported: Boolean
+    )
+
+    private data class ExportStrategy(
+        val id: String,
+        val videoMime: String,
+        val width: Int,
+        val height: Int,
+        val frameRate: Int,
+        val bitrate: Int,
+        val timeoutMs: Long,
+        val disableOverlay: Boolean,
+        val disableColorEffects: Boolean
+    )
+
     private val tempSanitizedFiles = mutableListOf<File>()
     private val sanitizedPathCache = mutableMapOf<String, String>()
     private var sanitizeCreatedCount = 0
@@ -96,22 +128,22 @@ class AndroidMedia3ExportEngine(
         val audioProcessors: List<AudioProcessor> = listOf(gainProcessor)
         return Effects(audioProcessors, emptyList())
     }
-    private fun buildMainVideoEffects(): Effects {
+    private fun buildMainVideoEffects(strategy: ExportStrategy): Effects {
         val effects = mutableListOf<Effect>()
         effects.add(
             Presentation.createForWidthAndHeight(
-                exportProfile.width,
-                exportProfile.height,
+                strategy.width,
+                strategy.height,
                 Presentation.LAYOUT_SCALE_TO_FIT
             )
         )
-        if (kotlin.math.abs(contrast - 1f) > 0.0001f) {
+        if (!strategy.disableColorEffects && kotlin.math.abs(contrast - 1f) > 0.0001f) {
             effects.add(Contrast(contrast))
         }
-        if (kotlin.math.abs(brightness) > 0.0001f) {
+        if (!strategy.disableColorEffects && kotlin.math.abs(brightness) > 0.0001f) {
             effects.add(Brightness((brightness / 100f).coerceIn(-1f, 1f)))
         }
-        if (!overlayPath.isNullOrEmpty()) {
+        if (!strategy.disableOverlay && !overlayPath.isNullOrEmpty()) {
             val bitmap = BitmapFactory.decodeFile(overlayPath)
             if (bitmap != null) {
                 val overlaySettings = StaticOverlaySettings.Builder()
@@ -205,8 +237,202 @@ class AndroidMedia3ExportEngine(
             "elapsedMs" to (SystemClock.elapsedRealtime() - startElapsedMs)
         )
         if (!code.isNullOrEmpty()) payload["code"] = code
+        payload["exportSessionId"] = exportSessionId
+        if (!clientExportId.isNullOrEmpty()) payload["clientExportId"] = clientExportId
+        if (clientAttemptIndex != null) payload["clientAttemptIndex"] = clientAttemptIndex
         payload.putAll(details)
         mainHandler.post { progressSink?.success(payload) }
+    }
+
+    private fun normalizeEven(value: Int): Int = if (value % 2 == 0) value else value - 1
+
+    private fun detectInputVideoInfo(path: String): InputVideoInfo? {
+        var extractor: MediaExtractor? = null
+        return try {
+            extractor = MediaExtractor().apply { setDataSource(path) }
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME).orEmpty()
+                if (MimeTypes.isVideo(mime)) {
+                    val width = if (format.containsKey(MediaFormat.KEY_WIDTH)) {
+                        format.getInteger(MediaFormat.KEY_WIDTH)
+                    } else 0
+                    val height = if (format.containsKey(MediaFormat.KEY_HEIGHT)) {
+                        format.getInteger(MediaFormat.KEY_HEIGHT)
+                    } else 0
+                    val frameRate = if (format.containsKey(MediaFormat.KEY_FRAME_RATE)) {
+                        format.getInteger(MediaFormat.KEY_FRAME_RATE)
+                    } else 30
+                    val codecString = if (format.containsKey(MediaFormat.KEY_CODECS_STRING)) {
+                        format.getString(MediaFormat.KEY_CODECS_STRING)
+                    } else null
+                    return InputVideoInfo(
+                        mimeType = mime,
+                        codecString = codecString,
+                        width = width,
+                        height = height,
+                        frameRate = frameRate
+                    )
+                }
+            }
+            null
+        } catch (_: Throwable) {
+            null
+        } finally {
+            try {
+                extractor?.release()
+            } catch (_: Throwable) {
+                // no-op
+            }
+        }
+    }
+
+    private fun isEncoderConfigSupported(
+        mime: String,
+        width: Int,
+        height: Int,
+        frameRate: Int,
+        bitrate: Int
+    ): Boolean {
+        return try {
+            val codecList = MediaCodecList(MediaCodecList.ALL_CODECS)
+            codecList.codecInfos.any { info ->
+                if (!info.isEncoder) return@any false
+                if (!info.supportedTypes.any { it.equals(mime, ignoreCase = true) }) return@any false
+                try {
+                    val caps = info.getCapabilitiesForType(mime)
+                    val videoCaps = caps.videoCapabilities ?: return@any false
+                    if (!videoCaps.isSizeSupported(width, height)) return@any false
+                    val supportedRate = videoCaps.areSizeAndRateSupported(
+                        width,
+                        height,
+                        frameRate.toDouble().coerceAtLeast(1.0)
+                    )
+                    val supportedBitrate = videoCaps.bitrateRange.contains(bitrate)
+                    supportedRate && supportedBitrate
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun buildCapabilitySnapshot(): CapabilitySnapshot {
+        val firstPath = segmentSpecs.firstOrNull()?.videoPath
+        val info = if (firstPath.isNullOrEmpty()) null else detectInputVideoInfo(firstPath)
+        val avcSupported = isEncoderConfigSupported(
+            mime = MimeTypes.VIDEO_H264,
+            width = normalizeEven(exportProfile.width.coerceAtLeast(2)),
+            height = normalizeEven(exportProfile.height.coerceAtLeast(2)),
+            frameRate = exportProfile.frameRate.coerceAtLeast(15),
+            bitrate = exportProfile.bitrate.coerceAtLeast(500_000)
+        )
+        val hevcSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            isEncoderConfigSupported(
+                mime = MimeTypes.VIDEO_H265,
+                width = normalizeEven(exportProfile.width.coerceAtLeast(2)),
+                height = normalizeEven(exportProfile.height.coerceAtLeast(2)),
+                frameRate = exportProfile.frameRate.coerceAtLeast(15),
+                bitrate = exportProfile.bitrate.coerceAtLeast(500_000)
+            )
+        } else {
+            false
+        }
+        return CapabilitySnapshot(
+            inputInfo = info,
+            avcSupported = avcSupported,
+            hevcSupported = hevcSupported
+        )
+    }
+
+    private fun buildStrategyLadder(snapshot: CapabilitySnapshot): List<ExportStrategy> {
+        val width = normalizeEven(exportProfile.width.coerceAtLeast(2))
+        val height = normalizeEven(exportProfile.height.coerceAtLeast(2))
+        val baseFrameRate = exportProfile.frameRate.coerceIn(15, 30)
+        val inputFps = snapshot.inputInfo?.frameRate ?: baseFrameRate
+        val firstFps = minOf(baseFrameRate, inputFps.coerceAtLeast(15))
+        val supportsAvc = snapshot.avcSupported
+        val supportsHevc = snapshot.hevcSupported
+        val mimePrimary = if (supportsAvc) MimeTypes.VIDEO_H264 else MimeTypes.VIDEO_H265
+        val strategies = mutableListOf(
+            ExportStrategy(
+                id = "${exportProfile.name.lowercase()}-primary",
+                videoMime = mimePrimary,
+                width = width,
+                height = height,
+                frameRate = firstFps,
+                bitrate = exportProfile.bitrate,
+                timeoutMs = exportProfile.segmentStallTimeoutMs,
+                disableOverlay = false,
+                disableColorEffects = false
+            ),
+            ExportStrategy(
+                id = "${exportProfile.name.lowercase()}-compat",
+                videoMime = mimePrimary,
+                width = width,
+                height = height,
+                frameRate = minOf(firstFps, 24),
+                bitrate = (exportProfile.bitrate * 0.7f).toInt().coerceAtLeast(1_200_000),
+                timeoutMs = (exportProfile.segmentStallTimeoutMs * 1.5f).toLong(),
+                disableOverlay = false,
+                disableColorEffects = true
+            ),
+            ExportStrategy(
+                id = "${exportProfile.name.lowercase()}-safe",
+                videoMime = MimeTypes.VIDEO_H264,
+                width = width,
+                height = height,
+                frameRate = minOf(firstFps, 24),
+                bitrate = (exportProfile.bitrate * 0.55f).toInt().coerceAtLeast(1_000_000),
+                timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
+                disableOverlay = true,
+                disableColorEffects = true
+            )
+        )
+        if (supportsHevc) {
+            strategies.add(
+                ExportStrategy(
+                    id = "${exportProfile.name.lowercase()}-hevc-safe",
+                    videoMime = MimeTypes.VIDEO_H265,
+                    width = width,
+                    height = height,
+                    frameRate = minOf(firstFps, 24),
+                    bitrate = (exportProfile.bitrate * 0.65f).toInt().coerceAtLeast(1_000_000),
+                    timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
+                    disableOverlay = true,
+                    disableColorEffects = true
+                )
+            )
+        }
+        return strategies
+    }
+
+    private fun classifyCodecSubcode(message: String?): String {
+        val lower = message?.lowercase().orEmpty()
+        return when {
+            lower.contains("decoder") -> "decoder_init_failed"
+            lower.contains("encoder") -> "encoder_init_failed"
+            lower.contains("muxer") -> "muxer_write_failed"
+            lower.contains("timeout") || lower.contains("timed out") -> "transformer_timeout"
+            lower.contains("c2.qti") -> "vendor_qti_codec_failure"
+            lower.contains("unsupported") -> "codec_unsupported"
+            else -> "codec_generic_failure"
+        }
+    }
+
+    private fun reportNonFatalExportError(
+        code: String,
+        subcode: String,
+        reason: String,
+        strategy: ExportStrategy?,
+        attemptIndex: Int?
+    ) {
+        Log.w(
+            MEDIA3_TAG,
+            "Non-fatal export error code=$code subcode=$subcode profile=${exportProfile.name.lowercase()} strategy=${strategy?.id} attempt=$attemptIndex reason=${reason.take(300)}"
+        )
     }
     private fun sanitizeToAvOnly(inputPath: String): String {
         sanitizedPathCache[inputPath]?.let { cached ->
@@ -339,23 +565,63 @@ class AndroidMedia3ExportEngine(
         }
     }
 
-    fun run(): String? {
-        val startElapsedMs = SystemClock.elapsedRealtime()
-        if (segmentSpecs.isEmpty()) return fail("E_INVALID_TRIM", "No valid segments provided")
-        for (seg in segmentSpecs) {
-            val inputFile = File(seg.videoPath)
-            if (!inputFile.exists()) return fail("E_NOT_FOUND", "Video file not found: ${seg.videoPath}")
-            if (seg.trimEndMs <= seg.trimStartMs) {
-                return fail("E_INVALID_TRIM", "Invalid segment trim range")
+    private fun outputHasVideoTrack(path: String): Boolean {
+        var extractor: MediaExtractor? = null
+        return try {
+            extractor = MediaExtractor().apply { setDataSource(path) }
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME).orEmpty()
+                if (MimeTypes.isVideo(mime)) return true
+            }
+            false
+        } catch (_: Throwable) {
+            false
+        } finally {
+            try {
+                extractor?.release()
+            } catch (_: Throwable) {
+                // no-op
             }
         }
+    }
 
-        telemetry(stage = "export", status = "start", startElapsedMs = startElapsedMs)
-        val totalDurationMs = totalDurationMs()
-        val hasMusic = !musicPath.isNullOrEmpty() && !muteMusic
-        val hasVoice = !voicePath.isNullOrEmpty() && !muteVoiceover
-        val hasExtraTracks = hasActiveExtraTracks(totalDurationMs)
-        val mainVideoEffects = buildMainVideoEffects()
+    private fun runStrategyAttempt(
+        strategy: ExportStrategy,
+        startElapsedMs: Long,
+        attemptIndex: Int,
+        attemptCount: Int,
+        totalDurationMs: Long,
+        hasMusic: Boolean,
+        hasVoice: Boolean,
+        hasExtraTracks: Boolean
+    ): String? {
+        try {
+            val outFile = File(outputPath)
+            if (outFile.exists()) outFile.delete()
+        } catch (_: Throwable) {
+            // no-op
+        }
+
+        telemetry(
+            stage = "attempt",
+            status = "start",
+            details = mapOf(
+                "attemptIndex" to attemptIndex,
+                "attemptCount" to attemptCount,
+                "strategyId" to strategy.id,
+                "videoMime" to strategy.videoMime,
+                "width" to strategy.width,
+                "height" to strategy.height,
+                "fps" to strategy.frameRate,
+                "bitrate" to strategy.bitrate,
+                "disableOverlay" to strategy.disableOverlay,
+                "disableColorEffects" to strategy.disableColorEffects
+            ),
+            startElapsedMs = startElapsedMs
+        )
+
+        val mainVideoEffects = buildMainVideoEffects(strategy)
         val mainEditedItems = segmentSpecs.map { seg ->
             val sanitizedPath = sanitizeToAvOnly(seg.videoPath)
             val resolvedMimeType = resolveMimeType(path = sanitizedPath, preferAudio = false)
@@ -365,21 +631,23 @@ class AndroidMedia3ExportEngine(
                 .setClippingConfiguration(
                     MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(seg.trimStartMs.coerceAtLeast(0L))
-                        .setEndPositionMs(seg.trimEndMs.coerceAtLeast(seg.trimStartMs))
+                        .setEndPositionMs(seg.trimEndMs.coerceAtLeast(seg.trimStartMs + 1L))
                         .build()
                 )
                 .build()
             EditedMediaItem.Builder(clipped)
                 .setRemoveAudio(muteOriginal)
-                .setFrameRate(exportProfile.frameRate)
+                .setFrameRate(strategy.frameRate)
                 .setEffects(mainVideoEffects)
                 .build()
         }
+
         val sequences = mutableListOf<EditedMediaItemSequence>()
-        val mainSequence = EditedMediaItemSequence.Builder(mainEditedItems)
-            .setIsLooping(false)
-            .build()
-        sequences.add(mainSequence)
+        sequences.add(
+            EditedMediaItemSequence.Builder(mainEditedItems)
+                .setIsLooping(false)
+                .build()
+        )
 
         if (hasMusic) {
             val keepMs = totalDurationMs.coerceAtLeast(1L)
@@ -413,22 +681,19 @@ class AndroidMedia3ExportEngine(
             val item = buildExternalAudioItem(track.path, effectiveDurMs, normalizeTrackVolume(track.volume))
             if (item != null) {
                 val seqBuilder = EditedMediaItemSequence.Builder(listOf(item))
-                if (effectiveStartMs > 0L) {
-                    seqBuilder.addGap(effectiveStartMs * 1000L)
-                }
+                if (effectiveStartMs > 0L) seqBuilder.addGap(effectiveStartMs * 1000L)
                 sequences.add(seqBuilder.setIsLooping(false).build())
             }
         }
+
         val composition = try {
             Composition.Builder(sequences).build()
         } catch (t: Throwable) {
-            Log.e(MEDIA3_TAG, "Failed to build Media3 composition", t)
-            cleanupRuntime(null)
             return fail("E_CODEC_UNSUPPORTED", t.message ?: "Failed to build composition")
         }
 
         val videoSettings = VideoEncoderSettings.Builder()
-            .setBitrate(exportProfile.bitrate)
+            .setBitrate(strategy.bitrate)
             .setiFrameIntervalSeconds(1f)
             .build()
         val audioSettings = AudioEncoderSettings.Builder()
@@ -439,7 +704,7 @@ class AndroidMedia3ExportEngine(
             .setRequestedVideoEncoderSettings(videoSettings)
             .setRequestedAudioEncoderSettings(audioSettings)
             .build()
-        val transformerThread = HandlerThread("media3-transformer-thread").apply { start() }
+        val transformerThread = HandlerThread("media3-transformer-thread-$attemptIndex").apply { start() }
         val transformerHandler = Handler(transformerThread.looper)
         val transformerReadyLatch = CountDownLatch(1)
         var transformerCreateError: Throwable? = null
@@ -447,14 +712,15 @@ class AndroidMedia3ExportEngine(
         val latch = CountDownLatch(1)
         var completed = false
         var error: String? = null
+        var errorSubcode = "none"
 
         transformerHandler.post {
             try {
                 transformer = Transformer.Builder(appContext)
                     .setLooper(transformerThread.looper)
                     .setAudioMimeType(MimeTypes.AUDIO_AAC)
-                    .setVideoMimeType(MimeTypes.VIDEO_H264)
-                    .setMaxDelayBetweenMuxerSamplesMs(exportProfile.segmentStallTimeoutMs)
+                    .setVideoMimeType(strategy.videoMime)
+                    .setMaxDelayBetweenMuxerSamplesMs(strategy.timeoutMs)
                     .setEnsureFileStartsOnVideoFrameEnabled(true)
                     .setEncoderFactory(encoderFactory)
                     .addListener(object : Transformer.Listener {
@@ -468,6 +734,7 @@ class AndroidMedia3ExportEngine(
                             result: ExportResult,
                             exception: ExportException
                         ) {
+                            errorSubcode = classifyCodecSubcode(exception.message)
                             error = fail("E_CODEC", exception.message ?: "Media3 export failed")
                             latch.countDown()
                         }
@@ -502,7 +769,7 @@ class AndroidMedia3ExportEngine(
             if (startError != null) throw startError as Throwable
             val progressHolder = ProgressHolder()
             var lastProgress = -1f
-            while (!latch.await(200, TimeUnit.MILLISECONDS)) {
+            while (!latch.await(250, TimeUnit.MILLISECONDS)) {
                 if (cancelled.get()) {
                     val cancelLatch = CountDownLatch(1)
                     transformerHandler.post {
@@ -551,6 +818,11 @@ class AndroidMedia3ExportEngine(
                 code = "E_CODEC",
                 details = mapOf(
                     "reason" to error,
+                    "errorSubcode" to errorSubcode,
+                    "strategyId" to strategy.id,
+                    "videoMime" to strategy.videoMime,
+                    "attemptIndex" to attemptIndex,
+                    "attemptCount" to attemptCount,
                     "segmentCount" to segmentSpecs.size,
                     "sequenceCount" to sequences.size,
                     "sanitizedFilesCreated" to sanitizeCreatedCount,
@@ -567,16 +839,20 @@ class AndroidMedia3ExportEngine(
         }
 
         val out = File(outputPath)
-        if (!out.exists() || out.length() <= 0L) {
-            return fail("E_OUTPUT_INVALID", "Output file is missing or empty")
+        if (!out.exists() || out.length() <= 0L || !outputHasVideoTrack(outputPath)) {
+            cleanupRuntime(transformerThread)
+            return fail("E_OUTPUT_INVALID", "Output file is missing, empty, or has no video track")
         }
+
         telemetry(
             stage = "audio",
             status = "ok",
             details = mapOf(
                 "strategy" to if (muteOriginal) "muted" else "media3_native_mixed",
-                "fallbackAttempted" to "none",
-                "fallbackResult" to "none",
+                "fallbackAttempted" to if (attemptIndex > 0) "yes" else "no",
+                "fallbackResult" to "ok",
+                "strategyId" to strategy.id,
+                "attemptIndex" to attemptIndex,
                 "segmentCount" to segmentSpecs.size,
                 "hasMusic" to hasMusic,
                 "hasVoice" to hasVoice,
@@ -585,20 +861,109 @@ class AndroidMedia3ExportEngine(
             startElapsedMs = startElapsedMs
         )
         telemetry(
-            stage = "export",
+            stage = "attempt",
             status = "ok",
             details = mapOf(
-                "outputBytes" to out.length(),
-                "segmentCount" to segmentSpecs.size,
-                "sequenceCount" to sequences.size,
-                "sanitizedFilesCreated" to sanitizeCreatedCount,
-                "sanitizedFilesReused" to sanitizeReuseCount,
-                "lastSanitizeRotationHint" to lastSanitizeRotationHint
+                "strategyId" to strategy.id,
+                "videoMime" to strategy.videoMime,
+                "attemptIndex" to attemptIndex,
+                "attemptCount" to attemptCount,
+                "outputBytes" to out.length()
             ),
             startElapsedMs = startElapsedMs
         )
-        mainHandler.post { progressSink?.success(mapOf("path" to outputPath)) }
         cleanupRuntime(transformerThread)
         return null
+    }
+
+    fun run(): String? {
+        val startElapsedMs = SystemClock.elapsedRealtime()
+        if (segmentSpecs.isEmpty()) return fail("E_INVALID_TRIM", "No valid segments provided")
+        for (seg in segmentSpecs) {
+            val inputFile = File(seg.videoPath)
+            if (!inputFile.exists()) return fail("E_NOT_FOUND", "Video file not found: ${seg.videoPath}")
+            if (seg.trimEndMs <= seg.trimStartMs) {
+                return fail("E_INVALID_TRIM", "Invalid segment trim range")
+            }
+        }
+
+        telemetry(stage = "export", status = "start", startElapsedMs = startElapsedMs)
+        val totalDurationMs = totalDurationMs()
+        val hasMusic = !musicPath.isNullOrEmpty() && !muteMusic
+        val hasVoice = !voicePath.isNullOrEmpty() && !muteVoiceover
+        val hasExtraTracks = hasActiveExtraTracks(totalDurationMs)
+        val capabilities = buildCapabilitySnapshot()
+        val strategies = buildStrategyLadder(capabilities)
+        telemetry(
+            stage = "preflight",
+            status = "ok",
+            details = mapOf(
+                "inputMime" to capabilities.inputInfo?.mimeType,
+                "inputCodecString" to capabilities.inputInfo?.codecString,
+                "inputWidth" to capabilities.inputInfo?.width,
+                "inputHeight" to capabilities.inputInfo?.height,
+                "inputFps" to capabilities.inputInfo?.frameRate,
+                "avcSupported" to capabilities.avcSupported,
+                "hevcSupported" to capabilities.hevcSupported,
+                "strategyCount" to strategies.size
+            ),
+            startElapsedMs = startElapsedMs
+        )
+
+        var lastError: String? = null
+        var finalSubcode = "unknown"
+        for ((index, strategy) in strategies.withIndex()) {
+            val err = runStrategyAttempt(
+                strategy = strategy,
+                startElapsedMs = startElapsedMs,
+                attemptIndex = index,
+                attemptCount = strategies.size,
+                totalDurationMs = totalDurationMs,
+                hasMusic = hasMusic,
+                hasVoice = hasVoice,
+                hasExtraTracks = hasExtraTracks
+            )
+            if (err == null) {
+                val out = File(outputPath)
+                telemetry(
+                    stage = "export",
+                    status = "ok",
+                    details = mapOf(
+                        "outputBytes" to out.length(),
+                        "segmentCount" to segmentSpecs.size,
+                        "strategyId" to strategy.id,
+                        "strategyCount" to strategies.size,
+                        "attemptIndex" to index,
+                        "sanitizedFilesCreated" to sanitizeCreatedCount,
+                        "sanitizedFilesReused" to sanitizeReuseCount,
+                        "lastSanitizeRotationHint" to lastSanitizeRotationHint
+                    ),
+                    startElapsedMs = startElapsedMs
+                )
+                mainHandler.post { progressSink?.success(mapOf("path" to outputPath)) }
+                cleanupRuntime(null)
+                return null
+            }
+            if (err == "cancelled") {
+                cleanupRuntime(null)
+                return "cancelled"
+            }
+            lastError = err
+            finalSubcode = classifyCodecSubcode(err)
+            if (!err.startsWith("E_CODEC|") && !err.startsWith("E_EXCEPTION|") && !err.startsWith("E_TIMEOUT|")) {
+                break
+            }
+        }
+
+        val final = lastError ?: fail("E_EXCEPTION", "Unknown export failure")
+        reportNonFatalExportError(
+            code = final.substringBefore("|", "E_EXCEPTION"),
+            subcode = finalSubcode,
+            reason = final.substringAfter("|", final),
+            strategy = null,
+            attemptIndex = clientAttemptIndex
+        )
+        cleanupRuntime(null)
+        return final
     }
 }

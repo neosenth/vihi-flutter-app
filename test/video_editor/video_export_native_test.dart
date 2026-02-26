@@ -199,6 +199,8 @@ void main() {
     expect(args.containsKey('segments'), isTrue);
     expect(args.containsKey('outputPath'), isTrue);
     expect(args.containsKey('exportProfile'), isTrue);
+    expect(args.containsKey('clientExportId'), isTrue);
+    expect(args.containsKey('clientAttemptIndex'), isTrue);
   });
 
   test(
@@ -228,6 +230,19 @@ void main() {
           .map((c) => (c.arguments as Map)['exportProfile'])
           .toList(growable: false);
       expect(profiles, ['ultra', 'balanced', 'safe']);
+      final attemptIndexes = log
+          .map((c) => (c.arguments as Map)['clientAttemptIndex'])
+          .toList(growable: false);
+      expect(attemptIndexes, [0, 1, 2]);
+      final firstExportId = (log.first.arguments as Map)['clientExportId'];
+      expect(firstExportId, isNotNull);
+      expect(firstExportId.toString().isNotEmpty, isTrue);
+      expect(
+        log.every(
+          (c) => (c.arguments as Map)['clientExportId'] == firstExportId,
+        ),
+        isTrue,
+      );
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('video_export.preferred_profile'), 'safe');
@@ -289,6 +304,7 @@ void main() {
 
   test('event channel cancelled returns null without error', () async {
     messenger.setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      log.add(methodCall);
       if (methodCall.method == 'export') {
         return {'started': true, 'sessionId': 'cancel-me'};
       }
@@ -299,6 +315,40 @@ void main() {
     ]);
     final (file, err) = await VideoExportNative.export(buildComposition());
     expect(file, isNull);
-    expect(err, isNull);
+    expect(err, 'E_CANCELLED|cancelled');
+    expect(log.length, 1);
+  });
+
+  test('telemetry export errors are clustered in shared preferences', () async {
+    messenger.setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      if (methodCall.method == 'export') {
+        return {'started': true, 'sessionId': 'cluster-session'};
+      }
+      return null;
+    });
+    installProgressEmitter(<Map<String, dynamic>>[
+      {
+        'type': 'telemetry',
+        'stage': 'export',
+        'status': 'error',
+        'code': 'E_CODEC',
+        'errorSubcode': 'decoder_init_failed',
+        'manufacturer': 'Nothing',
+        'model': 'A059',
+        'sdkInt': 36,
+        'profile': 'safe',
+        'strategyId': 'safe-compat',
+      },
+      {'cancelled': true},
+    ]);
+    await VideoExportNative.export(buildComposition());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    final prefs = await SharedPreferences.getInstance();
+    final key = [
+      'video_export.failure_cluster.',
+      'nothing|a059|sdk36|safe|safe-compat|E_CODEC|decoder_init_failed',
+    ].join();
+    expect(prefs.getInt(key), 1);
   });
 }
