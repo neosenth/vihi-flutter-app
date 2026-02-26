@@ -228,8 +228,7 @@ class JobRepository {
     List<String>? tags,
     String? jobType,
     String? urgency,
-    int? budgetMin,
-    int? budgetMax,
+    int? estimatedPrice,
     String? currency,
     required double locationLat,
     required double locationLng,
@@ -260,8 +259,7 @@ class JobRepository {
         urgency: urgency != null
             ? _parseUrgency(urgency)
             : jobv1.JobUrgency.JOB_URGENCY_UNSPECIFIED,
-        budgetMin: Int64(budgetMin ?? 0),
-        budgetMax: Int64(budgetMax ?? 0),
+        estimatedPrice: Int64(estimatedPrice ?? 0),
         currency: currency ?? 'INR',
         locationLat: locationLat,
         locationLng: locationLng,

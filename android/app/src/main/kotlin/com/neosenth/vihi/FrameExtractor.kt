@@ -18,6 +18,7 @@ import androidx.media3.effect.Brightness
 import androidx.media3.effect.Contrast
 import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.RgbMatrix
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
@@ -41,6 +42,7 @@ private fun buildFrameEffects(
     targetWidth: Int,
     targetHeight: Int,
     overlayPath: String?,
+    filterMatrix: List<Float>?,
     brightness: Float,
     contrast: Float
 ): Effects {
@@ -52,11 +54,19 @@ private fun buildFrameEffects(
             Presentation.LAYOUT_SCALE_TO_FIT
         )
     )
-    if (kotlin.math.abs(contrast - 1f) > 0.0001f) {
-        effects.add(Contrast(contrast))
-    }
-    if (kotlin.math.abs(brightness) > 0.0001f) {
-        effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
+    val matrixEffect = buildRgbMatrixEffectFromPreview(filterMatrix)
+    if (matrixEffect != null) {
+        // Canonical path: final matrix already encodes filter + adjustments.
+        effects.add(matrixEffect)
+    } else {
+        // Legacy fallback when canonical matrix is unavailable.
+        val normalizedContrast = (contrast.coerceIn(0.5f, 2f) - 1f).coerceIn(-1f, 1f)
+        if (kotlin.math.abs(normalizedContrast) > 0.0001f) {
+            effects.add(Contrast(normalizedContrast))
+        }
+        if (kotlin.math.abs(brightness) > 0.0001f) {
+            effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
+        }
     }
     if (!overlayPath.isNullOrEmpty()) {
         val bitmap = BitmapFactory.decodeFile(overlayPath)
@@ -74,6 +84,39 @@ private fun buildFrameEffects(
 }
 
 @OptIn(UnstableApi::class)
+private fun buildRgbMatrixEffectFromPreview(raw: List<Float>?): Effect? {
+    if (raw == null || raw.size != 20) return null
+    val m = raw.map { if (it.isFinite()) it else 0f }
+    val offsetScale = 1f / 255f
+    val a00 = m[0]
+    val a01 = m[1]
+    val a02 = m[2]
+    val a10 = m[5]
+    val a11 = m[6]
+    val a12 = m[7]
+    val a20 = m[10]
+    val a21 = m[11]
+    val a22 = m[12]
+    val a30 = m[15]
+    val a31 = m[16]
+    val a32 = m[17]
+    val t0 = m[4] * offsetScale
+    val t1 = m[9] * offsetScale
+    val t2 = m[14] * offsetScale
+    val t3 = m[19] * offsetScale
+    val glMatrix = floatArrayOf(
+        a00, a10, a20, a30,
+        a01, a11, a21, a31,
+        a02, a12, a22, a32,
+        t0, t1, t2, 1f + t3
+    )
+    return object : RgbMatrix {
+        override fun getMatrix(presentationTimeUs: Long, useHdr: Boolean): FloatArray = glMatrix
+        override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
+    }
+}
+
+@OptIn(UnstableApi::class)
 private fun renderSingleFrameVideo(
     videoPath: String,
     timeMs: Int,
@@ -81,6 +124,7 @@ private fun renderSingleFrameVideo(
     targetWidth: Int,
     targetHeight: Int,
     overlayPath: String?,
+    filterMatrix: List<Float>?,
     brightness: Float,
     contrast: Float
 ): Boolean {
@@ -112,7 +156,16 @@ private fun renderSingleFrameVideo(
         .build()
     val edited = EditedMediaItem.Builder(mediaItem)
         .setRemoveAudio(true)
-        .setEffects(buildFrameEffects(targetWidth, targetHeight, overlayPath, brightness, contrast))
+        .setEffects(
+            buildFrameEffects(
+                targetWidth,
+                targetHeight,
+                overlayPath,
+                filterMatrix,
+                brightness,
+                contrast
+            )
+        )
         .build()
     val composition = Composition.Builder(
         listOf(
@@ -195,6 +248,7 @@ internal fun extractFrameAtTime(
     timeMs: Int,
     outputPath: String,
     overlayPath: String?,
+    filterMatrix: List<Float>?,
     brightness: Float,
     contrast: Float
 ): String? {
@@ -220,6 +274,7 @@ internal fun extractFrameAtTime(
             targetWidth = TARGET_WIDTH,
             targetHeight = TARGET_HEIGHT,
             overlayPath = overlayPath,
+            filterMatrix = filterMatrix,
             brightness = brightness,
             contrast = contrast
         )
@@ -278,6 +333,9 @@ internal fun extractThumbnail(
     videoPath: String,
     timeMs: Int,
     outputPath: String,
+    filterMatrix: List<Float>?,
+    brightness: Float,
+    contrast: Float,
     quality: Int,
     maxHeight: Int,
     maxWidth: Int
@@ -303,8 +361,9 @@ internal fun extractThumbnail(
             targetWidth = thumbTargetW,
             targetHeight = thumbTargetH,
             overlayPath = null,
-            brightness = 0f,
-            contrast = 1f
+            filterMatrix = filterMatrix,
+            brightness = brightness,
+            contrast = contrast
         )
         if (!transformed || !tempRendered.exists()) {
             tempRendered.delete()

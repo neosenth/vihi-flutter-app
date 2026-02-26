@@ -365,11 +365,8 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
 
     // Create job entry (separate request per plan).
     final title = description.split('\n').first.trim();
-    final (budgetMinRupees, budgetMaxRupees) = _parseBudgetRupees(
-      estimatedAmount,
-    );
-    final budgetMinPaisa = budgetMinRupees * 100;
-    final budgetMaxPaisa = budgetMaxRupees * 100;
+    final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
+    final estimatedPricePaisa = estimatedPriceRupees * 100;
     final jobUrgency = _mapUrgencyForJob(urgency);
 
     for (var i = 0; i < _maxRetries; i++) {
@@ -380,8 +377,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         title: title.isNotEmpty ? title : 'Job',
         description: description,
         tags: hashtags ?? [],
-        budgetMin: budgetMinPaisa,
-        budgetMax: budgetMaxPaisa,
+        estimatedPrice: estimatedPricePaisa,
         currency: 'INR',
         urgency: jobUrgency,
         locationLat: latitude,
@@ -401,20 +397,15 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     return false;
   }
 
-  /// Parse "500" or "500-1000" to (min, max) in rupees. Returns (0, 0) if invalid.
-  static (int, int) _parseBudgetRupees(String? estimatedAmount) {
+  /// Parse a single estimated price (rupees). Returns 0 if invalid.
+  static int _parseEstimatedPriceRupees(String? estimatedAmount) {
     if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
-      return (0, 0);
+      return 0;
     }
-    final parts = estimatedAmount.trim().split(RegExp(r'[\s\-–—]+'));
-    if (parts.isEmpty) return (0, 0);
-    final first = int.tryParse(parts[0].replaceAll(RegExp(r'[^\d]'), ''));
-    if (first == null) return (0, 0);
-    if (parts.length >= 2) {
-      final second = int.tryParse(parts[1].replaceAll(RegExp(r'[^\d]'), ''));
-      if (second != null && second >= first) return (first, second);
-    }
-    return (first, first);
+    return int.tryParse(
+          estimatedAmount.trim().replaceAll(RegExp(r'[^\d]'), ''),
+        ) ??
+        0;
   }
 
   /// Map UI urgency to job service enum string.

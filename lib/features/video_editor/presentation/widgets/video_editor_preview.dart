@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../domain/color_pipeline.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_composition.dart';
 import '../utils/video_editor_text_style.dart';
@@ -124,183 +125,25 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
     );
   }
 
-  /// Color matrix for a filter id (4x5 column-major). Identity if unknown.
-  static List<double>? _filterMatrix(String? filterId) {
-    if (filterId == null || filterId == 'none') return null;
-    switch (filterId) {
-      case 'vintage':
-        return [
-          0.9,
-          0.05,
-          0.05,
-          0,
-          20,
-          0.05,
-          0.9,
-          0.05,
-          0,
-          20,
-          0.05,
-          0.05,
-          0.9,
-          0,
-          20,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'bw':
-        return [
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'vivid':
-        return [
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'warm':
-        return [
-          1.1,
-          0.05,
-          0,
-          0,
-          0,
-          0.05,
-          1.0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0.9,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'cool':
-        return [
-          0.9,
-          0,
-          0.05,
-          0,
-          0,
-          0,
-          1.0,
-          0.05,
-          0,
-          0,
-          0.05,
-          0.05,
-          1.1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      default:
-        return null;
-    }
-  }
-
-  /// Builds a 4x5 color matrix for brightness (-1..1) and contrast (0.5..2, 1 = identity).
-  static List<double> _brightnessContrastMatrix(
-    double brightness,
-    double contrast,
-  ) {
-    final c = contrast <= 0 ? 1.0 : contrast;
-    final b = brightness.clamp(-1.0, 1.0);
-    final offset = 128 * (1 - c) + b * 128;
-    return [
-      c,
-      0,
-      0,
-      0,
-      offset,
-      0,
-      c,
-      0,
-      0,
-      offset,
-      0,
-      0,
-      c,
-      0,
-      offset,
-      0,
-      0,
-      0,
-      1,
-      0,
-    ];
-  }
-
   Widget _buildVideoPartWithAdj(
     BuildContext context,
     double canvasW,
     double canvasH,
   ) {
     Widget video = _buildVideoPart(canvasW, canvasH);
-    final filterMatrix = _filterMatrix(widget.composition.filterId);
-    if (filterMatrix != null) {
-      video = ColorFiltered(
-        colorFilter: ColorFilter.matrix(filterMatrix),
-        child: video,
-      );
-    }
-    final brightness = widget.composition.brightness;
-    final contrast = widget.composition.contrast;
-    final hasAdj = brightness != 0 || (contrast != 0 && contrast != 1);
-    if (!hasAdj) return video;
+    final hasColorAdjustments =
+        widget.composition.filterId != null &&
+            widget.composition.filterId != 'none' ||
+        widget.composition.brightness != 0 ||
+        (widget.composition.contrast != 0 && widget.composition.contrast != 1);
+    if (!hasColorAdjustments) return video;
+    final matrix = buildCanonicalColorMatrix(
+      filterId: widget.composition.filterId,
+      brightness: widget.composition.brightness,
+      contrast: widget.composition.contrast,
+    );
     return ColorFiltered(
-      colorFilter: ColorFilter.matrix(
-        _brightnessContrastMatrix(brightness, contrast),
-      ),
+      colorFilter: ColorFilter.matrix(matrix),
       child: video,
     );
   }

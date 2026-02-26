@@ -23,8 +23,8 @@ class FeedJobSummary {
     required this.jobId,
     this.title = '',
     this.tags = const [],
-    this.budgetMin = 0,
-    this.budgetMax = 0,
+    this.estimatedPrice = 0,
+    this.acceptedPrice = 0,
     this.currency = '',
     this.jobStatus = '',
     this.bidCount = 0,
@@ -32,13 +32,16 @@ class FeedJobSummary {
     this.locationName = '',
     this.deadline = 0,
     this.urgency = '',
+    this.hasBid = false,
+    this.myBidId = '',
+    this.canBid = true,
   });
 
   final String jobId;
   final String title;
   final List<String> tags;
-  final int budgetMin;
-  final int budgetMax;
+  final int estimatedPrice;
+  final int acceptedPrice;
   final String currency;
   final String jobStatus;
   final int bidCount;
@@ -46,6 +49,9 @@ class FeedJobSummary {
   final String locationName;
   final int deadline;
   final String urgency;
+  final bool hasBid;
+  final String myBidId;
+  final bool canBid;
 }
 
 /// Domain model for a single video in the feed.

@@ -45,8 +45,8 @@ FeedJobSummary jobSummaryFromProto(feedv1.JobSummary j) {
     jobId: j.jobId,
     title: j.title,
     tags: j.tags,
-    budgetMin: j.budgetMin.toInt(),
-    budgetMax: j.budgetMax.toInt(),
+    estimatedPrice: j.estimatedPrice.toInt(),
+    acceptedPrice: j.acceptedPrice.toInt(),
     currency: j.currency,
     jobStatus: j.jobStatus,
     bidCount: j.bidCount.toInt(),
@@ -54,5 +54,8 @@ FeedJobSummary jobSummaryFromProto(feedv1.JobSummary j) {
     locationName: j.locationName,
     deadline: j.deadline.toInt(),
     urgency: j.urgency,
+    hasBid: j.hasBid,
+    myBidId: j.myBidId,
+    canBid: j.canBid,
   );
 }

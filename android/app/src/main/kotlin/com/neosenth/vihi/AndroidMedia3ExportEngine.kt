@@ -142,11 +142,71 @@ class AndroidMedia3ExportEngine(
                 Presentation.LAYOUT_SCALE_TO_FIT
             )
         )
-        if (!strategy.disableColorEffects && kotlin.math.abs(contrast - 1f) > 0.0001f) {
-            effects.add(Contrast(contrast))
-        }
-        if (!strategy.disableColorEffects && kotlin.math.abs(brightness) > 0.0001f) {
-            effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
+        if (!strategy.disableColorEffects) {
+            val matrixEffect = buildRgbMatrixEffectFromPreview(filterMatrix)
+            if (matrixEffect != null) {
+                // Canonical path: final matrix already includes filter + adjustments.
+                effects.add(matrixEffect)
+            } else {
+                val normalizedFilter = filterId?.trim()?.lowercase()
+                when (normalizedFilter) {
+                    "bw" -> {
+                        effects.add(
+                            HslAdjustment.Builder()
+                                .adjustSaturation(-100f)
+                                .build()
+                        )
+                    }
+                    "vivid" -> {
+                        effects.add(
+                            HslAdjustment.Builder()
+                                .adjustSaturation(25f)
+                                .build()
+                        )
+                    }
+                    "warm" -> {
+                        effects.add(
+                            RgbAdjustment.Builder()
+                                .setRedScale(1.08f)
+                                .setGreenScale(1.0f)
+                                .setBlueScale(0.92f)
+                                .build()
+                        )
+                    }
+                    "cool" -> {
+                        effects.add(
+                            RgbAdjustment.Builder()
+                                .setRedScale(0.92f)
+                                .setGreenScale(1.0f)
+                                .setBlueScale(1.08f)
+                                .build()
+                        )
+                    }
+                    "vintage" -> {
+                        effects.add(
+                            HslAdjustment.Builder()
+                                .adjustSaturation(-20f)
+                                .adjustLightness(4f)
+                                .build()
+                        )
+                        effects.add(
+                            RgbAdjustment.Builder()
+                                .setRedScale(1.06f)
+                                .setGreenScale(1.0f)
+                                .setBlueScale(0.9f)
+                                .build()
+                        )
+                    }
+                }
+                // Legacy fallback when canonical matrix is unavailable.
+                val normalizedContrast = (contrast.coerceIn(0.5f, 2f) - 1f).coerceIn(-1f, 1f)
+                if (kotlin.math.abs(normalizedContrast) > 0.0001f) {
+                    effects.add(Contrast(normalizedContrast))
+                }
+                if (kotlin.math.abs(brightness) > 0.0001f) {
+                    effects.add(Brightness(brightness.coerceIn(-1f, 1f)))
+                }
+            }
         }
         if (!strategy.disableOverlay && !overlayPath.isNullOrEmpty()) {
             val bitmap = BitmapFactory.decodeFile(overlayPath)
@@ -158,61 +218,6 @@ class AndroidMedia3ExportEngine(
                     .build()
                 val overlay = BitmapOverlay.createStaticBitmapOverlay(bitmap, overlaySettings)
                 effects.add(OverlayEffect(listOf(overlay)))
-            }
-        }
-        val matrixEffect = buildRgbMatrixEffectFromPreview(filterMatrix)
-        if (matrixEffect != null) {
-            effects.add(matrixEffect)
-        } else {
-            val normalizedFilter = filterId?.trim()?.lowercase()
-            when (normalizedFilter) {
-                "bw" -> {
-                    effects.add(
-                        HslAdjustment.Builder()
-                            .adjustSaturation(-100f)
-                            .build()
-                    )
-                }
-                "vivid" -> {
-                    effects.add(
-                        HslAdjustment.Builder()
-                            .adjustSaturation(25f)
-                            .build()
-                    )
-                }
-                "warm" -> {
-                    effects.add(
-                        RgbAdjustment.Builder()
-                            .setRedScale(1.08f)
-                            .setGreenScale(1.0f)
-                            .setBlueScale(0.92f)
-                            .build()
-                    )
-                }
-                "cool" -> {
-                    effects.add(
-                        RgbAdjustment.Builder()
-                            .setRedScale(0.92f)
-                            .setGreenScale(1.0f)
-                            .setBlueScale(1.08f)
-                            .build()
-                    )
-                }
-                "vintage" -> {
-                    effects.add(
-                        HslAdjustment.Builder()
-                            .adjustSaturation(-20f)
-                            .adjustLightness(4f)
-                            .build()
-                    )
-                    effects.add(
-                        RgbAdjustment.Builder()
-                            .setRedScale(1.06f)
-                            .setGreenScale(1.0f)
-                            .setBlueScale(0.9f)
-                            .build()
-                    )
-                }
             }
         }
         return Effects(emptyList(), effects)

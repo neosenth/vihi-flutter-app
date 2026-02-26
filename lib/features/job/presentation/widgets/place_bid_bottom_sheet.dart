@@ -105,11 +105,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                     label:
                         '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
                   ),
-                  if (job.currency.isNotEmpty &&
-                      (job.budgetMin.toInt() > 0 || job.budgetMax.toInt() > 0))
+                  if (job.currency.isNotEmpty && job.estimatedPrice.toInt() > 0)
                     _Chip(
-                      label:
-                          '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
+                      label: '${job.currency} ${job.estimatedPrice.toInt()}',
                     ),
                 ],
               ),

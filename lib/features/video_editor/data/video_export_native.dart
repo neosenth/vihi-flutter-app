@@ -7,6 +7,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/color_pipeline.dart';
 import '../domain/video_editor_composition.dart';
 
 /// Platform channel names for native video export (Android MediaCodec, iOS AVAssetReader/Writer).
@@ -383,10 +384,14 @@ class VideoExportNative {
       _kTrimStartMs: trimStartMs,
       _kTrimEndMs: trimEndMs,
       _kOutputPath: outputPath,
-      _kBrightness: composition.brightness,
-      _kContrast: composition.contrast == 0 ? 1.0 : composition.contrast,
+      _kBrightness: clampBrightness(composition.brightness),
+      _kContrast: clampContrast(composition.contrast),
       _kFilterId: composition.filterId,
-      _kFilterMatrix: _filterMatrixFromId(composition.filterId),
+      _kFilterMatrix: buildCanonicalColorMatrix(
+        filterId: composition.filterId,
+        brightness: composition.brightness,
+        contrast: composition.contrast,
+      ),
       _kMuteOriginal: composition.muteOriginal,
       _kMuteMusic: composition.muteMusic,
       _kMuteVoiceover: composition.muteVoiceover,
@@ -613,129 +618,6 @@ class VideoExportNative {
     return err.toString();
   }
 
-  static List<double>? _filterMatrixFromId(String? filterId) {
-    if (filterId == null || filterId == 'none') return null;
-    switch (filterId) {
-      case 'vintage':
-        return const <double>[
-          0.9,
-          0.05,
-          0.05,
-          0,
-          20,
-          0.05,
-          0.9,
-          0.05,
-          0,
-          20,
-          0.05,
-          0.05,
-          0.9,
-          0,
-          20,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'bw':
-        return const <double>[
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0.2126,
-          0.7152,
-          0.0722,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'vivid':
-        return const <double>[
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1.2,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'warm':
-        return const <double>[
-          1.1,
-          0.05,
-          0,
-          0,
-          0,
-          0.05,
-          1.0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0.9,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      case 'cool':
-        return const <double>[
-          0.9,
-          0,
-          0.05,
-          0,
-          0,
-          0,
-          1.0,
-          0.05,
-          0,
-          0,
-          0.05,
-          0.05,
-          1.1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-        ];
-      default:
-        return null;
-    }
-  }
-
   /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory
   /// that are older than [maxAge]. Call periodically to avoid disk buildup (e.g. on app start).
   static Future<int> clearStaleExportTempFiles({
@@ -783,6 +665,7 @@ class VideoExportNative {
     required String videoPath,
     required int timeMs,
     String? overlayPath,
+    String? filterId,
     double brightness = 0,
     double contrast = 1.0,
     required String outputPath,
@@ -793,8 +676,14 @@ class VideoExportNative {
         _kVideoPath: videoPath,
         _kTimeMs: timeMs,
         _kOutputPath: outputPath,
-        _kBrightness: brightness,
-        _kContrast: contrast,
+        _kBrightness: clampBrightness(brightness),
+        _kContrast: clampContrast(contrast),
+        _kFilterId: filterId,
+        _kFilterMatrix: buildCanonicalColorMatrix(
+          filterId: filterId,
+          brightness: brightness,
+          contrast: contrast,
+        ),
       };
       if (overlayPath != null && overlayPath.isNotEmpty) {
         args[_kOverlayPath] = overlayPath;
@@ -821,12 +710,19 @@ class VideoExportNative {
     required String videoPath,
     required String outputPath,
     required int timeMs,
+    String? filterId,
+    double brightness = 0,
+    double contrast = 1.0,
     int quality = 75,
     int maxHeight = 0,
     int maxWidth = 0,
   }) async {
     if (kIsWeb) return null;
     try {
+      final hasColorAdjustments =
+          (filterId != null && filterId != 'none') ||
+          brightness != 0 ||
+          (contrast != 0 && contrast != 1);
       final args = <String, dynamic>{
         _kVideoPath: videoPath,
         _kOutputPath: outputPath,
@@ -835,6 +731,16 @@ class VideoExportNative {
         'maxHeight': maxHeight,
         'maxWidth': maxWidth,
       };
+      if (hasColorAdjustments) {
+        args[_kBrightness] = clampBrightness(brightness);
+        args[_kContrast] = clampContrast(contrast);
+        args[_kFilterId] = filterId;
+        args[_kFilterMatrix] = buildCanonicalColorMatrix(
+          filterId: filterId,
+          brightness: brightness,
+          contrast: contrast,
+        );
+      }
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'extractThumbnail',
         args,

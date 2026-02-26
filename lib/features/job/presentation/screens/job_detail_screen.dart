@@ -78,11 +78,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
                     ),
                     if (job.currency.isNotEmpty &&
-                        (job.budgetMin.toInt() > 0 ||
-                            job.budgetMax.toInt() > 0))
+                        job.estimatedPrice.toInt() > 0)
                       _Chip(
-                        label:
-                            '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
+                        label: '${job.currency} ${job.estimatedPrice.toInt()}',
                       ),
                     if (job.status != jobv1.JobStatus.JOB_STATUS_UNSPECIFIED)
                       _Chip(label: _formatStatus(job.status.name)),
@@ -152,6 +150,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                             .map(
                               (bid) => _BidTile(
                                 bid: bid,
+                                acceptedPrice: job.acceptedPrice.toInt(),
                                 onAccept: () => _acceptBid(bid.id),
                                 onReject: () => _rejectBid(bid.id),
                                 onHire: () => _hireBidder(bid.id, bid),
@@ -302,6 +301,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
 class _BidTile extends StatelessWidget {
   const _BidTile({
     required this.bid,
+    required this.acceptedPrice,
     required this.onAccept,
     required this.onReject,
     required this.onHire,
@@ -309,6 +309,7 @@ class _BidTile extends StatelessWidget {
   });
 
   final jobv1.Bid bid;
+  final int acceptedPrice;
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final VoidCallback onHire;
@@ -327,6 +328,9 @@ class _BidTile extends StatelessWidget {
               : bid.bidder.username)
         : 'Bidder';
 
+    final effectiveAmount = (isHired && acceptedPrice > 0)
+        ? acceptedPrice
+        : bid.amount.toInt();
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -366,7 +370,7 @@ class _BidTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${bid.currency.isNotEmpty ? bid.currency : 'INR'} ${bid.amount.toInt()}',
+                        '${bid.currency.isNotEmpty ? bid.currency : 'INR'} $effectiveAmount',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

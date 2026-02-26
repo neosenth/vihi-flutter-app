@@ -90,6 +90,7 @@ Future<List<File>> getThumbnailsFromComposition(
         timeMs: timeMs,
         overlayPath: item.overlayPath,
         outputPath: outputPath,
+        filterId: composition.filterId,
         brightness: brightness,
         contrast: contrast,
       );
