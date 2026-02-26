@@ -27,6 +27,7 @@ class VideoPlayerChrome extends ConsumerWidget {
     this.onComment,
     this.onShare,
     this.onSave,
+    this.onMore,
   });
 
   final FeedVideo video;
@@ -40,6 +41,7 @@ class VideoPlayerChrome extends ConsumerWidget {
   final VoidCallback? onComment;
   final VoidCallback? onShare;
   final VoidCallback? onSave;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,8 +49,8 @@ class VideoPlayerChrome extends ConsumerWidget {
         ? MediaQuery.of(context).padding.bottom
         : 0.0;
     const scrubberMaxHeight = 6.0;
-    const chromeGapAboveScrubber = 12.0;
-    const jobCtaHeightAllowance = 64.0;
+    const chromeGapAboveScrubber = 16.0; // Replaced AppSpacing.md
+    const jobCtaHeightAllowance = 20.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
     final hasJobCta = showOverlay && video.isJob;
     final hasJobTarget =
@@ -58,7 +60,11 @@ class VideoPlayerChrome extends ConsumerWidget {
     final overlayBottomOffset =
         scrubberTopOffset +
         chromeGapAboveScrubber +
-        (hasJobCta ? jobCtaHeightAllowance : 0.0);
+        (hasJobCta
+            ? (40.0 +
+                  16.0 +
+                  jobCtaHeightAllowance) // Replaced AppSpacing.buttonHeight, AppSpacing.lg
+            : 0.0);
     final overlayChild =
         bottomLeadingOverlay ??
         (bottomLeadingOverlayBuilder != null
@@ -69,14 +75,15 @@ class VideoPlayerChrome extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         Positioned(
-          right: 16,
-          bottom: overlayBottomOffset,
+          right: 8,
+          bottom: overlayBottomOffset + 58,
           child: VideoActionsColumn(
             video: video,
             onLike: onLike,
             onComment: onComment,
             onShare: onShare,
             onSave: onSave,
+            onMore: onMore,
           ),
         ),
         if (showOverlay)
@@ -88,49 +95,62 @@ class VideoPlayerChrome extends ConsumerWidget {
           ),
         if (hasJobCta)
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: scrubberTopOffset + 8,
-            child: FilledButton(
-              onPressed: !hasJobTarget
-                  ? null
-                  : hasBid
-                  ? () => context.push(AppRoutes.bidHistory)
-                  : canBid
-                  ? () => showPlaceBidBottomSheet(
-                      context,
-                      ref,
-                      video.jobSummary!.jobId,
-                    )
-                  : null,
-              style: FilledButton.styleFrom(
-                backgroundColor: (hasBid || canBid)
-                    ? Colors.deepOrange
-                    : Colors.white.withValues(alpha: 0.24),
-                disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white70,
-                minimumSize: const Size.fromHeight(48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                !hasJobTarget
-                    ? 'BID (Unavailable)'
+            left: 16.0, // Replaced AppSpacing.lg
+            right: 16.0, // Replaced AppSpacing.lg
+            bottom:
+                scrubberTopOffset +
+                chromeGapAboveScrubber +
+                8.0, // Replaced AppSpacing.sm
+            child: SizedBox(
+              height: 40.0, // Replaced AppSpacing.buttonHeight
+              child: FilledButton(
+                onPressed: !hasJobTarget
+                    ? null
                     : hasBid
-                    ? 'VIEW BID'
+                    ? () => context.push(AppRoutes.bidHistory)
                     : canBid
-                    ? 'BID'
-                    : 'BID (Unavailable)',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                  letterSpacing: 0.4,
+                    ? () => showPlaceBidBottomSheet(
+                        context,
+                        ref,
+                        video.jobSummary!.jobId,
+                      )
+                    : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: (hasBid || canBid)
+                      ? Theme.of(context)
+                            .primaryColor // Replaced AppColors.primary
+                      : Colors.white.withOpacity(0.24), // Replaced withValues
+                  disabledBackgroundColor: Colors.white.withOpacity(
+                    0.24,
+                  ), // Replaced withValues
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: Colors.white70,
+                  minimumSize: const Size.fromHeight(
+                    40.0,
+                  ), // Replaced AppSpacing.buttonHeight
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0, // Replaced AppSpacing.lg
+                    vertical: 8.0, // Replaced AppSpacing.md
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      10.0, // Replaced AppSpacing.radiusMd + 2
+                    ),
+                  ),
+                ),
+                child: Text(
+                  !hasJobTarget
+                      ? 'BID (Unavailable)'
+                      : hasBid
+                      ? 'VIEW BID'
+                      : canBid
+                      ? 'BID'
+                      : 'BID (Unavailable)',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ),

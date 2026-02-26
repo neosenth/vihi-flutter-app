@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
@@ -12,6 +18,7 @@ import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../feed/domain/video_comment.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
+import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../controllers/video_player_pool.dart';
 import 'video_comments_bottom_sheet.dart'
     show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
@@ -32,10 +39,16 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.onLike,
     this.onShare,
     this.onSave,
+    this.onMore,
+    this.onNotInterested,
+    this.onReport,
     this.fetchComments,
+    this.fetchReplies,
     this.postComment,
     this.updateComment,
     this.deleteComment,
+    this.onReportComment,
+    this.onLikeComment,
     this.currentUsername,
     this.topBar,
     this.bottomBar,
@@ -58,14 +71,27 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final void Function(FeedVideo video)? onLike;
   final void Function(FeedVideo video)? onShare;
   final void Function(FeedVideo video)? onSave;
+  final void Function(FeedVideo video)? onMore;
+  final void Function(
+    FeedVideo video, {
+    feedv1.ContentType? contentType,
+    String? contentId,
+    String? reason,
+  })?
+  onNotInterested;
+  final void Function(FeedVideo video, iv1.ReportReason reason)? onReport;
 
   /// When set, comment sheet loads comments from API.
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
+
+  /// When set, comment sheet loads replies from API.
+  final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
 
   /// When set, comment sheet can post new comments. Sheet may pass [currentCommentCount] for correct local count.
   final Future<void> Function(
     String videoId,
     String text, {
+    String? parentId,
     int? currentCommentCount,
   })?
   postComment;
@@ -74,7 +100,15 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final Future<void> Function(String commentId, String text)? updateComment;
 
   /// When set, comment sheet supports deleting own comments. [videoId] is used to decrement local comment count.
-  final Future<void> Function(String commentId, String videoId)? deleteComment;
+  final Future<void> Function(String commentId, String videoId, {int? amount})?
+  deleteComment;
+
+  /// When set, comment sheet supports reporting comments.
+  final Future<void> Function(String commentId, iv1.ReportReason reason)?
+  onReportComment;
+
+  /// When set, comment sheet supports liking comments.
+  final Future<void> Function(VideoComment comment)? onLikeComment;
 
   /// When set, comment sheet shows Edit/Delete only for comments by this user.
   final String? currentUsername;
@@ -183,20 +217,36 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void _openCommentsSheet(
     FeedVideo video, {
     Future<List<VideoComment>> Function(String)? fetchComments,
-    Future<void> Function(String, String, {int? currentCommentCount})?
+    Future<List<VideoComment>> Function(String)? fetchReplies,
+    Future<void> Function(
+      String,
+      String, {
+      String? parentId,
+      int? currentCommentCount,
+    })?
     postComment,
     Future<void> Function(String, String)? updateComment,
-    Future<void> Function(String, String)? deleteComment,
+    Future<void> Function(String, String, {int? amount})? deleteComment,
+    Future<void> Function(String, iv1.ReportReason)? onReportComment,
+    Future<void> Function(VideoComment)? onLikeComment,
     String? currentUsername,
   }) {
+    final authState = ref.read(authStateProvider).value;
+    final avatarUrl = authState?.avatarUrl;
+    final userId = authState?.user?.id;
     showVideoCommentsBottomSheet(
       context,
       videoId: video.id,
       currentUsername: currentUsername ?? widget.currentUsername,
+      currentUserId: userId,
+      currentUserAvatarUrl: avatarUrl,
       fetchComments: fetchComments ?? widget.fetchComments,
+      fetchReplies: fetchReplies ?? widget.fetchReplies,
       postComment: postComment ?? widget.postComment,
       updateComment: updateComment ?? widget.updateComment,
       deleteComment: deleteComment ?? widget.deleteComment,
+      onReportComment: onReportComment ?? widget.onReportComment,
+      onLikeComment: onLikeComment ?? widget.onLikeComment,
     );
   }
 
@@ -275,6 +325,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             : null);
     final effectiveFetchComments =
         widget.fetchComments ?? interactionCallbacks?.fetchComments;
+    final effectiveFetchReplies =
+        widget.fetchReplies ?? interactionCallbacks?.fetchReplies;
     final effectivePostComment =
         widget.postComment ?? interactionCallbacks?.postComment;
     final effectiveUpdateComment =
@@ -282,9 +334,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveDeleteComment =
         widget.deleteComment ??
         (interactionCallbacks != null
-            ? (String commentId, String videoId) => interactionCallbacks
-                  .deleteComment(commentId, videoId: videoId)
+            ? (String commentId, String videoId, {int? amount}) =>
+                  interactionCallbacks.deleteComment(
+                    commentId,
+                    videoId: videoId,
+                    amount: amount,
+                  )
             : null);
+    final effectiveOnLikeComment =
+        widget.onLikeComment ?? interactionCallbacks?.onLikeComment;
     final effectiveCurrentUsername = widget.currentUsername ?? builtInUsername;
 
     final videoStack = NotificationListener<ScrollEndNotification>(
@@ -315,9 +373,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 effectiveOnShare: effectiveOnShare,
                 effectiveOnSave: effectiveOnSave,
                 effectiveFetchComments: effectiveFetchComments,
+                effectiveFetchReplies: effectiveFetchReplies,
                 effectivePostComment: effectivePostComment,
                 effectiveUpdateComment: effectiveUpdateComment,
                 effectiveDeleteComment: effectiveDeleteComment,
+                effectiveOnLikeComment: effectiveOnLikeComment,
                 effectiveCurrentUsername: effectiveCurrentUsername,
               );
             },
@@ -353,9 +413,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               () => _openCommentsSheet(
                 currentVideo,
                 fetchComments: effectiveFetchComments,
+                fetchReplies: effectiveFetchReplies,
                 postComment: effectivePostComment,
                 updateComment: effectiveUpdateComment,
                 deleteComment: effectiveDeleteComment,
+                onLikeComment: effectiveOnLikeComment,
+                onReportComment: widget.onReportComment,
                 currentUsername: effectiveCurrentUsername,
               ),
             ),
@@ -377,10 +440,18 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required void Function(FeedVideo)? effectiveOnSave,
     required Future<List<VideoComment>> Function(String)?
     effectiveFetchComments,
-    required Future<void> Function(String, String, {int? currentCommentCount})?
+    required Future<List<VideoComment>> Function(String)? effectiveFetchReplies,
+    required Future<void> Function(
+      String,
+      String, {
+      String? parentId,
+      int? currentCommentCount,
+    })?
     effectivePostComment,
     required Future<void> Function(String, String)? effectiveUpdateComment,
-    required Future<void> Function(String, String)? effectiveDeleteComment,
+    required Future<void> Function(String, String, {int? amount})?
+    effectiveDeleteComment,
+    required Future<void> Function(VideoComment)? effectiveOnLikeComment,
     required String? effectiveCurrentUsername,
   }) {
     final placeholder = _buildVideoPlaceholder(context, video);
@@ -390,7 +461,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         (video.hasPlayableUrl ||
             widget.uploadHlsUrl != null ||
             widget.uploadLocalPath != null);
-    final showOverlay = pageIndex == currentPageIndex;
+    // Always show the overlay so caption & creator info is visible immediately
+    // while scrolling — same behaviour as Instagram Reels. The scrubber is
+    // still gated to the current page only.
+    const showOverlay = true;
 
     return Stack(
       fit: StackFit.expand,
@@ -420,17 +494,437 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           onComment: () => _openCommentsSheet(
             video,
             fetchComments: effectiveFetchComments,
+            fetchReplies: effectiveFetchReplies,
             postComment: effectivePostComment,
             updateComment: effectiveUpdateComment,
             deleteComment: effectiveDeleteComment,
+            onLikeComment: effectiveOnLikeComment,
+            onReportComment: widget.onReportComment,
             currentUsername: effectiveCurrentUsername,
           ),
           onShare: effectiveOnShare != null
               ? () => _showShareOptions(context, video, effectiveOnShare)
               : null,
           onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
+          onMore: () => _showMoreOptions(context, video, widget.onMore),
         ),
       ],
+    );
+  }
+
+  void _showMoreOptions(
+    BuildContext context,
+    FeedVideo video,
+    void Function(FeedVideo)? onMore,
+  ) {
+    if (onMore != null) {
+      onMore(video);
+      return;
+    }
+
+    final authState = ref.read(authStateProvider).value;
+    final currentUserId = authState?.user?.id;
+    final isOwner =
+        currentUserId != null &&
+        currentUserId.isNotEmpty &&
+        video.creatorId == currentUserId;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: true,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E1E1E),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle header
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                child: Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
+              if (isOwner) ...[
+                // Owner: Edit Post
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
+                  leading: const Icon(
+                    Icons.edit_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  title: const Text(
+                    'Edit Post',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      height: 1.6,
+                      letterSpacing: 0.36,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    // TODO: Navigate to edit post screen
+                  },
+                ),
+                Divider(
+                  height: 25,
+                  thickness: 1,
+                  indent: 32,
+                  endIndent: 26,
+                  color: Colors.white.withValues(alpha: 0.25),
+                ),
+                // Owner: Delete
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
+                  leading: const Icon(
+                    Icons.delete_outline,
+                    color: Colors.red,
+                    size: 20,
+                  ),
+                  title: const Text(
+                    'Delete',
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      height: 1.6,
+                      letterSpacing: 0.36,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    // TODO: Implement delete logic
+                  },
+                ),
+              ] else ...[
+                // Viewer: Interested — commented out for now
+                // ListTile(
+                //   dense: true,
+                //   contentPadding: const EdgeInsets.only(left: 32, right: 26),
+                //   leading: const Icon(
+                //     Icons.check,
+                //     color: Colors.white,
+                //     size: 20,
+                //   ),
+                //   title: const Text(
+                //     'Interested in this post',
+                //     style: TextStyle(
+                //       color: Colors.white,
+                //       fontFamily: 'Nunito Sans',
+                //       fontSize: 18,
+                //       fontWeight: FontWeight.w600,
+                //       height: 1.6,
+                //       letterSpacing: 0.36,
+                //     ),
+                //   ),
+                //   onTap: () => Navigator.of(ctx).pop(),
+                // ),
+                // Divider(
+                //   height: 25,
+                //   thickness: 1,
+                //   indent: 32,
+                //   endIndent: 26,
+                //   color: Colors.white.withValues(alpha: 0.25),
+                // ),
+                // Viewer: Not Interested
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
+                  leading: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                  title: const Text(
+                    'Not Interested in this post',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      height: 1.6,
+                      letterSpacing: 0.36,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _showNotInterestedReasonSheet(context, video);
+                  },
+                ),
+                Divider(
+                  height: 25,
+                  thickness: 1,
+                  indent: 32,
+                  endIndent: 26,
+                  color: Colors.white.withValues(alpha: 0.25),
+                ),
+                // Viewer: Report
+                ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
+                  leading: const Icon(
+                    Icons.info_outline,
+                    color: Colors.red,
+                    size: 20,
+                  ),
+                  title: const Text(
+                    'Report',
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      height: 1.6,
+                      letterSpacing: 0.36,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _showReportReasonSheet(context, video);
+                  },
+                ),
+              ],
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showNotInterestedReasonSheet(BuildContext context, FeedVideo video) {
+    final choices = [
+      {
+        'label': "I'm not interested in this video",
+        'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
+        'id': video.id,
+        'reason': 'dislike_video',
+      },
+      if (video.username.isNotEmpty)
+        {
+          'label': "I'm not interested in @${video.username}",
+          'type': feedv1.ContentType.CONTENT_TYPE_CREATOR,
+          'id': video.creatorId,
+          'reason': 'dislike_creator',
+        },
+      {
+        'label': "I've already seen this video",
+        'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
+        'id': video.id,
+        'reason': 'already_seen',
+      },
+      {
+        'label': 'Other',
+        'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
+        'id': video.id,
+        'reason': 'other',
+      },
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: true,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E1E1E),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 16,
+                ),
+                child: const Center(
+                  child: Text(
+                    'Not Interested',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
+              ...choices.map((item) {
+                final label = item['label'] as String;
+                final type = item['type'] as feedv1.ContentType;
+                final id = item['id'] as String;
+                final reason = item['reason'] as String;
+
+                return ListTile(
+                  title: Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    if (widget.onNotInterested != null) {
+                      widget.onNotInterested!(
+                        video,
+                        contentType: type,
+                        contentId: id,
+                        reason: reason,
+                      );
+                    }
+                  },
+                );
+              }),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showReportReasonSheet(BuildContext context, FeedVideo video) {
+    final reasons = [
+      {'label': 'Spam', 'value': iv1.ReportReason.REPORT_REASON_SPAM},
+      {
+        'label': 'Harassment',
+        'value': iv1.ReportReason.REPORT_REASON_HARASSMENT,
+      },
+      {
+        'label': 'Hate Speech',
+        'value': iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
+      },
+      {'label': 'Violence', 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
+      {'label': 'Nudity', 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
+      {
+        'label': 'Misinformation',
+        'value': iv1.ReportReason.REPORT_REASON_MISINFORMATION,
+      },
+      {'label': 'Copyright', 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
+      {'label': 'Self-Harm', 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
+      {'label': 'Other', 'value': iv1.ReportReason.REPORT_REASON_OTHER},
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E1E1E),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 20,
+                  horizontal: 16,
+                ),
+                child: const Center(
+                  child: Text(
+                    'Report Reason',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              Divider(
+                height: 1,
+                thickness: 1,
+                color: Colors.white.withValues(alpha: 0.1),
+              ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: reasons.length,
+                  separatorBuilder: (context, index) => Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: 20,
+                    endIndent: 20,
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                  itemBuilder: (ctx, index) {
+                    final item = reasons[index];
+                    final label = item['label'] as String;
+                    final reason = item['value'] as iv1.ReportReason;
+
+                    return ListTile(
+                      title: Text(
+                        label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.of(ctx).pop();
+                        if (widget.onReport != null) {
+                          widget.onReport!(video, reason);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Reported')),
+                          );
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -439,33 +933,26 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     FeedVideo video,
     void Function(FeedVideo) onShareLink,
   ) {
+    final videoUrl = 'https://vihi.app/v/${video.id}';
     showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Iconsax.link_copy),
-                title: const Text('Copy link'),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  onShareLink(video);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Iconsax.message_copy),
-                title: const Text('Share to ViHi chat'),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  context.push('${AppRoutes.inbox}?shareVideoId=${video.id}');
-                },
-              ),
-            ],
-          ),
-        ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: true,
+      builder: (ctx) => _ShareSheet(
+        video: video,
+        videoUrl: videoUrl,
+        onCopyLink: () {
+          Navigator.of(ctx).pop();
+          onShareLink(video);
+        },
+        onSendToChat: () {
+          Navigator.of(ctx).pop();
+          context.push('${AppRoutes.inbox}?shareVideoId=${video.id}');
+        },
+        onShareToApps: () async {
+          await Share.shareUri(Uri.parse(videoUrl));
+        },
       ),
     );
   }
@@ -619,6 +1106,405 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Share Sheet ──────────────────────────────────────────────────────────────
+
+class _ShareSheet extends ConsumerStatefulWidget {
+  const _ShareSheet({
+    required this.video,
+    required this.videoUrl,
+    required this.onCopyLink,
+    required this.onSendToChat,
+    required this.onShareToApps,
+  });
+
+  final FeedVideo video;
+  final String videoUrl;
+  final VoidCallback onCopyLink;
+  final VoidCallback onSendToChat;
+  final Future<void> Function() onShareToApps;
+
+  @override
+  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
+}
+
+class _ShareSheetState extends ConsumerState<_ShareSheet> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() => _query = _searchController.text.trim().toLowerCase());
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> _contacts(MergedInboxData data) {
+    // Prefer pre-formatted disk-cache snapshot (has name, avatarUrl, etc.)
+    final raw =
+        data.restoredListItems ??
+        data.sortedConversations.map((c) {
+          final p = c.participants.isNotEmpty ? c.participants.first : null;
+          final name = (p?.username.isNotEmpty == true)
+              ? p!.username
+              : (p?.userId.isNotEmpty == true ? p!.userId : 'User');
+          return <String, dynamic>{
+            'name': name,
+            'avatarUrl': p?.avatarUrl ?? '',
+            'conversationId': c.id,
+            'otherUserId': p?.userId ?? '',
+          };
+        }).toList();
+    if (_query.isEmpty) return raw;
+    return raw
+        .where((m) => (m['name'] as String).toLowerCase().contains(_query))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final inboxAsync = ref.watch(inboxMergedProvider);
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF1E1E1E),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // ── Drag handle ──
+          const SizedBox(height: 12),
+          Container(
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.white24,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // ── Search bar ──
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              height: 44,
+              child: TextField(
+                controller: _searchController,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Search',
+                  hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.4),
+                  ),
+                  prefixIcon: Icon(
+                    Iconsax.search_normal_copy,
+                    color: Colors.white.withValues(alpha: 0.45),
+                    size: 24 - 4,
+                  ),
+                  filled: true,
+                  fillColor: const Color(0xFF2C2C2C),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 1,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      width: 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // ── Contact grid ──
+          inboxAsync.when(
+            data: (data) {
+              final contacts = _contacts(data);
+              if (contacts.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: screenHeight * 0.4),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 20,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 0.75,
+                  ),
+                  itemCount: contacts.length,
+                  itemBuilder: (ctx, i) {
+                    final contact = contacts[i];
+                    final name = contact['name'] as String? ?? 'User';
+                    final avatarUrl = contact['avatarUrl'] as String? ?? '';
+                    final otherUserId = contact['otherUserId'] as String? ?? '';
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).pop();
+                        context.push(
+                          AppRoutes.chat,
+                          extra: {
+                            'otherUserId': otherUserId,
+                            'userName': name,
+                            'userAvatar': avatarUrl,
+                            'shareVideoId': widget.video.id,
+                          },
+                        );
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(
+                            radius: 41,
+                            backgroundColor: const Color(0xFF3A3A3A),
+                            backgroundImage: avatarUrl.isNotEmpty
+                                ? NetworkImage(avatarUrl)
+                                : null,
+                            child: avatarUrl.isEmpty
+                                ? Text(
+                                    name.isNotEmpty
+                                        ? name[0].toUpperCase()
+                                        : '?',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(color: Colors.white),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.4,
+                                  letterSpacing: 0.6,
+                                ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white38,
+                ),
+              ),
+            ),
+            error: (e, s) => const SizedBox.shrink(),
+          ),
+
+          // ── Divider ──
+          const Divider(color: Colors.white12, height: 1),
+
+          // ── Bottom app-icon row ──
+          SizedBox(
+            height: 110 + bottomPadding,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Copy link
+                  _AppIconButton(
+                    icon: Iconsax.link_copy,
+                    label: 'Copy link',
+                    color: const Color(0xFF3A3A3A),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      await Clipboard.setData(
+                        ClipboardData(text: widget.videoUrl),
+                      );
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Link copied to clipboard'),
+                            duration: Duration(seconds: 2),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                  // WhatsApp
+                  _AppIconButton(
+                    icon: Iconsax.whatsapp_copy,
+                    label: 'WhatsApp',
+                    color: const Color(0xFF25D366),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      final encoded = Uri.encodeComponent(widget.videoUrl);
+                      final uri = Uri.parse('whatsapp://send?text=$encoded');
+                      if (!await launchUrl(
+                        uri,
+                        mode: LaunchMode.externalApplication,
+                      )) {
+                        await Share.shareUri(Uri.parse(widget.videoUrl));
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                  // SMS
+                  _AppIconButton(
+                    icon: Iconsax.sms_copy,
+                    label: 'SMS',
+                    color: const Color(0xFF34B7F1),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      final encoded = Uri.encodeComponent(widget.videoUrl);
+                      await launchUrl(
+                        Uri.parse('sms:?body=$encoded'),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                  // Facebook
+                  _AppIconButton(
+                    icon: Iconsax.facebook_copy,
+                    label: 'Facebook',
+                    color: const Color(0xFF1877F2),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      final encoded = Uri.encodeComponent(widget.videoUrl);
+                      final fb = Uri.parse(
+                        'https://www.facebook.com/sharer/sharer.php?u=$encoded',
+                      );
+                      await launchUrl(fb, mode: LaunchMode.externalApplication);
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                  // Threads
+                  _AppIconButton(
+                    icon: Iconsax.instagram_copy,
+                    label: 'Threads',
+                    color: const Color(0xFF101010),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      final encoded = Uri.encodeComponent(widget.videoUrl);
+                      final threads = Uri.parse(
+                        'https://www.threads.net/intent/post?text=$encoded',
+                      );
+                      await launchUrl(
+                        threads,
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 20),
+                  // More (system share)
+                  _AppIconButton(
+                    icon: Iconsax.more_copy,
+                    label: 'More',
+                    color: const Color(0xFF3A3A3A),
+                    onTap: () async {
+                      HapticFeedback.lightImpact();
+                      await widget.onShareToApps();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── App Icon Button (bottom row) ────────────────────────────────────────────
+
+class _AppIconButton extends StatelessWidget {
+  const _AppIconButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 72,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              child: Icon(icon, color: Colors.white, size: 26),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../feed/domain/feed_video.dart';
+import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../video_player/presentation/widgets/video_comment_bar.dart';
 import '../providers/profile_video_player_pool_provider.dart';
@@ -40,6 +41,23 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>
               ref.read(userVideosListProvider(userId).notifier).loadMore(),
+          onReport: (video, reason) async {
+            final success = await ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportVideo(video.id, reason: reason);
+            if (success && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Video reported. Thank you for making the community safe.',
+                  ),
+                ),
+              );
+            }
+          },
+          onReportComment: (commentId, reason) => ref
+              .read(videoInteractionCallbacksProvider)
+              .onReportComment(commentId, reason: reason),
           topBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(top: 12, left: 8),

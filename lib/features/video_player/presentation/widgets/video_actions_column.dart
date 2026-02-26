@@ -14,6 +14,7 @@ class VideoActionsColumn extends StatelessWidget {
     this.onComment,
     this.onShare,
     this.onSave,
+    this.onMore,
   });
 
   final FeedVideo video;
@@ -21,6 +22,7 @@ class VideoActionsColumn extends StatelessWidget {
   final VoidCallback? onComment;
   final VoidCallback? onShare;
   final VoidCallback? onSave;
+  final VoidCallback? onMore;
 
   static String _formatCount(int n) {
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
@@ -32,66 +34,86 @@ class VideoActionsColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLiked = video.isLiked == true;
     final isBookmarked = video.isBookmarked == true;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _ActionButton(
-          icon: Iconsax.heart_copy,
-          label: _formatCount(video.likeCount),
-          enabled: onLike != null,
-          activeColor: isLiked ? Colors.red : null,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onLike?.call();
-          },
-        ),
-        const SizedBox(height: 16),
-        _ActionButton(
-          icon: Iconsax.message_copy,
-          label: _formatCount(video.commentCount),
-          enabled: onComment != null,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onComment?.call();
-          },
-        ),
-        const SizedBox(height: 16),
-        _ActionButton(
-          icon: Iconsax.share_copy,
-          label: _formatCount(video.shareCount),
-          enabled: onShare != null,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onShare?.call();
-          },
-        ),
-        const SizedBox(height: 16),
-        _ActionButton(
-          icon: Iconsax.bookmark_copy,
-          label: _formatCount(video.saveCount),
-          enabled: onSave != null,
-          activeColor: isBookmarked ? Colors.red : null,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onSave?.call();
-          },
-        ),
-      ],
+    return Container(
+      width: 81,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ActionButton(
+            icon: Iconsax.heart_copy,
+            activeIcon: Iconsax.heart,
+            isActive: isLiked,
+            label: _formatCount(video.likeCount),
+            enabled: onLike != null,
+            activeColor: Colors.red,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onLike?.call();
+            },
+          ),
+          const SizedBox(height: 10),
+          _ActionButton(
+            icon: Iconsax.message_text_copy,
+            label: _formatCount(video.commentCount),
+            enabled: onComment != null,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onComment?.call();
+            },
+          ),
+          const SizedBox(height: 10),
+          _ActionButton(
+            icon: Iconsax.share,
+            label: _formatCount(video.shareCount),
+            enabled: onShare != null,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onShare?.call();
+            },
+          ),
+          const SizedBox(height: 10),
+          _ActionButton(
+            icon: Iconsax.archive_tick_copy,
+            isActive: isBookmarked,
+            label: _formatCount(video.saveCount),
+            enabled: onSave != null,
+            activeColor: Colors.white,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onSave?.call();
+            },
+          ),
+          const SizedBox(height: 20),
+          _ActionButton(
+            icon: Icons.more_vert,
+            label: '',
+            enabled: onMore != null,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onMore?.call();
+            },
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _ActionButton extends StatelessWidget {
   final IconData icon;
+  final IconData? activeIcon;
   final String label;
   final bool enabled;
+  final bool isActive;
   final Color? activeColor;
   final VoidCallback? onTap;
 
   const _ActionButton({
     required this.icon,
+    this.activeIcon,
     required this.label,
     this.enabled = true,
+    this.isActive = false,
     this.activeColor,
     this.onTap,
   });
@@ -101,17 +123,54 @@ class _ActionButton extends StatelessWidget {
     final baseColor = enabled
         ? Colors.white
         : Colors.white.withValues(alpha: 0.4);
-    final color = activeColor ?? baseColor;
+    final color = isActive ? (activeColor ?? baseColor) : baseColor;
+    final effectiveIcon = isActive ? (activeIcon ?? icon) : icon;
+
     return GestureDetector(
       onTap: enabled ? onTap : null,
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 32),
-          const SizedBox(height: 4),
-          Text(label, style: TextStyle(color: color, fontSize: 12)),
-        ],
+      child: Container(
+        width: 81,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 48,
+              height: 40,
+              alignment: Alignment.center,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                transitionBuilder: (child, animation) {
+                  return ScaleTransition(scale: animation, child: child);
+                },
+                child: Icon(
+                  effectiveIcon,
+                  key: ValueKey(effectiveIcon),
+                  color: color,
+                  size: 28,
+                ),
+              ),
+            ),
+            if (label.isNotEmpty) ...[
+              const SizedBox(height: 2), // Reduced gap to fix 8px overflow
+              Container(
+                width: 81,
+                alignment: Alignment.center,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.visible,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: color,
+                    letterSpacing: 0.36,
+                    height: 1.0,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
