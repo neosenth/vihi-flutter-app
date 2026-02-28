@@ -367,6 +367,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     final title = description.split('\n').first.trim();
     final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
     final estimatedPricePaisa = estimatedPriceRupees * 100;
+    if (estimatedPricePaisa <= 0) {
+      state = state.copyWith(
+        jobCreateFailed: true,
+        jobFailureMessage:
+            'Estimated amount is required and must be greater than 0.',
+      );
+      return false;
+    }
     final jobUrgency = _mapUrgencyForJob(urgency);
 
     for (var i = 0; i < _maxRetries; i++) {

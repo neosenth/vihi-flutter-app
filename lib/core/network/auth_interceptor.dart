@@ -42,10 +42,39 @@ Interceptor createAuthInterceptor({
 
 /// Max length for logged request/response body (avoids log spam).
 const int _kMaxLogBodyLength = 2000;
+const List<String> _sensitiveLogKeys = <String>[
+  'accessToken',
+  'refreshToken',
+  'authorization',
+  'idToken',
+  'token',
+  'password',
+];
+
+String _redactSensitiveFragments(String input) {
+  var out = input;
+  for (final key in _sensitiveLogKeys) {
+    final quoted = RegExp('("$key"\\s*:\\s*")([^"]+)(")', caseSensitive: false);
+    out = out.replaceAllMapped(
+      quoted,
+      (m) => '${m.group(1)}<redacted>${m.group(3)}',
+    );
+    final bare = RegExp(
+      '($key\\s*[:=]\\s*)([^,\\s\\}\\]]+)',
+      caseSensitive: false,
+    );
+    out = out.replaceAllMapped(bare, (m) => '${m.group(1)}<redacted>');
+  }
+  out = out.replaceAllMapped(
+    RegExp(r'Bearer\s+[A-Za-z0-9\-\._~\+/]+=*', caseSensitive: false),
+    (_) => 'Bearer <redacted>',
+  );
+  return out;
+}
 
 String _bodySummary(Object? message) {
   if (message == null) return 'null';
-  final s = message.toString();
+  final s = _redactSensitiveFragments(message.toString());
   if (s.length <= _kMaxLogBodyLength) return s;
   return '${s.substring(0, _kMaxLogBodyLength)}... (${s.length} chars)';
 }

@@ -68,6 +68,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
+          final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
           final remaining =
               quotaAsync.hasValue &&
                   quotaAsync.value!.isSuccess &&
@@ -117,6 +118,11 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   'You posted this job. View bids from the job detail.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 )
+              else if (!isOpen)
+                Text(
+                  'Bidding is closed for this job.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
               else ...[
                 if (quotaAsync.hasValue && quotaAsync.value!.isSuccess)
                   Text(
@@ -155,7 +161,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: remaining <= 0
+                    onPressed: remaining <= 0 || !isOpen
                         ? null
                         : () => _submitBid(context),
                     child: const Text('Submit bid'),
@@ -205,12 +211,23 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
     );
     if (!context.mounted) return;
     if (res.isSuccess) {
+      ref.invalidate(jobDetailProvider(widget.jobId));
+      ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(bidQuotaProvider);
+      ref.invalidate(myBidsProvider);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Bid placed successfully')));
     } else {
+      final err = res.error ?? 'Failed to place bid';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(res.error ?? 'Failed to place bid')),
+        SnackBar(
+          content: Text(
+            err.toLowerCase().contains('not found')
+                ? 'Source video is unavailable. This job can no longer accept bids.'
+                : err,
+          ),
+        ),
       );
     }
   }

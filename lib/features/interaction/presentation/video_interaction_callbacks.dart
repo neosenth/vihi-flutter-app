@@ -97,11 +97,20 @@ class VideoInteractionCallbacks {
   }) async {
     final result = await _repo.createComment(videoId, text, parentId: parentId);
     if (result.isSuccess) {
-      _overrides.incrementCommentCount(
-        videoId,
-        currentCount: currentCommentCount ?? 0,
-      );
-      _overrides.setCommented(videoId, isCommented: true);
+      final reconciled = await _repo.getVideoInteractionState(videoId);
+      if (reconciled.isSuccess && reconciled.data != null) {
+        _overrides.setCommentCount(videoId, reconciled.data!.commentCount);
+        _overrides.setCommented(
+          videoId,
+          isCommented: reconciled.data!.hasCommented,
+        );
+      } else {
+        _overrides.incrementCommentCount(
+          videoId,
+          currentCount: currentCommentCount ?? 0,
+        );
+        _overrides.setCommented(videoId, isCommented: true);
+      }
     } else {
       throw Exception(result.error);
     }
@@ -121,7 +130,16 @@ class VideoInteractionCallbacks {
   }) async {
     final result = await _repo.deleteComment(commentId);
     if (result.isSuccess && videoId != null) {
-      _overrides.decrementCommentCount(videoId, amount: amount ?? 1);
+      final reconciled = await _repo.getVideoInteractionState(videoId);
+      if (reconciled.isSuccess && reconciled.data != null) {
+        _overrides.setCommentCount(videoId, reconciled.data!.commentCount);
+        _overrides.setCommented(
+          videoId,
+          isCommented: reconciled.data!.hasCommented,
+        );
+      } else {
+        _overrides.decrementCommentCount(videoId, amount: amount ?? 1);
+      }
     } else if (!result.isSuccess) {
       throw Exception(result.error);
     }

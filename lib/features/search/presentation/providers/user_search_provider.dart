@@ -1,9 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/db/app_database.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../domain/entities/discover_result_item.dart';
+import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
+import '../../domain/entities/video_search_result.dart';
 
 /// State for the discover screen (mixed user, video, hashtag results).
 class UserSearchState {
@@ -58,6 +64,13 @@ class UserSearchState {
 /// Notifier for managing user search (Riverpod 3 Notifier).
 /// Uses search service Search API for results; follow/unfollow via onboarding (user) service.
 class UserSearchNotifier extends Notifier<UserSearchState> {
+  static const _resultsNamespace = 'search_results';
+  static const _autocompleteNamespace = 'search_autocomplete';
+  static const Duration _resultsTtl = Duration(minutes: 10);
+  static const Duration _autocompleteTtl = Duration(minutes: 5);
+  static const int _maxResultEntries = 400;
+  static const int _maxAutocompleteEntries = 400;
+
   @override
   UserSearchState build() => const UserSearchState();
 
@@ -82,10 +95,35 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       autocompleteSuggestions: const [],
     );
 
+    final userScope =
+        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+    final resultsEntryKey = '$userScope::q=${trimmed.toLowerCase()}';
+    final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
+      namespace: _resultsNamespace,
+      entryKey: resultsEntryKey,
+    );
+    if (cached != null) {
+      final decoded = _decodeCachedResults(cached.payload, ttl: _resultsTtl);
+      if (decoded != null && decoded.isNotEmpty) {
+        state = state.copyWith(isLoading: true, results: decoded, error: null);
+      }
+    }
+
     final repository = ref.read(searchRepositoryProvider);
     final result = await repository.search(query: trimmed);
 
     if (result.isSuccess && result.data != null) {
+      await appDatabaseSingleton.featureCacheDao.putEntry(
+        namespace: _resultsNamespace,
+        entryKey: resultsEntryKey,
+        payload: _encodeCachedResults(result.data!),
+        savedAtMs: DateTime.now().millisecondsSinceEpoch,
+        ttlMs: _resultsTtl.inMilliseconds,
+      );
+      await appDatabaseSingleton.featureCacheDao.pruneNamespace(
+        namespace: _resultsNamespace,
+        maxEntries: _maxResultEntries,
+      );
       state = state.copyWith(
         isLoading: false,
         results: result.data!,
@@ -149,6 +187,25 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       );
       return;
     }
+    final userScope =
+        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+    final entryKey = '$userScope::q=${trimmed.toLowerCase()}';
+    final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
+      namespace: _autocompleteNamespace,
+      entryKey: entryKey,
+    );
+    if (cached != null) {
+      final suggestions = _decodeCachedSuggestions(
+        cached.payload,
+        ttl: _autocompleteTtl,
+      );
+      if (suggestions != null && suggestions.isNotEmpty) {
+        state = state.copyWith(
+          autocompleteSuggestions: suggestions,
+          autocompleteLoading: true,
+        );
+      }
+    }
     state = state.copyWith(autocompleteLoading: true);
     final repository = ref.read(searchRepositoryProvider);
     final result = await repository.searchAutocomplete(
@@ -156,6 +213,20 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       limit: 10,
     );
     if (result.isSuccess && result.data != null) {
+      await appDatabaseSingleton.featureCacheDao.putEntry(
+        namespace: _autocompleteNamespace,
+        entryKey: entryKey,
+        payload: jsonEncode({
+          'savedAt': DateTime.now().millisecondsSinceEpoch,
+          'suggestions': result.data,
+        }),
+        savedAtMs: DateTime.now().millisecondsSinceEpoch,
+        ttlMs: _autocompleteTtl.inMilliseconds,
+      );
+      await appDatabaseSingleton.featureCacheDao.pruneNamespace(
+        namespace: _autocompleteNamespace,
+        maxEntries: _maxAutocompleteEntries,
+      );
       state = state.copyWith(
         autocompleteSuggestions: result.data!,
         autocompleteLoading: false,
@@ -170,6 +241,124 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
 
   void clearSuggestions() {
     state = state.copyWith(autocompleteSuggestions: const []);
+  }
+
+  static String _encodeCachedResults(List<DiscoverResultItem> results) {
+    return jsonEncode({
+      'savedAt': DateTime.now().millisecondsSinceEpoch,
+      'results': results.map(_encodeResultItem).toList(growable: false),
+    });
+  }
+
+  static List<DiscoverResultItem>? _decodeCachedResults(
+    String payload, {
+    required Duration ttl,
+  }) {
+    try {
+      final json = jsonDecode(payload) as Map<String, dynamic>;
+      final savedAt = (json['savedAt'] as num?)?.toInt() ?? 0;
+      final age = DateTime.now().millisecondsSinceEpoch - savedAt;
+      if (savedAt <= 0 || age > ttl.inMilliseconds) return null;
+      final list = (json['results'] as List<dynamic>? ?? const []);
+      return list
+          .whereType<Map>()
+          .map((e) => _decodeResultItem(e.cast<String, dynamic>()))
+          .whereType<DiscoverResultItem>()
+          .toList(growable: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static List<String>? _decodeCachedSuggestions(
+    String payload, {
+    required Duration ttl,
+  }) {
+    try {
+      final json = jsonDecode(payload) as Map<String, dynamic>;
+      final savedAt = (json['savedAt'] as num?)?.toInt() ?? 0;
+      final age = DateTime.now().millisecondsSinceEpoch - savedAt;
+      if (savedAt <= 0 || age > ttl.inMilliseconds) return null;
+      return (json['suggestions'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList(growable: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Map<String, dynamic> _encodeResultItem(DiscoverResultItem item) {
+    if (item is DiscoverResultUser) {
+      return {
+        'type': 'user',
+        'id': item.user.id,
+        'username': item.user.username,
+        'firstName': item.user.firstName,
+        'lastName': item.user.lastName,
+        'avatarUrl': item.user.avatarUrl,
+      };
+    }
+    if (item is DiscoverResultVideo) {
+      return {
+        'type': 'video',
+        'id': item.video.id,
+        'userId': item.video.userId,
+        'caption': item.video.caption,
+        'thumbnailUrl': item.video.thumbnailUrl,
+        'viewCount': item.video.viewCount,
+        'likeCount': item.video.likeCount,
+        'creatorUsername': item.video.creatorUsername,
+        'creatorAvatarUrl': item.video.creatorAvatarUrl,
+        'publishedAtMs': item.video.publishedAtMs,
+      };
+    }
+    final hashtag = (item as DiscoverResultHashtag).hashtag;
+    return {
+      'type': 'hashtag',
+      'id': hashtag.id,
+      'name': hashtag.name,
+      'useCount': hashtag.useCount,
+    };
+  }
+
+  static DiscoverResultItem? _decodeResultItem(Map<String, dynamic> json) {
+    final type = json['type'] as String? ?? '';
+    switch (type) {
+      case 'user':
+        return DiscoverResultUser(
+          UserSearchResult(
+            id: json['id'] as String? ?? '',
+            username: json['username'] as String? ?? '',
+            firstName: json['firstName'] as String? ?? '',
+            lastName: json['lastName'] as String? ?? '',
+            avatarUrl: json['avatarUrl'] as String?,
+          ),
+        );
+      case 'video':
+        return DiscoverResultVideo(
+          VideoSearchResult(
+            id: json['id'] as String? ?? '',
+            userId: json['userId'] as String? ?? '',
+            caption: json['caption'] as String? ?? '',
+            thumbnailUrl: json['thumbnailUrl'] as String?,
+            viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
+            likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+            creatorUsername: json['creatorUsername'] as String? ?? '',
+            creatorAvatarUrl: json['creatorAvatarUrl'] as String?,
+            publishedAtMs: (json['publishedAtMs'] as num?)?.toInt() ?? 0,
+          ),
+        );
+      case 'hashtag':
+        return DiscoverResultHashtag(
+          HashtagSearchResult(
+            id: json['id'] as String? ?? '',
+            name: json['name'] as String? ?? '',
+            useCount: (json['useCount'] as num?)?.toInt() ?? 0,
+          ),
+        );
+      default:
+        return null;
+    }
   }
 }
 

@@ -237,6 +237,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     showVideoCommentsBottomSheet(
       context,
       videoId: video.id,
+      initialCommentCount: video.commentCount,
       currentUsername: currentUsername ?? widget.currentUsername,
       currentUserId: userId,
       currentUserAvatarUrl: avatarUrl,

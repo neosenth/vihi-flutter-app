@@ -49,6 +49,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
+          final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -114,10 +115,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () =>
-                          showPlaceBidBottomSheet(context, ref, widget.jobId),
+                      onPressed: isOpen
+                          ? () => showPlaceBidBottomSheet(
+                              context,
+                              ref,
+                              widget.jobId,
+                            )
+                          : null,
                       icon: const Icon(Iconsax.tag_copy, size: 20),
-                      label: const Text('Place bid'),
+                      label: Text(isOpen ? 'Place bid' : 'Bidding closed'),
                     ),
                   ),
                 ] else ...[
@@ -201,6 +207,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final response = result.data as jobv1.AcceptBidResponse;
       ref.invalidate(jobDetailProvider(widget.jobId));
       ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(myBidsProvider);
+      ref.invalidate(bidQuotaProvider);
       if (response.conversationId.isNotEmpty && response.bid.hasBidder()) {
         context.push(
           AppRoutes.chat,
@@ -231,6 +239,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     if (!mounted) return;
     ref.invalidate(jobDetailProvider(widget.jobId));
     ref.invalidate(jobBidsProvider(widget.jobId));
+    ref.invalidate(myBidsProvider);
+    ref.invalidate(bidQuotaProvider);
     if (result.isSuccess) {
       ScaffoldMessenger.of(
         context,
@@ -250,6 +260,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final response = result.data as jobv1.HireBidderResponse;
       ref.invalidate(jobDetailProvider(widget.jobId));
       ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(myBidsProvider);
+      ref.invalidate(bidQuotaProvider);
       if (response.conversationId.isNotEmpty) {
         context.push(
           AppRoutes.chat,

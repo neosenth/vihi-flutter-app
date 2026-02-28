@@ -328,8 +328,10 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         final viewUserId =
             state.pathParameters['userId'] ??
             state.uri.queryParameters['userId'];
+        final forceOverlayProfile = state.uri.queryParameters['overlay'] == '1';
         if (viewUserId != null &&
             viewUserId.isNotEmpty &&
+            !forceOverlayProfile &&
             (currentPath == '/viewProfile' ||
                 currentPath.startsWith('/viewProfile/'))) {
           final currentUserId = authState?.user?.id;

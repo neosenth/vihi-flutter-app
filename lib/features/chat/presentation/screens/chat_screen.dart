@@ -62,6 +62,8 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
+import '../../../job/presentation/providers/job_providers.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
@@ -250,6 +252,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isSendingMedia = false;
   int _sendingMediaCurrent = 0;
   int _sendingMediaTotal = 0;
+  final Set<String> _preloadedVideoIds = <String>{};
 
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
@@ -261,6 +264,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return 'http://${url.substring('http://http://'.length)}';
     }
     return url;
+  }
+
+  void _preloadHlsForMessage(ChatMessage msg) {
+    final directPath = (msg.data?['path'] as String?)?.trim() ?? '';
+    if (directPath.contains('.m3u8')) {
+      unawaited(
+        ref.read(videoHlsPreloadServiceProvider).preloadResolvedUrls([
+          directPath,
+        ], max: 1),
+      );
+    }
+    final sharedId = (msg.data?['video_share_id'] as String?)?.trim() ?? '';
+    if (sharedId.isEmpty || _preloadedVideoIds.contains(sharedId)) return;
+    _preloadedVideoIds.add(sharedId);
+    unawaited(
+      ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+        sharedId,
+      ], max: 1),
+    );
   }
 
   /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
@@ -2074,6 +2096,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               );
               return;
             }
+            ref.invalidate(jobDetailProvider(jobId));
+            ref.invalidate(jobBidsProvider(jobId));
+            ref.invalidate(myBidsProvider);
+            ref.invalidate(bidQuotaProvider);
           }
           if (!mounted) return;
           setState(() {
@@ -2248,6 +2274,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .cancelHiring(jobId, reason: reason)
                 .then((result) {
                   if (!mounted) return;
+                  ref.invalidate(jobDetailProvider(jobId));
+                  ref.invalidate(jobBidsProvider(jobId));
+                  ref.invalidate(myBidsProvider);
+                  ref.invalidate(bidQuotaProvider);
                   setState(() => _isHired = false);
                   AppSnackbar.show(
                     context,
@@ -2858,6 +2888,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                 messageIndex,
                                                 msg,
                                               );
+                                              _preloadHlsForMessage(msg);
                                             }
                                           },
                                           child: bubble,
@@ -3051,6 +3082,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaToken: mediaToken,
         );
       case MessageType.video:
+        _preloadHlsForMessage(msg);
         return VideoMessageBubble(
           message: msg,
           onTap: () => _openMediaPreview(msg),
@@ -3067,6 +3099,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaToken: mediaToken,
         );
       case MessageType.videoShare:
+        _preloadHlsForMessage(msg);
         return VideoShareMessageBubble(
           message: msg,
           conversationId: _effectiveConversationId,

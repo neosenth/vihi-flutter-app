@@ -10,6 +10,8 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -107,6 +109,12 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
       return;
     }
     ref.invalidate(currentUserProfileProvider);
+    await ref
+        .read(sqliteApiCacheServiceProvider)
+        .invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: userId,
+        );
     final u = result.data?.user;
     if (u != null) {
       await ref

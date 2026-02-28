@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/db/app_database.dart';
+import '../../../core/util/path_sandbox.dart';
 import '../domain/color_pipeline.dart';
 import '../domain/video_editor_composition.dart';
 
@@ -203,8 +205,9 @@ class VideoExportNative {
     if (totalDurationMs <= 0) return (null, null);
 
     final preferredProfile = await _loadPreferredProfile();
-    final clientExportId =
-        DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    final clientExportId = DateTime.now().microsecondsSinceEpoch.toRadixString(
+      36,
+    );
     final attemptProfiles = _profilesForStart(
       preferredProfile,
     ).take(_maxRetries + 1).toList(growable: false);
@@ -308,8 +311,10 @@ class VideoExportNative {
 
   static Future<ExportQualityProfile> _loadPreferredProfile() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_kPreferredProfileKey);
+      final row = await appDatabaseSingleton.preferencesDao.getEntry(
+        _kPreferredProfileKey,
+      );
+      final raw = row?.stringValue;
       return ExportQualityProfile.values.firstWhere(
         (p) => p.name == raw,
         orElse: () => ExportQualityProfile.ultra,
@@ -323,8 +328,10 @@ class VideoExportNative {
     ExportQualityProfile profile,
   ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kPreferredProfileKey, profile.name);
+      await appDatabaseSingleton.preferencesDao.setString(
+        _kPreferredProfileKey,
+        profile.name,
+      );
     } catch (_) {
       // Ignore persistence failures; export flow should continue.
     }
@@ -353,6 +360,49 @@ class VideoExportNative {
     if (videoPath.isEmpty) {
       return null;
     }
+    final allowedInputRoots = await _allowedMediaInputRoots();
+    if (allowedInputRoots.isEmpty) {
+      nativeErrorOut?.call('E_PATH|Media input roots unavailable');
+      return null;
+    }
+    Future<String?> sanitizePath(
+      String path,
+      String label, {
+      required Set<String> allowedExt,
+    }) async {
+      final safe = await _validateMediaInputPath(
+        path,
+        allowedRoots: allowedInputRoots,
+        allowedExtensions: allowedExt,
+      );
+      if (safe == null) {
+        nativeErrorOut?.call('E_PATH|Invalid $label path');
+        return null;
+      }
+      return safe;
+    }
+
+    final safeVideoPath = await sanitizePath(
+      videoPath,
+      'video',
+      allowedExt: _kAllowedVideoExtensions,
+    );
+    if (safeVideoPath == null) return null;
+    final safeSegments = <Map<String, dynamic>>[];
+    for (final segmentMap in serializedSegments) {
+      final rawSegmentPath = (segmentMap[_kVideoPath] as String?) ?? '';
+      final safeSegmentPath = await sanitizePath(
+        rawSegmentPath,
+        'segment video',
+        allowedExt: _kAllowedVideoExtensions,
+      );
+      if (safeSegmentPath == null) return null;
+      safeSegments.add(<String, dynamic>{
+        _kVideoPath: safeSegmentPath,
+        _kTrimStartMs: segmentMap[_kTrimStartMs],
+        _kTrimEndMs: segmentMap[_kTrimEndMs],
+      });
+    }
     final startTime = DateTime.now();
     if (kDebugMode) {
       final platform = Platform.isAndroid
@@ -379,8 +429,8 @@ class VideoExportNative {
         '${dir.path}/video_editor_export_${DateTime.now().millisecondsSinceEpoch}.mp4';
 
     final args = <String, dynamic>{
-      _kSegments: serializedSegments,
-      _kVideoPath: videoPath,
+      _kSegments: safeSegments,
+      _kVideoPath: safeVideoPath,
       _kTrimStartMs: trimStartMs,
       _kTrimEndMs: trimEndMs,
       _kOutputPath: outputPath,
@@ -400,28 +450,52 @@ class VideoExportNative {
       _kClientAttemptIndex: clientAttemptIndex,
     };
     if (overlayPngPath != null && overlayPngPath.isNotEmpty) {
-      args[_kOverlayPath] = overlayPngPath;
+      final safeOverlayPath = await sanitizePath(
+        overlayPngPath,
+        'overlay',
+        allowedExt: _kAllowedOverlayExtensions,
+      );
+      if (safeOverlayPath == null) return null;
+      args[_kOverlayPath] = safeOverlayPath;
     }
     if (composition.audioTracks.isNotEmpty) {
-      args[_kAudioTracks] = composition.audioTracks
-          .map(
-            (t) => <String, dynamic>{
-              'path': t.path,
-              'startMs': t.startTime.inMilliseconds,
-              'endMs': t.endTime.inMilliseconds,
-              'muted': t.muted,
-              'vol': 1.0, // Future: per-track volume
-            },
-          )
-          .toList(growable: false);
+      final safeAudioTracks = <Map<String, dynamic>>[];
+      for (final track in composition.audioTracks) {
+        final safeTrackPath = await sanitizePath(
+          track.path,
+          'audio track',
+          allowedExt: _kAllowedAudioExtensions,
+        );
+        if (safeTrackPath == null) return null;
+        safeAudioTracks.add(<String, dynamic>{
+          'path': safeTrackPath,
+          'startMs': track.startTime.inMilliseconds,
+          'endMs': track.endTime.inMilliseconds,
+          'muted': track.muted,
+          'vol': 1.0, // Future: per-track volume
+        });
+      }
+      args[_kAudioTracks] = safeAudioTracks;
     }
     // Fallback/Legacy: pass music/voice separately if needed, though new native code will prefer audioTracks
     if (composition.musicPath != null && composition.musicPath!.isNotEmpty) {
-      args[_kMusicPath] = composition.musicPath;
+      final safeMusicPath = await sanitizePath(
+        composition.musicPath!,
+        'music',
+        allowedExt: _kAllowedAudioExtensions,
+      );
+      if (safeMusicPath == null) return null;
+      args[_kMusicPath] = safeMusicPath;
     }
     if (composition.voiceoverPath != null &&
         composition.voiceoverPath!.isNotEmpty) {
-      args[_kVoicePath] = composition.voiceoverPath;
+      final safeVoicePath = await sanitizePath(
+        composition.voiceoverPath!,
+        'voice',
+        allowedExt: _kAllowedAudioExtensions,
+      );
+      if (safeVoicePath == null) return null;
+      args[_kVoicePath] = safeVoicePath;
     }
 
     final completer = Completer<File?>();
@@ -538,7 +612,9 @@ class VideoExportNative {
     return completer.future;
   }
 
-  static Future<void> _recordFailureCluster(Map<String, dynamic> telemetry) async {
+  static Future<void> _recordFailureCluster(
+    Map<String, dynamic> telemetry,
+  ) async {
     try {
       if (telemetry['type'] != 'telemetry' ||
           telemetry['stage'] != 'export' ||
@@ -552,15 +628,16 @@ class VideoExportNative {
       final model = telemetry['model']?.toString().toLowerCase() ?? 'unknown';
       final sdk = telemetry['sdkInt']?.toString() ?? '0';
       final profile = telemetry['profile']?.toString().toLowerCase() ?? 'na';
-      final strategy = telemetry['strategyId']?.toString().toLowerCase() ?? 'na';
+      final strategy =
+          telemetry['strategyId']?.toString().toLowerCase() ?? 'na';
       final subcode =
           telemetry['errorSubcode']?.toString().toLowerCase() ?? 'unknown';
       final clusterKey =
           '$manufacturer|$model|sdk$sdk|$profile|$strategy|$code|$subcode';
-      final prefs = await SharedPreferences.getInstance();
       final key = '$_kFailureClusterPrefix$clusterKey';
-      final next = (prefs.getInt(key) ?? 0) + 1;
-      await prefs.setInt(key, next);
+      final row = await appDatabaseSingleton.preferencesDao.getEntry(key);
+      final next = (row?.intValue ?? 0) + 1;
+      await appDatabaseSingleton.preferencesDao.setInt(key, next);
       if (kDebugMode) {
         debugPrint('VideoExport cluster: $clusterKey count=$next');
       }
@@ -582,7 +659,9 @@ class VideoExportNative {
       final code = telemetry['code']?.toString() ?? 'E_UNKNOWN';
       final strategy = telemetry['strategyId']?.toString() ?? 'na';
       await FirebaseCrashlytics.instance.recordError(
-        StateError('Video export failed: $code strategy=$strategy reason=$reason'),
+        StateError(
+          'Video export failed: $code strategy=$strategy reason=$reason',
+        ),
         StackTrace.current,
         reason: 'video_export_nonfatal',
         information: [
@@ -616,6 +695,89 @@ class VideoExportNative {
       if (message != null && message.isNotEmpty) return message;
     }
     return err.toString();
+  }
+
+  static Future<List<String>> _allowedMediaInputRoots() async {
+    final roots = <String>{};
+    try {
+      roots.add((await getTemporaryDirectory()).path);
+    } catch (_) {}
+    try {
+      roots.add((await getApplicationDocumentsDirectory()).path);
+    } catch (_) {}
+    try {
+      roots.add((await getApplicationSupportDirectory()).path);
+    } catch (_) {}
+    try {
+      roots.add((await getApplicationCacheDirectory()).path);
+    } catch (_) {}
+    return roots.where((r) => r.isNotEmpty).toList(growable: false);
+  }
+
+  static const Set<String> _kAllowedVideoExtensions = <String>{
+    '.mp4',
+    '.mov',
+    '.m4v',
+    '.webm',
+    '.mkv',
+    '.3gp',
+  };
+  static const Set<String> _kAllowedAudioExtensions = <String>{
+    '.mp3',
+    '.m4a',
+    '.aac',
+    '.wav',
+    '.ogg',
+    '.opus',
+    '.flac',
+    '.caf',
+    '.amr',
+  };
+  static const Set<String> _kAllowedOverlayExtensions = <String>{
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.webp',
+  };
+  static const List<String> _kBlockedExternalPrefixes = <String>[
+    '/proc',
+    '/sys',
+    '/dev',
+  ];
+
+  static Future<String?> _validateMediaInputPath(
+    String rawPath, {
+    required List<String> allowedRoots,
+    required Set<String> allowedExtensions,
+  }) async {
+    final trimmed = rawPath.trim();
+    if (trimmed.isEmpty || trimmed.contains('\u0000')) return null;
+    if (!p.isAbsolute(trimmed)) return null;
+    final normalized = p.normalize(trimmed);
+    final ext = p.extension(normalized).toLowerCase();
+    if (!allowedExtensions.contains(ext)) return null;
+
+    final inSandbox = pathIfUnderAnyRoot(normalized, allowedRoots);
+    if (inSandbox != null) return normalized;
+
+    for (final blockedPrefix in _kBlockedExternalPrefixes) {
+      if (normalized == blockedPrefix ||
+          normalized.startsWith('$blockedPrefix/')) {
+        return null;
+      }
+    }
+
+    try {
+      final file = File(normalized);
+      if (!await file.exists()) return null;
+      final stat = await file.stat();
+      if (stat.type != FileSystemEntityType.file) return null;
+      final raf = await file.open(mode: FileMode.read);
+      await raf.close();
+      return normalized;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory

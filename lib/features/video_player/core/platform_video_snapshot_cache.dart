@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../../core/db/app_database.dart';
 import '../../feed/domain/feed_video.dart';
 import 'feed_video_snapshot_codec.dart';
 
@@ -18,6 +18,7 @@ class PlatformVideoSnapshotCache {
 
   static const _profilePrefix = 'platform_video_snapshot_v1_profile_';
   static const _sharedPrefix = 'platform_video_snapshot_v1_shared_';
+  static const _namespace = 'platform_video_snapshot';
   static const _maxProfileDecodedVideos = 200;
   static int _profileHitCount = 0;
   static int _profileMissCount = 0;
@@ -119,8 +120,11 @@ class PlatformVideoSnapshotCache {
     required String debugLabel,
   }) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(key);
+      final row = await appDatabaseSingleton.featureCacheDao.getEntry(
+        namespace: _namespace,
+        entryKey: key,
+      );
+      final raw = row?.payload;
       if (raw == null || raw.isEmpty) {
         onMiss();
         return null;
@@ -133,7 +137,10 @@ class PlatformVideoSnapshotCache {
       final savedAt = (decoded['savedAt'] as num?)?.toInt() ?? 0;
       final ageMs = DateTime.now().millisecondsSinceEpoch - savedAt;
       if (savedAt <= 0 || ageMs > ttl.inMilliseconds) {
-        await prefs.remove(key);
+        await appDatabaseSingleton.featureCacheDao.deleteEntry(
+          namespace: _namespace,
+          entryKey: key,
+        );
         onStale();
         if (kDebugMode) {
           debugPrint(
@@ -151,12 +158,16 @@ class PlatformVideoSnapshotCache {
 
   Future<void> _writePayload(String key, Map<String, dynamic> payload) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
       final body = {
         'savedAt': DateTime.now().millisecondsSinceEpoch,
         ...payload,
       };
-      await prefs.setString(key, jsonEncode(body));
+      await appDatabaseSingleton.featureCacheDao.putEntry(
+        namespace: _namespace,
+        entryKey: key,
+        payload: jsonEncode(body),
+        savedAtMs: DateTime.now().millisecondsSinceEpoch,
+      );
     } catch (_) {
       // Best effort cache.
     }
@@ -164,14 +175,7 @@ class PlatformVideoSnapshotCache {
 
   static Future<void> clearPersisted() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final keys = prefs.getKeys();
-      final toDelete = keys.where(
-        (k) => k.startsWith(_profilePrefix) || k.startsWith(_sharedPrefix),
-      );
-      for (final key in toDelete) {
-        await prefs.remove(key);
-      }
+      await appDatabaseSingleton.featureCacheDao.clearNamespace(_namespace);
       if (kDebugMode) {
         debugPrint('[PlatformVideoSnapshotCache] cleared persisted snapshots');
       }

@@ -119,10 +119,8 @@ class VideoPlayerChrome extends ConsumerWidget {
                   backgroundColor: (hasBid || canBid)
                       ? Theme.of(context)
                             .primaryColor // Replaced AppColors.primary
-                      : Colors.white.withOpacity(0.24), // Replaced withValues
-                  disabledBackgroundColor: Colors.white.withOpacity(
-                    0.24,
-                  ), // Replaced withValues
+                      : Colors.white.withValues(alpha: 0.24),
+                  disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
                   foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white70,
                   minimumSize: const Size.fromHeight(

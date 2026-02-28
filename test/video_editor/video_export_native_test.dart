@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/core/db/app_database.dart';
 import 'package:vihi/features/video_editor/data/video_export_native.dart';
 import 'package:vihi/features/video_editor/domain/audio_track.dart';
 import 'package:vihi/features/video_editor/domain/video_editor_composition.dart';
 import 'package:vihi/features/video_editor/domain/video_segment.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +23,7 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   VideoEditorComposition buildComposition({
+    String videoPath = '/tmp/video.mp4',
     List<AudioTrack> audioTracks = const [],
     String? musicPath,
     String? voicePath,
@@ -32,7 +33,7 @@ void main() {
       segments: [
         VideoSegment(
           id: 's1',
-          videoPath: '/path/to/video.mp4',
+          videoPath: videoPath,
           trimEnd: Duration(seconds: 10),
         ),
       ],
@@ -61,9 +62,11 @@ void main() {
     });
   }
 
-  setUp(() {
+  setUp(() async {
     log.clear();
-    SharedPreferences.setMockInitialValues(<String, Object>{});
+    File('/tmp/video.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
+    File('/tmp/music.mp3').writeAsBytesSync(const [0x00, 0x01], flush: true);
+    File('/tmp/sfx.mp3').writeAsBytesSync(const [0x00, 0x01], flush: true);
     File('/tmp/out.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
     File('/tmp/final.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
     File('/tmp/done.mp4').writeAsBytesSync(const [0x00, 0x01], flush: true);
@@ -92,11 +95,15 @@ void main() {
     messenger.setMockMethodCallHandler(pathProviderChannel, (
       MethodCall methodCall,
     ) async {
-      if (methodCall.method == 'getTemporaryDirectory') {
+      if (methodCall.method == 'getTemporaryDirectory' ||
+          methodCall.method == 'getApplicationDocumentsDirectory' ||
+          methodCall.method == 'getApplicationSupportDirectory' ||
+          methodCall.method == 'getApplicationCacheDirectory') {
         return '/tmp';
       }
       return null;
     });
+    await appDatabaseSingleton.preferencesDao.clearAll();
   });
 
   tearDown(() {
@@ -110,7 +117,7 @@ void main() {
     () async {
       final audioTrack1 = AudioTrack(
         id: 'a1',
-        path: '/path/to/music.mp3',
+        path: '/tmp/music.mp3',
         label: 'Music',
         startTime: Duration(seconds: 0),
         endTime: Duration(seconds: 10),
@@ -118,7 +125,7 @@ void main() {
       );
       final audioTrack2 = AudioTrack(
         id: 'a2',
-        path: '/path/to/sfx.mp3',
+        path: '/tmp/sfx.mp3',
         label: 'SFX',
         startTime: Duration(seconds: 5),
         endTime: Duration(seconds: 7),
@@ -139,12 +146,12 @@ void main() {
       final tracks = args['audioTracks'] as List;
       expect(tracks, hasLength(2));
 
-      expect(tracks[0]['path'], '/path/to/music.mp3');
+      expect(tracks[0]['path'], '/tmp/music.mp3');
       expect(tracks[0]['startMs'], 0);
       expect(tracks[0]['endMs'], 10000);
       expect(tracks[0]['muted'], false);
 
-      expect(tracks[1]['path'], '/path/to/sfx.mp3');
+      expect(tracks[1]['path'], '/tmp/sfx.mp3');
       expect(tracks[1]['startMs'], 5000);
       expect(tracks[1]['endMs'], 7000);
       expect(tracks[1]['muted'], true);
@@ -257,8 +264,10 @@ void main() {
         isTrue,
       );
 
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('video_export.preferred_profile'), 'safe');
+      final row = await appDatabaseSingleton.preferencesDao.getEntry(
+        'video_export.preferred_profile',
+      );
+      expect(row?.stringValue, 'safe');
     },
   );
 
@@ -357,11 +366,73 @@ void main() {
     await VideoExportNative.export(buildComposition());
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
-    final prefs = await SharedPreferences.getInstance();
     final key = [
       'video_export.failure_cluster.',
       'nothing|a059|sdk36|safe|safe-compat|E_CODEC|decoder_init_failed',
     ].join();
-    expect(prefs.getInt(key), 1);
+    final row = await appDatabaseSingleton.preferencesDao.getEntry(key);
+    expect(row?.intValue, 1);
   });
+
+  test('export rejects out-of-sandbox primary video path', () async {
+    final (file, err) = await VideoExportNative.export(
+      buildComposition(videoPath: '/etc/passwd'),
+    );
+    expect(file, isNull);
+    expect(err, startsWith('E_PATH|'));
+    expect(log, isEmpty);
+  });
+
+  test('export rejects out-of-sandbox audio track path', () async {
+    final badTrack = AudioTrack(
+      id: 'a-bad',
+      path: '/etc/hosts',
+      label: 'Bad',
+      startTime: Duration.zero,
+      endTime: const Duration(seconds: 2),
+      muted: false,
+    );
+    final (file, err) = await VideoExportNative.export(
+      buildComposition(audioTracks: [badTrack]),
+    );
+    expect(file, isNull);
+    expect(err, startsWith('E_PATH|'));
+    expect(log, isEmpty);
+  });
+
+  test('export rejects out-of-sandbox overlay path', () async {
+    final (file, err) = await VideoExportNative.export(
+      buildComposition(),
+      overlayPngPath: '/etc/overlay.png',
+    );
+    expect(file, isNull);
+    expect(err, startsWith('E_PATH|'));
+    expect(log, isEmpty);
+  });
+
+  test(
+    'export allows readable external gallery-like path without copying',
+    () async {
+      messenger.setMockMethodCallHandler(pathProviderChannel, (
+        MethodCall methodCall,
+      ) async {
+        if (methodCall.method == 'getTemporaryDirectory' ||
+            methodCall.method == 'getApplicationDocumentsDirectory' ||
+            methodCall.method == 'getApplicationSupportDirectory' ||
+            methodCall.method == 'getApplicationCacheDirectory') {
+          return '/app_sandbox';
+        }
+        return null;
+      });
+
+      final (file, err) = await VideoExportNative.export(
+        buildComposition(videoPath: '/tmp/video.mp4'),
+      );
+      expect(err, isNull);
+      expect(file, isNotNull);
+      expect(log, hasLength(1));
+      final args = log.first.arguments as Map;
+      expect(args['videoPath'], '/tmp/video.mp4');
+    },
+  );
 }

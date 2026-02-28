@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import '../db/app_database.dart';
 
 /// Persists "last denied at" timestamps per permission for 24h re-ask cooldown.
 /// Uses string keys; callers map [PermissionKind] to keys (e.g. in PermissionService).
@@ -13,17 +13,16 @@ class PermissionPreferences {
 
   /// Returns when the user last denied this permission, or null if never stored.
   static Future<DateTime?> getLastDeniedAt(String permissionKey) async {
-    final prefs = await SharedPreferences.getInstance();
     final key = keyFor(permissionKey);
-    final ms = prefs.getInt(key);
+    final row = await appDatabaseSingleton.preferencesDao.getEntry(key);
+    final ms = row?.intValue;
     if (ms == null) return null;
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
   /// Saves the current time as the last denied time for this permission.
   static Future<void> setLastDeniedAt(String permissionKey) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
+    await appDatabaseSingleton.preferencesDao.setInt(
       keyFor(permissionKey),
       DateTime.now().millisecondsSinceEpoch,
     );

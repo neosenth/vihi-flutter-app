@@ -10,6 +10,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:media_kit/media_kit.dart';
 import 'app.dart';
 import 'core/cache/hls_proxy_cache.dart';
+import 'core/db/app_database.dart';
 import 'core/native/app_config_channel.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/telemetry_service.dart';
@@ -119,6 +120,8 @@ void main() async {
   await Firebase.initializeApp();
   await TelemetryService.instance.initialize(enableCollection: !kDebugMode);
   await NotificationService().initialize();
+  // Ensure Drift database is initialized early.
+  appDatabaseSingleton;
 
   // Validate critical integrations in release/profile validation builds.
   if (!kDebugMode) {

@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../../../core/db/app_database.dart';
 import '../domain/feed_video.dart';
 
 /// Cached playback metadata for one video (getPlaybackURLs result).
@@ -48,58 +47,35 @@ class FeedPlaybackCache {
   final Duration ttl;
   final int maxEntries;
 
-  static const String _prefsKey = 'feed_playback_cache';
-  static const Duration _saveDebounce = Duration(seconds: 2);
-
-  final Map<String, _CacheEntry> _memory = {};
-  bool _loaded = false;
-  Timer? _saveDebounceTimer;
-
-  Future<void> _loadFromDisk() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final json = prefs.getString(_prefsKey);
-      if (json == null || json.isEmpty) return;
-      final decoded = jsonDecode(json) as Map<String, dynamic>?;
-      if (decoded == null) return;
-      for (final entry in decoded.entries) {
-        final key = entry.key;
-        final value = _CacheEntry.fromJson(
-          (entry.value as Map<String, dynamic>?)?.cast<String, dynamic>(),
-        );
-        if (value != null) _memory[key] = value;
-      }
-    } catch (_) {
-      // Ignore corrupt cache
-    }
-  }
-
-  Future<void> _saveToDisk() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(
-        _memory.map((k, v) => MapEntry(k, v.toJson())),
-      );
-      await prefs.setString(_prefsKey, encoded);
-    } catch (_) {
-      // Best effort
-    }
-  }
+  static const String _namespace = 'feed_playback';
 
   /// Returns cached [FeedVideo] for [videoId] if present and not expired.
   /// Only playback URLs are from cache; other fields (username, caption, etc.)
   /// must be merged by the caller from the existing [FeedVideo] if needed.
   Future<FeedVideo?> get(String videoId) async {
-    await _loadFromDisk();
-    final entry = _memory[videoId];
+    final row = await appDatabaseSingleton.featureCacheDao.getEntry(
+      namespace: _namespace,
+      entryKey: videoId,
+    );
+    if (row == null || row.payload.isEmpty) return null;
+    final entry = _CacheEntry.fromJson(
+      (jsonDecode(row.payload) as Map<String, dynamic>?)
+          ?.cast<String, dynamic>(),
+    );
     if (entry == null) return null;
     final age = DateTime.now().millisecondsSinceEpoch - entry.tsMs;
     if (age > ttl.inMilliseconds) {
-      _memory.remove(videoId);
+      await appDatabaseSingleton.featureCacheDao.deleteEntry(
+        namespace: _namespace,
+        entryKey: videoId,
+      );
       return null;
     }
+    await appDatabaseSingleton.featureCacheDao.touch(
+      namespace: _namespace,
+      entryKey: videoId,
+      nowMs: DateTime.now().millisecondsSinceEpoch,
+    );
     return FeedVideo(
       id: videoId,
       hlsUrl: entry.hlsUrl,
@@ -112,34 +88,22 @@ class FeedPlaybackCache {
   /// Stores playback URLs for [videoId]. Evicts oldest entries if over [maxEntries].
   Future<void> put(FeedVideo video) async {
     if (!video.isResolved) return;
-    await _loadFromDisk();
-    _memory[video.id] = _CacheEntry(
+    final entry = _CacheEntry(
       hlsUrl: video.hlsUrl,
       thumbnailUrl: video.thumbnailUrl,
       vttUrl: video.vttUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
-    while (_memory.length > maxEntries) {
-      String? oldestKey;
-      int oldestTs = 0;
-      var first = true;
-      for (final e in _memory.entries) {
-        if (first || e.value.tsMs < oldestTs) {
-          oldestTs = e.value.tsMs;
-          oldestKey = e.key;
-          first = false;
-        }
-      }
-      if (oldestKey != null) _memory.remove(oldestKey);
-    }
-    _scheduleSaveToDisk();
-  }
-
-  void _scheduleSaveToDisk() {
-    _saveDebounceTimer?.cancel();
-    _saveDebounceTimer = Timer(_saveDebounce, () {
-      _saveDebounceTimer = null;
-      _saveToDisk();
-    });
+    await appDatabaseSingleton.featureCacheDao.putEntry(
+      namespace: _namespace,
+      entryKey: video.id,
+      payload: jsonEncode(entry.toJson()),
+      savedAtMs: entry.tsMs,
+      ttlMs: ttl.inMilliseconds,
+    );
+    await appDatabaseSingleton.featureCacheDao.pruneNamespace(
+      namespace: _namespace,
+      maxEntries: maxEntries,
+    );
   }
 }

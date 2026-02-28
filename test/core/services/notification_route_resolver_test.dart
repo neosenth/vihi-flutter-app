@@ -47,5 +47,14 @@ void main() {
 
       expect(route, isNull);
     });
+
+    test('returns null for malformed userId values', () {
+      final route = resolveNotificationRoute({
+        'type': 'chat',
+        'userId': '../etc/passwd',
+      });
+
+      expect(route, isNull);
+    });
   });
 }

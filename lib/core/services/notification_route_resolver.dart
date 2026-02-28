@@ -1,4 +1,5 @@
 import '../router/app_routes.dart';
+import '../util/route_id_sanitizer.dart';
 
 String? resolveNotificationRoute(Map<String, String> data) {
   if (data.isEmpty) return null;
@@ -6,8 +7,8 @@ String? resolveNotificationRoute(Map<String, String> data) {
   final type = (data['type'] ?? data['notification_type'] ?? '').toLowerCase();
   switch (type) {
     case 'chat':
-      final userId = data['userId'];
-      if (userId == null || userId.isEmpty) return null;
+      final userId = sanitizeRouteId(data['userId']);
+      if (userId == null) return null;
       final userName = data['userName'];
       final userAvatar = data['userAvatar'];
       String path = AppRoutes.chatWithUser(userId);
@@ -19,15 +20,16 @@ String? resolveNotificationRoute(Map<String, String> data) {
       }
       return path;
     case 'message':
-      final chatUserId =
-          data['userId'] ?? data['sender_id'] ?? data['senderId'];
-      if (chatUserId == null || chatUserId.isEmpty) return null;
+      final chatUserId = sanitizeRouteId(
+        data['userId'] ?? data['sender_id'] ?? data['senderId'],
+      );
+      if (chatUserId == null) return null;
       return AppRoutes.chatWithUser(chatUserId);
     case 'view_profile':
     case 'viewprofile':
     case 'profile':
-      final userId = data['userId'];
-      if (userId == null || userId.isEmpty) return null;
+      final userId = sanitizeRouteId(data['userId']);
+      if (userId == null) return null;
       return AppRoutes.viewProfileWithUser(userId);
     default:
       return null;
