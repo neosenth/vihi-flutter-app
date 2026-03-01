@@ -982,6 +982,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       final cacheDir = await getApplicationCacheDirectory();
       final sandboxRoots = [tempDir.path, cacheDir.path];
       if (composition.layers.isNotEmpty) {
+        if (!mounted) return;
         // Layer start/end times determine visibility at this instant via overlayLayerVisibleAt.
         // Export uses this single overlay frame for the full video; per-frame overlay would require native changes.
         final total = composition.totalDuration;

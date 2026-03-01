@@ -101,7 +101,7 @@ class ContactSupportScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: colorScheme.primary.withOpacity(0.08),
+                            color: colorScheme.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(80),
                           ),
                           child: Icon(
@@ -147,7 +147,7 @@ class ContactSupportScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: colorScheme.primary.withOpacity(0.08),
+                            color: colorScheme.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(80),
                           ),
                           child: Icon(
@@ -215,7 +215,7 @@ class ContactSupportScreen extends StatelessWidget {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: colorScheme.primary.withOpacity(0.08),
+                            color: colorScheme.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(80),
                           ),
                           child: Icon(

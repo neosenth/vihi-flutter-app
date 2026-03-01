@@ -163,7 +163,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: state.notifications.length + (state.isLoadingMore ? 1 : 0),
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         if (index >= state.notifications.length) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
@@ -519,7 +519,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
             cacheKey: mediaCacheKey(thumb),
             cacheManager: AppMediaCacheManager.instance,
             fit: BoxFit.cover,
-            placeholder: (_, __) => Container(
+            placeholder: (_, _) => Container(
               color: AppColors.border,
               alignment: Alignment.center,
               child: const Icon(
@@ -528,7 +528,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 size: 20,
               ),
             ),
-            errorWidget: (_, __, ___) => Container(
+            errorWidget: (_, _, _) => Container(
               color: AppColors.border,
               alignment: Alignment.center,
               child: const Icon(
@@ -596,6 +596,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     await ref.read(alertsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
     if (await _openActionDeepLink(item)) return;
+    if (!mounted) return;
 
     final targetType = item.target.type.trim().toLowerCase();
     if (targetType == 'job') {
@@ -654,7 +655,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           AppRoutes.chat,
           extra: {
             'conversationId': resourceId,
-            if (otherUserId != null) 'otherUserId': otherUserId,
+            'otherUserId': ?otherUserId,
           },
         );
         return true;
@@ -678,6 +679,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final bidId = (item.data['bid_id'] ?? '').trim();
     if (bidId.isEmpty) {
       await ref.read(alertsNotifierProvider.notifier).markAsRead(item.id);
+      if (!mounted) return;
       await _openJobFromNotification(context, item);
       return;
     }
@@ -916,6 +918,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       );
       if (routed) return;
     }
+    if (!mounted) return;
 
     switch (normalizedAction) {
       case 'OPEN_CHAT':
@@ -936,6 +939,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                       '')
                   .trim();
         if (userId.isNotEmpty) {
+          if (!mounted) return;
           context.push(AppRoutes.viewProfileWithUser(userId));
         }
         return;
@@ -964,8 +968,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     switch (normalizedAction) {
       case 'OPEN_CHAT':
         final conversationId = (item.data['conversation_id'] ?? '').trim();
-        if (conversationId.isNotEmpty)
+        if (conversationId.isNotEmpty) {
           return 'vihi://chat/conversation/$conversationId';
+        }
         return '';
       case 'OPEN_JOB':
         final jobId = (item.data['job_id'] ?? item.target.id).trim();
@@ -1029,7 +1034,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           AppRoutes.chat,
           extra: {
             'conversationId': resourceId,
-            if (otherUserId != null) 'otherUserId': otherUserId,
+            'otherUserId': ?otherUserId,
           },
         );
         return true;

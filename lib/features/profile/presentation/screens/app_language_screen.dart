@@ -81,7 +81,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                   horizontal: AppSpacing.pagePaddingHorizontal,
                 ),
                 itemCount: filtered.length,
-                separatorBuilder: (_, __) => const Divider(
+                separatorBuilder: (_, _) => const Divider(
                   height: 1,
                   thickness: 1,
                   color: _AppLanguageColors.divider,

@@ -640,11 +640,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
         if (video == null || !mounted) return;
 
         // Save to gallery and get AssetEntity so we can open the editor
-        final AssetEntity? asset = await PhotoManager.editor.saveVideo(
+        final AssetEntity asset = await PhotoManager.editor.saveVideo(
           File(video.path),
           title: 'vihi_${DateTime.now().millisecondsSinceEpoch}',
         );
-        if (!mounted || asset == null) return;
+        if (!mounted) return;
 
         await context.push(
           AppRoutes.editPost,

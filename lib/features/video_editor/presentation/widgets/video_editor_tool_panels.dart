@@ -286,7 +286,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: kTextOverlayFonts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final font = kTextOverlayFonts[index];
           final isSelected = _fontFamily == font.fontFamily;
@@ -320,7 +320,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _colors.length + (isBackground ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           if (isBackground && index == 0) {
             final isNone = _backgroundColor == 0;
@@ -377,7 +377,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: 2,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
@@ -408,7 +408,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: kTextStylePresets.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final preset = kTextStylePresets[index];
           final isSelected = _stylePresetId == preset.id;
@@ -1558,7 +1558,7 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   scrollDirection: Axis.horizontal,
                   itemCount: _drawingColors.length,
-                  separatorBuilder: (context, _) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final color = _drawingColors[index];
                     final isSelected = color == _activeColor;

@@ -164,7 +164,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: suggestions.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final s = suggestions[index];
           return ListTile(
@@ -321,7 +321,7 @@ class _UserTile extends StatelessWidget {
           cacheKey: mediaCacheKey(avatarUrl),
           cacheManager: AppMediaCacheManager.instance,
           fit: BoxFit.cover,
-          placeholder: (_, __) => const Icon(
+          placeholder: (_, _) => const Icon(
             Iconsax.user_copy,
             size: 28,
             color: AppColors.textSecondary,

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../data/create_post_audio_provider.dart';
 import '../../../video_editor/domain/video_editor_callbacks.dart';
 import '../../../video_editor/domain/video_editor_composition.dart';
@@ -48,6 +49,7 @@ class _CreatePostVideoEditorScreenState
 
   Future<void> _init() async {
     ref.read(videoExportProvider.notifier).reset();
+    ref.read(aiPostAnalysisProvider.notifier).reset();
     ref
         .read(createPostDraftProvider.notifier)
         .ensureDraft(asset: widget.asset, isTask: widget.isTask);
@@ -103,6 +105,7 @@ class _CreatePostVideoEditorScreenState
             .read(createPostDraftProvider.notifier)
             .setCompositionThumbnails(thumbnails);
       }
+      ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
       context.push(
         AppRoutes.exportAndAnalysisProgress,
         extra: {'asset': widget.asset, 'isTask': widget.isTask},
@@ -118,6 +121,7 @@ class _CreatePostVideoEditorScreenState
     await ref
         .read(createPostDraftProvider.notifier)
         .discardDraftAndCleanupEverything();
+    ref.read(aiPostAnalysisProvider.notifier).cancel();
     if (!mounted) return;
     context.pop();
   }

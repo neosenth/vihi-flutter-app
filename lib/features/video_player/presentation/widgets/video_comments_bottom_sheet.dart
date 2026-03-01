@@ -29,6 +29,7 @@ void showVideoCommentsBottomSheet(
   String? currentUserAvatarUrl,
   Future<List<VideoComment>> Function(String videoId)? fetchComments,
   Future<List<VideoComment>> Function(String commentId)? fetchReplies,
+  Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount,
   Future<void> Function(
     String videoId,
     String text, {
@@ -57,6 +58,7 @@ void showVideoCommentsBottomSheet(
       currentUserAvatarUrl: currentUserAvatarUrl,
       fetchComments: fetchComments,
       fetchReplies: fetchReplies,
+      fetchAuthoritativeCommentCount: fetchAuthoritativeCommentCount,
       postComment: postComment,
       updateComment: updateComment,
       deleteComment: deleteComment,
@@ -78,6 +80,7 @@ class VideoCommentsBottomSheet extends StatefulWidget {
     this.currentUserAvatarUrl,
     this.fetchComments,
     this.fetchReplies,
+    this.fetchAuthoritativeCommentCount,
     this.postComment,
     this.updateComment,
     this.deleteComment,
@@ -92,6 +95,7 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   final String? currentUserAvatarUrl;
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
   final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
+  final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
   final Future<void> Function(
     String videoId,
     String text, {
@@ -145,9 +149,18 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       }
       try {
         final list = await widget.fetchComments!(widget.videoId);
+        int? authoritativeCount;
+        if (widget.fetchAuthoritativeCommentCount != null) {
+          authoritativeCount = await widget.fetchAuthoritativeCommentCount!(
+            widget.videoId,
+          );
+        }
         if (mounted) {
           setState(() {
             _comments = list;
+            if (authoritativeCount != null) {
+              _authoritativeCommentCount = authoritativeCount;
+            }
           });
 
           // Re-fetch replies for already expanded comments

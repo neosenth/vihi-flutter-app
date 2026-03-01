@@ -121,6 +121,10 @@ class PermissionService {
     }
   }
 
+  static Future<PermissionStatus> getStatus(PermissionKind kind) async {
+    return await _statusForKind(kind) ?? PermissionStatus.denied;
+  }
+
   static Future<bool> _requestSystemPermission(
     BuildContext context,
     PermissionKind kind,

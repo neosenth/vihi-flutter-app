@@ -85,10 +85,17 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> _bootstrap() async {
-    await _hydrateFromCache();
-    await refresh();
-    await _fetchUnreadCount();
-    _startStream();
+    try {
+      await _hydrateFromCache();
+      await refresh();
+      await _fetchUnreadCount();
+      _startStream();
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AlertsStream] bootstrap error: $e');
+      }
+      state = state.copyWith(isLoading: false, error: 'Alerts unavailable');
+    }
   }
 
   Future<void> _hydrateFromCache() async {
@@ -296,25 +303,39 @@ class AlertsNotifier extends Notifier<AlertsState> {
   void _startStream() {
     _streamSub?.cancel();
     _streamRetryTimer?.cancel();
-    _streamSub = _repo.streamNotifications().listen(
-      (notifItem) {
-        _streamRetryCount = 0;
-        state = state.copyWith(streamConnected: true);
-        _applyStreamNotification(notifItem);
-      },
-      onError: (Object e, StackTrace st) {
-        if (kDebugMode) {
-          debugPrint('[AlertsStream] error: $e');
-        }
-        state = state.copyWith(streamConnected: false);
-        _scheduleStreamRetry();
-      },
-      onDone: () {
-        state = state.copyWith(streamConnected: false);
-        _scheduleStreamRetry();
-      },
-      cancelOnError: false,
-    );
+    try {
+      _streamSub = _repo.streamNotifications().listen(
+        (notifItem) {
+          _streamRetryCount = 0;
+          state = state.copyWith(streamConnected: true);
+          try {
+            _applyStreamNotification(notifItem);
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint('[AlertsStream] apply error: $e');
+            }
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          if (kDebugMode) {
+            debugPrint('[AlertsStream] error: $e');
+          }
+          state = state.copyWith(streamConnected: false);
+          _scheduleStreamRetry();
+        },
+        onDone: () {
+          state = state.copyWith(streamConnected: false);
+          _scheduleStreamRetry();
+        },
+        cancelOnError: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AlertsStream] start error: $e');
+      }
+      state = state.copyWith(streamConnected: false);
+      _scheduleStreamRetry();
+    }
   }
 
   void _scheduleStreamRetry() {
@@ -324,8 +345,14 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamRetryCount++;
     final waitSeconds = _streamRetryCount > 5 ? 30 : (1 << _streamRetryCount);
     _streamRetryTimer = Timer(Duration(seconds: waitSeconds), () async {
-      await _fetchUnreadCount();
-      _startStream();
+      try {
+        await _fetchUnreadCount();
+        _startStream();
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[AlertsStream] retry error: $e');
+        }
+      }
     });
   }
 

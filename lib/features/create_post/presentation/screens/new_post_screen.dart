@@ -19,6 +19,8 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
+import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
@@ -72,9 +74,18 @@ class NewPostScreen extends ConsumerStatefulWidget {
 }
 
 class _NewPostScreenState extends ConsumerState<NewPostScreen> {
+  static const _aiFlowFlagKey = 'AI_JOB_POST_FLOW_ENABLED';
+
   late final MentionTextEditingController _descriptionController;
+  final TextEditingController _titleController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _estimatedAmountController =
+      TextEditingController();
+  final TextEditingController _currencyController = TextEditingController(
+    text: 'INR',
+  );
+  final TextEditingController _tagsController = TextEditingController();
+  final TextEditingController _estimatedDurationController =
       TextEditingController();
   final FocusNode _descriptionFocusNode = FocusNode();
 
@@ -93,6 +104,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   bool _allowPop = false;
   bool _autoLocationAttempted = false;
   bool _locationPromptShown = false;
+  bool _aiFillStarted = false;
+  bool _aiFailureNoticeShown = false;
+  final Set<String> _editedFields = <String>{};
 
   Future<void> _backCleanupIfExporting() async {
     if (_allowPop) return;
@@ -185,6 +199,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     // Listen for mentions/hashtags
     _descriptionController.addListener(_onTextChanged);
+    _titleController.addListener(() => _markEdited('title'));
+    _estimatedAmountController.addListener(
+      () => _markEdited('estimatedAmount'),
+    );
+    _currencyController.addListener(() => _markEdited('currency'));
+    _tagsController.addListener(() => _markEdited('tags'));
+    _estimatedDurationController.addListener(() => _markEdited('duration'));
 
     // Hydrate from draft session (if available).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -209,7 +230,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   @override
   void dispose() {
     _descriptionController.dispose();
+    _titleController.dispose();
     _locationController.dispose();
+    _currencyController.dispose();
+    _tagsController.dispose();
+    _estimatedDurationController.dispose();
     _descriptionFocusNode.dispose();
     _removeOverlay();
     _debounce?.cancel();
@@ -217,6 +242,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _onTextChanged() {
+    _markEdited('description');
     ref
         .read(createPostDraftProvider.notifier)
         .updateDetails(descriptionText: _descriptionController.text);
@@ -224,6 +250,54 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _debounce = Timer(const Duration(milliseconds: 300), () {
       _handleMentions();
     });
+  }
+
+  bool get _aiFlowEnabled {
+    final value = (dotenv.env[_aiFlowFlagKey] ?? '').trim().toLowerCase();
+    return value == '1' || value == 'true' || value == 'yes';
+  }
+
+  void _markEdited(String field) {
+    _editedFields.add(field);
+  }
+
+  Future<void> _animateAiAutofill(AiPostAnalysisData data) async {
+    if (!mounted || _aiFillStarted || !data.hasContent) return;
+    _aiFillStarted = true;
+
+    Future<void> applyField(
+      String key,
+      String value,
+      TextEditingController controller,
+    ) async {
+      if (!mounted || value.trim().isEmpty) return;
+      if (_editedFields.contains(key)) return;
+      controller.text = value.trim();
+      await Future.delayed(const Duration(milliseconds: 180));
+    }
+
+    await applyField('title', data.title, _titleController);
+    await applyField('description', data.description, _descriptionController);
+    await applyField(
+      'estimatedAmount',
+      data.estimatedAmount,
+      _estimatedAmountController,
+    );
+    await applyField('currency', data.currency, _currencyController);
+    await applyField(
+      'duration',
+      data.estimatedDuration,
+      _estimatedDurationController,
+    );
+    if (!_editedFields.contains('urgency') && data.urgency.isNotEmpty) {
+      setState(() {
+        _selectedUrgency = data.urgency;
+      });
+      await Future.delayed(const Duration(milliseconds: 180));
+    }
+    if (!_editedFields.contains('tags') && data.tags.isNotEmpty) {
+      _tagsController.text = data.tags.join(', ');
+    }
   }
 
   void _handleMentions() {
@@ -477,6 +551,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   // AI Description Generation
   void _generateAIDescription() async {
+    final ai = ref.read(aiPostAnalysisProvider);
+    if (widget.isTask &&
+        _aiFlowEnabled &&
+        ai.phase == AiAnalysisPhase.succeeded &&
+        ai.data != null) {
+      await _animateAiAutofill(ai.data!);
+      return;
+    }
+
     setState(() {
       _isGeneratingDescription = true;
     });
@@ -529,6 +612,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
     final isDescriptionFirst = widget.isDescriptionFirstMode;
+    final aiState = ref.watch(aiPostAnalysisProvider);
 
     // When export completes in description-first step, show a frame from the
     // exported video so the thumbnail reflects the user's edits (trim, crop, filters).
@@ -537,6 +621,24 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         final wasExporting = prev?.isExporting ?? false;
         if (wasExporting && !next.isExporting && next.processedFile != null) {
           unawaited(_replacePreviewWithEditedThumbnail(next.processedFile!));
+        }
+      });
+    }
+
+    if (isDescriptionFirst && widget.isTask && _aiFlowEnabled) {
+      ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
+        if (!mounted) return;
+        if (next.phase == AiAnalysisPhase.succeeded && next.data != null) {
+          unawaited(_animateAiAutofill(next.data!));
+        }
+        if ((next.phase == AiAnalysisPhase.failed ||
+                next.phase == AiAnalysisPhase.cancelled) &&
+            next.warning != null &&
+            !_aiFailureNoticeShown) {
+          _aiFailureNoticeShown = true;
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(next.warning!)));
         }
       });
     }
@@ -576,6 +678,34 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                 ),
                 child: Column(
                   children: [
+                    if (isDescriptionFirst && widget.isTask && _aiFlowEnabled)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: aiState.phase == AiAnalysisPhase.succeeded
+                                ? Colors.green.withValues(alpha: 0.12)
+                                : (aiState.warning != null
+                                      ? Colors.orange.withValues(alpha: 0.12)
+                                      : Colors.blue.withValues(alpha: 0.10)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            aiState.phase == AiAnalysisPhase.succeeded
+                                ? 'AI suggestions applied. You can edit everything before posting.'
+                                : (aiState.warning ??
+                                      'AI is preparing suggestions for this job post.'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: aiState.phase == AiAnalysisPhase.succeeded
+                                  ? Colors.green.shade800
+                                  : Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
                     // Export progress (description-first step only). Isolated in Consumer
                     // so progress updates don't rebuild the thumbnail and cause flashing.
                     if (isDescriptionFirst)
@@ -876,6 +1006,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 24),
 
+                    if (widget.isTask) ...[
+                      VihiTextField(
+                        controller: _titleController,
+                        enabled: !isUploading,
+                        decoration: VihiInputDecorations.standard(
+                          context,
+                          hintText: 'Job title',
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
                     // Description with pencil icon
                     Stack(
                       clipBehavior: Clip.none,
@@ -890,7 +1032,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             enabled: !isUploading,
                             decoration: VihiInputDecorations.standard(
                               context,
-                              labelText: 'Description(AI Generated)',
+                              labelText: widget.isTask
+                                  ? 'Description'
+                                  : 'Description',
                               hintText: 'Description',
                               alignLabelWithHint: true,
                             ),
@@ -992,6 +1136,39 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         ),
                       ),
 
+                      const SizedBox(height: 16),
+
+                      VihiTextField(
+                        controller: _currencyController,
+                        enabled: !isUploading,
+                        decoration: VihiInputDecorations.standard(
+                          context,
+                          hintText: 'Currency (e.g. INR)',
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      VihiTextField(
+                        controller: _tagsController,
+                        enabled: !isUploading,
+                        decoration: VihiInputDecorations.standard(
+                          context,
+                          hintText: 'Tags (comma separated)',
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      VihiTextField(
+                        controller: _estimatedDurationController,
+                        enabled: !isUploading,
+                        decoration: VihiInputDecorations.standard(
+                          context,
+                          hintText: 'Estimated duration',
+                        ),
+                      ),
+
                       const SizedBox(height: 24),
 
                       // Choose Urgency
@@ -1018,8 +1195,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             value: 'urgent',
                             color: const Color(0xFFFF4444),
                             isSelected: _selectedUrgency == 'urgent',
-                            onTap: () =>
-                                setState(() => _selectedUrgency = 'urgent'),
+                            onTap: () {
+                              _markEdited('urgency');
+                              setState(() => _selectedUrgency = 'urgent');
+                            },
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
@@ -1028,9 +1207,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             value: 'high_priority',
                             color: const Color(0xFF00BCD4),
                             isSelected: _selectedUrgency == 'high_priority',
-                            onTap: () => setState(
-                              () => _selectedUrgency = 'high_priority',
-                            ),
+                            onTap: () {
+                              _markEdited('urgency');
+                              setState(
+                                () => _selectedUrgency = 'high_priority',
+                              );
+                            },
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
@@ -1039,8 +1221,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             value: 'custom',
                             color: AppColors.primary,
                             isSelected: _selectedUrgency == 'custom',
-                            onTap: () =>
-                                setState(() => _selectedUrgency = 'custom'),
+                            onTap: () {
+                              _markEdited('urgency');
+                              setState(() => _selectedUrgency = 'custom');
+                            },
                           ),
                         ],
                       ),
@@ -1148,11 +1332,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _handlePost(String username) async {
+    final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
     if (description.isEmpty) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Please add a description')));
+      return;
+    }
+    if (widget.isTask && title.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please add a job title.')));
       return;
     }
 
@@ -1164,6 +1355,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .where((s) => s.isNotEmpty)
         .toSet()
         .toList(growable: false);
+    final manualTags = _tagsController.text
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    final allTags = {...hashtags, ...manualTags}.toList(growable: false);
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
@@ -1209,12 +1407,14 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .createPost(
           file: fileToUpload,
           thumbnailFile: thumbToUpload,
-          description: description,
+          description: widget.isTask && title.isNotEmpty
+              ? '$title\n$description'
+              : description,
           locationName: locationName,
           latitude: latitude,
           longitude: longitude,
           placeId: placeId,
-          hashtags: hashtags,
+          hashtags: allTags,
           mentions: _selectedMentions,
           estimatedAmount: widget.isTask
               ? _estimatedAmountController.text.trim()

@@ -142,7 +142,7 @@ class _VideoGridCell extends StatelessWidget {
                 cacheKey: mediaCacheKey(thumbnailUrl!),
                 cacheManager: AppMediaCacheManager.instance,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Container(
+                placeholder: (_, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,
@@ -150,7 +150,7 @@ class _VideoGridCell extends StatelessWidget {
                     color: Colors.white54,
                   ),
                 ),
-                errorWidget: (_, __, _) => Container(
+                errorWidget: (_, _, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,

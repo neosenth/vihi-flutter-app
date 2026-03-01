@@ -10,7 +10,6 @@ import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -1786,7 +1785,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     height: 1,
                     indent: 20,
                     endIndent: 20,
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                   ),
                   _buildDocumentOption(
                     title: 'Choose photo or video',
@@ -1871,6 +1870,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // Handle previewable media
     if (previewableMedia.isNotEmpty) {
+      if (!mounted) return;
       final previewResult = await context.push(
         AppRoutes.mediaPreview,
         extra: {
@@ -2078,9 +2078,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showHappyCodeDialog() {
+    final rootContext = context;
     showDialog(
       context: context,
-      builder: (context) => HappyCodeDialog(
+      builder: (_) => HappyCodeDialog(
         onSuccess: () async {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
@@ -2088,8 +2089,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .read(jobRepositoryProvider)
                 .completeJob(jobId);
             if (!mounted) return;
+            if (!rootContext.mounted) return;
             if (!result.isSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              ScaffoldMessenger.of(rootContext).showSnackBar(
                 SnackBar(
                   content: Text(result.error ?? 'Failed to complete job'),
                 ),
@@ -2171,6 +2173,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         contentType: contentType,
         isVideo: isVideo,
       );
+      if (!mounted) return;
       if (upload.error != null || upload.mediaUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2195,6 +2198,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           photoUrls: photoUrls,
           videoUrls: videoUrls,
         );
+    if (!mounted) return;
     if (!result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result.error ?? 'Failed to submit rating')),
@@ -2261,11 +2265,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showCancelJobBottomSheet() {
+    final rootContext = context;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CancelJobBottomSheet(
+      builder: (_) => CancelJobBottomSheet(
         onCancelJob: (reason) {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
@@ -2274,13 +2279,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .cancelHiring(jobId, reason: reason)
                 .then((result) {
                   if (!mounted) return;
+                  if (!rootContext.mounted) return;
                   ref.invalidate(jobDetailProvider(jobId));
                   ref.invalidate(jobBidsProvider(jobId));
                   ref.invalidate(myBidsProvider);
                   ref.invalidate(bidQuotaProvider);
                   setState(() => _isHired = false);
                   AppSnackbar.show(
-                    context,
+                    rootContext,
                     message: result.isSuccess
                         ? 'Job cancelled successfully'
                         : (result.error ?? 'Failed to cancel hiring'),
@@ -2288,7 +2294,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 });
           } else {
             setState(() => _isHired = false);
-            AppSnackbar.show(context, message: 'Job cancelled successfully');
+            AppSnackbar.show(rootContext, message: 'Job cancelled successfully');
           }
         },
       ),

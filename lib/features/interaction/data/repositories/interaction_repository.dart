@@ -55,6 +55,17 @@ class VideoInteractionStateResult {
   final bool hasCommented;
 }
 
+/// Result of deleting a comment.
+class DeleteCommentResult {
+  const DeleteCommentResult({
+    required this.commentCount,
+    required this.countDelta,
+  });
+
+  final int commentCount;
+  final int countDelta;
+}
+
 /// Repository for InteractionService (like, bookmark, share, comments).
 class InteractionRepository {
   InteractionRepository(this._transport);
@@ -277,12 +288,19 @@ class InteractionRepository {
   }
 
   /// Delete a comment.
-  Future<InteractionResult<void>> deleteComment(String commentId) async {
+  Future<InteractionResult<DeleteCommentResult>> deleteComment(
+    String commentId,
+  ) async {
     try {
-      await _client.deleteComment(
+      final response = await _client.deleteComment(
         iv1.DeleteCommentRequest(commentId: commentId),
       );
-      return InteractionResult.success(null);
+      return InteractionResult.success(
+        DeleteCommentResult(
+          commentCount: response.commentCount.toInt(),
+          countDelta: response.countDelta.toInt(),
+        ),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
