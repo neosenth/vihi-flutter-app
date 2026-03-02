@@ -38,6 +38,7 @@ import '../widgets/chat_input_widgets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/dialogs/cancel_job_bottom_sheet.dart';
 import '../widgets/dialogs/happy_code_dialog.dart';
+import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../widgets/dialogs/hire_dialog.dart';
 import '../widgets/dialogs/job_details_dialog.dart';
 import '../widgets/dialogs/job_offer_dialog.dart';
@@ -2278,9 +2279,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     BlockDialog.show(
       context,
       onBlock: () {
-        ref.read(inboxStateNotifierProvider.notifier).refresh();
-        context.pop(); // Go back from chat
-        AppSnackbar.show(context, message: 'User blocked');
+        final otherId = widget.otherUserId?.trim();
+        if (otherId == null || otherId.isEmpty) {
+          AppSnackbar.show(context, message: 'Unable to block user');
+          return;
+        }
+        ref
+            .read(onboardingRepositoryProvider)
+            .blockUser(otherId)
+            .then((result) {
+          ref.read(inboxStateNotifierProvider.notifier).refresh();
+          context.pop(); // Go back from chat
+          AppSnackbar.show(
+            context,
+            message: result.isSuccess
+                ? 'User blocked'
+                : (result.error ?? 'Failed to block user'),
+          );
+        });
       },
     );
   }
