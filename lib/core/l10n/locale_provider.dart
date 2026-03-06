@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../db/app_database.dart';
 
 const _localeKey = 'app_locale';
 
@@ -151,8 +152,10 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
   @override
   Future<LocaleState> build() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final code = prefs.getString(_localeKey);
+      final row = await appDatabaseSingleton.preferencesDao.getEntry(
+        _localeKey,
+      );
+      final code = row?.stringValue;
       if (code != null && supportedLocales.any((l) => l.languageCode == code)) {
         return LocaleState(locale: Locale(code), isLoading: false);
       }
@@ -164,8 +167,10 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
     if (!supportedLocales.contains(locale)) return;
     state = AsyncValue.data(state.value!.copyWith(locale: locale));
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_localeKey, locale.languageCode);
+      await appDatabaseSingleton.preferencesDao.setString(
+        _localeKey,
+        locale.languageCode,
+      );
     } catch (_) {}
   }
 

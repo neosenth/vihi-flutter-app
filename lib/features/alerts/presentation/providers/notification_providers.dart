@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/cache_key_builder.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
 
 enum AlertsFilter { all, bids, likes, comments }
@@ -80,9 +85,61 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> _bootstrap() async {
-    await refresh();
-    await _fetchUnreadCount();
-    _startStream();
+    try {
+      await _hydrateFromCache();
+      await refresh();
+      await _fetchUnreadCount();
+      _startStream();
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AlertsStream] bootstrap error: $e');
+      }
+      state = state.copyWith(isLoading: false, error: 'Alerts unavailable');
+    }
+  }
+
+  Future<void> _hydrateFromCache() async {
+    final auth = await ref.read(authStateProvider.future);
+    final userScope = auth.user?.id ?? 'anonymous';
+    final policy = ApiCachePolicies.alertsList;
+    final cacheKey = buildApiCacheKey(
+      namespace: policy.namespace,
+      userScope: userScope,
+      args: {'filter': state.filter.name, 'page': 1},
+    );
+    final cached = await ref
+        .read(sqliteApiCacheServiceProvider)
+        .get<AlertsState>(
+          cacheKey: cacheKey,
+          namespace: policy.namespace,
+          userScope: userScope,
+          decode: (json) {
+            final notifications =
+                (json['notifications'] as List<dynamic>? ?? const [])
+                    .whereType<String>()
+                    .map(decodeNotificationFromCache)
+                    .toList(growable: false);
+            return AlertsState(
+              filter: state.filter,
+              notifications: notifications,
+              page: 2,
+              hasMore: true,
+              isLoading: false,
+              isLoadingMore: false,
+              unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
+            );
+          },
+        );
+    if (cached == null || cached.value.notifications.isEmpty) return;
+    state = state.copyWith(
+      notifications: cached.value.notifications,
+      page: 2,
+      hasMore: true,
+      unreadCount: cached.value.unreadCount,
+      isLoading: false,
+      isLoadingMore: false,
+      clearError: true,
+    );
   }
 
   Future<void> setFilter(AlertsFilter filter) async {
@@ -198,6 +255,36 @@ class AlertsNotifier extends Notifier<AlertsState> {
       unreadCount: response.unreadCount,
       clearError: true,
     );
+    if (replace && page == 1) {
+      unawaited(_persistCurrentPage());
+    }
+  }
+
+  Future<void> _persistCurrentPage() async {
+    final auth = await ref.read(authStateProvider.future);
+    final userScope = auth.user?.id ?? 'anonymous';
+    final policy = ApiCachePolicies.alertsList;
+    final cacheKey = buildApiCacheKey(
+      namespace: policy.namespace,
+      userScope: userScope,
+      args: {'filter': state.filter.name, 'page': 1},
+    );
+    await ref
+        .read(sqliteApiCacheServiceProvider)
+        .put(
+          cacheKey: cacheKey,
+          namespace: policy.namespace,
+          userScope: userScope,
+          ttl: policy.ttl,
+          version: policy.version,
+          payload: {
+            'notifications': state.notifications
+                .take(120)
+                .map(encodeNotificationForCache)
+                .toList(growable: false),
+            'unreadCount': state.unreadCount,
+          },
+        );
   }
 
   Future<void> _fetchUnreadCount() async {
@@ -216,25 +303,39 @@ class AlertsNotifier extends Notifier<AlertsState> {
   void _startStream() {
     _streamSub?.cancel();
     _streamRetryTimer?.cancel();
-    _streamSub = _repo.streamNotifications().listen(
-      (notifItem) {
-        _streamRetryCount = 0;
-        state = state.copyWith(streamConnected: true);
-        _applyStreamNotification(notifItem);
-      },
-      onError: (Object e, StackTrace st) {
-        if (kDebugMode) {
-          debugPrint('[AlertsStream] error: $e');
-        }
-        state = state.copyWith(streamConnected: false);
-        _scheduleStreamRetry();
-      },
-      onDone: () {
-        state = state.copyWith(streamConnected: false);
-        _scheduleStreamRetry();
-      },
-      cancelOnError: false,
-    );
+    try {
+      _streamSub = _repo.streamNotifications().listen(
+        (notifItem) {
+          _streamRetryCount = 0;
+          state = state.copyWith(streamConnected: true);
+          try {
+            _applyStreamNotification(notifItem);
+          } catch (e) {
+            if (kDebugMode) {
+              debugPrint('[AlertsStream] apply error: $e');
+            }
+          }
+        },
+        onError: (Object e, StackTrace st) {
+          if (kDebugMode) {
+            debugPrint('[AlertsStream] error: $e');
+          }
+          state = state.copyWith(streamConnected: false);
+          _scheduleStreamRetry();
+        },
+        onDone: () {
+          state = state.copyWith(streamConnected: false);
+          _scheduleStreamRetry();
+        },
+        cancelOnError: false,
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[AlertsStream] start error: $e');
+      }
+      state = state.copyWith(streamConnected: false);
+      _scheduleStreamRetry();
+    }
   }
 
   void _scheduleStreamRetry() {
@@ -244,8 +345,14 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamRetryCount++;
     final waitSeconds = _streamRetryCount > 5 ? 30 : (1 << _streamRetryCount);
     _streamRetryTimer = Timer(Duration(seconds: waitSeconds), () async {
-      await _fetchUnreadCount();
-      _startStream();
+      try {
+        await _fetchUnreadCount();
+        _startStream();
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[AlertsStream] retry error: $e');
+        }
+      }
     });
   }
 

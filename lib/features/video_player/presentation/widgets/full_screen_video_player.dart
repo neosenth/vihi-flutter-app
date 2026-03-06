@@ -44,6 +44,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.onReport,
     this.fetchComments,
     this.fetchReplies,
+    this.fetchAuthoritativeCommentCount,
     this.postComment,
     this.updateComment,
     this.deleteComment,
@@ -86,6 +87,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
 
   /// When set, comment sheet loads replies from API.
   final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
+
+  /// When set, comment sheet refreshes authoritative visible comment count.
+  final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
 
   /// When set, comment sheet can post new comments. Sheet may pass [currentCommentCount] for correct local count.
   final Future<void> Function(
@@ -218,6 +222,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     FeedVideo video, {
     Future<List<VideoComment>> Function(String)? fetchComments,
     Future<List<VideoComment>> Function(String)? fetchReplies,
+    Future<int?> Function(String)? fetchAuthoritativeCommentCount,
     Future<void> Function(
       String,
       String, {
@@ -237,11 +242,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     showVideoCommentsBottomSheet(
       context,
       videoId: video.id,
+      initialCommentCount: video.commentCount,
       currentUsername: currentUsername ?? widget.currentUsername,
       currentUserId: userId,
       currentUserAvatarUrl: avatarUrl,
       fetchComments: fetchComments ?? widget.fetchComments,
       fetchReplies: fetchReplies ?? widget.fetchReplies,
+      fetchAuthoritativeCommentCount:
+          fetchAuthoritativeCommentCount ??
+          widget.fetchAuthoritativeCommentCount,
       postComment: postComment ?? widget.postComment,
       updateComment: updateComment ?? widget.updateComment,
       deleteComment: deleteComment ?? widget.deleteComment,
@@ -327,6 +336,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         widget.fetchComments ?? interactionCallbacks?.fetchComments;
     final effectiveFetchReplies =
         widget.fetchReplies ?? interactionCallbacks?.fetchReplies;
+    final effectiveFetchAuthoritativeCommentCount =
+        widget.fetchAuthoritativeCommentCount ??
+        interactionCallbacks?.fetchAuthoritativeCommentCount;
     final effectivePostComment =
         widget.postComment ?? interactionCallbacks?.postComment;
     final effectiveUpdateComment =
@@ -374,6 +386,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 effectiveOnSave: effectiveOnSave,
                 effectiveFetchComments: effectiveFetchComments,
                 effectiveFetchReplies: effectiveFetchReplies,
+                effectiveFetchAuthoritativeCommentCount:
+                    effectiveFetchAuthoritativeCommentCount,
                 effectivePostComment: effectivePostComment,
                 effectiveUpdateComment: effectiveUpdateComment,
                 effectiveDeleteComment: effectiveDeleteComment,
@@ -414,6 +428,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 currentVideo,
                 fetchComments: effectiveFetchComments,
                 fetchReplies: effectiveFetchReplies,
+                fetchAuthoritativeCommentCount:
+                    effectiveFetchAuthoritativeCommentCount,
                 postComment: effectivePostComment,
                 updateComment: effectiveUpdateComment,
                 deleteComment: effectiveDeleteComment,
@@ -441,6 +457,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required Future<List<VideoComment>> Function(String)?
     effectiveFetchComments,
     required Future<List<VideoComment>> Function(String)? effectiveFetchReplies,
+    required Future<int?> Function(String)?
+    effectiveFetchAuthoritativeCommentCount,
     required Future<void> Function(
       String,
       String, {
@@ -495,6 +513,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             video,
             fetchComments: effectiveFetchComments,
             fetchReplies: effectiveFetchReplies,
+            fetchAuthoritativeCommentCount:
+                effectiveFetchAuthoritativeCommentCount,
             postComment: effectivePostComment,
             updateComment: effectiveUpdateComment,
             deleteComment: effectiveDeleteComment,
@@ -951,7 +971,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           context.push('${AppRoutes.inbox}?shareVideoId=${video.id}');
         },
         onShareToApps: () async {
-          await Share.shareUri(Uri.parse(videoUrl));
+          await SharePlus.instance.share(ShareParams(uri: Uri.parse(videoUrl)));
         },
       ),
     );
@@ -1390,7 +1410,9 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                         uri,
                         mode: LaunchMode.externalApplication,
                       )) {
-                        await Share.shareUri(Uri.parse(widget.videoUrl));
+                        await SharePlus.instance.share(
+                          ShareParams(uri: Uri.parse(widget.videoUrl)),
+                        );
                       }
                     },
                   ),

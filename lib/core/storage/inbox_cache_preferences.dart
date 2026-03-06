@@ -1,13 +1,14 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import '../db/app_database.dart';
 
 /// Persists a minimal inbox snapshot for cold-start (show last list while API loads).
 /// Clear on logout.
 class InboxCachePreferences {
   InboxCachePreferences._();
 
-  static const String _key = 'inbox_cache';
+  static const String _namespace = 'inbox_snapshot';
+  static const String _key = 'main';
   static const int _maxItems = 50;
   static const int _maxJsonBytes = 200 * 1024;
 
@@ -17,14 +18,21 @@ class InboxCachePreferences {
     final trimmed = items.take(_maxItems).toList();
     final json = jsonEncode(trimmed);
     if (json.length > _maxJsonBytes) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, json);
+    await appDatabaseSingleton.featureCacheDao.putEntry(
+      namespace: _namespace,
+      entryKey: _key,
+      payload: json,
+      savedAtMs: DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   /// Returns the saved list or null if missing/invalid.
   static Future<List<Map<String, dynamic>>?> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final json = prefs.getString(_key);
+    final row = await appDatabaseSingleton.featureCacheDao.getEntry(
+      namespace: _namespace,
+      entryKey: _key,
+    );
+    final json = row?.payload;
     if (json == null || json.isEmpty) return null;
     try {
       final decoded = jsonDecode(json) as List<dynamic>;
@@ -38,7 +46,9 @@ class InboxCachePreferences {
 
   /// Call on logout so next user doesn't see previous inbox.
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    await appDatabaseSingleton.featureCacheDao.deleteEntry(
+      namespace: _namespace,
+      entryKey: _key,
+    );
   }
 }

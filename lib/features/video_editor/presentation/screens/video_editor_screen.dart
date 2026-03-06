@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:go_router/go_router.dart';
@@ -44,6 +45,8 @@ class VideoEditorScreen extends ConsumerStatefulWidget {
 
 class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     with SingleTickerProviderStateMixin {
+  static const Duration _timelineDragSeekInterval = Duration(milliseconds: 33);
+
   VideoPlayerController? _controller;
   String? _controllerVideoPath;
   final ValueNotifier<Duration> _currentPosition = ValueNotifier(Duration.zero);
@@ -73,8 +76,19 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _isTogglingPlayback = false;
   bool _isSeeking = false;
   Duration? _pendingSeek;
+  Timer? _timelineDragSeekTimer;
+  Duration? _pendingTimelineDragSeek;
+  Duration? _latestTimelineDragSeekRequest;
+  bool _isTimelineDragging = false;
+  bool _didPushImmediateTimelineSeekInDrag = false;
   bool _isBoundaryCorrectingSeek =
       false; // prevents infinite loop in _onControllerUpdate
+  bool _isExportFlowBusy = false;
+  bool _isPreparingDialogVisible = false;
+  bool _allowExitPop = false;
+  bool _exitFlowActive = false;
+  bool _intentionalExitInProgress = false;
+  Object? _activeExportSessionToken;
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -199,6 +213,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _snapController.dispose();
     _controller?.removeListener(_onControllerUpdate);
     _controller?.dispose();
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
     _controller = null;
     _currentPosition.dispose();
     super.dispose();
@@ -675,6 +691,61 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     );
   }
 
+  void _scheduleTimelineDragSeekFlush() {
+    if (_timelineDragSeekTimer?.isActive ?? false) return;
+    _timelineDragSeekTimer = Timer(_timelineDragSeekInterval, () {
+      _timelineDragSeekTimer = null;
+      final target = _pendingTimelineDragSeek;
+      _pendingTimelineDragSeek = null;
+      if (target != null) {
+        _onSeek(target);
+      }
+      if (_isTimelineDragging && _pendingTimelineDragSeek != null) {
+        _scheduleTimelineDragSeekFlush();
+      }
+    });
+  }
+
+  void _onTimelineSeek(Duration position) {
+    _latestTimelineDragSeekRequest = position;
+    if (!_isTimelineDragging) {
+      _onSeek(position);
+      return;
+    }
+    if (!_didPushImmediateTimelineSeekInDrag) {
+      _didPushImmediateTimelineSeekInDrag = true;
+      _onSeek(position);
+      return;
+    }
+    _pendingTimelineDragSeek = position;
+    _scheduleTimelineDragSeekFlush();
+  }
+
+  void _onTimelineScrollStart() {
+    _isTimelineDragging = true;
+    _didPushImmediateTimelineSeekInDrag = false;
+    _latestTimelineDragSeekRequest = null;
+    _pendingTimelineDragSeek = null;
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
+    if (_controller?.value.isPlaying == true) {
+      _controller?.pause();
+    }
+  }
+
+  void _onTimelineScrollEnd() {
+    _isTimelineDragging = false;
+    _timelineDragSeekTimer?.cancel();
+    _timelineDragSeekTimer = null;
+    _pendingTimelineDragSeek = null;
+    final target = _latestTimelineDragSeekRequest;
+    _latestTimelineDragSeekRequest = null;
+    _didPushImmediateTimelineSeekInDrag = false;
+    if (target != null) {
+      _onSeek(target);
+    }
+  }
+
   /// Re-initializes the video controller if it was disposed (e.g. during export).
   /// Restores the controller for the active segment at the current timeline position.
   Future<void> _reinitControllerIfNeeded() async {
@@ -888,6 +959,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   }
 
   Future<void> _onExport() async {
+    if (_isExportFlowBusy) return;
     final composition = ref.read(videoEditorProvider);
     if (composition.segments.isEmpty) {
       if (mounted) {
@@ -899,30 +971,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
 
     if (!mounted) return;
+    setState(() => _isExportFlowBusy = true);
 
     // Show preparing dialog
-    bool dialogOpen = true;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => const AlertDialog(
-        content: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            SizedBox(width: 20),
-            Text('Preparing…'),
-          ],
-        ),
-      ),
-    ).then((_) {
-      // If dialog is dismissed by user (back button), update flag
-      dialogOpen = false;
-    });
+    _showPreparingDialog();
 
     String? overlayPath;
     try {
@@ -930,6 +982,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       final cacheDir = await getApplicationCacheDirectory();
       final sandboxRoots = [tempDir.path, cacheDir.path];
       if (composition.layers.isNotEmpty) {
+        if (!mounted) return;
         // Layer start/end times determine visibility at this instant via overlayLayerVisibleAt.
         // Export uses this single overlay frame for the full video; per-frame overlay would require native changes.
         final total = composition.totalDuration;
@@ -954,10 +1007,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       if (!mounted) return;
 
       // Close the preparing dialog to proceed
-      if (dialogOpen) {
-        Navigator.of(context).pop(context);
-        dialogOpen = false;
-      }
+      _dismissPreparingDialog();
 
       await widget.callbacks.onExportRequested(composition);
       if (!mounted) return;
@@ -978,13 +1028,20 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       final (file, nativeError) = await VideoExportService().export(
         composition,
         overlayPngPath: overlayPath,
-        onSessionStarted: (sessionToken) =>
-            widget.callbacks.onExportSessionStarted(sessionToken),
+        onSessionStarted: (sessionToken) {
+          _activeExportSessionToken = sessionToken;
+          widget.callbacks.onExportSessionStarted(sessionToken);
+        },
         onProgress: widget.callbacks.onExportProgress,
       );
+      _activeExportSessionToken = null;
       if (file != null) {
         widget.callbacks.onExport(file);
       } else {
+        final isCancelled = (nativeError ?? '').startsWith('E_CANCELLED');
+        if (_intentionalExitInProgress && isCancelled) {
+          return;
+        }
         assert(() {
           debugPrint(
             'VideoEditor: export returned null (VideoExportService.export)',
@@ -1004,19 +1061,14 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         }
       }
     } catch (e, st) {
+      if (_intentionalExitInProgress) return;
       assert(() {
         debugPrint('VideoEditor: export error: $e');
         debugPrint('VideoEditor: $st');
         return true;
       }());
       if (mounted) {
-        // Only pop if the dialog is still open.
-        // If we are past the point where dialog was closed (e.g. during export),
-        // we must NOT pop, as that would close the Export screen.
-        if (dialogOpen) {
-          Navigator.of(context).pop(context);
-          dialogOpen = false;
-        }
+        _dismissPreparingDialog();
 
         final msg = userFacingErrorMessage(
           e,
@@ -1028,6 +1080,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         ).showSnackBar(SnackBar(content: Text(msg)));
       }
     } finally {
+      if (mounted) {
+        setState(() => _isExportFlowBusy = false);
+      } else {
+        _isExportFlowBusy = false;
+      }
       if (overlayPath != null) {
         try {
           File(overlayPath).deleteSync();
@@ -1049,7 +1106,113 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       });
     }
 
-    return _buildUnifiedLayout(context, composition);
+    return PopScope(
+      canPop: _allowExitPop,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        unawaited(_requestExitEditor());
+      },
+      child: _buildUnifiedLayout(context, composition),
+    );
+  }
+
+  void _showPreparingDialog() {
+    if (!mounted || _isPreparingDialogVisible) return;
+    _isPreparingDialogVisible = true;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const AlertDialog(
+        content: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 20),
+            Text('Preparing…'),
+          ],
+        ),
+      ),
+    ).then((_) {
+      _isPreparingDialogVisible = false;
+    });
+  }
+
+  void _dismissPreparingDialog() {
+    if (!mounted || !_isPreparingDialogVisible) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    _isPreparingDialogVisible = false;
+  }
+
+  Future<bool> _showExitConfirmationDialog() async {
+    if (!mounted) return false;
+    final shouldExit = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Exit editor?'),
+        content: Text(
+          _isExportFlowBusy
+              ? 'Processing is in progress. If you leave now, export will stop and changes will be discarded.'
+              : 'If you leave now, your editor changes will be discarded.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Stay'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Exit'),
+          ),
+        ],
+      ),
+    );
+    return shouldExit == true;
+  }
+
+  Future<void> _requestExitEditor() async {
+    if (_exitFlowActive) return;
+    final shouldExit = await _showExitConfirmationDialog();
+    if (!shouldExit) return;
+    await _cleanupAndExitEditor();
+  }
+
+  Future<void> _cleanupAndExitEditor() async {
+    if (_exitFlowActive) return;
+    _exitFlowActive = true;
+    _intentionalExitInProgress = true;
+    try {
+      _dismissPreparingDialog();
+      final token = _activeExportSessionToken;
+      if (token != null) {
+        await VideoExportNative.cancelExport(token);
+      }
+      _activeExportSessionToken = null;
+      _controller?.removeListener(_onControllerUpdate);
+      try {
+        await _controller?.pause();
+      } catch (_) {}
+      try {
+        await _controller?.dispose();
+      } catch (_) {}
+      _controller = null;
+      _controllerVideoPath = null;
+      ref.read(videoEditorProvider.notifier).reset();
+      unawaited(VideoExportNative.clearStaleExportTempFiles());
+      if (!mounted) return;
+      setState(() {
+        _allowExitPop = true;
+        _isExportFlowBusy = false;
+      });
+      widget.callbacks.onCancel();
+    } finally {
+      _exitFlowActive = false;
+    }
   }
 
   Widget _buildUnifiedLayout(
@@ -1298,7 +1461,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                   color: Colors.white,
                                   size: 28,
                                 ),
-                                onPressed: () => widget.callbacks.onCancel(),
+                                onPressed: () =>
+                                    unawaited(_requestExitEditor()),
                               ),
                             ),
                           ),
@@ -1442,15 +1606,26 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                           child: Opacity(
                             opacity: editOverlayOpacity,
                             child: IconButton(
-                              onPressed: _onExport,
-                              icon: const CircleAvatar(
+                              onPressed: _isExportFlowBusy ? null : _onExport,
+                              icon: CircleAvatar(
                                 radius: 18,
-                                backgroundColor: Color(0xFF0A84FF),
-                                child: Icon(
-                                  Icons.arrow_forward,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
+                                backgroundColor: _isExportFlowBusy
+                                    ? const Color(0xFF5B5B5F)
+                                    : const Color(0xFF0A84FF),
+                                child: _isExportFlowBusy
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.arrow_forward,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
                               ),
                             ),
                           ),
@@ -1533,7 +1708,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               _isEditToolsExpanded = true;
                                             });
                                           },
-                                          onSeek: _onSeek,
+                                          onSeek: _onTimelineSeek,
                                           onSegmentTrimChange:
                                               (segmentId, start, end) => ref
                                                   .read(
@@ -1585,12 +1760,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               false,
                                           isVideoTrackSelected:
                                               _isEditToolsExpanded,
-                                          onUserScrollStart: () {
-                                            if (_controller?.value.isPlaying ==
-                                                true) {
-                                              _controller?.pause();
-                                            }
-                                          },
+                                          onUserScrollStart:
+                                              _onTimelineScrollStart,
+                                          onUserScrollEnd: _onTimelineScrollEnd,
                                         ),
                                       ),
                                     ],
@@ -1824,7 +1996,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           initialContrast: ref.read(videoEditorProvider).contrast == 0
               ? 1.0
               : ref.read(videoEditorProvider).contrast,
-          onAdjChanged: (b, c) => notifier.setAdj(brightness: b, contrast: c),
+          onAdjPreviewChanged: (b, c) =>
+              notifier.setAdj(brightness: b, contrast: c),
+          onAdjCommitted: (b, c) => notifier.setAdj(brightness: b, contrast: c),
+          onAdjCancelled: (b, c) => notifier.setAdj(brightness: b, contrast: c),
         );
         break;
       case VideoEditorTool.links:

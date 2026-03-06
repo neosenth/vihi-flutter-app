@@ -41,12 +41,6 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   FeedRepository get _feedRepository => ref.read(feedRepositoryProvider);
   VideoRepository get _videoRepository => ref.read(videoRepositoryProvider);
 
-  static bool _isPendingStatus(String? videoStatus) {
-    if (videoStatus == null || videoStatus.isEmpty) return false;
-    final upper = videoStatus.toUpperCase();
-    return upper != 'VIDEO_STATUS_READY' && upper != 'VIDEO_STATUS_FAILED';
-  }
-
   /// True if any video is still processing. When vihi_api FeedVideo has videoStatus, check it here.
   static bool _hasPendingVideos(List<feedv1.FeedVideo> videos) {
     // TODO: when vihi_api has FeedVideo.videoStatus, uncomment:

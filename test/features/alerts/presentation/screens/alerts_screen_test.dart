@@ -1,9 +1,11 @@
 import 'package:fixnum/fixnum.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/features/alerts/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/alerts/presentation/screens/alerts_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
@@ -27,11 +29,27 @@ class _StaticAlertsNotifier extends AlertsNotifier {
   Future<void> markAsRead(String notificationId) async {}
 }
 
-Widget _buildHarness(AlertsState state, {VoidCallback? onMarkSeenOnView}) {
+class _StaticMediaTokenNotifier extends MediaTokenNotifier {
+  _StaticMediaTokenNotifier(this.token);
+
+  final String? token;
+
+  @override
+  String? build() => token;
+}
+
+Widget _buildHarness(
+  AlertsState state, {
+  VoidCallback? onMarkSeenOnView,
+  String? mediaToken,
+}) {
   return ProviderScope(
     overrides: [
       alertsNotifierProvider.overrideWith(
         () => _StaticAlertsNotifier(state, onMarkSeenOnView: onMarkSeenOnView),
+      ),
+      mediaTokenProvider.overrideWith(
+        () => _StaticMediaTokenNotifier(mediaToken),
       ),
     ],
     child: MaterialApp(
@@ -186,6 +204,73 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Iconsax.user_copy), findsOneWidget);
+  });
+
+  testWidgets('cdn avatar and thumbnail fallback when media token missing', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'cdn-no-token',
+          type: notif.NotificationType.NOTIFICATION_TYPE_COMMENT,
+          data: const {
+            'actor_avatar_url':
+                'https://media.vihi.neosenth.com/avatars/u1.png',
+            'thumbnail_url': 'https://media.vihi.neosenth.com/thumbs/t1.jpg',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state, mediaToken: null));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Iconsax.user_copy), findsOneWidget);
+    expect(find.byIcon(Iconsax.gallery_slash_copy), findsOneWidget);
+    expect(find.byType(CachedNetworkImage), findsNothing);
+  });
+
+  testWidgets('cdn avatar and thumbnail append media token when available', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'cdn-with-token',
+          type: notif.NotificationType.NOTIFICATION_TYPE_COMMENT,
+          data: const {
+            'actor_avatar_url':
+                'https://media.vihi.neosenth.com/avatars/u2.png',
+            'thumbnail_url': 'https://media.vihi.neosenth.com/thumbs/t2.jpg',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state, mediaToken: 'abc123'));
+    await tester.pumpAndSettle();
+
+    final thumbnailWidget = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage).first,
+    );
+    expect(thumbnailWidget.imageUrl, contains('token=abc123'));
+
+    final avatarWidget = tester
+        .widgetList<CircleAvatar>(find.byType(CircleAvatar))
+        .firstWhere((widget) => widget.backgroundImage != null);
+    final backgroundImage = avatarWidget.backgroundImage;
+    expect(backgroundImage, isA<CachedNetworkImageProvider>());
+    expect(
+      (backgroundImage! as CachedNetworkImageProvider).url,
+      contains('token=abc123'),
+    );
   });
 
   testWidgets('viewed policy triggers markSeenOnView only once', (

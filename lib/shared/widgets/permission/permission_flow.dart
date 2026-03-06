@@ -146,6 +146,7 @@ class PermissionFlow {
       onDenied?.call();
       return false;
     }
+    if (!context.mounted) return false;
     final effectiveTitle = title ?? _titleForKind(context, kind);
     final effectiveMessage = message ?? _messageForKind(context, kind);
 

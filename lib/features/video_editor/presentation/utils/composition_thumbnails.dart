@@ -44,7 +44,7 @@ Future<List<File>> getThumbnailsFromComposition(
         (trimDuration.inMilliseconds * (i + 0.5) / count).round();
     final timestamp = Duration(milliseconds: t);
 
-    // ignore: use_build_context_synchronously - isMounted checked at loop start
+    if (!context.mounted) break;
     final overlayPath = composition.layers.isNotEmpty
         ? await rasterizeOverlayToPngAtTime(
             context,
@@ -90,6 +90,7 @@ Future<List<File>> getThumbnailsFromComposition(
         timeMs: timeMs,
         overlayPath: item.overlayPath,
         outputPath: outputPath,
+        filterId: composition.filterId,
         brightness: brightness,
         contrast: contrast,
       );

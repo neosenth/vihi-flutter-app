@@ -371,7 +371,7 @@ class _CameraScreenState extends State<CameraScreen>
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
@@ -417,7 +417,7 @@ class _CameraScreenState extends State<CameraScreen>
                   width: 44,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -462,8 +462,8 @@ class _CameraScreenState extends State<CameraScreen>
                                   Positioned.fill(
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        color: AppColors.primary.withOpacity(
-                                          0.4,
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.4,
                                         ),
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
@@ -549,7 +549,7 @@ class _CameraScreenState extends State<CameraScreen>
                           },
                           icon: Iconsax.gallery_copy,
                           size: 26,
-                          backgroundColor: Colors.white.withOpacity(0.15),
+                          backgroundColor: Colors.white.withValues(alpha: 0.15),
                         ),
 
                       // Capture button
@@ -595,7 +595,7 @@ class _CameraScreenState extends State<CameraScreen>
                         onTap: _toggleCamera,
                         icon: Icons.cached,
                         size: 26,
-                        backgroundColor: Colors.white.withOpacity(0.15),
+                        backgroundColor: Colors.white.withValues(alpha: 0.15),
                       ),
                     ],
                   ),
@@ -637,7 +637,7 @@ class _CameraScreenState extends State<CameraScreen>
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: backgroundColor.withOpacity(0.6),
+          color: backgroundColor.withValues(alpha: 0.6),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: Colors.white, size: size),

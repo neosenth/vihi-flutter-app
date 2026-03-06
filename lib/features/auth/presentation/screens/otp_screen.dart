@@ -31,6 +31,7 @@ final _otpCodeRegex = RegExp(r'\d{6}');
 
 class _OtpScreenState extends ConsumerState<OtpScreen> {
   final _otpController = TextEditingController();
+  late final PinInputController _pinInputController;
   final _formKey = GlobalKey<FormState>();
   Timer? _resendTimer;
   int _resendSeconds = 30;
@@ -42,6 +43,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   void initState() {
     super.initState();
+    _pinInputController = PinInputController(textController: _otpController);
     _otpInteractor = OTPInteractor();
     if (Platform.isAndroid) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -104,6 +106,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       _otpInteractor.stopListenForCode();
     }
     _otpController.dispose();
+    _pinInputController.dispose();
     _resendTimer?.cancel();
     super.dispose();
   }
@@ -114,6 +117,11 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     final phoneAuthState = ref.watch(phoneAuthProvider);
+    if (phoneAuthState.error != null) {
+      _pinInputController.triggerError();
+    } else {
+      _pinInputController.clearError();
+    }
 
     ref.listen<String?>(smsOtpAutofillProvider, (previous, next) {
       if (next == null || next.length != 6 || !mounted) return;
@@ -189,37 +197,34 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               // OTP Input
               Form(
                 key: _formKey,
-                child: PinCodeTextField(
-                  appContext: context,
+                child: MaterialPinField(
                   length: 6,
-                  controller: _otpController,
+                  pinController: _pinInputController,
                   obscureText: false,
-                  animationType: AnimationType.fade,
-                  pinTheme: PinTheme(
-                    shape: PinCodeFieldShape.box,
+                  theme: MaterialPinTheme(
+                    shape: MaterialPinShape.outlined,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                    fieldHeight: 56,
-                    fieldWidth: 48,
-                    activeFillColor: colorScheme.surface,
-                    inactiveFillColor: colorScheme.surface,
-                    selectedFillColor: colorScheme.surface,
-                    activeColor: phoneAuthState.error != null
+                    cellSize: const Size(48, 56),
+                    fillColor: colorScheme.surface,
+                    focusedFillColor: colorScheme.surface,
+                    filledFillColor: colorScheme.surface,
+                    borderColor: colorScheme.outline,
+                    focusedBorderColor: colorScheme.primary,
+                    filledBorderColor: phoneAuthState.error != null
                         ? colorScheme.error
                         : colorScheme.primary,
-                    inactiveColor: colorScheme.outline,
-                    selectedColor: colorScheme.primary,
-                    errorBorderColor: colorScheme.error,
+                    errorColor: colorScheme.error,
+                    entryAnimation: MaterialPinAnimation.fade,
+                    animationDuration: const Duration(milliseconds: 300),
+                    textStyle: (textTheme.headlineMedium ?? const TextStyle())
+                        .copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: phoneAuthState.error != null
+                              ? colorScheme.error
+                              : colorScheme.onSurface,
+                        ),
+                    cursorColor: colorScheme.primary,
                   ),
-                  textStyle: (textTheme.headlineMedium ?? const TextStyle())
-                      .copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: phoneAuthState.error != null
-                            ? colorScheme.error
-                            : colorScheme.onSurface,
-                      ),
-                  cursorColor: colorScheme.primary,
-                  animationDuration: const Duration(milliseconds: 300),
-                  enableActiveFill: true,
                   keyboardType: TextInputType.number,
                   onCompleted: (code) {
                     ref.read(phoneAuthProvider.notifier).verifyOtp(code);

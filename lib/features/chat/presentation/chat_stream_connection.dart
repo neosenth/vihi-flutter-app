@@ -182,7 +182,7 @@ class ChatStreamConnection {
   void start(ChatRepository repo) {
     _repo = repo;
     _active = true;
-    _runLoop(repo);
+    unawaited(_runLoop(repo));
   }
 
   /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
@@ -199,7 +199,7 @@ class ChatStreamConnection {
   void resume() {
     if (_repo == null) return;
     _active = true;
-    _runLoop(_repo!);
+    unawaited(_runLoop(_repo!));
   }
 
   void _setState(ChatStreamConnectionState state) {
@@ -264,7 +264,13 @@ class ChatStreamConnection {
       _stableConnectionTimer = null;
       if (!_active) break;
       _subscription = null;
-      await _requestController?.close();
+      try {
+        await _requestController?.close();
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('ChatStream request close error: $e');
+        }
+      }
       _requestController = null;
 
       _setState(ChatStreamConnectionState.reconnecting);
@@ -277,7 +283,13 @@ class ChatStreamConnection {
       await Future<void>.delayed(Duration(milliseconds: delayMs));
       if (!_active) break;
       if (!_reconnectedController.isClosed) {
-        _reconnectedController.add(null);
+        try {
+          _reconnectedController.add(null);
+        } catch (e) {
+          if (kDebugMode) {
+            debugPrint('ChatStream reconnect signal error: $e');
+          }
+        }
       }
       if (_backoffMs < _maxBackoffMs) {
         _backoffMs = (_backoffMs * 2).clamp(0, _maxBackoffMs);
@@ -287,43 +299,49 @@ class ChatStreamConnection {
   }
 
   void _handleEvent(chatv1.ChatEvent event) {
-    if (!event.hasMessageSent()) return;
-    final message = event.messageSent.message;
-    final conversationId = message.conversationId;
-    if (conversationId.isEmpty) return;
-    final isFromMe = message.senderId == currentUserId;
-    _backoffMs = 1000;
-    _setState(ChatStreamConnectionState.connected);
-    _stableConnectionTimer?.cancel();
-    _stableConnectionTimer = null;
+    try {
+      if (!event.hasMessageSent()) return;
+      final message = event.messageSent.message;
+      final conversationId = message.conversationId;
+      if (conversationId.isEmpty) return;
+      final isFromMe = message.senderId == currentUserId;
+      _backoffMs = 1000;
+      _setState(ChatStreamConnectionState.connected);
+      _stableConnectionTimer?.cancel();
+      _stableConnectionTimer = null;
 
-    if (!_eventController.isClosed) {
-      _eventController.add(
-        ChatStreamMessageEvent(
-          conversationId: conversationId,
-          message: message,
-          isFromMe: isFromMe,
-        ),
+      if (!_eventController.isClosed) {
+        _eventController.add(
+          ChatStreamMessageEvent(
+            conversationId: conversationId,
+            message: message,
+            isFromMe: isFromMe,
+          ),
+        );
+      }
+
+      final senderId = message.senderId;
+      onMessageReceived(
+        conversationId,
+        message.content,
+        message.createdAt.toInt(),
+        isFromMe,
+        senderId.isNotEmpty ? senderId : '',
       );
+    } catch (e, st) {
+      if (kDebugMode) {
+        debugPrint('ChatStream handle event error: $e $st');
+      }
     }
-
-    final senderId = message.senderId;
-    onMessageReceived(
-      conversationId,
-      message.content,
-      message.createdAt.toInt(),
-      isFromMe,
-      senderId.isNotEmpty ? senderId : '',
-    );
   }
 
   void dispose() {
     _active = false;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
     _subscription = null;
-    _requestController?.close();
+    unawaited(_requestController?.close());
     _requestController = null;
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
     _eventController.close();

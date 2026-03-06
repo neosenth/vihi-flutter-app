@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../job/presentation/widgets/place_bid_bottom_sheet.dart';
 import '../controllers/video_player_pool.dart';
@@ -51,8 +53,10 @@ class VideoPlayerChrome extends ConsumerWidget {
     const jobCtaHeightAllowance = 20.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
     final hasJobCta = showOverlay && video.isJob;
-    final hasBidTarget =
+    final hasJobTarget =
         video.jobSummary != null && video.jobSummary!.jobId.isNotEmpty;
+    final hasBid = hasJobTarget && video.jobSummary!.hasBid;
+    final canBid = hasJobTarget && video.jobSummary!.canBid;
     final overlayBottomOffset =
         scrubberTopOffset +
         chromeGapAboveScrubber +
@@ -100,7 +104,11 @@ class VideoPlayerChrome extends ConsumerWidget {
             child: SizedBox(
               height: 40.0, // Replaced AppSpacing.buttonHeight
               child: FilledButton(
-                onPressed: hasBidTarget
+                onPressed: !hasJobTarget
+                    ? null
+                    : hasBid
+                    ? () => context.push(AppRoutes.bidHistory)
+                    : canBid
                     ? () => showPlaceBidBottomSheet(
                         context,
                         ref,
@@ -108,13 +116,11 @@ class VideoPlayerChrome extends ConsumerWidget {
                       )
                     : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: hasBidTarget
+                  backgroundColor: (hasBid || canBid)
                       ? Theme.of(context)
                             .primaryColor // Replaced AppColors.primary
-                      : Colors.white.withOpacity(0.24), // Replaced withValues
-                  disabledBackgroundColor: Colors.white.withOpacity(
-                    0.24,
-                  ), // Replaced withValues
+                      : Colors.white.withValues(alpha: 0.24),
+                  disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
                   foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white70,
                   minimumSize: const Size.fromHeight(
@@ -131,7 +137,13 @@ class VideoPlayerChrome extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  hasBidTarget ? 'BID' : 'BID (Unavailable)',
+                  !hasJobTarget
+                      ? 'BID (Unavailable)'
+                      : hasBid
+                      ? 'VIEW BID'
+                      : canBid
+                      ? 'BID'
+                      : 'BID (Unavailable)',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

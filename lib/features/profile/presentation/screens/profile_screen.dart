@@ -5,8 +5,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
@@ -125,6 +128,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           );
         }
       });
+      final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+      if (currentUserId.isNotEmpty) {
+        await ref
+            .read(sqliteApiCacheServiceProvider)
+            .invalidate(
+              namespace: ApiCachePolicies.viewerProfile.namespace,
+              userScope: '$currentUserId::$userId',
+            );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result.error ?? 'Something went wrong')),

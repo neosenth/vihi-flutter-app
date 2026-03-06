@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +12,15 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/network/media_token_provider.dart';
+import '../../../../core/network/media_url.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/route_id_sanitizer.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/models/action_metadata.dart';
 import '../../../job/data/repositories/job_repository.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../job/presentation/providers/job_providers.dart';
 import '../providers/notification_providers.dart';
 
 class AlertsScreen extends ConsumerStatefulWidget {
@@ -52,6 +59,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(alertsNotifierProvider);
+    ref.watch(mediaTokenProvider);
     final notifier = ref.read(alertsNotifierProvider.notifier);
     final theme = Theme.of(context);
     final currentKeys = state.notifications.map(_actionKeyFor).toSet();
@@ -155,12 +163,20 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: state.notifications.length + (state.isLoadingMore ? 1 : 0),
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         if (index >= state.notifications.length) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final item = state.notifications[index];
+        final videoId = (item.data['video_id'] ?? item.target.id).trim();
+        if (videoId.isNotEmpty) {
+          unawaited(
+            ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+              videoId,
+            ], max: 1),
+          );
+        }
         return _buildCard(context, item);
       },
     );
@@ -440,11 +456,23 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         child: const Icon(Iconsax.user_copy, color: Colors.white),
       );
     }
+    final mediaToken = ref.read(mediaTokenProvider);
+    final needsToken = isMediaCdnUrl(avatarUrl);
+    if (needsToken && (mediaToken == null || mediaToken.isEmpty)) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: AppColors.border,
+        child: const Icon(Iconsax.user_copy, color: Colors.white),
+      );
+    }
+    final resolvedAvatarUrl = needsToken
+        ? addMediaTokenToCdnUrl(avatarUrl, mediaToken)
+        : avatarUrl;
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.border,
       backgroundImage: CachedNetworkImageProvider(
-        avatarUrl,
+        resolvedAvatarUrl,
         cacheKey: mediaCacheKey(avatarUrl),
         cacheManager: AppMediaCacheManager.instance,
       ),
@@ -458,7 +486,10 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         item.data['thumbnail'] ??
         '';
     final thumb = SafeUrl.sanitizeNetworkUrl(rawThumb.trim());
-    if (thumb == null) {
+    final mediaToken = ref.read(mediaTokenProvider);
+    final needsToken = thumb != null && isMediaCdnUrl(thumb);
+    if (thumb == null ||
+        (needsToken && (mediaToken == null || mediaToken.isEmpty))) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
         child: Container(
@@ -482,11 +513,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           width: 58,
           height: 78,
           child: CachedNetworkImage(
-            imageUrl: thumb,
+            imageUrl: needsToken
+                ? addMediaTokenToCdnUrl(thumb, mediaToken)
+                : thumb,
             cacheKey: mediaCacheKey(thumb),
             cacheManager: AppMediaCacheManager.instance,
             fit: BoxFit.cover,
-            placeholder: (_, __) => Container(
+            placeholder: (_, _) => Container(
               color: AppColors.border,
               alignment: Alignment.center,
               child: const Icon(
@@ -495,7 +528,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 size: 20,
               ),
             ),
-            errorWidget: (_, __, ___) => Container(
+            errorWidget: (_, _, _) => Container(
               color: AppColors.border,
               alignment: Alignment.center,
               child: const Icon(
@@ -563,6 +596,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     await ref.read(alertsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
     if (await _openActionDeepLink(item)) return;
+    if (!mounted) return;
 
     final targetType = item.target.type.trim().toLowerCase();
     if (targetType == 'job') {
@@ -570,8 +604,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       return;
     }
     if (targetType == 'user') {
-      final userId = item.target.id.trim();
-      if (userId.isNotEmpty) {
+      final userId = sanitizeRouteId(item.target.id);
+      if (userId != null) {
         context.push(AppRoutes.viewProfileWithUser(userId));
       }
       return;
@@ -591,7 +625,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     if (uri == null || uri.scheme != 'vihi') return false;
     final resource = uri.host.trim().toLowerCase();
     final resourceId = _deepLinkResourceId(uri);
-    if (resource.isEmpty || resourceId.isEmpty) return false;
+    if (resource.isEmpty || resourceId == null) return false;
 
     switch (actionId) {
       case 'OPEN_VIDEO':
@@ -608,18 +642,20 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         return true;
       case 'OPEN_CHAT':
         if (resource != 'chat') return false;
-        final otherUserId = item.actor.userId.trim().isNotEmpty
-            ? item.actor.userId.trim()
-            : (item.data['userId'] ??
-                      item.data['sender_id'] ??
-                      item.data['senderId'] ??
-                      '')
-                  .trim();
+        final otherUserId = sanitizeRouteId(
+          item.actor.userId.trim().isNotEmpty
+              ? item.actor.userId.trim()
+              : (item.data['userId'] ??
+                        item.data['sender_id'] ??
+                        item.data['senderId'] ??
+                        '')
+                    .trim(),
+        );
         context.push(
           AppRoutes.chat,
           extra: {
             'conversationId': resourceId,
-            if (otherUserId.isNotEmpty) 'otherUserId': otherUserId,
+            'otherUserId': ?otherUserId,
           },
         );
         return true;
@@ -628,10 +664,10 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     }
   }
 
-  String _deepLinkResourceId(Uri uri) {
+  String? _deepLinkResourceId(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
-    if (segments.isEmpty) return '';
-    return segments.last.trim();
+    if (segments.length != 1) return null;
+    return sanitizeRouteId(segments.first);
   }
 
   Future<void> _handleBidDecision(
@@ -643,6 +679,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final bidId = (item.data['bid_id'] ?? '').trim();
     if (bidId.isEmpty) {
       await ref.read(alertsNotifierProvider.notifier).markAsRead(item.id);
+      if (!mounted) return;
       await _openJobFromNotification(context, item);
       return;
     }
@@ -671,6 +708,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     setState(() {
       _actionInFlight.remove(actionKey);
     });
+    final jobId = (item.data['job_id'] ?? item.target.id).trim();
+    if (jobId.isNotEmpty) {
+      ref.invalidate(jobDetailProvider(jobId));
+      ref.invalidate(jobBidsProvider(jobId));
+    }
+    ref.invalidate(myBidsProvider);
+    ref.invalidate(bidQuotaProvider);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(accept ? 'Bid accepted' : 'Bid denied')),
     );
@@ -874,6 +918,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       );
       if (routed) return;
     }
+    if (!mounted) return;
 
     switch (normalizedAction) {
       case 'OPEN_CHAT':
@@ -894,6 +939,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                       '')
                   .trim();
         if (userId.isNotEmpty) {
+          if (!mounted) return;
           context.push(AppRoutes.viewProfileWithUser(userId));
         }
         return;
@@ -922,8 +968,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     switch (normalizedAction) {
       case 'OPEN_CHAT':
         final conversationId = (item.data['conversation_id'] ?? '').trim();
-        if (conversationId.isNotEmpty)
+        if (conversationId.isNotEmpty) {
           return 'vihi://chat/conversation/$conversationId';
+        }
         return '';
       case 'OPEN_JOB':
         final jobId = (item.data['job_id'] ?? item.target.id).trim();
@@ -957,7 +1004,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     if (uri == null || uri.scheme != 'vihi') return false;
     final resource = uri.host.trim().toLowerCase();
     final resourceId = _deepLinkResourceId(uri);
-    if (resource.isEmpty || resourceId.isEmpty) return false;
+    if (resource.isEmpty || resourceId == null) return false;
 
     switch (normalizedAction) {
       case 'OPEN_VIDEO':
@@ -974,18 +1021,20 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         return true;
       case 'OPEN_CHAT':
         if (resource != 'chat') return false;
-        final otherUserId = item.actor.userId.trim().isNotEmpty
-            ? item.actor.userId.trim()
-            : (item.data['userId'] ??
-                      item.data['sender_id'] ??
-                      item.data['senderId'] ??
-                      '')
-                  .trim();
+        final otherUserId = sanitizeRouteId(
+          item.actor.userId.trim().isNotEmpty
+              ? item.actor.userId.trim()
+              : (item.data['userId'] ??
+                        item.data['sender_id'] ??
+                        item.data['senderId'] ??
+                        '')
+                    .trim(),
+        );
         context.push(
           AppRoutes.chat,
           extra: {
             'conversationId': resourceId,
-            if (otherUserId.isNotEmpty) 'otherUserId': otherUserId,
+            'otherUserId': ?otherUserId,
           },
         );
         return true;

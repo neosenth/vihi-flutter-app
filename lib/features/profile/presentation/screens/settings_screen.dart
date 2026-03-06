@@ -107,7 +107,7 @@ class SettingsScreen extends ConsumerWidget {
                   final subtitle = sizeAsync.when(
                     data: (bytes) => _formatCacheSize(bytes),
                     loading: () => null,
-                    error: (_, __) => null,
+                    error: (_, _) => null,
                   );
                   return _SettingsRow(
                     icon: Iconsax.trash_copy,

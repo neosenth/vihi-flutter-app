@@ -47,7 +47,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: _AppLanguageColors.title),
+          icon: const Icon(
+            Iconsax.arrow_left_2_copy,
+            color: _AppLanguageColors.title,
+          ),
           onPressed: () {
             if (widget.fromProfile) {
               context.go(AppRoutes.settings);
@@ -78,7 +81,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                   horizontal: AppSpacing.pagePaddingHorizontal,
                 ),
                 itemCount: filtered.length,
-                separatorBuilder: (_, __) => const Divider(
+                separatorBuilder: (_, _) => const Divider(
                   height: 1,
                   thickness: 1,
                   color: _AppLanguageColors.divider,

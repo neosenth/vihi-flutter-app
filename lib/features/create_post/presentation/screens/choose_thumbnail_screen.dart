@@ -728,7 +728,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                                   ),
                                               scrollDirection: Axis.horizontal,
                                               itemCount: _thumbs.length,
-                                              separatorBuilder: (_, __) =>
+                                              separatorBuilder: (_, _) =>
                                                   const SizedBox(width: 10),
                                               itemBuilder: (context, i) {
                                                 final selected =

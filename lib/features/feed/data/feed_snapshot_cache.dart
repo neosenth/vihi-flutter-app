@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/db/app_database.dart';
 import '../../video_player/core/feed_video_snapshot_codec.dart';
 import '../domain/feed_video.dart';
 
@@ -13,8 +13,9 @@ class FeedSnapshotCache {
 
   final Duration ttl;
 
-  static const _forYouKey = 'feed_snapshot_cache_v1_for_you';
-  static const _followingKey = 'feed_snapshot_cache_v1_following';
+  static const _namespace = 'feed_snapshot';
+  static const _forYouKey = 'for_you';
+  static const _followingKey = 'following';
   static int _hitCount = 0;
   static int _missCount = 0;
   static int _staleCount = 0;
@@ -31,8 +32,11 @@ class FeedSnapshotCache {
 
   Future<List<FeedVideo>> get(String modeKey) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_keyForMode(modeKey));
+      final row = await appDatabaseSingleton.featureCacheDao.getEntry(
+        namespace: _namespace,
+        entryKey: _keyForMode(modeKey),
+      );
+      final raw = row?.payload;
       if (raw == null || raw.isEmpty) {
         _missCount++;
         if (kDebugMode) debugPrint('[FeedSnapshotCache] miss mode=$modeKey');
@@ -49,7 +53,10 @@ class FeedSnapshotCache {
       final savedAt = (decoded['savedAt'] as num?)?.toInt() ?? 0;
       final ageMs = DateTime.now().millisecondsSinceEpoch - savedAt;
       if (savedAt <= 0 || ageMs > ttl.inMilliseconds) {
-        await prefs.remove(_keyForMode(modeKey));
+        await appDatabaseSingleton.featureCacheDao.deleteEntry(
+          namespace: _namespace,
+          entryKey: _keyForMode(modeKey),
+        );
         _staleCount++;
         if (kDebugMode) {
           debugPrint(
@@ -80,12 +87,16 @@ class FeedSnapshotCache {
 
   Future<void> put(String modeKey, List<FeedVideo> videos) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
       final payload = jsonEncode({
         'savedAt': DateTime.now().millisecondsSinceEpoch,
         'videos': videos.map(encodeFeedVideoSnapshot).toList(growable: false),
       });
-      await prefs.setString(_keyForMode(modeKey), payload);
+      await appDatabaseSingleton.featureCacheDao.putEntry(
+        namespace: _namespace,
+        entryKey: _keyForMode(modeKey),
+        payload: payload,
+        savedAtMs: DateTime.now().millisecondsSinceEpoch,
+      );
       _saveCount++;
       if (kDebugMode) {
         debugPrint(
@@ -99,9 +110,7 @@ class FeedSnapshotCache {
 
   static Future<void> clearPersisted() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_forYouKey);
-      await prefs.remove(_followingKey);
+      await appDatabaseSingleton.featureCacheDao.clearNamespace(_namespace);
       if (kDebugMode) {
         debugPrint('[FeedSnapshotCache] cleared persisted snapshots');
       }

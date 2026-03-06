@@ -34,7 +34,7 @@ class VideoActionsColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLiked = video.isLiked == true;
     final isBookmarked = video.isBookmarked == true;
-    return Container(
+    return SizedBox(
       width: 81,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -129,7 +129,7 @@ class _ActionButton extends StatelessWidget {
     return GestureDetector(
       onTap: enabled ? onTap : null,
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: SizedBox(
         width: 81,
         child: Column(
           mainAxisSize: MainAxisSize.min,

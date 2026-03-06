@@ -170,6 +170,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           );
 
           proController.initialize(
+            callbacksAudioFunction: () => const AudioEditorCallbacks(),
             callbacksFunction: () => VideoEditorCallbacks(),
             configsFunction: () =>
                 _buildEditorConfigs(index + 1, _files.length).videoEditor,
@@ -1113,7 +1114,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           Container(
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
+              color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(28),
             ),
             child: Icon(iconData, size: 72, color: Colors.white),
@@ -1154,13 +1155,13 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
+                    color: Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     sizeText,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha: 0.5),
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1189,7 +1190,6 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           surface: const Color(0xFF00FF00),
-          background: const Color(0xFF00FF00), // Explicitly Green
           brightness: Brightness.dark,
         ),
         appBarTheme: const AppBarTheme(
@@ -1699,7 +1699,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
+          color: Colors.white.withValues(alpha: 0.15),
           shape: BoxShape.circle,
         ),
         child: Center(

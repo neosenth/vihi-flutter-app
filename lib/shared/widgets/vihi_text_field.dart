@@ -46,15 +46,24 @@ class VihiInputDecorations {
     );
     final focused = _outlineFromTheme(
       context,
-      fallback: inputTheme.focusedBorder ?? inputTheme.enabledBorder ?? inputTheme.border,
+      fallback:
+          inputTheme.focusedBorder ??
+          inputTheme.enabledBorder ??
+          inputTheme.border,
     );
     final error = _outlineFromTheme(
       context,
-      fallback: inputTheme.errorBorder ?? inputTheme.enabledBorder ?? inputTheme.border,
+      fallback:
+          inputTheme.errorBorder ??
+          inputTheme.enabledBorder ??
+          inputTheme.border,
     );
     final focusedError = _outlineFromTheme(
       context,
-      fallback: inputTheme.focusedErrorBorder ?? inputTheme.errorBorder ?? inputTheme.border,
+      fallback:
+          inputTheme.focusedErrorBorder ??
+          inputTheme.errorBorder ??
+          inputTheme.border,
     );
 
     return InputDecoration(
@@ -306,10 +315,7 @@ class VihiSearchField extends StatelessWidget {
         prefixIcon: prefixIcon,
         suffixIcon:
             suffixIcon ??
-            Icon(
-              Icons.search_rounded,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(Icons.search_rounded, color: theme.colorScheme.primary),
       ),
     );
   }

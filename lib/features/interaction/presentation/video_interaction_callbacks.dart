@@ -68,7 +68,7 @@ class VideoInteractionCallbacks {
         }
       }
       if (urlToShare != null && urlToShare.isNotEmpty) {
-        await Share.share(urlToShare);
+        await SharePlus.instance.share(ShareParams(text: urlToShare));
       }
     }
   }
@@ -87,6 +87,15 @@ class VideoInteractionCallbacks {
     return [];
   }
 
+  /// Fetch authoritative visible comment count for a video.
+  Future<int?> fetchAuthoritativeCommentCount(String videoId) async {
+    final state = await _repo.getVideoInteractionState(videoId);
+    if (state.isSuccess && state.data != null) {
+      return state.data!.commentCount;
+    }
+    return null;
+  }
+
   /// Post a comment and bump local comment count for the video.
   /// [currentCommentCount] should be the count before adding (e.g. from sheet's list length) so override stays correct.
   Future<void> postComment(
@@ -97,11 +106,20 @@ class VideoInteractionCallbacks {
   }) async {
     final result = await _repo.createComment(videoId, text, parentId: parentId);
     if (result.isSuccess) {
-      _overrides.incrementCommentCount(
-        videoId,
-        currentCount: currentCommentCount ?? 0,
-      );
-      _overrides.setCommented(videoId, isCommented: true);
+      final reconciled = await _repo.getVideoInteractionState(videoId);
+      if (reconciled.isSuccess && reconciled.data != null) {
+        _overrides.setCommentCount(videoId, reconciled.data!.commentCount);
+        _overrides.setCommented(
+          videoId,
+          isCommented: reconciled.data!.hasCommented,
+        );
+      } else {
+        _overrides.incrementCommentCount(
+          videoId,
+          currentCount: currentCommentCount ?? 0,
+        );
+        _overrides.setCommented(videoId, isCommented: true);
+      }
     } else {
       throw Exception(result.error);
     }
@@ -121,7 +139,16 @@ class VideoInteractionCallbacks {
   }) async {
     final result = await _repo.deleteComment(commentId);
     if (result.isSuccess && videoId != null) {
-      _overrides.decrementCommentCount(videoId, amount: amount ?? 1);
+      if (result.data != null) {
+        _overrides.setCommentCount(videoId, result.data!.commentCount);
+        // Safe shortcut: zero visible comments guarantees current user no longer
+        // has comments on this video; avoid an extra network round-trip.
+        if (result.data!.commentCount == 0) {
+          _overrides.setCommented(videoId, isCommented: false);
+        }
+      } else {
+        _overrides.decrementCommentCount(videoId, amount: amount ?? 1);
+      }
     } else if (!result.isSuccess) {
       throw Exception(result.error);
     }

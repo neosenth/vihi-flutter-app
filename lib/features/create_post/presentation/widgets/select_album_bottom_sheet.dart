@@ -129,7 +129,7 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                         AppSpacing.md,
                         AppSpacing.xl,
                       ),
-                      separatorBuilder: (_, __) =>
+                      separatorBuilder: (_, _) =>
                           const SizedBox(height: AppSpacing.xs),
                       itemCount: _albums.length,
                       itemBuilder: (context, index) {

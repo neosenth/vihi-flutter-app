@@ -53,6 +53,7 @@ Future<void> handleVideoExport({
     final cacheDir = await getApplicationCacheDirectory();
     final sandboxRoots = [tempDir.path, cacheDir.path];
     if (composition.layers.isNotEmpty) {
+      if (!context.mounted) return;
       final total = composition.totalDuration;
       Duration atTime = Duration.zero;
       if (total > Duration.zero) {

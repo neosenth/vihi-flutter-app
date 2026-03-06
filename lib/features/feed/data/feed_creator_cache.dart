@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
+import '../../../core/db/app_database.dart';
 import '../domain/feed_video.dart';
 
 /// Cached creator summary for one creator (GetUserSummaries result).
@@ -51,55 +50,34 @@ class FeedCreatorCache {
   final Duration ttl;
   final int maxEntries;
 
-  static const String _prefsKey = 'feed_creator_cache';
-
-  final Map<String, _CacheEntry> _memory = {};
-  bool _loaded = false;
-
-  Future<void> _loadFromDisk() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final json = prefs.getString(_prefsKey);
-      if (json == null || json.isEmpty) return;
-      final decoded = jsonDecode(json) as Map<String, dynamic>?;
-      if (decoded == null) return;
-      for (final entry in decoded.entries) {
-        final key = entry.key;
-        final value = _CacheEntry.fromJson(
-          (entry.value as Map<String, dynamic>?)?.cast<String, dynamic>(),
-        );
-        if (value != null && key.isNotEmpty) _memory[key] = value;
-      }
-    } catch (_) {
-      // Ignore corrupt cache
-    }
-  }
-
-  Future<void> _saveToDisk() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(
-        _memory.map((k, v) => MapEntry(k, v.toJson())),
-      );
-      await prefs.setString(_prefsKey, encoded);
-    } catch (_) {
-      // Best effort
-    }
-  }
+  static const String _namespace = 'feed_creator';
 
   /// Returns cached [CreatorSummary] for [creatorId] if present and not expired.
   Future<CreatorSummary?> get(String creatorId) async {
     if (creatorId.isEmpty) return null;
-    await _loadFromDisk();
-    final entry = _memory[creatorId];
+    final row = await appDatabaseSingleton.featureCacheDao.getEntry(
+      namespace: _namespace,
+      entryKey: creatorId,
+    );
+    if (row == null || row.payload.isEmpty) return null;
+    final entry = _CacheEntry.fromJson(
+      (jsonDecode(row.payload) as Map<String, dynamic>?)
+          ?.cast<String, dynamic>(),
+    );
     if (entry == null) return null;
     final age = DateTime.now().millisecondsSinceEpoch - entry.tsMs;
     if (age > ttl.inMilliseconds) {
-      _memory.remove(creatorId);
+      await appDatabaseSingleton.featureCacheDao.deleteEntry(
+        namespace: _namespace,
+        entryKey: creatorId,
+      );
       return null;
     }
+    await appDatabaseSingleton.featureCacheDao.touch(
+      namespace: _namespace,
+      entryKey: creatorId,
+      nowMs: DateTime.now().millisecondsSinceEpoch,
+    );
     return CreatorSummary(
       id: entry.id,
       username: entry.username,
@@ -111,27 +89,23 @@ class FeedCreatorCache {
   /// Stores creator summary for [creatorId]. Evicts oldest entries if over [maxEntries].
   Future<void> put(CreatorSummary summary) async {
     if (summary.id.isEmpty) return;
-    await _loadFromDisk();
-    _memory[summary.id] = _CacheEntry(
+    final entry = _CacheEntry(
       id: summary.id,
       username: summary.username,
       displayName: summary.displayName,
       avatarUrl: summary.avatarUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
-    while (_memory.length > maxEntries) {
-      String? oldestKey;
-      int oldestTs = 0;
-      var first = true;
-      for (final e in _memory.entries) {
-        if (first || e.value.tsMs < oldestTs) {
-          oldestTs = e.value.tsMs;
-          oldestKey = e.key;
-          first = false;
-        }
-      }
-      if (oldestKey != null) _memory.remove(oldestKey);
-    }
-    await _saveToDisk();
+    await appDatabaseSingleton.featureCacheDao.putEntry(
+      namespace: _namespace,
+      entryKey: summary.id,
+      payload: jsonEncode(entry.toJson()),
+      savedAtMs: entry.tsMs,
+      ttlMs: ttl.inMilliseconds,
+    );
+    await appDatabaseSingleton.featureCacheDao.pruneNamespace(
+      namespace: _namespace,
+      maxEntries: maxEntries,
+    );
   }
 }

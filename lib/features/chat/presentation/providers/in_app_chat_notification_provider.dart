@@ -10,6 +10,10 @@ final appLifecycleStateProvider =
 class AppLifecycleNotifier extends Notifier<AppLifecycleState> {
   @override
   AppLifecycleState build() => AppLifecycleState.resumed;
+
+  void updateState(AppLifecycleState newState) {
+    state = newState;
+  }
 }
 
 /// Which chat is currently open (if any). Used to avoid showing in-app banner for that chat.

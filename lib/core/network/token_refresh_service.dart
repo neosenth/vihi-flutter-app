@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectrpc/connect.dart';
+import 'package:flutter/foundation.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -65,7 +66,9 @@ class TokenRefreshService {
       if (e.code == Code.unauthenticated ||
           e.code == Code.permissionDenied ||
           e.code == Code.invalidArgument) {
-        print('DEBUG: TokenRefreshService triggering logout due to ${e.code}');
+        debugPrint(
+          'DEBUG: TokenRefreshService triggering logout due to ${e.code}',
+        );
         await logout();
       }
       _refreshCompleter!.complete(false);

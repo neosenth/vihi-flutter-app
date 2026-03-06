@@ -23,11 +23,13 @@ bool _videoCommentSheetOpen = false;
 void showVideoCommentsBottomSheet(
   BuildContext context, {
   required String videoId,
+  int? initialCommentCount,
   String? currentUsername,
   String? currentUserId,
   String? currentUserAvatarUrl,
   Future<List<VideoComment>> Function(String videoId)? fetchComments,
   Future<List<VideoComment>> Function(String commentId)? fetchReplies,
+  Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount,
   Future<void> Function(
     String videoId,
     String text, {
@@ -50,11 +52,13 @@ void showVideoCommentsBottomSheet(
     useRootNavigator: true,
     builder: (ctx) => VideoCommentsBottomSheet(
       videoId: videoId,
+      initialCommentCount: initialCommentCount,
       currentUsername: currentUsername,
       currentUserId: currentUserId,
       currentUserAvatarUrl: currentUserAvatarUrl,
       fetchComments: fetchComments,
       fetchReplies: fetchReplies,
+      fetchAuthoritativeCommentCount: fetchAuthoritativeCommentCount,
       postComment: postComment,
       updateComment: updateComment,
       deleteComment: deleteComment,
@@ -70,11 +74,13 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   const VideoCommentsBottomSheet({
     super.key,
     required this.videoId,
+    this.initialCommentCount,
     this.currentUsername,
     this.currentUserId,
     this.currentUserAvatarUrl,
     this.fetchComments,
     this.fetchReplies,
+    this.fetchAuthoritativeCommentCount,
     this.postComment,
     this.updateComment,
     this.deleteComment,
@@ -83,11 +89,13 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   });
 
   final String videoId;
+  final int? initialCommentCount;
   final String? currentUsername;
   final String? currentUserId;
   final String? currentUserAvatarUrl;
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
   final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
+  final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
   final Future<void> Function(
     String videoId,
     String text, {
@@ -121,10 +129,12 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
   VideoComment? _editingComment; // non-null when in inline-edit mode
   final Set<String> _loadingRepliesIds = {};
   final Set<String> _expandedCommentIds = {};
+  int _authoritativeCommentCount = 0;
 
   @override
   void initState() {
     super.initState();
+    _authoritativeCommentCount = widget.initialCommentCount ?? 0;
     _loadComments();
   }
 
@@ -139,9 +149,18 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       }
       try {
         final list = await widget.fetchComments!(widget.videoId);
+        int? authoritativeCount;
+        if (widget.fetchAuthoritativeCommentCount != null) {
+          authoritativeCount = await widget.fetchAuthoritativeCommentCount!(
+            widget.videoId,
+          );
+        }
         if (mounted) {
           setState(() {
             _comments = list;
+            if (authoritativeCount != null) {
+              _authoritativeCommentCount = authoritativeCount;
+            }
           });
 
           // Re-fetch replies for already expanded comments
@@ -339,6 +358,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       await widget.deleteComment!(c.id, widget.videoId, amount: finalAmount);
       if (mounted) {
         setState(() {
+          final next = _authoritativeCommentCount - finalAmount;
+          _authoritativeCommentCount = next > 0 ? next : 0;
           _comments.removeWhere((x) => toRemove.contains(x.id));
           for (final id in toRemove) {
             _expandedCommentIds.remove(id);
@@ -751,8 +772,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
           widget.videoId,
           text,
           parentId: postedParentId,
-          currentCommentCount: _comments.length,
+          currentCommentCount: _authoritativeCommentCount,
         );
+        _authoritativeCommentCount += 1;
         _controller.clear();
         _parentId = null;
         _replyingToUsername = null;
@@ -883,9 +905,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                     onTap: () {
                                       if (c.authorId.isNotEmpty) {
                                         itemCtx.push(
-                                          AppRoutes.viewProfileWithUser(
-                                            c.authorId,
-                                          ),
+                                          '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
                                         );
                                       }
                                     },
@@ -929,9 +949,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                           onTap: () {
                                             if (c.authorId.isNotEmpty) {
                                               itemCtx.push(
-                                                AppRoutes.viewProfileWithUser(
-                                                  c.authorId,
-                                                ),
+                                                '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
                                               );
                                             }
                                           },

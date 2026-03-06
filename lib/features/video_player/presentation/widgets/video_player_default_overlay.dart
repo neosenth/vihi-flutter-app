@@ -23,6 +23,9 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
 class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   bool _captionExpanded = false;
 
+  String _profileOverlayRoute(String creatorId) =>
+      '${AppRoutes.viewProfileWithUser(creatorId)}?overlay=1';
+
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
@@ -75,7 +78,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
               borderRadius: BorderRadius.circular(24),
               onTap: () {
                 if (creatorId.isNotEmpty) {
-                  context.push(AppRoutes.viewProfileWithUser(creatorId));
+                  context.push(_profileOverlayRoute(creatorId));
                 }
               },
               child: CircleAvatar(
@@ -106,7 +109,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                   GestureDetector(
                     onTap: () {
                       if (creatorId.isNotEmpty) {
-                        context.push(AppRoutes.viewProfileWithUser(creatorId));
+                        context.push(_profileOverlayRoute(creatorId));
                       }
                     },
                     child: Text(
