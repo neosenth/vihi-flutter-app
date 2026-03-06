@@ -45,10 +45,83 @@ const supportedLanguages = [
     region: 'भारत',
     flagEmoji: '🇮🇳',
   ),
+  LanguageOption(
+    code: 'ta',
+    name: 'Tamil',
+    nativeName: 'தமிழ்',
+    script: 'தமி',
+    displayName: 'தமிழ்',
+    region: 'இந்தியா',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'te',
+    name: 'Telugu',
+    nativeName: 'తెలుగు',
+    script: 'తెలు',
+    displayName: 'తెలుగు',
+    region: 'భారతదేశం',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'bn',
+    name: 'Bengali',
+    nativeName: 'বাংলা',
+    script: 'বাং',
+    displayName: 'বাংলা',
+    region: 'ভারত',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'mr',
+    name: 'Marathi',
+    nativeName: 'मराठी',
+    script: 'मरा',
+    displayName: 'मराठी',
+    region: 'भारत',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'gu',
+    name: 'Gujarati',
+    nativeName: 'ગુજરાતી',
+    script: 'ગુજ',
+    displayName: 'ગુજરાતી',
+    region: 'ભારત',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'kn',
+    name: 'Kannada',
+    nativeName: 'ಕನ್ನಡ',
+    script: 'ಕನ್',
+    displayName: 'ಕನ್ನಡ',
+    region: 'ಭಾರತ',
+    flagEmoji: '🇮🇳',
+  ),
+  LanguageOption(
+    code: 'ml',
+    name: 'Malayalam',
+    nativeName: 'മലയാളം',
+    script: 'മളാ',
+    displayName: 'മലയാളം',
+    region: 'ഇന്ത്യ',
+    flagEmoji: '🇮🇳',
+  ),
 ];
 
 /// Supported locales for Flutter
-const supportedLocales = [Locale('en'), Locale('hi')];
+const supportedLocales = [
+  Locale('en'),
+  Locale('hi'),
+  Locale('ta'),
+  Locale('te'),
+  Locale('bn'),
+  Locale('mr'),
+  Locale('gu'),
+  Locale('kn'),
+  Locale('ml'),
+];
 
 /// Get language option by code
 LanguageOption getLanguageByCode(String code) {
