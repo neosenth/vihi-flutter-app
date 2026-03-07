@@ -73,6 +73,38 @@ class _ExportAndAnalysisProgressScreenState
     context.pop();
   }
 
+  Future<void> _retryAiAnalysis() async {
+    final export = ref.read(videoExportProvider);
+    final processed = export.processedFile;
+    if (processed == null || !processed.existsSync()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('AI-ready video not found. Export again.'),
+        ),
+      );
+      return;
+    }
+    final draft = ref.read(createPostDraftProvider);
+    final location = draft.location;
+    _startedAiAnalysis = false;
+    await ref
+        .read(aiPostAnalysisProvider.notifier)
+        .retry(
+          file: processed,
+          latitude: location?.latitude,
+          longitude: location?.longitude,
+        );
+  }
+
+  void _continueManually() {
+    if (!mounted) return;
+    context.pushReplacement(
+      AppRoutes.newJobPost,
+      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+    );
+  }
+
   Future<void> _startAiIfReady(VideoExportState export) async {
     if (_startedAiAnalysis) return;
     final processed = export.processedFile;
@@ -121,9 +153,7 @@ class _ExportAndAnalysisProgressScreenState
 
     ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
       if (_navigatedToDescription) return;
-      if (next.phase == AiAnalysisPhase.succeeded ||
-          next.phase == AiAnalysisPhase.failed ||
-          next.phase == AiAnalysisPhase.cancelled) {
+      if (next.phase == AiAnalysisPhase.succeeded) {
         _navigatedToDescription = true;
         if (!mounted) return;
         context.pushReplacement(
@@ -228,6 +258,34 @@ class _ExportAndAnalysisProgressScreenState
                     style: const TextStyle(color: Colors.orange, fontSize: 12),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (ai.error != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _retryAiAnalysis,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.white70),
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Retry AI'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _continueManually,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.white38),
+                            foregroundColor: Colors.white70,
+                          ),
+                          child: const Text('Continue Manual'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 24), // Bottom spacing

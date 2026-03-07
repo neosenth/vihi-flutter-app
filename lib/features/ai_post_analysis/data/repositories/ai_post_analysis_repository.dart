@@ -203,6 +203,11 @@ class AiPostAnalysisRepository {
         'AI analysis timed out. You can continue with manual details.',
       );
     } on connect.ConnectException catch (e) {
+      if (e.code == connect.Code.unauthenticated) {
+        return AiPostAnalysisResult.failure(
+          'AI request authentication failed. Please retry.',
+        );
+      }
       return AiPostAnalysisResult.failure(e.message);
     } catch (e) {
       return AiPostAnalysisResult.failure(e.toString());

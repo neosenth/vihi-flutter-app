@@ -178,6 +178,16 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     _runToken++;
     state = const AiPostAnalysisState();
   }
+
+  Future<void> retry({
+    required File file,
+    double? latitude,
+    double? longitude,
+  }) async {
+    _runToken++;
+    state = const AiPostAnalysisState();
+    await startAnalysis(file: file, latitude: latitude, longitude: longitude);
+  }
 }
 
 final aiPostAnalysisProvider =

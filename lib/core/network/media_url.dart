@@ -1,10 +1,12 @@
+import 'media_cdn_config.dart';
+
 String addMediaTokenToCdnUrl(String url, String? token) {
   if (token == null || token.isEmpty) return url;
   final u = Uri.tryParse(url);
   if (u == null) return url;
   if (u.scheme != 'http' && u.scheme != 'https') return url;
   // Only attach token to our media CDN domain.
-  if (u.host != 'media.vihi.neosenth.com') return url;
+  if (!isAllowedMediaCdnHost(u.host)) return url;
   final qp = Map<String, String>.from(u.queryParameters);
   qp['token'] = token;
   return u.replace(queryParameters: qp).toString();
@@ -18,7 +20,7 @@ String stableMediaCacheKey(String url) {
   final u = Uri.tryParse(url);
   if (u == null) return url;
   if (u.scheme != 'http' && u.scheme != 'https') return url;
-  if (u.host != 'media.vihi.neosenth.com') return url;
+  if (!isAllowedMediaCdnHost(u.host)) return url;
 
   final qp = Map<String, String>.from(u.queryParameters);
   qp.remove('token');
@@ -29,7 +31,7 @@ bool isMediaCdnUrl(String url) {
   final u = Uri.tryParse(url);
   if (u == null) return false;
   if (u.scheme != 'http' && u.scheme != 'https') return false;
-  return u.host == 'media.vihi.neosenth.com';
+  return isAllowedMediaCdnHost(u.host);
 }
 
 bool looksLikeVideoUrl(String url) {
