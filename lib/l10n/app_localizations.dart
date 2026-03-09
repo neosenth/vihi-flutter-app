@@ -596,6 +596,30 @@ abstract class AppLocalizations {
   /// **'Bid History'**
   String get bidHistory;
 
+  /// No description provided for @profilePosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get profilePosts;
+
+  /// No description provided for @profileFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get profileFollowers;
+
+  /// No description provided for @profileRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get profileRatings;
+
+  /// No description provided for @profileJobsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Done'**
+  String get profileJobsDone;
+
   /// No description provided for @postUploadedSuccess.
   ///
   /// In en, this message translates to:
@@ -1123,6 +1147,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Block'**
   String get block;
+
+  /// No description provided for @shareProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share profile'**
+  String get shareProfile;
 
   /// No description provided for @tapAgainToExit.
   ///

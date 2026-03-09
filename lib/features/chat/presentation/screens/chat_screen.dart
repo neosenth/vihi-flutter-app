@@ -2634,13 +2634,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
                 ),
-              if (hasMessages)
-                ChatBanner(
-                  isJobCompleted: _isJobCompleted,
-                  jobInProgress: _jobInProgress,
-                  isHired: _isHired,
-                  onViewDetails: _showJobDetailsDialog,
-                ),
+              // Sink repair ribbon / Chat banner temporarily disabled.
+              // if (hasMessages)
+              //   ChatBanner(
+              //     isJobCompleted: _isJobCompleted,
+              //     jobInProgress: _jobInProgress,
+              //     isHired: _isHired,
+              //     onViewDetails: _showJobDetailsDialog,
+              //   ),
 
               Expanded(
                 child: Stack(
@@ -2938,21 +2939,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (!_isJobCompleted) ...[
-                          if (_isHired && !_isTyping) ...[
-                            ActionChipsSection(
-                              isJobSeeker: _isJobSeeker,
-                              onSendMessage: (text) => _sendMessage(text),
-                              onSendLocation: _handleLocation,
-                              onScheduleTiming: _showScheduleDialog,
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                          ] else if (!hasMessages && !_isHired) ...[
-                            QuickChatSection(
-                              isJobSeeker: _isJobSeeker,
-                              onSendMessage: (text) => _sendMessage(text),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                          ],
+                          // Ribbon & Quick Chat temporarily disabled:
+                          // if (_isHired && !_isTyping) ...[
+                          //   ActionChipsSection(
+                          //     isJobSeeker: _isJobSeeker,
+                          //     onSendMessage: (text) => _sendMessage(text),
+                          //     onSendLocation: _handleLocation,
+                          //     onScheduleTiming: _showScheduleDialog,
+                          //   ),
+                          //   const SizedBox(height: AppSpacing.md),
+                          // ] else if (!hasMessages && !_isHired) ...[
+                          //   QuickChatSection(
+                          //     isJobSeeker: _isJobSeeker,
+                          //     onSendMessage: (text) => _sendMessage(text),
+                          //   ),
+                          //   const SizedBox(height: AppSpacing.md),
+                          // ],
                         ],
 
                         ChatInputField(

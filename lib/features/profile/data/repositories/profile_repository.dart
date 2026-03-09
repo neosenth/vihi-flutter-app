@@ -214,6 +214,7 @@ class ProfileRepository {
           ratingSummary.completedJobsAsPoster;
       final data = ViewerProfileData(
         userId: user.id,
+        username: user.username,
         displayName: displayName.isEmpty ? user.username : displayName,
         bio: user.bio.isNotEmpty ? user.bio : null,
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
