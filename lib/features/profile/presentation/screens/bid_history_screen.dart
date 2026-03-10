@@ -127,7 +127,7 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
         centerTitle: true,
         title: const Text(
           'My Bids',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Color(0xFF303030),
@@ -354,7 +354,6 @@ class _BidCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statusUi = _statusMeta(bid.status);
-    final amountText = '\u20b9${bid.amount.toInt()}';
     final createdAt = _createdAtFromBid(bid);
     final relative = _relativeTime(createdAt);
     final canCancel = ref.read(myBidsProvider.notifier).canWithdraw(bid.status);
@@ -368,6 +367,15 @@ class _BidCard extends ConsumerWidget {
     final job = (jobResult != null && jobResult.isSuccess)
         ? jobResult.data?.job
         : null;
+    final showAcceptedPrice =
+        (bid.status == jobv1.BidStatus.BID_STATUS_HIRED ||
+            bid.status == jobv1.BidStatus.BID_STATUS_ACCEPTED) &&
+        job != null &&
+        job.acceptedPrice.toInt() > 0;
+    final effectiveAmount = showAcceptedPrice
+        ? job.acceptedPrice.toInt()
+        : bid.amount.toInt();
+    final amountText = '\u20b9$effectiveAmount';
     final videoId = (job?.videoId ?? '').trim();
     final title = (job?.title ?? '').trim().isNotEmpty
         ? job!.title

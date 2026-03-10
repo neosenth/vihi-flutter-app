@@ -48,7 +48,8 @@ import '../../features/profile/presentation/screens/report_problem_screen.dart';
 import '../../features/profile/presentation/screens/terms_and_privacy_screen.dart';
 import '../../features/profile/presentation/screens/ratings_reviews_screen.dart';
 import '../../features/profile/presentation/screens/customer_reviews_screen.dart';
-import '../../features/profile/presentation/screens/app_language_screen.dart' as profile_language;
+import '../../features/profile/presentation/screens/app_language_screen.dart'
+    as profile_language;
 import '../../features/profile/presentation/screens/app_notifications_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
@@ -324,10 +325,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return AppRoutes.feed;
         }
         // Viewing own profile by id → show profile tab (with bottom nav)
-        final viewUserId = state.pathParameters['userId'] ??
+        final viewUserId =
+            state.pathParameters['userId'] ??
             state.uri.queryParameters['userId'];
+        final forceOverlayProfile = state.uri.queryParameters['overlay'] == '1';
         if (viewUserId != null &&
             viewUserId.isNotEmpty &&
+            !forceOverlayProfile &&
             (currentPath == '/viewProfile' ||
                 currentPath.startsWith('/viewProfile/'))) {
           final currentUserId = authState?.user?.id;
@@ -438,7 +442,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
         branches: [
-      StatefulShellBranch(
+          StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.feed,
@@ -576,11 +580,11 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final extra = state.extra as Map<String, dynamic>?;
           final username = extra?['username'] as String? ?? '';
           final userId = extra?['userId'] as String?;
-          final initialTabString = extra?['initialTab'] as String? ?? 'followers';
-          final initialTab =
-              initialTabString == 'following'
-                  ? FollowersTab.following
-                  : FollowersTab.followers;
+          final initialTabString =
+              extra?['initialTab'] as String? ?? 'followers';
+          final initialTab = initialTabString == 'following'
+              ? FollowersTab.following
+              : FollowersTab.followers;
           return buildSlideTransition(
             context: context,
             state: state,

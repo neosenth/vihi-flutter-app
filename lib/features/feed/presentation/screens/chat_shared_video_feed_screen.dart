@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/controllers/video_player_pool.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../video_player/presentation/widgets/video_comment_bar.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../providers/feed_providers.dart';
 
 /// Full-screen chat entry point for shared platform videos:
@@ -67,6 +69,32 @@ class _ChatSharedVideoFeedScreenState
           videos: videosAsync,
           initialIndex: 0,
           onLoadMore: timelineNotifier.loadMore,
+          onNotInterested: (video, {contentId, contentType, reason}) => ref
+              .read(feedFeedNotifierProvider(FeedMode.forYou).notifier)
+              .markNotInterested(
+                videoId: video.id,
+                contentType:
+                    contentType ?? feedv1.ContentType.CONTENT_TYPE_VIDEO,
+                contentId: contentId,
+                reason: reason,
+              ),
+          onReport: (video, reason) async {
+            final success = await ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportVideo(video.id, reason: reason);
+            if (success && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Video reported. Thank you for making the community safe.',
+                  ),
+                ),
+              );
+            }
+          },
+          onReportComment: (commentId, reason) => ref
+              .read(videoInteractionCallbacksProvider)
+              .onReportComment(commentId, reason: reason),
           onRetry: timelineNotifier.refresh,
           reusePool: pool,
           topBar: _ChatSharedTopBar(
@@ -125,7 +153,10 @@ class _ChatSharedTopBar extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                icon: const Icon( Iconsax.arrow_left_2_copy, color: Colors.white),
+                icon: const Icon(
+                  Iconsax.arrow_left_2_copy,
+                  color: Colors.white,
+                ),
                 onPressed: onBack,
               ),
               const SizedBox(width: 4),

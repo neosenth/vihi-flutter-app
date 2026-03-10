@@ -1,0 +1,33 @@
+class ApiCachePolicy {
+  const ApiCachePolicy({
+    required this.namespace,
+    required this.ttl,
+    this.version = 1,
+  });
+
+  final String namespace;
+  final Duration ttl;
+  final int version;
+}
+
+class ApiCachePolicies {
+  static const currentUserProfile = ApiCachePolicy(
+    namespace: 'profile.current_user',
+    ttl: Duration(minutes: 20),
+  );
+
+  static const viewerProfile = ApiCachePolicy(
+    namespace: 'profile.viewer',
+    ttl: Duration(minutes: 15),
+  );
+
+  static const feedPage = ApiCachePolicy(
+    namespace: 'feed.page',
+    ttl: Duration(minutes: 10),
+  );
+
+  static const alertsList = ApiCachePolicy(
+    namespace: 'alerts.list',
+    ttl: Duration(minutes: 5),
+  );
+}

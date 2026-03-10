@@ -14,6 +14,7 @@
         android:label="Vihi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="false">
         <!-- android:enableOnBackInvokedCallback="false": back is delivered to Flutter (BackButtonDispatcher/PopScope). With true (predictive back), Activity handles back first and app goes to background before Flutter receives the event. -->
         <meta-data

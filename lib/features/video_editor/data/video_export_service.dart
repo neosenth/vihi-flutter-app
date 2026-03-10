@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -8,6 +9,8 @@ import 'video_export_native.dart';
 /// Service that runs native (Android MediaCodec / iOS AVFoundation) export.
 /// On Web, returns null. No FFmpeg.
 class VideoExportService {
+  static bool _didInitialTempCleanup = false;
+
   /// Exports [composition] to a video file using native APIs.
   /// [overlayPngPath] is the rasterized overlay (null if no layers).
   /// [onSessionStarted] is called with an opaque session token for cancellation.
@@ -20,6 +23,10 @@ class VideoExportService {
     void Function(double progress)? onProgress,
   }) async {
     if (kIsWeb) return (null, null);
+    if (!_didInitialTempCleanup) {
+      _didInitialTempCleanup = true;
+      unawaited(VideoExportNative.clearStaleExportTempFiles());
+    }
     return VideoExportNative.export(
       composition,
       overlayPngPath: overlayPngPath,

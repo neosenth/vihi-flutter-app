@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_videos_list_provider.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 
 /// Shared grid of user videos for profile (own and viewer). Tapping a cell
 /// opens the full-screen profile video player at that index.
@@ -87,6 +90,13 @@ class ProfileVideosGrid extends ConsumerWidget {
               video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
               ? video.thumbnailUrl
               : null;
+          if (video.videoId.isNotEmpty) {
+            unawaited(
+              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+                video.videoId,
+              ], max: 1),
+            );
+          }
           return _VideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
@@ -132,7 +142,7 @@ class _VideoGridCell extends StatelessWidget {
                 cacheKey: mediaCacheKey(thumbnailUrl!),
                 cacheManager: AppMediaCacheManager.instance,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Container(
+                placeholder: (_, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,
@@ -140,7 +150,7 @@ class _VideoGridCell extends StatelessWidget {
                     color: Colors.white54,
                   ),
                 ),
-                errorWidget: (_, __, _) => Container(
+                errorWidget: (_, _, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,

@@ -68,6 +68,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
+          final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
           final remaining =
               quotaAsync.hasValue &&
                   quotaAsync.value!.isSuccess &&
@@ -105,11 +106,9 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                     label:
                         '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
                   ),
-                  if (job.currency.isNotEmpty &&
-                      (job.budgetMin.toInt() > 0 || job.budgetMax.toInt() > 0))
+                  if (job.currency.isNotEmpty && job.estimatedPrice.toInt() > 0)
                     _Chip(
-                      label:
-                          '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
+                      label: '${job.currency} ${job.estimatedPrice.toInt()}',
                     ),
                 ],
               ),
@@ -117,6 +116,11 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
               if (isPoster)
                 Text(
                   'You posted this job. View bids from the job detail.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                )
+              else if (!isOpen)
+                Text(
+                  'Bidding is closed for this job.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 )
               else ...[
@@ -157,7 +161,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: remaining <= 0
+                    onPressed: remaining <= 0 || !isOpen
                         ? null
                         : () => _submitBid(context),
                     child: const Text('Submit bid'),
@@ -207,12 +211,23 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
     );
     if (!context.mounted) return;
     if (res.isSuccess) {
+      ref.invalidate(jobDetailProvider(widget.jobId));
+      ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(bidQuotaProvider);
+      ref.invalidate(myBidsProvider);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Bid placed successfully')));
     } else {
+      final err = res.error ?? 'Failed to place bid';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(res.error ?? 'Failed to place bid')),
+        SnackBar(
+          content: Text(
+            err.toLowerCase().contains('not found')
+                ? 'Source video is unavailable. This job can no longer accept bids.'
+                : err,
+          ),
+        ),
       );
     }
   }

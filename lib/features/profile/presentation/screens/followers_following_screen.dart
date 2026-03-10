@@ -36,7 +36,7 @@ class FollowersFollowingScreen extends ConsumerWidget {
     final currentUserId = asyncUser.when(
       data: (u) => u?.id ?? '',
       loading: () => '',
-      error: (_, __) => '',
+      error: (_, _) => '',
     );
     final listUserId = userId ?? currentUserId;
 
@@ -239,7 +239,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     final followingIds = asyncFollowing.when(
       data: (list) => list.map((u) => u.id).toSet(),
       loading: () => <String>{},
-      error: (_, __) => <String>{},
+      error: (_, _) => <String>{},
     );
 
     return asyncUsers.when(
@@ -279,7 +279,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             vertical: AppSpacing.md,
           ),
           itemCount: (me != null ? 1 : 0) + items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (context, index) {
             // If current user is in the list, show them first without button.
             if (me != null && index == 0) {

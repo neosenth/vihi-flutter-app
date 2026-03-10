@@ -44,7 +44,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
   AssetPathEntity? _selectedAlbum;
   final List<AssetEntity> _selectedAssets = [];
   final TextEditingController _captionController = TextEditingController();
-  bool _isHd = false;
+  final bool _isHd = false;
   bool _isPhotoSelected = true;
   bool _isViewingAlbumContent = false;
   bool _hasPermission = false;
@@ -712,7 +712,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
+                                      color: Colors.black.withValues(alpha: 0.2),
                                       blurRadius: 4,
                                       offset: const Offset(0, 1),
                                     ),
@@ -825,7 +825,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   ),

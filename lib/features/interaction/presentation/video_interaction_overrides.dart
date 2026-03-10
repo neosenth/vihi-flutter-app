@@ -75,14 +75,18 @@ class VideoInteractionOverridesNotifier
     };
   }
 
-  void decrementCommentCount(String videoId, {int currentCount = 0}) {
+  void decrementCommentCount(
+    String videoId, {
+    int currentCount = 0,
+    int amount = 1,
+  }) {
     final prev = state[videoId];
     final base = prev?.commentCount ?? currentCount;
     state = {
       ...state,
       videoId: _merge(
         prev,
-        VideoInteractionState(commentCount: base > 0 ? base - 1 : 0),
+        VideoInteractionState(commentCount: base >= amount ? base - amount : 0),
       ),
     };
   }

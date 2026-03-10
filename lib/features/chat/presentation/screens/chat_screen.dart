@@ -10,7 +10,6 @@ import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
@@ -63,6 +62,8 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
+import '../../../job/presentation/providers/job_providers.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
@@ -251,6 +252,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isSendingMedia = false;
   int _sendingMediaCurrent = 0;
   int _sendingMediaTotal = 0;
+  final Set<String> _preloadedVideoIds = <String>{};
 
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
@@ -262,6 +264,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return 'http://${url.substring('http://http://'.length)}';
     }
     return url;
+  }
+
+  void _preloadHlsForMessage(ChatMessage msg) {
+    final directPath = (msg.data?['path'] as String?)?.trim() ?? '';
+    if (directPath.contains('.m3u8')) {
+      unawaited(
+        ref.read(videoHlsPreloadServiceProvider).preloadResolvedUrls([
+          directPath,
+        ], max: 1),
+      );
+    }
+    final sharedId = (msg.data?['video_share_id'] as String?)?.trim() ?? '';
+    if (sharedId.isEmpty || _preloadedVideoIds.contains(sharedId)) return;
+    _preloadedVideoIds.add(sharedId);
+    unawaited(
+      ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+        sharedId,
+      ], max: 1),
+    );
   }
 
   /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
@@ -1765,7 +1786,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     height: 1,
                     indent: 20,
                     endIndent: 20,
-                    color: Colors.grey.withOpacity(0.1),
+                    color: Colors.grey.withValues(alpha: 0.1),
                   ),
                   _buildDocumentOption(
                     title: 'Choose photo or video',
@@ -1850,6 +1871,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // Handle previewable media
     if (previewableMedia.isNotEmpty) {
+      if (!mounted) return;
       final previewResult = await context.push(
         AppRoutes.mediaPreview,
         extra: {
@@ -2057,9 +2079,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showHappyCodeDialog() {
+    final rootContext = context;
     showDialog(
       context: context,
-      builder: (context) => HappyCodeDialog(
+      builder: (_) => HappyCodeDialog(
         onSuccess: () async {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
@@ -2067,14 +2090,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .read(jobRepositoryProvider)
                 .completeJob(jobId);
             if (!mounted) return;
+            if (!rootContext.mounted) return;
             if (!result.isSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(
+              ScaffoldMessenger.of(rootContext).showSnackBar(
                 SnackBar(
                   content: Text(result.error ?? 'Failed to complete job'),
                 ),
               );
               return;
             }
+            ref.invalidate(jobDetailProvider(jobId));
+            ref.invalidate(jobBidsProvider(jobId));
+            ref.invalidate(myBidsProvider);
+            ref.invalidate(bidQuotaProvider);
           }
           if (!mounted) return;
           setState(() {
@@ -2146,6 +2174,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         contentType: contentType,
         isVideo: isVideo,
       );
+      if (!mounted) return;
       if (upload.error != null || upload.mediaUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2170,6 +2199,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           photoUrls: photoUrls,
           videoUrls: videoUrls,
         );
+    if (!mounted) return;
     if (!result.isSuccess) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result.error ?? 'Failed to submit rating')),
@@ -2236,11 +2266,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showCancelJobBottomSheet() {
+    final rootContext = context;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CancelJobBottomSheet(
+      builder: (_) => CancelJobBottomSheet(
         onCancelJob: (reason) {
           final jobId = widget.jobId;
           if (jobId != null && jobId.isNotEmpty) {
@@ -2249,9 +2280,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .cancelHiring(jobId, reason: reason)
                 .then((result) {
                   if (!mounted) return;
+                  if (!rootContext.mounted) return;
+                  ref.invalidate(jobDetailProvider(jobId));
+                  ref.invalidate(jobBidsProvider(jobId));
+                  ref.invalidate(myBidsProvider);
+                  ref.invalidate(bidQuotaProvider);
                   setState(() => _isHired = false);
                   AppSnackbar.show(
-                    context,
+                    rootContext,
                     message: result.isSuccess
                         ? 'Job cancelled successfully'
                         : (result.error ?? 'Failed to cancel hiring'),
@@ -2259,7 +2295,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 });
           } else {
             setState(() => _isHired = false);
-            AppSnackbar.show(context, message: 'Job cancelled successfully');
+            AppSnackbar.show(rootContext, message: 'Job cancelled successfully');
           }
         },
       ),
@@ -2875,6 +2911,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                 messageIndex,
                                                 msg,
                                               );
+                                              _preloadHlsForMessage(msg);
                                             }
                                           },
                                           child: bubble,
@@ -3069,6 +3106,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaToken: mediaToken,
         );
       case MessageType.video:
+        _preloadHlsForMessage(msg);
         return VideoMessageBubble(
           message: msg,
           onTap: () => _openMediaPreview(msg),
@@ -3085,6 +3123,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaToken: mediaToken,
         );
       case MessageType.videoShare:
+        _preloadHlsForMessage(msg);
         return VideoShareMessageBubble(
           message: msg,
           conversationId: _effectiveConversationId,

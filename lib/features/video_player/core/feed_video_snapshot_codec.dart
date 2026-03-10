@@ -30,8 +30,8 @@ Map<String, dynamic> encodeFeedVideoSnapshot(FeedVideo v) {
             'jobId': v.jobSummary!.jobId,
             'title': v.jobSummary!.title,
             'tags': v.jobSummary!.tags,
-            'budgetMin': v.jobSummary!.budgetMin,
-            'budgetMax': v.jobSummary!.budgetMax,
+            'estimatedPrice': v.jobSummary!.estimatedPrice,
+            'acceptedPrice': v.jobSummary!.acceptedPrice,
             'currency': v.jobSummary!.currency,
             'jobStatus': v.jobSummary!.jobStatus,
             'bidCount': v.jobSummary!.bidCount,
@@ -39,6 +39,9 @@ Map<String, dynamic> encodeFeedVideoSnapshot(FeedVideo v) {
             'locationName': v.jobSummary!.locationName,
             'deadline': v.jobSummary!.deadline,
             'urgency': v.jobSummary!.urgency,
+            'hasBid': v.jobSummary!.hasBid,
+            'myBidId': v.jobSummary!.myBidId,
+            'canBid': v.jobSummary!.canBid,
           },
   };
 }
@@ -53,8 +56,13 @@ FeedVideo decodeFeedVideoSnapshot(Map<String, dynamic> json) {
           tags: ((jobJson['tags'] as List<dynamic>?) ?? const [])
               .map((e) => e.toString())
               .toList(growable: false),
-          budgetMin: (jobJson['budgetMin'] as num?)?.toInt() ?? 0,
-          budgetMax: (jobJson['budgetMax'] as num?)?.toInt() ?? 0,
+          // Backward compatibility: old snapshots may still use budget keys.
+          estimatedPrice:
+              (jobJson['estimatedPrice'] as num?)?.toInt() ??
+              (jobJson['budgetMax'] as num?)?.toInt() ??
+              (jobJson['budgetMin'] as num?)?.toInt() ??
+              0,
+          acceptedPrice: (jobJson['acceptedPrice'] as num?)?.toInt() ?? 0,
           currency: (jobJson['currency'] as String?) ?? '',
           jobStatus: (jobJson['jobStatus'] as String?) ?? '',
           bidCount: (jobJson['bidCount'] as num?)?.toInt() ?? 0,
@@ -62,6 +70,9 @@ FeedVideo decodeFeedVideoSnapshot(Map<String, dynamic> json) {
           locationName: (jobJson['locationName'] as String?) ?? '',
           deadline: (jobJson['deadline'] as num?)?.toInt() ?? 0,
           urgency: (jobJson['urgency'] as String?) ?? '',
+          hasBid: (jobJson['hasBid'] as bool?) ?? false,
+          myBidId: (jobJson['myBidId'] as String?) ?? '',
+          canBid: (jobJson['canBid'] as bool?) ?? true,
         );
   return FeedVideo(
     id: (json['id'] as String?) ?? '',

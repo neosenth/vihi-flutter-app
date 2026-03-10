@@ -339,7 +339,7 @@ class _VttThumbnailImageState extends State<_VttThumbnailImage> {
       fit: BoxFit.cover,
       width: _kPreviewWidth,
       height: _kPreviewHeight,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (_, _, _) => Container(
         color: Colors.black87,
         child: const Center(
           child: Icon(Icons.broken_image, color: Colors.white54),

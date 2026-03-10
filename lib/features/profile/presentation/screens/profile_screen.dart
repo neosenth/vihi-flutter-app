@@ -5,10 +5,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
@@ -149,11 +152,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           _followersCountCache[userId] = _viewerFollowersCount!;
         }
       });
+      final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+      if (currentUserId.isNotEmpty) {
+        await ref
+            .read(sqliteApiCacheServiceProvider)
+            .invalidate(
+              namespace: ApiCachePolicies.viewerProfile.namespace,
+              userScope: '$currentUserId::$userId',
+            );
+      
 
       // Refresh followers/following lists and current user profile counts.
-      final currentUser = ref.read(currentUserProfileProvider).value;
-      final currentUserId = currentUser?.id ?? '';
-      if (currentUserId.isNotEmpty) {
+      
         ref.invalidate(followersProvider(userId));
         ref.invalidate(followingProvider(currentUserId));
         ref.invalidate(currentUserProfileProvider);

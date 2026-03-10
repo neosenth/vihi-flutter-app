@@ -44,6 +44,28 @@ class ShareResult {
   final String? shareUrl;
 }
 
+/// Snapshot of aggregate counters/state for a video.
+class VideoInteractionStateResult {
+  const VideoInteractionStateResult({
+    required this.commentCount,
+    required this.hasCommented,
+  });
+
+  final int commentCount;
+  final bool hasCommented;
+}
+
+/// Result of deleting a comment.
+class DeleteCommentResult {
+  const DeleteCommentResult({
+    required this.commentCount,
+    required this.countDelta,
+  });
+
+  final int commentCount;
+  final int countDelta;
+}
+
 /// Repository for InteractionService (like, bookmark, share, comments).
 class InteractionRepository {
   InteractionRepository(this._transport);
@@ -163,6 +185,28 @@ class InteractionRepository {
     }
   }
 
+  /// Get replies for a comment.
+  Future<InteractionResult<List<VideoComment>>> getCommentReplies(
+    String commentId, {
+    int page = 1,
+    int pageSize = 100,
+  }) async {
+    try {
+      final response = await _client.getCommentReplies(
+        iv1.GetCommentRepliesRequest(
+          commentId: commentId,
+          pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        ),
+      );
+      final list = response.replies.map(_commentProtoToDomain).toList();
+      return InteractionResult.success(list);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
   /// Create a comment. parentId optional for replies.
   Future<InteractionResult<VideoComment>> createComment(
     String videoId,
@@ -181,6 +225,41 @@ class InteractionRepository {
         return InteractionResult.failure('No comment in response');
       }
       return InteractionResult.success(_commentProtoToDomain(response.comment));
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Like a comment.
+  Future<InteractionResult<LikeResult>> likeComment(String commentId) async {
+    try {
+      final response = await _client.likeComment(
+        iv1.LikeCommentRequest(commentId: commentId),
+      );
+      return InteractionResult.success(
+        LikeResult(
+          isLiked: response.isLiked,
+          likeCount: response.likeCount.toInt(),
+        ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Unlike a comment.
+  Future<InteractionResult<LikeResult>> unlikeComment(String commentId) async {
+    try {
+      final response = await _client.unlikeComment(
+        iv1.UnlikeCommentRequest(commentId: commentId),
+      );
+      return InteractionResult.success(
+        LikeResult(isLiked: false, likeCount: response.likeCount.toInt()),
+      );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -209,12 +288,83 @@ class InteractionRepository {
   }
 
   /// Delete a comment.
-  Future<InteractionResult<void>> deleteComment(String commentId) async {
+  Future<InteractionResult<DeleteCommentResult>> deleteComment(
+    String commentId,
+  ) async {
     try {
-      await _client.deleteComment(
+      final response = await _client.deleteComment(
         iv1.DeleteCommentRequest(commentId: commentId),
       );
-      return InteractionResult.success(null);
+      return InteractionResult.success(
+        DeleteCommentResult(
+          commentCount: response.commentCount.toInt(),
+          countDelta: response.countDelta.toInt(),
+        ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Fetch aggregate interaction state for one video.
+  Future<InteractionResult<VideoInteractionStateResult>>
+  getVideoInteractionState(String videoId) async {
+    try {
+      final response = await _client.getVideoInteractionState(
+        iv1.GetVideoInteractionStateRequest(videoId: videoId),
+      );
+      return InteractionResult.success(
+        VideoInteractionStateResult(
+          commentCount: response.commentCount.toInt(),
+          hasCommented: response.hasCommented,
+        ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Report a video for policy violation.
+  Future<InteractionResult<bool>> reportVideo(
+    String videoId, {
+    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    String? details,
+  }) async {
+    try {
+      final response = await _client.reportVideo(
+        iv1.ReportVideoRequest(
+          videoId: videoId,
+          reason: reason,
+          details: details ?? '',
+        ),
+      );
+      return InteractionResult.success(response.success);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Report a comment for policy violation.
+  Future<InteractionResult<bool>> reportComment(
+    String commentId, {
+    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    String? details,
+  }) async {
+    try {
+      final response = await _client.reportComment(
+        iv1.ReportCommentRequest(
+          commentId: commentId,
+          reason: reason,
+          details: details ?? '',
+        ),
+      );
+      return InteractionResult.success(response.success);
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);
     } catch (e) {
@@ -226,13 +376,22 @@ class InteractionRepository {
     final username = c.hasUser() && c.user.username.isNotEmpty
         ? c.user.username
         : (c.userId.isNotEmpty ? 'user' : '');
+    final avatarUrl = c.hasUser() && c.user.avatarUrl.isNotEmpty
+        ? c.user.avatarUrl
+        : null;
     return VideoComment(
       id: c.id,
+      authorId: c.userId,
       authorUsername: username,
+      authorAvatarUrl: avatarUrl,
       text: c.content,
       createdAt: c.createdAt > 0
           ? DateTime.fromMillisecondsSinceEpoch(c.createdAt.toInt())
           : null,
+      parentId: c.parentId.isNotEmpty ? c.parentId : null,
+      likeCount: c.likeCount.toInt(),
+      replyCount: c.replyCount.toInt(),
+      isLiked: c.isLiked,
     );
   }
 }

@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/cache_key_builder.dart';
+import '../../../../core/cache/hls_preload_coordinator.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../data/feed_creator_cache.dart';
 import '../../data/feed_creator_resolver.dart';
 import '../../data/feed_playback_cache.dart';
@@ -18,7 +22,9 @@ import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../../../interaction/presentation/video_interaction_overrides.dart';
 import '../../../video_player/core/video_hydration_policy.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
+import '../../../video_player/core/feed_video_snapshot_codec.dart';
 import '../../../video_player/domain/feed_video_mappers.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 
 enum FeedMode { forYou, following }
 
@@ -47,6 +53,52 @@ final feedPlaybackResolverProvider = Provider<FeedPlaybackResolver>((ref) {
 
 final feedSnapshotCacheProvider = Provider<FeedSnapshotCache>((ref) {
   return FeedSnapshotCache(ttl: const Duration(minutes: 20));
+});
+
+class VideoHlsPreloadService {
+  VideoHlsPreloadService(this._resolver, this._coordinator);
+
+  final FeedPlaybackResolver _resolver;
+  final HlsPreloadCoordinator _coordinator;
+  final Set<String> _inFlightIds = <String>{};
+
+  Future<void> preloadByVideoIds(
+    Iterable<String> videoIds, {
+    int max = 4,
+  }) async {
+    var count = 0;
+    for (final id in videoIds) {
+      if (id.isEmpty || _inFlightIds.contains(id)) continue;
+      if (count >= max) break;
+      count++;
+      _inFlightIds.add(id);
+      unawaited(
+        _resolver
+            .resolveOne(id)
+            .then((resolved) async {
+              final hls = (resolved.hlsUrl ?? '').trim();
+              if (hls.isNotEmpty) {
+                await _coordinator.enqueueResolvedUrl(hls);
+              }
+            })
+            .whenComplete(() => _inFlightIds.remove(id)),
+      );
+    }
+  }
+
+  Future<void> preloadResolvedUrls(
+    Iterable<String> hlsUrls, {
+    int max = 6,
+  }) async {
+    final subset = hlsUrls.where((url) => url.trim().isNotEmpty).take(max);
+    await _coordinator.enqueueManyResolvedUrls(subset);
+  }
+}
+
+final videoHlsPreloadServiceProvider = Provider<VideoHlsPreloadService>((ref) {
+  final resolver = ref.watch(feedPlaybackResolverProvider);
+  final coordinator = ref.watch(hlsPreloadCoordinatorProvider);
+  return VideoHlsPreloadService(resolver, coordinator);
 });
 
 /// Single-video hydration path for share-link deep links (/v/:videoId).
@@ -480,7 +532,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
   FeedSnapshotCache get _snapshotCache => ref.read(feedSnapshotCacheProvider);
 
   Future<void> _bootstrap() async {
-    final hydrated = await _hydrateFromSnapshot();
+    final hydrated = await _hydrateFromSnapshot() || await _hydrateFromSqlite();
     if (kDebugMode) {
       debugPrint(
         '[Feed] bootstrap mode=${mode.name} hydrated=$hydrated ${FeedSnapshotCache.debugStats()}',
@@ -501,6 +553,70 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       error: null,
     );
     return true;
+  }
+
+  Future<bool> _hydrateFromSqlite() async {
+    final userScope =
+        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+    final policy = ApiCachePolicies.feedPage;
+    final cacheKey = buildApiCacheKey(
+      namespace: policy.namespace,
+      userScope: userScope,
+      args: {'mode': mode.name, 'page': 1},
+    );
+    final cache = ref.read(sqliteApiCacheServiceProvider);
+    final cached = await cache.get<List<FeedVideo>>(
+      cacheKey: cacheKey,
+      namespace: policy.namespace,
+      userScope: userScope,
+      decode: (json) {
+        final videos = (json['videos'] as List<dynamic>? ?? const [])
+            .whereType<Map>()
+            .map((e) => decodeFeedVideoSnapshot(e.cast<String, dynamic>()))
+            .where((v) => v.id.isNotEmpty)
+            .toList(growable: false);
+        return videos;
+      },
+    );
+    if (cached == null || cached.value.isEmpty) return false;
+    final merged = VideoHydrationPolicy.appendWithDedupe(
+      state.videos,
+      cached.value,
+    );
+    state = state.copyWith(
+      videos: merged,
+      page: state.page > 1 ? state.page : 2,
+      hasMore: true,
+      isLoading: false,
+      error: null,
+    );
+    return true;
+  }
+
+  Future<void> _persistSqlite(List<FeedVideo> videos) async {
+    final userScope =
+        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+    final policy = ApiCachePolicies.feedPage;
+    final cacheKey = buildApiCacheKey(
+      namespace: policy.namespace,
+      userScope: userScope,
+      args: {'mode': mode.name, 'page': 1},
+    );
+    await ref
+        .read(sqliteApiCacheServiceProvider)
+        .put(
+          cacheKey: cacheKey,
+          namespace: policy.namespace,
+          userScope: userScope,
+          ttl: policy.ttl,
+          version: policy.version,
+          payload: {
+            'videos': videos
+                .take(300)
+                .map(encodeFeedVideoSnapshot)
+                .toList(growable: false),
+          },
+        );
   }
 
   /// Reload feed from page 1 (e.g. retry after error or pull-to-refresh).
@@ -601,6 +717,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         isLoading: false,
       );
       unawaited(_snapshotCache.put(mode.name, baseVideosWithCreators));
+      unawaited(_persistSqlite(baseVideosWithCreators));
 
       if (baseVideosWithCreators.isEmpty) return;
 
@@ -636,6 +753,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         state = state.copyWith(videos: merged);
       }
       unawaited(_snapshotCache.put(mode.name, latest));
+      unawaited(_persistSqlite(latest));
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('[Feed] _loadInitial error: $e');
@@ -754,7 +872,31 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       final all = [...oldVideos, ...mergedNew];
       state = state.copyWith(videos: all);
       unawaited(_snapshotCache.put(mode.name, all));
+      unawaited(_persistSqlite(all));
     }
+  }
+
+  Future<void> markNotInterested({
+    required String videoId,
+    feedv1.ContentType contentType = feedv1.ContentType.CONTENT_TYPE_VIDEO,
+    String? contentId,
+    String? reason,
+  }) async {
+    // Remove from local list immediately for better UX
+    state = state.copyWith(
+      videos: state.videos.where((v) => v.id != videoId).toList(),
+    );
+    unawaited(_snapshotCache.put(mode.name, state.videos));
+    unawaited(_persistSqlite(state.videos));
+
+    // Call API (fire and forget for now, as video is already removed from UI)
+    unawaited(
+      _feedRepo.notInterested(
+        contentType: contentType,
+        contentId: contentId ?? videoId,
+        reason: reason,
+      ),
+    );
   }
 }
 

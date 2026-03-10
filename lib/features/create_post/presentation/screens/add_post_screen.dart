@@ -279,7 +279,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon( Iconsax.arrow_left_2_copy, color: _darkText),
+            icon: const Icon(Iconsax.arrow_left_2_copy, color: _darkText),
             onPressed: () => context.pop(),
           ),
           title: Text(
@@ -640,11 +640,11 @@ class _AddPostScreenState extends State<AddPostScreen> {
         if (video == null || !mounted) return;
 
         // Save to gallery and get AssetEntity so we can open the editor
-        final AssetEntity? asset = await PhotoManager.editor.saveVideo(
+        final AssetEntity asset = await PhotoManager.editor.saveVideo(
           File(video.path),
           title: 'vihi_${DateTime.now().millisecondsSinceEpoch}',
         );
-        if (!mounted || asset == null) return;
+        if (!mounted) return;
 
         await context.push(
           AppRoutes.editPost,

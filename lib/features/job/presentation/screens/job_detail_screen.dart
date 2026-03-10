@@ -31,7 +31,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon( Iconsax.arrow_left_2_copy),
+          icon: const Icon(Iconsax.arrow_left_2_copy),
           onPressed: () => context.pop(),
         ),
         title: const Text('Job'),
@@ -49,6 +49,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
+          final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -78,11 +79,9 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
                     ),
                     if (job.currency.isNotEmpty &&
-                        (job.budgetMin.toInt() > 0 ||
-                            job.budgetMax.toInt() > 0))
+                        job.estimatedPrice.toInt() > 0)
                       _Chip(
-                        label:
-                            '${job.currency} ${job.budgetMin.toInt()}-${job.budgetMax.toInt()}',
+                        label: '${job.currency} ${job.estimatedPrice.toInt()}',
                       ),
                     if (job.status != jobv1.JobStatus.JOB_STATUS_UNSPECIFIED)
                       _Chip(label: _formatStatus(job.status.name)),
@@ -116,10 +115,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () =>
-                          showPlaceBidBottomSheet(context, ref, widget.jobId),
+                      onPressed: isOpen
+                          ? () => showPlaceBidBottomSheet(
+                              context,
+                              ref,
+                              widget.jobId,
+                            )
+                          : null,
                       icon: const Icon(Iconsax.tag_copy, size: 20),
-                      label: const Text('Place bid'),
+                      label: Text(isOpen ? 'Place bid' : 'Bidding closed'),
                     ),
                   ),
                 ] else ...[
@@ -152,6 +156,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                             .map(
                               (bid) => _BidTile(
                                 bid: bid,
+                                acceptedPrice: job.acceptedPrice.toInt(),
                                 onAccept: () => _acceptBid(bid.id),
                                 onReject: () => _rejectBid(bid.id),
                                 onHire: () => _hireBidder(bid.id, bid),
@@ -202,6 +207,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final response = result.data as jobv1.AcceptBidResponse;
       ref.invalidate(jobDetailProvider(widget.jobId));
       ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(myBidsProvider);
+      ref.invalidate(bidQuotaProvider);
       if (response.conversationId.isNotEmpty && response.bid.hasBidder()) {
         context.push(
           AppRoutes.chat,
@@ -232,6 +239,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     if (!mounted) return;
     ref.invalidate(jobDetailProvider(widget.jobId));
     ref.invalidate(jobBidsProvider(widget.jobId));
+    ref.invalidate(myBidsProvider);
+    ref.invalidate(bidQuotaProvider);
     if (result.isSuccess) {
       ScaffoldMessenger.of(
         context,
@@ -251,6 +260,8 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       final response = result.data as jobv1.HireBidderResponse;
       ref.invalidate(jobDetailProvider(widget.jobId));
       ref.invalidate(jobBidsProvider(widget.jobId));
+      ref.invalidate(myBidsProvider);
+      ref.invalidate(bidQuotaProvider);
       if (response.conversationId.isNotEmpty) {
         context.push(
           AppRoutes.chat,
@@ -302,6 +313,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
 class _BidTile extends StatelessWidget {
   const _BidTile({
     required this.bid,
+    required this.acceptedPrice,
     required this.onAccept,
     required this.onReject,
     required this.onHire,
@@ -309,6 +321,7 @@ class _BidTile extends StatelessWidget {
   });
 
   final jobv1.Bid bid;
+  final int acceptedPrice;
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final VoidCallback onHire;
@@ -327,6 +340,9 @@ class _BidTile extends StatelessWidget {
               : bid.bidder.username)
         : 'Bidder';
 
+    final effectiveAmount = (isHired && acceptedPrice > 0)
+        ? acceptedPrice
+        : bid.amount.toInt();
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -366,7 +382,7 @@ class _BidTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${bid.currency.isNotEmpty ? bid.currency : 'INR'} ${bid.amount.toInt()}',
+                        '${bid.currency.isNotEmpty ? bid.currency : 'INR'} $effectiveAmount',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

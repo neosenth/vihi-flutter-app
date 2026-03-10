@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../providers/create_post_draft_provider.dart';
 import '../providers/video_export_provider.dart';
 
@@ -34,11 +35,16 @@ class _ExportAndAnalysisProgressScreenState
   Timer? _thumbTimer;
   int _currentThumbIndex = 0;
   bool _navigatedToDescription = false;
+  bool _startedAiAnalysis = false;
 
   @override
   void initState() {
     super.initState();
     _startThumbCycle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_startAiIfReady(ref.read(videoExportProvider)));
+    });
   }
 
   void _startThumbCycle() {
@@ -61,16 +67,93 @@ class _ExportAndAnalysisProgressScreenState
   }
 
   void _onClose() {
+    ref.read(aiPostAnalysisProvider.notifier).cancel();
     ref.read(videoExportProvider.notifier).reset();
     if (!mounted) return;
     context.pop();
   }
 
+  Future<void> _retryAiAnalysis() async {
+    final export = ref.read(videoExportProvider);
+    final processed = export.processedFile;
+    if (processed == null || !processed.existsSync()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('AI-ready video not found. Export again.'),
+        ),
+      );
+      return;
+    }
+    final draft = ref.read(createPostDraftProvider);
+    final location = draft.location;
+    _startedAiAnalysis = false;
+    await ref
+        .read(aiPostAnalysisProvider.notifier)
+        .retry(
+          file: processed,
+          latitude: location?.latitude,
+          longitude: location?.longitude,
+        );
+  }
+
+  void _continueManually() {
+    if (!mounted) return;
+    context.pushReplacement(
+      AppRoutes.newJobPost,
+      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+    );
+  }
+
+  Future<void> _startAiIfReady(VideoExportState export) async {
+    if (_startedAiAnalysis) return;
+    final processed = export.processedFile;
+    if (processed == null || !processed.existsSync()) return;
+
+    _startedAiAnalysis = true;
+    final draft = ref.read(createPostDraftProvider);
+    final location = draft.location;
+
+    await ref
+        .read(aiPostAnalysisProvider.notifier)
+        .startAnalysis(
+          file: processed,
+          latitude: location?.latitude,
+          longitude: location?.longitude,
+        );
+  }
+
+  String _phaseText(VideoExportState export, AiPostAnalysisState ai) {
+    if (export.isExporting) {
+      return 'Phase 1/3: Exporting AI-ready video';
+    }
+    if (ai.phase == AiAnalysisPhase.uploading ||
+        ai.phase == AiAnalysisPhase.submitting) {
+      return 'Phase 2/3: Uploading AI-ready video';
+    }
+    if (ai.phase == AiAnalysisPhase.polling ||
+        ai.phase == AiAnalysisPhase.waitingForExport) {
+      return 'Phase 3/3: Running AI analysis';
+    }
+    if (ai.phase == AiAnalysisPhase.succeeded) {
+      return 'AI analysis complete';
+    }
+    if (ai.phase == AiAnalysisPhase.failed ||
+        ai.phase == AiAnalysisPhase.cancelled) {
+      return 'AI analysis unavailable (manual entry enabled)';
+    }
+    return 'Preparing AI workflow';
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
+      unawaited(_startAiIfReady(next));
+    });
+
+    ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
       if (_navigatedToDescription) return;
-      if (next.processedFile != null && !next.isExporting) {
+      if (next.phase == AiAnalysisPhase.succeeded) {
         _navigatedToDescription = true;
         if (!mounted) return;
         context.pushReplacement(
@@ -81,9 +164,12 @@ class _ExportAndAnalysisProgressScreenState
     });
 
     final export = ref.watch(videoExportProvider);
+    final ai = ref.watch(aiPostAnalysisProvider);
     final draft = ref.watch(createPostDraftProvider);
     final thumbs = draft.compositionThumbnails ?? [];
-    final progress = export.progress.clamp(0.0, 1.0);
+    final progress = export.isExporting
+        ? export.progress.clamp(0.0, 1.0)
+        : ai.uploadProgress.clamp(0.0, 1.0);
     final progressPercent = (progress * 100).toStringAsFixed(1);
 
     return PopScope(
@@ -109,7 +195,9 @@ class _ExportAndAnalysisProgressScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '$progressPercent%',
+                  ai.phase == AiAnalysisPhase.succeeded
+                      ? '100%'
+                      : '$progressPercent%',
                   style: const TextStyle(
                     fontSize: 48,
                     fontWeight: FontWeight.w600,
@@ -118,8 +206,7 @@ class _ExportAndAnalysisProgressScreenState
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Please don\'t close the app or lock your screen.'
-                  'Hang on while we process and analyze your video.',
+                  _phaseText(export, ai),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -153,14 +240,52 @@ class _ExportAndAnalysisProgressScreenState
                     ),
                   ),
                 ),
-                if (export.error != null) ...[
+                if (export.error != null || ai.error != null) ...[
                   const SizedBox(height: 16),
                   Text(
-                    export.error!,
+                    export.error ?? ai.error ?? '',
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.red, fontSize: 12),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (ai.warning != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    ai.warning!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.orange, fontSize: 12),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (ai.error != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _retryAiAnalysis,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.white70),
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Retry AI'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _continueManually,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Colors.white38),
+                            foregroundColor: Colors.white70,
+                          ),
+                          child: const Text('Continue Manual'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 24), // Bottom spacing

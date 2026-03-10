@@ -90,6 +90,27 @@ class FeedRepository {
       return FeedResult.failure(e.toString());
     }
   }
+
+  /// Mark content as "not interested".
+  Future<FeedResult<feedv1.NotInterestedResponse>> notInterested({
+    required feedv1.ContentType contentType,
+    required String contentId,
+    String? reason,
+  }) async {
+    try {
+      final request = feedv1.NotInterestedRequest(
+        contentType: contentType,
+        contentId: contentId,
+        reason: reason ?? '',
+      );
+      final response = await _client.notInterested(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
 }
 
 /// Provider for FeedRepository.

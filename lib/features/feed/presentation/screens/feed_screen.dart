@@ -17,6 +17,8 @@ import '../../../video_player/presentation/providers/global_video_player_pool_pr
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
+import '../../../interaction/presentation/video_interaction_callbacks.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/bids_icon_badge.dart';
@@ -37,6 +39,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   Timer? _uploadHandoffTimer;
   String? _pendingUploadVideoId;
   String? _preservedUploadLocalPath;
+  final Set<String> _feedPreloadSeen = <String>{};
 
   @override
   void initState() {
@@ -133,6 +136,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 : const <FeedVideo>[]),
           ])
         : videosAsync;
+    final effectiveVideos =
+        effectiveVideosAsync.asData?.value ?? const <FeedVideo>[];
+    if (effectiveVideos.isNotEmpty) {
+      _preloadFeedWindow(effectiveVideos);
+    }
 
     if (_pendingUploadVideoId != null &&
         videosAsync.hasValue &&
@@ -220,6 +228,31 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               videos: effectiveVideosAsync,
               initialIndex: 0,
               onLoadMore: feedNotifier.loadMore,
+              onNotInterested: (video, {contentId, contentType, reason}) =>
+                  feedNotifier.markNotInterested(
+                    videoId: video.id,
+                    contentType:
+                        contentType ?? feedv1.ContentType.CONTENT_TYPE_VIDEO,
+                    contentId: contentId,
+                    reason: reason,
+                  ),
+              onReport: (video, reason) async {
+                final success = await ref
+                    .read(videoInteractionCallbacksProvider)
+                    .onReportVideo(video.id, reason: reason);
+                if (success && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Video reported. Thank you for making the community safe.',
+                      ),
+                    ),
+                  );
+                }
+              },
+              onReportComment: (commentId, reason) => ref
+                  .read(videoInteractionCallbacksProvider)
+                  .onReportComment(commentId, reason: reason),
               onRetry: () => feedNotifier.refresh(),
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
@@ -264,6 +297,21 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  void _preloadFeedWindow(List<FeedVideo> videos) {
+    final urls = <String>[];
+    for (final video in videos.take(6)) {
+      final hls = (video.hlsUrl ?? '').trim();
+      if (hls.isEmpty || !_feedPreloadSeen.add(hls)) continue;
+      urls.add(hls);
+    }
+    if (urls.isEmpty) return;
+    unawaited(
+      ref
+          .read(videoHlsPreloadServiceProvider)
+          .preloadResolvedUrls(urls, max: 4),
     );
   }
 }

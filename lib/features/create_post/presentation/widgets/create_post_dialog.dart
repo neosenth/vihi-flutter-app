@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
@@ -13,7 +14,44 @@ import '../../../../shared/widgets/permission/permission_flow.dart';
 class CreatePostDialog extends StatelessWidget {
   const CreatePostDialog({super.key});
 
+  static Future<bool> _ensureLocationPermission(BuildContext context) async {
+    final current = await PermissionService.getStatus(PermissionKind.location);
+    if (!context.mounted) return false;
+    if (current == PermissionStatus.granted ||
+        current == PermissionStatus.limited) {
+      return true;
+    }
+
+    var granted = false;
+    await PermissionService.requestPermission(
+      context,
+      kind: PermissionKind.location,
+      onGranted: () {
+        granted = true;
+      },
+      onDenied: () {},
+    );
+    if (granted) {
+      return true;
+    }
+
+    if (!context.mounted) return false;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Location permission is mandatory to create posts and run AI analysis.',
+        ),
+      ),
+    );
+    return false;
+  }
+
   static Future<void> show(BuildContext context) async {
+    final locationGranted = await _ensureLocationPermission(context);
+    if (!locationGranted || !context.mounted) {
+      return;
+    }
+
     final container = ProviderScope.containerOf(context, listen: false);
     final isPostInProgress = container.read(videoPostProvider).isPostInProgress;
     if (isPostInProgress) {

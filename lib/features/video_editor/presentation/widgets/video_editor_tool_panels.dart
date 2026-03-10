@@ -286,7 +286,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: kTextOverlayFonts.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final font = kTextOverlayFonts[index];
           final isSelected = _fontFamily == font.fontFamily;
@@ -320,7 +320,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _colors.length + (isBackground ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           if (isBackground && index == 0) {
             final isNone = _backgroundColor == 0;
@@ -377,7 +377,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: 2,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
@@ -408,7 +408,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: kTextStylePresets.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           final preset = kTextStylePresets[index];
           final isSelected = _stylePresetId == preset.id;
@@ -1118,25 +1118,26 @@ Future<void> showStickerPickerSheet(
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
-                      decoration: VihiInputDecorations.search(
-                        context,
-                        hintText: 'Search',
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                        suffixIcon: const SizedBox.shrink(),
-                      ).copyWith(
-                        fillColor: Colors.white.withValues(alpha: 0.15),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
+                      decoration:
+                          VihiInputDecorations.search(
+                            context,
+                            hintText: 'Search',
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: Colors.white.withValues(alpha: 0.7),
+                            ),
+                            suffixIcon: const SizedBox.shrink(),
+                          ).copyWith(
+                            fillColor: Colors.white.withValues(alpha: 0.15),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -1557,7 +1558,7 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   scrollDirection: Axis.horizontal,
                   itemCount: _drawingColors.length,
-                  separatorBuilder: (context, _) => const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final color = _drawingColors[index];
                     final isSelected = color == _activeColor;
@@ -1751,20 +1752,26 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
   }
 }
 
-/// Adj tool: brightness/contrast sliders. Calls [onAdjChanged].
+/// Adj tool: brightness/contrast sliders with live preview and apply/cancel.
 Future<void> showAdjSheet(
   BuildContext context, {
   required double initialBrightness,
   required double initialContrast,
-  required void Function(double brightness, double contrast) onAdjChanged,
+  required void Function(double brightness, double contrast)
+  onAdjPreviewChanged,
+  required void Function(double brightness, double contrast) onAdjCommitted,
+  required void Function(double brightness, double contrast) onAdjCancelled,
 }) async {
   double brightness = initialBrightness;
   double contrast = initialContrast;
+  var didApply = false;
 
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
     backgroundColor: const Color(0xFF2a2a2a),
+    isDismissible: true,
+    enableDrag: true,
     builder: (ctx) {
       return StatefulBuilder(
         builder: (context, setModalState) {
@@ -1788,7 +1795,10 @@ Future<void> showAdjSheet(
                     value: brightness,
                     min: -1,
                     max: 1,
-                    onChanged: (v) => setModalState(() => brightness = v),
+                    onChanged: (v) {
+                      setModalState(() => brightness = v);
+                      onAdjPreviewChanged(brightness, contrast);
+                    },
                     activeColor: Colors.white70,
                   ),
                   Text(
@@ -1799,13 +1809,17 @@ Future<void> showAdjSheet(
                     value: contrast,
                     min: 0.5,
                     max: 2,
-                    onChanged: (v) => setModalState(() => contrast = v),
+                    onChanged: (v) {
+                      setModalState(() => contrast = v);
+                      onAdjPreviewChanged(brightness, contrast);
+                    },
                     activeColor: Colors.white70,
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: () {
-                      onAdjChanged(brightness, contrast);
+                      didApply = true;
+                      onAdjCommitted(brightness, contrast);
                       Navigator.pop(ctx);
                     },
                     child: const Text('Apply'),
@@ -1818,4 +1832,7 @@ Future<void> showAdjSheet(
       );
     },
   );
+  if (!didApply) {
+    onAdjCancelled(initialBrightness, initialContrast);
+  }
 }

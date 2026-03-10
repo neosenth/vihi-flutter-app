@@ -1,6 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_video.dart';
@@ -20,6 +23,9 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
 class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   bool _captionExpanded = false;
 
+  String _profileOverlayRoute(String creatorId) =>
+      '${AppRoutes.viewProfileWithUser(creatorId)}?overlay=1';
+
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
@@ -36,7 +42,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       children: [
         if (video.isJob) ...[
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 4),
             child: Material(
               color: Colors.white24,
               borderRadius: BorderRadius.circular(16),
@@ -56,76 +62,123 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                     video.jobSummary != null && video.jobSummary!.bidCount > 0
                         ? 'Job · ${video.jobSummary!.bidCount} bid${video.jobSummary!.bidCount == 1 ? '' : 's'}'
                         : 'Job',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelMedium?.copyWith(color: Colors.white),
                   ),
                 ),
               ),
             ),
           ),
         ],
-        InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () {
-            if (creatorId.isNotEmpty) {
-              context.push(AppRoutes.viewProfileWithUser(creatorId));
-            }
-          },
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: () {
+                if (creatorId.isNotEmpty) {
+                  context.push(_profileOverlayRoute(creatorId));
+                }
+              },
+              child: CircleAvatar(
+                radius: 22,
                 backgroundColor: Colors.white24,
                 backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
-                    ? NetworkImage(avatarUrl)
+                    ? CachedNetworkImageProvider(avatarUrl)
                     : null,
                 child: (avatarUrl == null || avatarUrl.isEmpty)
                     ? Text(
                         video.username.isNotEmpty
                             ? video.username[0].toUpperCase()
                             : '?',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 18,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.displaySmall?.copyWith(color: Colors.white),
                       )
                     : null,
               ),
-              const SizedBox(width: 8),
-              Text(
-                username,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              constraints: const BoxConstraints(maxWidth: 167),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      if (creatorId.isNotEmpty) {
+                        context.push(_profileOverlayRoute(creatorId));
+                      }
+                    },
+                    child: Text(
+                      username,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Colors.white,
+                        height: 1.4,
+                        letterSpacing: 0.18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      const Icon(
+                        Iconsax.music_copy,
+                        color: Colors.white,
+                        size: 12,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Original Sound - ${video.username.isEmpty ? 'creator' : video.username}',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: 0.6,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         if (caption.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          if (_captionExpanded)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 120),
-              child: SingleChildScrollView(
-                child: Text(
-                  caption,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                ),
-              ),
-            )
-          else
-            Text(
-              caption,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
+          const SizedBox(height: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 372),
+            child: _captionExpanded
+                ? SingleChildScrollView(
+                    child: Text(
+                      caption,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        height: 1.6,
+                        letterSpacing: 0.32,
+                      ),
+                    ),
+                  )
+                : Text(
+                    caption,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white,
+                      height: 1.6,
+                      letterSpacing: 0.32,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+          ),
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();
@@ -133,13 +186,14 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             },
             behavior: HitTestBehavior.opaque,
             child: Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: const EdgeInsets.only(top: 4),
               child: Text(
                 _captionExpanded ? 'less' : 'more',
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
+                  height: 1.5,
+                  letterSpacing: 0.42,
                 ),
               ),
             ),

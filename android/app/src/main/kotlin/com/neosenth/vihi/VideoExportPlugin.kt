@@ -173,9 +173,14 @@ class VideoExportPlugin(
                     return
                 }
                 val exportProfileRaw = call.argument<String>("exportProfile")
+                val clientExportId = call.argument<String>("clientExportId")
+                val clientAttemptIndex = call.argument<Number>("clientAttemptIndex")?.toInt()
                 val overlayPath = call.argument<String>("overlayPath")
                 val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f)
-                val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.1f, 4f)
+                val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.5f, 2f)
+                val filterId = call.argument<String>("filterId")
+                val filterMatrix = call.argument<List<Number>>("filterMatrix")
+                    ?.map { it.toFloat() }
                 val musicPath = call.argument<String>("musicPath")
                 val voicePath = call.argument<String>("voicePath")
                 val muteOriginal = call.argument<Boolean>("muteOriginal") ?: false
@@ -201,8 +206,8 @@ class VideoExportPlugin(
                 val sink = progressSink
                 acquireForegroundService()
                 executor.execute {
+                    val profile = ExportProfile.fromRaw(exportProfileRaw)
                     try {
-                        val profile = ExportProfile.fromRaw(exportProfileRaw)
                         android.util.Log.d("VideoExportPlugin", "Using modern export engine")
                         val err = AndroidMedia3ExportEngine(
                             appContext = appContext,
@@ -211,6 +216,8 @@ class VideoExportPlugin(
                             overlayPath = overlayPath,
                             brightness = brightness,
                             contrast = contrast,
+                            filterId = filterId,
+                            filterMatrix = filterMatrix,
                             musicPath = musicPath,
                             voicePath = voicePath,
                             muteOriginal = muteOriginal,
@@ -218,6 +225,9 @@ class VideoExportPlugin(
                             muteVoiceover = muteVoiceover,
                             audioTracks = audioTracks,
                             exportProfile = profile,
+                            exportSessionId = sessionId,
+                            clientExportId = clientExportId,
+                            clientAttemptIndex = clientAttemptIndex,
                             progressSink = sink,
                             mainHandler = mainHandler,
                             cancelled = cancelled
@@ -251,6 +261,24 @@ class VideoExportPlugin(
                                 "Export end OK profile=${profile.name.lowercase()}"
                             )
                         }
+                    } catch (t: Throwable) {
+                        if (currentSessionId == sessionId) currentSessionId = null
+                        val message = t.message ?: t.javaClass.simpleName
+                        android.util.Log.e(
+                            "VideoExportPlugin",
+                            "Export fatal exception profile=${profile.name.lowercase()} message=$message",
+                            t
+                        )
+                        mainHandler.post {
+                            sink?.success(
+                                mapOf(
+                                    "error" to mapOf(
+                                        "code" to "E_EXCEPTION",
+                                        "message" to message
+                                    )
+                                )
+                            )
+                        }
                     } finally {
                         releaseForegroundService()
                     }
@@ -272,8 +300,9 @@ class VideoExportPlugin(
                     return
                 }
                 val overlayPath = call.argument<String>("overlayPath")
+                val filterMatrix = call.argument<List<Number>>("filterMatrix")?.map { it.toFloat() }
                 val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f)
-                val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.1f, 4f)
+                val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.5f, 2f)
                 executor.execute {
                     try {
                         val path = extractFrameAtTime(
@@ -281,6 +310,7 @@ class VideoExportPlugin(
                             timeMs = timeMs,
                             outputPath = outputPath,
                             overlayPath = overlayPath,
+                            filterMatrix = filterMatrix,
                             brightness = brightness,
                             contrast = contrast
                         )
@@ -310,6 +340,9 @@ class VideoExportPlugin(
                 val quality = (call.argument<Int>("quality") ?: 75)
                 val maxHeight = (call.argument<Int>("maxHeight") ?: 0)
                 val maxWidth = (call.argument<Int>("maxWidth") ?: 0)
+                val filterMatrix = call.argument<List<Number>>("filterMatrix")?.map { it.toFloat() }
+                val brightness = (call.argument<Number>("brightness")?.toFloat() ?: 0f).coerceIn(-1f, 1f)
+                val contrast = (call.argument<Number>("contrast")?.toFloat() ?: 1f).coerceIn(0.5f, 2f)
 
                 executor.execute {
                     try {
@@ -317,6 +350,9 @@ class VideoExportPlugin(
                             videoPath = videoPath,
                             timeMs = timeMs,
                             outputPath = outputPath,
+                            filterMatrix = filterMatrix,
+                            brightness = brightness,
+                            contrast = contrast,
                             quality = quality,
                             maxHeight = maxHeight,
                             maxWidth = maxWidth

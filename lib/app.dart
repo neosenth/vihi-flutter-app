@@ -64,7 +64,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    ref.read(appLifecycleStateProvider.notifier).state = state;
+    ref.read(appLifecycleStateProvider.notifier).updateState(state);
     final connection = ref.read(chatStreamConnectionProvider);
     if (connection == null) return;
     switch (state) {

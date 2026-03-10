@@ -99,11 +99,23 @@ private func buildFrameVideoComposition(
   composition: AVMutableComposition,
   renderSize: CGSize,
   overlayPath: String?,
+  filterId: String?,
+  filterMatrix: [CGFloat]?,
   brightness: Float,
   contrast: Float
 ) -> AVVideoComposition {
+  let normalizedMatrix = normalizedColorMatrix(filterMatrix)
+  let effectiveFilterId = normalizedMatrix == nil ? filterId : nil
+  let tuning = resolvedColorTuning(filterId: effectiveFilterId, brightness: brightness, contrast: contrast)
   let hasOverlay = overlayPath != nil && !(overlayPath?.isEmpty ?? true)
-  let hasColorAdjustments = abs(brightness) > 0.01 || abs(contrast - 1.0) > 0.01
+  let hasColorAdjustments =
+    abs(tuning.brightness) > 0.01 ||
+    abs(tuning.contrast - 1.0) > 0.01 ||
+    abs(tuning.saturation - 1.0) > 0.01
+  let hasRgbScaleAdjustments =
+    abs(tuning.redScale - 1.0) > 0.01 ||
+    abs(tuning.greenScale - 1.0) > 0.01 ||
+    abs(tuning.blueScale - 1.0) > 0.01
   var overlayImage: CIImage?
   if hasOverlay, let overlayPath, FileManager.default.fileExists(atPath: overlayPath),
      let image = UIImage(contentsOfFile: overlayPath)?.cgImage {
@@ -112,8 +124,9 @@ private func buildFrameVideoComposition(
     let sy = renderSize.height / max(1.0, base.extent.height)
     overlayImage = base.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
   }
-  let brightnessValue = CGFloat(brightness / 100.0)
-  let contrastValue = CGFloat(contrast)
+  let brightnessValue = tuning.brightness
+  let contrastValue = tuning.contrast
+  let saturationValue = tuning.saturation
   return AVVideoComposition(asset: composition) { request in
     var source = request.sourceImage
     let sourceExtent = source.extent
@@ -132,12 +145,46 @@ private func buildFrameVideoComposition(
     let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0))
       .cropped(to: CGRect(origin: .zero, size: renderSize))
     var output = normalized.composited(over: black)
-    if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
-      filter.setValue(output, forKey: kCIInputImageKey)
-      filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
-      filter.setValue(contrastValue, forKey: kCIInputContrastKey)
-      if let filtered = filter.outputImage {
-        output = filtered
+    if let matrix = normalizedMatrix {
+      // Canonical path: final matrix already includes filter + adjustments.
+      if let filter = CIFilter(name: "CIColorMatrix") {
+        filter.setValue(output, forKey: kCIInputImageKey)
+        filter.setValue(CIVector(x: matrix[0], y: matrix[1], z: matrix[2], w: matrix[3]), forKey: "inputRVector")
+        filter.setValue(CIVector(x: matrix[5], y: matrix[6], z: matrix[7], w: matrix[8]), forKey: "inputGVector")
+        filter.setValue(CIVector(x: matrix[10], y: matrix[11], z: matrix[12], w: matrix[13]), forKey: "inputBVector")
+        filter.setValue(CIVector(x: matrix[15], y: matrix[16], z: matrix[17], w: matrix[18]), forKey: "inputAVector")
+        filter.setValue(
+          CIVector(
+            x: matrix[4] / 255.0,
+            y: matrix[9] / 255.0,
+            z: matrix[14] / 255.0,
+            w: matrix[19] / 255.0
+          ),
+          forKey: "inputBiasVector"
+        )
+        if let filtered = filter.outputImage {
+          output = filtered
+        }
+      }
+    } else {
+      if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
+        filter.setValue(output, forKey: kCIInputImageKey)
+        filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
+        filter.setValue(contrastValue, forKey: kCIInputContrastKey)
+        filter.setValue(saturationValue, forKey: kCIInputSaturationKey)
+        if let filtered = filter.outputImage {
+          output = filtered
+        }
+      }
+      if hasRgbScaleAdjustments, let matrix = CIFilter(name: "CIColorMatrix") {
+        matrix.setValue(output, forKey: kCIInputImageKey)
+        matrix.setValue(CIVector(x: tuning.redScale, y: 0, z: 0, w: 0), forKey: "inputRVector")
+        matrix.setValue(CIVector(x: 0, y: tuning.greenScale, z: 0, w: 0), forKey: "inputGVector")
+        matrix.setValue(CIVector(x: 0, y: 0, z: tuning.blueScale, w: 0), forKey: "inputBVector")
+        matrix.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+        if let filtered = matrix.outputImage {
+          output = filtered
+        }
       }
     }
     if let overlay = overlayImage {
@@ -147,7 +194,7 @@ private func buildFrameVideoComposition(
   }
 }
 
-private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: String, overlayPath: String?, brightness: Float, contrast: Float) -> String? {
+private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: String, overlayPath: String?, filterId: String?, filterMatrix: [CGFloat]?, brightness: Float, contrast: Float) -> String? {
   guard let (composition, sourceAsset) = buildFrameComposition(videoPath: videoPath) else { return nil }
   let generator = AVAssetImageGenerator(asset: composition)
   generator.appliesPreferredTrackTransform = true
@@ -157,9 +204,61 @@ private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: Stri
     composition: composition,
     renderSize: CGSize(width: targetWidth, height: targetHeight),
     overlayPath: overlayPath,
+    filterId: filterId,
+    filterMatrix: filterMatrix,
     brightness: brightness,
     contrast: contrast
   )
+private struct ColorTuning {
+  let saturation: CGFloat
+  let brightness: CGFloat
+  let contrast: CGFloat
+  let redScale: CGFloat
+  let greenScale: CGFloat
+  let blueScale: CGFloat
+}
+
+private func resolvedColorTuning(filterId: String?, brightness: Float, contrast: Float) -> ColorTuning {
+  var saturation: CGFloat = 1.0
+  var redScale: CGFloat = 1.0
+  var greenScale: CGFloat = 1.0
+  var blueScale: CGFloat = 1.0
+  let normalized = filterId?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+  switch normalized {
+  case "bw":
+    saturation = 0.0
+  case "vivid":
+    saturation = 1.25
+  case "warm":
+    redScale = 1.08
+    blueScale = 0.92
+  case "cool":
+    redScale = 0.92
+    blueScale = 1.08
+  case "vintage":
+    saturation = 0.8
+    redScale = 1.06
+    blueScale = 0.9
+  default:
+    break
+  }
+  let normalizedBrightness = CGFloat(max(-1.0, min(1.0, brightness)))
+  let normalizedContrast = CGFloat(max(0.5, min(2.0, contrast)))
+  return ColorTuning(
+    saturation: saturation,
+    brightness: normalizedBrightness,
+    contrast: normalizedContrast,
+    redScale: redScale,
+    greenScale: greenScale,
+    blueScale: blueScale
+  )
+}
+
+private func normalizedColorMatrix(_ values: [CGFloat]?) -> [CGFloat]? {
+  guard let values, values.count == 20 else { return nil }
+  return values.map { $0.isFinite ? $0 : 0.0 }
+}
+
   let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, CMTimeGetSeconds(sourceAsset.duration) - 0.001))
   let time = CMTime(seconds: timeSec, preferredTimescale: 600)
   do {
@@ -176,12 +275,43 @@ private func extractFrameAtTime(videoPath: String, timeMs: Int, outputPath: Stri
   }
 }
 
-private func extractThumbnail(videoPath: String, timeMs: Int, outputPath: String, quality: Int, maxHeight: Int, maxWidth: Int) -> String? {
+private func extractThumbnail(
+  videoPath: String,
+  timeMs: Int,
+  outputPath: String,
+  filterId: String?,
+  filterMatrix: [CGFloat]?,
+  brightness: Float,
+  contrast: Float,
+  quality: Int,
+  maxHeight: Int,
+  maxWidth: Int
+) -> String? {
   guard let (composition, sourceAsset) = buildFrameComposition(videoPath: videoPath) else { return nil }
   let generator = AVAssetImageGenerator(asset: composition)
   generator.appliesPreferredTrackTransform = true
   generator.requestedTimeToleranceBefore = .zero
   generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
+  if normalizedColorMatrix(filterMatrix) != nil {
+    let renderSize: CGSize = {
+      guard let srcVideoTrack = sourceAsset.tracks(withMediaType: .video).first else {
+        return CGSize(width: 1080, height: 1920)
+      }
+      let transformed = srcVideoTrack.naturalSize.applying(srcVideoTrack.preferredTransform)
+      let width = max(1.0, abs(transformed.width))
+      let height = max(1.0, abs(transformed.height))
+      return CGSize(width: width, height: height)
+    }()
+    generator.videoComposition = buildFrameVideoComposition(
+      composition: composition,
+      renderSize: renderSize,
+      overlayPath: nil,
+      filterId: filterId,
+      filterMatrix: filterMatrix,
+      brightness: brightness,
+      contrast: contrast
+    )
+  }
   
   if maxHeight > 0 || maxWidth > 0 {
       let w = maxWidth > 0 ? CGFloat(maxWidth) : CGFloat.infinity
@@ -291,12 +421,27 @@ final class VideoExportPlugin: NSObject {
       return
     }
     let timeMs = (args["timeMs"] as? NSNumber)?.intValue ?? 0
+    let filterId = args["filterId"] as? String
+    let filterMatrix = (args["filterMatrix"] as? [NSNumber])?.map { CGFloat(truncating: $0) }
+    let brightness = (args["brightness"] as? NSNumber)?.floatValue ?? 0
+    let contrast = (args["contrast"] as? NSNumber)?.floatValue ?? 1.0
     let quality = (args["quality"] as? NSNumber)?.intValue ?? 75
     let maxHeight = (args["maxHeight"] as? NSNumber)?.intValue ?? 0
     let maxWidth = (args["maxWidth"] as? NSNumber)?.intValue ?? 0
     
     exportQueue.async {
-      let pathOrNil = extractThumbnail(videoPath: videoPath, timeMs: timeMs, outputPath: outputPath, quality: quality, maxHeight: maxHeight, maxWidth: maxWidth)
+      let pathOrNil = extractThumbnail(
+        videoPath: videoPath,
+        timeMs: timeMs,
+        outputPath: outputPath,
+        filterId: filterId,
+        filterMatrix: filterMatrix,
+        brightness: brightness,
+        contrast: contrast,
+        quality: quality,
+        maxHeight: maxHeight,
+        maxWidth: maxWidth
+      )
       DispatchQueue.main.async {
         if let path = pathOrNil {
           result(["path": path])
@@ -316,10 +461,12 @@ final class VideoExportPlugin: NSObject {
     }
     let timeMs = (args["timeMs"] as? NSNumber)?.intValue ?? 0
     let overlayPath = args["overlayPath"] as? String
+    let filterId = args["filterId"] as? String
+    let filterMatrix = (args["filterMatrix"] as? [NSNumber])?.map { CGFloat(truncating: $0) }
     let brightness = (args["brightness"] as? NSNumber)?.floatValue ?? 0
     let contrast = (args["contrast"] as? NSNumber)?.floatValue ?? 1.0
     exportQueue.async {
-      let pathOrNil = extractFrameAtTime(videoPath: videoPath, timeMs: timeMs, outputPath: outputPath, overlayPath: overlayPath, brightness: brightness, contrast: contrast)
+      let pathOrNil = extractFrameAtTime(videoPath: videoPath, timeMs: timeMs, outputPath: outputPath, overlayPath: overlayPath, filterId: filterId, filterMatrix: filterMatrix, brightness: brightness, contrast: contrast)
       DispatchQueue.main.async {
         if let path = pathOrNil {
           result(["path": path])
@@ -374,6 +521,8 @@ final class VideoExportPlugin: NSObject {
       return
     }
     let overlayPath = args["overlayPath"] as? String
+    let filterId = args["filterId"] as? String
+    let filterMatrix = (args["filterMatrix"] as? [NSNumber])?.map { CGFloat(truncating: $0) }
     let brightness = (args["brightness"] as? NSNumber)?.floatValue ?? 0
     let contrast = (args["contrast"] as? NSNumber)?.floatValue ?? 1.0
     let musicPath = args["musicPath"] as? String
@@ -429,6 +578,8 @@ final class VideoExportPlugin: NSObject {
         segments: exportSegments,
         outputPath: outputPath,
         overlayPath: overlayPath,
+        filterId: filterId,
+        filterMatrix: filterMatrix,
         brightness: brightness,
         contrast: contrast,
         musicPath: musicPath,
@@ -493,6 +644,8 @@ private final class AVCompositionExportEngine {
   let segments: [ExportSegment]
   let outputPath: String
   let overlayPath: String?
+  let filterId: String?
+  let filterMatrix: [CGFloat]?
   let brightness: Float
   let contrast: Float
   let musicPath: String?
@@ -509,6 +662,8 @@ private final class AVCompositionExportEngine {
     segments: [ExportSegment],
     outputPath: String,
     overlayPath: String?,
+    filterId: String?,
+    filterMatrix: [CGFloat]?,
     brightness: Float,
     contrast: Float,
     musicPath: String?,
@@ -524,6 +679,8 @@ private final class AVCompositionExportEngine {
     self.segments = segments
     self.outputPath = outputPath
     self.overlayPath = overlayPath
+    self.filterId = filterId
+    self.filterMatrix = filterMatrix
     self.brightness = brightness
     self.contrast = contrast
     self.musicPath = musicPath
@@ -656,9 +813,19 @@ private final class AVCompositionExportEngine {
     }
 
     let hasOverlay = overlayPath != nil && !(overlayPath?.isEmpty ?? true)
-    let hasColorAdjustments = abs(brightness) > 0.01 || abs(contrast - 1.0) > 0.01
+    let normalizedMatrix = normalizedColorMatrix(filterMatrix)
+    let effectiveFilterId = normalizedMatrix == nil ? filterId : nil
+    let tuning = resolvedColorTuning(filterId: effectiveFilterId, brightness: brightness, contrast: contrast)
+    let hasColorAdjustments =
+      abs(tuning.brightness) > 0.01 ||
+      abs(tuning.contrast - 1.0) > 0.01 ||
+      abs(tuning.saturation - 1.0) > 0.01
+    let hasRgbScaleAdjustments =
+      abs(tuning.redScale - 1.0) > 0.01 ||
+      abs(tuning.greenScale - 1.0) > 0.01 ||
+      abs(tuning.blueScale - 1.0) > 0.01
     var videoComposition: AVVideoComposition?
-    if hasOverlay || hasColorAdjustments {
+    if hasOverlay || hasColorAdjustments || normalizedMatrix != nil {
       let renderSize = CGSize(width: exportProfile.outputWidth, height: exportProfile.outputHeight)
       var overlayImage: CIImage?
       if hasOverlay, let overlayPath, FileManager.default.fileExists(atPath: overlayPath),
@@ -668,8 +835,9 @@ private final class AVCompositionExportEngine {
         let sy = renderSize.height / max(1.0, base.extent.height)
         overlayImage = base.transformed(by: CGAffineTransform(scaleX: sx, y: sy))
       }
-      let brightnessValue = CGFloat(brightness / 100.0)
-      let contrastValue = CGFloat(contrast)
+      let brightnessValue = tuning.brightness
+      let contrastValue = tuning.contrast
+      let saturationValue = tuning.saturation
       let composedAsset = composition
       let vc = AVVideoComposition(asset: composedAsset) { request in
         var source = request.sourceImage
@@ -689,12 +857,46 @@ private final class AVCompositionExportEngine {
         let black = CIImage(color: CIColor(red: 0, green: 0, blue: 0))
           .cropped(to: CGRect(origin: .zero, size: renderSize))
         var output = normalized.composited(over: black)
-        if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
-          filter.setValue(output, forKey: kCIInputImageKey)
-          filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
-          filter.setValue(contrastValue, forKey: kCIInputContrastKey)
-          if let filtered = filter.outputImage {
-            output = filtered
+        if let matrix = normalizedMatrix {
+          // Canonical path: final matrix already includes filter + adjustments.
+          if let filter = CIFilter(name: "CIColorMatrix") {
+            filter.setValue(output, forKey: kCIInputImageKey)
+            filter.setValue(CIVector(x: matrix[0], y: matrix[1], z: matrix[2], w: matrix[3]), forKey: "inputRVector")
+            filter.setValue(CIVector(x: matrix[5], y: matrix[6], z: matrix[7], w: matrix[8]), forKey: "inputGVector")
+            filter.setValue(CIVector(x: matrix[10], y: matrix[11], z: matrix[12], w: matrix[13]), forKey: "inputBVector")
+            filter.setValue(CIVector(x: matrix[15], y: matrix[16], z: matrix[17], w: matrix[18]), forKey: "inputAVector")
+            filter.setValue(
+              CIVector(
+                x: matrix[4] / 255.0,
+                y: matrix[9] / 255.0,
+                z: matrix[14] / 255.0,
+                w: matrix[19] / 255.0
+              ),
+              forKey: "inputBiasVector"
+            )
+            if let filtered = filter.outputImage {
+              output = filtered
+            }
+          }
+        } else {
+          if hasColorAdjustments, let filter = CIFilter(name: "CIColorControls") {
+            filter.setValue(output, forKey: kCIInputImageKey)
+            filter.setValue(brightnessValue, forKey: kCIInputBrightnessKey)
+            filter.setValue(contrastValue, forKey: kCIInputContrastKey)
+            filter.setValue(saturationValue, forKey: kCIInputSaturationKey)
+            if let filtered = filter.outputImage {
+              output = filtered
+            }
+          }
+          if hasRgbScaleAdjustments, let matrix = CIFilter(name: "CIColorMatrix") {
+            matrix.setValue(output, forKey: kCIInputImageKey)
+            matrix.setValue(CIVector(x: tuning.redScale, y: 0, z: 0, w: 0), forKey: "inputRVector")
+            matrix.setValue(CIVector(x: 0, y: tuning.greenScale, z: 0, w: 0), forKey: "inputGVector")
+            matrix.setValue(CIVector(x: 0, y: 0, z: tuning.blueScale, w: 0), forKey: "inputBVector")
+            matrix.setValue(CIVector(x: 0, y: 0, z: 0, w: 1), forKey: "inputAVector")
+            if let filtered = matrix.outputImage {
+              output = filtered
+            }
           }
         }
         if let overlay = overlayImage {

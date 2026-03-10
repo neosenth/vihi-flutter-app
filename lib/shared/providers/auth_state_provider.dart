@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../core/cache/app_media_cache.dart';
+import '../../core/cache/sqlite_api_cache_service.dart';
+import '../../core/db/app_database.dart';
 import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
 import '../../features/feed/data/feed_snapshot_cache.dart';
@@ -186,7 +188,14 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
 
   Future<void> logout() async {
     debugPrint('DEBUG: AuthStateNotifier.logout called');
+    final userId = state.value?.user?.id;
+    if (userId != null && userId.isNotEmpty) {
+      await ref.read(sqliteApiCacheServiceProvider).clearForUser(userId);
+    } else {
+      await ref.read(sqliteApiCacheServiceProvider).clearAll();
+    }
     await _storage.clearAll();
+    await appDatabaseSingleton.featureCacheDao.clearAll();
     await InboxCachePreferences.clear();
     await AppMediaCacheManager.instance.emptyCache();
     await clearHlsCache();

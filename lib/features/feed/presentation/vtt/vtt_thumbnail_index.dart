@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:vihi/core/network/media_cdn_config.dart';
 
 /// One cue from a WebVTT file: time range and image URL (optional sprite fragment).
 class VttCue {
@@ -28,12 +29,9 @@ class VttCue {
   }
 }
 
-/// Allowlisted hosts for VTT thumbnail image URLs. Only these hosts are loaded in the scrubber.
-const Set<String> _vttImageAllowedHosts = {'media.vihi.neosenth.com'};
-
 /// Parses WebVTT seek-preview files and returns the thumbnail URL (and optional xywh)
 /// for a given playback position. Caches the parsed VTT in memory.
-/// Image URLs are restricted to [_vttImageAllowedHosts] for security.
+/// Image URLs are restricted to allowlisted media CDN hosts for security.
 class VttThumbnailIndex {
   VttThumbnailIndex({this.baseUrl});
 
@@ -70,7 +68,7 @@ class VttThumbnailIndex {
     final u = Uri.tryParse(url);
     if (u == null || !u.hasScheme || !u.hasAuthority) return false;
     if (u.scheme != 'http' && u.scheme != 'https') return false;
-    return _vttImageAllowedHosts.contains(u.host.toLowerCase());
+    return isAllowedMediaCdnHost(u.host);
   }
 
   /// Load and parse VTT from [vttUrl]. [baseUrl] can be the same as vttUrl's origin for relative image paths.

@@ -16,6 +16,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -115,6 +117,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
     ref.invalidate(currentUserProfileProvider);
+    final currentUserId = _user?.id ?? '';
+    if (currentUserId.isNotEmpty) {
+      await ref
+          .read(sqliteApiCacheServiceProvider)
+          .invalidate(
+            namespace: ApiCachePolicies.currentUserProfile.namespace,
+            userScope: currentUserId,
+          );
+    }
     final u = result.data?.user;
     if (u != null) {
       await ref
@@ -164,6 +175,15 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
     ref.invalidate(currentUserProfileProvider);
+    final currentUserId = user.id;
+    if (currentUserId.isNotEmpty) {
+      await ref
+          .read(sqliteApiCacheServiceProvider)
+          .invalidate(
+            namespace: ApiCachePolicies.currentUserProfile.namespace,
+            userScope: currentUserId,
+          );
+    }
     final u = result.data?.user;
     if (u != null) {
       final displayName = [

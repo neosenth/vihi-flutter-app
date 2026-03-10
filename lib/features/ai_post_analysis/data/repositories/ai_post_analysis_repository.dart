@@ -1,0 +1,263 @@
+import 'dart:async';
+import 'dart:io' as io;
+
+import 'package:connectrpc/connect.dart' as connect;
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/ai/v1/ai.connect.client.dart';
+import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
+import 'package:vihi_api/ai/v1/ai.pbenum.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/ai_post_analysis.dart';
+
+class AiPostAnalysisResult<T> {
+  final T? data;
+  final String? error;
+  final bool isSuccess;
+
+  AiPostAnalysisResult.success(this.data) : error = null, isSuccess = true;
+  AiPostAnalysisResult.failure(this.error) : data = null, isSuccess = false;
+}
+
+class AiAnalysisJobResult {
+  final String jobId;
+  final AiPostAnalysisData analysis;
+  final bool deduplicated;
+
+  const AiAnalysisJobResult({
+    required this.jobId,
+    required this.analysis,
+    required this.deduplicated,
+  });
+}
+
+class AiPostAnalysisRepository {
+  AiPostAnalysisRepository(this._transport);
+
+  final connect.Transport _transport;
+
+  AIServiceClient get _client => AIServiceClient(_transport);
+
+  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
+    required io.File file,
+    String contentType = 'video/mp4',
+    double? latitude,
+    double? longitude,
+    String? clientRequestId,
+    bool forceRerun = false,
+    Duration pollTimeout = const Duration(minutes: 2),
+    Duration pollInterval = const Duration(seconds: 2),
+    void Function(double progress, String stage)? onUploadProgress,
+    void Function(String stage)? onStageChanged,
+  }) async {
+    try {
+      if (!file.existsSync()) {
+        return AiPostAnalysisResult.failure('AI export file not found.');
+      }
+
+      final filename = file.path.split('/').last;
+      final fileSize = await file.length();
+      final init = await _client.initiateVideoAnalysisUpload(
+        aiv1.InitiateVideoAnalysisUploadRequest(
+          filename: filename,
+          fileSize: Int64(fileSize),
+          contentType: contentType,
+        ),
+      );
+
+      final uploadedParts = <aiv1.UploadPartResult>[];
+      var etag = '';
+      if (init.isMultipart) {
+        final client = io.HttpClient();
+        var uploadedBytes = 0;
+        try {
+          for (final part in init.parts) {
+            final start = part.startByte.toInt();
+            final end = part.endByte.toInt();
+            final partSize = (end - start) + 1;
+            final request = await client.putUrl(Uri.parse(part.uploadUrl));
+            init.headers.forEach((key, value) {
+              request.headers.set(key, value);
+            });
+            request.headers.set('Content-Length', partSize.toString());
+            await request.addStream(file.openRead(start, end + 1));
+            final response = await request.close();
+            if (response.statusCode < 200 || response.statusCode >= 300) {
+              return AiPostAnalysisResult.failure(
+                'AI upload part ${part.partNumber} failed (${response.statusCode}).',
+              );
+            }
+            uploadedParts.add(
+              aiv1.UploadPartResult(
+                partNumber: part.partNumber,
+                etag: response.headers.value('etag')?.replaceAll('"', '') ?? '',
+              ),
+            );
+            uploadedBytes += partSize;
+            final progress = fileSize <= 0
+                ? 0.0
+                : (uploadedBytes / fileSize).clamp(0.0, 1.0);
+            onUploadProgress?.call(progress, 'Uploading AI video');
+          }
+        } finally {
+          client.close(force: true);
+        }
+      } else {
+        final client = io.HttpClient();
+        try {
+          final request = await client.putUrl(Uri.parse(init.uploadUrl));
+          init.headers.forEach((key, value) {
+            request.headers.set(key, value);
+          });
+          request.headers.set('Content-Length', fileSize.toString());
+          var uploadedBytes = 0;
+          await request.addStream(
+            file.openRead().transform(
+              StreamTransformer<List<int>, List<int>>.fromHandlers(
+                handleData: (chunk, sink) {
+                  uploadedBytes += chunk.length;
+                  final progress = fileSize <= 0
+                      ? 0.0
+                      : (uploadedBytes / fileSize).clamp(0.0, 1.0);
+                  onUploadProgress?.call(progress, 'Uploading AI video');
+                  sink.add(chunk);
+                },
+              ),
+            ),
+          );
+          final response = await request.close();
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            return AiPostAnalysisResult.failure(
+              'AI upload failed (${response.statusCode}).',
+            );
+          }
+          etag = response.headers.value('etag')?.replaceAll('"', '') ?? '';
+        } finally {
+          client.close(force: true);
+        }
+      }
+
+      final submit = aiv1.SubmitVideoAnalysisRequest(
+        s3Bucket: init.s3Bucket,
+        s3Key: init.s3Key,
+        uploadSessionId: init.uploadSessionId,
+        uploadId: init.uploadId,
+        forceRerun: forceRerun,
+        clientRequestId: clientRequestId ?? '',
+      );
+      if (latitude != null) submit.locationLatitude = latitude;
+      if (longitude != null) submit.locationLongitude = longitude;
+      if (init.isMultipart) {
+        submit.parts.addAll(uploadedParts);
+      } else {
+        submit.etag = etag;
+      }
+
+      onStageChanged?.call('Submitting AI analysis');
+      final submitResp = await _client.submitVideoAnalysis(submit);
+      final job = submitResp.job;
+      if (job.id.trim().isEmpty) {
+        return AiPostAnalysisResult.failure(
+          'AI analysis submission failed: missing job id.',
+        );
+      }
+
+      final startedAt = DateTime.now();
+      while (DateTime.now().difference(startedAt) <= pollTimeout) {
+        onStageChanged?.call('Analyzing your video');
+        final poll = await _client.getVideoAnalysisJob(
+          aiv1.GetVideoAnalysisJobRequest(jobId: job.id),
+        );
+        final polled = poll.job;
+        switch (polled.status) {
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED:
+            if (!polled.hasResult()) {
+              return AiPostAnalysisResult.failure(
+                'AI analysis completed without usable result.',
+              );
+            }
+            return AiPostAnalysisResult.success(
+              AiAnalysisJobResult(
+                jobId: polled.id,
+                deduplicated: submitResp.deduplicated,
+                analysis: _toAnalysisData(polled.result),
+              ),
+            );
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_FAILED:
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_CANCELLED:
+            return AiPostAnalysisResult.failure(
+              polled.errorMessage.isNotEmpty
+                  ? polled.errorMessage
+                  : 'AI analysis failed.',
+            );
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_QUEUED:
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_PROCESSING:
+          case VideoAnalysisJobStatus.VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED:
+            await Future.delayed(pollInterval);
+            break;
+        }
+      }
+
+      return AiPostAnalysisResult.failure(
+        'AI analysis timed out. You can continue with manual details.',
+      );
+    } on connect.ConnectException catch (e) {
+      if (e.code == connect.Code.unauthenticated) {
+        return AiPostAnalysisResult.failure(
+          'AI request authentication failed. Please retry.',
+        );
+      }
+      return AiPostAnalysisResult.failure(e.message);
+    } catch (e) {
+      return AiPostAnalysisResult.failure(e.toString());
+    }
+  }
+
+  AiPostAnalysisData _toAnalysisData(aiv1.TaskAnalysisResult result) {
+    final tags = result.tags
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList(growable: false);
+    final estimatedAmount = _toDisplayAmount(result.estimatedPrice.toInt());
+
+    return AiPostAnalysisData(
+      title: result.title.trim(),
+      description: result.description.trim(),
+      tags: tags,
+      estimatedAmount: estimatedAmount,
+      currency: result.currency.trim().isEmpty
+          ? 'INR'
+          : result.currency.trim().toUpperCase(),
+      urgency: _mapUrgency(result.urgency),
+      estimatedDuration: result.estimatedDuration.trim(),
+      category: result.category.trim(),
+    );
+  }
+
+  static String _toDisplayAmount(int smallestUnitValue) {
+    if (smallestUnitValue <= 0) return '';
+    // Existing job-post amount UI is integer-only.
+    return (smallestUnitValue ~/ 100).toString();
+  }
+
+  static String _mapUrgency(Urgency urgency) {
+    switch (urgency) {
+      case Urgency.URGENCY_URGENT:
+        return 'urgent';
+      case Urgency.URGENCY_HIGH_PRIORITY:
+        return 'high_priority';
+      case Urgency.URGENCY_REGULAR:
+      case Urgency.URGENCY_UNSPECIFIED:
+        return 'custom';
+    }
+    return 'custom';
+  }
+}
+
+final aiPostAnalysisRepositoryProvider = Provider<AiPostAnalysisRepository>((
+  ref,
+) {
+  final transport = ref.watch(transportProvider);
+  return AiPostAnalysisRepository(transport);
+});
