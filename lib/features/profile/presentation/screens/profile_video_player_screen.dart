@@ -41,23 +41,12 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>
               ref.read(userVideosListProvider(userId).notifier).loadMore(),
-          onReport: (video, reason) async {
-            final success = await ref
-                .read(videoInteractionCallbacksProvider)
-                .onReportVideo(video.id, reason: reason);
-            if (success && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Video reported. Thank you for making the community safe.',
-                  ),
-                ),
-              );
-            }
-          },
-          onReportComment: (commentId, reason) => ref
+          onReport: (context, video, reason) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(commentId, reason: reason),
+              .onReportVideo(context, video.id, reason: reason),
+          onReportComment: (context, commentId, reason) => ref
+              .read(videoInteractionCallbacksProvider)
+              .onReportComment(context, commentId, reason: reason),
           topBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(top: 12, left: 8),

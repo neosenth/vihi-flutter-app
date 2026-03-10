@@ -113,6 +113,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                         context,
                         ref,
                         video.jobSummary!.jobId,
+                        videoId: video.id,
                       )
                     : null,
                 style: FilledButton.styleFrom(

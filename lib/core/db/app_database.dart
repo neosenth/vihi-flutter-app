@@ -12,6 +12,8 @@ import 'daos/preferences_dao.dart';
 import 'tables/api_cache_entries.dart';
 import 'tables/feature_cache_entries.dart';
 import 'tables/preference_entries.dart';
+import 'tables/offline_actions.dart';
+import 'daos/offline_actions_dao.dart';
 
 part 'app_database.g.dart';
 
@@ -24,14 +26,19 @@ LazyDatabase _openConnection() {
 }
 
 @DriftDatabase(
-  tables: [ApiCacheEntries, FeatureCacheEntries, PreferenceEntries],
-  daos: [ApiCacheDao, FeatureCacheDao, PreferencesDao],
+  tables: [
+    ApiCacheEntries,
+    FeatureCacheEntries,
+    PreferenceEntries,
+    OfflineActions,
+  ],
+  daos: [ApiCacheDao, FeatureCacheDao, PreferencesDao, OfflineActionsDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,7 +46,9 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      // Future migrations.
+      if (from < 2) {
+        await m.createTable(offlineActions);
+      }
     },
   );
 }

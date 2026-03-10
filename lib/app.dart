@@ -19,6 +19,7 @@ import 'features/chat/presentation/providers/chat_providers.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'shared/providers/auth_state_provider.dart';
+import 'core/network/action_queue_service.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
   const VihiApp({super.key});
@@ -102,6 +103,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     // Keep chat stream connection alive when logged in so MessageStream is registered
     // and the user receives real-time messages (inbox + chat screen).
     ref.watch(chatStreamConnectionProvider);
+
+    // Initialize ActionQueueService to listen for connectivity and sync offline actions.
+    ref.watch(actionQueueServiceProvider);
 
     // Register notification tap handler once (router is ready after first frame)
     if (!_notificationHandlerRegistered) {

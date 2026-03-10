@@ -11,6 +11,9 @@ class VideoInteractionState {
     this.isBookmarked,
     this.isCommented,
     this.shareCount,
+    this.isFollowing,
+    this.bidCount,
+    this.hasBid,
   });
 
   final int? likeCount;
@@ -20,6 +23,9 @@ class VideoInteractionState {
   final bool? isBookmarked;
   final bool? isCommented;
   final int? shareCount;
+  final bool? isFollowing;
+  final int? bidCount;
+  final bool? hasBid;
 }
 
 /// Notifier holding per-video interaction overrides (after local like/bookmark/comment/share).
@@ -111,6 +117,16 @@ class VideoInteractionOverridesNotifier
     };
   }
 
+  void setIsFollowing(String creatorId, {required bool isFollowing}) {
+    state = {
+      ...state,
+      creatorId: _merge(
+        state[creatorId],
+        VideoInteractionState(isFollowing: isFollowing),
+      ),
+    };
+  }
+
   static VideoInteractionState _merge(
     VideoInteractionState? a,
     VideoInteractionState b,
@@ -123,7 +139,22 @@ class VideoInteractionOverridesNotifier
       isBookmarked: b.isBookmarked ?? a?.isBookmarked,
       isCommented: b.isCommented ?? a?.isCommented,
       shareCount: b.shareCount ?? a?.shareCount,
+      isFollowing: b.isFollowing ?? a?.isFollowing,
+      bidCount: b.bidCount ?? a?.bidCount,
+      hasBid: b.hasBid ?? a?.hasBid,
     );
+  }
+
+  void incrementBidCount(String videoId, {int currentCount = 0}) {
+    final prev = state[videoId];
+    final base = prev?.bidCount ?? currentCount;
+    state = {
+      ...state,
+      videoId: _merge(
+        prev,
+        VideoInteractionState(bidCount: base + 1, hasBid: true),
+      ),
+    };
   }
 }
 

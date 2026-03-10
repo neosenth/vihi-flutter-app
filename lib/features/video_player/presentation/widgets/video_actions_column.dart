@@ -25,6 +25,7 @@ class VideoActionsColumn extends StatelessWidget {
   final VoidCallback? onMore;
 
   static String _formatCount(int n) {
+    if (n <= 0) return '';
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
     if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
     return n.toString();

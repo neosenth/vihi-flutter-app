@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -146,7 +146,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             )
           else
             widget.child,
-          if (_isBuffering)
+          if (_isBuffering && kDebugMode)
             Center(
               child: Container(
                 padding: const EdgeInsets.all(16),
