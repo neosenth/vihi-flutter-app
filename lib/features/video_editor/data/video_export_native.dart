@@ -397,8 +397,12 @@ class VideoExportNative {
         allowedExt: _kAllowedVideoExtensions,
       );
       if (safeSegmentPath == null) return null;
+
+      // EXTRA WORKAROUND for special characters in native export
+      final nativeSafePath = await _getSafeMediaInputPath(safeSegmentPath);
+
       safeSegments.add(<String, dynamic>{
-        _kVideoPath: safeSegmentPath,
+        _kVideoPath: nativeSafePath,
         _kTrimStartMs: segmentMap[_kTrimStartMs],
         _kTrimEndMs: segmentMap[_kTrimEndMs],
       });
@@ -739,6 +743,42 @@ class VideoExportNative {
     '.jpeg',
     '.webp',
   };
+
+  /// Workaround for native URI parsing bugs (e.g. # or ? in filename).
+  /// Returns a path to a temporary safe copy if needed.
+  static Future<String> _getSafeMediaInputPath(String path) async {
+    if (!path.contains('#') && !path.contains('?')) return path;
+    try {
+      final dir = await getTemporaryDirectory();
+      final safeName =
+          'native_safe_${path.hashCode.toUnsigned(32).toRadixString(16)}${p.extension(path)}';
+      final safePath = p.join(dir.path, safeName);
+
+      final safeLink = Link(safePath);
+      if (!await safeLink.exists()) {
+        debugPrint(
+          'VideoExportNative: Creating instant safe link for native code: $safePath',
+        );
+        await safeLink.create(path);
+      }
+      return safePath;
+    } catch (e) {
+      debugPrint(
+        'VideoExportNative: Safe link failed ($e), falling back to copy...',
+      );
+      // Fallback to copy only if link fails
+      final dir = await getTemporaryDirectory();
+      final safeName =
+          'native_safe_copy_${path.hashCode.toUnsigned(32).toRadixString(16)}${p.extension(path)}';
+      final safePath = p.join(dir.path, safeName);
+      final safeFile = File(safePath);
+      if (!await safeFile.exists()) {
+        await File(path).copy(safePath);
+      }
+      return safePath;
+    }
+  }
+
   static const List<String> _kBlockedExternalPrefixes = <String>[
     '/proc',
     '/sys',
@@ -834,8 +874,9 @@ class VideoExportNative {
   }) async {
     if (kIsWeb) return null;
     try {
+      final safeVideoPath = await _getSafeMediaInputPath(videoPath);
       final args = <String, dynamic>{
-        _kVideoPath: videoPath,
+        _kVideoPath: safeVideoPath,
         _kTimeMs: timeMs,
         _kOutputPath: outputPath,
         _kBrightness: clampBrightness(brightness),
@@ -856,8 +897,8 @@ class VideoExportNative {
       );
       final map = result != null ? Map<String, dynamic>.from(result) : null;
       if (map == null || map[_kError] != null) return null;
-      final p = map[_kPath] as String?;
-      return p != null && p.isNotEmpty ? File(p) : null;
+      final pResult = map[_kPath] as String?;
+      return pResult != null && pResult.isNotEmpty ? File(pResult) : null;
     } on PlatformException catch (_) {
       return null;
     } catch (_) {
@@ -880,13 +921,17 @@ class VideoExportNative {
     int maxWidth = 0,
   }) async {
     if (kIsWeb) return null;
+
+    // Use helper for path sanitization
+    final safeVideoPath = await _getSafeMediaInputPath(videoPath);
+
     try {
       final hasColorAdjustments =
           (filterId != null && filterId != 'none') ||
           brightness != 0 ||
           (contrast != 0 && contrast != 1);
       final args = <String, dynamic>{
-        _kVideoPath: videoPath,
+        _kVideoPath: safeVideoPath,
         _kOutputPath: outputPath,
         'timeMs': timeMs,
         'quality': quality,
@@ -903,15 +948,28 @@ class VideoExportNative {
           contrast: contrast,
         );
       }
+      debugPrint(
+        'VideoExportNative: extractThumbnail at $timeMs ms for $safeVideoPath',
+      );
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'extractThumbnail',
         args,
       );
-      if (result == null) return null;
+
+      if (result == null) {
+        debugPrint('VideoExportNative: extractThumbnail returned null result');
+        return null;
+      }
       final map = Map<String, dynamic>.from(result);
-      if (map[_kError] != null) return null;
+      if (map[_kError] != null) {
+        debugPrint(
+          'VideoExportNative: extractThumbnail native error: ${map[_kError]}',
+        );
+        return null;
+      }
       return map[_kPath] as String?;
-    } catch (_) {
+    } catch (e) {
+      debugPrint('VideoExportNative.extractThumbnail error: $e');
       return null;
     }
   }
