@@ -19,6 +19,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -298,7 +299,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           color: AppColors.backgroundSecondary,
                           image: avatarUrl != null
                               ? DecorationImage(
-                                  image: NetworkImage(avatarUrl),
+                                  image: VihiImage.provider(avatarUrl),
                                   fit: BoxFit.cover,
                                 )
                               : null,

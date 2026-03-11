@@ -11,9 +11,11 @@ import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../feed/domain/video_comment.dart';
@@ -953,7 +955,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     FeedVideo video,
     void Function(FeedVideo) onShareLink,
   ) {
-    final videoUrl = 'https://vihi.app/v/${video.id}';
+    final shareBase = ref.read(appConfigProvider).shareLinkBaseUrl;
+    final videoUrl = '$shareBase/v/${video.id}';
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1315,7 +1318,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                             radius: 41,
                             backgroundColor: const Color(0xFF3A3A3A),
                             backgroundImage: avatarUrl.isNotEmpty
-                                ? NetworkImage(avatarUrl)
+                                ? VihiImage.provider(avatarUrl)
                                 : null,
                             child: avatarUrl.isEmpty
                                 ? Text(

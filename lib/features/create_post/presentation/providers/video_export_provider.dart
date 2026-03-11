@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:pro_image_editor/pro_image_editor.dart';
-import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 
+import '../../../video_editor/data/native_export_config.dart';
 import '../../../video_editor/data/video_export_native.dart';
-import '../../domain/entities/post_metadata.dart';
+import '../../../video_editor/data/video_export_service.dart';
+import '../../../video_editor/domain/video_editor_composition.dart';
 
-/// Export phase for progress display (single phase: pro_video_editor render only).
+/// Export phase for progress display.
 enum VideoExportPhase { none, render }
 
 class VideoExportState {
@@ -23,6 +23,13 @@ class VideoExportState {
   final File? processedFile;
   final String? error;
 
+  // --- AI preview export (480p@2x, job posts only) ---
+  final bool aiPreviewExporting;
+  final double aiPreviewProgress;
+  final File? aiPreviewFile;
+  final String? aiPreviewError;
+  final Object? aiPreviewSessionToken;
+
   const VideoExportState({
     this.isExporting = false,
     this.progress = 0,
@@ -31,6 +38,11 @@ class VideoExportState {
     this.exportSessionToken,
     this.processedFile,
     this.error,
+    this.aiPreviewExporting = false,
+    this.aiPreviewProgress = 0,
+    this.aiPreviewFile,
+    this.aiPreviewError,
+    this.aiPreviewSessionToken,
   });
 
   VideoExportState copyWith({
@@ -42,6 +54,14 @@ class VideoExportState {
     bool clearExportSessionToken = false,
     File? processedFile,
     String? error,
+    bool? aiPreviewExporting,
+    double? aiPreviewProgress,
+    File? aiPreviewFile,
+    bool clearAiPreviewFile = false,
+    String? aiPreviewError,
+    bool clearAiPreviewError = false,
+    Object? aiPreviewSessionToken,
+    bool clearAiPreviewSessionToken = false,
   }) {
     return VideoExportState(
       isExporting: isExporting ?? this.isExporting,
@@ -53,23 +73,30 @@ class VideoExportState {
           : (exportSessionToken ?? this.exportSessionToken),
       processedFile: processedFile ?? this.processedFile,
       error: error,
+      aiPreviewExporting: aiPreviewExporting ?? this.aiPreviewExporting,
+      aiPreviewProgress: aiPreviewProgress ?? this.aiPreviewProgress,
+      aiPreviewFile: clearAiPreviewFile
+          ? null
+          : (aiPreviewFile ?? this.aiPreviewFile),
+      aiPreviewError: clearAiPreviewError
+          ? null
+          : (aiPreviewError ?? this.aiPreviewError),
+      aiPreviewSessionToken: clearAiPreviewSessionToken
+          ? null
+          : (aiPreviewSessionToken ?? this.aiPreviewSessionToken),
     );
   }
 }
 
 class VideoExportNotifier extends Notifier<VideoExportState> {
-  StreamSubscription<pve.ProgressModel>? _progressSub;
   int _exportGeneration = 0;
-
-  static const int _targetWidth = 1080;
-  static const int _targetHeight = 1920;
+  int _aiPreviewGeneration = 0;
 
   @override
   VideoExportState build() {
     ref.onDispose(() {
-      // Invalidate any in-flight export completion callbacks.
       _exportGeneration++;
-      _progressSub?.cancel();
+      _aiPreviewGeneration++;
     });
     return const VideoExportState();
   }
@@ -112,183 +139,178 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     state = state.copyWith(isExporting: false, error: error);
   }
 
-  Future<void> startExport({
-    required List<VideoSegmentData> segments,
-    required CompleteParameters parameters,
-    required double startValueSeconds,
-    required double endValueSeconds,
-    required int sourceWidth,
-    required int sourceHeight,
-    String? customAudioPath,
+  /// Starts a native export using [NativeExportConfig] for full control over
+  /// resolution, bitrate, fps, speed, and audio stripping.
+  ///
+  /// The [composition] and optional [overlayPngPath] are passed directly to
+  /// [VideoExportService.exportWithConfig]. Progress and result are reflected
+  /// in the provider state so downstream UI can react.
+  Future<void> startNativeExport({
+    required VideoEditorComposition composition,
+    required NativeExportConfig config,
+    String? overlayPngPath,
   }) async {
     final int generation = ++_exportGeneration;
-    await _progressSub?.cancel();
-
-    if (segments.isEmpty) {
-      state = state.copyWith(
-        isExporting: false,
-        error: 'No video segments to export',
-      );
-      return;
-    }
-
-    final directory = await getTemporaryDirectory();
-    final outputPath =
-        '${directory.path}/edited_${DateTime.now().millisecondsSinceEpoch}.mp4';
-
-    final exportTaskId = 'export_${DateTime.now().millisecondsSinceEpoch}';
 
     state = state.copyWith(
       isExporting: true,
       progress: 0,
       phase: VideoExportPhase.render,
-      taskId: exportTaskId,
       processedFile: null,
       error: null,
+      clearExportSessionToken: true,
     );
 
-    // Validate audio path
-    String? finalAudioPath = customAudioPath;
-    if (finalAudioPath != null) {
-      final audioFile = File(finalAudioPath);
-      if (!audioFile.existsSync()) {
-        finalAudioPath = null;
-      } else {
-        final audioSize = await audioFile.length();
-        if (audioSize == 0) {
-          finalAudioPath = null;
-        }
+    final service = VideoExportService();
+    final (file, nativeError) = await service.exportWithConfig(
+      composition,
+      config: config,
+      overlayPngPath: overlayPngPath,
+      onSessionStarted: (sessionId) {
+        if (generation != _exportGeneration) return;
+        state = state.copyWith(exportSessionToken: sessionId);
+      },
+      onProgress: (progress) {
+        if (generation != _exportGeneration) return;
+        state = state.copyWith(progress: progress.clamp(0.0, 1.0));
+      },
+    );
+
+    if (generation != _exportGeneration) {
+      if (file != null) {
+        try {
+          await file.delete();
+        } catch (_) {}
       }
+      return;
     }
 
-    _progressSub = pve.ProVideoEditor.instance
-        .progressStreamById(exportTaskId)
-        .listen((p) {
-          if (generation != _exportGeneration) return;
-          final v = (p.progress).clamp(0.0, 1.0);
-          state = state.copyWith(progress: v);
-        });
-
-    // Render the whole video (no crop): use full frame, scale to fit 1080x1920 so nothing is cut off.
-    final int srcW = sourceWidth.round().clamp(1, 0x7fffffff);
-    final int srcH = sourceHeight.round().clamp(1, 0x7fffffff);
-    final int cropX = 0;
-    final int cropY = 0;
-    final int cropW = srcW;
-    final int cropH = srcH;
-
-    // Scale to fit inside 1080x1920 (preserve aspect, no cropping of content).
-    final double scaleW = cropW > 0 ? _targetWidth / cropW : 1.0;
-    final double scaleH = cropH > 0 ? _targetHeight / cropH : 1.0;
-    final double scaleFit = scaleW < scaleH ? scaleW : scaleH;
-    final double scaleX = scaleFit;
-    final double scaleY = scaleFit;
-
-    // High bitrate so we do not downgrade input quality (platform may cap).
-    const int exportBitrate = 12000000; // 12 Mbps
-    final exportModel = pve.VideoRenderData(
-      id: exportTaskId,
-      videoSegments: segments
-          .map(
-            (s) => pve.VideoSegment(
-              video: pve.EditorVideo.file(s.file),
-              startTime: s.startTime,
-              endTime: s.endTime,
-            ),
-          )
-          .toList(),
-      outputFormat: pve.VideoOutputFormat.mp4,
-      bitrate: exportBitrate,
-      enableAudio: true,
-      customAudioPath: finalAudioPath,
-      customAudioVolume: finalAudioPath != null ? 1.0 : null,
-      imageBytes: parameters.image,
-      blur: parameters.blur,
-      colorMatrixList: parameters.colorFilters,
-      startTime: Duration(milliseconds: (startValueSeconds * 1000).toInt()),
-      endTime: Duration(milliseconds: (endValueSeconds * 1000).toInt()),
-      transform: pve.ExportTransform(
-        width: cropW,
-        height: cropH,
-        rotateTurns: parameters.rotateTurns,
-        x: cropX,
-        y: cropY,
-        flipX: parameters.flipX,
-        flipY: parameters.flipY,
-        scaleX: scaleX,
-        scaleY: scaleY,
-      ),
-    );
-
-    try {
-      final resultPath = await pve.ProVideoEditor.instance.renderVideoToFile(
-        outputPath,
-        exportModel,
-      );
-      final resultFile = File(resultPath);
-      if (!resultFile.existsSync()) {
-        throw Exception(
-          'Export reported success but file missing: $resultPath',
+    if (file != null) {
+      if (kDebugMode) {
+        final size = await file.length();
+        debugPrint(
+          'VideoExportNotifier: native export OK config=$config size=$size',
         );
       }
-      final resultSize = await resultFile.length();
-      if (resultSize == 0) {
-        throw Exception('Exported video file is empty (0 bytes).');
-      }
-
-      // If user navigated back / cancelled, ignore completion and cleanup.
-      if (generation != _exportGeneration) {
-        try {
-          await resultFile.delete();
-        } catch (_) {}
-        return;
-      }
-
       state = state.copyWith(
         isExporting: false,
         progress: 1,
         phase: VideoExportPhase.none,
-        processedFile: resultFile,
+        processedFile: file,
+        error: null,
       );
-    } on pve.RenderCanceledException {
-      // User went back to editor; cancel() was called. Do not set error.
-      if (generation != _exportGeneration) return;
-      state = state.copyWith(isExporting: false, phase: VideoExportPhase.none);
-    } catch (e) {
-      if (generation != _exportGeneration) return;
+    } else {
+      final userMessage = nativeError != null
+          ? VideoExportNative.mapExportError(nativeError)
+          : 'Export failed. Please try again.';
+      if (kDebugMode) {
+        debugPrint(
+          'VideoExportNotifier: native export FAILED error=$nativeError',
+        );
+      }
       state = state.copyWith(
         isExporting: false,
         phase: VideoExportPhase.none,
-        error: e.toString(),
+        error: userMessage,
       );
     }
   }
 
-  /// Stops any running native export immediately (Android, iOS, macOS only).
-  /// Safe to call on other platforms; cancel is no-op there.
-  /// [taskId] must be passed in because reset() clears state before this runs.
-  Future<void> _cancelNativeExport(String? taskId) async {
-    if (taskId == null || taskId.isEmpty) return;
-    if (!Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS) return;
-    try {
-      await pve.ProVideoEditor.instance.cancel(taskId);
-    } catch (_) {
-      // PlatformException / UnimplementedError on unsupported platforms; ignore.
+  /// Exports a 480p@2x preview for AI analysis (job posts).
+  ///
+  /// Runs independently of the final 1080p export; both can execute in parallel.
+  /// The result is stored in [aiPreviewFile] for upload to the AI service.
+  Future<void> startAiPreviewExport({
+    required VideoEditorComposition composition,
+    String? overlayPngPath,
+  }) async {
+    final int generation = ++_aiPreviewGeneration;
+
+    state = state.copyWith(
+      aiPreviewExporting: true,
+      aiPreviewProgress: 0,
+      clearAiPreviewFile: true,
+      clearAiPreviewError: true,
+      clearAiPreviewSessionToken: true,
+    );
+
+    final service = VideoExportService();
+    final (file, nativeError) = await service.exportWithConfig(
+      composition,
+      config: const NativeExportConfig.aiPreview(),
+      overlayPngPath: overlayPngPath,
+      onSessionStarted: (sessionId) {
+        if (generation != _aiPreviewGeneration) return;
+        state = state.copyWith(aiPreviewSessionToken: sessionId);
+      },
+      onProgress: (progress) {
+        if (generation != _aiPreviewGeneration) return;
+        state = state.copyWith(
+          aiPreviewProgress: progress.clamp(0.0, 1.0),
+        );
+      },
+    );
+
+    if (generation != _aiPreviewGeneration) {
+      if (file != null) {
+        try {
+          await file.delete();
+        } catch (_) {}
+      }
+      return;
+    }
+
+    if (file != null) {
+      if (kDebugMode) {
+        final size = await file.length();
+        debugPrint(
+          'VideoExportNotifier: AI preview export OK size=$size',
+        );
+      }
+      state = state.copyWith(
+        aiPreviewExporting: false,
+        aiPreviewProgress: 1,
+        aiPreviewFile: file,
+        clearAiPreviewError: true,
+      );
+    } else {
+      final userMessage = nativeError != null
+          ? VideoExportNative.mapExportError(nativeError)
+          : 'AI preview export failed.';
+      if (kDebugMode) {
+        debugPrint(
+          'VideoExportNotifier: AI preview export FAILED error=$nativeError',
+        );
+      }
+      state = state.copyWith(
+        aiPreviewExporting: false,
+        aiPreviewError: userMessage,
+      );
     }
   }
 
-  void reset() {
-    final taskId = state.taskId;
-    final exportSessionToken = state.exportSessionToken;
-    final wasExporting = state.isExporting;
-    _exportGeneration++;
-    _progressSub?.cancel();
-    state = const VideoExportState(phase: VideoExportPhase.none);
-    if (wasExporting && taskId != null) {
-      unawaited(_cancelNativeExport(taskId));
+  /// Cleans up the AI preview file from disk (call after AI analysis upload).
+  Future<void> cleanupAiPreviewFile() async {
+    final file = state.aiPreviewFile;
+    if (file != null) {
+      try {
+        if (file.existsSync()) await file.delete();
+      } catch (_) {}
     }
+    state = state.copyWith(clearAiPreviewFile: true);
+  }
+
+  void reset() {
+    final exportSessionToken = state.exportSessionToken;
+    final aiPreviewSessionToken = state.aiPreviewSessionToken;
+    _exportGeneration++;
+    _aiPreviewGeneration++;
+    state = const VideoExportState(phase: VideoExportPhase.none);
     if (exportSessionToken != null) {
       unawaited(VideoExportNative.cancelExport(exportSessionToken));
+    }
+    if (aiPreviewSessionToken != null) {
+      unawaited(VideoExportNative.cancelExport(aiPreviewSessionToken));
     }
   }
 }

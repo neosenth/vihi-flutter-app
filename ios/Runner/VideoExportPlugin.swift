@@ -71,6 +71,38 @@ private enum ExportProfile {
   }
 }
 
+/// Standardized export configuration that supersedes ExportProfile.
+/// Explicit config fields take precedence; missing fields fall back to ExportProfile.
+private struct ExportConfig {
+  let outputWidth: Int
+  let outputHeight: Int
+  let bitrate: Int
+  let frameRate: Int
+  let speedMultiplier: Float
+  let removeAudio: Bool
+
+  var profileLabel: String {
+    "\(outputWidth)x\(outputHeight)@\(bitrate / 1000)kbps_\(frameRate)fps_\(speedMultiplier)x"
+  }
+
+  static func fromArgs(_ args: [String: Any], fallback profile: ExportProfile) -> ExportConfig {
+    let width = (args["configOutputWidth"] as? NSNumber)?.intValue ?? profile.outputWidth
+    let height = (args["configOutputHeight"] as? NSNumber)?.intValue ?? profile.outputHeight
+    let bitrate = (args["configBitrate"] as? NSNumber)?.intValue ?? profile.bitrate
+    let fps = (args["configFrameRate"] as? NSNumber)?.intValue ?? profile.frameRate
+    let speed = (args["configSpeedMultiplier"] as? NSNumber)?.floatValue ?? 1.0
+    let removeAudio = (args["configRemoveAudio"] as? NSNumber)?.boolValue ?? false
+    return ExportConfig(
+      outputWidth: max(2, width),
+      outputHeight: max(2, height),
+      bitrate: max(500_000, bitrate),
+      frameRate: max(1, min(120, fps)),
+      speedMultiplier: max(0.25, min(8.0, speed)),
+      removeAudio: removeAudio
+    )
+  }
+}
+
 // MARK: - Phase 5: Extract frame (thumbnails)
 
 private func buildFrameComposition(videoPath: String) -> (AVMutableComposition, AVAsset)? {
@@ -408,6 +440,8 @@ final class VideoExportPlugin: NSObject {
       handleExtractFrameAtTime(call: call, result: result)
     case "extractThumbnail":
       handleExtractThumbnail(call: call, result: result)
+    case "batchExtractThumbnails":
+      handleBatchExtractThumbnails(call: call, result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -448,6 +482,64 @@ final class VideoExportPlugin: NSObject {
         } else {
           result(["error": "Failed to extract thumbnail"])
         }
+      }
+    }
+  }
+
+  private func handleBatchExtractThumbnails(call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard let args = call.arguments as? [String: Any],
+          let videoPath = args["videoPath"] as? String,
+          let requests = args["requests"] as? [[String: Any]] else {
+      result(["error": "videoPath and requests required"])
+      return
+    }
+    exportQueue.async {
+      let videoURL = URL(fileURLWithPath: videoPath)
+      guard FileManager.default.fileExists(atPath: videoPath) else {
+        DispatchQueue.main.async { result(["error": "Video file not found"]) }
+        return
+      }
+      let asset = AVURLAsset(url: videoURL)
+      let generator = AVAssetImageGenerator(asset: asset)
+      generator.appliesPreferredTrackTransform = true
+      generator.requestedTimeToleranceBefore = .zero
+      generator.requestedTimeToleranceAfter = CMTime(seconds: 0.1, preferredTimescale: 600)
+
+      let assetDuration = CMTimeGetSeconds(asset.duration)
+      var paths: [String] = []
+
+      for req in requests {
+        guard let outputPath = req["outputPath"] as? String else { continue }
+        let timeMs = (req["timeMs"] as? NSNumber)?.intValue ?? 0
+        let quality = (req["quality"] as? NSNumber)?.intValue ?? 75
+        let maxWidth = (req["maxWidth"] as? NSNumber)?.intValue ?? 0
+        let maxHeight = (req["maxHeight"] as? NSNumber)?.intValue ?? 0
+
+        if maxHeight > 0 || maxWidth > 0 {
+          let w = maxWidth > 0 ? CGFloat(maxWidth) : CGFloat.greatestFiniteMagnitude
+          let h = maxHeight > 0 ? CGFloat(maxHeight) : CGFloat.greatestFiniteMagnitude
+          generator.maximumSize = CGSize(width: w, height: h)
+        } else {
+          generator.maximumSize = .zero
+        }
+
+        let timeSec = min(max(0.0, Double(timeMs) / 1000.0), max(0.0, assetDuration - 0.001))
+        let time = CMTime(seconds: timeSec, preferredTimescale: 600)
+
+        do {
+          let cgImage = try generator.copyCGImage(at: time, actualTime: nil)
+          let uiImage = UIImage(cgImage: cgImage)
+          if let data = uiImage.jpegData(compressionQuality: CGFloat(quality) / 100.0) {
+            try data.write(to: URL(fileURLWithPath: outputPath))
+            paths.append(outputPath)
+          }
+        } catch {
+          // Skip failed frames, continue batch
+        }
+      }
+
+      DispatchQueue.main.async {
+        result(["paths": paths])
       }
     }
   }
@@ -531,6 +623,11 @@ final class VideoExportPlugin: NSObject {
     let muteMusic = (args["muteMusic"] as? NSNumber)?.boolValue ?? false
     let muteVoiceover = (args["muteVoiceover"] as? NSNumber)?.boolValue ?? false
     let exportProfile = ExportProfile.fromRaw(args["exportProfile"] as? String)
+    let exportConfig = ExportConfig.fromArgs(args, fallback: exportProfile)
+    let effectiveMuteOriginal = muteOriginal || exportConfig.removeAudio
+    let effectiveMuteMusic = muteMusic || exportConfig.removeAudio
+    let effectiveMuteVoiceover = muteVoiceover || exportConfig.removeAudio
+    let effectiveAudioTracks: [AudioTrackSpec] = exportConfig.removeAudio ? [] : audioTracks
 
     var audioTracks: [AudioTrackSpec] = []
     if let rawTracks = args["audioTracks"] as? [[String: Any]] {
@@ -570,7 +667,7 @@ final class VideoExportPlugin: NSObject {
         sink: sink,
         stage: "export",
         status: "start",
-        profile: (args["exportProfile"] as? String) ?? "ultra",
+        profile: exportConfig.profileLabel,
         details: ["engine": engineTag]
       )
 
@@ -584,11 +681,11 @@ final class VideoExportPlugin: NSObject {
         contrast: contrast,
         musicPath: musicPath,
         voicePath: voicePath,
-        muteOriginal: muteOriginal,
-        muteMusic: muteMusic,
-        muteVoiceover: muteVoiceover,
-        exportProfile: exportProfile,
-        audioTracks: audioTracks,
+        muteOriginal: effectiveMuteOriginal,
+        muteMusic: effectiveMuteMusic,
+        muteVoiceover: effectiveMuteVoiceover,
+        exportConfig: exportConfig,
+        audioTracks: effectiveAudioTracks,
         sink: sink,
         isCancelled: { [weak self] in self?.cancelled ?? true }
       ).run()
@@ -602,7 +699,7 @@ final class VideoExportPlugin: NSObject {
           details: [
             "engine": engineTag,
             "segmentCount": exportSegments.count,
-            "audioTrackCount": audioTracks.count
+            "audioTrackCount": effectiveAudioTracks.count
           ]
         )
         sink?(["cancelled": true])
@@ -616,7 +713,7 @@ final class VideoExportPlugin: NSObject {
           details: [
             "engine": engineTag,
             "segmentCount": exportSegments.count,
-            "audioTrackCount": audioTracks.count
+            "audioTrackCount": effectiveAudioTracks.count
           ]
         )
         sink?(["error": ["code": code, "message": message]])
@@ -627,12 +724,12 @@ final class VideoExportPlugin: NSObject {
           sink: sink,
           stage: "export",
           status: "ok",
-          profile: (args["exportProfile"] as? String) ?? "ultra",
+          profile: exportConfig.profileLabel,
           details: [
             "outputBytes": bytes,
             "engine": engineTag,
             "segmentCount": exportSegments.count,
-            "audioTrackCount": audioTracks.count
+            "audioTrackCount": effectiveAudioTracks.count
           ]
         )
       }
@@ -653,7 +750,7 @@ private final class AVCompositionExportEngine {
   let muteOriginal: Bool
   let muteMusic: Bool
   let muteVoiceover: Bool
-  let exportProfile: ExportProfile
+  let exportConfig: ExportConfig
   let audioTracks: [AudioTrackSpec]
   let sink: FlutterEventSink?
   let isCancelled: () -> Bool
@@ -671,7 +768,7 @@ private final class AVCompositionExportEngine {
     muteOriginal: Bool,
     muteMusic: Bool,
     muteVoiceover: Bool,
-    exportProfile: ExportProfile,
+    exportConfig: ExportConfig,
     audioTracks: [AudioTrackSpec],
     sink: FlutterEventSink?,
     isCancelled: @escaping () -> Bool
@@ -688,7 +785,7 @@ private final class AVCompositionExportEngine {
     self.muteOriginal = muteOriginal
     self.muteMusic = muteMusic
     self.muteVoiceover = muteVoiceover
-    self.exportProfile = exportProfile
+    self.exportConfig = exportConfig
     self.audioTracks = audioTracks
     self.sink = sink
     self.isCancelled = isCancelled
@@ -745,9 +842,28 @@ private final class AVCompositionExportEngine {
       cursor = CMTimeAdd(cursor, duration)
     }
 
+    // Apply speed multiplier by time-scaling all composition tracks
+    let speedMultiplier = exportConfig.speedMultiplier
+    if speedMultiplier != 1.0 {
+      let originalDuration = cursor
+      let scaledDuration = CMTimeMultiplyByFloat64(
+        originalDuration,
+        multiplier: Float64(1.0 / speedMultiplier)
+      )
+      let fullRange = CMTimeRange(start: .zero, duration: originalDuration)
+      dstVideoTrack.scaleTimeRange(fullRange, toDuration: scaledDuration)
+      if let dstAudio = dstOriginalAudioTrack {
+        dstAudio.scaleTimeRange(fullRange, toDuration: scaledDuration)
+      }
+      cursor = scaledDuration
+    }
+
     var audioMixInputParams: [AVMutableAudioMixInputParameters] = []
     var appendedExternalAudio = false
-    let trimDurationTime = CMTime(value: CMTimeValue(trimDurationMs), timescale: 1000)
+    let effectiveDurationMs: Int = speedMultiplier != 1.0
+      ? Int(Double(trimDurationMs) / Double(speedMultiplier))
+      : trimDurationMs
+    let trimDurationTime = CMTime(value: CMTimeValue(effectiveDurationMs), timescale: 1000)
 
     func appendExternalAudio(path: String?, startMs: Int, endMs: Int, volume: Float) {
       guard let path, !path.isEmpty else { return }
@@ -826,7 +942,7 @@ private final class AVCompositionExportEngine {
       abs(tuning.blueScale - 1.0) > 0.01
     var videoComposition: AVVideoComposition?
     if hasOverlay || hasColorAdjustments || normalizedMatrix != nil {
-      let renderSize = CGSize(width: exportProfile.outputWidth, height: exportProfile.outputHeight)
+      let renderSize = CGSize(width: exportConfig.outputWidth, height: exportConfig.outputHeight)
       var overlayImage: CIImage?
       if hasOverlay, let overlayPath, FileManager.default.fileExists(atPath: overlayPath),
          let image = UIImage(contentsOfFile: overlayPath)?.cgImage {
@@ -952,11 +1068,11 @@ private final class AVCompositionExportEngine {
     }
     let videoSettings: [String: Any] = [
       AVVideoCodecKey: AVVideoCodecType.h264,
-      AVVideoWidthKey: exportProfile.outputWidth,
-      AVVideoHeightKey: exportProfile.outputHeight,
+      AVVideoWidthKey: exportConfig.outputWidth,
+      AVVideoHeightKey: exportConfig.outputHeight,
       AVVideoCompressionPropertiesKey: [
-        AVVideoAverageBitRateKey: exportProfile.bitrate,
-        AVVideoExpectedSourceFrameRateKey: exportProfile.frameRate
+        AVVideoAverageBitRateKey: exportConfig.bitrate,
+        AVVideoExpectedSourceFrameRateKey: exportConfig.frameRate
       ]
     ]
     let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
@@ -996,7 +1112,7 @@ private final class AVCompositionExportEngine {
     var writeError: String?
     var videoDone = false
     var audioDone = (audioOutput == nil || audioInput == nil)
-    let durationSec = max(0.001, Double(trimDurationMs) / 1000.0)
+    let durationSec = max(0.001, Double(effectiveDurationMs) / 1000.0)
 
     completionGroup.enter()
     videoInput.requestMediaDataWhenReady(on: writeQueue) {

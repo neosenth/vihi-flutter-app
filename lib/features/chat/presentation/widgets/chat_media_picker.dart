@@ -44,7 +44,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
   AssetPathEntity? _selectedAlbum;
   final List<AssetEntity> _selectedAssets = [];
   final TextEditingController _captionController = TextEditingController();
-  final bool _isHd = false;
+  bool _isHd = false;
   bool _isPhotoSelected = true;
   bool _isViewingAlbumContent = false;
   bool _hasPermission = false;
@@ -286,17 +286,12 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                     ),
                   ),
                   const Spacer(),
-                  const SizedBox(width: 60),
-                  /*
                   SizedBox(
                     width: 60,
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
                         onTap: () => setState(() => _isHd = !_isHd),
-                        // Note: The HD toggle currently only updates the UI state.
-                        // Actual high-quality vs compressed logic is not yet implemented
-                        // in the message sending process.
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 4,
@@ -325,7 +320,6 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                       ),
                     ),
                   ),
-                  */
                 ],
               ),
             ),
@@ -773,7 +767,7 @@ class _ChatMediaPickerState extends State<ChatMediaPicker> {
                               widget.onSend(
                                 xFiles,
                                 _captionController.text,
-                                false, // _isHd commented out as it's not functional
+                                _isHd,
                                 null,
                                 null,
                               );

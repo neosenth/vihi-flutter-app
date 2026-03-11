@@ -25,7 +25,13 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/network/media_url.dart';
+import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/services/image_compression_service.dart';
+import '../../../video_editor/data/native_export_config.dart';
+import '../../../video_editor/data/video_export_service.dart';
+import '../../../video_editor/domain/video_editor_composition.dart';
+import '../../../video_editor/domain/video_segment.dart';
+
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
@@ -790,12 +796,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     // Remote document -> download to chat cache, then open local file.
-    final token = ref.read(mediaTokenProvider);
-    final resolved = addMediaTokenToCdnUrl(path, token);
     final key = mediaCacheKey(path);
     try {
       final file = await AppMediaCacheManager.instance.getSingleFile(
-        resolved,
+        path,
         key: key,
       );
       await OpenFilex.open(file.path);
@@ -875,13 +879,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     if (index < 0) index = 0;
     if (index >= items.length) index = items.length - 1;
-    final mediaToken = ref.read(mediaTokenProvider);
     context.push(
       AppRoutes.chatMediaPreview,
       extra: {
         'mediaItems': items.map((e) => e.toJson()).toList(),
         'initialIndex': index,
-        'mediaToken': mediaToken,
       },
     );
   }
@@ -893,6 +895,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     required String filename,
     required String contentType,
     required MessageType messageType,
+    void Function(double progress)? onProgress,
   }) async {
     final file = File(filePath);
     if (!file.existsSync()) {
@@ -921,28 +924,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     try {
-      final client = HttpClient();
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: filePath,
+        uploadUrl: uploadUrl,
+        headers: Map<String, String>.from(headers),
+        fileSize: fileSize,
+        tag: 'chat_media',
+      );
+
+      StreamSubscription<MediaTask>? progressSub;
+      if (onProgress != null) {
+        progressSub = queue.watchTask(task.id).listen((update) {
+          onProgress(update.progress);
+        });
+      }
+
       try {
-        final req = await client.putUrl(Uri.parse(uploadUrl));
-        if (headers.isNotEmpty) {
-          for (final e in headers.entries) {
-            req.headers.set(e.key, e.value);
-          }
-        }
-        req.contentLength = fileSize;
-        await req.addStream(file.openRead());
-        final response = await req.close();
-        if (response.statusCode < 200 || response.statusCode >= 300) {
+        final completed = await queue.awaitTask(task.id);
+        if (completed.status != MediaTaskStatus.completed) {
           return (
             mediaUrl: null,
             thumbnailUrl: null,
-            error: 'Upload failed (${response.statusCode})',
+            error: completed.error ?? 'Upload failed',
           );
         }
-        var etag =
-            response.headers.value('etag') ??
-            response.headers.value('Etag') ??
-            '';
+
+        var etag = (completed as UploadTask).etag ?? '';
         etag = etag.replaceAll('"', '');
         if (etag.isEmpty) {
           return (
@@ -970,7 +978,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           error: null,
         );
       } finally {
-        client.close();
+        await progressSub?.cancel();
       }
     } catch (e) {
       return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
@@ -1010,54 +1018,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
     }
     try {
-      final client = HttpClient();
-      try {
-        final req = await client.putUrl(Uri.parse(uploadUrl));
-        if (headers.isNotEmpty) {
-          for (final e in headers.entries) {
-            req.headers.set(e.key, e.value);
-          }
-        }
-        req.contentLength = fileSize;
-        await req.addStream(file.openRead());
-        final response = await req.close();
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: 'Upload failed (${response.statusCode})',
-          );
-        }
-        var etag = response.headers.value('etag') ?? '';
-        etag = etag.replaceAll('"', '');
-        if (etag.isEmpty) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: 'Upload response invalid',
-          );
-        }
-        final confirmResult = await repo.confirmReviewMediaUpload(
-          uploadId: uploadId,
-          etag: etag,
-        );
-        if (!confirmResult.isSuccess || confirmResult.data == null) {
-          return (
-            mediaUrl: null,
-            thumbnailUrl: null,
-            error: confirmResult.error ?? 'Confirm failed',
-          );
-        }
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: filePath,
+        uploadUrl: uploadUrl,
+        headers: Map<String, String>.from(headers),
+        fileSize: fileSize,
+        tag: 'review_media',
+      );
+
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
         return (
-          mediaUrl: confirmResult.data!.mediaUrl,
-          thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
-              ? confirmResult.data!.thumbnailUrl
-              : null,
-          error: null,
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: completed.error ?? 'Upload failed',
         );
-      } finally {
-        client.close();
       }
+
+      var etag = (completed as UploadTask).etag ?? '';
+      etag = etag.replaceAll('"', '');
+      if (etag.isEmpty) {
+        return (
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: 'Upload response invalid',
+        );
+      }
+      final confirmResult = await repo.confirmReviewMediaUpload(
+        uploadId: uploadId,
+        etag: etag,
+      );
+      if (!confirmResult.isSuccess || confirmResult.data == null) {
+        return (
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: confirmResult.error ?? 'Confirm failed',
+        );
+      }
+      return (
+        mediaUrl: confirmResult.data!.mediaUrl,
+        thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
+            ? confirmResult.data!.thumbnailUrl
+            : null,
+        error: null,
+      );
     } catch (e) {
       return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
     }
@@ -1354,6 +1359,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     required String contentType,
     required MessageType messageType,
     required String uploadKey,
+    bool isHd = false,
   }) async {
     // Safety: if something looks like a video, force correct type/contentType.
     if (messageType == MessageType.image && _looksLikeVideoPath(filePath)) {
@@ -1366,6 +1372,85 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // Wait for any background export to finish
     await MediaExportTracker.waitFor(filePath);
+
+    // Compress before upload if applicable
+    String uploadPath = filePath;
+    String uploadContentType = contentType;
+    final queue = BackgroundMediaQueue.instance;
+
+    if (messageType == MessageType.image) {
+      try {
+        String? compressedPath;
+        final task = await queue.enqueueProcessing(
+          tag: 'chat_compress',
+          execute: (onProgress) async {
+            final result = await ImageCompressionService.compressForChat(
+              filePath,
+              isHd: isHd,
+            );
+            compressedPath = result.path;
+            return ProcessingResult(outputPath: result.path);
+          },
+        );
+        final completed = await queue.awaitTask(task.id);
+        if (completed.status == MediaTaskStatus.completed &&
+            compressedPath != null) {
+          uploadPath = compressedPath!;
+        }
+        if (uploadContentType == 'image/heic' ||
+            uploadContentType == 'image/heif') {
+          uploadContentType = 'image/jpeg';
+        }
+      } catch (e) {
+        debugPrint('[ChatScreen] Image compression failed, using original: $e');
+      }
+    } else if (messageType == MessageType.video &&
+        !MediaExportTracker.wasProcessed(filePath)) {
+      final videoFile = File(filePath);
+      final videoSize = await videoFile.length();
+      const maxSkipSize = 5 * 1024 * 1024; // 5 MB
+      if (isHd || videoSize >= maxSkipSize) {
+        try {
+          String? compressedPath;
+          final config = isHd
+              ? const NativeExportConfig.ultra()
+              : const NativeExportConfig.balanced();
+          final task = await queue.enqueueProcessing(
+            tag: 'chat_compress',
+            execute: (onProgress) async {
+              final composition = VideoEditorComposition(
+                segments: [
+                  VideoSegment(
+                    id: 'chat_compress_seg',
+                    videoPath: filePath,
+                  ),
+                ],
+              );
+              final service = VideoExportService();
+              final (file, error) = await service.exportWithConfig(
+                composition,
+                config: config,
+                onProgress: onProgress,
+              );
+              if (error != null) {
+                return ProcessingResult(error: error);
+              }
+              compressedPath = file?.path;
+              return ProcessingResult(outputPath: file?.path);
+            },
+          );
+          final completed = await queue.awaitTask(task.id);
+          if (completed.status == MediaTaskStatus.completed &&
+              compressedPath != null) {
+            uploadPath = compressedPath!;
+          }
+        } catch (e) {
+          debugPrint(
+            '[ChatScreen] Video compression failed, using original: $e',
+          );
+        }
+      }
+    }
 
     // Generate/upload thumbnails client-side for images & videos.
     String? localThumbPath;
@@ -1394,10 +1479,29 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     final result = await _uploadMediaFile(
-      filePath: filePath,
+      filePath: uploadPath,
       filename: filename,
-      contentType: contentType,
+      contentType: uploadContentType,
       messageType: messageType,
+      onProgress: (progress) {
+        if (!mounted) return;
+        final i = _messages.indexWhere(
+          (m) => m.data?['uploadKey'] == uploadKey,
+        );
+        if (i < 0) return;
+        final msg = _messages[i];
+        final updatedData = <String, dynamic>{...?msg.data, 'uploadProgress': progress};
+        setState(() {
+          _messages[i] = ChatMessage(
+            id: msg.id,
+            text: msg.text,
+            isMe: msg.isMe,
+            time: msg.time,
+            type: msg.type,
+            data: updatedData,
+          );
+        });
+      },
     );
     if (!mounted) return;
     final idx = _messages.indexWhere((m) => m.data?['uploadKey'] == uploadKey);

@@ -34,8 +34,10 @@ class VideoExportPlugin(
             stopExportForegroundService()
         }
     }
-    private fun startExportForegroundService() {
-        val intent = Intent(appContext, VideoExportForegroundService::class.java)
+    private fun startExportForegroundService(phase: String = "exporting") {
+        val intent = Intent(appContext, MediaProcessingForegroundService::class.java).apply {
+            putExtra(MediaProcessingForegroundService.EXTRA_PHASE, phase)
+        }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 appContext.startForegroundService(intent)
@@ -48,11 +50,26 @@ class VideoExportPlugin(
     }
 
     private fun stopExportForegroundService() {
-        val intent = Intent(appContext, VideoExportForegroundService::class.java)
+        val intent = Intent(appContext, MediaProcessingForegroundService::class.java)
         try {
             appContext.stopService(intent)
         } catch (t: Throwable) {
             android.util.Log.e("VideoExportPlugin", "Failed to stop foreground service", t)
+        }
+    }
+
+    private fun updateForegroundServicePhase(phase: String) {
+        val intent = Intent(appContext, MediaProcessingForegroundService::class.java).apply {
+            putExtra(MediaProcessingForegroundService.EXTRA_PHASE, phase)
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                appContext.startForegroundService(intent)
+            } else {
+                appContext.startService(intent)
+            }
+        } catch (t: Throwable) {
+            android.util.Log.e("VideoExportPlugin", "Failed to update foreground service phase", t)
         }
     }
 
@@ -119,6 +136,49 @@ class VideoExportPlugin(
     }
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val mediaProcessingWakeLockCount = AtomicInteger(0)
+    private val stopMediaProcessingServiceRunnable = Runnable {
+        if (mediaProcessingWakeLockCount.get() == 0 && activeExportCount.get() == 0) {
+            stopExportForegroundService()
+        }
+    }
+    private val mediaProcessingChannel = MethodChannel(messenger, "com.neosenth.vihi/media_processing").apply {
+        setMethodCallHandler { call, res ->
+            when (call.method) {
+                "acquireWakeLock" -> {
+                    val phase = call.argument<String>("phase") ?: "processing"
+                    val newCount = mediaProcessingWakeLockCount.incrementAndGet()
+                    mainHandler.removeCallbacks(stopMediaProcessingServiceRunnable)
+                    if (newCount == 1 && activeExportCount.get() == 0) {
+                        mainHandler.post { startExportForegroundService(phase) }
+                    } else {
+                        mainHandler.post { updateForegroundServicePhase(phase) }
+                    }
+                    res.success(true)
+                }
+                "releaseWakeLock" -> {
+                    val current = mediaProcessingWakeLockCount.decrementAndGet()
+                    if (current <= 0) {
+                        mediaProcessingWakeLockCount.set(0)
+                        if (activeExportCount.get() == 0) {
+                            mainHandler.removeCallbacks(stopMediaProcessingServiceRunnable)
+                            mainHandler.postDelayed(stopMediaProcessingServiceRunnable, 1500L)
+                        }
+                    }
+                    res.success(true)
+                }
+                "updatePhase" -> {
+                    val phase = call.argument<String>("phase") ?: "processing"
+                    if (mediaProcessingWakeLockCount.get() > 0 || activeExportCount.get() > 0) {
+                        mainHandler.post { updateForegroundServicePhase(phase) }
+                    }
+                    res.success(true)
+                }
+                else -> res.notImplemented()
+            }
+        }
+    }
     @Volatile
     var progressSink: EventChannel.EventSink? = null
         private set
@@ -207,8 +267,11 @@ class VideoExportPlugin(
                 acquireForegroundService()
                 executor.execute {
                     val profile = ExportProfile.fromRaw(exportProfileRaw)
+                    @Suppress("UNCHECKED_CAST")
+                    val argsMap = (call.arguments as? Map<String, Any?>) ?: emptyMap()
+                    val exportConfig = ExportConfig.fromArgs(argsMap, profile)
                     try {
-                        android.util.Log.d("VideoExportPlugin", "Using modern export engine")
+                        android.util.Log.d("VideoExportPlugin", "Using modern export engine config=${exportConfig.profileLabel}")
                         val err = AndroidMedia3ExportEngine(
                             appContext = appContext,
                             segmentSpecs = segmentSpecs,
@@ -220,11 +283,11 @@ class VideoExportPlugin(
                             filterMatrix = filterMatrix,
                             musicPath = musicPath,
                             voicePath = voicePath,
-                            muteOriginal = muteOriginal,
-                            muteMusic = muteMusic,
-                            muteVoiceover = muteVoiceover,
-                            audioTracks = audioTracks,
-                            exportProfile = profile,
+                            muteOriginal = muteOriginal || exportConfig.removeAudio,
+                            muteMusic = muteMusic || exportConfig.removeAudio,
+                            muteVoiceover = muteVoiceover || exportConfig.removeAudio,
+                            audioTracks = if (exportConfig.removeAudio) emptyList() else audioTracks,
+                            exportConfig = exportConfig,
                             exportSessionId = sessionId,
                             clientExportId = clientExportId,
                             clientAttemptIndex = clientAttemptIndex,
@@ -237,7 +300,7 @@ class VideoExportPlugin(
                             val (code, message) = splitError(err)
                             android.util.Log.e(
                                 "VideoExportPlugin",
-                                "Export end ERROR code=$code profile=${profile.name.lowercase()} message=$message"
+                                "Export end ERROR code=$code config=${exportConfig.profileLabel} message=$message"
                             )
                             mainHandler.post {
                                 sink?.success(
@@ -252,13 +315,13 @@ class VideoExportPlugin(
                         } else if (cancelled.get()) {
                             android.util.Log.d(
                                 "VideoExportPlugin",
-                                "Export end CANCELLED profile=${profile.name.lowercase()}"
+                                "Export end CANCELLED config=${exportConfig.profileLabel}"
                             )
                             mainHandler.post { sink?.success(mapOf("cancelled" to true)) }
                         } else {
                             android.util.Log.d(
                                 "VideoExportPlugin",
-                                "Export end OK profile=${profile.name.lowercase()}"
+                                "Export end OK config=${exportConfig.profileLabel}"
                             )
                         }
                     } catch (t: Throwable) {
@@ -266,7 +329,7 @@ class VideoExportPlugin(
                         val message = t.message ?: t.javaClass.simpleName
                         android.util.Log.e(
                             "VideoExportPlugin",
-                            "Export fatal exception profile=${profile.name.lowercase()} message=$message",
+                            "Export fatal exception config=${exportConfig.profileLabel} message=$message",
                             t
                         )
                         mainHandler.post {
@@ -366,6 +429,31 @@ class VideoExportPlugin(
                     } catch (e: Exception) {
                         mainHandler.post {
                             result.success(mapOf("error" to (e.message ?: "Thumbnail failed")))
+                        }
+                    }
+                }
+            }
+            "batchExtractThumbnails" -> {
+                val videoPath = call.argument<String>("videoPath") ?: run {
+                    result.success(mapOf("error" to "videoPath required"))
+                    return
+                }
+                val requests = call.argument<List<Map<String, Any?>>>("requests") ?: run {
+                    result.success(mapOf("error" to "requests required"))
+                    return
+                }
+                executor.execute {
+                    try {
+                        val paths = batchExtractThumbnails(
+                            videoPath = videoPath,
+                            requests = requests
+                        )
+                        mainHandler.post {
+                            result.success(mapOf("paths" to paths))
+                        }
+                    } catch (e: Exception) {
+                        mainHandler.post {
+                            result.success(mapOf("error" to (e.message ?: "Batch thumbnail failed")))
                         }
                     }
                 }

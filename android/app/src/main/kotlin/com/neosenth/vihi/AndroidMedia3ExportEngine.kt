@@ -29,6 +29,7 @@ import androidx.media3.effect.OverlayEffect
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.RgbAdjustment
 import androidx.media3.effect.RgbMatrix
+import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.transformer.AudioEncoderSettings
 import androidx.media3.transformer.Composition
@@ -65,7 +66,7 @@ class AndroidMedia3ExportEngine(
     private val muteMusic: Boolean,
     private val muteVoiceover: Boolean,
     private val audioTracks: List<AudioTrackSpec>,
-    private val exportProfile: ExportProfile,
+    private val exportConfig: ExportConfig,
     private val exportSessionId: String,
     private val clientExportId: String?,
     private val clientAttemptIndex: Int?,
@@ -125,12 +126,16 @@ class AndroidMedia3ExportEngine(
         return audioTracks.any { !it.muted && it.path.isNotEmpty() && it.endMs > it.startMs && it.startMs < totalMs }
     }
     private fun buildAudioEffects(volume: Float): Effects {
-        if (kotlin.math.abs(volume - 1f) < 0.001f) {
-            return Effects(emptyList(), emptyList())
+        val audioProcessors = mutableListOf<AudioProcessor>()
+        if (exportConfig.speedMultiplier != 1.0f) {
+            val sonic = androidx.media3.common.audio.SonicAudioProcessor()
+            sonic.setSpeed(exportConfig.speedMultiplier)
+            audioProcessors.add(sonic)
         }
-        val gainProvider = DefaultGainProvider.Builder(volume).build()
-        val gainProcessor = GainProcessor(gainProvider)
-        val audioProcessors: List<AudioProcessor> = listOf(gainProcessor)
+        if (kotlin.math.abs(volume - 1f) >= 0.001f) {
+            val gainProvider = DefaultGainProvider.Builder(volume).build()
+            audioProcessors.add(GainProcessor(gainProvider))
+        }
         return Effects(audioProcessors, emptyList())
     }
     private fun buildMainVideoEffects(strategy: ExportStrategy): Effects {
@@ -142,6 +147,9 @@ class AndroidMedia3ExportEngine(
                 Presentation.LAYOUT_SCALE_TO_FIT
             )
         )
+        if (exportConfig.speedMultiplier != 1.0f) {
+            effects.add(SpeedChangeEffect(exportConfig.speedMultiplier))
+        }
         if (!strategy.disableColorEffects) {
             val matrixEffect = buildRgbMatrixEffectFromPreview(filterMatrix)
             if (matrixEffect != null) {
@@ -326,7 +334,7 @@ class AndroidMedia3ExportEngine(
             "platform" to "android",
             "stage" to stage,
             "status" to status,
-            "profile" to exportProfile.name.lowercase(),
+            "profile" to exportConfig.profileLabel,
             "engine" to "media3",
             "manufacturer" to Build.MANUFACTURER,
             "model" to Build.MODEL,
@@ -421,18 +429,18 @@ class AndroidMedia3ExportEngine(
         val info = if (firstPath.isNullOrEmpty()) null else detectInputVideoInfo(firstPath)
         val avcSupported = isEncoderConfigSupported(
             mime = MimeTypes.VIDEO_H264,
-            width = normalizeEven(exportProfile.width.coerceAtLeast(2)),
-            height = normalizeEven(exportProfile.height.coerceAtLeast(2)),
-            frameRate = exportProfile.frameRate.coerceAtLeast(15),
-            bitrate = exportProfile.bitrate.coerceAtLeast(500_000)
+            width = normalizeEven(exportConfig.outputWidth.coerceAtLeast(2)),
+            height = normalizeEven(exportConfig.outputHeight.coerceAtLeast(2)),
+            frameRate = exportConfig.frameRate.coerceAtLeast(15),
+            bitrate = exportConfig.bitrate.coerceAtLeast(500_000)
         )
         val hevcSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             isEncoderConfigSupported(
                 mime = MimeTypes.VIDEO_H265,
-                width = normalizeEven(exportProfile.width.coerceAtLeast(2)),
-                height = normalizeEven(exportProfile.height.coerceAtLeast(2)),
-                frameRate = exportProfile.frameRate.coerceAtLeast(15),
-                bitrate = exportProfile.bitrate.coerceAtLeast(500_000)
+                width = normalizeEven(exportConfig.outputWidth.coerceAtLeast(2)),
+                height = normalizeEven(exportConfig.outputHeight.coerceAtLeast(2)),
+                frameRate = exportConfig.frameRate.coerceAtLeast(15),
+                bitrate = exportConfig.bitrate.coerceAtLeast(500_000)
             )
         } else {
             false
@@ -445,45 +453,46 @@ class AndroidMedia3ExportEngine(
     }
 
     private fun buildStrategyLadder(snapshot: CapabilitySnapshot): List<ExportStrategy> {
-        val width = normalizeEven(exportProfile.width.coerceAtLeast(2))
-        val height = normalizeEven(exportProfile.height.coerceAtLeast(2))
-        val baseFrameRate = exportProfile.frameRate.coerceIn(15, 30)
+        val width = normalizeEven(exportConfig.outputWidth.coerceAtLeast(2))
+        val height = normalizeEven(exportConfig.outputHeight.coerceAtLeast(2))
+        val baseFrameRate = exportConfig.frameRate.coerceIn(15, 30)
         val inputFps = snapshot.inputInfo?.frameRate ?: baseFrameRate
         val firstFps = minOf(baseFrameRate, inputFps.coerceAtLeast(15))
         val supportsAvc = snapshot.avcSupported
         val supportsHevc = snapshot.hevcSupported
         val mimePrimary = if (supportsAvc) MimeTypes.VIDEO_H264 else MimeTypes.VIDEO_H265
+        val label = exportConfig.profileLabel
         val strategies = mutableListOf(
             ExportStrategy(
-                id = "${exportProfile.name.lowercase()}-primary",
+                id = "$label-primary",
                 videoMime = mimePrimary,
                 width = width,
                 height = height,
                 frameRate = firstFps,
-                bitrate = exportProfile.bitrate,
-                timeoutMs = exportProfile.segmentStallTimeoutMs,
+                bitrate = exportConfig.bitrate,
+                timeoutMs = exportConfig.segmentStallTimeoutMs,
                 disableOverlay = false,
                 disableColorEffects = false
             ),
             ExportStrategy(
-                id = "${exportProfile.name.lowercase()}-compat",
+                id = "$label-compat",
                 videoMime = mimePrimary,
                 width = width,
                 height = height,
                 frameRate = minOf(firstFps, 24),
-                bitrate = (exportProfile.bitrate * 0.7f).toInt().coerceAtLeast(1_200_000),
-                timeoutMs = (exportProfile.segmentStallTimeoutMs * 1.5f).toLong(),
+                bitrate = (exportConfig.bitrate * 0.7f).toInt().coerceAtLeast(1_200_000),
+                timeoutMs = (exportConfig.segmentStallTimeoutMs * 1.5f).toLong(),
                 disableOverlay = false,
                 disableColorEffects = true
             ),
             ExportStrategy(
-                id = "${exportProfile.name.lowercase()}-safe",
+                id = "$label-safe",
                 videoMime = MimeTypes.VIDEO_H264,
                 width = width,
                 height = height,
                 frameRate = minOf(firstFps, 24),
-                bitrate = (exportProfile.bitrate * 0.55f).toInt().coerceAtLeast(1_000_000),
-                timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
+                bitrate = (exportConfig.bitrate * 0.55f).toInt().coerceAtLeast(1_000_000),
+                timeoutMs = exportConfig.segmentStallTimeoutMs * 2,
                 disableOverlay = false,
                 disableColorEffects = false
             )
@@ -491,13 +500,13 @@ class AndroidMedia3ExportEngine(
         if (supportsHevc) {
             strategies.add(
                 ExportStrategy(
-                    id = "${exportProfile.name.lowercase()}-hevc-safe",
+                    id = "$label-hevc-safe",
                     videoMime = MimeTypes.VIDEO_H265,
                     width = width,
                     height = height,
                     frameRate = minOf(firstFps, 24),
-                    bitrate = (exportProfile.bitrate * 0.65f).toInt().coerceAtLeast(1_000_000),
-                    timeoutMs = exportProfile.segmentStallTimeoutMs * 2,
+                    bitrate = (exportConfig.bitrate * 0.65f).toInt().coerceAtLeast(1_000_000),
+                    timeoutMs = exportConfig.segmentStallTimeoutMs * 2,
                     disableOverlay = false,
                     disableColorEffects = false
                 )
@@ -528,7 +537,7 @@ class AndroidMedia3ExportEngine(
     ) {
         Log.w(
             MEDIA3_TAG,
-            "Non-fatal export error code=$code subcode=$subcode profile=${exportProfile.name.lowercase()} strategy=${strategy?.id} attempt=$attemptIndex reason=${reason.take(300)}"
+            "Non-fatal export error code=$code subcode=$subcode config=${exportConfig.profileLabel} strategy=${strategy?.id} attempt=$attemptIndex reason=${reason.take(300)}"
         )
     }
     private fun sanitizeToAvOnly(inputPath: String): String {
@@ -719,6 +728,12 @@ class AndroidMedia3ExportEngine(
         )
 
         val mainVideoEffects = buildMainVideoEffects(strategy)
+        val mainAudioProcessors = mutableListOf<AudioProcessor>()
+        if (exportConfig.speedMultiplier != 1.0f) {
+            val sonic = androidx.media3.common.audio.SonicAudioProcessor()
+            sonic.setSpeed(exportConfig.speedMultiplier)
+            mainAudioProcessors.add(sonic)
+        }
         val mainEditedItems = segmentSpecs.map { seg ->
             val sanitizedPath = sanitizeToAvOnly(seg.videoPath)
             val resolvedMimeType = resolveMimeType(path = sanitizedPath, preferAudio = false)
@@ -732,10 +747,11 @@ class AndroidMedia3ExportEngine(
                         .build()
                 )
                 .build()
+            val combinedEffects = Effects(mainAudioProcessors, mainVideoEffects.videoEffects)
             EditedMediaItem.Builder(clipped)
                 .setRemoveAudio(muteOriginal)
                 .setFrameRate(strategy.frameRate)
-                .setEffects(mainVideoEffects)
+                .setEffects(combinedEffects)
                 .build()
         }
 

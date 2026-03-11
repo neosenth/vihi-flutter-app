@@ -7,13 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'l10n/app_localizations.dart';
 
+import 'package:vihi_api/user/v1/user.pb.dart';
+import 'package:vihi_api/user/v1/user.connect.client.dart';
+
+import 'core/cache/app_media_cache_manager.dart';
 import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
+import 'core/services/background_media_queue.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
+import 'features/alerts/presentation/providers/notification_providers.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/chat_providers.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
@@ -48,6 +54,17 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       ref.read(authStateProvider.notifier).logout();
     });
 
+    // Wire up the media token refresh callback so AuthenticatedFileService
+    // can recover from 403s by fetching a fresh token via GetMe.
+    MediaTokenAccessor.onTokenExpired = () async {
+      try {
+        final transport = ref.read(transportProvider);
+        await UserServiceClient(transport).getMe(GetMeRequest());
+      } catch (_) {
+        // Best-effort; if GetMe fails the image load will surface the error.
+      }
+    };
+
     // Send FCM token to backend when obtained or refreshed (e.g. after user grants notification).
     // setTokenRefreshCallback flushes any token received in initialize() before the app was ready.
     NotificationService().setTokenRefreshCallback((String token) {
@@ -65,17 +82,39 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ref.read(appLifecycleStateProvider.notifier).updateState(state);
+
+    // Chat stream lifecycle
     final connection = ref.read(chatStreamConnectionProvider);
-    if (connection == null) return;
+    if (connection != null) {
+      switch (state) {
+        case AppLifecycleState.paused:
+          connection.pause();
+          break;
+        case AppLifecycleState.resumed:
+          connection.resume();
+          break;
+        default:
+          break;
+      }
+    }
+
+    // Media processing queue lifecycle
     switch (state) {
       case AppLifecycleState.paused:
-        connection.pause();
+        BackgroundMediaQueue.instance.onAppPaused();
         break;
       case AppLifecycleState.resumed:
-        connection.resume();
+        BackgroundMediaQueue.instance.onAppResumed();
         break;
       default:
         break;
+    }
+
+    // Alerts stream lifecycle
+    if (state == AppLifecycleState.paused) {
+      ref.read(alertsNotifierProvider.notifier).onAppPaused();
+    } else if (state == AppLifecycleState.resumed) {
+      ref.read(alertsNotifierProvider.notifier).onAppResumed();
     }
   }
 

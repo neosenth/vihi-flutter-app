@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -10,6 +9,7 @@ import 'package:media_kit_video/media_kit_video.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../domain/entities/chat_media_item.dart';
 
 /// WhatsApp-like full-screen gallery: swipe left/right through chat images and videos.
@@ -17,13 +17,11 @@ import '../../domain/entities/chat_media_item.dart';
 class ChatMediaPreviewScreen extends StatefulWidget {
   final List<ChatMediaItem> mediaItems;
   final int initialIndex;
-  final String? mediaToken;
 
   const ChatMediaPreviewScreen({
     super.key,
     required this.mediaItems,
     this.initialIndex = 0,
-    this.mediaToken,
   });
 
   /// Build from route extra: extra['mediaItems'] (List<Map>), extra['initialIndex'] (int).
@@ -37,11 +35,6 @@ class ChatMediaPreviewScreen extends StatefulWidget {
   static int initialIndexFromExtra(Object? extra) {
     if (extra is! Map) return 0;
     return extra['initialIndex'] as int? ?? 0;
-  }
-
-  static String? mediaTokenFromExtra(Object? extra) {
-    if (extra is! Map) return null;
-    return extra['mediaToken'] as String?;
   }
 
   @override
@@ -94,19 +87,8 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
     if (!item.isVideo) return;
     final path = item.path;
     if (path.startsWith('http://') || path.startsWith('https://')) {
-      if (isMediaCdnUrl(path) &&
-          (widget.mediaToken == null || widget.mediaToken!.isEmpty)) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Preparing media access… try again in a moment'),
-          ),
-        );
-        return;
-      }
       setState(() => _loadingVideoPageIndex = pageIndex);
       try {
-        final resolved = addMediaTokenToCdnUrl(path, widget.mediaToken);
         final key = mediaCacheKey(path);
         final cached = await AppMediaCacheManager.instance.getFileFromCache(
           key,
@@ -115,7 +97,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
           _player.open(Media(cached.file.path));
         } else {
           final file = await AppMediaCacheManager.instance.getSingleFile(
-            resolved,
+            path,
             key: key,
           );
           _player.open(Media(file.path));
@@ -176,9 +158,8 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
                       isLoading: _loadingVideoPageIndex == index,
                       videoController: _videoController,
                       onPlayTap: () => _playVideoAt(index),
-                      mediaToken: widget.mediaToken,
                     )
-                  : _ImagePage(item: item, mediaToken: widget.mediaToken);
+                  : _ImagePage(item: item);
             },
           ),
           SafeArea(
@@ -218,25 +199,20 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
 
 class _ImagePage extends StatelessWidget {
   final ChatMediaItem item;
-  final String? mediaToken;
 
-  const _ImagePage({required this.item, this.mediaToken});
+  const _ImagePage({required this.item});
 
   @override
   Widget build(BuildContext context) {
     final path = item.path;
     final isUrl = path.startsWith('http://') || path.startsWith('https://');
-    final resolved = isUrl ? addMediaTokenToCdnUrl(path, mediaToken) : null;
     return InteractiveViewer(
       minScale: 0.5,
       maxScale: 4,
       child: Center(
         child: isUrl
-            ? CachedNetworkImage(
-                imageUrl: resolved ?? path,
-                cacheKey: mediaCacheKey(path),
-                cacheManager: AppMediaCacheManager.instance,
-                useOldImageOnUrlChange: true,
+            ? VihiImage(
+                url: path,
                 fit: BoxFit.contain,
                 placeholder: (context, url) => const Center(
                   child: SizedBox(
@@ -271,7 +247,6 @@ class _VideoPage extends StatelessWidget {
   final bool isLoading;
   final VideoController videoController;
   final VoidCallback onPlayTap;
-  final String? mediaToken;
 
   const _VideoPage({
     required this.item,
@@ -279,7 +254,6 @@ class _VideoPage extends StatelessWidget {
     required this.isLoading,
     required this.videoController,
     required this.onPlayTap,
-    this.mediaToken,
   });
 
   @override
@@ -299,7 +273,6 @@ class _VideoPage extends StatelessWidget {
           _VideoThumbnail(
             path: item.path,
             thumbnailPath: item.thumbnailPath,
-            mediaToken: mediaToken,
           ),
         if (!isPlaying)
           Center(
@@ -335,12 +308,10 @@ class _VideoPage extends StatelessWidget {
 class _VideoThumbnail extends StatelessWidget {
   final String path;
   final String? thumbnailPath;
-  final String? mediaToken;
 
   const _VideoThumbnail({
     required this.path,
     this.thumbnailPath,
-    this.mediaToken,
   });
 
   @override
@@ -348,7 +319,6 @@ class _VideoThumbnail extends StatelessWidget {
     final url = thumbnailPath ?? path;
     final isUrl = url.startsWith('http://') || url.startsWith('https://');
     if (isUrl) {
-      // If we don't have a real image thumbnail, don't try to decode the video URL as an image.
       if (thumbnailPath == null ||
           thumbnailPath!.isEmpty ||
           looksLikeVideoUrl(url)) {
@@ -359,25 +329,8 @@ class _VideoThumbnail extends StatelessWidget {
           ),
         );
       }
-      // Avoid fetching CDN content without token.
-      if (isMediaCdnUrl(url) && (mediaToken == null || mediaToken!.isEmpty)) {
-        return Container(
-          color: AppColors.border,
-          child: const Center(
-            child: SizedBox(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        );
-      }
-      final resolved = addMediaTokenToCdnUrl(url, mediaToken);
-      return CachedNetworkImage(
-        imageUrl: resolved,
-        cacheKey: mediaCacheKey(url),
-        cacheManager: AppMediaCacheManager.instance,
-        useOldImageOnUrlChange: true,
+      return VihiImage(
+        url: url,
         fit: BoxFit.contain,
         placeholder: (context, url) => Container(
           color: AppColors.border,

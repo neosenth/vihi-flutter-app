@@ -88,9 +88,6 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
   /// Debounce delay so we don't regenerate on every frame while user drags trim.
   static const Duration _debounceDuration = Duration(milliseconds: 400);
 
-  /// Max concurrent thumbnail requests to avoid overloading MediaMetadataRetriever.
-  static const int _concurrency = 3;
-
   /// Dynamic thumb count based on duration and interval.
   int get _thumbCount {
     final totalMs = _totalDuration.inMilliseconds;
@@ -244,106 +241,101 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       final outDir = '${dir.path}/video_editor_thumbs';
       await Directory(outDir).create(recursive: true);
 
-      int nextIndex = 0;
-      int active = 0;
-      void runNext() {
-        while (active < _concurrency && nextIndex < count) {
-          if (id != _generationId || !mounted) return;
-          final index = nextIndex++;
-          final timeMs = (index * _thumbIntervalMs + _thumbIntervalMs ~/ 2)
-              .clamp(0, totalMs);
-          final absolute = Duration(milliseconds: timeMs);
-          final mapped = widget.composition.mapAbsoluteToSegmentTime(absolute);
-          final videoPath = mapped?.segment.videoPath;
-          final localTimeMs = mapped != null
-              ? mapped.localTime.inMilliseconds
-              : timeMs;
-          if (videoPath == null ||
-              videoPath.isEmpty ||
-              !File(videoPath).existsSync()) {
-            active++;
-            Future<void>.microtask(() {
-              if (id != _generationId || !mounted) {
-                active--;
-                runNext();
-                return;
-              }
-              setState(() {
-                if (index < _thumbPaths.length) _thumbPaths[index] = null;
-              });
-              active--;
-              runNext();
-            });
-            continue;
-          }
-          active++;
-          // Build a unique file path so thumbnails from the same video
-          // at different timestamps don't overwrite each other.
-          final videoHash = videoPath.hashCode.toUnsigned(32).toRadixString(16);
-          final thumbFile = '$outDir/thumb_${videoHash}_${localTimeMs}ms.jpg';
+      // Group thumbnails by source video path for batch extraction.
+      // Each group will use a single native call to extract all frames.
+      final groupedByVideo = <String, List<({int index, int localTimeMs, String outputPath})>>{};
+      final cachedPaths = List<String?>.filled(count, null);
+      var allCached = true;
 
-          // Skip generation if cached from a previous run
-          if (File(thumbFile).existsSync()) {
-            if (id != _generationId || !mounted) {
-              active--;
-              runNext();
-              return;
-            }
-            setState(() {
-              if (index < _thumbPaths.length) {
-                _thumbPaths[index] = thumbFile;
-              }
-            });
-            active--;
-            runNext();
-            continue;
-          }
+      for (var index = 0; index < count; index++) {
+        if (id != _generationId || !mounted) return;
 
-          VideoExportNative.extractThumbnail(
-                // Consolidated into video export native class
-                videoPath: videoPath,
-                outputPath: thumbFile,
-                timeMs: localTimeMs,
-                quality: 70,
-                maxHeight: 128,
-                maxWidth: 0,
-              )
-              .then((String? resultPath) {
-                if (id != _generationId || !mounted) {
-                  active--;
-                  runNext();
-                  return;
-                }
-                setState(() {
-                  if (index < _thumbPaths.length) {
-                    _thumbPaths[index] = resultPath;
-                  }
-                });
-                active--;
-                runNext();
-              })
-              .catchError((Object _) {
-                if (id != _generationId || !mounted) {
-                  active--;
-                  runNext();
-                  return;
-                }
-                setState(() {
-                  if (index < _thumbPaths.length) _thumbPaths[index] = null;
-                });
-                active--;
-                runNext();
-              });
+        final timeMs = (index * _thumbIntervalMs + _thumbIntervalMs ~/ 2)
+            .clamp(0, totalMs);
+        final absolute = Duration(milliseconds: timeMs);
+        final mapped = widget.composition.mapAbsoluteToSegmentTime(absolute);
+        final videoPath = mapped?.segment.videoPath;
+        final localTimeMs = mapped != null
+            ? mapped.localTime.inMilliseconds
+            : timeMs;
+
+        if (videoPath == null ||
+            videoPath.isEmpty ||
+            !File(videoPath).existsSync()) {
+          continue;
         }
-        if (active == 0 &&
-            nextIndex >= count &&
-            mounted &&
-            id == _generationId) {
-          setState(() => _thumbLoading = false);
+
+        final videoHash = videoPath.hashCode.toUnsigned(32).toRadixString(16);
+        final thumbFile = '$outDir/thumb_${videoHash}_${localTimeMs}ms.jpg';
+
+        if (File(thumbFile).existsSync()) {
+          cachedPaths[index] = thumbFile;
+          continue;
         }
+
+        allCached = false;
+        groupedByVideo.putIfAbsent(videoPath, () => []);
+        groupedByVideo[videoPath]!.add((
+          index: index,
+          localTimeMs: localTimeMs,
+          outputPath: thumbFile,
+        ));
       }
 
-      runNext();
+      // Apply cached results immediately
+      if (cachedPaths.any((p) => p != null)) {
+        if (id != _generationId || !mounted) return;
+        setState(() {
+          for (var i = 0; i < count; i++) {
+            if (cachedPaths[i] != null && i < _thumbPaths.length) {
+              _thumbPaths[i] = cachedPaths[i];
+            }
+          }
+        });
+      }
+
+      if (allCached) {
+        if (id != _generationId || !mounted) return;
+        setState(() => _thumbLoading = false);
+        return;
+      }
+
+      // Execute batch extraction per video source in parallel
+      final futures = <Future<void>>[];
+      for (final entry in groupedByVideo.entries) {
+        final videoPath = entry.key;
+        final items = entry.value;
+
+        final requests = items.map((item) => <String, dynamic>{
+          'outputPath': item.outputPath,
+          'timeMs': item.localTimeMs,
+          'quality': 70,
+          'maxHeight': 128,
+          'maxWidth': 0,
+        }).toList();
+
+        futures.add(
+          VideoExportNative.batchExtractThumbnails(
+            videoPath: videoPath,
+            requests: requests,
+          ).then((List<String> resultPaths) {
+            if (id != _generationId || !mounted) return;
+            final resultSet = resultPaths.toSet();
+            setState(() {
+              for (final item in items) {
+                if (resultSet.contains(item.outputPath) &&
+                    item.index < _thumbPaths.length) {
+                  _thumbPaths[item.index] = item.outputPath;
+                }
+              }
+            });
+          }),
+        );
+      }
+
+      await Future.wait(futures);
+      if (id != _generationId || !mounted) return;
+      setState(() => _thumbLoading = false);
     } catch (_) {
       if (id != _generationId || !mounted) return;
       setState(() {

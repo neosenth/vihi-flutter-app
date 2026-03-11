@@ -16,6 +16,7 @@ import 'package:image/image.dart' as img;
 import '../widgets/chat_media_picker.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/background_media_queue.dart';
 
 enum MediaPreviewSource { gallery, camera, document }
 
@@ -1558,15 +1559,27 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       );
       debugPrint('[VideoExport] Image bytes: ${parameters.image.length}');
 
-      final renderedPath = await pve.ProVideoEditor.instance.renderVideoToFile(
-        newPath,
-        exportModel,
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueProcessing(
+        tag: 'chat_export',
+        execute: (onProgress) async {
+          final renderedPath =
+              await pve.ProVideoEditor.instance.renderVideoToFile(
+            newPath,
+            exportModel,
+          );
+          final resultFile = File(renderedPath);
+          if (!resultFile.existsSync() || await resultFile.length() == 0) {
+            return ProcessingResult(error: 'Rendered file is missing or empty');
+          }
+          return ProcessingResult(outputPath: renderedPath);
+        },
       );
-      final resultPath = renderedPath;
-      final resultFile = File(resultPath);
-      if (!resultFile.existsSync() || await resultFile.length() == 0) {
+
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
         debugPrint(
-          '[VideoExport] Error: Rendered file is missing or empty at $resultPath',
+          '[VideoExport] Error: ProcessingTask failed: ${completed.error}',
         );
         final completer = _exportCompleters.remove(index);
         if (completer != null && !completer.isCompleted) {
@@ -1574,6 +1587,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         }
         return;
       }
+
+      final resultPath = newPath;
 
       // Show original video at high quality during render in the thumbnail strip
       // We already have a thumb path for original, but let's ensure it's there

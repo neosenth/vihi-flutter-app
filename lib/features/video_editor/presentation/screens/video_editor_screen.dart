@@ -16,7 +16,6 @@ import '../../domain/video_editor_composition.dart';
 import '../../domain/video_editor_config.dart';
 import '../../domain/video_segment.dart';
 import '../../data/video_export_native.dart';
-import '../../data/video_export_service.dart';
 import '../providers/video_editor_provider.dart';
 import '../widgets/overlay_rasterizer.dart';
 import '../widgets/video_editor_playback_bar.dart';
@@ -1009,11 +1008,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       // Close the preparing dialog to proceed
       _dismissPreparingDialog();
 
-      await widget.callbacks.onExportRequested(composition);
+      await widget.callbacks.onExportRequested(
+        composition,
+        overlayPngPath: overlayPath,
+      );
+      // Yield a frame so navigation scheduled in onExportRequested (e.g.
+      // context.go) can process and unmount this widget.
+      await Future<void>.delayed(Duration.zero);
       if (!mounted) return;
 
-      // Release the video player BEFORE export to free the hardware codec slot.
-      // Keeping the decoder running while starting the encoder causes NO_MEMORY.
+      // If still mounted (e.g. host didn't navigate away), release the player
+      // and notify that export was requested but no internal export runs.
       _controller?.removeListener(_onControllerUpdate);
       try {
         await _controller?.pause();
@@ -1023,43 +1028,6 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       } catch (_) {}
       _controller = null;
       _controllerVideoPath = null;
-
-      widget.callbacks.onExportStarted();
-      final (file, nativeError) = await VideoExportService().export(
-        composition,
-        overlayPngPath: overlayPath,
-        onSessionStarted: (sessionToken) {
-          _activeExportSessionToken = sessionToken;
-          widget.callbacks.onExportSessionStarted(sessionToken);
-        },
-        onProgress: widget.callbacks.onExportProgress,
-      );
-      _activeExportSessionToken = null;
-      if (file != null) {
-        widget.callbacks.onExport(file);
-      } else {
-        final isCancelled = (nativeError ?? '').startsWith('E_CANCELLED');
-        if (_intentionalExitInProgress && isCancelled) {
-          return;
-        }
-        assert(() {
-          debugPrint(
-            'VideoEditor: export returned null (VideoExportService.export)',
-          );
-          return true;
-        }());
-        final msg = VideoExportNative.mapExportError(nativeError);
-        widget.callbacks.onExportFailed(msg);
-
-        // We do NOT show snackbar here if callbacks handled it, but VideoEditorScreen doesn't know.
-        // However, standard behavior is to show snackbar.
-        // Importantly, we do NOT pop anything here.
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(msg)));
-        }
-      }
     } catch (e, st) {
       if (_intentionalExitInProgress) return;
       assert(() {
@@ -1085,7 +1053,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       } else {
         _isExportFlowBusy = false;
       }
-      if (overlayPath != null) {
+      // Only clean up the overlay if the editor is still alive (it handled
+      // its own export). When the host navigated away (unmounted this screen)
+      // during onExportRequested, the overlay ownership transferred to the
+      // draft and the host is responsible for cleanup.
+      if (overlayPath != null && mounted) {
         try {
           File(overlayPath).deleteSync();
         } catch (_) {}

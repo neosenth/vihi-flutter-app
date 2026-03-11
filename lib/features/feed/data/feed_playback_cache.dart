@@ -9,19 +9,16 @@ class _CacheEntry {
   _CacheEntry({
     required this.hlsUrl,
     required this.thumbnailUrl,
-    required this.vttUrl,
     required this.tsMs,
   });
 
   final String? hlsUrl;
   final String? thumbnailUrl;
-  final String? vttUrl;
   final int tsMs;
 
   Map<String, dynamic> toJson() => {
     'hlsUrl': hlsUrl,
     'thumbnailUrl': thumbnailUrl,
-    'vttUrl': vttUrl,
     'tsMs': tsMs,
   };
 
@@ -30,7 +27,6 @@ class _CacheEntry {
     return _CacheEntry(
       hlsUrl: json['hlsUrl'] as String?,
       thumbnailUrl: json['thumbnailUrl'] as String?,
-      vttUrl: json['vttUrl'] as String?,
       tsMs: (json['tsMs'] as num?)?.toInt() ?? 0,
     );
   }
@@ -80,7 +76,6 @@ class FeedPlaybackCache {
       id: videoId,
       hlsUrl: entry.hlsUrl,
       thumbnailUrl: entry.thumbnailUrl,
-      vttUrl: entry.vttUrl,
       isResolved: true,
     );
   }
@@ -91,7 +86,6 @@ class FeedPlaybackCache {
     final entry = _CacheEntry(
       hlsUrl: video.hlsUrl,
       thumbnailUrl: video.thumbnailUrl,
-      vttUrl: video.vttUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
     await appDatabaseSingleton.featureCacheDao.putEntry(

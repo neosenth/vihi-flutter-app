@@ -113,6 +113,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       latitude: latitude,
       longitude: longitude,
       clientRequestId: const Uuid().v4(),
+      forceRerun: false,
       onUploadProgress: (progress, stage) {
         if (token != _runToken) return;
         state = state.copyWith(
@@ -132,22 +133,22 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     );
 
     if (token != _runToken) return;
-    if (!result.isSuccess || result.data == null) {
+
+    if (result.isSuccess && result.data != null) {
+      state = state.copyWith(
+        phase: AiAnalysisPhase.succeeded,
+        stageMessage: 'AI analysis complete',
+        jobId: result.data!.jobId,
+        data: result.data!.analysis,
+      );
+    } else {
       state = state.copyWith(
         phase: AiAnalysisPhase.failed,
         error: result.error ?? 'AI analysis failed.',
         warning:
-            'AI analysis did not complete. You can continue and fill details manually.',
+            'AI analysis did not complete. You can retry or continue with manual details.',
       );
-      return;
     }
-
-    state = state.copyWith(
-      phase: AiAnalysisPhase.succeeded,
-      stageMessage: 'AI analysis complete',
-      jobId: result.data!.jobId,
-      data: result.data!.analysis,
-    );
   }
 
   void setSubmitting() {

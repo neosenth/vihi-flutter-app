@@ -1,5 +1,9 @@
 import 'media_cdn_config.dart';
 
+@Deprecated(
+  'Auth is now handled via Cookie in AuthenticatedFileService. '
+  'Pass raw URLs to VihiImage / AppMediaCacheManager instead.',
+)
 String addMediaTokenToCdnUrl(String url, String? token) {
   if (token == null || token.isEmpty) return url;
   final u = Uri.tryParse(url);

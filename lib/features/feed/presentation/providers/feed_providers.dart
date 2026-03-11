@@ -739,9 +739,6 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
               thumbnailUrl: base.isResolved
                   ? base.thumbnailUrl
                   : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-              vttUrl: base.isResolved
-                  ? base.vttUrl
-                  : (resolved.vttUrl ?? base.vttUrl),
               isResolved: base.isResolved || resolved.isResolved,
               error: base.isResolved
                   ? base.error
@@ -855,9 +852,6 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
             thumbnailUrl: base.isResolved
                 ? base.thumbnailUrl
                 : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-            vttUrl: base.isResolved
-                ? base.vttUrl
-                : (resolved.vttUrl ?? base.vttUrl),
             isResolved: base.isResolved || resolved.isResolved,
             error: base.isResolved
                 ? base.error

@@ -17,7 +17,17 @@ import '../providers/create_post_draft_provider.dart';
 import '../providers/video_export_provider.dart';
 
 /// Wraps the custom [VideoEditorScreen] for the create-post flow.
-/// Replaces [EditPostScreen]: user edits with the new editor, exports to MP4, then goes to description.
+///
+/// On export:
+/// - **Job posts** (`isTask`): saves composition to draft, navigates to
+///   [ExportAndAnalysisProgressScreen] which triggers both the 480p AI preview
+///   export and the 1080p final export.
+/// - **Normal posts**: saves composition to draft, navigates directly to
+///   [NewPostScreen] (description) which triggers the 1080p final export.
+///
+/// Using `context.go()` unmounts this screen, which prevents the editor's
+/// internal export from running (the editor checks `mounted` after
+/// `onExportRequested` returns).
 class CreatePostVideoEditorScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
   final bool isTask;
@@ -40,11 +50,18 @@ class _CreatePostVideoEditorScreenState
   String? _error;
   bool _didRequestExportNavigation = false;
   bool _cancelInProgress = false;
+  bool _disposed = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _init());
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   Future<void> _init() async {
@@ -84,12 +101,14 @@ class _CreatePostVideoEditorScreenState
     });
   }
 
-  void _onExport(File file) {
-    if (!file.existsSync()) return;
-    ref.read(videoExportProvider.notifier).setProcessedFile(file);
-  }
-
-  Future<void> _onExportRequested(VideoEditorComposition composition) async {
+  /// Stores composition + thumbnails in the draft, then navigates to the
+  /// appropriate next screen based on whether this is a job or normal post.
+  /// Using `context.go()` removes this screen from the stack so the editor's
+  /// internal export is skipped (it checks `mounted` after this returns).
+  Future<void> _onExportRequested(
+    VideoEditorComposition composition, {
+    String? overlayPngPath,
+  }) async {
     if (_didRequestExportNavigation) return;
     _didRequestExportNavigation = true;
     try {
@@ -105,13 +124,48 @@ class _CreatePostVideoEditorScreenState
             .read(createPostDraftProvider.notifier)
             .setCompositionThumbnails(thumbnails);
       }
-      ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
-      context.push(
-        AppRoutes.exportAndAnalysisProgress,
-        extra: {'asset': widget.asset, 'isTask': widget.isTask},
+
+      ref.read(createPostDraftProvider.notifier).setComposition(
+        composition,
+        overlayPngPath: overlayPngPath,
       );
+
+      if (widget.isTask) {
+        ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
+        context.go(
+          AppRoutes.exportAndAnalysisProgress,
+          extra: {'asset': widget.asset, 'isTask': true},
+        );
+      } else {
+        context.go(
+          AppRoutes.newJobPost,
+          extra: {'asset': widget.asset, 'isTask': false},
+        );
+      }
     } catch (_) {
       _didRequestExportNavigation = false;
+    }
+  }
+
+  /// Called when user taps "Next" on the swipe-up preview without editing.
+  /// No overlay is passed because the user hasn't added text/sticker layers.
+  void _onSkipToNext(VideoEditorComposition composition) {
+    if (!mounted || _didRequestExportNavigation) return;
+    _didRequestExportNavigation = true;
+
+    ref.read(createPostDraftProvider.notifier).setComposition(composition);
+
+    if (widget.isTask) {
+      ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
+      context.go(
+        AppRoutes.exportAndAnalysisProgress,
+        extra: {'asset': widget.asset, 'isTask': true},
+      );
+    } else {
+      context.go(
+        AppRoutes.newJobPost,
+        extra: {'asset': widget.asset, 'isTask': false},
+      );
     }
   }
 
@@ -174,33 +228,37 @@ class _CreatePostVideoEditorScreenState
         VideoEditorTool.adj,
       },
     );
+
+    // The editor's built-in export callbacks below are kept as no-ops / minimal
+    // because `context.go()` in `_onExportRequested` unmounts this screen,
+    // preventing the editor from reaching onExportStarted / onExport.
+    // They remain wired for the edge case where the editor somehow stays alive.
     final callbacks = VideoEditorCallbacksImpl(
-      onExport: _onExport,
+      onExport: (file) {
+        if (_disposed || !file.existsSync()) return;
+        ref.read(videoExportProvider.notifier).setProcessedFile(file);
+      },
       onCancel: _onCancel,
       onExportRequested: _onExportRequested,
-      onExportStarted: () =>
-          ref.read(videoExportProvider.notifier).setExportStarted(),
-      onExportSessionStarted: (sessionToken) => ref
-          .read(videoExportProvider.notifier)
-          .setExportSessionToken(sessionToken),
-      onExportProgress: (progress) =>
-          ref.read(videoExportProvider.notifier).setExportProgress(progress),
-      onExportFailed: (error) =>
-          ref.read(videoExportProvider.notifier).setExportFailed(error),
-      onSkipToNext: (composition) {
-        if (!mounted) return;
-        Navigator.of(context).pop();
-        final primary = composition.primarySegment;
-        if (primary != null) {
-          ref
-              .read(videoExportProvider.notifier)
-              .setProcessedFile(File(primary.videoPath));
-        }
-        context.push(
-          AppRoutes.exportAndAnalysisProgress,
-          extra: {'asset': widget.asset, 'isTask': widget.isTask},
-        );
+      onExportStarted: () {
+        if (_disposed) return;
+        ref.read(videoExportProvider.notifier).setExportStarted();
       },
+      onExportSessionStarted: (sessionToken) {
+        if (_disposed) return;
+        ref
+            .read(videoExportProvider.notifier)
+            .setExportSessionToken(sessionToken);
+      },
+      onExportProgress: (progress) {
+        if (_disposed) return;
+        ref.read(videoExportProvider.notifier).setExportProgress(progress);
+      },
+      onExportFailed: (error) {
+        if (_disposed) return;
+        ref.read(videoExportProvider.notifier).setExportFailed(error);
+      },
+      onSkipToNext: _onSkipToNext,
     );
 
     return VideoEditorScreen(config: config, callbacks: callbacks);

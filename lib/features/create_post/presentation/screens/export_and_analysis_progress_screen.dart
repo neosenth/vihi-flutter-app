@@ -9,12 +9,20 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
+import '../../../video_editor/data/native_export_config.dart';
 import '../providers/create_post_draft_provider.dart';
 import '../providers/video_export_provider.dart';
 
-/// Shown after user taps Export: progress %, instruction text, phone frame with
-/// cycling thumbnails and progress arc. When export finishes, navigates to description.
-/// X stops export immediately (cancels native export) and pops back to editor.
+/// Job-post only: shows export + AI analysis progress.
+///
+/// On entry the screen reads the [VideoEditorComposition] from the draft and
+/// kicks off two parallel native exports:
+///   1. **AI preview** (480p@2x, no audio) via [startAiPreviewExport]
+///   2. **Final 1080p** via [startNativeExport] (continues on description screen)
+///
+/// When the AI preview export finishes, the file is uploaded for AI analysis.
+/// When AI analysis succeeds (or fails after retries), we navigate to the
+/// description screen. The 1080p export continues in background.
 class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
   final AssetEntity asset;
   final bool isTask;
@@ -36,6 +44,7 @@ class _ExportAndAnalysisProgressScreenState
   int _currentThumbIndex = 0;
   bool _navigatedToDescription = false;
   bool _startedAiAnalysis = false;
+  bool _startedExports = false;
 
   @override
   void initState() {
@@ -43,7 +52,7 @@ class _ExportAndAnalysisProgressScreenState
     _startThumbCycle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_startAiIfReady(ref.read(videoExportProvider)));
+      _kickOffExports();
     });
   }
 
@@ -66,8 +75,49 @@ class _ExportAndAnalysisProgressScreenState
     super.dispose();
   }
 
+  /// Reads composition from draft and runs exports sequentially.
+  ///
+  /// The native EventChannel supports only one active listener at a time, so
+  /// running two exports in parallel causes the first listener to be replaced
+  /// and its progress/completion events to be lost. We therefore run the fast
+  /// AI preview (480p@2x) first, then kick off the final 1080p export.
+  void _kickOffExports() {
+    if (_startedExports) return;
+    _startedExports = true;
+
+    final draft = ref.read(createPostDraftProvider);
+    final composition = draft.composition;
+    if (composition == null || !composition.hasSegments) {
+      setState(() {});
+      return;
+    }
+
+    final overlayPath = draft.overlayPngPath;
+    final exportNotifier = ref.read(videoExportProvider.notifier);
+
+    unawaited(() async {
+      // 1. AI preview export (480p@2x, no audio) — must finish before 1080p
+      await exportNotifier.startAiPreviewExport(
+        composition: composition,
+        overlayPngPath: overlayPath,
+      );
+
+      // 2. Final 1080p export (continues in background; description screen tracks it)
+      if (!mounted) return;
+      unawaited(
+        exportNotifier.startNativeExport(
+          composition: composition,
+          config: const NativeExportConfig.ultra(),
+          overlayPngPath: overlayPath,
+        ),
+      );
+    }());
+  }
+
   void _onClose() {
     ref.read(aiPostAnalysisProvider.notifier).cancel();
+    // Clean up AI preview file before resetting export state.
+    unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
     ref.read(videoExportProvider.notifier).reset();
     if (!mounted) return;
     context.pop();
@@ -75,12 +125,12 @@ class _ExportAndAnalysisProgressScreenState
 
   Future<void> _retryAiAnalysis() async {
     final export = ref.read(videoExportProvider);
-    final processed = export.processedFile;
-    if (processed == null || !processed.existsSync()) {
+    final aiPreview = export.aiPreviewFile;
+    if (aiPreview == null || !aiPreview.existsSync()) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('AI-ready video not found. Export again.'),
+          content: Text('AI-ready video not found. Please try again.'),
         ),
       );
       return;
@@ -91,24 +141,27 @@ class _ExportAndAnalysisProgressScreenState
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .retry(
-          file: processed,
+          file: aiPreview,
           latitude: location?.latitude,
           longitude: location?.longitude,
         );
   }
 
   void _continueManually() {
-    if (!mounted) return;
+    if (_navigatedToDescription || !mounted) return;
+    _navigatedToDescription = true;
+    _cleanupAiPreview();
     context.pushReplacement(
       AppRoutes.newJobPost,
       extra: {'asset': widget.asset, 'isTask': widget.isTask},
     );
   }
 
+  /// Starts AI analysis when the AI preview file becomes available.
   Future<void> _startAiIfReady(VideoExportState export) async {
     if (_startedAiAnalysis) return;
-    final processed = export.processedFile;
-    if (processed == null || !processed.existsSync()) return;
+    final aiPreview = export.aiPreviewFile;
+    if (aiPreview == null || !aiPreview.existsSync()) return;
 
     _startedAiAnalysis = true;
     final draft = ref.read(createPostDraftProvider);
@@ -117,19 +170,24 @@ class _ExportAndAnalysisProgressScreenState
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .startAnalysis(
-          file: processed,
+          file: aiPreview,
           latitude: location?.latitude,
           longitude: location?.longitude,
         );
   }
 
+  /// Best-effort cleanup of the AI preview file after upload.
+  void _cleanupAiPreview() {
+    unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
+  }
+
   String _phaseText(VideoExportState export, AiPostAnalysisState ai) {
-    if (export.isExporting) {
-      return 'Phase 1/3: Exporting AI-ready video';
+    if (export.aiPreviewExporting) {
+      return 'Phase 1/3: Preparing AI-ready video';
     }
     if (ai.phase == AiAnalysisPhase.uploading ||
         ai.phase == AiAnalysisPhase.submitting) {
-      return 'Phase 2/3: Uploading AI-ready video';
+      return 'Phase 2/3: Uploading for AI analysis';
     }
     if (ai.phase == AiAnalysisPhase.polling ||
         ai.phase == AiAnalysisPhase.waitingForExport) {
@@ -140,21 +198,27 @@ class _ExportAndAnalysisProgressScreenState
     }
     if (ai.phase == AiAnalysisPhase.failed ||
         ai.phase == AiAnalysisPhase.cancelled) {
-      return 'AI analysis unavailable (manual entry enabled)';
+      return 'AI analysis unavailable (continuing manually)';
     }
     return 'Preparing AI workflow';
   }
 
   @override
   Widget build(BuildContext context) {
+    // Watch AI preview export completion -> kick off AI analysis.
     ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
-      unawaited(_startAiIfReady(next));
+      final wasExporting = prev?.aiPreviewExporting ?? true;
+      if (wasExporting && !next.aiPreviewExporting && next.aiPreviewFile != null) {
+        unawaited(_startAiIfReady(next));
+      }
     });
 
+    // Watch AI analysis completion -> navigate to description.
     ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
       if (_navigatedToDescription) return;
       if (next.phase == AiAnalysisPhase.succeeded) {
         _navigatedToDescription = true;
+        _cleanupAiPreview();
         if (!mounted) return;
         context.pushReplacement(
           AppRoutes.newJobPost,
@@ -167,10 +231,15 @@ class _ExportAndAnalysisProgressScreenState
     final ai = ref.watch(aiPostAnalysisProvider);
     final draft = ref.watch(createPostDraftProvider);
     final thumbs = draft.compositionThumbnails ?? [];
-    final progress = export.isExporting
-        ? export.progress.clamp(0.0, 1.0)
+
+    // Progress: AI preview export progress -> AI upload progress.
+    final progress = export.aiPreviewExporting
+        ? export.aiPreviewProgress.clamp(0.0, 1.0)
         : ai.uploadProgress.clamp(0.0, 1.0);
     final progressPercent = (progress * 100).toStringAsFixed(1);
+
+    final hasError = export.aiPreviewError != null || ai.error != null;
+    final errorText = export.aiPreviewError ?? ai.error ?? '';
 
     return PopScope(
       canPop: false,
@@ -217,12 +286,7 @@ class _ExportAndAnalysisProgressScreenState
                 const SizedBox(height: 40),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      24,
-                      12,
-                      24,
-                      12,
-                    ), // Shrink the whole preview
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
                     child: _PhoneFrameWithArc(
                       progress: progress,
                       child: thumbs.isEmpty
@@ -240,10 +304,10 @@ class _ExportAndAnalysisProgressScreenState
                     ),
                   ),
                 ),
-                if (export.error != null || ai.error != null) ...[
+                if (hasError) ...[
                   const SizedBox(height: 16),
                   Text(
-                    export.error ?? ai.error ?? '',
+                    errorText,
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.red, fontSize: 12),
                     maxLines: 2,
@@ -260,7 +324,7 @@ class _ExportAndAnalysisProgressScreenState
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                if (ai.error != null) ...[
+                if (ai.error != null || export.aiPreviewError != null) ...[
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -288,7 +352,7 @@ class _ExportAndAnalysisProgressScreenState
                     ],
                   ),
                 ],
-                const SizedBox(height: 24), // Bottom spacing
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -318,7 +382,6 @@ class _PhoneFrameWithArc extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Calculate dimensions that respect aspect ratio and constraints
         double width = constraints.maxWidth;
         double height = constraints.maxHeight;
 
@@ -328,10 +391,8 @@ class _PhoneFrameWithArc extends StatelessWidget {
           height = width / _aspectRatio;
         }
 
-        // Add padding for the progress stroke (so it doesn't get clipped)
-        // Padding between the progress bar and the video preview
-        const strokePadding = 16.0; // Increased to accommodate thicker stroke
-        const gapPadding = 16.0; // Increased to make the preview smaller
+        const strokePadding = 16.0;
+        const gapPadding = 16.0;
         final totalPadding = strokePadding + gapPadding;
 
         final contentWidth = width - (totalPadding * 2);
@@ -344,7 +405,6 @@ class _PhoneFrameWithArc extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // The phone frame content
                 SizedBox(
                   width: contentWidth,
                   height: contentHeight,
@@ -355,28 +415,22 @@ class _PhoneFrameWithArc extends StatelessWidget {
                       border: Border.all(
                         color: Colors.white24,
                         width: 1.5,
-                      ), // Thin border
+                      ),
                     ),
-                    // Use ClipRRect to ensure the image forces into the border radius
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        14.5,
-                      ), // Slightly less than container radius
+                      borderRadius: BorderRadius.circular(14.5),
                       child: child,
                     ),
                   ),
                 ),
-                // The progress border
                 SizedBox(
-                  width:
-                      width -
-                      (strokePadding * 2), // Width of the progress circle
+                  width: width - (strokePadding * 2),
                   height: height - (strokePadding * 2),
                   child: CustomPaint(
                     painter: _ProgressBorderPainter(
                       progress: progress,
                       cornerRadius: 24,
-                      strokeWidth: 16, // Thicker progress bar
+                      strokeWidth: 16,
                       color: AppColors.primary,
                       trackColor: Colors.grey.withValues(alpha: 0.3),
                     ),
@@ -412,36 +466,18 @@ class _ProgressBorderPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Define the full path of the rounded rectangle border, starting from top-center
     final path = Path();
-
-    // Start at top center
     path.moveTo(w / 2, 0);
-
-    // Top right line
     path.lineTo(w - r, 0);
-    // Top right corner
     path.arcToPoint(Offset(w, r), radius: Radius.circular(r));
-
-    // Right line
     path.lineTo(w, h - r);
-    // Bottom right corner
     path.arcToPoint(Offset(w - r, h), radius: Radius.circular(r));
-
-    // Bottom line
     path.lineTo(r, h);
-    // Bottom left corner
     path.arcToPoint(Offset(0, h - r), radius: Radius.circular(r));
-
-    // Left line
     path.lineTo(0, r);
-    // Top left corner
     path.arcToPoint(Offset(r, 0), radius: Radius.circular(r));
-
-    // Top left line back to center
     path.lineTo(w / 2, 0);
 
-    // Draw track
     if (trackColor != Colors.transparent) {
       final trackPaint = Paint()
         ..color = trackColor
@@ -459,7 +495,6 @@ class _ProgressBorderPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    // Extract the portion of the path corresponding to progress
     final pathMetric = path.computeMetrics().first;
     final extractPath = pathMetric.extractPath(
       0.0,
