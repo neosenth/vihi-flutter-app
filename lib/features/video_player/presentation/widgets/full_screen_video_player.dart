@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +27,8 @@ import 'video_comments_bottom_sheet.dart'
     show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
 import 'video_player_chrome.dart';
 import 'video_player_page.dart';
+import '../../../interaction/data/repositories/interaction_repository.dart'
+    show LikeResult;
 
 /// Reusable full-screen vertical video player. Receives video list from parent
 /// (e.g. [AsyncValue] from feed or profile providers).
@@ -63,6 +66,8 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.placeholderPage,
     this.reusePool,
     this.onRetry,
+    this.onDelete,
+    this.onEdit,
     this.resumeOnAppLifecycleResumed = true,
     this.isPoolOwnerVisible,
     this.startFromBeginningOnSurfaceOpen = true,
@@ -75,14 +80,25 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final void Function(FeedVideo video)? onShare;
   final void Function(FeedVideo video)? onSave;
   final void Function(FeedVideo video)? onMore;
-  final void Function(
+  final Future<void> Function(
     FeedVideo video, {
     feedv1.ContentType? contentType,
     String? contentId,
     String? reason,
   })?
   onNotInterested;
-  final void Function(FeedVideo video, iv1.ReportReason reason)? onReport;
+  final Future<void> Function(
+    BuildContext context,
+    FeedVideo video,
+    iv1.ReportReason reason,
+  )?
+  onReport;
+  final Future<void> Function(
+    BuildContext context,
+    String commentId,
+    iv1.ReportReason reason,
+  )?
+  onReportComment;
 
   /// When set, comment sheet loads comments from API.
   final Future<List<VideoComment>> Function(String videoId)? fetchComments;
@@ -95,6 +111,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
 
   /// When set, comment sheet can post new comments. Sheet may pass [currentCommentCount] for correct local count.
   final Future<void> Function(
+    BuildContext context,
     String videoId,
     String text, {
     String? parentId,
@@ -103,18 +120,25 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   postComment;
 
   /// When set, comment sheet supports editing own comments.
-  final Future<void> Function(String commentId, String text)? updateComment;
+  final Future<void> Function(
+    BuildContext context,
+    String commentId,
+    String videoId,
+    String text,
+  )?
+  updateComment;
 
   /// When set, comment sheet supports deleting own comments. [videoId] is used to decrement local comment count.
-  final Future<void> Function(String commentId, String videoId, {int? amount})?
+  final Future<void> Function(
+    BuildContext context,
+    String commentId,
+    String videoId, {
+    int? amount,
+  })?
   deleteComment;
 
-  /// When set, comment sheet supports reporting comments.
-  final Future<void> Function(String commentId, iv1.ReportReason reason)?
-  onReportComment;
-
   /// When set, comment sheet supports liking comments.
-  final Future<void> Function(VideoComment comment)? onLikeComment;
+  final Future<LikeResult?> Function(VideoComment comment)? onLikeComment;
 
   /// When set, comment sheet shows Edit/Delete only for comments by this user.
   final String? currentUsername;
@@ -136,6 +160,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
 
   /// When true (default), [AppLifecycleState.resumed] calls [VideoPlayerPool.playCurrent].
   /// Set to false for feed so playback is only started when feed is visible (router/visibility controller).
+  final void Function(FeedVideo video)? onDelete;
+  final void Function(FeedVideo video)? onEdit;
+
   final bool resumeOnAppLifecycleResumed;
 
   /// When false, [assign] is not called so the pool does not auto-play (e.g. feed tab not visible).
@@ -226,15 +253,33 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Future<List<VideoComment>> Function(String)? fetchReplies,
     Future<int?> Function(String)? fetchAuthoritativeCommentCount,
     Future<void> Function(
-      String,
-      String, {
+      BuildContext context,
+      String videoId,
+      String text, {
       String? parentId,
       int? currentCommentCount,
     })?
     postComment,
-    Future<void> Function(String, String)? updateComment,
-    Future<void> Function(String, String, {int? amount})? deleteComment,
-    Future<void> Function(String, iv1.ReportReason)? onReportComment,
+    Future<void> Function(
+      BuildContext context,
+      String commentId,
+      String videoId,
+      String text,
+    )?
+    updateComment,
+    Future<void> Function(
+      BuildContext context,
+      String commentId,
+      String videoId, {
+      int? amount,
+    })?
+    deleteComment,
+    Future<void> Function(
+      BuildContext context,
+      String commentId,
+      iv1.ReportReason reason,
+    )?
+    onReportComment,
     Future<void> Function(VideoComment)? onLikeComment,
     String? currentUsername,
   }) {
@@ -253,11 +298,42 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       fetchAuthoritativeCommentCount:
           fetchAuthoritativeCommentCount ??
           widget.fetchAuthoritativeCommentCount,
-      postComment: postComment ?? widget.postComment,
-      updateComment: updateComment ?? widget.updateComment,
-      deleteComment: deleteComment ?? widget.deleteComment,
-      onReportComment: onReportComment ?? widget.onReportComment,
-      onLikeComment: onLikeComment ?? widget.onLikeComment,
+      postComment: (postComment ?? widget.postComment) != null
+          ? (vid, txt, {parentId, currentCommentCount}) =>
+                (postComment ?? widget.postComment)!(
+                  context,
+                  vid,
+                  txt,
+                  parentId: parentId,
+                  currentCommentCount: currentCommentCount,
+                )
+          : null,
+      updateComment: (updateComment ?? widget.updateComment) != null
+          ? (cid, txt) => (updateComment ?? widget.updateComment)!(
+              context,
+              cid,
+              video.id,
+              txt,
+            )
+          : null,
+      deleteComment: (deleteComment ?? widget.deleteComment) != null
+          ? (cid, vid, {amount}) => (deleteComment ?? widget.deleteComment)!(
+              context,
+              cid,
+              vid,
+              amount: amount,
+            )
+          : null,
+      onReportComment: (onReportComment ?? widget.onReportComment) != null
+          ? (cid, reason) => (onReportComment ?? widget.onReportComment)!(
+              context,
+              cid,
+              reason,
+            )
+          : null,
+      onLikeComment: (onLikeComment ?? widget.onLikeComment) != null
+          ? (c) async => (onLikeComment ?? widget.onLikeComment)!(c)
+          : null,
     );
   }
 
@@ -322,7 +398,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnLike =
         widget.onLike ??
         (interactionCallbacks != null
-            ? (FeedVideo v) => interactionCallbacks.onLike(v)
+            ? (FeedVideo v) => interactionCallbacks.onLike(context, v)
             : null);
     final effectiveOnShare =
         widget.onShare ??
@@ -332,7 +408,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnSave =
         widget.onSave ??
         (interactionCallbacks != null
-            ? (FeedVideo v) => interactionCallbacks.onSave(v)
+            ? (FeedVideo v) => interactionCallbacks.onSave(context, v)
             : null);
     final effectiveFetchComments =
         widget.fetchComments ?? interactionCallbacks?.fetchComments;
@@ -341,22 +417,62 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveFetchAuthoritativeCommentCount =
         widget.fetchAuthoritativeCommentCount ??
         interactionCallbacks?.fetchAuthoritativeCommentCount;
-    final effectivePostComment =
-        widget.postComment ?? interactionCallbacks?.postComment;
-    final effectiveUpdateComment =
-        widget.updateComment ?? interactionCallbacks?.updateComment;
-    final effectiveDeleteComment =
-        widget.deleteComment ??
-        (interactionCallbacks != null
-            ? (String commentId, String videoId, {int? amount}) =>
-                  interactionCallbacks.deleteComment(
-                    commentId,
-                    videoId: videoId,
-                    amount: amount,
-                  )
-            : null);
+    final effectivePostComment = interactionCallbacks != null
+        ? (
+            BuildContext ctx,
+            String vid,
+            String txt, {
+            String? parentId,
+            int? currentCommentCount,
+          }) => interactionCallbacks.postComment(
+            ctx,
+            vid,
+            txt,
+            parentId: parentId,
+            currentCommentCount: currentCommentCount,
+          )
+        : null;
+    final effectiveOnReport = interactionCallbacks != null
+        ? (BuildContext context, FeedVideo video, iv1.ReportReason reason) =>
+              interactionCallbacks.onReportVideo(
+                context,
+                video.id,
+                reason: reason,
+              )
+        : widget.onReport;
+    final effectiveUpdateComment = interactionCallbacks != null
+        ? (BuildContext ctx, String cid, String vid, String txt) =>
+              interactionCallbacks.updateComment(ctx, cid, vid, txt)
+        : null;
+    final effectiveDeleteComment = interactionCallbacks != null
+        ? (BuildContext ctx, String commentId, String videoId, {int? amount}) =>
+              interactionCallbacks.deleteComment(
+                ctx,
+                commentId,
+                videoId: videoId,
+                amount: amount,
+              )
+        : null;
     final effectiveOnLikeComment =
         widget.onLikeComment ?? interactionCallbacks?.onLikeComment;
+    final effectiveOnReportComment = interactionCallbacks != null
+        ? (BuildContext context, String cid, iv1.ReportReason reason) =>
+              interactionCallbacks.onReportComment(context, cid, reason: reason)
+        : widget.onReportComment;
+    final effectiveOnNotInterested = interactionCallbacks != null
+        ? (
+            FeedVideo v, {
+            feedv1.ContentType? contentType,
+            String? contentId,
+            String? reason,
+          }) => interactionCallbacks.onNotInterested(
+            context,
+            v.id,
+            contentType: contentType ?? feedv1.ContentType.CONTENT_TYPE_VIDEO,
+            contentId: contentId,
+            reason: reason,
+          )
+        : widget.onNotInterested;
     final effectiveCurrentUsername = widget.currentUsername ?? builtInUsername;
 
     final videoStack = NotificationListener<ScrollEndNotification>(
@@ -393,8 +509,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 effectivePostComment: effectivePostComment,
                 effectiveUpdateComment: effectiveUpdateComment,
                 effectiveDeleteComment: effectiveDeleteComment,
+                effectiveOnReportComment: effectiveOnReportComment,
                 effectiveOnLikeComment: effectiveOnLikeComment,
                 effectiveCurrentUsername: effectiveCurrentUsername,
+                effectiveOnReport: effectiveOnReport,
+                effectiveOnNotInterested: effectiveOnNotInterested,
               );
             },
           ),
@@ -436,7 +555,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 updateComment: effectiveUpdateComment,
                 deleteComment: effectiveDeleteComment,
                 onLikeComment: effectiveOnLikeComment,
-                onReportComment: widget.onReportComment,
+                onReportComment: effectiveOnReportComment,
                 currentUsername: effectiveCurrentUsername,
               ),
             ),
@@ -462,17 +581,44 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required Future<int?> Function(String)?
     effectiveFetchAuthoritativeCommentCount,
     required Future<void> Function(
-      String,
-      String, {
+      BuildContext context,
+      String videoId,
+      String text, {
       String? parentId,
       int? currentCommentCount,
     })?
     effectivePostComment,
-    required Future<void> Function(String, String)? effectiveUpdateComment,
-    required Future<void> Function(String, String, {int? amount})?
+    required Future<void> Function(
+      BuildContext context,
+      String commentId,
+      String videoId,
+      String text,
+    )?
+    effectiveUpdateComment,
+    required Future<void> Function(
+      BuildContext context,
+      String commentId,
+      String videoId, {
+      int? amount,
+    })?
     effectiveDeleteComment,
+    required Future<void> Function(
+      BuildContext context,
+      String commentId,
+      iv1.ReportReason reason,
+    )?
+    effectiveOnReportComment,
     required Future<void> Function(VideoComment)? effectiveOnLikeComment,
     required String? effectiveCurrentUsername,
+    required Future<void> Function(BuildContext, FeedVideo, iv1.ReportReason)?
+    effectiveOnReport,
+    required Future<void> Function(
+      FeedVideo, {
+      feedv1.ContentType? contentType,
+      String? contentId,
+      String? reason,
+    })?
+    effectiveOnNotInterested,
   }) {
     final placeholder = _buildVideoPlaceholder(context, video);
     final isCurrent = pageIndex == currentPageIndex;
@@ -521,14 +667,20 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             updateComment: effectiveUpdateComment,
             deleteComment: effectiveDeleteComment,
             onLikeComment: effectiveOnLikeComment,
-            onReportComment: widget.onReportComment,
+            onReportComment: effectiveOnReportComment,
             currentUsername: effectiveCurrentUsername,
           ),
           onShare: effectiveOnShare != null
               ? () => _showShareOptions(context, video, effectiveOnShare)
               : null,
           onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
-          onMore: () => _showMoreOptions(context, video, widget.onMore),
+          onMore: () => _showMoreOptions(
+            context,
+            video,
+            widget.onMore,
+            onReport: effectiveOnReport,
+            onNotInterested: effectiveOnNotInterested,
+          ),
         ),
       ],
     );
@@ -537,8 +689,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void _showMoreOptions(
     BuildContext context,
     FeedVideo video,
-    void Function(FeedVideo)? onMore,
-  ) {
+    void Function(FeedVideo)? onMore, {
+    void Function(BuildContext, FeedVideo, iv1.ReportReason)? onReport,
+    void Function(
+      FeedVideo, {
+      feedv1.ContentType? contentType,
+      String? contentId,
+      String? reason,
+    })?
+    onNotInterested,
+  }) {
     if (onMore != null) {
       onMore(video);
       return;
@@ -606,7 +766,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    // TODO: Navigate to edit post screen
+                    if (widget.onEdit != null) {
+                      widget.onEdit!(video);
+                    }
                   },
                 ),
                 Divider(
@@ -636,9 +798,38 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                       letterSpacing: 0.36,
                     ),
                   ),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.of(ctx).pop();
-                    // TODO: Implement delete logic
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogCtx) => AlertDialog(
+                        backgroundColor: const Color(0xFF1E1E1E),
+                        title: const Text(
+                          'Delete Video',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        content: const Text(
+                          'Are you sure you want to delete this video? This action cannot be undone.',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(dialogCtx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(dialogCtx).pop(true),
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true && widget.onDelete != null) {
+                      widget.onDelete!(video);
+                    }
                   },
                 ),
               ] else ...[
@@ -693,7 +884,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    _showNotInterestedReasonSheet(context, video);
+                    _showNotInterestedReasonSheet(
+                      context,
+                      video,
+                      onNotInterested,
+                    );
                   },
                 ),
                 Divider(
@@ -725,7 +920,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    _showReportReasonSheet(context, video);
+                    _showReportReasonSheet(context, video, onReport);
                   },
                 ),
               ],
@@ -737,7 +932,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  void _showNotInterestedReasonSheet(BuildContext context, FeedVideo video) {
+  void _showNotInterestedReasonSheet(
+    BuildContext context,
+    FeedVideo video,
+    void Function(
+      FeedVideo, {
+      feedv1.ContentType? contentType,
+      String? contentId,
+      String? reason,
+    })?
+    onNotInterested,
+  ) {
     final choices = [
       {
         'label': "I'm not interested in this video",
@@ -822,8 +1027,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    if (widget.onNotInterested != null) {
-                      widget.onNotInterested!(
+                    if (onNotInterested != null) {
+                      onNotInterested(
                         video,
                         contentType: type,
                         contentId: id,
@@ -841,7 +1046,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  void _showReportReasonSheet(BuildContext context, FeedVideo video) {
+  void _showReportReasonSheet(
+    BuildContext context,
+    FeedVideo video,
+    void Function(BuildContext, FeedVideo, iv1.ReportReason)? onReport,
+  ) {
     final reasons = [
       {'label': 'Spam', 'value': iv1.ReportReason.REPORT_REASON_SPAM},
       {
@@ -889,7 +1098,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 ),
                 child: const Center(
                   child: Text(
-                    'Report Reason',
+                    'Report Content',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -917,7 +1126,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   itemBuilder: (ctx, index) {
                     final item = reasons[index];
                     final label = item['label'] as String;
-                    final reason = item['value'] as iv1.ReportReason;
+                    final reasonValue = item['value'] as iv1.ReportReason;
 
                     return ListTile(
                       title: Text(
@@ -930,12 +1139,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                       ),
                       onTap: () {
                         Navigator.of(ctx).pop();
-                        if (widget.onReport != null) {
-                          widget.onReport!(video, reason);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Reported')),
-                          );
+                        if (onReport != null) {
+                          onReport(context, video, reasonValue);
                         }
                       },
                     );
@@ -1014,15 +1219,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(
-              width: 48,
-              height: 48,
-              child: CircularProgressIndicator(
-                color: Colors.white54,
-                strokeWidth: 2,
+            if (kDebugMode) ...[
+              const SizedBox(
+                width: 48,
+                height: 48,
+                child: CircularProgressIndicator(
+                  color: Colors.white54,
+                  strokeWidth: 2,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
+            ],
             Text(
               'Loading...',
               style: const TextStyle(
