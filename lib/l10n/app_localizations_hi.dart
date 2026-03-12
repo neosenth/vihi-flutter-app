@@ -600,4 +600,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'एल्बम चुनें';
+
+  @override
+  String get shareWith => 'साझा करें';
+
+  @override
+  String get whatsapp => 'व्हाट्सएप';
+
+  @override
+  String get whatsappStatus => 'व्हाट्सएप स्टेटस';
+
+  @override
+  String get snapchat => 'स्नैपचैट';
+
+  @override
+  String get copyLink => 'लिंक कॉपी करें';
+
+  @override
+  String get share => 'शेयर';
+
+  @override
+  String get send => 'भेजें';
+
+  @override
+  String get linkCopied => 'लिंक क्लिपबोर्ड पर कॉपी हो गया';
 }

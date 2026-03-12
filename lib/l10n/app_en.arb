@@ -223,6 +223,15 @@
   "mediaPickerPhotos": "Photos",
   "mediaPickerVideos": "Videos",
   "mediaPickerAllAlbums": "All Albums",
-  "mediaPickerSelectAlbum": "Select album"
+  "mediaPickerSelectAlbum": "Select album",
+
+  "shareWith": "Share with",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "Copy Link",
+  "share": "Share",
+  "send": "Send",
+  "linkCopied": "Link copied to clipboard"
 }
 

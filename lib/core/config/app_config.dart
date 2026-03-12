@@ -30,7 +30,7 @@ class AppConfig {
   /// Development configuration
   static const AppConfig development = AppConfig(
     environment: Environment.development,
-    apiBaseUrl: 'https://dev-api.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: true,
     enableApiRequestLogging: false,

@@ -223,6 +223,15 @@
   "mediaPickerPhotos": "फ़ोटो",
   "mediaPickerVideos": "वीडियो",
   "mediaPickerAllAlbums": "सभी एल्बम",
-  "mediaPickerSelectAlbum": "एल्बम चुनें"
+  "mediaPickerSelectAlbum": "एल्बम चुनें",
+
+  "shareWith": "साझा करें",
+  "whatsapp": "व्हाट्सएप",
+  "whatsappStatus": "व्हाट्सएप स्टेटस",
+  "snapchat": "स्नैपचैट",
+  "copyLink": "लिंक कॉपी करें",
+  "share": "शेयर",
+  "send": "भेजें",
+  "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया"
 }
 
