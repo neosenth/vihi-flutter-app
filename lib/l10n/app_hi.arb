@@ -105,6 +105,10 @@
   "phoneNo": "फ़ोन नं.",
   "jobHistory": "नौकरी का इतिहास",
   "bidHistory": "बोली का इतिहास",
+  "profilePosts": "पोस्ट",
+  "profileFollowers": "फॉलोअर",
+  "profileRatings": "रेटिंग",
+  "profileJobsDone": "नौकरियां पूरी",
 
   "postUploadedSuccess": "पोस्ट सफलतापूर्वक अपलोड हो गई!",
   "videoFeedComingSoon": "वीडियो फ़ीड जल्द आ रहा है",
@@ -204,6 +208,7 @@
   "blockUser": "उपयोगकर्ता ब्लॉक करें",
   "blockUserMessage": "क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।",
   "block": "ब्लॉक",
+  "shareProfile": "प्रोफाइल साझा करें",
 
   "tapAgainToExit": "बाहर निकलने के लिए फिर से टैप करें",
 

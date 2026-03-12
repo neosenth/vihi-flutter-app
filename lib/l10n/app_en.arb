@@ -105,6 +105,10 @@
   "phoneNo": "Phone no.",
   "jobHistory": "Job History",
   "bidHistory": "Bid History",
+  "profilePosts": "Posts",
+  "profileFollowers": "Followers",
+  "profileRatings": "Ratings",
+  "profileJobsDone": "Jobs Done",
 
   "postUploadedSuccess": "Post uploaded successfully!",
   "videoFeedComingSoon": "Video Feed Coming Soon",
@@ -204,6 +208,7 @@
   "blockUser": "Block User",
   "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
   "block": "Block",
+  "shareProfile": "Share profile",
 
   "tapAgainToExit": "Tap again to Exit",
 

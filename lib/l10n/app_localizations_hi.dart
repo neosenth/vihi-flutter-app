@@ -266,6 +266,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bidHistory => 'बोली का इतिहास';
 
   @override
+  String get profilePosts => 'पोस्ट';
+
+  @override
+  String get profileFollowers => 'फॉलोअर';
+
+  @override
+  String get profileRatings => 'रेटिंग';
+
+  @override
+  String get profileJobsDone => 'नौकरियां पूरी';
+
+  @override
   String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';
 
   @override
@@ -547,6 +559,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get block => 'ब्लॉक';
+
+  @override
+  String get shareProfile => 'प्रोफाइल साझा करें';
 
   @override
   String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
