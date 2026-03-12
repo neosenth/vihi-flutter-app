@@ -40,11 +40,11 @@ class AppConfig {
   /// Production configuration
   static const AppConfig production = AppConfig(
     environment: Environment.production,
-    apiBaseUrl: 'https://api.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: false,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://dev.vihi.neosenth.com',
   );
 
   bool get isDevelopment => environment == Environment.development;
