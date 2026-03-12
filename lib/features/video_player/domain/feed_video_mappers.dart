@@ -9,7 +9,6 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
   final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty
       ? p.thumbnailUrl
       : null;
-  final vttUrl = p.hasVttUrl() && p.vttUrl.isNotEmpty ? p.vttUrl : null;
   final isResolved =
       hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
   final isJob = p.hasIsJob() && p.isJob;
@@ -24,7 +23,6 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
     caption: caption,
     hlsUrl: hlsUrl,
     thumbnailUrl: thumbnailUrl,
-    vttUrl: vttUrl,
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),
     shareCount: p.shareCount.toInt(),

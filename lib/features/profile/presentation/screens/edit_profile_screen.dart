@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 
 import 'avatar_crop_screen.dart';
 import 'package:intl/intl.dart';
@@ -15,10 +14,15 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/permission/permission_flow.dart';
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -92,15 +96,27 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _pickAndCropAvatar() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 90,
+    bool granted = false;
+    await PermissionService.requestPermission(
+      context,
+      kind: PermissionKind.cameraAndGallery,
+      onGranted: () => granted = true,
+      onDenied: () => granted = false,
     );
-    if (picked == null || !mounted) return;
+    if (!granted || !mounted) return;
+
+    final pickerResult = await MediaPickerBottomSheet.show(
+      context,
+      config: MediaPickerConfig.avatar(),
+    );
+    if (pickerResult == null || pickerResult.files.isEmpty || !mounted) return;
+
+    final path = pickerResult.files.first.path;
+    if (path.isEmpty) return;
+
     final file = await Navigator.of(context).push<io.File>(
       MaterialPageRoute<io.File>(
-        builder: (_) => AvatarCropScreen(sourcePath: picked.path),
+        builder: (_) => AvatarCropScreen(sourcePath: path),
       ),
     );
     if (file == null || !file.existsSync() || !mounted) return;
@@ -298,7 +314,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           color: AppColors.backgroundSecondary,
                           image: avatarUrl != null
                               ? DecorationImage(
-                                  image: NetworkImage(avatarUrl),
+                                  image: VihiImage.provider(avatarUrl),
                                   fit: BoxFit.cover,
                                 )
                               : null,

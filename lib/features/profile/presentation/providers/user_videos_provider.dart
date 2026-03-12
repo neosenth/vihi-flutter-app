@@ -41,12 +41,24 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   FeedRepository get _feedRepository => ref.read(feedRepositoryProvider);
   VideoRepository get _videoRepository => ref.read(videoRepositoryProvider);
 
-  /// True if any video is still processing. When vihi_api FeedVideo has videoStatus, check it here.
+  static const Set<String> _pendingStatusTokens = {
+    'UPLOADING',
+    'PROCESSING',
+    'PENDING',
+    'QUEUED',
+  };
+
+  /// True if any video is still processing or uploading.
   static bool _hasPendingVideos(List<feedv1.FeedVideo> videos) {
-    // TODO: when vihi_api has FeedVideo.videoStatus, uncomment:
-    // for (final v in videos) {
-    //   if (v.hasVideoStatus() && _isPendingStatus(v.videoStatus)) return true;
-    // }
+    for (final v in videos) {
+      if (!v.hasVideoStatus()) continue;
+      final status = v.videoStatus.trim().toUpperCase();
+      for (final token in _pendingStatusTokens) {
+        if (status.contains(token)) {
+          return true;
+        }
+      }
+    }
     return false;
   }
 
@@ -90,7 +102,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   void _startPolling() {
     if (_pollingTimer != null) return;
     debugPrint('DEBUG: Starting polling for pending videos...');
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 6), (_) {
       fetchVideos();
     });
   }
@@ -106,9 +118,10 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   Future<void> fetchVideos() async {
     final userId = _userId;
     if (userId == null) return;
+    final currentState = state.value ?? const UserVideosState();
 
     state = AsyncValue.data(
-      state.value!.copyWith(isLoading: true, error: null),
+      currentState.copyWith(isLoading: true, error: null),
     );
     final newState = await _doFetch(userId);
     if (newState != null) {
@@ -123,7 +136,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
   Future<void> deleteVideo(String videoId) async {
     debugPrint('DEBUG: Deleting video: $videoId');
-    final current = state.value!;
+    final current = state.value ?? const UserVideosState();
     final currentVideos = List<feedv1.FeedVideo>.from(current.videos);
     state = AsyncValue.data(
       current.copyWith(
@@ -154,15 +167,16 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
   Future<void> reconfirmVideo(String videoId) async {
     debugPrint('DEBUG: Reconfirming video: $videoId');
+    final current = state.value ?? const UserVideosState();
     state = AsyncValue.data(
-      state.value!.copyWith(isLoading: true, error: null),
+      current.copyWith(isLoading: true, error: null),
     );
     final result = await _videoRepository.reConfirmVideo(videoId);
     if (result.isSuccess) {
       await fetchVideos();
     } else {
       state = AsyncValue.data(
-        state.value!.copyWith(
+        (state.value ?? current).copyWith(
           isLoading: false,
           error: result.error ?? 'Failed to reconfirm video',
         ),

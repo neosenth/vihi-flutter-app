@@ -2,9 +2,13 @@
 # For update-sdk: if vihi_api uses a git tag ref in pubspec.yaml, bump the ref
 # there to pick a newer SDK version; this target refreshes resolution and deps.
 
-.PHONY: all get update-sdk run build clean help
+.PHONY: all get update-sdk run build clean help \
+	shorebird-release-android shorebird-release-ios shorebird-patch-android shorebird-patch-ios
 
 all: help
+
+FLUTTER_VER   := 3.41.4
+DART_DEFINES  := --dart-define=APP_ENV=production --dart-define=ENFORCE_RELEASE_CHECKS=true
 
 get: ## Fetch dependencies
 	flutter pub get
@@ -31,5 +35,19 @@ clean: ## Clean build artifacts
 	flutter clean
 
 help: ## Show this help
-	@grep -E '^(get|update-sdk|run|build|clean|help):.*?## .*$$' $(MAKEFILE_LIST) | \
-		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-28s\033[0m %s\n", $$1, $$2}'
+
+# ── Shorebird (OTA code push) ───────────────────────────────────────────
+
+shorebird-release-android: ## Create Shorebird release (Android)
+	shorebird release android --flutter-version=$(FLUTTER_VER) -- $(DART_DEFINES)
+
+shorebird-release-ios: ## Create Shorebird release (iOS)
+	shorebird release ios --flutter-version=$(FLUTTER_VER) -- $(DART_DEFINES)
+
+shorebird-patch-android: ## Push Shorebird patch (Android)
+	shorebird patch android -- $(DART_DEFINES)
+
+shorebird-patch-ios: ## Push Shorebird patch (iOS)
+	shorebird patch ios -- $(DART_DEFINES)

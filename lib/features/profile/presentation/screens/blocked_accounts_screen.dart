@@ -1,14 +1,13 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -252,10 +251,8 @@ class _BlockedAccountCard extends StatelessWidget {
             child: safeAvatarUrl != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(100),
-                    child: CachedNetworkImage(
-                      imageUrl: safeAvatarUrl,
-                      cacheKey: mediaCacheKey(safeAvatarUrl),
-                      cacheManager: AppMediaCacheManager.instance,
+                    child: VihiImage(
+                      url: safeAvatarUrl,
                       fit: BoxFit.cover,
                     ),
                   )

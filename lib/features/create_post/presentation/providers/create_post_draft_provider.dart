@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../domain/entities/post_location.dart';
 import 'video_export_provider.dart';
 
@@ -27,6 +28,13 @@ class CreatePostDraftState {
   /// Thumbnails from composition (video + overlay) for cover selection / description.
   final List<File>? compositionThumbnails;
 
+  /// Editor composition snapshot; stored so subsequent screens can trigger
+  /// exports (AI preview, 1080p final) without the editor being alive.
+  final VideoEditorComposition? composition;
+
+  /// Overlay PNG rasterised from text/sticker layers at export time.
+  final String? overlayPngPath;
+
   // Temp files we created during the draft lifecycle (best-effort cleanup).
   final List<String> tempFilePaths;
 
@@ -40,6 +48,8 @@ class CreatePostDraftState {
     this.selectedThumbnailFile,
     this.previewThumbnailFile,
     this.compositionThumbnails,
+    this.composition,
+    this.overlayPngPath,
     this.tempFilePaths = const [],
   });
 
@@ -57,6 +67,10 @@ class CreatePostDraftState {
     bool clearPreviewThumbnailFile = false,
     List<File>? compositionThumbnails,
     bool clearCompositionThumbnails = false,
+    VideoEditorComposition? composition,
+    bool clearComposition = false,
+    String? overlayPngPath,
+    bool clearOverlayPngPath = false,
     List<String>? tempFilePaths,
   }) {
     return CreatePostDraftState(
@@ -75,6 +89,10 @@ class CreatePostDraftState {
       compositionThumbnails: clearCompositionThumbnails
           ? null
           : (compositionThumbnails ?? this.compositionThumbnails),
+      composition:
+          clearComposition ? null : (composition ?? this.composition),
+      overlayPngPath:
+          clearOverlayPngPath ? null : (overlayPngPath ?? this.overlayPngPath),
       tempFilePaths: tempFilePaths ?? this.tempFilePaths,
     );
   }
@@ -161,6 +179,19 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     );
   }
 
+  /// Stores the editor composition and optional overlay so downstream screens
+  /// can trigger exports (AI preview 480p, final 1080p) independently.
+  void setComposition(
+    VideoEditorComposition composition, {
+    String? overlayPngPath,
+  }) {
+    state = state.copyWith(
+      composition: composition,
+      overlayPngPath: overlayPngPath,
+      clearOverlayPngPath: overlayPngPath == null,
+    );
+  }
+
   Future<void> _deleteFileIfExists(String path) async {
     if (path.isEmpty) return;
     try {
@@ -197,6 +228,12 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       await _deleteFileIfExists(p);
     }
 
+    // Delete overlay PNG (if any).
+    final overlayPath = state.overlayPngPath ?? '';
+    if (overlayPath.isNotEmpty) {
+      await _deleteFileIfExists(overlayPath);
+    }
+
     // Capture and delete exported video file (if any) before reset.
     final export = ref.read(videoExportProvider);
     final processedPath = export.processedFile?.path ?? '';
@@ -204,14 +241,22 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       await _deleteFileIfExists(processedPath);
     }
 
+    // Delete AI preview file (if any) before reset.
+    final aiPreviewPath = export.aiPreviewFile?.path ?? '';
+    if (aiPreviewPath.isNotEmpty) {
+      await _deleteFileIfExists(aiPreviewPath);
+    }
+
     // Stop any running export immediately (abandon result; completion handler will delete temp file).
     ref.read(videoExportProvider.notifier).reset();
 
-    // Clear thumbnail + preview + composition thumbnails; remove their paths from tempFilePaths.
+    // Clear thumbnail + preview + composition thumbnails + overlay; remove their paths from tempFilePaths.
     final toRemove = {
       thumbPath,
       previewPath,
       processedPath,
+      aiPreviewPath,
+      overlayPath,
       ...compositionPaths,
     };
     final kept = state.tempFilePaths
@@ -221,6 +266,7 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       clearSelectedThumbnailFile: true,
       clearPreviewThumbnailFile: true,
       clearCompositionThumbnails: true,
+      clearOverlayPngPath: true,
       tempFilePaths: kept,
     );
   }
@@ -254,6 +300,20 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
       await _deleteFileIfExists(p);
     }
 
+    // Delete overlay PNG (if any).
+    final overlayPath = state.overlayPngPath ?? '';
+    if (overlayPath.isNotEmpty) {
+      await _deleteFileIfExists(overlayPath);
+    }
+
+    // Clean up any lingering AI preview or processed file before resetting export state.
+    final export = ref.read(videoExportProvider);
+    final aiPreviewPath = export.aiPreviewFile?.path ?? '';
+    if (aiPreviewPath.isNotEmpty) {
+      await _deleteFileIfExists(aiPreviewPath);
+    }
+    final processedPath = export.processedFile?.path ?? '';
+
     // Reset export state so next flow starts clean.
     ref.read(videoExportProvider.notifier).reset();
 
@@ -261,6 +321,17 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     final preserved = <String>[];
     if (keepPath.isNotEmpty) {
       preserved.add(keepPath);
+    }
+
+    // Delete processed file if it's not the one being preserved for local-first playback.
+    if (processedPath.isNotEmpty && processedPath != keepPath) {
+      await _deleteFileIfExists(processedPath);
+    }
+
+    // Delete remaining tracked temp files (excluding the preserved path).
+    for (final p in state.tempFilePaths) {
+      if (p.isEmpty || p == keepPath) continue;
+      await _deleteFileIfExists(p);
     }
 
     // Start a new empty draft session while preserving only the active local playback file path.

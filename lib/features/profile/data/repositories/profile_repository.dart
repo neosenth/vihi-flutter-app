@@ -9,6 +9,7 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/background_media_queue.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../feed/domain/feed_video.dart';
 
@@ -68,8 +69,7 @@ class ProfileRepository {
       if (filename.isEmpty) {
         return ProfileResult.failure('Invalid file path');
       }
-      final bytes = await croppedImageFile.readAsBytes();
-      final length = bytes.length;
+      final length = await croppedImageFile.length();
       final mimeType = _getMimeType(filename);
 
       final initReq = InitiateAvatarUploadRequest(
@@ -79,22 +79,24 @@ class ProfileRepository {
       );
       final initResp = await _userService.initiateAvatarUpload(initReq);
 
-      final client = io.HttpClient();
-      final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
-      initResp.headers.forEach((key, value) {
-        request.headers.set(key, value);
-      });
-      request.add(bytes);
-      final uploadResponse = await request.close();
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: path,
+        uploadUrl: initResp.uploadUrl,
+        headers: Map<String, String>.from(initResp.headers),
+        fileSize: length,
+        tag: 'profile_avatar',
+      );
 
-      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
         return ProfileResult.failure(
-          'Upload failed with status: ${uploadResponse.statusCode}',
+          completed.error ?? 'Upload failed',
         );
       }
 
       final etag =
-          uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+          (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
       final confirmReq = ConfirmAvatarUploadRequest(
         uploadId: initResp.uploadId,
         etag: etag,

@@ -6,6 +6,7 @@ import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/job_repository.dart';
 import '../providers/job_providers.dart';
 import '../widgets/place_bid_bottom_sheet.dart';
@@ -359,7 +360,7 @@ class _BidTile extends StatelessWidget {
                   ).colorScheme.surfaceContainerHighest,
                   backgroundImage:
                       bid.hasBidder() && bid.bidder.avatarUrl.isNotEmpty
-                      ? NetworkImage(bid.bidder.avatarUrl)
+                      ? VihiImage.provider(bid.bidder.avatarUrl)
                       : null,
                   child: bid.hasBidder() && bid.bidder.avatarUrl.isEmpty
                       ? Text(

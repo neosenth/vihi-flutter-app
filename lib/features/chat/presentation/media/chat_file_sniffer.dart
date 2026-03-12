@@ -175,9 +175,16 @@ class ChatFileSniffer {
         header[3] == 0xA3) {
       return 'video/webm';
     }
-    // MP4/MOV: look for "ftyp" in first 64 bytes
+    // MP4/MOV/HEIC: look for "ftyp" in first 64 bytes
     final ftyp = _indexOfAscii(header, 'ftyp', maxSearch: 64);
     if (ftyp != -1) {
+      // HEIC/HEIF: check brand at ftyp+4
+      if (ftyp + 8 <= header.length) {
+        final brand = String.fromCharCodes(header.sublist(ftyp + 4, ftyp + 8));
+        if (brand == 'heic' || brand == 'heix' || brand == 'mif1') {
+          return 'image/heic';
+        }
+      }
       if (nameLower.endsWith('.mov')) {
         return 'video/quicktime';
       }
@@ -240,6 +247,9 @@ class ChatFileSniffer {
       if (nameLower.endsWith('.mp4')) return 'video/mp4';
       if (nameLower.endsWith('.mov')) return 'video/quicktime';
       if (nameLower.endsWith('.webm')) return 'video/webm';
+      if (nameLower.endsWith('.heic') || nameLower.endsWith('.heif')) {
+        return 'image/heic';
+      }
     }
 
     return m;

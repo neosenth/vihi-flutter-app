@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -15,6 +14,8 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../profile/presentation/screens/avatar_crop_screen.dart';
@@ -34,8 +35,6 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
   final _usernameController = TextEditingController();
-  final _imagePicker = ImagePicker();
-
   late FixedExtentScrollController _dayController;
   late FixedExtentScrollController _monthController;
   late FixedExtentScrollController _yearController;
@@ -189,94 +188,31 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
   }
 
   Future<void> _pickImage() async {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final textTheme = theme.textTheme;
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      backgroundColor: theme.scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colorScheme.outline,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              ListTile(
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Iconsax.camera_copy, color: colorScheme.primary),
-                ),
-                title: Text('Camera', style: textTheme.titleMedium),
-                onTap: () => Navigator.pop(context, ImageSource.camera),
-              ),
-              ListTile(
-                leading: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Iconsax.gallery_copy, color: colorScheme.primary),
-                ),
-                title: Text('Gallery', style: textTheme.titleMedium),
-                onTap: () => Navigator.pop(context, ImageSource.gallery),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      ),
+    bool granted = false;
+    await PermissionService.requestPermission(
+      context,
+      kind: PermissionKind.cameraAndGallery,
+      onGranted: () => granted = true,
+      onDenied: () => granted = false,
     );
+    if (!granted || !mounted) return;
 
-    if (source == null || !mounted) return;
-    final hasPermission = await _requestPermissionWithDialog(source);
-    if (!hasPermission || !mounted) return;
-
-    final image = await _imagePicker.pickImage(
-      source: source,
-      imageQuality: 90,
+    final result = await MediaPickerBottomSheet.show(
+      context,
+      config: MediaPickerConfig.avatar(),
     );
-    if (image == null || !mounted) return;
+    if (result == null || result.files.isEmpty || !mounted) return;
+
+    final path = result.files.first.path;
+    if (path.isEmpty) return;
 
     final croppedFile = await Navigator.of(context).push<File>(
       MaterialPageRoute<File>(
-        builder: (_) => AvatarCropScreen(sourcePath: image.path),
+        builder: (_) => AvatarCropScreen(sourcePath: path),
       ),
     );
     if (croppedFile == null || !croppedFile.existsSync() || !mounted) return;
     setState(() => _selectedImage = croppedFile);
-  }
-
-  Future<bool> _requestPermissionWithDialog(ImageSource source) async {
-    final kind = source == ImageSource.camera
-        ? PermissionKind.camera
-        : PermissionKind.photos;
-    bool granted = false;
-    await PermissionService.requestPermission(
-      context,
-      kind: kind,
-      onGranted: () => granted = true,
-      onDenied: () => granted = false,
-    );
-    return granted;
   }
 
   void _onUsernameChanged(String value) {

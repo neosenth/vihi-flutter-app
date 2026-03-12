@@ -23,6 +23,7 @@ class FileMessageBubble extends StatelessWidget {
     final String size = (data?['size'] as String?) ?? '';
 
     final uploading = data?['uploading'] == true;
+    final uploadProgress = data?['uploadProgress'] as double?;
     final sendFailed = data?['sendFailed'] == true;
     final uploadFailed = data?['uploadFailed'] == true;
     final showRetry = sendFailed || uploadFailed;
@@ -86,8 +87,36 @@ class FileMessageBubble extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  child: Center(
+                    child: SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: uploadProgress != null && uploadProgress > 0
+                          ? Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                CircularProgressIndicator(
+                                  value: uploadProgress,
+                                  strokeWidth: 2.5,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                    AppColors.primary,
+                                  ),
+                                  backgroundColor:
+                                      AppColors.primary.withValues(alpha: 0.2),
+                                ),
+                                Text(
+                                  '${(uploadProgress * 100).toInt()}',
+                                  style: const TextStyle(
+                                    color: AppColors.textPrimary,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : const CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   ),
                 ),
               ),

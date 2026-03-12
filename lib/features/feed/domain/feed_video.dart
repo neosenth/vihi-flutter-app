@@ -65,7 +65,6 @@ class FeedVideo {
   final String? hlsUrl;
   final String? localFilePath;
   final String? thumbnailUrl;
-  final String? vttUrl;
   final String username;
 
   /// Creator display name (from CreatorSummary / GetUserSummaries).
@@ -104,7 +103,6 @@ class FeedVideo {
     this.hlsUrl,
     this.localFilePath,
     this.thumbnailUrl,
-    this.vttUrl,
     this.username = '',
     this.displayName,
     this.creatorAvatarUrl,
@@ -130,7 +128,6 @@ class FeedVideo {
     String? hlsUrl,
     String? localFilePath,
     String? thumbnailUrl,
-    String? vttUrl,
     String? username,
     String? displayName,
     String? creatorAvatarUrl,
@@ -155,7 +152,6 @@ class FeedVideo {
       hlsUrl: hlsUrl ?? this.hlsUrl,
       localFilePath: localFilePath ?? this.localFilePath,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      vttUrl: vttUrl ?? this.vttUrl,
       username: username ?? this.username,
       displayName: displayName ?? this.displayName,
       creatorAvatarUrl: creatorAvatarUrl ?? this.creatorAvatarUrl,
@@ -193,7 +189,6 @@ class FeedVideo {
   bool get hasPlayableUrl =>
       (hlsUrl != null && hlsUrl!.isNotEmpty) ||
       (localFilePath != null && localFilePath!.isNotEmpty);
-  bool get hasVttPreview => (vttUrl != null && vttUrl!.isNotEmpty);
 
   /// True when backend reports this video as processing (own profile).
   bool get isProcessing =>

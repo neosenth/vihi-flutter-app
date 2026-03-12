@@ -1,0 +1,455 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+enum MediaTaskType { processing, upload }
+
+enum MediaTaskStatus { queued, active, completed, failed, cancelled }
+
+class MediaTask {
+  final String id;
+  final MediaTaskType type;
+  final String? tag;
+  MediaTaskStatus status;
+  int attemptCount;
+  double progress;
+  String? error;
+
+  MediaTask({
+    required this.id,
+    required this.type,
+    this.tag,
+    this.status = MediaTaskStatus.queued,
+    this.attemptCount = 0,
+    this.progress = 0.0,
+    this.error,
+  });
+
+  MediaTask copyWith({
+    MediaTaskStatus? status,
+    int? attemptCount,
+    double? progress,
+    String? error,
+  }) {
+    return MediaTask(
+      id: id,
+      type: type,
+      tag: tag,
+      status: status ?? this.status,
+      attemptCount: attemptCount ?? this.attemptCount,
+      progress: progress ?? this.progress,
+      error: error ?? this.error,
+    );
+  }
+}
+
+class UploadTask extends MediaTask {
+  final String filePath;
+  final String uploadUrl;
+  final Map<String, String> headers;
+  final int fileSize;
+  final int? rangeStart;
+  final int? rangeEnd;
+  String? etag;
+
+  UploadTask({
+    required super.id,
+    super.tag,
+    required this.filePath,
+    required this.uploadUrl,
+    required this.headers,
+    required this.fileSize,
+    this.rangeStart,
+    this.rangeEnd,
+    this.etag,
+  }) : super(type: MediaTaskType.upload);
+}
+
+class ProcessingResult {
+  final String? outputPath;
+  final String? error;
+
+  const ProcessingResult({this.outputPath, this.error});
+}
+
+class ProcessingTask extends MediaTask {
+  final Future<ProcessingResult> Function(
+    void Function(double progress) onProgress,
+  ) execute;
+
+  ProcessingTask({
+    required super.id,
+    super.tag,
+    required this.execute,
+  }) : super(type: MediaTaskType.processing);
+}
+
+class BackgroundMediaQueue {
+  BackgroundMediaQueue._();
+  static final instance = BackgroundMediaQueue._();
+
+  static const _channel =
+      MethodChannel('com.neosenth.vihi/media_processing');
+  static const int maxConcurrentUploads = 2;
+  static const int maxConcurrentProcessing = 1;
+  static const int maxRetries = 3;
+  static const List<Duration> _retryDelays = [
+    Duration(seconds: 1),
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+  ];
+
+  final _tasks = <String, MediaTask>{};
+  final _uploadQueue = <String>[];
+  final _processingQueue = <String>[];
+  int _activeUploads = 0;
+  int _activeProcessing = 0;
+  bool _wakeLockHeld = false;
+
+  final _statusController = StreamController<MediaTask>.broadcast();
+  Stream<MediaTask> get statusStream => _statusController.stream;
+
+  final _taskCompleters = <String, Completer<MediaTask>>{};
+
+  int _idCounter = 0;
+  String _nextId(String prefix) => '${prefix}_${++_idCounter}';
+
+  Future<UploadTask> enqueueUpload({
+    required String filePath,
+    required String uploadUrl,
+    required Map<String, String> headers,
+    required int fileSize,
+    String? tag,
+    int? rangeStart,
+    int? rangeEnd,
+  }) async {
+    final task = UploadTask(
+      id: _nextId('upload'),
+      tag: tag,
+      filePath: filePath,
+      uploadUrl: uploadUrl,
+      headers: headers,
+      fileSize: fileSize,
+      rangeStart: rangeStart,
+      rangeEnd: rangeEnd,
+    );
+    _tasks[task.id] = task;
+    _uploadQueue.add(task.id);
+    _taskCompleters[task.id] = Completer<MediaTask>();
+    await _ensureWakeLock();
+    _drainUploadQueue();
+    return task;
+  }
+
+  Future<ProcessingTask> enqueueProcessing({
+    required Future<ProcessingResult> Function(
+      void Function(double progress) onProgress,
+    ) execute,
+    String? tag,
+  }) async {
+    final task = ProcessingTask(
+      id: _nextId('proc'),
+      tag: tag,
+      execute: execute,
+    );
+    _tasks[task.id] = task;
+    _processingQueue.add(task.id);
+    _taskCompleters[task.id] = Completer<MediaTask>();
+    await _ensureWakeLock();
+    _drainProcessingQueue();
+    return task;
+  }
+
+  Future<void> cancel(String taskId) async {
+    final task = _tasks[taskId];
+    if (task == null) return;
+    if (task.status == MediaTaskStatus.queued) {
+      task.status = MediaTaskStatus.cancelled;
+      _uploadQueue.remove(taskId);
+      _processingQueue.remove(taskId);
+      _emit(task);
+      _completeTask(task);
+    }
+  }
+
+  Future<void> cancelByTag(String tag) async {
+    final ids = _tasks.entries
+        .where((e) => e.value.tag == tag)
+        .map((e) => e.key)
+        .toList();
+    for (final id in ids) {
+      await cancel(id);
+    }
+  }
+
+  Stream<MediaTask> watchTask(String taskId) async* {
+    final task = _tasks[taskId];
+    if (task != null) yield task;
+    await for (final update in _statusController.stream) {
+      if (update.id == taskId) {
+        yield update;
+        if (update.status == MediaTaskStatus.completed ||
+            update.status == MediaTaskStatus.failed ||
+            update.status == MediaTaskStatus.cancelled) {
+          break;
+        }
+      }
+    }
+  }
+
+  Future<MediaTask> awaitTask(String taskId) {
+    final completer = _taskCompleters[taskId];
+    if (completer != null) return completer.future;
+    final task = _tasks[taskId];
+    if (task != null) return Future.value(task);
+    return Future.error(StateError('Task $taskId not found'));
+  }
+
+  void onAppPaused() {
+    // Wake lock keeps Dart isolate alive; nothing to do here.
+  }
+
+  void onAppResumed() {
+    final stuckIds = _tasks.entries
+        .where((e) => e.value.status == MediaTaskStatus.active)
+        .map((e) => e.key)
+        .toList();
+
+    for (final id in stuckIds) {
+      // On resume, we can't know how long the task was stuck.
+      // Re-queue active tasks so they restart cleanly.
+      final task = _tasks[id]!;
+      task.status = MediaTaskStatus.queued;
+      task.error = null;
+      if (task.type == MediaTaskType.upload) {
+        _activeUploads = (_activeUploads - 1).clamp(0, maxConcurrentUploads);
+        _uploadQueue.add(id);
+      } else {
+        _activeProcessing =
+            (_activeProcessing - 1).clamp(0, maxConcurrentProcessing);
+        _processingQueue.add(id);
+      }
+      _emit(task);
+    }
+
+    final failedIds = _tasks.entries
+        .where((e) =>
+            e.value.status == MediaTaskStatus.failed &&
+            e.value.attemptCount < maxRetries)
+        .map((e) => e.key)
+        .toList();
+
+    for (final id in failedIds) {
+      final task = _tasks[id]!;
+      task.status = MediaTaskStatus.queued;
+      task.error = null;
+      if (task.type == MediaTaskType.upload) {
+        _uploadQueue.add(id);
+      } else {
+        _processingQueue.add(id);
+      }
+      _emit(task);
+    }
+
+    _drainUploadQueue();
+    _drainProcessingQueue();
+  }
+
+  // --- internal ---
+
+  void _drainUploadQueue() {
+    while (_activeUploads < maxConcurrentUploads && _uploadQueue.isNotEmpty) {
+      final taskId = _uploadQueue.removeAt(0);
+      final task = _tasks[taskId];
+      if (task == null || task.status == MediaTaskStatus.cancelled) continue;
+      _activeUploads++;
+      _runUpload(task as UploadTask);
+    }
+  }
+
+  void _drainProcessingQueue() {
+    while (_activeProcessing < maxConcurrentProcessing &&
+        _processingQueue.isNotEmpty) {
+      final taskId = _processingQueue.removeAt(0);
+      final task = _tasks[taskId];
+      if (task == null || task.status == MediaTaskStatus.cancelled) continue;
+      _activeProcessing++;
+      _runProcessing(task as ProcessingTask);
+    }
+  }
+
+  Future<void> _runUpload(UploadTask task) async {
+    task.status = MediaTaskStatus.active;
+    task.attemptCount++;
+    task.progress = 0.0;
+    task.error = null;
+    _emit(task);
+    _updatePhase('uploading');
+
+    HttpClient? client;
+    try {
+      client = HttpClient();
+      final uri = Uri.parse(task.uploadUrl);
+      final request = await client.putUrl(uri);
+
+      for (final entry in task.headers.entries) {
+        request.headers.set(entry.key, entry.value);
+      }
+
+      final file = File(task.filePath);
+      final int length = task.rangeStart != null && task.rangeEnd != null
+          ? (task.rangeEnd! - task.rangeStart! + 1)
+          : task.fileSize;
+      request.headers.set('Content-Length', length.toString());
+
+      final stream = task.rangeStart != null && task.rangeEnd != null
+          ? file.openRead(task.rangeStart!, task.rangeEnd! + 1)
+          : file.openRead();
+
+      int bytesSent = 0;
+      final progressStream = stream.transform(
+        StreamTransformer<List<int>, List<int>>.fromHandlers(
+          handleData: (data, sink) {
+            sink.add(data);
+            bytesSent += data.length;
+            final p = length > 0 ? bytesSent / length : 0.0;
+            task.progress = p.clamp(0.0, 1.0);
+            _emit(task);
+          },
+        ),
+      );
+
+      await request.addStream(progressStream);
+      final response = await request.close();
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        task.etag = response.headers.value('etag');
+        task.status = MediaTaskStatus.completed;
+        task.progress = 1.0;
+        _emit(task);
+        _completeTask(task);
+      } else {
+        final body = await response.transform(systemEncoding.decoder).join();
+        throw HttpException(
+          'Upload failed: ${response.statusCode} $body',
+          uri: uri,
+        );
+      }
+    } catch (e) {
+      task.error = e.toString();
+      if (task.attemptCount < maxRetries) {
+        task.status = MediaTaskStatus.queued;
+        _emit(task);
+        final delay = _retryDelays[
+            (task.attemptCount - 1).clamp(0, _retryDelays.length - 1)];
+        await Future.delayed(delay);
+        _uploadQueue.insert(0, task.id);
+      } else {
+        task.status = MediaTaskStatus.failed;
+        _emit(task);
+        _completeTask(task);
+      }
+    } finally {
+      client?.close(force: true);
+      _activeUploads--;
+      _drainUploadQueue();
+      _releaseWakeLockIfIdle();
+    }
+  }
+
+  Future<void> _runProcessing(ProcessingTask task) async {
+    task.status = MediaTaskStatus.active;
+    task.attemptCount++;
+    task.progress = 0.0;
+    task.error = null;
+    _emit(task);
+    _updatePhase('compressing');
+
+    try {
+      final result = await task.execute((progress) {
+        task.progress = progress.clamp(0.0, 1.0);
+        _emit(task);
+      });
+
+      if (result.error != null) {
+        throw Exception(result.error);
+      }
+
+      task.status = MediaTaskStatus.completed;
+      task.progress = 1.0;
+      _emit(task);
+      _completeTask(task);
+    } catch (e) {
+      task.error = e.toString();
+      if (task.attemptCount < maxRetries) {
+        task.status = MediaTaskStatus.queued;
+        _emit(task);
+        final delay = _retryDelays[
+            (task.attemptCount - 1).clamp(0, _retryDelays.length - 1)];
+        await Future.delayed(delay);
+        _processingQueue.insert(0, task.id);
+      } else {
+        task.status = MediaTaskStatus.failed;
+        _emit(task);
+        _completeTask(task);
+      }
+    } finally {
+      _activeProcessing--;
+      _drainProcessingQueue();
+      _releaseWakeLockIfIdle();
+    }
+  }
+
+  void _emit(MediaTask task) {
+    if (!_statusController.isClosed) {
+      _statusController.add(task);
+    }
+  }
+
+  void _completeTask(MediaTask task) {
+    final completer = _taskCompleters.remove(task.id);
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(task);
+    }
+  }
+
+  Future<void> _ensureWakeLock() async {
+    if (_wakeLockHeld) return;
+    try {
+      await _channel.invokeMethod('acquireWakeLock', {'phase': 'uploading'});
+      _wakeLockHeld = true;
+    } catch (e) {
+      debugPrint('BackgroundMediaQueue: failed to acquire wake lock: $e');
+    }
+  }
+
+  Future<void> _releaseWakeLockIfIdle() async {
+    if (!_wakeLockHeld) return;
+    final hasActive = _tasks.values.any(
+      (t) =>
+          t.status == MediaTaskStatus.active ||
+          t.status == MediaTaskStatus.queued,
+    );
+    if (!hasActive) {
+      try {
+        await _channel.invokeMethod('releaseWakeLock');
+        _wakeLockHeld = false;
+      } catch (e) {
+        debugPrint('BackgroundMediaQueue: failed to release wake lock: $e');
+      }
+      // Prune completed/failed/cancelled tasks to avoid memory leak
+      _tasks.removeWhere((_, t) =>
+          t.status == MediaTaskStatus.completed ||
+          t.status == MediaTaskStatus.failed ||
+          t.status == MediaTaskStatus.cancelled);
+    }
+  }
+
+  void _updatePhase(String phase) {
+    try {
+      _channel.invokeMethod('updatePhase', {'phase': phase});
+    } catch (_) {}
+  }
+}

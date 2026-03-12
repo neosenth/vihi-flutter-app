@@ -9,7 +9,9 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import 'media_preview_screen.dart';
-import '../widgets/chat_media_picker.dart';
+
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 
 class CameraScreen extends StatefulWidget {
   final bool isAddingMore;
@@ -516,35 +518,19 @@ class _CameraScreenState extends State<CameraScreen>
                       else
                         _circleButton(
                           onTap: () async {
-                            final List<XFile>? picked =
-                                await showModalBottomSheet<List<XFile>>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  useSafeArea: true,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (context) => ChatMediaPicker(
-                                    skipPreview: true,
-                                    showCameraTile: false,
-                                    onSend:
-                                        (
-                                          assets,
-                                          caption,
-                                          isHd,
-                                          captions,
-                                          vThumbs,
-                                        ) {
-                                          Navigator.pop(
-                                            context,
-                                            assets.cast<XFile>(),
-                                          );
-                                        },
-                                    onCancel: () => Navigator.pop(context),
-                                  ),
-                                );
-                            if (picked != null &&
-                                picked.isNotEmpty &&
+                            final result = await MediaPickerBottomSheet.show(
+                              context,
+                              config: MediaPickerConfig(
+                                mode: MediaPickerMode.attachments,
+                                maxSelection: 30,
+                                showCameraTile: false,
+                                skipPreview: true,
+                              ),
+                            );
+                            if (result != null &&
+                                result.files.isNotEmpty &&
                                 mounted) {
-                              _navigateToPreview(picked);
+                              _navigateToPreview(result.files);
                             }
                           },
                           icon: Iconsax.gallery_copy,
