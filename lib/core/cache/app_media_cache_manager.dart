@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:media_kit/media_kit.dart';
 
 import '../network/media_cdn_config.dart';
 import 'app_media_cache_config.dart';
@@ -67,6 +68,21 @@ class AuthenticatedFileService extends HttpFileService {
     }
     return super.get(url, headers: merged.isEmpty ? null : merged);
   }
+}
+
+/// Creates a [Media] for HLS playback with auth headers when needed.
+///
+/// When the URL is for an allowed media CDN and [MediaTokenAccessor.currentToken]
+/// is set, adds `Cookie: vihi_media_token=...` so media_kit can authenticate
+/// without token in the URL (auth via Set-Cookie from GetPlaybackURLs).
+Media mediaForHlsPlayback(String url) {
+  final uri = Uri.tryParse(url);
+  final isCdn = uri != null && isAllowedMediaCdnHost(uri.host);
+  final token = MediaTokenAccessor.currentToken;
+  if (isCdn && token != null && token.isNotEmpty) {
+    return Media(url, httpHeaders: {'Cookie': 'vihi_media_token=$token'});
+  }
+  return Media(url);
 }
 
 /// App-wide cache manager for all media (images, thumbnails, downloaded files).

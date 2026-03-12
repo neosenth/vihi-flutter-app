@@ -51,8 +51,10 @@ import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 import '../widgets/dialogs/verification_dialog.dart';
-import '../widgets/chat_media_picker.dart';
-import 'package:photo_manager/photo_manager.dart';
+
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
+import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_providers.dart';
 import '../providers/in_app_chat_notification_provider.dart';
@@ -1175,7 +1177,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
 
-    List<dynamic> assets = [];
+    List<XFile> assets = [];
     String caption = '';
     List<String>? captions;
     Map<int, String>? videoThumbnails;
@@ -1186,47 +1188,35 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         _showAttributes = false;
       });
 
-      final result =
-          await showModalBottomSheet<
-            ({
-              List<dynamic> assets,
-              String caption,
-              bool isHd,
-              List<String>? captions,
-              Map<int, String>? videoThumbnails,
-            })
-          >(
-            context: context,
-            isScrollControlled: true,
-            useRootNavigator: true,
-            builder: (context) => ChatMediaPicker(
-              onSend: (a, c, hd, caps, vThumbs) {
-                debugPrint('[ChatScreen] Picker onSend: ${a.length} assets');
-                Navigator.of(context).pop((
-                  assets: a,
-                  caption: c,
-                  isHd: hd,
-                  captions: caps,
-                  videoThumbnails: vThumbs,
-                ));
-              },
-              onCancel: () {
-                debugPrint('[ChatScreen] Picker onCancel');
-                Navigator.of(context).pop();
-              },
-            ),
-          );
-      debugPrint(
-        '[ChatScreen] showModalBottomSheet ChatMediaPicker result: $result',
+      final result = await MediaPickerBottomSheet.show(
+        context,
+        config: MediaPickerConfig.chat(
+          onNavigateToPreview: (files) async {
+            final r = await context.push(
+              AppRoutes.mediaPreview,
+              extra: {'files': files, 'source': MediaPreviewSource.gallery},
+            );
+            if (r == null || r is! Map) return null;
+            final resultFiles = (r['files'] as List?)?.cast<XFile>() ?? [];
+            final resultCaptions = (r['captions'] as List?)?.cast<String>();
+            final resultThumbs = r['videoThumbnails'] as Map<int, String>?;
+            return MediaPickerPreviewResult(
+              files: resultFiles,
+              caption: r['caption'] as String? ?? '',
+              captions: resultCaptions,
+              videoThumbnails: resultThumbs,
+            );
+          },
+        ),
       );
 
       setState(() => _isPickerOpen = false);
 
-      if (result == null || result.assets.isEmpty) {
+      if (result == null || result.files.isEmpty) {
         return;
       }
 
-      assets = result.assets;
+      assets = result.files;
       caption = result.caption;
       captions = result.captions;
       videoThumbnails = result.videoThumbnails;
@@ -1251,31 +1241,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     for (int i = 0; i < assets.length; i++) {
       if (!mounted) break;
-      final asset = assets[i];
-      File? file;
-      bool isVideo = false;
-
-      if (asset is AssetEntity) {
-        file = await asset.file;
-        isVideo = asset.type == AssetType.video;
-      } else if (asset is XFile) {
-        file = File(asset.path);
-        // Basic extension sniffing
-        final ext = asset.path.toLowerCase();
-        isVideo =
-            ext.endsWith('.mp4') ||
-            ext.endsWith('.mov') ||
-            ext.endsWith('.avi');
-      } else if (asset is File) {
-        file = asset;
-        final ext = asset.path.toLowerCase();
-        isVideo =
-            ext.endsWith('.mp4') ||
-            ext.endsWith('.mov') ||
-            ext.endsWith('.avi');
-      }
-
-      if (file == null) continue;
+      final xFile = assets[i];
+      final path = xFile.path;
+      if (path.isEmpty) continue;
+      final file = File(path);
+      final pathExt = path.toLowerCase();
+      final isVideo =
+          pathExt.endsWith('.mp4') ||
+          pathExt.endsWith('.mov') ||
+          pathExt.endsWith('.avi');
 
       final mimeType = isVideo ? 'video/mp4' : 'image/jpeg';
       final ext = isVideo ? '.mp4' : '.jpg';

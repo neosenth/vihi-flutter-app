@@ -120,7 +120,12 @@ class _ExportAndAnalysisProgressScreenState
     unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
     ref.read(videoExportProvider.notifier).reset();
     if (!mounted) return;
-    context.pop();
+    // Use context.go to return to editor; context.pop can empty the stack
+    // when we arrived via context.go(exportAndAnalysisProgress).
+    context.go(
+      AppRoutes.editPost,
+      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+    );
   }
 
   Future<void> _retryAiAnalysis() async {

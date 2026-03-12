@@ -13,8 +13,9 @@ import 'package:pro_video_editor/pro_video_editor.dart' as pve;
 import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
-import '../widgets/chat_media_picker.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/background_media_queue.dart';
 
@@ -1371,23 +1372,15 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         break;
 
       case MediaPreviewSource.gallery:
-        final picked = await showModalBottomSheet<List<XFile>>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) => ChatMediaPicker(
+        final result = await MediaPickerBottomSheet.show(
+          context,
+          config: MediaPickerConfig.chat(
             skipPreview: true,
             initialSelectedPaths: _files.map((f) => f.path).toList(),
-            onSend: (assets, caption, isHd, captions, videoThumbnails) {
-              final files = assets.cast<XFile>();
-              Navigator.pop(context, files);
-            },
-            onCancel: () => Navigator.pop(context),
           ),
         );
-        if (picked != null) {
-          newPicked = picked;
+        if (result != null && result.files.isNotEmpty) {
+          newPicked = result.files;
         }
         break;
 

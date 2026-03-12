@@ -468,7 +468,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         .read(createPostDraftProvider.notifier)
         .cleanupMediaOutputsButKeepDetails();
     if (!mounted) return;
-    Navigator.of(context).pop();
+    context.pop();
   }
 
   void _doneFromDescription() {
