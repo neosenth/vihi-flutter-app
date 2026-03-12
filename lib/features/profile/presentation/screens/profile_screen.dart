@@ -20,6 +20,7 @@ import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 import '../widgets/profile_videos_grid.dart';
+import '../widgets/share_profile_bottom_sheet.dart';
 
 String _formatCount(int n) {
   if (n >= 1000000) {
@@ -385,7 +386,13 @@ class _OwnProfileContent extends StatelessWidget {
                     child: SizedBox(
                       height: 34,
                       child: OutlinedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          ShareProfileBottomSheet.show(
+                            context,
+                            userId: user.id,
+                            username: user.username,
+                          );
+                        },
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFFE9ECEF),
                           side: BorderSide.none,
@@ -893,7 +900,13 @@ class _ViewerProfileContent extends StatelessWidget {
                     label: context.l10n.shareProfile,
                     onTap: () {
                       Navigator.of(ctx).pop();
-                      // TODO: Implement share profile flow.
+                      ShareProfileBottomSheet.show(
+                        context,
+                        userId: profile.userId,
+                        username: profile.username.isNotEmpty
+                            ? profile.username
+                            : profile.displayName,
+                      );
                     },
                   ),
                 ],
