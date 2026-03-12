@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_cache_server/video_cache_server.dart';
 
+import 'app_media_cache_manager.dart';
+
 /// Process-wide HLS proxy cache. Persists manifests/segments to disk.
 class HlsProxyCache {
   HlsProxyCache._();
@@ -29,6 +31,12 @@ class HlsProxyCache {
         cacheDir: cacheDir.path,
         maxCacheSize: 1024 * 1024 * 1024, // 1GB
       ).start();
+      _server!.requestHeaderInterceptor = (headers) {
+        final token = MediaTokenAccessor.currentToken;
+        if (token != null && token.isNotEmpty) {
+          headers['Cookie'] = 'vihi_media_token=$token';
+        }
+      };
       _started = true;
       if (kDebugMode) {
         debugPrint('[HlsProxyCache] started at ${cacheDir.path}');

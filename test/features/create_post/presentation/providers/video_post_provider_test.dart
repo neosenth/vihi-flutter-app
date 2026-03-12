@@ -68,7 +68,6 @@ class _ReadyPlaybackVideoRepository extends VideoRepository {
       videov1.GetPlaybackURLsResponse(
         hlsUrl: 'https://media.vihi.neosenth.com/hls/$videoId/master.m3u8',
         thumbnailUrl: 'https://media.vihi.neosenth.com/hls/$videoId/thumb.jpg',
-        vttUrl: 'https://media.vihi.neosenth.com/hls/$videoId/preview.vtt',
       ),
     );
   }

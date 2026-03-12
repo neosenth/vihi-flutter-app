@@ -1,17 +1,16 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
@@ -316,10 +315,8 @@ class _UserTile extends StatelessWidget {
           border: Border.all(color: AppColors.border, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
-        child: CachedNetworkImage(
-          imageUrl: avatarUrl,
-          cacheKey: mediaCacheKey(avatarUrl),
-          cacheManager: AppMediaCacheManager.instance,
+        child: VihiImage(
+          url: avatarUrl,
           fit: BoxFit.cover,
           placeholder: (_, _) => const Icon(
             Iconsax.user_copy,
@@ -380,14 +377,12 @@ class _VideoTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: thumbUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: thumbUrl,
-                      cacheKey: mediaCacheKey(thumbUrl),
-                      cacheManager: AppMediaCacheManager.instance,
+                  ? VihiImage(
+                      url: thumbUrl,
                       width: 80,
                       height: 80,
                       fit: BoxFit.cover,
-                      placeholder: (_, url) => Container(
+                      placeholder: (_, _) => Container(
                         width: 80,
                         height: 80,
                         color: AppColors.backgroundSecondary,

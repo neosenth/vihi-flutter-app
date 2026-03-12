@@ -2,13 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-import 'package:pro_video_editor/pro_video_editor.dart' as pve;
+import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
@@ -16,13 +15,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/video_post_provider.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
@@ -30,6 +29,7 @@ import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/post_location.dart';
 import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
+import '../../../video_editor/data/native_export_config.dart';
 import '../widgets/post_input_widgets.dart';
 import '../widgets/urgency_selection_widgets.dart';
 
@@ -74,7 +74,29 @@ class NewPostScreen extends ConsumerStatefulWidget {
 }
 
 class _NewPostScreenState extends ConsumerState<NewPostScreen> {
-  static const _aiFlowFlagKey = 'AI_JOB_POST_FLOW_ENABLED';
+  /// Sanitizes hashtags for API: only alphanumeric, underscore, hyphen allowed.
+  /// Replaces spaces with underscores and strips invalid characters.
+  static List<String> _sanitizeHashtagsForApi(List<String> tags) {
+    const maxLength = 50;
+    final seen = <String>{};
+    final result = <String>[];
+    for (final raw in tags) {
+      final sanitized = raw
+          .replaceAll(RegExp(r'[^a-zA-Z0-9_\s-]'), '')
+          .replaceAll(RegExp(r'\s+'), '_')
+          .replaceAll(RegExp(r'_+'), '_')
+          .trim()
+          .replaceAll(RegExp(r'^_+|_+$'), '')
+          .toLowerCase();
+      if (sanitized.length >= 1 &&
+          sanitized.length <= maxLength &&
+          !seen.contains(sanitized)) {
+        seen.add(sanitized);
+        result.add(sanitized);
+      }
+    }
+    return result;
+  }
 
   late final MentionTextEditingController _descriptionController;
   final TextEditingController _titleController = TextEditingController();
@@ -100,7 +122,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   // Job post fields
   String _selectedUrgency = ''; // 'urgent', 'high_priority', or 'custom'
-  bool _isGeneratingDescription = false;
   bool _allowPop = false;
   bool _autoLocationAttempted = false;
   bool _locationPromptShown = false;
@@ -118,18 +139,26 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (!goBack || !mounted) return;
       // Cleanup deletes all exported/partial files and thumbnails, then resets
       // export (stops any running export immediately).
+      ref.read(aiPostAnalysisProvider.notifier).cancel();
+      unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
+      ref.read(videoExportProvider.notifier).reset();
       await ref
           .read(createPostDraftProvider.notifier)
           .cleanupMediaOutputsButKeepDetails();
       if (!mounted) return;
       setState(() => _allowPop = true);
-      Navigator.of(context).pop();
+      // Use context.go to navigate back to editor; Navigator.pop can empty the
+      // go_router stack and crash when coming from pushReplacement.
+      context.go(
+        AppRoutes.editPost,
+        extra: {'asset': widget.asset!, 'isTask': widget.isTask},
+      );
       return;
     }
     // Submit step: allow pop without confirmation.
     setState(() => _allowPop = true);
     if (!mounted) return;
-    Navigator.of(context).pop();
+    context.pop();
   }
 
   Future<bool> _showBackToEditorConfirmation() async {
@@ -174,6 +203,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (widget.isDescriptionFirstMode) {
       final goBack = await _showBackToEditorConfirmation();
       if (!goBack || !mounted) return;
+      ref.read(aiPostAnalysisProvider.notifier).cancel();
+      unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
+      ref.read(videoExportProvider.notifier).reset();
       await ref
           .read(createPostDraftProvider.notifier)
           .cleanupMediaOutputsButKeepDetails();
@@ -220,10 +252,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         _locationController.text = draft.location!.placeName;
       } else if (_locationController.text.isEmpty &&
           draft.locationText.isNotEmpty) {
-        // Backwards compatibility with older drafts.
         _locationController.text = draft.locationText;
       }
       unawaited(_autoSelectCurrentLocationIfNeeded());
+      _startFinalExportIfNeeded(draft);
     });
   }
 
@@ -252,13 +284,33 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     });
   }
 
-  bool get _aiFlowEnabled {
-    final value = (dotenv.env[_aiFlowFlagKey] ?? '').trim().toLowerCase();
-    return value == '1' || value == 'true' || value == 'yes';
-  }
-
   void _markEdited(String field) {
     _editedFields.add(field);
+  }
+
+  /// Kicks off the 1080p final export if the composition is available in draft
+  /// and no export is already running or complete.
+  ///
+  /// For **normal posts** this is the only export (triggered here on entry).
+  /// For **job posts** the 1080p export was already started on the progress
+  /// screen; this method detects that and does nothing.
+  void _startFinalExportIfNeeded(CreatePostDraftState draft) {
+    final export = ref.read(videoExportProvider);
+    // Already exporting or already have a result — nothing to do.
+    if (export.isExporting || export.processedFile != null) return;
+
+    final composition = draft.composition;
+    if (composition == null || !composition.hasSegments) return;
+
+    unawaited(
+      ref
+          .read(videoExportProvider.notifier)
+          .startNativeExport(
+            composition: composition,
+            config: const NativeExportConfig.ultra(),
+            overlayPngPath: draft.overlayPngPath,
+          ),
+    );
   }
 
   Future<void> _animateAiAutofill(AiPostAnalysisData data) async {
@@ -549,55 +601,22 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     );
   }
 
-  // AI Description Generation
-  void _generateAIDescription() async {
-    final ai = ref.read(aiPostAnalysisProvider);
-    if (widget.isTask &&
-        _aiFlowEnabled &&
-        ai.phase == AiAnalysisPhase.succeeded &&
-        ai.data != null) {
-      await _animateAiAutofill(ai.data!);
-      return;
-    }
-
-    setState(() {
-      _isGeneratingDescription = true;
-    });
-
-    // Simulate AI generation (replace with actual AI API call)
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      setState(() {
-        // Mock AI-generated content
-        _descriptionController.text =
-            'My sink is broken and causing leak due to which whole floor is getting wet.';
-        _estimatedAmountController.text = '500';
-        _selectedUrgency = 'urgent';
-        _isGeneratingDescription = false;
-      });
-    }
-  }
-
   /// When export completes, replace the preview thumbnail with a frame from the
   /// exported (edited) video so the description page shows the user's edits.
   Future<void> _replacePreviewWithEditedThumbnail(File processedFile) async {
     if (!processedFile.existsSync()) return;
     try {
-      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
-        pve.ThumbnailConfigs(
-          video: pve.EditorVideo.file(processedFile),
-          outputSize: const Size(180, 320),
-          timestamps: [Duration.zero],
-        ),
-      );
-      if (thumbs.isEmpty || !mounted) return;
       final dir = await getTemporaryDirectory();
-      final path =
-          '${dir.path}/preview_edited_${DateTime.now().millisecondsSinceEpoch}.png';
-      final file = File(path);
-      await file.writeAsBytes(thumbs.first);
-      if (!mounted) return;
+      final thumbPath = await VideoThumbnail.thumbnailFile(
+        video: processedFile.path,
+        thumbnailPath: dir.path,
+        imageFormat: ImageFormat.PNG,
+        maxWidth: 180,
+        quality: 80,
+      );
+      if (thumbPath == null || !mounted) return;
+      final file = File(thumbPath);
+      if (!file.existsSync()) return;
       ref.read(createPostDraftProvider.notifier).setPreviewThumbnailFile(file);
       if (mounted) setState(() {});
     } catch (_) {
@@ -611,6 +630,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final authState = ref.watch(authStateProvider).value;
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
+    final isExporting = ref.watch(videoExportProvider).isExporting;
     final isDescriptionFirst = widget.isDescriptionFirstMode;
     final aiState = ref.watch(aiPostAnalysisProvider);
 
@@ -625,7 +645,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       });
     }
 
-    if (isDescriptionFirst && widget.isTask && _aiFlowEnabled) {
+    if (isDescriptionFirst && widget.isTask) {
       ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
         if (!mounted) return;
         if (next.phase == AiAnalysisPhase.succeeded && next.data != null) {
@@ -641,6 +661,17 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ).showSnackBar(SnackBar(content: Text(next.warning!)));
         }
       });
+      // ref.listen only fires on changes; when navigating with already-succeeded
+      // state, trigger autofill on first build.
+      if (aiState.phase == AiAnalysisPhase.succeeded &&
+          aiState.data != null &&
+          !_aiFillStarted) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_aiFillStarted) {
+            unawaited(_animateAiAutofill(aiState.data!));
+          }
+        });
+      }
     }
 
     return PopScope(
@@ -678,7 +709,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                 ),
                 child: Column(
                   children: [
-                    if (isDescriptionFirst && widget.isTask && _aiFlowEnabled)
+                    if (isDescriptionFirst && widget.isTask)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Container(
@@ -838,14 +869,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                                 .video!
                                                 .thumbnailUrl
                                                 .isNotEmpty)
-                                          CachedNetworkImage(
-                                            imageUrl:
-                                                widget.video!.thumbnailUrl,
-                                            cacheKey: mediaCacheKey(
-                                              widget.video!.thumbnailUrl,
-                                            ),
-                                            cacheManager:
-                                                AppMediaCacheManager.instance,
+                                          VihiImage(
+                                            url: widget.video!.thumbnailUrl,
                                             fit: BoxFit.contain,
                                           )
                                         else if (widget.asset != null)
@@ -1018,93 +1043,23 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // Description with pencil icon
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Description Field
-                        CompositedTransformTarget(
-                          link: _layerLink,
-                          child: VihiTextField(
-                            controller: _descriptionController,
-                            focusNode: _descriptionFocusNode,
-                            maxLines: 4,
-                            enabled: !isUploading,
-                            decoration: VihiInputDecorations.standard(
-                              context,
-                              labelText: widget.isTask
-                                  ? 'Description'
-                                  : 'Description',
-                              hintText: 'Description',
-                              alignLabelWithHint: true,
-                            ),
-                          ),
+                    // Description
+                    CompositedTransformTarget(
+                      link: _layerLink,
+                      child: VihiTextField(
+                        controller: _descriptionController,
+                        focusNode: _descriptionFocusNode,
+                        maxLines: 4,
+                        enabled: !isUploading,
+                        decoration: VihiInputDecorations.standard(
+                          context,
+                          labelText: widget.isTask
+                              ? 'Description'
+                              : 'Description',
+                          hintText: 'Description',
+                          alignLabelWithHint: true,
                         ),
-
-                        // AI Generation Pill (top-right)
-                        Positioned(
-                          top: -20,
-                          right: 0,
-                          child: GestureDetector(
-                            onTap: _generateAIDescription,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFFF44336),
-                                    Color(0xFF673AB7),
-                                  ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.2),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _isGeneratingDescription
-                                      ? const SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                  Colors.white,
-                                                ),
-                                          ),
-                                        )
-                                      : const Text(
-                                          'Generating description',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                  const SizedBox(width: 8),
-                                  const Icon(
-                                    Iconsax.edit_copy,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
 
                     const SizedBox(height: 16),
@@ -1124,7 +1079,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Estimated Amount (Only for Task Posts)
+                    // Estimated Amount (Only for Job Posts)
                     if (widget.isTask) ...[
                       VihiTextField(
                         controller: _estimatedAmountController,
@@ -1284,7 +1239,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       child: SizedBox(
                         height: 56,
                         child: ElevatedButton(
-                          onPressed: isUploading
+                          onPressed: isUploading || isExporting
                               ? null
                               : () => _handlePost(authState?.username ?? ''),
                           style: ElevatedButton.styleFrom(
@@ -1297,6 +1252,29 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           child: isUploading
                               ? const CircularProgressIndicator(
                                   color: Colors.white,
+                                )
+                              : isExporting
+                              ? const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white70,
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Exporting…',
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 )
                               : const Text(
                                   'Post',
@@ -1347,7 +1325,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
 
-    // Extract hashtags locally
+    // Extract hashtags locally and sanitize for API (alphanumeric, underscore, hyphen only)
     final regex = RegExp(r'\#\w+');
     final matches = regex.allMatches(description);
     final hashtags = matches
@@ -1361,7 +1339,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         .where((s) => s.isNotEmpty)
         .toSet()
         .toList(growable: false);
-    final allTags = {...hashtags, ...manualTags}.toList(growable: false);
+    final allTags = _sanitizeHashtagsForApi([...hashtags, ...manualTags]);
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
@@ -1420,6 +1398,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               ? _estimatedAmountController.text.trim()
               : null,
           urgency: widget.isTask ? _selectedUrgency : null,
+          estimatedDuration: widget.isTask
+              ? _estimatedDurationController.text.trim()
+              : null,
           isJob: widget.isTask,
         );
 

@@ -1,17 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../../../feed/domain/feed_video.dart';
-import '../../../feed/presentation/vtt/vtt_thumbnail_index.dart';
 import '../controllers/video_player_pool.dart';
 
-/// Scrub preview size: 9:16 (portrait) aspect ratio.
-const double _kPreviewWidth = 90;
-const double _kPreviewHeight = _kPreviewWidth * 16 / 9; // 160
-
-/// TikTok-style bottom progress line. Synced with playback, scrubable (drag to seek),
-/// shows VTT/sprite preview while scrubbing; line thickens and red dot appears when scrubbing.
+/// TikTok-style bottom progress line. Synced with playback and scrubable (drag to seek).
+/// VTT/sprite preview has been intentionally removed.
 class VideoScrubber extends StatefulWidget {
   const VideoScrubber({
     super.key,
@@ -23,7 +16,7 @@ class VideoScrubber extends StatefulWidget {
   final VideoPlayerPool pool;
   final FeedVideo video;
 
-  /// When false, no bottom padding is added so the scrubber sticks to a bottom element (e.g. comment bar).
+  /// When false, no bottom padding is added so the scrubber sticks to a bottom element.
   final bool includeBottomSafeAreaPadding;
 
   @override
@@ -33,48 +26,9 @@ class VideoScrubber extends StatefulWidget {
 class _VideoScrubberState extends State<VideoScrubber> {
   bool _isScrubbing = false;
   Duration? _scrubPosition;
-  VttThumbnailIndex? _vttIndex;
-  String? _loadedVttVideoId;
   static const double _barHeightNormal = 3;
   static const double _barHeightScrubbing = 6;
   static const double _redDotRadius = 5;
-  static const double _previewBottomMargin = 10;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadVttIfNeeded();
-  }
-
-  @override
-  void didUpdateWidget(VideoScrubber oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.video.id != widget.video.id) {
-      _isScrubbing = false;
-      _scrubPosition = null;
-    }
-    _loadVttIfNeeded();
-  }
-
-  Future<void> _loadVttIfNeeded() async {
-    if (!widget.video.hasVttPreview || widget.video.vttUrl == null) return;
-    if (_loadedVttVideoId == widget.video.id && _vttIndex != null) return;
-    final index = VttThumbnailIndex(
-      baseUrl: widget.video.vttUrl!.contains('/')
-          ? widget.video.vttUrl!.substring(
-              0,
-              widget.video.vttUrl!.lastIndexOf('/') + 1,
-            )
-          : null,
-    );
-    final ok = await index.load(widget.video.vttUrl!);
-    if (mounted && ok) {
-      setState(() {
-        _vttIndex = index;
-        _loadedVttVideoId = widget.video.id;
-      });
-    }
-  }
 
   void _onDragStart(DragStartDetails details, double barWidth) {
     if (barWidth <= 0) return;
@@ -177,7 +131,7 @@ class _VideoScrubberState extends State<VideoScrubber> {
                         ],
                       ),
                     ),
-                    if (_isScrubbing && barWidth > 0) ...[
+                    if (_isScrubbing && barWidth > 0)
                       Positioned(
                         left:
                             (progress * barWidth).clamp(
@@ -202,10 +156,6 @@ class _VideoScrubberState extends State<VideoScrubber> {
                           ),
                         ),
                       ),
-                      if (_vttIndex != null && _scrubPosition != null) ...[
-                        _buildPreviewOverlay(progress, barWidth, barHeight),
-                      ],
-                    ],
                   ],
                 ),
               );
@@ -215,164 +165,4 @@ class _VideoScrubberState extends State<VideoScrubber> {
       },
     );
   }
-
-  Widget _buildPreviewOverlay(
-    double progress,
-    double barWidth,
-    double barHeight,
-  ) {
-    final cue = _vttIndex!.getCueForPosition(_scrubPosition!);
-    if (cue == null) return const SizedBox.shrink();
-
-    double left = (progress * barWidth) - (_kPreviewWidth / 2);
-    left = left.clamp(0, barWidth - _kPreviewWidth);
-
-    return Positioned(
-      left: left,
-      bottom: barHeight + _previewBottomMargin,
-      width: _kPreviewWidth,
-      height: _kPreviewHeight,
-      child: Material(
-        elevation: 4,
-        borderRadius: BorderRadius.circular(6),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: _VttThumbnailImage(cue: cue),
-        ),
-      ),
-    );
-  }
-}
-
-/// Displays a single VTT cue: full image or sprite region (xywh).
-class _VttThumbnailImage extends StatefulWidget {
-  const _VttThumbnailImage({required this.cue});
-
-  final VttCue cue;
-
-  @override
-  State<_VttThumbnailImage> createState() => _VttThumbnailImageState();
-}
-
-class _VttThumbnailImageState extends State<_VttThumbnailImage> {
-  ui.Image? _image;
-  ImageStream? _imageStream;
-  ImageStreamListener? _streamListener;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadImage();
-  }
-
-  @override
-  void didUpdateWidget(_VttThumbnailImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.cue.imageUrl != widget.cue.imageUrl ||
-        oldWidget.cue.x != widget.cue.x ||
-        oldWidget.cue.y != widget.cue.y ||
-        oldWidget.cue.w != widget.cue.w ||
-        oldWidget.cue.h != widget.cue.h) {
-      _removeListener();
-      _image = null;
-      _loadImage();
-    }
-  }
-
-  void _removeListener() {
-    if (_imageStream != null && _streamListener != null) {
-      _imageStream!.removeListener(_streamListener!);
-      _imageStream = null;
-      _streamListener = null;
-    }
-  }
-
-  void _loadImage() {
-    final provider = NetworkImage(widget.cue.imageUrl);
-    final stream = provider.resolve(const ImageConfiguration());
-    final listener = ImageStreamListener((ImageInfo info, bool _) {
-      if (mounted) {
-        setState(() => _image = info.image);
-      }
-    });
-    stream.addListener(listener);
-    _imageStream = stream;
-    _streamListener = listener;
-  }
-
-  @override
-  void dispose() {
-    _removeListener();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_image == null) {
-      return Container(
-        color: Colors.black87,
-        child: const Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.white54,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (widget.cue.hasSprite) {
-      return SizedBox(
-        width: _kPreviewWidth,
-        height: _kPreviewHeight,
-        child: CustomPaint(
-          painter: _SpritePainter(image: _image!, cue: widget.cue),
-        ),
-      );
-    }
-
-    return Image.network(
-      widget.cue.imageUrl,
-      fit: BoxFit.cover,
-      width: _kPreviewWidth,
-      height: _kPreviewHeight,
-      errorBuilder: (_, _, _) => Container(
-        color: Colors.black87,
-        child: const Center(
-          child: Icon(Icons.broken_image, color: Colors.white54),
-        ),
-      ),
-    );
-  }
-}
-
-class _SpritePainter extends CustomPainter {
-  _SpritePainter({required this.image, required this.cue});
-
-  final ui.Image image;
-  final VttCue cue;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (cue.w <= 0 || cue.h <= 0) return;
-    final srcRect = Rect.fromLTWH(
-      cue.x.toDouble(),
-      cue.y.toDouble(),
-      cue.w.toDouble(),
-      cue.h.toDouble(),
-    );
-    final dstRect = Rect.fromLTWH(0, 0, size.width, size.height);
-    canvas.drawImageRect(image, srcRect, dstRect, Paint());
-  }
-
-  @override
-  bool shouldRepaint(_SpritePainter old) =>
-      old.image != image ||
-      old.cue.x != cue.x ||
-      old.cue.y != cue.y ||
-      old.cue.w != cue.w ||
-      old.cue.h != cue.h;
 }

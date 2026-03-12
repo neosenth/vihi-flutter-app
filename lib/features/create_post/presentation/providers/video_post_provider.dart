@@ -101,6 +101,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     bool isJob = false,
   }) async {
     state = state.copyWith(
@@ -131,6 +132,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         mentions: mentions,
         estimatedAmount: estimatedAmount,
         urgency: urgency,
+        estimatedDuration: estimatedDuration,
         isJob: isJob,
       );
     } catch (e) {
@@ -155,6 +157,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     bool isJob = false,
   }) async {
     if (latitude == null || longitude == null) {
@@ -259,6 +262,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
           urgency: urgency,
+          estimatedDuration: estimatedDuration,
           locationName: locationName,
           latitude: latitude,
           longitude: longitude,
@@ -334,6 +338,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? hashtags,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     String? locationName,
     required double latitude,
     required double longitude,
@@ -368,6 +373,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         locationLat: latitude,
         locationLng: longitude,
         locationName: locationName ?? '',
+        estimatedDuration: estimatedDuration,
       );
       if (createResult.isSuccess) return true;
       if (i == _maxRetries - 1) {
@@ -412,11 +418,21 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     required VideoRepository repository,
     required String videoId,
   }) async {
-    final deadline = DateTime.now().add(_maxReadyWait);
+    var deadline = DateTime.now().add(_maxReadyWait);
     var delay = _initialReadyPollDelay;
+    var lastActiveTime = DateTime.now();
 
     while (DateTime.now().isBefore(deadline)) {
       await Future.delayed(delay);
+
+      // Extend deadline if app was backgrounded: don't count background time.
+      final now = DateTime.now();
+      final elapsed = now.difference(lastActiveTime);
+      if (elapsed > delay + const Duration(seconds: 5)) {
+        final backgroundDuration = elapsed - delay;
+        deadline = deadline.add(backgroundDuration);
+      }
+      lastActiveTime = now;
 
       final statusResult = await repository.getVideo(videoId);
       if (!statusResult.isSuccess || statusResult.data == null) {

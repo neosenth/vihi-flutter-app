@@ -8,7 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:pro_video_editor/pro_video_editor.dart' as pve;
+import 'package:video_player/video_player.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
@@ -48,29 +49,6 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
   static const int _coverTargetH = 1920;
   int _coverGeneration = 0;
   List<File?> _preGeneratedCovers = const [];
-
-  Size _preserveAspectWithinBox(
-    Size input, {
-    required double maxW,
-    required double maxH,
-  }) {
-    final w = input.width;
-    final h = input.height;
-    if (w <= 0 || h <= 0) {
-      return Size(maxW, maxH);
-    }
-
-    // Fit inside (maxW, maxH) while preserving aspect ratio.
-    final scale = (maxW / w).clamp(0.0, double.infinity);
-    final scaledH = h * scale;
-    if (scaledH <= maxH) {
-      return Size(maxW, scaledH);
-    }
-
-    final scale2 = (maxH / h).clamp(0.0, double.infinity);
-    final scaledW = w * scale2;
-    return Size(scaledW, maxH);
-  }
 
   @override
   void dispose() {
@@ -208,43 +186,35 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     if (!mounted) return;
     setState(() => _isGenerating = true);
     try {
-      final video = pve.EditorVideo.file(file);
-      final meta = await pve.ProVideoEditor.instance.getMetadata(video);
-      final totalMs = meta.duration.inMilliseconds;
+      final controller = VideoPlayerController.file(file);
+      await controller.initialize();
+      final totalMs = controller.value.duration.inMilliseconds;
+      await controller.dispose();
       if (totalMs <= 0) return;
-
-      // Important: some sources are not 9:16 even after export (or have odd aspect/rotation).
-      // If we ask the thumbnail generator for an exact 9:16 outputSize, some implementations
-      // will center-crop to match the requested aspect. So we always request thumbnails in the
-      // source aspect ratio (no crop), then letterbox/pad in UI/output as needed.
-      final sourceResolution = meta.resolution;
-      final stripOutputSize = _preserveAspectWithinBox(
-        sourceResolution,
-        maxW: 180,
-        maxH: 320,
-      );
 
       final timestamps = List.generate(10, (i) {
         return Duration(milliseconds: (totalMs * (i + 0.1) / 10.5).toInt());
       });
 
-      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
-        pve.ThumbnailConfigs(
-          video: video,
-          // Generate "strip" thumbnails at a modest resolution for performance.
-          // The final chosen cover is rendered separately at higher resolution.
-          outputSize: stripOutputSize,
-          // Critical: avoid center-crop inside the plugin.
-          boxFit: pve.ThumbnailBoxFit.contain,
-          timestamps: timestamps,
-        ),
-      );
+      final thumbs = <Uint8List>[];
+      for (final ts in timestamps) {
+        if (!mounted) return;
+        final data = await VideoThumbnail.thumbnailData(
+          video: file.path,
+          imageFormat: ImageFormat.JPEG,
+          maxWidth: 180,
+          quality: 75,
+          timeMs: ts.inMilliseconds,
+        );
+        if (data != null) thumbs.add(data);
+      }
 
-      if (!mounted) return;
+      if (!mounted || thumbs.isEmpty) return;
       _invalidatePreGeneratedCovers();
+      final actualTimestamps = timestamps.take(thumbs.length).toList();
       setState(() {
         _thumbs = thumbs;
-        _timestamps = timestamps;
+        _timestamps = actualTimestamps;
         _selectedIndex = 0;
         _thumbSourcePath = file.path;
         _preGeneratedCovers = List<File?>.filled(thumbs.length, null);
@@ -254,10 +224,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         await _persistSelected(0);
       }
 
-      // Pre-generate final reel covers (1080x1920, letterboxed) so switching
-      // between choices is instant.
       final gen = ++_coverGeneration;
-      unawaited(_preGenerateCovers(file, timestamps, gen));
+      unawaited(_preGenerateCovers(file, actualTimestamps, gen));
     } catch (e) {
       debugPrint('Failed to generate thumbnails: $e');
     } finally {
@@ -271,58 +239,32 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     int generation,
   ) async {
     try {
-      final video = pve.EditorVideo.file(processedFile);
-      final meta = await pve.ProVideoEditor.instance.getMetadata(video);
-      final sourceResolution = meta.resolution;
-
-      // Request frames in the source aspect ratio to avoid generator-side cropping,
-      // then letterbox into 1080x1920 ourselves.
-      final frameOutputSize = _preserveAspectWithinBox(
-        sourceResolution,
-        maxW: _coverTargetW.toDouble(),
-        maxH: _coverTargetH.toDouble(),
-      );
-
-      final hiResThumbs = await pve.ProVideoEditor.instance.getThumbnails(
-        pve.ThumbnailConfigs(
-          video: video,
-          outputSize: Size(frameOutputSize.width, frameOutputSize.height),
-          // Critical: avoid center-crop inside the plugin.
-          boxFit: pve.ThumbnailBoxFit.contain,
-          timestamps: timestamps,
-        ),
-      );
-
-      if (!mounted) return;
-      if (generation != _coverGeneration) return;
-
-      // If the plugin returns fewer thumbs than requested, we'll fill what we can.
-      final count = hiResThumbs.length < timestamps.length
-          ? hiResThumbs.length
-          : timestamps.length;
-
       final dir = await getTemporaryDirectory();
       final outFiles = List<File?>.filled(_thumbs.length, null);
 
-      for (var i = 0; i < count; i++) {
+      for (var i = 0; i < timestamps.length; i++) {
         if (!mounted) return;
-        if (generation != _coverGeneration) {
-          // Stale: stop work early.
-          break;
-        }
+        if (generation != _coverGeneration) break;
 
-        final bytes = hiResThumbs[i];
-        final coverBytes = await _letterboxToReelCoverBytes(bytes) ?? bytes;
+        final data = await VideoThumbnail.thumbnailData(
+          video: processedFile.path,
+          imageFormat: ImageFormat.JPEG,
+          maxWidth: _coverTargetW,
+          quality: 90,
+          timeMs: timestamps[i].inMilliseconds,
+        );
+        if (data == null) continue;
+
+        final coverBytes = await _letterboxToReelCoverBytes(data) ?? data;
         final out = File(
           '${dir.path}/cover_pregen_${DateTime.now().microsecondsSinceEpoch}_$i.png',
         );
         await out.writeAsBytes(coverBytes, flush: true);
-        outFiles[i] = out;
+        if (i < outFiles.length) outFiles[i] = out;
       }
 
       if (!mounted) return;
       if (generation != _coverGeneration) {
-        // Stale: best-effort delete what we created.
         for (final f in outFiles) {
           if (f == null) continue;
           try {
@@ -333,8 +275,6 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       }
 
       setState(() {
-        // Keep any already generated entries (e.g., if user re-rendered on-demand)
-        // but prefer pre-generated files for faster switching.
         final merged = List<File?>.from(_preGeneratedCovers);
         final limit = merged.length < outFiles.length
             ? merged.length
@@ -452,27 +392,14 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
   Future<Uint8List?> _renderCoverBytes(File file, Duration timestamp) async {
     try {
-      final video = pve.EditorVideo.file(file);
-      final meta = await pve.ProVideoEditor.instance.getMetadata(video);
-      final sourceResolution = meta.resolution;
-      final frameOutputSize = _preserveAspectWithinBox(
-        sourceResolution,
-        maxW: _coverTargetW.toDouble(),
-        maxH: _coverTargetH.toDouble(),
+      final data = await VideoThumbnail.thumbnailData(
+        video: file.path,
+        imageFormat: ImageFormat.JPEG,
+        maxWidth: _coverTargetW,
+        quality: 90,
+        timeMs: timestamp.inMilliseconds,
       );
-      final thumbs = await pve.ProVideoEditor.instance.getThumbnails(
-        pve.ThumbnailConfigs(
-          video: video,
-          // Industry standard reel cover resolution: 9:16 at 1080x1920.
-          // Note: this is used for the saved cover file (upload + crisp preview).
-          outputSize: Size(frameOutputSize.width, frameOutputSize.height),
-          // Critical: avoid center-crop inside the plugin.
-          boxFit: pve.ThumbnailBoxFit.contain,
-          timestamps: [timestamp],
-        ),
-      );
-      if (thumbs.isEmpty) return null;
-      return thumbs.first;
+      return data;
     } catch (_) {
       return null;
     }
@@ -541,7 +468,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         .read(createPostDraftProvider.notifier)
         .cleanupMediaOutputsButKeepDetails();
     if (!mounted) return;
-    Navigator.of(context).pop();
+    context.pop();
   }
 
   void _doneFromDescription() {

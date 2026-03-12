@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 
@@ -430,8 +430,8 @@ class _BidCard extends ConsumerWidget {
                       fit: StackFit.expand,
                       children: [
                         if (thumbnailUrl != null)
-                          CachedNetworkImage(
-                            imageUrl: thumbnailUrl,
+                          VihiImage(
+                            url: thumbnailUrl,
                             fit: BoxFit.cover,
                           )
                         else

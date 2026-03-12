@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/domain/video_comment.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
@@ -32,32 +31,16 @@ void showVideoCommentsBottomSheet(
   Future<List<VideoComment>> Function(String commentId)? fetchReplies,
   Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount,
   Future<void> Function(
-    BuildContext context,
     String videoId,
     String text, {
     String? parentId,
     int? currentCommentCount,
   })?
   postComment,
-  Future<void> Function(
-    BuildContext context,
-    String commentId,
-    String videoId,
-    String text,
-  )?
-  updateComment,
-  Future<void> Function(
-    BuildContext context,
-    String commentId,
-    String videoId, {
-    int? amount,
-  })?
+  Future<void> Function(String commentId, String text)? updateComment,
+  Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment,
-  Future<void> Function(
-    BuildContext context,
-    String commentId,
-    iv1.ReportReason reason,
-  )?
+  Future<void> Function(String commentId, iv1.ReportReason reason)?
   onReportComment,
   Future<void> Function(VideoComment comment)? onLikeComment,
 }) {
@@ -114,32 +97,16 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
   final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
   final Future<void> Function(
-    BuildContext context,
     String videoId,
     String text, {
     String? parentId,
     int? currentCommentCount,
   })?
   postComment;
-  final Future<void> Function(
-    BuildContext context,
-    String commentId,
-    String videoId,
-    String text,
-  )?
-  updateComment;
-  final Future<void> Function(
-    BuildContext context,
-    String commentId,
-    String videoId, {
-    int? amount,
-  })?
+  final Future<void> Function(String commentId, String text)? updateComment;
+  final Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment;
-  final Future<void> Function(
-    BuildContext context,
-    String commentId,
-    iv1.ReportReason reason,
-  )?
+  final Future<void> Function(String commentId, iv1.ReportReason reason)?
   onReportComment;
   final Future<void> Function(VideoComment comment)? onLikeComment;
 
@@ -386,28 +353,18 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         ? loadedAmount
         : expectedAmount;
 
-    setState(() {
-      _deletingCommentId = c.id;
-      // Optimistic removal from list
-      _comments.removeWhere((x) => toRemove.contains(x.id));
-      final next = _authoritativeCommentCount - finalAmount;
-      _authoritativeCommentCount = next > 0 ? next : 0;
-      for (final id in toRemove) {
-        _expandedCommentIds.remove(id);
-      }
-    });
-
+    setState(() => _deletingCommentId = c.id);
     try {
-      await widget.deleteComment!(
-        context,
-        c.id,
-        widget.videoId,
-        amount: finalAmount,
-      );
-      // Success — no need to fully reload if it worked
-    } catch (_) {
-      // Revert on failure (best effort)
+      await widget.deleteComment!(c.id, widget.videoId, amount: finalAmount);
       if (mounted) {
+        setState(() {
+          final next = _authoritativeCommentCount - finalAmount;
+          _authoritativeCommentCount = next > 0 ? next : 0;
+          _comments.removeWhere((x) => toRemove.contains(x.id));
+          for (final id in toRemove) {
+            _expandedCommentIds.remove(id);
+          }
+        });
         await _loadComments(clearExpanded: false);
       }
     } finally {
@@ -496,7 +453,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                     backgroundImage:
                         (c.authorAvatarUrl != null &&
                             c.authorAvatarUrl!.isNotEmpty)
-                        ? NetworkImage(c.authorAvatarUrl!)
+                        ? VihiImage.provider(c.authorAvatarUrl!)
                         : null,
                     child:
                         (c.authorAvatarUrl == null ||
@@ -681,7 +638,6 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         try {
                           if (widget.onReportComment != null) {
                             await widget.onReportComment!(
-                              context,
                               c.id,
                               item['value'] as iv1.ReportReason,
                             );
@@ -775,21 +731,12 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       setState(() {
         _updatingCommentId = editing.id;
         _posting = true;
-        // Optimistic update
-        final idx = _comments.indexWhere((c) => c.id == editing.id);
-        if (idx != -1) {
-          _comments[idx] = _comments[idx].copyWith(text: text);
-        }
       });
       try {
-        await widget.updateComment!(context, editing.id, widget.videoId, text);
+        await widget.updateComment!(editing.id, text);
         if (mounted) {
           setState(() => _editingComment = null);
           _controller.clear();
-        }
-      } catch (_) {
-        // Revert on failure
-        if (mounted) {
           await _loadComments(clearExpanded: false);
         }
       } finally {
@@ -818,55 +765,23 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     }
 
     if (widget.postComment != null) {
-      final postedParentId = _parentId;
-      final stubComment = VideoComment(
-        id: 'optimistic-${DateTime.now().millisecondsSinceEpoch}',
-        authorUsername: widget.currentUsername ?? 'You',
-        authorId: widget.currentUserId ?? '',
-        authorAvatarUrl: widget.currentUserAvatarUrl,
-        text: text,
-        createdAt: DateTime.now(),
-        parentId: postedParentId,
-      );
-
-      setState(() {
-        _posting = true;
-        // Optimistic UI: insert into list
-        if (postedParentId == null) {
-          _comments = [stubComment, ..._comments];
-        } else {
-          final parentIdx = _comments.indexWhere((c) => c.id == postedParentId);
-          if (parentIdx != -1) {
-            _comments.insert(parentIdx + 1, stubComment);
-            _expandedCommentIds.add(postedParentId);
-          } else {
-            _comments = [..._comments, stubComment];
-          }
-        }
-      });
-
+      setState(() => _posting = true);
       try {
+        final postedParentId = _parentId;
         await widget.postComment!(
-          context,
           widget.videoId,
           text,
           parentId: postedParentId,
           currentCommentCount: _authoritativeCommentCount,
         );
         _authoritativeCommentCount += 1;
-        if (_controller.text == text) _controller.clear();
+        _controller.clear();
         _parentId = null;
         _replyingToUsername = null;
-        if (mounted) {
-          await _loadComments(clearExpanded: false);
+        if (postedParentId != null) {
+          _expandedCommentIds.add(postedParentId);
         }
-      } catch (_) {
-        // Rollback optimistic add
-        if (mounted) {
-          setState(() {
-            _comments.removeWhere((c) => c.id == stubComment.id);
-          });
-        }
+        await _loadComments(clearExpanded: false);
       } finally {
         if (mounted) setState(() => _posting = false);
       }
@@ -944,13 +859,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
               const SizedBox(height: 16),
               Expanded(
                 child: _loading
-                    ? (kDebugMode
-                          ? const Center(
-                              child: CircularProgressIndicator(
-                                color: Colors.white70,
-                              ),
-                            )
-                          : const SizedBox.shrink())
+                    ? const Center(
+                        child: CircularProgressIndicator(color: Colors.white70),
+                      )
                     : _error != null
                     ? Center(
                         child: Text(
@@ -1004,7 +915,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                       backgroundImage:
                                           (c.authorAvatarUrl != null &&
                                               c.authorAvatarUrl!.isNotEmpty)
-                                          ? CachedNetworkImageProvider(
+                                          ? VihiImage.provider(
                                               c.authorAvatarUrl!,
                                             )
                                           : null,
@@ -1115,9 +1026,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                                       ),
                                                 ),
                                                 if (_loadingRepliesIds.contains(
-                                                      c.id,
-                                                    ) &&
-                                                    kDebugMode) ...[
+                                                  c.id,
+                                                )) ...[
                                                   const SizedBox(width: 8),
                                                   const SizedBox(
                                                     width: 10,
@@ -1178,8 +1088,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                       ],
                                     ],
                                   ),
-                                  if ((isUpdating || isDeleting) &&
-                                      kDebugMode) ...[
+                                  if (isUpdating || isDeleting) ...[
                                     const SizedBox(width: 12),
                                     const SizedBox(
                                       width: 20,
@@ -1260,7 +1169,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                           backgroundImage:
                               (widget.currentUserAvatarUrl != null &&
                                   widget.currentUserAvatarUrl!.isNotEmpty)
-                              ? CachedNetworkImageProvider(
+                              ? VihiImage.provider(
                                   widget.currentUserAvatarUrl!,
                                 )
                               : null,
@@ -1333,7 +1242,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                     width: 1,
                                   ),
                                 ),
-                                suffixIcon: _posting && kDebugMode
+                                suffixIcon: _posting
                                     ? const SizedBox(
                                         width: 24,
                                         height: 24,

@@ -10,6 +10,7 @@ import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
@@ -220,7 +221,7 @@ class _OwnProfileContent extends StatelessWidget {
                     radius: 40,
                     backgroundColor: const Color(0xFFE0E0E0),
                     backgroundImage: avatarUrl != null
-                        ? NetworkImage(avatarUrl)
+                        ? VihiImage.provider(avatarUrl)
                         : null,
                     child: avatarUrl == null
                         ? const Icon(
@@ -507,7 +508,7 @@ class _ViewerProfileContent extends StatelessWidget {
                     backgroundImage:
                         profile.avatarUrl != null &&
                             (profile.avatarUrl as String).isNotEmpty
-                        ? NetworkImage(profile.avatarUrl as String)
+                        ? VihiImage.provider(profile.avatarUrl as String)
                         : null,
                     child:
                         (profile.avatarUrl == null ||

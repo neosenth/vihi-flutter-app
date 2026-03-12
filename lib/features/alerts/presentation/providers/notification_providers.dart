@@ -356,6 +356,19 @@ class AlertsNotifier extends Notifier<AlertsState> {
     });
   }
 
+  void onAppPaused() {
+    _streamSub?.cancel();
+    _streamSub = null;
+    _streamRetryTimer?.cancel();
+    state = state.copyWith(streamConnected: false);
+  }
+
+  void onAppResumed() {
+    _streamRetryCount = 0;
+    _fetchUnreadCount();
+    _startStream();
+  }
+
   void _applyStreamNotification(notif.Notification item) {
     final eventType = (item.data['event_type'] ?? '').trim().toLowerCase();
     if (eventType.isNotEmpty) {

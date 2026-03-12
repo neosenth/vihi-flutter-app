@@ -51,6 +51,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/v/" />
             </intent-filter>
+            <!-- App Links (dev): open https://dev.vihi.neosenth.com/v/:videoId in app -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/v/" />
+            </intent-filter>
             <!-- Custom scheme deep link for store-fallback flow from share preview page -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -58,9 +65,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/v/" />
             </intent-filter>
+            <!-- Custom scheme deep link (dev) for store-fallback flow -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/v/" />
+            </intent-filter>
         </activity>
         <service
-            android:name=".VideoExportForegroundService"
+            android:name=".MediaProcessingForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
         <!-- Don't delete the meta-data below.

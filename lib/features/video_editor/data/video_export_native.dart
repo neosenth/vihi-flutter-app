@@ -11,6 +11,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/util/path_sandbox.dart';
 import '../domain/color_pipeline.dart';
 import '../domain/video_editor_composition.dart';
+import 'native_export_config.dart';
 
 /// Platform channel names for native video export (Android MediaCodec, iOS AVAssetReader/Writer).
 const String _kVideoExportChannel = 'com.neosenth.vihi/video_export';
@@ -38,20 +39,13 @@ const String _kStarted = 'started';
 const String _kSessionId = 'sessionId';
 const String _kProgress = 'progress';
 const String _kCancelled = 'cancelled';
-const String _kAudioTracks = 'audioTracks'; // New key for multi-audio
+const String _kAudioTracks = 'audioTracks';
 const String _kErrorCode = 'code';
 const String _kErrorMessage = 'message';
-const String _kExportProfile = 'exportProfile';
 const String _kFilterId = 'filterId';
 const String _kFilterMatrix = 'filterMatrix';
 const String _kClientExportId = 'clientExportId';
 const String _kClientAttemptIndex = 'clientAttemptIndex';
-
-enum ExportQualityProfile {
-  ultra, // 1080p target
-  balanced, // 720p target
-  safe, // 540p target
-}
 
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
@@ -64,7 +58,6 @@ class VideoExportNative {
 
   /// Retry up to 2 times (3 attempts total) for transient failures.
   static const int _maxRetries = 2;
-  static const String _kPreferredProfileKey = 'video_export.preferred_profile';
   static const String _kFailureClusterPrefix = 'video_export.failure_cluster.';
 
   /// Maps native/platform error messages to user-safe, actionable strings.
@@ -170,99 +163,6 @@ class VideoExportNative {
     return code.isEmpty ? null : code;
   }
 
-  /// Exports [composition] to a video file using native APIs.
-  /// [overlayPngPath] is the rasterized overlay (null if no layers).
-  /// [onSessionStarted] is called with an opaque session token for cancellation.
-  /// [onProgress] is called with 0..1 during encode (from EventChannel).
-  /// Returns (file, null) on success or (null, nativeError) on failure.
-  /// Applies timeout, bounded retries for transient failures. Use [mapExportError] for user-facing messages.
-  static Future<(File?, String?)> export(
-    VideoEditorComposition composition, {
-    String? overlayPngPath,
-    void Function(Object sessionId)? onSessionStarted,
-    void Function(double progress)? onProgress,
-  }) async {
-    if (kIsWeb) return (null, null);
-
-    if (composition.segments.isEmpty) return (null, null);
-    final serializedSegments = composition.segments
-        .map(
-          (s) => <String, dynamic>{
-            _kVideoPath: s.videoPath,
-            _kTrimStartMs: s.trimStart.inMilliseconds,
-            _kTrimEndMs: s.trimEnd.inMilliseconds,
-          },
-        )
-        .toList(growable: false);
-    final first = composition.primarySegment!;
-    final trimStartMs = first.trimStart.inMilliseconds;
-    final trimEndMs = first.trimEnd.inMilliseconds;
-    final totalDurationMs = serializedSegments.fold<int>(0, (sum, s) {
-      final start = s[_kTrimStartMs] as int;
-      final end = s[_kTrimEndMs] as int;
-      return sum + (end > start ? end - start : 0);
-    });
-    if (totalDurationMs <= 0) return (null, null);
-
-    final preferredProfile = await _loadPreferredProfile();
-    final clientExportId = DateTime.now().microsecondsSinceEpoch.toRadixString(
-      36,
-    );
-    final attemptProfiles = _profilesForStart(
-      preferredProfile,
-    ).take(_maxRetries + 1).toList(growable: false);
-
-    String? lastNativeError;
-    for (var attempt = 0; attempt < attemptProfiles.length; attempt++) {
-      final profile = attemptProfiles[attempt];
-      if (kDebugMode && attempt > 0) {
-        debugPrint(
-          'VideoExport: retry attempt ${attempt + 1}/${attemptProfiles.length} '
-          'profile=${profile.name} preferred=${preferredProfile.name}',
-        );
-      }
-      final result = await _runExportAttempt(
-        composition: composition,
-        serializedSegments: serializedSegments,
-        profile: profile,
-        overlayPngPath: overlayPngPath,
-        trimStartMs: trimStartMs,
-        trimEndMs: trimEndMs,
-        totalDurationMs: totalDurationMs,
-        clientExportId: clientExportId,
-        clientAttemptIndex: attempt,
-        onSessionStarted: onSessionStarted,
-        onProgress: onProgress,
-        nativeErrorOut: (String? e) => lastNativeError = e,
-      );
-      if (result != null) {
-        if (kDebugMode) {
-          final size = await result.length();
-          debugPrint(
-            'VideoExport end OK profile=${profile.name} preferredBefore=${preferredProfile.name} '
-            'segments=${serializedSegments.length} durationMs=$totalDurationMs sizeBytes=$size path=${result.path}',
-          );
-        }
-        if (profile != preferredProfile) {
-          await _storePreferredProfile(profile);
-        }
-        return (result, null);
-      }
-      if (attempt < attemptProfiles.length - 1 &&
-          (lastNativeError == null || _isRetriableError(lastNativeError!))) {
-        continue;
-      }
-      break;
-    }
-    if (kDebugMode) {
-      debugPrint(
-        'VideoExport end ERROR preferredStart=${preferredProfile.name} '
-        'attempts=${attemptProfiles.map((p) => p.name).join(",")} error=$lastNativeError',
-      );
-    }
-    return (null, lastNativeError);
-  }
-
   static bool _isRetriableError(String nativeError) {
     final code = _extractErrorCode(nativeError);
     if (code != null) {
@@ -290,330 +190,6 @@ class VideoExportNative {
         lower.contains('try again') ||
         lower.contains('timeout') ||
         lower.contains('temporarily');
-  }
-
-  static List<ExportQualityProfile> _profilesForStart(
-    ExportQualityProfile start,
-  ) {
-    switch (start) {
-      case ExportQualityProfile.safe:
-        return const [ExportQualityProfile.safe];
-      case ExportQualityProfile.balanced:
-        return const [ExportQualityProfile.balanced, ExportQualityProfile.safe];
-      case ExportQualityProfile.ultra:
-        return const [
-          ExportQualityProfile.ultra,
-          ExportQualityProfile.balanced,
-          ExportQualityProfile.safe,
-        ];
-    }
-  }
-
-  static Future<ExportQualityProfile> _loadPreferredProfile() async {
-    try {
-      final row = await appDatabaseSingleton.preferencesDao.getEntry(
-        _kPreferredProfileKey,
-      );
-      final raw = row?.stringValue;
-      return ExportQualityProfile.values.firstWhere(
-        (p) => p.name == raw,
-        orElse: () => ExportQualityProfile.ultra,
-      );
-    } catch (_) {
-      return ExportQualityProfile.ultra;
-    }
-  }
-
-  static Future<void> _storePreferredProfile(
-    ExportQualityProfile profile,
-  ) async {
-    try {
-      await appDatabaseSingleton.preferencesDao.setString(
-        _kPreferredProfileKey,
-        profile.name,
-      );
-    } catch (_) {
-      // Ignore persistence failures; export flow should continue.
-    }
-  }
-
-  static Future<File?> _runExportAttempt({
-    required VideoEditorComposition composition,
-    required List<Map<String, dynamic>> serializedSegments,
-    required ExportQualityProfile profile,
-    String? overlayPngPath,
-    required int trimStartMs,
-    required int trimEndMs,
-    required int totalDurationMs,
-    required String clientExportId,
-    required int clientAttemptIndex,
-    void Function(Object sessionId)? onSessionStarted,
-    void Function(double progress)? onProgress,
-    void Function(String?)? nativeErrorOut,
-  }) async {
-    final segment = composition.primarySegment;
-    if (segment == null) {
-      nativeErrorOut?.call('No segments available');
-      return null;
-    }
-    final videoPath = segment.videoPath;
-    if (videoPath.isEmpty) {
-      return null;
-    }
-    final allowedInputRoots = await _allowedMediaInputRoots();
-    if (allowedInputRoots.isEmpty) {
-      nativeErrorOut?.call('E_PATH|Media input roots unavailable');
-      return null;
-    }
-    Future<String?> sanitizePath(
-      String path,
-      String label, {
-      required Set<String> allowedExt,
-    }) async {
-      final safe = await _validateMediaInputPath(
-        path,
-        allowedRoots: allowedInputRoots,
-        allowedExtensions: allowedExt,
-      );
-      if (safe == null) {
-        nativeErrorOut?.call('E_PATH|Invalid $label path');
-        return null;
-      }
-      return safe;
-    }
-
-    final safeVideoPath = await sanitizePath(
-      videoPath,
-      'video',
-      allowedExt: _kAllowedVideoExtensions,
-    );
-    if (safeVideoPath == null) return null;
-    final safeSegments = <Map<String, dynamic>>[];
-    for (final segmentMap in serializedSegments) {
-      final rawSegmentPath = (segmentMap[_kVideoPath] as String?) ?? '';
-      final safeSegmentPath = await sanitizePath(
-        rawSegmentPath,
-        'segment video',
-        allowedExt: _kAllowedVideoExtensions,
-      );
-      if (safeSegmentPath == null) return null;
-
-      // EXTRA WORKAROUND for special characters in native export
-      final nativeSafePath = await _getSafeMediaInputPath(safeSegmentPath);
-
-      safeSegments.add(<String, dynamic>{
-        _kVideoPath: nativeSafePath,
-        _kTrimStartMs: segmentMap[_kTrimStartMs],
-        _kTrimEndMs: segmentMap[_kTrimEndMs],
-      });
-    }
-    final startTime = DateTime.now();
-    if (kDebugMode) {
-      final platform = Platform.isAndroid
-          ? 'android'
-          : (Platform.isIOS ? 'ios' : 'unknown');
-      final uniqueSources = serializedSegments
-          .map((s) => s[_kVideoPath] as String)
-          .toSet()
-          .length;
-      debugPrint(
-        'VideoExport: start platform=$platform durationMs=$totalDurationMs '
-        'segments=${serializedSegments.length} sources=$uniqueSources',
-      );
-    }
-
-    Directory dir;
-    try {
-      dir = await getTemporaryDirectory();
-    } catch (e) {
-      nativeErrorOut?.call('Temporary directory unavailable: $e');
-      return null;
-    }
-    final outputPath =
-        '${dir.path}/video_editor_export_${DateTime.now().millisecondsSinceEpoch}.mp4';
-
-    final args = <String, dynamic>{
-      _kSegments: safeSegments,
-      _kVideoPath: safeVideoPath,
-      _kTrimStartMs: trimStartMs,
-      _kTrimEndMs: trimEndMs,
-      _kOutputPath: outputPath,
-      _kBrightness: clampBrightness(composition.brightness),
-      _kContrast: clampContrast(composition.contrast),
-      _kFilterId: composition.filterId,
-      _kFilterMatrix: buildCanonicalColorMatrix(
-        filterId: composition.filterId,
-        brightness: composition.brightness,
-        contrast: composition.contrast,
-      ),
-      _kMuteOriginal: composition.muteOriginal,
-      _kMuteMusic: composition.muteMusic,
-      _kMuteVoiceover: composition.muteVoiceover,
-      _kExportProfile: profile.name,
-      _kClientExportId: clientExportId,
-      _kClientAttemptIndex: clientAttemptIndex,
-    };
-    if (overlayPngPath != null && overlayPngPath.isNotEmpty) {
-      final safeOverlayPath = await sanitizePath(
-        overlayPngPath,
-        'overlay',
-        allowedExt: _kAllowedOverlayExtensions,
-      );
-      if (safeOverlayPath == null) return null;
-      args[_kOverlayPath] = safeOverlayPath;
-    }
-    if (composition.audioTracks.isNotEmpty) {
-      final safeAudioTracks = <Map<String, dynamic>>[];
-      for (final track in composition.audioTracks) {
-        final safeTrackPath = await sanitizePath(
-          track.path,
-          'audio track',
-          allowedExt: _kAllowedAudioExtensions,
-        );
-        if (safeTrackPath == null) return null;
-        safeAudioTracks.add(<String, dynamic>{
-          'path': safeTrackPath,
-          'startMs': track.startTime.inMilliseconds,
-          'endMs': track.endTime.inMilliseconds,
-          'muted': track.muted,
-          'vol': 1.0, // Future: per-track volume
-        });
-      }
-      args[_kAudioTracks] = safeAudioTracks;
-    }
-    // Fallback/Legacy: pass music/voice separately if needed, though new native code will prefer audioTracks
-    if (composition.musicPath != null && composition.musicPath!.isNotEmpty) {
-      final safeMusicPath = await sanitizePath(
-        composition.musicPath!,
-        'music',
-        allowedExt: _kAllowedAudioExtensions,
-      );
-      if (safeMusicPath == null) return null;
-      args[_kMusicPath] = safeMusicPath;
-    }
-    if (composition.voiceoverPath != null &&
-        composition.voiceoverPath!.isNotEmpty) {
-      final safeVoicePath = await sanitizePath(
-        composition.voiceoverPath!,
-        'voice',
-        allowedExt: _kAllowedAudioExtensions,
-      );
-      if (safeVoicePath == null) return null;
-      args[_kVoicePath] = safeVoicePath;
-    }
-
-    final completer = Completer<File?>();
-    StreamSubscription<dynamic>? progressSub;
-
-    void complete(File? file, [String? error]) {
-      if (!completer.isCompleted) {
-        if (error != null) nativeErrorOut?.call(error);
-        progressSub?.cancel();
-        completer.complete(file);
-      }
-    }
-
-    double? lastLoggedProgress;
-    void logProgress(double p) {
-      if (!kDebugMode) return;
-      if ((p >= 0.25 &&
-              (lastLoggedProgress == null || lastLoggedProgress! < 0.25)) ||
-          (p >= 0.5 &&
-              (lastLoggedProgress == null || lastLoggedProgress! < 0.5)) ||
-          (p >= 1.0 &&
-              (lastLoggedProgress == null || lastLoggedProgress! < 1.0))) {
-        lastLoggedProgress = p;
-        debugPrint('VideoExport: progress ${(p * 100).round()}%');
-      }
-    }
-
-    progressSub = _eventChannel.receiveBroadcastStream().listen(
-      (dynamic event) {
-        if (event is! Map) return;
-        final map = Map<String, dynamic>.from(event);
-        if (map['type'] == 'telemetry') {
-          unawaited(_recordFailureCluster(map));
-          unawaited(_recordNonFatalExportTelemetry(map));
-          if (kDebugMode) {
-            final stage = map['stage'];
-            final status = map['status'];
-            final code = map['code'];
-            final profile = map['profile'];
-            debugPrint(
-              'VideoExport telemetry: stage=$stage status=$status code=$code profile=$profile payload=$map',
-            );
-          }
-          return;
-        }
-        if (map[_kPath] != null) {
-          final p = map[_kPath] as String?;
-          if (kDebugMode) {
-            final elapsed = DateTime.now().difference(startTime).inMilliseconds;
-            debugPrint('VideoExport: done in ${elapsed}ms');
-          }
-          complete(p != null && p.isNotEmpty ? File(p) : null);
-        } else if (map[_kError] != null) {
-          final err = _normalizeNativeError(map[_kError]);
-          if (kDebugMode) debugPrint('VideoExport: error $err');
-          complete(null, err);
-        } else if (map[_kCancelled] == true) {
-          if (kDebugMode) debugPrint('VideoExport: cancelled');
-          complete(null, 'E_CANCELLED|cancelled');
-        } else if (map[_kProgress] != null) {
-          final v = map[_kProgress];
-          if (v is num) {
-            final progress = v.toDouble().clamp(0.0, 1.0);
-            logProgress(progress);
-            onProgress?.call(progress);
-          }
-        }
-      },
-      onError: (_) => complete(null),
-      onDone: () {
-        if (!completer.isCompleted) complete(null);
-      },
-      cancelOnError: true,
-    );
-
-    try {
-      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
-        'export',
-        args,
-      );
-      final map = result != null ? Map<String, dynamic>.from(result) : null;
-      if (map == null) {
-        complete(null);
-        return completer.future;
-      }
-      if (map[_kPath] != null) {
-        final p = map[_kPath] as String?;
-        complete(p != null && p.isNotEmpty ? File(p) : null);
-        return completer.future;
-      }
-      if (map[_kError] != null) {
-        final err = _normalizeNativeError(map[_kError]);
-        if (kDebugMode) debugPrint('VideoExport: error $err');
-        complete(null, err);
-        return completer.future;
-      }
-      if (map[_kStarted] == true && map[_kSessionId] != null) {
-        onSessionStarted?.call(map[_kSessionId]!);
-        return completer.future.timeout(
-          _exportTimeout,
-          onTimeout: () {
-            progressSub?.cancel();
-            nativeErrorOut?.call('Export timed out');
-            return null;
-          },
-        );
-      }
-      complete(null);
-    } on PlatformException catch (e) {
-      complete(null, e.message);
-    } catch (_) {
-      complete(null);
-    }
-    return completer.future;
   }
 
   static Future<void> _recordFailureCluster(
@@ -743,42 +319,6 @@ class VideoExportNative {
     '.jpeg',
     '.webp',
   };
-
-  /// Workaround for native URI parsing bugs (e.g. # or ? in filename).
-  /// Returns a path to a temporary safe copy if needed.
-  static Future<String> _getSafeMediaInputPath(String path) async {
-    if (!path.contains('#') && !path.contains('?')) return path;
-    try {
-      final dir = await getTemporaryDirectory();
-      final safeName =
-          'native_safe_${path.hashCode.toUnsigned(32).toRadixString(16)}${p.extension(path)}';
-      final safePath = p.join(dir.path, safeName);
-
-      final safeLink = Link(safePath);
-      if (!await safeLink.exists()) {
-        debugPrint(
-          'VideoExportNative: Creating instant safe link for native code: $safePath',
-        );
-        await safeLink.create(path);
-      }
-      return safePath;
-    } catch (e) {
-      debugPrint(
-        'VideoExportNative: Safe link failed ($e), falling back to copy...',
-      );
-      // Fallback to copy only if link fails
-      final dir = await getTemporaryDirectory();
-      final safeName =
-          'native_safe_copy_${path.hashCode.toUnsigned(32).toRadixString(16)}${p.extension(path)}';
-      final safePath = p.join(dir.path, safeName);
-      final safeFile = File(safePath);
-      if (!await safeFile.exists()) {
-        await File(path).copy(safePath);
-      }
-      return safePath;
-    }
-  }
-
   static const List<String> _kBlockedExternalPrefixes = <String>[
     '/proc',
     '/sys',
@@ -818,6 +358,340 @@ class VideoExportNative {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Exports [composition] to a video file using [NativeExportConfig] for
+  /// full control over resolution, bitrate, fps, speed multiplier, and audio.
+  ///
+  /// Returns `(File?, String?)` — file on success, native error string on failure.
+  static Future<(File?, String?)> exportWithConfig(
+    VideoEditorComposition composition, {
+    required NativeExportConfig config,
+    String? overlayPngPath,
+    void Function(Object sessionId)? onSessionStarted,
+    void Function(double progress)? onProgress,
+  }) async {
+    if (kIsWeb) return (null, null);
+    if (composition.segments.isEmpty) return (null, null);
+
+    final serializedSegments = composition.segments
+        .map(
+          (s) => <String, dynamic>{
+            _kVideoPath: s.videoPath,
+            _kTrimStartMs: s.trimStart.inMilliseconds,
+            _kTrimEndMs: s.trimEnd.inMilliseconds,
+          },
+        )
+        .toList(growable: false);
+    final first = composition.primarySegment!;
+    final trimStartMs = first.trimStart.inMilliseconds;
+    final trimEndMs = first.trimEnd.inMilliseconds;
+    final totalDurationMs = serializedSegments.fold<int>(0, (sum, s) {
+      final start = s[_kTrimStartMs] as int;
+      final end = s[_kTrimEndMs] as int;
+      return sum + (end > start ? end - start : 0);
+    });
+    if (totalDurationMs <= 0) return (null, null);
+
+    final clientExportId = DateTime.now().microsecondsSinceEpoch.toRadixString(
+      36,
+    );
+    String? lastNativeError;
+
+    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
+      if (kDebugMode && attempt > 0) {
+        debugPrint(
+          'VideoExportWithConfig: retry attempt ${attempt + 1}/${_maxRetries + 1} '
+          'config=$config',
+        );
+      }
+      final result = await _runConfigExportAttempt(
+        composition: composition,
+        serializedSegments: serializedSegments,
+        config: config,
+        overlayPngPath: overlayPngPath,
+        trimStartMs: trimStartMs,
+        trimEndMs: trimEndMs,
+        totalDurationMs: totalDurationMs,
+        clientExportId: clientExportId,
+        clientAttemptIndex: attempt,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+        nativeErrorOut: (String? e) => lastNativeError = e,
+      );
+      if (result != null) {
+        if (kDebugMode) {
+          final size = await result.length();
+          debugPrint(
+            'VideoExportWithConfig end OK config=$config '
+            'segments=${serializedSegments.length} durationMs=$totalDurationMs sizeBytes=$size',
+          );
+        }
+        return (result, null);
+      }
+      if (attempt < _maxRetries &&
+          (lastNativeError == null || _isRetriableError(lastNativeError!))) {
+        continue;
+      }
+      break;
+    }
+    if (kDebugMode) {
+      debugPrint(
+        'VideoExportWithConfig end ERROR config=$config error=$lastNativeError',
+      );
+    }
+    return (null, lastNativeError);
+  }
+
+  static Future<File?> _runConfigExportAttempt({
+    required VideoEditorComposition composition,
+    required List<Map<String, dynamic>> serializedSegments,
+    required NativeExportConfig config,
+    String? overlayPngPath,
+    required int trimStartMs,
+    required int trimEndMs,
+    required int totalDurationMs,
+    required String clientExportId,
+    required int clientAttemptIndex,
+    void Function(Object sessionId)? onSessionStarted,
+    void Function(double progress)? onProgress,
+    void Function(String?)? nativeErrorOut,
+  }) async {
+    final segment = composition.primarySegment;
+    if (segment == null) {
+      nativeErrorOut?.call('No segments available');
+      return null;
+    }
+    final videoPath = segment.videoPath;
+    if (videoPath.isEmpty) return null;
+
+    final allowedInputRoots = await _allowedMediaInputRoots();
+    if (allowedInputRoots.isEmpty) {
+      nativeErrorOut?.call('E_PATH|Media input roots unavailable');
+      return null;
+    }
+    Future<String?> sanitizePath(
+      String path,
+      String label, {
+      required Set<String> allowedExt,
+    }) async {
+      final safe = await _validateMediaInputPath(
+        path,
+        allowedRoots: allowedInputRoots,
+        allowedExtensions: allowedExt,
+      );
+      if (safe == null) {
+        nativeErrorOut?.call('E_PATH|Invalid $label path');
+        return null;
+      }
+      return safe;
+    }
+
+    final safeVideoPath = await sanitizePath(
+      videoPath,
+      'video',
+      allowedExt: _kAllowedVideoExtensions,
+    );
+    if (safeVideoPath == null) return null;
+    final safeSegments = <Map<String, dynamic>>[];
+    for (final segmentMap in serializedSegments) {
+      final rawSegmentPath = (segmentMap[_kVideoPath] as String?) ?? '';
+      final safeSegmentPath = await sanitizePath(
+        rawSegmentPath,
+        'segment video',
+        allowedExt: _kAllowedVideoExtensions,
+      );
+      if (safeSegmentPath == null) return null;
+      safeSegments.add(<String, dynamic>{
+        _kVideoPath: safeSegmentPath,
+        _kTrimStartMs: segmentMap[_kTrimStartMs],
+        _kTrimEndMs: segmentMap[_kTrimEndMs],
+      });
+    }
+
+    Directory dir;
+    try {
+      dir = await getTemporaryDirectory();
+    } catch (e) {
+      nativeErrorOut?.call('Temporary directory unavailable: $e');
+      return null;
+    }
+    final outputPath =
+        '${dir.path}/video_editor_export_${DateTime.now().millisecondsSinceEpoch}.mp4';
+
+    final args = <String, dynamic>{
+      _kSegments: safeSegments,
+      _kVideoPath: safeVideoPath,
+      _kTrimStartMs: trimStartMs,
+      _kTrimEndMs: trimEndMs,
+      _kOutputPath: outputPath,
+      _kBrightness: clampBrightness(composition.brightness),
+      _kContrast: clampContrast(composition.contrast),
+      _kFilterId: composition.filterId,
+      _kFilterMatrix: buildCanonicalColorMatrix(
+        filterId: composition.filterId,
+        brightness: composition.brightness,
+        contrast: composition.contrast,
+      ),
+      _kMuteOriginal: composition.muteOriginal,
+      _kMuteMusic: composition.muteMusic,
+      _kMuteVoiceover: composition.muteVoiceover,
+      _kClientExportId: clientExportId,
+      _kClientAttemptIndex: clientAttemptIndex,
+      ...config.toChannelArgs(),
+    };
+    if (overlayPngPath != null && overlayPngPath.isNotEmpty) {
+      final safeOverlayPath = await sanitizePath(
+        overlayPngPath,
+        'overlay',
+        allowedExt: _kAllowedOverlayExtensions,
+      );
+      if (safeOverlayPath == null) return null;
+      args[_kOverlayPath] = safeOverlayPath;
+    }
+    if (composition.audioTracks.isNotEmpty) {
+      final safeAudioTracks = <Map<String, dynamic>>[];
+      for (final track in composition.audioTracks) {
+        final safeTrackPath = await sanitizePath(
+          track.path,
+          'audio track',
+          allowedExt: _kAllowedAudioExtensions,
+        );
+        if (safeTrackPath == null) return null;
+        safeAudioTracks.add(<String, dynamic>{
+          'path': safeTrackPath,
+          'startMs': track.startTime.inMilliseconds,
+          'endMs': track.endTime.inMilliseconds,
+          'muted': track.muted,
+          'vol': 1.0,
+        });
+      }
+      args[_kAudioTracks] = safeAudioTracks;
+    }
+    if (composition.musicPath != null && composition.musicPath!.isNotEmpty) {
+      final safeMusicPath = await sanitizePath(
+        composition.musicPath!,
+        'music',
+        allowedExt: _kAllowedAudioExtensions,
+      );
+      if (safeMusicPath == null) return null;
+      args[_kMusicPath] = safeMusicPath;
+    }
+    if (composition.voiceoverPath != null &&
+        composition.voiceoverPath!.isNotEmpty) {
+      final safeVoicePath = await sanitizePath(
+        composition.voiceoverPath!,
+        'voice',
+        allowedExt: _kAllowedAudioExtensions,
+      );
+      if (safeVoicePath == null) return null;
+      args[_kVoicePath] = safeVoicePath;
+    }
+
+    final startTime = DateTime.now();
+    if (kDebugMode) {
+      debugPrint(
+        'VideoExportWithConfig: start config=$config durationMs=$totalDurationMs '
+        'segments=${serializedSegments.length}',
+      );
+    }
+
+    final completer = Completer<File?>();
+    StreamSubscription<dynamic>? progressSub;
+
+    void complete(File? file, [String? error]) {
+      if (!completer.isCompleted) {
+        if (error != null) nativeErrorOut?.call(error);
+        progressSub?.cancel();
+        completer.complete(file);
+      }
+    }
+
+    progressSub = _eventChannel.receiveBroadcastStream().listen(
+      (dynamic event) {
+        if (event is! Map) return;
+        final map = Map<String, dynamic>.from(event);
+        if (map['type'] == 'telemetry') {
+          unawaited(_recordFailureCluster(map));
+          unawaited(_recordNonFatalExportTelemetry(map));
+          if (kDebugMode) {
+            final stage = map['stage'];
+            final status = map['status'];
+            final code = map['code'];
+            final profile = map['profile'];
+            debugPrint(
+              'VideoExportWithConfig telemetry: stage=$stage status=$status code=$code profile=$profile',
+            );
+          }
+          return;
+        }
+        if (map[_kPath] != null) {
+          final p = map[_kPath] as String?;
+          if (kDebugMode) {
+            final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+            debugPrint('VideoExportWithConfig: done in ${elapsed}ms');
+          }
+          complete(p != null && p.isNotEmpty ? File(p) : null);
+        } else if (map[_kError] != null) {
+          final err = _normalizeNativeError(map[_kError]);
+          if (kDebugMode) debugPrint('VideoExportWithConfig: error $err');
+          complete(null, err);
+        } else if (map[_kCancelled] == true) {
+          if (kDebugMode) debugPrint('VideoExportWithConfig: cancelled');
+          complete(null, 'E_CANCELLED|cancelled');
+        } else if (map[_kProgress] != null) {
+          final v = map[_kProgress];
+          if (v is num) {
+            onProgress?.call(v.toDouble().clamp(0.0, 1.0));
+          }
+        }
+      },
+      onError: (_) => complete(null),
+      onDone: () {
+        if (!completer.isCompleted) complete(null);
+      },
+      cancelOnError: true,
+    );
+
+    try {
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'export',
+        args,
+      );
+      final map = result != null ? Map<String, dynamic>.from(result) : null;
+      if (map == null) {
+        complete(null);
+        return completer.future;
+      }
+      if (map[_kPath] != null) {
+        final p = map[_kPath] as String?;
+        complete(p != null && p.isNotEmpty ? File(p) : null);
+        return completer.future;
+      }
+      if (map[_kError] != null) {
+        final err = _normalizeNativeError(map[_kError]);
+        if (kDebugMode) debugPrint('VideoExportWithConfig: error $err');
+        complete(null, err);
+        return completer.future;
+      }
+      if (map[_kStarted] == true && map[_kSessionId] != null) {
+        onSessionStarted?.call(map[_kSessionId]!);
+        return completer.future.timeout(
+          _exportTimeout,
+          onTimeout: () {
+            progressSub?.cancel();
+            nativeErrorOut?.call('Export timed out');
+            return null;
+          },
+        );
+      }
+      complete(null);
+    } on PlatformException catch (e) {
+      complete(null, e.message);
+    } catch (_) {
+      complete(null);
+    }
+    return completer.future;
   }
 
   /// Deletes export temp files (video_editor_export_*.mp4) in the app temp directory
@@ -874,9 +748,8 @@ class VideoExportNative {
   }) async {
     if (kIsWeb) return null;
     try {
-      final safeVideoPath = await _getSafeMediaInputPath(videoPath);
       final args = <String, dynamic>{
-        _kVideoPath: safeVideoPath,
+        _kVideoPath: videoPath,
         _kTimeMs: timeMs,
         _kOutputPath: outputPath,
         _kBrightness: clampBrightness(brightness),
@@ -897,8 +770,8 @@ class VideoExportNative {
       );
       final map = result != null ? Map<String, dynamic>.from(result) : null;
       if (map == null || map[_kError] != null) return null;
-      final pResult = map[_kPath] as String?;
-      return pResult != null && pResult.isNotEmpty ? File(pResult) : null;
+      final p = map[_kPath] as String?;
+      return p != null && p.isNotEmpty ? File(p) : null;
     } on PlatformException catch (_) {
       return null;
     } catch (_) {
@@ -921,17 +794,13 @@ class VideoExportNative {
     int maxWidth = 0,
   }) async {
     if (kIsWeb) return null;
-
-    // Use helper for path sanitization
-    final safeVideoPath = await _getSafeMediaInputPath(videoPath);
-
     try {
       final hasColorAdjustments =
           (filterId != null && filterId != 'none') ||
           brightness != 0 ||
           (contrast != 0 && contrast != 1);
       final args = <String, dynamic>{
-        _kVideoPath: safeVideoPath,
+        _kVideoPath: videoPath,
         _kOutputPath: outputPath,
         'timeMs': timeMs,
         'quality': quality,
@@ -948,29 +817,53 @@ class VideoExportNative {
           contrast: contrast,
         );
       }
-      debugPrint(
-        'VideoExportNative: extractThumbnail at $timeMs ms for $safeVideoPath',
-      );
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'extractThumbnail',
         args,
       );
-
-      if (result == null) {
-        debugPrint('VideoExportNative: extractThumbnail returned null result');
-        return null;
-      }
+      if (result == null) return null;
       final map = Map<String, dynamic>.from(result);
-      if (map[_kError] != null) {
-        debugPrint(
-          'VideoExportNative: extractThumbnail native error: ${map[_kError]}',
-        );
-        return null;
-      }
+      if (map[_kError] != null) return null;
       return map[_kPath] as String?;
-    } catch (e) {
-      debugPrint('VideoExportNative.extractThumbnail error: $e');
+    } catch (_) {
       return null;
+    }
+  }
+
+  /// Batch-extract lightweight thumbnails using a single native retriever open.
+  ///
+  /// Each request in [requests] is a map with keys:
+  ///   - `outputPath` (String, required)
+  ///   - `timeMs` (int, required)
+  ///   - `quality` (int, default 75)
+  ///   - `maxWidth` (int, default 0 = source width)
+  ///   - `maxHeight` (int, default 0 = source height)
+  ///
+  /// Returns the list of output paths that were successfully written.
+  /// This is significantly faster than calling [extractThumbnail] in a loop.
+  static Future<List<String>> batchExtractThumbnails({
+    required String videoPath,
+    required List<Map<String, dynamic>> requests,
+  }) async {
+    if (kIsWeb || requests.isEmpty) return [];
+    try {
+      final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
+        'batchExtractThumbnails',
+        <String, dynamic>{
+          _kVideoPath: videoPath,
+          'requests': requests,
+        },
+      );
+      if (result == null) return [];
+      final map = Map<String, dynamic>.from(result);
+      if (map[_kError] != null) return [];
+      final paths = map['paths'];
+      if (paths is List) {
+        return paths.cast<String>().toList();
+      }
+      return [];
+    } catch (_) {
+      return [];
     }
   }
 }

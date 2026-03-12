@@ -1,17 +1,16 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/network/media_url.dart';
+import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class LocationMessageBubble extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback onTap;
+  @Deprecated('Auth is now handled by VihiImage / AppMediaCacheManager.')
   final String? mediaToken;
 
   const LocationMessageBubble({
@@ -31,10 +30,6 @@ class LocationMessageBubble extends StatelessWidget {
         thumb != null &&
         (thumb.startsWith('http://') || thumb.startsWith('https://'));
     final bool isFile = thumb != null && !isUrl && File(thumb).existsSync();
-    final t = thumb;
-    final String? resolvedUrl = (isUrl && t != null)
-        ? addMediaTokenToCdnUrl(t, mediaToken)
-        : null;
 
     return GestureDetector(
       onTap: onTap,
@@ -66,20 +61,17 @@ class LocationMessageBubble extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (isUrl && t != null)
-                    CachedNetworkImage(
-                      imageUrl: resolvedUrl ?? t,
-                      cacheKey: mediaCacheKey(t),
-                      cacheManager: AppMediaCacheManager.instance,
-                      useOldImageOnUrlChange: true,
+                  if (isUrl)
+                    VihiImage(
+                      url: thumb,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) =>
+                      placeholder: (_, _) =>
                           Container(color: AppColors.border),
-                      errorWidget: (context, url, error) =>
+                      errorWidget: (_, _, _) =>
                           Container(color: AppColors.border),
                     )
-                  else if (isFile && t != null)
-                    Image.file(File(t), fit: BoxFit.cover)
+                  else if (isFile)
+                    Image.file(File(thumb), fit: BoxFit.cover)
                   else
                     Container(color: AppColors.border),
                   Center(

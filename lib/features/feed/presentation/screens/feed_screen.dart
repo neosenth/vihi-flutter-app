@@ -165,8 +165,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     }
 
     ref.listen(videoPostProvider, (previous, next) {
-      // Upload playback is handled by the global pool via effectiveVideos below.
-      if (previous?.isUploading == true && next.isUploading == false) {
+      // Trigger when the entire post pipeline (upload + server processing) finishes.
+      final wasInProgress = previous?.isPostInProgress ?? false;
+      final isNowDone = !next.isPostInProgress;
+      if (wasInProgress && isNowDone) {
         if (next.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

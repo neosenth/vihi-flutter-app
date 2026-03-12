@@ -1,9 +1,8 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 const Set<String> _defaultAllowedMediaCdnHosts = {
-  'media.vihi.neosenth.com',
+  'media.prod.vihi.neosenth.com',
   'media.dev.vihi.neosenth.com',
-  'media.staging.vihi.neosenth.com',
 };
 
 const String _defaultMediaTokenQueryParam = 'token';
