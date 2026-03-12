@@ -66,6 +66,8 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.placeholderPage,
     this.reusePool,
     this.onRetry,
+    this.onDelete,
+    this.onEdit,
     this.resumeOnAppLifecycleResumed = true,
     this.isPoolOwnerVisible,
     this.startFromBeginningOnSurfaceOpen = true,
@@ -158,6 +160,9 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
 
   /// When true (default), [AppLifecycleState.resumed] calls [VideoPlayerPool.playCurrent].
   /// Set to false for feed so playback is only started when feed is visible (router/visibility controller).
+  final void Function(FeedVideo video)? onDelete;
+  final void Function(FeedVideo video)? onEdit;
+
   final bool resumeOnAppLifecycleResumed;
 
   /// When false, [assign] is not called so the pool does not auto-play (e.g. feed tab not visible).
@@ -293,11 +298,42 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       fetchAuthoritativeCommentCount:
           fetchAuthoritativeCommentCount ??
           widget.fetchAuthoritativeCommentCount,
-      postComment: postComment ?? widget.postComment,
-      updateComment: updateComment ?? widget.updateComment,
-      deleteComment: deleteComment ?? widget.deleteComment,
-      onReportComment: onReportComment ?? widget.onReportComment,
-      onLikeComment: onLikeComment ?? widget.onLikeComment,
+      postComment: (postComment ?? widget.postComment) != null
+          ? (vid, txt, {parentId, currentCommentCount}) =>
+                (postComment ?? widget.postComment)!(
+                  context,
+                  vid,
+                  txt,
+                  parentId: parentId,
+                  currentCommentCount: currentCommentCount,
+                )
+          : null,
+      updateComment: (updateComment ?? widget.updateComment) != null
+          ? (cid, txt) => (updateComment ?? widget.updateComment)!(
+              context,
+              cid,
+              video.id,
+              txt,
+            )
+          : null,
+      deleteComment: (deleteComment ?? widget.deleteComment) != null
+          ? (cid, vid, {amount}) => (deleteComment ?? widget.deleteComment)!(
+              context,
+              cid,
+              vid,
+              amount: amount,
+            )
+          : null,
+      onReportComment: (onReportComment ?? widget.onReportComment) != null
+          ? (cid, reason) => (onReportComment ?? widget.onReportComment)!(
+              context,
+              cid,
+              reason,
+            )
+          : null,
+      onLikeComment: (onLikeComment ?? widget.onLikeComment) != null
+          ? (c) async => (onLikeComment ?? widget.onLikeComment)!(c)
+          : null,
     );
   }
 
@@ -730,7 +766,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   onTap: () {
                     Navigator.of(ctx).pop();
-                    // TODO: Navigate to edit post screen
+                    if (widget.onEdit != null) {
+                      widget.onEdit!(video);
+                    }
                   },
                 ),
                 Divider(
@@ -760,9 +798,38 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                       letterSpacing: 0.36,
                     ),
                   ),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.of(ctx).pop();
-                    // TODO: Implement delete logic
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogCtx) => AlertDialog(
+                        backgroundColor: const Color(0xFF1E1E1E),
+                        title: const Text(
+                          'Delete Video',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        content: const Text(
+                          'Are you sure you want to delete this video? This action cannot be undone.',
+                          style: TextStyle(color: Colors.white70),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(dialogCtx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(dialogCtx).pop(true),
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true && widget.onDelete != null) {
+                      widget.onDelete!(video);
+                    }
                   },
                 ),
               ] else ...[

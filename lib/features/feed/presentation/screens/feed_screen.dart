@@ -18,9 +18,11 @@ import '../../../video_player/presentation/widgets/full_screen_video_player.dart
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
+import '../../../create_post/data/repositories/video_repository.dart';
 import '../widgets/bids_icon_badge.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
@@ -245,6 +247,47 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   .read(videoInteractionCallbacksProvider)
                   .onReportComment(context, commentId, reason: reason),
               onRetry: () => feedNotifier.refresh(),
+              onDelete: (video) async {
+                final result = await ref
+                    .read(videoRepositoryProvider)
+                    .deleteVideo(video.id);
+                if (result.isSuccess) {
+                  feedNotifier.refresh();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Video deleted')),
+                    );
+                  }
+                } else {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Delete failed: ${result.error}'),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                }
+              },
+              onEdit: (video) async {
+                // Fetch full video details to edit
+                final result = await ref
+                    .read(videoRepositoryProvider)
+                    .getVideo(video.id);
+                if (result.isSuccess && result.data != null && context.mounted) {
+                  context.push(
+                    AppRoutes.newJobPost,
+                    extra: {'extra': result.data!.video, 'isTask': video.isJob},
+                  );
+                } else if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Could not load video for editing'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              },
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
