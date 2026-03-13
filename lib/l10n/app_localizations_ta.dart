@@ -331,7 +331,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exportError => 'ஏற்றுமதி பிழை';
 
   @override
-  String get failedToRenderVideo => 'வீடியோை வழங்கத் தவறிவிட்டது';
+  String get failedToRenderVideo => 'வீடியோ வழங்கத் தவறிவிட்டது';
 
   @override
   String get processingVideo => 'வீடியோ செயலாக்கப்படிகிறது...';
@@ -573,41 +573,41 @@ class AppLocalizationsTa extends AppLocalizations {
   String get shareProfile => 'சுயவிவரத்தைப் பகிர்';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'வீடியோக்கள்';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'வெளியிடப்பட்ட வேலைகள்';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'நிறைவு செய்த வேலைகள்';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'சேமிக்கப்பட்டவை';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'ஆண்';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'பெண்';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'மற்றவை';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'சொல்ல விரும்பவில்லை';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'பிறந்த தேதி';
 
   @override
-  String get country => 'Country';
+  String get country => 'நாடு';
 
   @override
-  String get change => 'Change';
+  String get change => 'மாற்று';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'அடுத்த மாற்றம்: $date';
   }
 
   @override
@@ -649,7 +649,28 @@ class AppLocalizationsTa extends AppLocalizations {
   String get mediaPickerSelectAlbum => 'ஆல்பத்தைத் தேர்ந்தெடு';
 
   @override
-  String get shareWith => 'Share with';
+  String get shareWith => 'பகிர்';
+  String get updateReadyTitle => 'புதுப்பிப்பு தயார்';
+  
+  @override
+  String get updateReadyMessage =>
+      'சமீபத்திய மாற்றங்களைப் பயன்படுத்த இப்போதே மீண்டும் தொடங்குங்கள்.';
+  
+  @override
+  String get restartNow => 'இப்போதே மீண்டும் தொடங்கு';
+  
+  @override
+  String get remindMeIn5Min => '5 நிமிடங்களுக்குப் பிறகு நினைவூட்டு';
+  
+  @override
+  String get updateAvailableTitle => 'புதுப்பிப்பு கிடைக்கிறது';
+  
+  @override
+  String get updateAvailableMessage =>
+      'பிளே ஸ்டோரில் புதிய பதிப்பு கிடைக்கிறது. சமீபத்திய அம்சங்களைப் பெற இப்போதே புதுப்பிக்கவும்.';
+  
+  @override
+  String get update => 'புதுப்பிக்கவும்';
 
   @override
   String get whatsapp => 'Whatsapp';
@@ -661,14 +682,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get snapchat => 'Snapchat';
 
   @override
-  String get copyLink => 'Copy Link';
+  String get copyLink => 'இணைப்பை நகலெடு';
 
   @override
-  String get share => 'Share';
+  String get share => 'பகிர்';
 
   @override
-  String get send => 'Send';
+  String get send => 'அனுப்பு';
 
   @override
-  String get linkCopied => 'Link copied to clipboard';
+  String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
 }

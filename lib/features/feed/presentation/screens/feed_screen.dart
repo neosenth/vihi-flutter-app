@@ -296,6 +296,29 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   ? null
                   : uploadState.localVideoPath,
             ),
+            // Top Protection Gradient (Dynamic UI protection)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 180,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.45),
+                        Colors.black.withValues(alpha: 0.1),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.6, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             SafeArea(
               child: Column(
                 children: [

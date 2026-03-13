@@ -564,41 +564,41 @@ class AppLocalizationsMr extends AppLocalizations {
   String get shareProfile => 'प्रोफाइल शेअर करा';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'व्हिडिओ';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'प्रकाशित नोकऱ्या';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'केलेल्या नोकऱ्या';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'जतन केलेले';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'पुरुष';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'स्त्री';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'इतर';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'सांगू इच्छित नाही';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'जन्मतारीख';
 
   @override
-  String get country => 'Country';
+  String get country => 'देश';
 
   @override
-  String get change => 'Change';
+  String get change => 'बदला';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'पुढील बदल: $date';
   }
 
   @override
@@ -640,7 +640,28 @@ class AppLocalizationsMr extends AppLocalizations {
   String get mediaPickerSelectAlbum => 'अल्बम निवडा';
 
   @override
-  String get shareWith => 'Share with';
+  String get shareWith => 'सह शेअर करा';
+  String get updateReadyTitle => 'अपडेट तयार';
+  
+  @override
+  String get updateReadyMessage =>
+      'नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.';
+  
+  @override
+  String get restartNow => 'आता पुन्हा सुरू करा';
+  
+  @override
+  String get remindMeIn5Min => '५ मिनिटांनंतर आठवण करून द्या';
+  
+  @override
+  String get updateAvailableTitle => 'अपडेट उपलब्ध';
+  
+  @override
+  String get updateAvailableMessage =>
+      'प्ले स्टोरवर नवीन आवृत्ती उपलब्ध आहे. नवीनतम वैशिष्ट्ये मिळवण्यासाठी आता अपडेट करा.';
+  
+  @override
+  String get update => 'अपडेट करा';
 
   @override
   String get whatsapp => 'Whatsapp';
@@ -652,14 +673,14 @@ class AppLocalizationsMr extends AppLocalizations {
   String get snapchat => 'Snapchat';
 
   @override
-  String get copyLink => 'Copy Link';
+  String get copyLink => 'लिंक कॉपी करा';
 
   @override
-  String get share => 'Share';
+  String get share => 'शेअर करा';
 
   @override
-  String get send => 'Send';
+  String get send => 'पाठवा';
 
   @override
-  String get linkCopied => 'Link copied to clipboard';
+  String get linkCopied => 'लिंक क्लिपबोर्डवर कॉपी झाला';
 }

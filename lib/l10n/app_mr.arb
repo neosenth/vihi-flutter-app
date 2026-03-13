@@ -222,6 +222,17 @@
 "profileTabVideos": "व्हिडिओ",
   "profileTabJobsPosted": "प्रकाशित नोकऱ्या",
   "profileTabJobsDone": "पूर्ण केलेल्या नोकऱ्या",
+  "updateReadyTitle": "अपडेट तयार",
+  "updateReadyMessage": "नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.",
+  "restartNow": "आता पुन्हा सुरू करा",
+  "remindMeIn5Min": "५ मिनिटांनंतर आठवण करून द्या",
+  "updateAvailableTitle": "अपडेट उपलब्ध",
+  "updateAvailableMessage": "प्ले स्टोरवर नवीन आवृत्ती उपलब्ध आहे. नवीनतम वैशिष्ट्ये मिळवण्यासाठी आता अपडेट करा.",
+  "update": "अपडेट करा",
+
+  "profileTabVideos": "व्हिडिओ",
+  "profileTabJobsPosted": "प्रकाशित नोकऱ्या",
+  "profileTabJobsDone": "केलेल्या नोकऱ्या",
   "profileTabSaved": "जतन केलेले",
 
   "genderMale": "पुरुष",
@@ -238,4 +249,14 @@
       "date": {"type": "String"}
     }
   }
+  },
+
+  "shareWith": "सह शेअर करा",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "लिंक कॉपी करा",
+  "share": "शेअर करा",
+  "send": "पाठवा",
+  "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला"
 }

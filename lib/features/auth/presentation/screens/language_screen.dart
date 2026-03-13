@@ -204,7 +204,7 @@ class _LanguageCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                _FlagCircle(language: language),
+                _LanguageLetterCircle(language: language),
                 const Spacer(),
                 _SelectionIndicator(isSelected: isSelected),
               ],
@@ -230,10 +230,10 @@ class _LanguageCard extends StatelessWidget {
   }
 }
 
-class _FlagCircle extends StatelessWidget {
+class _LanguageLetterCircle extends StatelessWidget {
   final LanguageOption language;
 
-  const _FlagCircle({required this.language});
+  const _LanguageLetterCircle({required this.language});
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +245,10 @@ class _FlagCircle extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Center(
-        child: Text(language.flagEmoji, style: const TextStyle(fontSize: 22)),
+        child: Text(
+          language.firstLetterInNative,
+          style: const TextStyle(fontSize: 24),
+        ),
       ),
     );
   }

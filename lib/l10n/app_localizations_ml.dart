@@ -386,7 +386,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get photosDisabledMessage =>
-      'ഫോട്ടോ ലൈബ്രറി ആക്സസ് പ്രവർത്തനരହିതമാണ്. ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ദയവായി ക്രമീകരണങ്ങളിൽ ഇത് സജീവമാക്കുക.';
+      'ഫോട്ടോ ലൈബ്രറി ആക്സസ് പ്രവർത്തനരഹିതമാണ്. ഫോട്ടോ തിരഞ്ഞെടുക്കുന്നതിന് ദയവായി ക്രമീകരണങ്ങളിൽ ഇത് സജീവമാക്കുക.';
 
   @override
   String get allowVihiCameraGallery =>
@@ -571,41 +571,41 @@ class AppLocalizationsMl extends AppLocalizations {
   String get shareProfile => 'പ്രൊഫൈൽ പങ്കിടുക';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'വീഡിയോകൾ';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'പ്രസിദ്ധീകരിച്ച ജോലികൾ';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'പൂർത്തിയാക്കിയ ജോലികൾ';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'സംരക്ഷിച്ചതുകൾ';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'ആൺ';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'പെൺ';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'മറ്റുള്ളത്';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'പറയാൻ ആഗ്രഹിക്കുന്നില്ല';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'ജനനത്തീയതി';
 
   @override
-  String get country => 'Country';
+  String get country => 'രാജ്യം';
 
   @override
-  String get change => 'Change';
+  String get change => 'മാറ്റുക';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'അടുത്ത മാറ്റം: $date';
   }
 
   @override
@@ -647,7 +647,28 @@ class AppLocalizationsMl extends AppLocalizations {
   String get mediaPickerSelectAlbum => 'ആൽബം തിരഞ്ഞെടുക്കുക';
 
   @override
-  String get shareWith => 'Share with';
+  String get shareWith => 'ഇതുമായി പങ്കിടുക';
+  String get updateReadyTitle => 'അപ്ഡേറ്റ് തയ്യാറാണ്';
+  
+  @override
+  String get updateReadyMessage =>
+      'ഏറ്റവും പുതിയ മാറ്റങ്ങൾ പ്രയോഗിക്കാൻ ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക.';
+  
+  @override
+  String get restartNow => 'ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക';
+  
+  @override
+  String get remindMeIn5Min => '5 മിനിറ്റിനുശേഷം ഓർമ്മപ്പെടുത്തുക';
+  
+  @override
+  String get updateAvailableTitle => 'അപ്ഡേറ്റ് ലഭ്യമാണ്';
+  
+  @override
+  String get updateAvailableMessage =>
+      'പ്ലേ സ്റ്റോറിൽ പുതിയ പതിപ്പ് ലഭ്യമാണ്. ഏറ്റവും പുതിയ ഫീച്ചറുകൾ നേടാൻ ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക.';
+  
+  @override
+  String get update => 'അപ്ഡേറ്റ് ചെയ്യുക';
 
   @override
   String get whatsapp => 'Whatsapp';
@@ -659,14 +680,14 @@ class AppLocalizationsMl extends AppLocalizations {
   String get snapchat => 'Snapchat';
 
   @override
-  String get copyLink => 'Copy Link';
+  String get copyLink => 'ലിങ്ക് പകർത്തുക';
 
   @override
-  String get share => 'Share';
+  String get share => 'പങ്കിടുക';
 
   @override
-  String get send => 'Send';
+  String get send => 'അയയ്ക്കുക';
 
   @override
-  String get linkCopied => 'Link copied to clipboard';
+  String get linkCopied => 'ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി';
 }

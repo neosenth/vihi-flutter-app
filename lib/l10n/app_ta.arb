@@ -111,7 +111,7 @@
   "segmentAdded": "பகுதி சேர்க்கப்பட்டது!",
   "audioRemoved": "ஆடியோ அகற்றப்பட்டது",
   "exportError": "ஏற்றுமதி பிழை",
-  "failedToRenderVideo": "வீடியோை வழங்கத் தவறிவிட்டது",
+  "failedToRenderVideo": "வீடியோ வழங்கத் தவறிவிட்டது",
   "processingVideo": "வீடியோ செயலாக்கப்படிகிறது...",
   "exporting": "ஏற்றுமதி செய்யப்படுகிறது...",
   "failedToDownloadMusic": "இசையைப் பதிவிறக்குவதில் தோல்வி. மீண்டும் முயற்சிக்கவும்.",
@@ -220,6 +220,15 @@
   "mediaPickerSelectAlbum": "ஆல்பத்தைத் தேர்ந்தெடு",
 
 "profileTabVideos": "வீடியோக்கள்",
+  "updateReadyTitle": "புதுப்பிப்பு தயார்",
+  "updateReadyMessage": "சமீபத்திய மாற்றங்களைப் பயன்படுத்த இப்போதே மீண்டும் தொடங்குங்கள்.",
+  "restartNow": "இப்போதே மீண்டும் தொடங்கு",
+  "remindMeIn5Min": "5 நிமிடங்களுக்குப் பிறகு நினைவூட்டு",
+  "updateAvailableTitle": "புதுப்பிப்பு கிடைக்கிறது",
+  "updateAvailableMessage": "பிளே ஸ்டோரில் புதிய பதிப்பு கிடைக்கிறது. சமீபத்திய அம்சங்களைப் பெற இப்போதே புதுப்பிக்கவும்.",
+  "update": "புதுப்பிக்கவும்",
+
+  "profileTabVideos": "வீடியோக்கள்",
   "profileTabJobsPosted": "வெளியிடப்பட்ட வேலைகள்",
   "profileTabJobsDone": "நிறைவு செய்த வேலைகள்",
   "profileTabSaved": "சேமிக்கப்பட்டவை",
@@ -238,4 +247,14 @@
       "date": {"type": "String"}
     }
   }
+  },
+
+  "shareWith": "பகிர்",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "இணைப்பை நகலெடு",
+  "share": "பகிர்",
+  "send": "அனுப்பு",
+  "linkCopied": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது"
 }

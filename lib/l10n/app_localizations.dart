@@ -1311,7 +1311,49 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select album'**
   String get mediaPickerSelectAlbum;
-
+  
+  /// No description provided for @updateReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get updateReadyTitle;
+  
+  /// No description provided for @updateReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now to apply the latest changes.'**
+  String get updateReadyMessage;
+  
+  /// No description provided for @restartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart Now'**
+  String get restartNow;
+  
+  /// No description provided for @remindMeIn5Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me in 5 min'**
+  String get remindMeIn5Min;
+  
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+  
+  /// No description provided for @updateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available on the Play Store. Update now to get the latest features.'**
+  String get updateAvailableMessage;
+  
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+  
   /// No description provided for @shareWith.
   ///
   /// In en, this message translates to:

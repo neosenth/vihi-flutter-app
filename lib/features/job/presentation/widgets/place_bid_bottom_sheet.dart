@@ -23,6 +23,7 @@ void showPlaceBidBottomSheet(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: _PlaceBidSheetContent(jobId: jobId, videoId: videoId),
@@ -95,13 +96,17 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-              if (job.description.isNotEmpty) ...[
+              if (job.description.isNotEmpty &&
+                  job.description.trim() != job.title.trim()) ...[
                 const SizedBox(height: 8),
                 Text(
-                  job.description,
+                  job.description.trim().startsWith(job.title.trim())
+                      ? job.description
+                          .trim()
+                          .substring(job.title.trim().length)
+                          .trim()
+                      : job.description,
                   style: Theme.of(context).textTheme.bodyMedium,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
               const SizedBox(height: 12),

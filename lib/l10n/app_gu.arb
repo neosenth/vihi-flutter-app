@@ -220,6 +220,15 @@
   "mediaPickerSelectAlbum": "આલ્બમ પસંદ કરો",
 
  "profileTabVideos": "વિડિયો",
+  "updateReadyTitle": "અપડેટ તૈયાર",
+  "updateReadyMessage": "નવીનતમ ફેરફારો લાગુ કરવા માટે હમણાં ફરી શરૂ કરો.",
+  "restartNow": "હમણાં ફરી શરૂ કરો",
+  "remindMeIn5Min": "5 મિનિટ પછી યાદ કરાવો",
+  "updateAvailableTitle": "અપડેટ ઉપલબ્ધ છે",
+  "updateAvailableMessage": "પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવવા માટે હમણાં અપડેટ કરો.",
+  "update": "અપડેટ કરો",
+
+  "profileTabVideos": "વિડિયો",
   "profileTabJobsPosted": "પોસ્ટ કરેલી નોકરીઓ",
   "profileTabJobsDone": "પૂર્ણ કરેલી નોકરીઓ",
   "profileTabSaved": "સાચવેલી",
@@ -238,4 +247,14 @@
       "date": {"type": "String"}
     }
   }
+  },
+
+  "shareWith": "સાથે શેર કરો",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "લિંક કૉપિ કરો",
+  "share": "શેર કરો",
+  "send": "મોકલો",
+  "linkCopied": "લિંક ક્લિપબોર્ડ પર કૉપિ થયું"
 }
