@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 
 class UrgencyButton extends StatelessWidget {
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final String value;
-  final Color color;
+  final Color baseColor;
   final bool isSelected;
   final VoidCallback onTap;
 
   const UrgencyButton({
     super.key,
     required this.label,
-    required this.icon,
+    this.icon,
     required this.value,
-    required this.color,
+    required this.baseColor,
     required this.isSelected,
     required this.onTap,
   });
@@ -23,30 +23,35 @@ class UrgencyButton extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
-            color: isSelected ? color.withValues(alpha: 0.1) : Colors.white,
+            color: baseColor.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? color : Colors.grey.shade300,
+              color: isSelected ? baseColor : baseColor.withValues(alpha: 0.3),
               width: isSelected ? 2 : 1,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: isSelected ? color : Colors.grey, size: 18),
-              const SizedBox(width: 4),
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  color: baseColor,
+                  size: 14,
+                ),
+                const SizedBox(width: 4),
+              ],
               Flexible(
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: isSelected ? color : Colors.grey,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    fontSize: 12,
+                    color: baseColor,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    fontSize: 11,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),

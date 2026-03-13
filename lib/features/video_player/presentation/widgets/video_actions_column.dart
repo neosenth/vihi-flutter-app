@@ -25,6 +25,7 @@ class VideoActionsColumn extends StatelessWidget {
   final VoidCallback? onMore;
 
   static String _formatCount(int n) {
+    if (n <= 0) return '';
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
     if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
     return n.toString();
@@ -35,7 +36,7 @@ class VideoActionsColumn extends StatelessWidget {
     final isLiked = video.isLiked == true;
     final isBookmarked = video.isBookmarked == true;
     return SizedBox(
-      width: 81,
+      width: 60,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -73,7 +74,8 @@ class VideoActionsColumn extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           _ActionButton(
-            icon: Iconsax.archive_tick_copy,
+            icon: Iconsax.archive_1_copy,
+            activeIcon: Iconsax.archive_1,
             isActive: isBookmarked,
             label: _formatCount(video.saveCount),
             enabled: onSave != null,
@@ -130,7 +132,7 @@ class _ActionButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 81,
+        width: 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -148,6 +150,13 @@ class _ActionButton extends StatelessWidget {
                   key: ValueKey(effectiveIcon),
                   color: color,
                   size: 28,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      offset: const Offset(0, 1),
+                      blurRadius: 4,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -156,7 +165,7 @@ class _ActionButton extends StatelessWidget {
                 height: 3,
               ), // Slightly more breathing room for labels
               Container(
-                width: 81,
+                width: 60,
                 alignment: Alignment.center,
                 child: Text(
                   label,
@@ -166,6 +175,13 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                     letterSpacing: 0.36,
                     height: 1.0,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        offset: const Offset(0, 1),
+                        blurRadius: 4,
+                      ),
+                    ],
                   ),
                   textAlign: TextAlign.center,
                 ),

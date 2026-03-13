@@ -106,15 +106,47 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Row(
                           children: [
-                            Expanded(
-                              child: Text(
-                                lang.name,
-                                style: const TextStyle(
-                                  color: _AppLanguageColors.listText,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.normal,
-                                  height: 1.5,
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFF0EBF4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  lang.code.toUpperCase(),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF6B4FA9),
+                                  ),
                                 ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    lang.name,
+                                    style: const TextStyle(
+                                      color: _AppLanguageColors.listText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.normal,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  Text(
+                                    lang.nativeName,
+                                    style: TextStyle(
+                                      color: _AppLanguageColors.listText
+                                          .withValues(alpha: 0.5),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             if (isSelected)
