@@ -216,5 +216,13 @@
   "mediaPickerPhotos": "ಫೋಟೋಗಳು",
   "mediaPickerVideos": "ವೀಡಿಯೊಗಳು",
   "mediaPickerAllAlbums": "ಎಲ್ಲಾ ಆಲ್ಬಮ್‌ಗಳು",
-  "mediaPickerSelectAlbum": "ಆಲ್ಬಮ್ ಆಯ್ಕೆಮಾಡಿ"
+  "mediaPickerSelectAlbum": "ಆಲ್ಬಮ್ ಆಯ್ಕೆಮಾಡಿ",
+
+  "updateReadyTitle": "ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧವಾಗಿದೆ",
+  "updateReadyMessage": "ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಅನ್ವಯಿಸಲು ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ.",
+  "restartNow": "ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ",
+  "remindMeIn5Min": "5 ನಿಮಿಷಗಳ ನಂತರ ನೆನಪಿಸಿ",
+  "updateAvailableTitle": "ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ",
+  "updateAvailableMessage": "ಪ್ಲೇ ಸ್ಟೋರ್‌ನಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಇತ್ತೀಚಿನ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಲು ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.",
+  "update": "ಅಪ್‌ಡೇಟ್ ಮಾಡಿ"
 }

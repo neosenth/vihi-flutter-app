@@ -604,4 +604,27 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'ఆల్బమ్‌ని ఎంచుకోండి';
+
+  @override
+  String get updateReadyTitle => 'అప్‌డేట్ సిద్ధం';
+
+  @override
+  String get updateReadyMessage =>
+      'తాజా మార్పులను వర్తింపజేయడానికి ఇప్పుడే పునఃప్రారంభించండి.';
+
+  @override
+  String get restartNow => 'ఇప్పుడే పునఃప్రారంభించండి';
+
+  @override
+  String get remindMeIn5Min => '5 నిమిషాల తర్వాత గుర్తు చేయండి';
+
+  @override
+  String get updateAvailableTitle => 'అప్‌డేట్ అందుబాటులో ఉంది';
+
+  @override
+  String get updateAvailableMessage =>
+      'ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది। తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి।';
+
+  @override
+  String get update => 'అప్‌డేట్ చేయండి';
 }

@@ -604,4 +604,27 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'ಆಲ್ಬಮ್ ಆಯ್ಕೆಮಾಡಿ';
+
+  @override
+  String get updateReadyTitle => 'ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧವಾಗಿದೆ';
+
+  @override
+  String get updateReadyMessage =>
+      'ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಅನ್ವಯಿಸಲು ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ.';
+
+  @override
+  String get restartNow => 'ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get remindMeIn5Min => '5 ನಿಮಿಷಗಳ ನಂತರ ನೆನಪಿಸಿ';
+
+  @override
+  String get updateAvailableTitle => 'ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ';
+
+  @override
+  String get updateAvailableMessage =>
+      'ಪ್ಲೇ ಸ್ಟೋರ್‌ನಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಇತ್ತೀಚಿನ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಲು ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.';
+
+  @override
+  String get update => 'ಅಪ್‌ಡೇಟ್ ಮಾಡಿ';
 }

@@ -597,4 +597,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'Select album';
+
+  @override
+  String get updateReadyTitle => 'Update ready';
+
+  @override
+  String get updateReadyMessage => 'Restart now to apply the latest changes.';
+
+  @override
+  String get restartNow => 'Restart Now';
+
+  @override
+  String get remindMeIn5Min => 'Remind me in 5 min';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String get updateAvailableMessage =>
+      'A new version is available on the Play Store. Update now to get the latest features.';
+
+  @override
+  String get update => 'Update';
 }

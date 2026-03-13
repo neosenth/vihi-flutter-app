@@ -600,4 +600,27 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'अल्बम निवडा';
+
+  @override
+  String get updateReadyTitle => 'अपडेट तयार';
+
+  @override
+  String get updateReadyMessage =>
+      'नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.';
+
+  @override
+  String get restartNow => 'आता पुन्हा सुरू करा';
+
+  @override
+  String get remindMeIn5Min => '५ मिनिटांनंतर आठवण करून द्या';
+
+  @override
+  String get updateAvailableTitle => 'अपडेट उपलब्ध';
+
+  @override
+  String get updateAvailableMessage =>
+      'प्ले स्टोरवर नवीन आवृत्ती उपलब्ध आहे. नवीनतम वैशिष्ट्ये मिळवण्यासाठी आता अपडेट करा.';
+
+  @override
+  String get update => 'अपडेट करा';
 }

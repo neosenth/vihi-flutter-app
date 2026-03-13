@@ -1,0 +1,40 @@
+import '../db/app_database.dart';
+
+/// Persists "last dismissed at" timestamps for update prompts (5-min throttle).
+/// Uses Drift PreferencesDao, same pattern as [PermissionPreferences].
+class AppUpdatePreferences {
+  AppUpdatePreferences._();
+
+  static const String keyPlayStoreUpdateAvailableDismissedAt =
+      'play_store_update_available_dismissed_at';
+  static const String keyRestartPromptDismissedAt =
+      'restart_prompt_dismissed_at';
+
+  static const Duration _defaultCooldown = Duration(minutes: 5);
+
+  /// Returns when the user last dismissed this prompt, or null if never stored.
+  static Future<DateTime?> getLastDismissedAt(String key) async {
+    final row = await appDatabaseSingleton.preferencesDao.getEntry(key);
+    final ms = row?.intValue;
+    if (ms == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  /// Saves the current time as the last dismissed time.
+  static Future<void> setDismissedNow(String key) async {
+    await appDatabaseSingleton.preferencesDao.setInt(
+      key,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+  }
+
+  /// True if we have no stored time or the stored time is older than [cooldown].
+  static Future<bool> canShowPromptAgain(
+    String key, {
+    Duration cooldown = _defaultCooldown,
+  }) async {
+    final last = await getLastDismissedAt(key);
+    if (last == null) return true;
+    return DateTime.now().difference(last) >= cooldown;
+  }
+}

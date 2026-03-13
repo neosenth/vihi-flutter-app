@@ -223,6 +223,14 @@
   "mediaPickerPhotos": "फ़ोटो",
   "mediaPickerVideos": "वीडियो",
   "mediaPickerAllAlbums": "सभी एल्बम",
-  "mediaPickerSelectAlbum": "एल्बम चुनें"
+  "mediaPickerSelectAlbum": "एल्बम चुनें",
+
+  "updateReadyTitle": "अपडेट तैयार",
+  "updateReadyMessage": "नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।",
+  "restartNow": "अभी पुनः प्रारंभ करें",
+  "remindMeIn5Min": "5 मिनट बाद याद दिलाएं",
+  "updateAvailableTitle": "अपडेट उपलब्ध",
+  "updateAvailableMessage": "प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।",
+  "update": "अपडेट करें"
 }
 

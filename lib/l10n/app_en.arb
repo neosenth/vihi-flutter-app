@@ -223,6 +223,14 @@
   "mediaPickerPhotos": "Photos",
   "mediaPickerVideos": "Videos",
   "mediaPickerAllAlbums": "All Albums",
-  "mediaPickerSelectAlbum": "Select album"
+  "mediaPickerSelectAlbum": "Select album",
+
+  "updateReadyTitle": "Update ready",
+  "updateReadyMessage": "Restart now to apply the latest changes.",
+  "restartNow": "Restart Now",
+  "remindMeIn5Min": "Remind me in 5 min",
+  "updateAvailableTitle": "Update available",
+  "updateAvailableMessage": "A new version is available on the Play Store. Update now to get the latest features.",
+  "update": "Update"
 }
 

@@ -1,6 +1,9 @@
 # Flutter ProGuard Rules
 # https://flutter.dev/docs/deployment/android#shrinking-code
 
+# Play In-App Update
+-keep class com.google.android.play.core.appupdate.** { *; }
+
 # Play Core tasks: Flutter embedding references old play.core.tasks.* (moved to GMS).
 # App does not use deferred components; these paths are never executed.
 # Suppress R8 missing-class errors for SDK 34 compatibility.
@@ -19,6 +22,10 @@
 # Keep Google Sign-In
 -keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
+
+# CredentialManager (google_sign_in 7.x uses CredentialManager on Android)
+-keep class androidx.credentials.** { *; }
+-keep class androidx.credentials.playservices.** { *; }
 
 # Keep MediaKit / ExoPlayer
 -keep class com.google.android.exoplayer2.** { *; }

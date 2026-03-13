@@ -600,4 +600,27 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'આલ્બમ પસંદ કરો';
+
+  @override
+  String get updateReadyTitle => 'અપડેટ તૈયાર';
+
+  @override
+  String get updateReadyMessage =>
+      'નવીનતમ ફેરફારો લાગુ કરવા માટે હમણાં ફરી શરૂ કરો.';
+
+  @override
+  String get restartNow => 'હમણાં ફરી શરૂ કરો';
+
+  @override
+  String get remindMeIn5Min => '5 મિનિટ પછી યાદ કરાવો';
+
+  @override
+  String get updateAvailableTitle => 'અપડેટ ઉપલબ્ધ છે';
+
+  @override
+  String get updateAvailableMessage =>
+      'પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવવા માટે હમણાં અપડેટ કરો.';
+
+  @override
+  String get update => 'અપડેટ કરો';
 }

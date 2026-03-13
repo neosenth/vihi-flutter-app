@@ -217,5 +217,13 @@
   "mediaPickerPhotos": "ફોટા",
   "mediaPickerVideos": "વીડિયો",
   "mediaPickerAllAlbums": "બધા આલ્બમ્સ",
-  "mediaPickerSelectAlbum": "આલ્બમ પસંદ કરો"
+  "mediaPickerSelectAlbum": "આલ્બમ પસંદ કરો",
+
+  "updateReadyTitle": "અપડેટ તૈયાર",
+  "updateReadyMessage": "નવીનતમ ફેરફારો લાગુ કરવા માટે હમણાં ફરી શરૂ કરો.",
+  "restartNow": "હમણાં ફરી શરૂ કરો",
+  "remindMeIn5Min": "5 મિનિટ પછી યાદ કરાવો",
+  "updateAvailableTitle": "અપડેટ ઉપલબ્ધ છે",
+  "updateAvailableMessage": "પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવવા માટે હમણાં અપડેટ કરો.",
+  "update": "અપડેટ કરો"
 }

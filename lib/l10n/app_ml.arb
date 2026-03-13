@@ -217,5 +217,13 @@
   "mediaPickerPhotos": "ഫോട്ടോകൾ",
   "mediaPickerVideos": "വീഡിയോകൾ",
   "mediaPickerAllAlbums": "എല്ലാ ആൽബങ്ങളും",
-  "mediaPickerSelectAlbum": "ആൽബം തിരഞ്ഞെടുക്കുക"
+  "mediaPickerSelectAlbum": "ആൽബം തിരഞ്ഞെടുക്കുക",
+
+  "updateReadyTitle": "അപ്ഡേറ്റ് തയ്യാറാണ്",
+  "updateReadyMessage": "ഏറ്റവും പുതിയ മാറ്റങ്ങൾ പ്രയോഗിക്കാൻ ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക.",
+  "restartNow": "ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക",
+  "remindMeIn5Min": "5 മിനിറ്റിനുശേഷം ഓർമ്മപ്പെടുത്തുക",
+  "updateAvailableTitle": "അപ്ഡേറ്റ് ലഭ്യമാണ്",
+  "updateAvailableMessage": "പ്ലേ സ്റ്റോറിൽ പുതിയ പതിപ്പ് ലഭ്യമാണ്. ഏറ്റവും പുതിയ ഫീച്ചറുകൾ നേടാൻ ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക.",
+  "update": "അപ്ഡേറ്റ് ചെയ്യുക"
 }

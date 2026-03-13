@@ -216,5 +216,13 @@
   "mediaPickerPhotos": "ফটো",
   "mediaPickerVideos": "ভিডিও",
   "mediaPickerAllAlbums": "সব অ্যালবাম",
-  "mediaPickerSelectAlbum": "অ্যালবাম নির্বাচন করুন"
+  "mediaPickerSelectAlbum": "অ্যালবাম নির্বাচন করুন",
+
+  "updateReadyTitle": "আপডেট প্রস্তুত",
+  "updateReadyMessage": "সর্বশেষ পরিবর্তন প্রয়োগ করতে এখনই পুনরায় চালু করুন।",
+  "restartNow": "এখনই পুনরায় চালু করুন",
+  "remindMeIn5Min": "৫ মিনিট পরে মনে করিয়ে দিন",
+  "updateAvailableTitle": "আপডেট উপলব্ধ",
+  "updateAvailableMessage": "প্লে স্টোরে নতুন সংস্করণ উপলব্ধ। সর্বশেষ বৈশিষ্ট্য পেতে এখনই আপডেট করুন।",
+  "update": "আপডেট করুন"
 }

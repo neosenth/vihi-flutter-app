@@ -607,4 +607,27 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'ആൽബം തിരഞ്ഞെടുക്കുക';
+
+  @override
+  String get updateReadyTitle => 'അപ്ഡേറ്റ് തയ്യാറാണ്';
+
+  @override
+  String get updateReadyMessage =>
+      'ഏറ്റവും പുതിയ മാറ്റങ്ങൾ പ്രയോഗിക്കാൻ ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക.';
+
+  @override
+  String get restartNow => 'ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക';
+
+  @override
+  String get remindMeIn5Min => '5 മിനിറ്റിനുശേഷം ഓർമ്മപ്പെടുത്തുക';
+
+  @override
+  String get updateAvailableTitle => 'അപ്ഡേറ്റ് ലഭ്യമാണ്';
+
+  @override
+  String get updateAvailableMessage =>
+      'പ്ലേ സ്റ്റോറിൽ പുതിയ പതിപ്പ് ലഭ്യമാണ്. ഏറ്റവും പുതിയ ഫീച്ചറുകൾ നേടാൻ ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക.';
+
+  @override
+  String get update => 'അപ്ഡേറ്റ് ചെയ്യുക';
 }

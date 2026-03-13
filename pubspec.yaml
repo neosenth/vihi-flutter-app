@@ -33,6 +33,10 @@ dependencies:
   # Authentication
   google_sign_in: ^7.2.0
 
+  # App updates (Play Store + Shorebird)
+  in_app_update: ^4.2.5
+  shorebird_code_push: ^2.0.5
+
   # UI Components
   pin_code_fields: ^9.1.0
   otp_autofill: ^4.1.0

@@ -602,4 +602,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'অ্যালবাম নির্বাচন করুন';
+
+  @override
+  String get updateReadyTitle => 'আপডেট প্রস্তুত';
+
+  @override
+  String get updateReadyMessage =>
+      'সর্বশেষ পরিবর্তন প্রয়োগ করতে এখনই পুনরায় চালু করুন।';
+
+  @override
+  String get restartNow => 'এখনই পুনরায় চালু করুন';
+
+  @override
+  String get remindMeIn5Min => '৫ মিনিট পরে মনে করিয়ে দিন';
+
+  @override
+  String get updateAvailableTitle => 'আপডেট উপলব্ধ';
+
+  @override
+  String get updateAvailableMessage =>
+      'প্লে স্টোরে নতুন সংস্করণ উপলব্ধ। সর্বশেষ বৈশিষ্ট্য পেতে এখনই আপডেট করুন।';
+
+  @override
+  String get update => 'আপডেট করুন';
 }

@@ -609,4 +609,27 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'ஆல்பத்தைத் தேர்ந்தெடு';
+
+  @override
+  String get updateReadyTitle => 'புதுப்பிப்பு தயார்';
+
+  @override
+  String get updateReadyMessage =>
+      'சமீபத்திய மாற்றங்களைப் பயன்படுத்த இப்போதே மீண்டும் தொடங்குங்கள்.';
+
+  @override
+  String get restartNow => 'இப்போதே மீண்டும் தொடங்கு';
+
+  @override
+  String get remindMeIn5Min => '5 நிமிடங்களுக்குப் பிறகு நினைவூட்டு';
+
+  @override
+  String get updateAvailableTitle => 'புதுப்பிப்பு கிடைக்கிறது';
+
+  @override
+  String get updateAvailableMessage =>
+      'பிளே ஸ்டோரில் புதிய பதிப்பு கிடைக்கிறது. சமீபத்திய அம்சங்களைப் பெற இப்போதே புதுப்பிக்கவும்.';
+
+  @override
+  String get update => 'புதுப்பிக்கவும்';
 }
