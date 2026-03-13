@@ -1,6 +1,13 @@
 # Flutter ProGuard Rules
 # https://flutter.dev/docs/deployment/android#shrinking-code
 
+# Play Core tasks: Flutter embedding references old play.core.tasks.* (moved to GMS).
+# App does not use deferred components; these paths are never executed.
+# Suppress R8 missing-class errors for SDK 34 compatibility.
+-dontwarn com.google.android.play.core.tasks.OnFailureListener
+-dontwarn com.google.android.play.core.tasks.OnSuccessListener
+-dontwarn com.google.android.play.core.tasks.Task
+
 # Keep Flutter wrapper
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.**  { *; }

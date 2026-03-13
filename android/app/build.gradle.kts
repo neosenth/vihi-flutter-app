@@ -60,7 +60,10 @@ android {
 
     dependencies {
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-        implementation("com.google.android.play:core:1.10.3")
+        // Play Feature Delivery: Android 14-compatible replacement for deprecated play:core.
+        // Required by Flutter embedding (PlayStoreDeferredComponentManager, SplitCompat).
+        implementation("com.google.android.play:feature-delivery:2.1.0")
+        implementation("com.google.android.play:feature-delivery-ktx:2.1.0")
         val media3Version = "1.9.0"
         implementation("androidx.media3:media3-common:$media3Version")
         implementation("androidx.media3:media3-transformer:$media3Version")

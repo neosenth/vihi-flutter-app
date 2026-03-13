@@ -265,18 +265,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get bidHistory => 'Bid History';
 
   @override
-  String get profilePosts => 'Posts';
-
-  @override
-  String get profileFollowers => 'Followers';
-
-  @override
-  String get profileRatings => 'Ratings';
-
-  @override
-  String get profileJobsDone => 'Jobs Done';
-
-  @override
   String get postUploadedSuccess => 'Post uploaded successfully!';
 
   @override
@@ -556,9 +544,6 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get block => 'Block';
-
-  @override
-  String get shareProfile => 'Share profile';
 
   @override
   String get tapAgainToExit => 'Tap again to Exit';

@@ -75,7 +75,7 @@ class VideoPlayerChrome extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         Positioned(
-          right: 8,
+          right: 0,
           bottom: overlayBottomOffset + 58,
           child: VideoActionsColumn(
             video: video,
