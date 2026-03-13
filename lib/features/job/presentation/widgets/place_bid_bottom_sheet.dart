@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+
+import '../../../interaction/presentation/video_interaction_overrides.dart';
+import '../../../../core/network/action_queue_service.dart';
 
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -12,22 +17,25 @@ import '../providers/job_providers.dart';
 void showPlaceBidBottomSheet(
   BuildContext context,
   WidgetRef ref,
-  String jobId,
-) {
+  String jobId, {
+  String? videoId,
+}) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-      child: _PlaceBidSheetContent(jobId: jobId),
+      child: _PlaceBidSheetContent(jobId: jobId, videoId: videoId),
     ),
   );
 }
 
 class _PlaceBidSheetContent extends ConsumerStatefulWidget {
-  const _PlaceBidSheetContent({required this.jobId});
+  const _PlaceBidSheetContent({required this.jobId, this.videoId});
 
   final String jobId;
+  final String? videoId;
 
   @override
   ConsumerState<_PlaceBidSheetContent> createState() =>
@@ -88,13 +96,17 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-              if (job.description.isNotEmpty) ...[
+              if (job.description.isNotEmpty &&
+                  job.description.trim() != job.title.trim()) ...[
                 const SizedBox(height: 8),
                 Text(
-                  job.description,
+                  job.description.trim().startsWith(job.title.trim())
+                      ? job.description
+                          .trim()
+                          .substring(job.title.trim().length)
+                          .trim()
+                      : job.description,
                   style: Theme.of(context).textTheme.bodyMedium,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
               const SizedBox(height: 12),
@@ -202,7 +214,45 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
       }
       return;
     }
+    HapticFeedback.lightImpact();
     Navigator.of(context).pop();
+
+    // Optimistic UI update
+    if (widget.videoId != null) {
+      final jobAsync = ref.read(jobDetailProvider(widget.jobId));
+      final currentBidCount = jobAsync.value?.data is jobv1.GetJobResponse
+          ? (jobAsync.value!.data as jobv1.GetJobResponse).job.totalBidCount
+          : 0;
+      ref
+          .read(videoInteractionOverridesProvider.notifier)
+          .incrementBidCount(widget.videoId!, currentCount: currentBidCount);
+    }
+
+    final connectivity = await Connectivity().checkConnectivity();
+    final isOnline = connectivity.any((r) => r != ConnectivityResult.none);
+
+    if (!isOnline) {
+      // Offline: queue it
+      await ref
+          .read(actionQueueServiceProvider)
+          .queueAction(
+            videoId:
+                widget.videoId ?? widget.jobId, // Use jobId if videoId missing
+            actionType: 'place_bid',
+            payload: {
+              'jobId': widget.jobId,
+              'amount': amount,
+              'pitch': pitch.isEmpty ? null : pitch,
+            },
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Bid will be placed when online')),
+        );
+      }
+      return;
+    }
+
     final repo = ref.read(jobRepositoryProvider);
     final res = await repo.placeBid(
       jobId: widget.jobId,

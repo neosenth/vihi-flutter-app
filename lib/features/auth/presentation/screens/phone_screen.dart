@@ -57,6 +57,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       }
     });
 
+    ref.listen<GoogleAuthState>(googleAuthProvider, (previous, next) {
+      if (next.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(next.error!)),
+        );
+      }
+    });
+
     final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(

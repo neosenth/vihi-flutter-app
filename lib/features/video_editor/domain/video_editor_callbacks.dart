@@ -13,7 +13,11 @@ abstract class VideoEditorCallbacks {
 
   /// Optional: called when the user requested export. Host may prepare (e.g. generate
   /// thumbnails from composition, navigate to description). Editor then starts export in background.
-  Future<void> onExportRequested(VideoEditorComposition composition) async {}
+  /// [overlayPngPath] is the rasterised overlay PNG (text/sticker layers); null if no overlays.
+  Future<void> onExportRequested(
+    VideoEditorComposition composition, {
+    String? overlayPngPath,
+  }) async {}
 
   /// Optional: called when editor is about to start background export (caller can set isExporting).
   void onExportStarted() {}
@@ -50,8 +54,10 @@ class VideoEditorCompositionSnapshot {
 class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
   final void Function(File outputFile) _onExport;
   final VoidCallback _onCancel;
-  final Future<void> Function(VideoEditorComposition composition)?
-  _onExportRequested;
+  final Future<void> Function(
+    VideoEditorComposition composition, {
+    String? overlayPngPath,
+  })? _onExportRequested;
   final VoidCallback? _onExportStarted;
   final void Function(Object sessionToken)? _onExportSessionStarted;
   final void Function(double progress)? _onExportProgress;
@@ -62,8 +68,10 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
   VideoEditorCallbacksImpl({
     required void Function(File outputFile) onExport,
     required VoidCallback onCancel,
-    Future<void> Function(VideoEditorComposition composition)?
-    onExportRequested,
+    Future<void> Function(
+      VideoEditorComposition composition, {
+      String? overlayPngPath,
+    })? onExportRequested,
     VoidCallback? onExportStarted,
     void Function(Object sessionToken)? onExportSessionStarted,
     void Function(double progress)? onExportProgress,
@@ -87,8 +95,11 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
   void onCancel() => _onCancel();
 
   @override
-  Future<void> onExportRequested(VideoEditorComposition composition) async {
-    await _onExportRequested?.call(composition);
+  Future<void> onExportRequested(
+    VideoEditorComposition composition, {
+    String? overlayPngPath,
+  }) async {
+    await _onExportRequested?.call(composition, overlayPngPath: overlayPngPath);
   }
 
   @override

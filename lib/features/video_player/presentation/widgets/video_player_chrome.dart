@@ -74,6 +74,27 @@ class VideoPlayerChrome extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        // Bottom Protective Gradient (protects caption, creator info, and actions)
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 300,
+          child: IgnorePointer(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.45),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
         Positioned(
           right: 0,
           bottom: overlayBottomOffset + 58,
@@ -102,7 +123,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                 chromeGapAboveScrubber +
                 8.0, // Replaced AppSpacing.sm
             child: SizedBox(
-              height: 40.0, // Replaced AppSpacing.buttonHeight
+              height: 48.0, // Updated to match spec
               child: FilledButton(
                 onPressed: !hasJobTarget
                     ? null
@@ -113,6 +134,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                         context,
                         ref,
                         video.jobSummary!.jobId,
+                        videoId: video.id,
                       )
                     : null,
                 style: FilledButton.styleFrom(
@@ -131,9 +153,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                     vertical: 8.0, // Replaced AppSpacing.md
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      10.0, // Replaced AppSpacing.radiusMd + 2
-                    ),
+                    borderRadius: BorderRadius.circular(100.0), // Pill shape from spec
                   ),
                 ),
                 child: Text(

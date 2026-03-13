@@ -52,6 +52,42 @@ class FeedJobSummary {
   final bool hasBid;
   final String myBidId;
   final bool canBid;
+
+  FeedJobSummary copyWith({
+    String? jobId,
+    String? title,
+    List<String>? tags,
+    int? estimatedPrice,
+    int? acceptedPrice,
+    String? currency,
+    String? jobStatus,
+    int? bidCount,
+    String? jobType,
+    String? locationName,
+    int? deadline,
+    String? urgency,
+    bool? hasBid,
+    String? myBidId,
+    bool? canBid,
+  }) {
+    return FeedJobSummary(
+      jobId: jobId ?? this.jobId,
+      title: title ?? this.title,
+      tags: tags ?? this.tags,
+      estimatedPrice: estimatedPrice ?? this.estimatedPrice,
+      acceptedPrice: acceptedPrice ?? this.acceptedPrice,
+      currency: currency ?? this.currency,
+      jobStatus: jobStatus ?? this.jobStatus,
+      bidCount: bidCount ?? this.bidCount,
+      jobType: jobType ?? this.jobType,
+      locationName: locationName ?? this.locationName,
+      deadline: deadline ?? this.deadline,
+      urgency: urgency ?? this.urgency,
+      hasBid: hasBid ?? this.hasBid,
+      myBidId: myBidId ?? this.myBidId,
+      canBid: canBid ?? this.canBid,
+    );
+  }
 }
 
 /// Domain model for a single video in the feed.
@@ -65,7 +101,6 @@ class FeedVideo {
   final String? hlsUrl;
   final String? localFilePath;
   final String? thumbnailUrl;
-  final String? vttUrl;
   final String username;
 
   /// Creator display name (from CreatorSummary / GetUserSummaries).
@@ -104,7 +139,6 @@ class FeedVideo {
     this.hlsUrl,
     this.localFilePath,
     this.thumbnailUrl,
-    this.vttUrl,
     this.username = '',
     this.displayName,
     this.creatorAvatarUrl,
@@ -130,7 +164,6 @@ class FeedVideo {
     String? hlsUrl,
     String? localFilePath,
     String? thumbnailUrl,
-    String? vttUrl,
     String? username,
     String? displayName,
     String? creatorAvatarUrl,
@@ -155,7 +188,6 @@ class FeedVideo {
       hlsUrl: hlsUrl ?? this.hlsUrl,
       localFilePath: localFilePath ?? this.localFilePath,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      vttUrl: vttUrl ?? this.vttUrl,
       username: username ?? this.username,
       displayName: displayName ?? this.displayName,
       creatorAvatarUrl: creatorAvatarUrl ?? this.creatorAvatarUrl,
@@ -179,7 +211,7 @@ class FeedVideo {
   /// Merge optional overrides (from local like/bookmark/comment/share) into this video.
   FeedVideo mergeWith(VideoInteractionState? o) {
     if (o == null) return this;
-    return copyWith(
+    final merged = copyWith(
       likeCount: o.likeCount ?? likeCount,
       isLiked: o.isLiked ?? isLiked,
       commentCount: o.commentCount ?? commentCount,
@@ -188,12 +220,20 @@ class FeedVideo {
       isCommented: o.isCommented ?? isCommented,
       shareCount: o.shareCount ?? shareCount,
     );
+    if (isJob && jobSummary != null) {
+      return merged.copyWith(
+        jobSummary: jobSummary!.copyWith(
+          bidCount: o.bidCount ?? jobSummary!.bidCount,
+          hasBid: o.hasBid ?? jobSummary!.hasBid,
+        ),
+      );
+    }
+    return merged;
   }
 
   bool get hasPlayableUrl =>
       (hlsUrl != null && hlsUrl!.isNotEmpty) ||
       (localFilePath != null && localFilePath!.isNotEmpty);
-  bool get hasVttPreview => (vttUrl != null && vttUrl!.isNotEmpty);
 
   /// True when backend reports this video as processing (own profile).
   bool get isProcessing =>

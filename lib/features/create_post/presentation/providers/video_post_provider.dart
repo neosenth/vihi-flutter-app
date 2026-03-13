@@ -1,7 +1,6 @@
 import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../../job/data/repositories/job_repository.dart';
 import '../../data/repositories/video_repository.dart';
 
@@ -83,6 +82,10 @@ class VideoPostState {
 
 /// Video post notifier (Riverpod 3 Notifier)
 class VideoPostNotifier extends Notifier<VideoPostState> {
+  static const Duration _initialReadyPollDelay = Duration(seconds: 2);
+  static const Duration _maxReadyPollDelay = Duration(seconds: 12);
+  static const Duration _maxReadyWait = Duration(minutes: 4);
+
   @override
   VideoPostState build() => const VideoPostState();
 
@@ -98,6 +101,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     bool isJob = false,
   }) async {
     state = state.copyWith(
@@ -128,6 +132,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         mentions: mentions,
         estimatedAmount: estimatedAmount,
         urgency: urgency,
+        estimatedDuration: estimatedDuration,
         isJob: isJob,
       );
     } catch (e) {
@@ -152,6 +157,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? mentions,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     bool isJob = false,
   }) async {
     if (latitude == null || longitude == null) {
@@ -256,6 +262,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
           urgency: urgency,
+          estimatedDuration: estimatedDuration,
           locationName: locationName,
           latitude: latitude,
           longitude: longitude,
@@ -263,58 +270,29 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         reservationConsumed = created;
       }
 
-      // Poll for READY only for playback (hlsUrl); no longer blocks job creation.
-      bool isReady = false;
-      int attempts = 0;
-      const maxAttempts = 15;
-      videov1.Video? readyVideo;
-
-      while (!isReady && attempts < maxAttempts) {
-        attempts++;
-        await Future.delayed(const Duration(seconds: 2));
-
-        final statusResult = await repository.getVideo(videoId);
-        if (statusResult.isSuccess) {
-          final video = statusResult.data!.video;
-          final status = video.status;
-
-          if (status == VideoStatus.VIDEO_STATUS_READY) {
-            isReady = true;
-            readyVideo = video;
-          } else if (status == VideoStatus.VIDEO_STATUS_FAILED) {
-            state = state.copyWith(
-              isProcessing: false,
-              error: 'Video processing failed on server.',
-            );
-            return false;
-          }
-        }
+      final playbackResolution = await _waitForReadyPlayback(
+        repository: repository,
+        videoId: videoId,
+      );
+      if (!playbackResolution.isSuccess) {
+        state = state.copyWith(
+          isProcessing: false,
+          error:
+              playbackResolution.errorMessage ??
+              'Video processing failed on server.',
+        );
+        return false;
       }
-
-      // When ready, switch local -> HLS.
-      if (isReady && readyVideo != null) {
-        final candidate = readyVideo.videoUrl;
-        if (candidate.isNotEmpty) {
-          state = state.copyWith(
-            hlsUrl: candidate,
-            thumbnailUrl: readyVideo.thumbnailUrl.isNotEmpty
-                ? readyVideo.thumbnailUrl
-                : state.thumbnailUrl,
-          );
-        }
-      }
-
-      if (isReady) {
-        final playback = await repository.getPlaybackURLs(videoId);
-        if (playback.isSuccess) {
-          final hls = playback.data!.hlsUrl;
-          state = state.copyWith(
-            hlsUrl: hls.isNotEmpty ? hls : state.hlsUrl,
-            thumbnailUrl: playback.data!.thumbnailUrl.isNotEmpty
-                ? playback.data!.thumbnailUrl
-                : state.thumbnailUrl,
-          );
-        }
+      if (playbackResolution.hlsUrl != null &&
+          playbackResolution.hlsUrl!.isNotEmpty) {
+        state = state.copyWith(
+          hlsUrl: playbackResolution.hlsUrl,
+          thumbnailUrl:
+              (playbackResolution.thumbnailUrl != null &&
+                  playbackResolution.thumbnailUrl!.isNotEmpty)
+              ? playbackResolution.thumbnailUrl
+              : state.thumbnailUrl,
+        );
       }
 
       // Final state: preserve partial-failure message if job creation failed.
@@ -324,7 +302,10 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         isSuccess: true,
         processingMessage: jobFailed
             ? state.jobFailureMessage
-            : (isReady ? 'Video is live!' : 'Video uploaded and processing...'),
+            : (playbackResolution.hlsUrl != null &&
+                  playbackResolution.hlsUrl!.isNotEmpty
+              ? 'Video is live!'
+              : 'Video uploaded and processing...'),
       );
       return true;
     } else {
@@ -357,6 +338,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? hashtags,
     String? estimatedAmount,
     String? urgency,
+    String? estimatedDuration,
     String? locationName,
     required double latitude,
     required double longitude,
@@ -391,6 +373,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         locationLat: latitude,
         locationLng: longitude,
         locationName: locationName ?? '',
+        estimatedDuration: estimatedDuration,
       );
       if (createResult.isSuccess) return true;
       if (i == _maxRetries - 1) {
@@ -430,6 +413,86 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         return 'normal';
     }
   }
+
+  Future<_PlaybackReadyResolution> _waitForReadyPlayback({
+    required VideoRepository repository,
+    required String videoId,
+  }) async {
+    var deadline = DateTime.now().add(_maxReadyWait);
+    var delay = _initialReadyPollDelay;
+    var lastActiveTime = DateTime.now();
+
+    while (DateTime.now().isBefore(deadline)) {
+      await Future.delayed(delay);
+
+      // Extend deadline if app was backgrounded: don't count background time.
+      final now = DateTime.now();
+      final elapsed = now.difference(lastActiveTime);
+      if (elapsed > delay + const Duration(seconds: 5)) {
+        final backgroundDuration = elapsed - delay;
+        deadline = deadline.add(backgroundDuration);
+      }
+      lastActiveTime = now;
+
+      final statusResult = await repository.getVideo(videoId);
+      if (!statusResult.isSuccess || statusResult.data == null) {
+        delay = _nextDelay(delay);
+        continue;
+      }
+
+      final status = statusResult.data!.video.status;
+      if (status == VideoStatus.VIDEO_STATUS_FAILED) {
+        return const _PlaybackReadyResolution(
+          isSuccess: false,
+          errorMessage: 'Video processing failed on server.',
+        );
+      }
+      if (status != VideoStatus.VIDEO_STATUS_READY) {
+        delay = _nextDelay(delay);
+        continue;
+      }
+
+      state = state.copyWith(
+        processingMessage: 'Finalizing playback URLs...',
+      );
+      final playback = await repository.getPlaybackURLs(videoId);
+      if (playback.isSuccess && playback.data != null) {
+        final hls = playback.data!.hlsUrl.trim();
+        if (hls.isNotEmpty) {
+          return _PlaybackReadyResolution(
+            isSuccess: true,
+            hlsUrl: hls,
+            thumbnailUrl: playback.data!.thumbnailUrl.trim(),
+          );
+        }
+      }
+      delay = _nextDelay(delay);
+    }
+
+    return const _PlaybackReadyResolution(isSuccess: true);
+  }
+
+  Duration _nextDelay(Duration current) {
+    final next = current.inMilliseconds * 2;
+    if (next >= _maxReadyPollDelay.inMilliseconds) {
+      return _maxReadyPollDelay;
+    }
+    return Duration(milliseconds: next);
+  }
+}
+
+class _PlaybackReadyResolution {
+  final bool isSuccess;
+  final String? hlsUrl;
+  final String? thumbnailUrl;
+  final String? errorMessage;
+
+  const _PlaybackReadyResolution({
+    required this.isSuccess,
+    this.hlsUrl,
+    this.thumbnailUrl,
+    this.errorMessage,
+  });
 }
 
 final videoPostProvider = NotifierProvider<VideoPostNotifier, VideoPostState>(

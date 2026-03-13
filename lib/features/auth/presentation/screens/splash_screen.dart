@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_animations.dart';
+import '../../../../core/services/app_update_service.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
@@ -102,18 +103,30 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     // Authenticated users go to feed
     if (authState.status == AuthStatus.authenticated) {
+      if (mounted) {
+        AppUpdateService.checkAndPromptPlayStoreUpdate(context);
+        AppUpdateService.checkShorebirdRestartRequired(context);
+      }
       context.go(AppRoutes.feed);
       return;
     }
 
     // Onboarding users go to onboarding flow
     if (authState.status == AuthStatus.onboarding) {
+      if (mounted) {
+        AppUpdateService.checkAndPromptPlayStoreUpdate(context);
+        AppUpdateService.checkShorebirdRestartRequired(context);
+      }
       context.go(AppRoutes.onboardingName);
       return;
     }
 
     // Unauthenticated: show welcome UI with "Get Started" button
     setState(() => _isLoading = false);
+    if (mounted) {
+      AppUpdateService.checkAndPromptPlayStoreUpdate(context);
+      AppUpdateService.checkShorebirdRestartRequired(context);
+    }
     if (_bgFadeController.isCompleted) {
       _controller.forward();
     } else {

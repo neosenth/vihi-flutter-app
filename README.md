@@ -29,7 +29,13 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-### 4. Google Maps setup (required for location sharing)
+### 4. Generate Localization (l10n)
+```bash
+flutter gen-l10n
+```
+Generates Dart localization from `lib/l10n/*.arb` files. Run after adding or editing translation strings.
+
+### 5. Google Maps setup (required for location sharing)
 
 The chat location picker uses `google_maps_flutter` and requires a **native Google Maps API key**.
 
@@ -71,7 +77,7 @@ flutter pub get
 flutter run
 ```
 
-### 4. Configure Git Authentication (for private packages)
+### 6. Configure Git Authentication (for private packages)
 Create a `.netrc` file for the private `vihi_api` package:
 ```bash
 echo "machine git.xsenth.com login <username> password <token>" > ~/.netrc
@@ -253,6 +259,7 @@ flutter pub get
 ### Regenerate Code
 ```bash
 dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
 ```
 
 ## Release Validation

@@ -424,3 +424,88 @@ internal fun extractThumbnail(
         return null
     }
 }
+
+/**
+ * Batch-extract lightweight thumbnails using [MediaMetadataRetriever] directly.
+ * Opens the retriever once, extracts frames at all requested times, writes JPEGs.
+ * Returns the list of successfully written output paths.
+ *
+ * This is orders of magnitude faster than [extractThumbnail] which uses
+ * Media3 Transformer per frame.
+ */
+internal fun batchExtractThumbnails(
+    videoPath: String,
+    requests: List<Map<String, Any?>>,
+): List<String> {
+    val results = mutableListOf<String>()
+    val file = File(videoPath)
+    if (!file.exists()) return results
+
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(videoPath)
+    } catch (t: Throwable) {
+        Log.e(TAG, "batchExtractThumbnails: cannot open $videoPath", t)
+        try { retriever.release() } catch (_: Throwable) {}
+        return results
+    }
+
+    try {
+        for (req in requests) {
+            val outputPath = req["outputPath"] as? String ?: continue
+            val timeMs = ((req["timeMs"] as? Number)?.toLong() ?: 0L).coerceAtLeast(0L)
+            val quality = ((req["quality"] as? Number)?.toInt() ?: 75).coerceIn(1, 100)
+            val maxWidth = (req["maxWidth"] as? Number)?.toInt() ?: 0
+            val maxHeight = (req["maxHeight"] as? Number)?.toInt() ?: 0
+
+            try {
+                val frame = retriever.getFrameAtTime(
+                    timeMs * 1000L,
+                    MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                ) ?: continue
+
+                val originalWidth = frame.width
+                val originalHeight = frame.height
+                var newWidth = originalWidth
+                var newHeight = originalHeight
+
+                if (maxHeight > 0 && maxWidth > 0) {
+                    val ratio = kotlin.math.min(
+                        maxWidth.toFloat() / originalWidth,
+                        maxHeight.toFloat() / originalHeight
+                    )
+                    newWidth = (originalWidth * ratio).toInt().coerceAtLeast(1)
+                    newHeight = (originalHeight * ratio).toInt().coerceAtLeast(1)
+                } else if (maxHeight > 0) {
+                    val ratio = maxHeight.toFloat() / originalHeight
+                    newWidth = (originalWidth * ratio).toInt().coerceAtLeast(1)
+                    newHeight = maxHeight
+                } else if (maxWidth > 0) {
+                    val ratio = maxWidth.toFloat() / originalWidth
+                    newWidth = maxWidth
+                    newHeight = (originalHeight * ratio).toInt().coerceAtLeast(1)
+                }
+
+                val scaledBitmap = if (newWidth != originalWidth || newHeight != originalHeight) {
+                    Bitmap.createScaledBitmap(frame, newWidth, newHeight, true)
+                } else {
+                    frame
+                }
+
+                FileOutputStream(outputPath).use { fos ->
+                    scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, fos)
+                }
+                results.add(outputPath)
+
+                if (scaledBitmap !== frame) scaledBitmap.recycle()
+                frame.recycle()
+            } catch (e: Exception) {
+                Log.w(TAG, "batchExtractThumbnails: failed frame at ${timeMs}ms", e)
+                try { File(outputPath).delete() } catch (_: Exception) {}
+            }
+        }
+    } finally {
+        try { retriever.release() } catch (_: Throwable) {}
+    }
+    return results
+}

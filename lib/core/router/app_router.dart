@@ -777,14 +777,12 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final initialIndex = ChatMediaPreviewScreen.initialIndexFromExtra(
             extra,
           );
-          final mediaToken = ChatMediaPreviewScreen.mediaTokenFromExtra(extra);
           return buildSlideTransition(
             context: context,
             state: state,
             child: ChatMediaPreviewScreen(
               mediaItems: mediaItems,
               initialIndex: initialIndex,
-              mediaToken: mediaToken,
             ),
           );
         },

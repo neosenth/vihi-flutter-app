@@ -1,17 +1,16 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
@@ -105,28 +104,47 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: VihiSearchField(
-              controller: _searchController,
-              focusNode: _focusNode,
-              autofocus: true,
-              maxLength: 150,
-              onChanged: _onQueryChanged,
-              hintText: context.l10n.search,
-              prefixIcon: const Icon(Iconsax.search_normal_copy, size: 20),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Iconsax.close_circle_copy, size: 20),
-                      onPressed: () {
-                        _searchController.clear();
-                        ref
-                            .read(userSearchProvider.notifier)
-                            .clearSuggestions();
-                        ref.read(userSearchProvider.notifier).search('');
-                        setState(() {});
-                      },
-                    )
-                  : null,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePaddingHorizontal,
+              vertical: AppSpacing.sm,
+            ),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              child: TextField(
+                controller: _searchController,
+                focusNode: _focusNode,
+                autofocus: false,
+                textAlignVertical: TextAlignVertical.center,
+                onChanged: _onQueryChanged,
+                decoration: InputDecoration(
+                  hintText: context.l10n.search,
+                  hintStyle: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                  suffixIcon: const Padding(
+                    padding: EdgeInsets.only(right: AppSpacing.lg),
+                    child: Icon(
+                      Iconsax.search_normal_copy,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  counterText: '',
+                ),
+              ),
             ),
           ),
           if (searchState.autocompleteSuggestions.isNotEmpty)
@@ -316,10 +334,8 @@ class _UserTile extends StatelessWidget {
           border: Border.all(color: AppColors.border, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
-        child: CachedNetworkImage(
-          imageUrl: avatarUrl,
-          cacheKey: mediaCacheKey(avatarUrl),
-          cacheManager: AppMediaCacheManager.instance,
+        child: VihiImage(
+          url: avatarUrl,
           fit: BoxFit.cover,
           placeholder: (_, _) => const Icon(
             Iconsax.user_copy,
@@ -380,14 +396,12 @@ class _VideoTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: thumbUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: thumbUrl,
-                      cacheKey: mediaCacheKey(thumbUrl),
-                      cacheManager: AppMediaCacheManager.instance,
+                  ? VihiImage(
+                      url: thumbUrl,
                       width: 80,
                       height: 80,
                       fit: BoxFit.cover,
-                      placeholder: (_, url) => Container(
+                      placeholder: (_, _) => Container(
                         width: 80,
                         height: 80,
                         color: AppColors.backgroundSecondary,

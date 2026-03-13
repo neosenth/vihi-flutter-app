@@ -13,8 +13,15 @@ void main() {
     expect(resolveHlsPlaybackUrl('https://example.com/a.m3u8'), isNull);
   });
 
-  test('accepts allowlisted host', () {
+  test('accepts production media host', () {
     final out = resolveHlsPlaybackUrl('https://media.vihi.neosenth.com/a.m3u8');
+    expect(out, isNotNull);
+  });
+
+  test('accepts development media host', () {
+    final out = resolveHlsPlaybackUrl(
+      'https://media.dev.vihi.neosenth.com/a.m3u8',
+    );
     expect(out, isNotNull);
   });
 }

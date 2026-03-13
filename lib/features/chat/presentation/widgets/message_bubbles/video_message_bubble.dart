@@ -1,12 +1,11 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/network/media_url.dart';
+import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../domain/entities/chat_message.dart';
 
 /// Video message bubble: shows thumbnail (or placeholder) with play icon.
@@ -15,6 +14,7 @@ class VideoMessageBubble extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback? onTap;
   final VoidCallback? onRetry;
+  @Deprecated('Auth is now handled by VihiImage / AppMediaCacheManager.')
   final String? mediaToken;
 
   const VideoMessageBubble({
@@ -31,6 +31,7 @@ class VideoMessageBubble extends StatelessWidget {
     final String? path = data?['path'];
     final String? thumbnailUrl = data?['thumbnail'];
     final uploading = data?['uploading'] == true;
+    final uploadProgress = data?['uploadProgress'] as double?;
     final sendFailed = data?['sendFailed'] == true;
     final uploadFailed = data?['uploadFailed'] == true;
     final showRetry = sendFailed || uploadFailed;
@@ -76,20 +77,44 @@ class VideoMessageBubble extends StatelessWidget {
                   bottom: 12,
                   left: 12,
                   child: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
-                    child: const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.primary,
-                        ),
-                      ),
+                    child: SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: uploadProgress != null && uploadProgress > 0
+                          ? Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                CircularProgressIndicator(
+                                  value: uploadProgress,
+                                  strokeWidth: 2.5,
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                    AppColors.primary,
+                                  ),
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.3),
+                                ),
+                                Text(
+                                  '${(uploadProgress * 100).toInt()}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : const CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.primary,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -152,20 +177,11 @@ class VideoMessageBubble extends StatelessWidget {
           looksLikeVideoUrl(raw)) {
         return _placeholder();
       }
-      // Don't fetch CDN media without token (can cache HTML/401 bodies as "images").
-      if (isMediaCdnUrl(raw) && (mediaToken == null || mediaToken!.isEmpty)) {
-        return _placeholder();
-      }
-      final resolved = addMediaTokenToCdnUrl(raw, mediaToken);
-      final cacheKey = mediaCacheKey(raw);
-      return CachedNetworkImage(
-        imageUrl: resolved,
-        cacheKey: cacheKey,
-        cacheManager: AppMediaCacheManager.instance,
-        useOldImageOnUrlChange: true,
+      return VihiImage(
+        url: raw,
         fit: BoxFit.cover,
-        placeholder: (context, url) => _placeholder(),
-        errorWidget: (context, url, error) => _placeholder(),
+        placeholder: (_, _) => _placeholder(),
+        errorWidget: (_, _, _) => _placeholder(),
       );
     }
     final file = File(path);

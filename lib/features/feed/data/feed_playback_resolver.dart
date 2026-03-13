@@ -43,7 +43,6 @@ class FeedPlaybackResolver {
           results[id] = results[id]!.copyWith(
             hlsUrl: cached.hlsUrl,
             thumbnailUrl: cached.thumbnailUrl,
-            vttUrl: cached.vttUrl,
             isResolved: true,
             error: null,
           );
@@ -65,7 +64,6 @@ class FeedPlaybackResolver {
           results[videoId] = existing.copyWith(
             hlsUrl: cached.hlsUrl,
             thumbnailUrl: cached.thumbnailUrl,
-            vttUrl: cached.vttUrl,
             isResolved: true,
             error: null,
           );
@@ -80,7 +78,6 @@ class FeedPlaybackResolver {
         final resolved = current.copyWith(
           hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
           thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
-          vttUrl: d.vttUrl.isNotEmpty ? d.vttUrl : null,
           isResolved: true,
           error: null,
         );
@@ -127,7 +124,6 @@ class FeedPlaybackResolver {
         id: videoId,
         hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
-        vttUrl: d.vttUrl.isNotEmpty ? d.vttUrl : null,
         isResolved: true,
       );
       await _cache?.put(resolved);

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../../shared/widgets/media_picker/media_picker_config.dart';
 
 class RatingDialog extends StatefulWidget {
   final String engineerName;
@@ -27,7 +30,6 @@ class _RatingDialogState extends State<RatingDialog> {
 
   int _rating = 0;
   final TextEditingController _reviewController = TextEditingController();
-  final ImagePicker _imagePicker = ImagePicker();
   final List<XFile> _attachments = [];
   bool _submitting = false;
 
@@ -55,12 +57,16 @@ class _RatingDialogState extends State<RatingDialog> {
       ).showSnackBar(const SnackBar(content: Text('Attachment limit reached')));
       return;
     }
-    final picked = await _imagePicker.pickMultipleMedia();
-    if (picked.isEmpty) return;
     final remaining = _maxAttachments - _attachments.length;
-    setState(() {
-      _attachments.addAll(picked.take(remaining));
-    });
+    final result = await MediaPickerBottomSheet.show(
+      context,
+      config: MediaPickerConfig.attachments(maxSelection: remaining),
+    );
+    if (result != null && result.files.isNotEmpty && mounted) {
+      setState(() {
+        _attachments.addAll(result.files.take(remaining));
+      });
+    }
   }
 
   Future<void> _submit() async {

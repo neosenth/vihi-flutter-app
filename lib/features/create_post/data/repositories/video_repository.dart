@@ -7,6 +7,7 @@ import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import 'package:vihi_api/video/v1/video.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/background_media_queue.dart';
 
 /// Result wrapper for video operations
 class VideoResult<T> {
@@ -167,91 +168,71 @@ class VideoRepository {
 
       final List<videov1.UploadPartResult> uploadedParts = [];
       String overallEtag = '';
+      final queue = BackgroundMediaQueue.instance;
 
       if (initResp.isMultipart) {
-        final client = io.HttpClient();
         var uploadedBytes = 0;
-        try {
-          for (final part in initResp.parts) {
-            final start = part.startByte.toInt();
-            final end = part.endByte.toInt();
-            final partSize = (end - start) + 1;
+        for (final part in initResp.parts) {
+          final start = part.startByte.toInt();
+          final end = part.endByte.toInt();
+          final partSize = (end - start) + 1;
 
-            final request = await client.putUrl(Uri.parse(part.uploadUrl));
-
-            // Add headers from initiation if any (Backend might require them for parts too)
-            initResp.headers.forEach((key, value) {
-              request.headers.set(key, value);
-            });
-
-            request.headers.set('Content-Length', partSize.toString());
-
-            // Stream from disk to avoid large in-memory buffers.
-            await request.addStream(file.openRead(start, end + 1));
-
-            final response = await request.close();
-            final etag =
-                response.headers.value('etag')?.replaceAll('"', '') ?? '';
-
-            if (response.statusCode < 200 || response.statusCode >= 300) {
-              return VideoResult.failure(
-                'Part ${part.partNumber} upload failed: ${response.statusCode}',
-              );
-            }
-
-            uploadedParts.add(
-              videov1.UploadPartResult(partNumber: part.partNumber, etag: etag),
-            );
-
-            uploadedBytes += partSize;
-            final progress = length > 0
-                ? (uploadedBytes / length).clamp(0.0, 1.0)
-                : 0.0;
-            _safeProgress(onUploadProgress, progress, 'Uploading video...');
-          }
-        } finally {
-          client.close(force: true);
-        }
-      } else {
-        final client = io.HttpClient();
-        try {
-          final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
-
-          // Add required headers (including Content-Type etc)
-          initResp.headers.forEach((key, value) {
-            request.headers.set(key, value);
-          });
-
-          // Ensure Content-Length is set to avoid 411 error
-          request.headers.set('Content-Length', length.toString());
-
-          var uploadedBytes = 0;
-          final Stream<List<int>> progressStream = file.openRead().transform(
-            StreamTransformer<List<int>, List<int>>.fromHandlers(
-              handleData: (List<int> chunk, EventSink<List<int>> sink) {
-                uploadedBytes += chunk.length;
-                final progress = length > 0
-                    ? (uploadedBytes / length).clamp(0.0, 1.0)
-                    : 0.0;
-                _safeProgress(onUploadProgress, progress, 'Uploading video...');
-                sink.add(chunk);
-              },
-            ),
+          final task = await queue.enqueueUpload(
+            filePath: file.path,
+            uploadUrl: part.uploadUrl,
+            headers: Map<String, String>.from(initResp.headers),
+            fileSize: partSize,
+            tag: 'post_video',
+            rangeStart: start,
+            rangeEnd: end,
           );
 
-          await request.addStream(progressStream);
-          final response = await request.close();
-
-          // Extract ETag
-          final rawEtag = response.headers.value('etag') ?? '';
-
-          overallEtag = rawEtag.replaceAll('"', '');
-
-          if (response.statusCode < 200 || response.statusCode >= 300) {
-            return VideoResult.failure('Upload failed: ${response.statusCode}');
+          final completed = await queue.awaitTask(task.id);
+          if (completed.status != MediaTaskStatus.completed) {
+            return VideoResult.failure(
+              'Part ${part.partNumber} upload failed: ${completed.error}',
+            );
           }
+
+          final etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
+          uploadedParts.add(
+            videov1.UploadPartResult(partNumber: part.partNumber, etag: etag),
+          );
+
+          uploadedBytes += partSize;
+          final progress = length > 0
+              ? (uploadedBytes / length).clamp(0.0, 1.0)
+              : 0.0;
+          _safeProgress(onUploadProgress, progress, 'Uploading video...');
+        }
+      } else {
+        final task = await queue.enqueueUpload(
+          filePath: file.path,
+          uploadUrl: initResp.uploadUrl,
+          headers: Map<String, String>.from(initResp.headers),
+          fileSize: length,
+          tag: 'post_video',
+        );
+
+        final sub = queue.watchTask(task.id).listen((update) {
+          _safeProgress(
+            onUploadProgress,
+            update.progress,
+            'Uploading video...',
+          );
+        });
+
+        try {
+          final completed = await queue.awaitTask(task.id);
+          if (completed.status != MediaTaskStatus.completed) {
+            return VideoResult.failure(
+              'Upload failed: ${completed.error}',
+            );
+          }
+          overallEtag =
+              (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
         } finally {
-          client.close(force: true);
+          await sub.cancel();
         }
       }
 
@@ -302,30 +283,26 @@ class VideoRepository {
         initThumbReq,
       );
 
-      final client = io.HttpClient();
-      String etag = '';
-      try {
-        final request = await client.putUrl(Uri.parse(initThumbResp.uploadUrl));
-        initThumbResp.headers.forEach((key, value) {
-          request.headers.set(key, value);
-        });
-        request.headers.set('Content-Length', thumbSize.toString());
-        await request.addStream(thumbnailFile.openRead());
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: thumbnailFile.path,
+        uploadUrl: initThumbResp.uploadUrl,
+        headers: Map<String, String>.from(initThumbResp.headers),
+        fileSize: thumbSize,
+        tag: 'post_thumbnail',
+      );
 
-        final response = await request.close();
-        final rawEtag = response.headers.value('etag') ?? '';
-        etag = rawEtag.replaceAll('"', '');
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
+        return VideoResult.failure(
+          'Thumbnail upload failed: ${completed.error}',
+        );
+      }
+      final etag =
+          (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
 
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          return VideoResult.failure(
-            'Thumbnail upload failed: ${response.statusCode}',
-          );
-        }
-        if (etag.isEmpty) {
-          return VideoResult.failure('Thumbnail upload ETag missing');
-        }
-      } finally {
-        client.close(force: true);
+      if (etag.isEmpty) {
+        return VideoResult.failure('Thumbnail upload ETag missing');
       }
 
       final confirmReq = videov1.ConfirmThumbnailUploadRequest(
@@ -375,12 +352,36 @@ class VideoRepository {
   /// Update video metadata (e.g. set is_job for job postings).
   Future<VideoResult<videov1.UpdateVideoResponse>> updateVideo(
     String videoId, {
+    String? caption,
+    List<String>? hashtags,
+    List<String>? mentions,
     bool? isJob,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+    String? placeId,
   }) async {
     try {
       final request = videov1.UpdateVideoRequest(id: videoId);
+      if (caption != null) request.caption = caption;
+      if (hashtags != null) {
+        request.hashtags.clear();
+        request.hashtags.addAll(hashtags);
+      }
+      if (mentions != null) {
+        request.mentions.clear();
+        request.mentions.addAll(mentions);
+      }
       if (isJob != null) {
         request.isJob = isJob;
+      }
+      if (locationName != null || latitude != null || longitude != null) {
+        request.location = videov1.Location(
+          placeName: locationName ?? '',
+          latitude: latitude ?? 0,
+          longitude: longitude ?? 0,
+          placeId: placeId ?? '',
+        );
       }
       final response = await _videoClient.updateVideo(request);
       return VideoResult.success(response);

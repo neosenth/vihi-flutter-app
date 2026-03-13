@@ -610,6 +610,30 @@ abstract class AppLocalizations {
   /// **'Bid History'**
   String get bidHistory;
 
+  /// No description provided for @profilePosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get profilePosts;
+
+  /// No description provided for @profileFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get profileFollowers;
+
+  /// No description provided for @profileRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get profileRatings;
+
+  /// No description provided for @profileJobsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Done'**
+  String get profileJobsDone;
+
   /// No description provided for @postUploadedSuccess.
   ///
   /// In en, this message translates to:
@@ -1138,6 +1162,84 @@ abstract class AppLocalizations {
   /// **'Block'**
   String get block;
 
+  /// No description provided for @shareProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share profile'**
+  String get shareProfile;
+
+  /// No description provided for @profileTabVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get profileTabVideos;
+
+  /// No description provided for @profileTabJobsPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Posted'**
+  String get profileTabJobsPosted;
+
+  /// No description provided for @profileTabJobsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Done'**
+  String get profileTabJobsDone;
+
+  /// No description provided for @profileTabSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get profileTabSaved;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @genderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderPreferNotToSay;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @nextUsernameChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Next change: {date}'**
+  String nextUsernameChange(String date);
+
   /// No description provided for @tapAgainToExit.
   ///
   /// In en, this message translates to:
@@ -1209,6 +1311,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select album'**
   String get mediaPickerSelectAlbum;
+
+  /// No description provided for @updateReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get updateReadyTitle;
+
+  /// No description provided for @updateReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart now to apply the latest changes.'**
+  String get updateReadyMessage;
+
+  /// No description provided for @restartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart Now'**
+  String get restartNow;
+
+  /// No description provided for @remindMeIn5Min.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me in 5 min'**
+  String get remindMeIn5Min;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available on the Play Store. Update now to get the latest features.'**
+  String get updateAvailableMessage;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @shareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with'**
+  String get shareWith;
+
+  /// No description provided for @whatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Whatsapp'**
+  String get whatsapp;
+
+  /// No description provided for @whatsappStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Whatsapp Status'**
+  String get whatsappStatus;
+
+  /// No description provided for @snapchat.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapchat'**
+  String get snapchat;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Link'**
+  String get copyLink;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard'**
+  String get linkCopied;
 }
 
 class _AppLocalizationsDelegate

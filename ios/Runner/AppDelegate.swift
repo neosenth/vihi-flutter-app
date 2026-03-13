@@ -7,7 +7,9 @@ import GoogleMaps
   private let configChannelName = "com.neosenth.vihi/app_config"
   private let videoExportChannelName = "com.neosenth.vihi/video_export"
   private let videoExportProgressChannelName = "com.neosenth.vihi/video_export_progress"
+  private let mediaProcessingChannelName = "com.neosenth.vihi/media_processing"
   private let videoExportPlugin = VideoExportPlugin()
+  private var backgroundTaskId: UIBackgroundTaskIdentifier = .invalid
 
   override func application(
     _ application: UIApplication,
@@ -42,6 +44,33 @@ import GoogleMaps
 
     let videoExportProgressChannel = FlutterEventChannel(name: videoExportProgressChannelName, binaryMessenger: controller.binaryMessenger)
     videoExportProgressChannel.setStreamHandler(VideoExportProgressStreamHandler(plugin: videoExportPlugin))
+
+    let mediaProcessingChannel = FlutterMethodChannel(name: mediaProcessingChannelName, binaryMessenger: controller.binaryMessenger)
+    mediaProcessingChannel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { result(FlutterError(code: "UNAVAILABLE", message: "AppDelegate deallocated", details: nil)); return }
+      switch call.method {
+      case "acquireWakeLock":
+        if self.backgroundTaskId == .invalid {
+          self.backgroundTaskId = UIApplication.shared.beginBackgroundTask(withName: "media_processing") { [weak self] in
+            if let taskId = self?.backgroundTaskId, taskId != .invalid {
+              UIApplication.shared.endBackgroundTask(taskId)
+              self?.backgroundTaskId = .invalid
+            }
+          }
+        }
+        result(true)
+      case "releaseWakeLock":
+        if self.backgroundTaskId != .invalid {
+          UIApplication.shared.endBackgroundTask(self.backgroundTaskId)
+          self.backgroundTaskId = .invalid
+        }
+        result(true)
+      case "updatePhase":
+        result(true)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

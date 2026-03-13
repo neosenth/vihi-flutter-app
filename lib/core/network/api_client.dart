@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../storage/auth_storage.dart';
 import 'auth_interceptor.dart';
+import 'media_cdn_config.dart';
 import 'media_token_provider.dart';
 import 'token_refresh_service.dart';
 
@@ -97,16 +98,12 @@ Interceptor _createCookieInterceptor(
       final response = await next(req);
       final setCookie = response.headers['set-cookie'];
 
-      if (setCookie != null && setCookie.contains('vihi_media_token=')) {
-        // Extract token using regex or split
-        final match = RegExp(r'vihi_media_token=([^;]+)').firstMatch(setCookie);
-        if (match != null) {
-          final token = match.group(1);
-          if (token != null) {
-            // Store it for video player to use
-            storage.setMediaToken(token);
-            onToken(token);
-          }
+      if (setCookie != null) {
+        final token = extractMediaTokenFromSetCookie(setCookie);
+        if (token != null && token.isNotEmpty) {
+          // Store it for video player to use
+          storage.setMediaToken(token);
+          onToken(token);
         }
       }
       return response;

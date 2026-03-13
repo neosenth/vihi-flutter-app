@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/domain/video_comment.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
@@ -453,7 +453,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                     backgroundImage:
                         (c.authorAvatarUrl != null &&
                             c.authorAvatarUrl!.isNotEmpty)
-                        ? NetworkImage(c.authorAvatarUrl!)
+                        ? VihiImage.provider(c.authorAvatarUrl!)
                         : null,
                     child:
                         (c.authorAvatarUrl == null ||
@@ -915,7 +915,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                       backgroundImage:
                                           (c.authorAvatarUrl != null &&
                                               c.authorAvatarUrl!.isNotEmpty)
-                                          ? CachedNetworkImageProvider(
+                                          ? VihiImage.provider(
                                               c.authorAvatarUrl!,
                                             )
                                           : null,
@@ -1169,7 +1169,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                           backgroundImage:
                               (widget.currentUserAvatarUrl != null &&
                                   widget.currentUserAvatarUrl!.isNotEmpty)
-                              ? CachedNetworkImageProvider(
+                              ? VihiImage.provider(
                                   widget.currentUserAvatarUrl!,
                                 )
                               : null,

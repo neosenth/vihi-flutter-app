@@ -18,9 +18,11 @@ import '../../../video_player/presentation/widgets/full_screen_video_player.dart
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
+import 'package:go_router/go_router.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_video.dart';
 import '../providers/feed_providers.dart';
+import '../../../create_post/data/repositories/video_repository.dart';
 import '../widgets/bids_icon_badge.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
@@ -165,8 +167,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     }
 
     ref.listen(videoPostProvider, (previous, next) {
-      // Upload playback is handled by the global pool via effectiveVideos below.
-      if (previous?.isUploading == true && next.isUploading == false) {
+      // Trigger when the entire post pipeline (upload + server processing) finishes.
+      final wasInProgress = previous?.isPostInProgress ?? false;
+      final isNowDone = !next.isPostInProgress;
+      if (wasInProgress && isNowDone) {
         if (next.isSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -236,24 +240,54 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     contentId: contentId,
                     reason: reason,
                   ),
-              onReport: (video, reason) async {
-                final success = await ref
-                    .read(videoInteractionCallbacksProvider)
-                    .onReportVideo(video.id, reason: reason);
-                if (success && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Video reported. Thank you for making the community safe.',
+              onReport: (context, video, reason) => ref
+                  .read(videoInteractionCallbacksProvider)
+                  .onReportVideo(context, video.id, reason: reason),
+              onReportComment: (context, commentId, reason) => ref
+                  .read(videoInteractionCallbacksProvider)
+                  .onReportComment(context, commentId, reason: reason),
+              onRetry: () => feedNotifier.refresh(),
+              onDelete: (video) async {
+                final result = await ref
+                    .read(videoRepositoryProvider)
+                    .deleteVideo(video.id);
+                if (result.isSuccess) {
+                  feedNotifier.refresh();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Video deleted')),
+                    );
+                  }
+                } else {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Delete failed: ${result.error}'),
+                        backgroundColor: Colors.red,
                       ),
+                    );
+                  }
+                }
+              },
+              onEdit: (video) async {
+                // Fetch full video details to edit
+                final result = await ref
+                    .read(videoRepositoryProvider)
+                    .getVideo(video.id);
+                if (result.isSuccess && result.data != null && context.mounted) {
+                  context.push(
+                    AppRoutes.newJobPost,
+                    extra: {'extra': result.data!.video, 'isTask': video.isJob},
+                  );
+                } else if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Could not load video for editing'),
+                      backgroundColor: Colors.red,
                     ),
                   );
                 }
               },
-              onReportComment: (commentId, reason) => ref
-                  .read(videoInteractionCallbacksProvider)
-                  .onReportComment(commentId, reason: reason),
-              onRetry: () => feedNotifier.refresh(),
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
@@ -261,6 +295,29 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               uploadLocalPath: hasUploadCandidate
                   ? null
                   : uploadState.localVideoPath,
+            ),
+            // Top Protection Gradient (Dynamic UI protection)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 180,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.45),
+                        Colors.black.withValues(alpha: 0.1),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.6, 1.0],
+                    ),
+                  ),
+                ),
+              ),
             ),
             SafeArea(
               child: Column(

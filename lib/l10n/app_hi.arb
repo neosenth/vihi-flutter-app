@@ -105,6 +105,10 @@
   "phoneNo": "फ़ोन नं.",
   "jobHistory": "नौकरी का इतिहास",
   "bidHistory": "बोली का इतिहास",
+  "profilePosts": "पोस्ट",
+  "profileFollowers": "फॉलोअर",
+  "profileRatings": "रेटिंग",
+  "profileJobsDone": "नौकरियां पूरी",
 
   "postUploadedSuccess": "पोस्ट सफलतापूर्वक अपलोड हो गई!",
   "videoFeedComingSoon": "वीडियो फ़ीड जल्द आ रहा है",
@@ -204,6 +208,27 @@
   "blockUser": "उपयोगकर्ता ब्लॉक करें",
   "blockUserMessage": "क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।",
   "block": "ब्लॉक",
+  "shareProfile": "प्रोफाइल साझा करें",
+
+  "profileTabVideos": "वीडियो",
+  "profileTabJobsPosted": "पोस्ट की गई नौकरियां",
+  "profileTabJobsDone": "पूरी की गई नौकरियां",
+  "profileTabSaved": "सहेजे गए",
+
+  "genderMale": "पुरुष",
+  "genderFemale": "महिला",
+  "genderOther": "अन्य",
+  "genderPreferNotToSay": "कहना नहीं चाहते",
+
+  "dateOfBirth": "जन्म तिथि",
+  "country": "देश",
+  "change": "बदलें",
+  "nextUsernameChange": "अगला परिवर्तन: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
 
   "tapAgainToExit": "बाहर निकलने के लिए फिर से टैप करें",
 
@@ -218,6 +243,23 @@
   "mediaPickerPhotos": "फ़ोटो",
   "mediaPickerVideos": "वीडियो",
   "mediaPickerAllAlbums": "सभी एल्बम",
-  "mediaPickerSelectAlbum": "एल्बम चुनें"
+  "mediaPickerSelectAlbum": "एल्बम चुनें",
+
+  "updateReadyTitle": "अपडेट तैयार",
+  "updateReadyMessage": "नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।",
+  "restartNow": "अभी पुनः प्रारंभ करें",
+  "remindMeIn5Min": "5 मिनट बाद याद दिलाएं",
+  "updateAvailableTitle": "अपडेट उपलब्ध",
+  "updateAvailableMessage": "प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।",
+  "update": "अपडेट करें",
+
+  "shareWith": "साझा करें",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "लिंक कॉपी करें",
+  "share": "शेयर",
+  "send": "भेजें",
+  "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया"
 }
 

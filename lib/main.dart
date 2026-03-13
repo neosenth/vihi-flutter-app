@@ -9,6 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import 'package:media_kit/media_kit.dart';
 import 'app.dart';
+import 'core/cache/app_media_cache_manager.dart';
 import 'core/cache/hls_proxy_cache.dart';
 import 'core/db/app_database.dart';
 import 'core/native/app_config_channel.dart';
@@ -61,6 +62,21 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
       onboardingCompleted != 'true';
 
   return needsOnboarding ? AuthStatus.onboarding : AuthStatus.authenticated;
+}
+
+/// Reads the persisted media CDN token into [MediaTokenAccessor] so
+/// [AuthenticatedFileService] can attach it before Riverpod initializes.
+Future<void> _hydrateMediaToken() async {
+  const storage = FlutterSecureStorage(
+    aOptions: AndroidOptions(),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.unlocked_this_device,
+    ),
+  );
+  final token = await storage.read(key: 'media_token');
+  if (token != null && token.isNotEmpty) {
+    MediaTokenAccessor.currentToken = token;
+  }
 }
 
 bool _enforceReleaseChecks() {
@@ -133,6 +149,9 @@ void main() async {
 
   // Pre-load auth status so router can skip splash for authenticated users
   final initialAuthStatus = await _determineInitialAuthStatus();
+
+  // Eagerly hydrate media CDN token so images can auth before Riverpod inits
+  await _hydrateMediaToken();
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([

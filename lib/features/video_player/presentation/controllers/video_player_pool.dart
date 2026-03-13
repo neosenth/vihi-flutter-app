@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import '../../../../core/cache/app_media_cache.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../core/video_source_resolver.dart';
 
@@ -278,14 +279,15 @@ class VideoPlayerPool extends ChangeNotifier {
           );
         }
 
+        final media = mediaForHlsPlayback(source);
         if (slot == _currentSlot) {
-          player.open(Media(source)).then((_) {
+          player.open(media).then((_) {
             player.seek(Duration.zero).then((_) {
               player.play();
             });
           });
         } else {
-          player.open(Media(source));
+          player.open(media);
           player.pause();
         }
       }
@@ -304,8 +306,6 @@ class VideoPlayerPool extends ChangeNotifier {
               } else {
                 playCurrent();
               }
-            } else {
-              playCurrent();
             }
           });
         }

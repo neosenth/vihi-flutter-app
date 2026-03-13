@@ -1,12 +1,11 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../../core/cache/app_media_cache.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
+import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../feed/domain/feed_video.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -67,10 +66,8 @@ class VideoShareMessageBubble extends ConsumerWidget {
               fit: StackFit.expand,
               children: [
                 if (thumbnailUrl != null)
-                  CachedNetworkImage(
-                    imageUrl: thumbnailUrl,
-                    cacheKey: mediaCacheKey(thumbnailUrl),
-                    cacheManager: AppMediaCacheManager.instance,
+                  VihiImage(
+                    url: thumbnailUrl,
                     fit: BoxFit.cover,
                     errorWidget: (context, url, error) => _placeholder(),
                   )

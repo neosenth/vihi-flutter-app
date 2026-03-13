@@ -1,15 +1,16 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../providers/current_user_profile_provider.dart';
+import '../providers/followers_following_provider.dart';
 
 class BlockedAccountEntry {
   final String id;
@@ -25,37 +26,79 @@ class BlockedAccountEntry {
   });
 }
 
-class BlockedAccountsScreen extends StatefulWidget {
+class BlockedAccountsScreen extends ConsumerStatefulWidget {
   const BlockedAccountsScreen({super.key});
 
   @override
-  State<BlockedAccountsScreen> createState() => _BlockedAccountsScreenState();
+  ConsumerState<BlockedAccountsScreen> createState() =>
+      _BlockedAccountsScreenState();
 }
 
-class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
-
+class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
   static const Color _orangeAccent = Color(0xFFF16D34);
   static const Color _appBarTitle = Color(0xFF49454F);
   static const Color _cardText = Color(0xFF212529);
   static const Color _dividerColor = Color(0xFFE9ECEF);
 
-  final List<BlockedAccountEntry> _blocked = [
-    BlockedAccountEntry(id: '1', name: 'Monica Roy', username: '@monica_roy'),
-    BlockedAccountEntry(id: '2', name: 'Charu Goyal', username: '@charu_g20'),
-    BlockedAccountEntry(id: '3', name: 'Yug Tiwari', username: '@yugtiwari12'),
-  ];
+  List<BlockedAccountEntry> _blocked = [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBlockedUsers();
+  }
+
+  Future<void> _loadBlockedUsers() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.getBlockedUsers();
+    if (!mounted) return;
+    if (!result.isSuccess || result.data == null) {
+      setState(() {
+        _isLoading = false;
+        _error = result.error ?? 'Failed to load blocked users';
+        _blocked = [];
+      });
+      return;
+    }
+    final users = result.data!.blockedUsers;
+    setState(() {
+      _isLoading = false;
+      _blocked = users
+          .map(
+            (u) => BlockedAccountEntry(
+              id: u.id,
+              name:
+                  [
+                    u.firstName,
+                    u.lastName,
+                  ].where((s) => s.isNotEmpty).join(' ').trim().isNotEmpty
+                  ? [
+                      u.firstName,
+                      u.lastName,
+                    ].where((s) => s.isNotEmpty).join(' ').trim()
+                  : (u.username.isNotEmpty ? u.username : 'User'),
+              username: u.username.isNotEmpty ? '@${u.username}' : '',
+              avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
+            ),
+          )
+          .toList();
+    });
+  }
 
   @override
   void dispose() {
-    _searchController.dispose();
-    _searchFocusNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -63,7 +106,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
-          onPressed: () => context.push(AppRoutes.settings),
+          onPressed: () => Navigator.of(context).pop(),
         ),
         centerTitle: true,
         title: Text(
@@ -80,32 +123,91 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Blocked accounts list with dividers between rows
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.only(
-                  left: AppSpacing.pagePaddingHorizontal,
-                  right: AppSpacing.pagePaddingHorizontal,
-                  bottom: AppSpacing.xl,
+            if (_isLoading)
+              const Expanded(
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
                 ),
-                itemCount: _blocked.length,
-                separatorBuilder: (_, _) =>
-                    Divider(height: 1, thickness: 1, color: _dividerColor),
-                itemBuilder: (context, index) {
-                  final entry = _blocked[index];
-                  return _BlockedAccountCard(
-                    entry: entry,
-                    orangeAccent: _orangeAccent,
-                    cardText: _cardText,
-                    onUnblock: () {
-                      setState(() {
-                        _blocked.removeWhere((e) => e.id == entry.id);
-                      });
-                    },
-                  );
-                },
+              )
+            else if (_error != null)
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            else if (_blocked.isEmpty)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    'No blocked accounts',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              )
+            else
+              // Blocked accounts list with dividers between rows
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.pagePaddingHorizontal,
+                    right: AppSpacing.pagePaddingHorizontal,
+                    bottom: AppSpacing.xl,
+                  ),
+                  itemCount: _blocked.length,
+                  separatorBuilder: (_, _) =>
+                      Divider(height: 1, thickness: 1, color: _dividerColor),
+                  itemBuilder: (context, index) {
+                    final entry = _blocked[index];
+                    return _BlockedAccountCard(
+                      entry: entry,
+                      orangeAccent: _orangeAccent,
+                      cardText: _cardText,
+                      onUnblock: () async {
+                        final repo = ref.read(profileRepositoryProvider);
+                        final result = await repo.unblockUser(entry.id);
+                        if (!mounted) return;
+                        if (result.isSuccess) {
+                          setState(() {
+                            _blocked.removeWhere((e) => e.id == entry.id);
+                          });
+                          final currentUserAsync = ref.read(
+                            currentUserProfileProvider,
+                          );
+                          final currentUserId =
+                              currentUserAsync.value?.id ?? '';
+                          if (currentUserId.isNotEmpty) {
+                            ref.invalidate(followersProvider(currentUserId));
+                            ref.invalidate(followingProvider(currentUserId));
+                          }
+                          ref.invalidate(currentUserProfileProvider);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(context.l10n.unblock)),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                result.error ?? 'Failed to unblock user',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -148,12 +250,7 @@ class _BlockedAccountCard extends StatelessWidget {
             child: safeAvatarUrl != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(100),
-                    child: CachedNetworkImage(
-                      imageUrl: safeAvatarUrl,
-                      cacheKey: mediaCacheKey(safeAvatarUrl),
-                      cacheManager: AppMediaCacheManager.instance,
-                      fit: BoxFit.cover,
-                    ),
+                    child: VihiImage(url: safeAvatarUrl, fit: BoxFit.cover),
                   )
                 : Icon(
                     Iconsax.user_copy,

@@ -1,14 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../cache/app_media_cache_manager.dart';
+import '../storage/auth_storage.dart';
+
 /// In-memory cache of the latest `vihi_media_token` captured from Set-Cookie.
 ///
-/// This allows UI to rebuild immediately when the token changes (e.g. after GetMessages/ConfirmMediaUpload),
-/// without waiting for async secure-storage reads.
+/// On first build, hydrates from secure storage so the token survives app restarts.
+/// Subsequent updates come from the cookie interceptor in [api_client.dart].
+///
+/// Also keeps [MediaTokenAccessor.currentToken] in sync so the cache manager's
+/// [AuthenticatedFileService] can read the token without Riverpod.
 class MediaTokenNotifier extends Notifier<String?> {
   @override
-  String? build() => null;
+  String? build() {
+    _hydrate();
+    return null;
+  }
 
-  void setToken(String? token) => state = token;
+  Future<void> _hydrate() async {
+    final storage = ref.read(authStorageProvider);
+    final persisted = await storage.getMediaToken();
+    if (persisted != null && persisted.isNotEmpty) {
+      state = persisted;
+      MediaTokenAccessor.currentToken = persisted;
+    }
+  }
+
+  void setToken(String? token) {
+    state = token;
+    MediaTokenAccessor.currentToken = token;
+  }
 }
 
 final mediaTokenProvider = NotifierProvider<MediaTokenNotifier, String?>(

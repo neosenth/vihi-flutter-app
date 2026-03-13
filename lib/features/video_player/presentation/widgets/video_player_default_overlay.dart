@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/domain/feed_video.dart';
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
@@ -85,7 +85,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                 radius: 22,
                 backgroundColor: Colors.white24,
                 backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
-                    ? CachedNetworkImageProvider(avatarUrl)
+                    ? VihiImage.provider(avatarUrl)
                     : null,
                 child: (avatarUrl == null || avatarUrl.isEmpty)
                     ? Text(
@@ -119,6 +119,13 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                         height: 1.4,
                         letterSpacing: 0.18,
                         fontWeight: FontWeight.w900,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.4),
+                            offset: const Offset(0, 1),
+                            blurRadius: 4,
+                          ),
+                        ],
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -141,6 +148,13 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                                 color: Colors.white.withValues(alpha: 0.8),
                                 fontWeight: FontWeight.w300,
                                 letterSpacing: 0.6,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.3),
+                                    offset: const Offset(0, 1),
+                                    blurRadius: 2,
+                                  ),
+                                ],
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -159,21 +173,35 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             constraints: const BoxConstraints(maxWidth: 372),
             child: _captionExpanded
                 ? SingleChildScrollView(
-                    child: Text(
-                      caption,
+                    child: Text.rich(
+                      _getRichCaption(context, video),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
                         height: 1.6,
                         letterSpacing: 0.32,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.4),
+                            offset: const Offset(0, 1),
+                            blurRadius: 4,
+                          ),
+                        ],
                       ),
                     ),
                   )
-                : Text(
-                    caption,
+                : Text.rich(
+                    _getRichCaption(context, video),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
                       height: 1.6,
                       letterSpacing: 0.32,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          offset: const Offset(0, 1),
+                          blurRadius: 4,
+                        ),
+                      ],
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -201,5 +229,39 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         ],
       ],
     );
+  }
+
+  TextSpan _getRichCaption(BuildContext context, FeedVideo video) {
+    if (!video.isJob ||
+        video.jobSummary == null ||
+        video.jobSummary!.title.isEmpty) {
+      return TextSpan(text: video.caption);
+    }
+
+    final title = video.jobSummary!.title.trim();
+    final caption = video.caption.trim();
+
+    if (caption.startsWith(title)) {
+      final rest = caption.substring(title.length).trim();
+      return TextSpan(
+        children: [
+          TextSpan(
+            text: title,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+          if (rest.isNotEmpty) TextSpan(text: '\n$rest'),
+        ],
+      );
+    } else {
+      return TextSpan(
+        children: [
+          TextSpan(
+            text: title,
+            style: const TextStyle(fontWeight: FontWeight.w900),
+          ),
+          if (caption.isNotEmpty) TextSpan(text: '\n$caption'),
+        ],
+      );
+    }
   }
 }

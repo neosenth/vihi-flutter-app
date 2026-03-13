@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Environment configuration
-enum Environment { development, staging, production }
+enum Environment { development, production }
 
 /// App configuration
 class AppConfig {
@@ -30,35 +30,24 @@ class AppConfig {
   /// Development configuration
   static const AppConfig development = AppConfig(
     environment: Environment.development,
-    apiBaseUrl: 'https://dev-api.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: true,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://vihi.neosenth.com',
-  );
-
-  /// Staging configuration
-  static const AppConfig staging = AppConfig(
-    environment: Environment.staging,
-    apiBaseUrl: 'https://staging-api.vihi.neosenth.com',
-    appName: 'ViHi Staging',
-    enableLogging: true,
-    enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://dev.vihi.neosenth.com',
   );
 
   /// Production configuration
   static const AppConfig production = AppConfig(
     environment: Environment.production,
-    apiBaseUrl: 'https://api.vihi.neosenth.com',
+    apiBaseUrl: 'https://api.dev.vihi.neosenth.com',
     appName: 'ViHi',
     enableLogging: false,
     enableApiRequestLogging: false,
-    shareLinkBaseUrl: 'https://vihi.neosenth.com',
+    shareLinkBaseUrl: 'https://dev.vihi.neosenth.com',
   );
 
   bool get isDevelopment => environment == Environment.development;
-  bool get isStaging => environment == Environment.staging;
   bool get isProduction => environment == Environment.production;
 }
 
@@ -89,9 +78,6 @@ Environment _resolveEnvironment() {
     case 'dev':
     case 'development':
       return Environment.development;
-    case 'stage':
-    case 'staging':
-      return Environment.staging;
     case 'prod':
     case 'production':
       return Environment.production;
@@ -110,7 +96,6 @@ final appConfigProvider = Provider<AppConfig>((ref) {
   final env = _resolveEnvironment();
   final base = switch (env) {
     Environment.development => AppConfig.development,
-    Environment.staging => AppConfig.staging,
     Environment.production => AppConfig.production,
   };
   if (kReleaseMode && base.environment == Environment.development) {

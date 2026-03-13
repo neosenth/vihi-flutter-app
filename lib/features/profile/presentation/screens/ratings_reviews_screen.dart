@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../job/data/repositories/job_repository.dart';
+import '../providers/current_user_profile_provider.dart';
 
 enum _SortOrder { newest, oldest }
 
-class RatingsReviewsScreen extends StatefulWidget {
+class RatingsReviewsScreen extends ConsumerStatefulWidget {
   const RatingsReviewsScreen({super.key});
 
   @override
-  State<RatingsReviewsScreen> createState() => _RatingsReviewsScreenState();
+  ConsumerState<RatingsReviewsScreen> createState() =>
+      _RatingsReviewsScreenState();
 }
 
-class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
-  static const double _averageRating = 4.4;
-  static const int _totalReviews = 120;
+class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
+  double _averageRating = 0;
+  int _totalReviews = 0;
+  bool _loading = true;
+  String? _error;
 
+  // Static demo reviews until backend list API is wired.
   final List<_Review> _reviews = const [
     _Review(
       name: 'Saksham',
@@ -51,6 +60,45 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
       _sortOrder == _SortOrder.newest ? _reviews : _reviews.reversed.toList();
 
   @override
+  void initState() {
+    super.initState();
+    _loadRatingSummary();
+  }
+
+  Future<void> _loadRatingSummary() async {
+    final currentUser = ref.read(currentUserProfileProvider).value;
+    final userId = currentUser?.id ?? '';
+    if (userId.isEmpty) {
+      setState(() {
+        _loading = false;
+        _error = context.l10n.errorGeneric;
+      });
+      return;
+    }
+
+    final repo = ref.read(jobRepositoryProvider);
+    final result = await repo.getUserRatingSummary(userId);
+    if (!mounted) return;
+
+    if (result.isSuccess && result.data != null) {
+      final jobv1.GetUserRatingSummaryResponse response = result.data!;
+      final summary = response.summary;
+      setState(() {
+        _averageRating = summary.avgRating;
+        // If backend adds a separate totalReviews, wire it here.
+        _totalReviews = summary.totalRatings;
+        _loading = false;
+        _error = null;
+      });
+    } else {
+      setState(() {
+        _loading = false;
+        _error = result.error ?? context.l10n.errorGeneric;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -72,9 +120,9 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
           },
         ),
         centerTitle: true,
-        title: const Text(
-          'Ratings and reviews',
-          style: TextStyle(
+        title: Text(
+          context.l10n.ratingsAndReviews,
+          style: const TextStyle(
             fontSize: 18,
             fontFamily: 'Poppins',
             fontWeight: FontWeight.w600,
@@ -86,7 +134,23 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Summary card
+            if (_loading)
+              const Expanded(
+                child: Center(
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_error != null)
+              Expanded(
+                child: Center(
+                  child: Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ),
+              )
+            else ...[
+              // Summary card
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pagePaddingHorizontal,
@@ -131,7 +195,7 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Based on $_totalReviews reviews',
+                          'Based on $_totalReviews reviews',
                       style: const TextStyle(
                         fontSize: 18,
                         fontFamily: 'Nunito Sans',
@@ -144,7 +208,7 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
               ),
             ),
 
-            // Header row: All reviews / Sort by
+              // Header row: All reviews / Sort by
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.pagePaddingHorizontal,
@@ -202,22 +266,23 @@ class _RatingsReviewsScreenState extends State<RatingsReviewsScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Reviews list
-            Expanded(
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePaddingHorizontal,
-                  vertical: 8,
+              // Reviews list (static demo for now)
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.pagePaddingHorizontal,
+                    vertical: 8,
+                  ),
+                  itemCount: _sortedReviews.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _ReviewCard(review: _sortedReviews[index]);
+                  },
                 ),
-                itemCount: _sortedReviews.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return _ReviewCard(review: _sortedReviews[index]);
-                },
               ),
-            ),
+            ],
           ],
         ),
       ),

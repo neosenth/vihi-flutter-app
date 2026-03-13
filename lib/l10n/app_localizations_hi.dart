@@ -266,6 +266,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bidHistory => 'बोली का इतिहास';
 
   @override
+  String get profilePosts => 'पोस्ट';
+
+  @override
+  String get profileFollowers => 'फॉलोअर';
+
+  @override
+  String get profileRatings => 'रेटिंग';
+
+  @override
+  String get profileJobsDone => 'नौकरियां पूरी';
+
+  @override
   String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';
 
   @override
@@ -549,6 +561,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String get block => 'ब्लॉक';
 
   @override
+  String get shareProfile => 'प्रोफाइल साझा करें';
+
+  @override
+  String get profileTabVideos => 'वीडियो';
+
+  @override
+  String get profileTabJobsPosted => 'पोस्ट की गई नौकरियां';
+
+  @override
+  String get profileTabJobsDone => 'पूरी की गई नौकरियां';
+
+  @override
+  String get profileTabSaved => 'सहेजे गए';
+
+  @override
+  String get genderMale => 'पुरुष';
+
+  @override
+  String get genderFemale => 'महिला';
+
+  @override
+  String get genderOther => 'अन्य';
+
+  @override
+  String get genderPreferNotToSay => 'कहना नहीं चाहते';
+
+  @override
+  String get dateOfBirth => 'जन्म तिथि';
+
+  @override
+  String get country => 'देश';
+
+  @override
+  String get change => 'बदलें';
+
+  @override
+  String nextUsernameChange(String date) {
+    return 'अगला परिवर्तन: $date';
+  }
+
+  @override
   String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
 
   @override
@@ -585,4 +638,51 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'एल्बम चुनें';
+
+  @override
+  String get updateReadyTitle => 'अपडेट तैयार';
+
+  @override
+  String get updateReadyMessage =>
+      'नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।';
+
+  @override
+  String get restartNow => 'अभी पुनः प्रारंभ करें';
+
+  @override
+  String get remindMeIn5Min => '5 मिनट बाद याद दिलाएं';
+
+  @override
+  String get updateAvailableTitle => 'अपडेट उपलब्ध';
+
+  @override
+  String get updateAvailableMessage =>
+      'प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।';
+
+  @override
+  String get update => 'अपडेट करें';
+
+  @override
+  String get shareWith => 'साझा करें';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'लिंक कॉपी करें';
+
+  @override
+  String get share => 'शेयर';
+
+  @override
+  String get send => 'भेजें';
+
+  @override
+  String get linkCopied => 'लिंक क्लिपबोर्ड पर कॉपी हो गया';
 }

@@ -52,12 +52,14 @@ Map<String, dynamic> encodeViewerProfileForCache(ViewerProfileData data) {
     'rating': data.rating,
     'jobsDone': data.jobsDone,
     'totalRatings': data.totalRatings,
+    'isFollowing': data.isFollowing,
   };
 }
 
 ViewerProfileData decodeViewerProfileFromCache(Map<String, dynamic> json) {
   return ViewerProfileData(
     userId: (json['userId'] as String?) ?? '',
+    username: (json['username'] as String?) ?? '',
     displayName: (json['displayName'] as String?) ?? '',
     bio: json['bio'] as String?,
     avatarUrl: json['avatarUrl'] as String?,
@@ -66,5 +68,6 @@ ViewerProfileData decodeViewerProfileFromCache(Map<String, dynamic> json) {
     rating: (json['rating'] as String?) ?? '0',
     jobsDone: (json['jobsDone'] as String?) ?? '0',
     totalRatings: (json['totalRatings'] as String?) ?? '0',
+    isFollowing: (json['isFollowing'] as bool?) ?? false,
   );
 }

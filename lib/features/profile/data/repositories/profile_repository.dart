@@ -3,12 +3,15 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi_api/job/v1/job.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../feed/domain/feed_video.dart';
 
@@ -26,8 +29,9 @@ class ProfileResult<T> {
 /// Repository for fetching user profile by ID (e.g. for profile viewer / deep links).
 class ProfileRepository {
   final Transport _transport;
+  final AuthStorage _storage;
 
-  ProfileRepository(this._transport);
+  ProfileRepository(this._transport, this._storage);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
@@ -36,6 +40,76 @@ class ProfileRepository {
   Future<ProfileResult<GetMeResponse>> getMe() async {
     try {
       final response = await _userService.getMe(GetMeRequest());
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Block a user.
+  Future<ProfileResult<BlockUserResponse>> blockUser(
+    String blockedUserId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = BlockUserRequest(
+        userId: userId,
+        blockedId: blockedUserId,
+      );
+      final response = await _userService.blockUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Unblock a user.
+  Future<ProfileResult<UnblockUserResponse>> unblockUser(
+    String blockedUserId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = UnblockUserRequest(
+        userId: userId,
+        blockedId: blockedUserId,
+      );
+      final response = await _userService.unblockUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get list of users blocked by the current user.
+  Future<ProfileResult<GetBlockedUsersResponse>> getBlockedUsers({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = GetBlockedUsersRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getBlockedUsers(request);
       return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -68,8 +142,7 @@ class ProfileRepository {
       if (filename.isEmpty) {
         return ProfileResult.failure('Invalid file path');
       }
-      final bytes = await croppedImageFile.readAsBytes();
-      final length = bytes.length;
+      final length = await croppedImageFile.length();
       final mimeType = _getMimeType(filename);
 
       final initReq = InitiateAvatarUploadRequest(
@@ -79,22 +152,24 @@ class ProfileRepository {
       );
       final initResp = await _userService.initiateAvatarUpload(initReq);
 
-      final client = io.HttpClient();
-      final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
-      initResp.headers.forEach((key, value) {
-        request.headers.set(key, value);
-      });
-      request.add(bytes);
-      final uploadResponse = await request.close();
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: path,
+        uploadUrl: initResp.uploadUrl,
+        headers: Map<String, String>.from(initResp.headers),
+        fileSize: length,
+        tag: 'profile_avatar',
+      );
 
-      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
         return ProfileResult.failure(
-          'Upload failed with status: ${uploadResponse.statusCode}',
+          completed.error ?? 'Upload failed',
         );
       }
 
       final etag =
-          uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+          (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
       final confirmReq = ConfirmAvatarUploadRequest(
         uploadId: initResp.uploadId,
         etag: etag,
@@ -214,6 +289,7 @@ class ProfileRepository {
           ratingSummary.completedJobsAsPoster;
       final data = ViewerProfileData(
         userId: user.id,
+        username: user.username,
         displayName: displayName.isEmpty ? user.username : displayName,
         bio: user.bio.isNotEmpty ? user.bio : null,
         avatarUrl: user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
@@ -223,6 +299,7 @@ class ProfileRepository {
         rating: ratingSummary.avgRating.toStringAsFixed(1),
         jobsDone: totalJobsDone.toString(),
         totalRatings: ratingSummary.totalRatings.toString(),
+        isFollowing: user.isFollowing,
       );
       return ProfileResult.success(data);
     } on ConnectException catch (e) {
@@ -244,5 +321,6 @@ class ProfileRepository {
 /// Provider for ProfileRepository
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return ProfileRepository(transport);
+  final storage = ref.watch(authStorageProvider);
+  return ProfileRepository(transport, storage);
 });
