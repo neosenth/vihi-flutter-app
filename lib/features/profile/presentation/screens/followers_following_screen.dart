@@ -258,6 +258,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final bool canRemove = widget.listUserId == widget.currentUserId;
     // List content comes from the viewed user's lists.
     final asyncUsers = widget.mode == FollowersTab.followers
         ? ref.watch(followersProvider(widget.listUserId))
@@ -321,7 +322,8 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
               colorScheme: colorScheme,
               isLoading: isLoading,
               onPressed: () => _handleAction(context, item),
-              onRemove: () => _handleRemove(context, item),
+              onRemove: canRemove ? () => _handleRemove(context, item) : null,
+              canRemove: canRemove,
             );
           },
         );
@@ -415,14 +417,16 @@ class _FollowerRow extends StatelessWidget {
     required this.colorScheme,
     required this.isLoading,
     required this.onPressed,
-    required this.onRemove,
+    this.onRemove,
+    required this.canRemove,
   });
 
   final _FollowerItem item;
   final ColorScheme colorScheme;
   final bool isLoading;
   final VoidCallback onPressed;
-  final VoidCallback onRemove;
+  final VoidCallback? onRemove;
+  final bool canRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -438,7 +442,8 @@ class _FollowerRow extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: const Color(0xFFE0E0E0),
-            backgroundImage: item.avatarUrl != null && item.avatarUrl!.isNotEmpty
+            backgroundImage:
+                item.avatarUrl != null && item.avatarUrl!.isNotEmpty
                 ? NetworkImage(item.avatarUrl!)
                 : null,
             child: item.avatarUrl == null || item.avatarUrl!.isEmpty
@@ -485,15 +490,17 @@ class _FollowerRow extends StatelessWidget {
             isLoading: isLoading,
             onPressed: onPressed,
           ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: onRemove,
-            child: const Icon(
-              Iconsax.close_circle_copy,
-              size: 16,
-              color: AppColors.iconSecondary,
+          if (canRemove) ...[
+            const SizedBox(width: 12),
+            GestureDetector(
+              onTap: onRemove,
+              child: const Icon(
+                Iconsax.close_circle_copy,
+                size: 16,
+                color: AppColors.iconSecondary,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

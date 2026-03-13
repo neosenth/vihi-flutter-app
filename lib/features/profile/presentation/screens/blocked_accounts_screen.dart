@@ -8,7 +8,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 
@@ -55,7 +55,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
       _isLoading = true;
       _error = null;
     });
-    final repo = ref.read(onboardingRepositoryProvider);
+    final repo = ref.read(profileRepositoryProvider);
     final result = await repo.getBlockedUsers();
     if (!mounted) return;
     if (!result.isSuccess || result.data == null) {
@@ -174,7 +174,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                       orangeAccent: _orangeAccent,
                       cardText: _cardText,
                       onUnblock: () async {
-                        final repo = ref.read(onboardingRepositoryProvider);
+                        final repo = ref.read(profileRepositoryProvider);
                         final result = await repo.unblockUser(entry.id);
                         if (!mounted) return;
                         if (result.isSuccess) {

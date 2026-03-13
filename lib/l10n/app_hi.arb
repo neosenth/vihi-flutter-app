@@ -210,6 +210,26 @@
   "block": "ब्लॉक",
   "shareProfile": "प्रोफाइल साझा करें",
 
+  "profileTabVideos": "वीडियो",
+  "profileTabJobsPosted": "पोस्ट की गई नौकरियां",
+  "profileTabJobsDone": "पूरी की गई नौकरियां",
+  "profileTabSaved": "सहेजे गए",
+
+  "genderMale": "पुरुष",
+  "genderFemale": "महिला",
+  "genderOther": "अन्य",
+  "genderPreferNotToSay": "कहना नहीं चाहते",
+
+  "dateOfBirth": "जन्म तिथि",
+  "country": "देश",
+  "change": "बदलें",
+  "nextUsernameChange": "अगला परिवर्तन: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+
   "tapAgainToExit": "बाहर निकलने के लिए फिर से टैप करें",
 
   "stopExportTitle": "एक्सपोर्ट रोकें?",

@@ -36,14 +36,12 @@ import '../../../../shared/widgets/app_snackbar.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 import '../media/chat_file_sniffer.dart';
-import '../widgets/chat_action_sections.dart';
-import '../widgets/chat_banner.dart';
 import '../widgets/chat_input_widgets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/dialogs/cancel_job_bottom_sheet.dart';
 import '../widgets/dialogs/happy_code_dialog.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../widgets/dialogs/hire_dialog.dart';
 import '../widgets/dialogs/job_details_dialog.dart';
 import '../widgets/dialogs/job_offer_dialog.dart';
@@ -2399,7 +2397,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           return;
         }
         ref
-            .read(onboardingRepositoryProvider)
+            .read(profileRepositoryProvider)
             .blockUser(otherId)
             .then((result) {
           ref.read(inboxStateNotifierProvider.notifier).refresh();

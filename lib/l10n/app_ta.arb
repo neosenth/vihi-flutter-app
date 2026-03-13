@@ -217,5 +217,25 @@
   "mediaPickerPhotos": "புகைப்படங்கள்",
   "mediaPickerVideos": "வீடியோக்கள்",
   "mediaPickerAllAlbums": "அனைத்து ஆல்பங்கள்",
-  "mediaPickerSelectAlbum": "ஆல்பத்தைத் தேர்ந்தெடு"
+  "mediaPickerSelectAlbum": "ஆல்பத்தைத் தேர்ந்தெடு",
+
+  "profileTabVideos": "Videos",
+  "profileTabJobsPosted": "Jobs Posted",
+  "profileTabJobsDone": "Jobs Done",
+  "profileTabSaved": "Saved",
+
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "genderPreferNotToSay": "Prefer not to say",
+
+  "dateOfBirth": "Date of birth",
+  "country": "Country",
+  "change": "Change",
+  "nextUsernameChange": "Next change: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  }
 }

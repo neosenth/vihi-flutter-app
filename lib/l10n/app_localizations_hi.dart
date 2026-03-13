@@ -564,6 +564,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shareProfile => 'प्रोफाइल साझा करें';
 
   @override
+  String get profileTabVideos => 'वीडियो';
+
+  @override
+  String get profileTabJobsPosted => 'पोस्ट की गई नौकरियां';
+
+  @override
+  String get profileTabJobsDone => 'पूरी की गई नौकरियां';
+
+  @override
+  String get profileTabSaved => 'सहेजे गए';
+
+  @override
+  String get genderMale => 'पुरुष';
+
+  @override
+  String get genderFemale => 'महिला';
+
+  @override
+  String get genderOther => 'अन्य';
+
+  @override
+  String get genderPreferNotToSay => 'कहना नहीं चाहते';
+
+  @override
+  String get dateOfBirth => 'जन्म तिथि';
+
+  @override
+  String get country => 'देश';
+
+  @override
+  String get change => 'बदलें';
+
+  @override
+  String nextUsernameChange(String date) {
+    return 'अगला परिवर्तन: $date';
+  }
+
+  @override
   String get tapAgainToExit => 'बाहर निकलने के लिए फिर से टैप करें';
 
   @override
