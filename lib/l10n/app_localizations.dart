@@ -1168,6 +1168,78 @@ abstract class AppLocalizations {
   /// **'Share profile'**
   String get shareProfile;
 
+  /// No description provided for @profileTabVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get profileTabVideos;
+
+  /// No description provided for @profileTabJobsPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Posted'**
+  String get profileTabJobsPosted;
+
+  /// No description provided for @profileTabJobsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs Done'**
+  String get profileTabJobsDone;
+
+  /// No description provided for @profileTabSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get profileTabSaved;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @genderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderPreferNotToSay;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dateOfBirth;
+
+  /// No description provided for @country.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get country;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @nextUsernameChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Next change: {date}'**
+  String nextUsernameChange(String date);
+
   /// No description provided for @tapAgainToExit.
   ///
   /// In en, this message translates to:

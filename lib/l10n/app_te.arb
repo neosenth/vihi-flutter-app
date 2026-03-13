@@ -225,5 +225,25 @@
   "remindMeIn5Min": "5 నిమిషాల తర్వాత గుర్తు చేయండి",
   "updateAvailableTitle": "అప్‌డేట్ అందుబాటులో ఉంది",
   "updateAvailableMessage": "ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది। తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి।",
-  "update": "అప్‌డేట్ చేయండి"
+  "update": "అప్‌డేట్ చేయండి",
+
+  "profileTabVideos": "Videos",
+  "profileTabJobsPosted": "Jobs Posted",
+  "profileTabJobsDone": "Jobs Done",
+  "profileTabSaved": "Saved",
+
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "genderPreferNotToSay": "Prefer not to say",
+
+  "dateOfBirth": "Date of birth",
+  "country": "Country",
+  "change": "Change",
+  "nextUsernameChange": "Next change: {date}",
+  "@nextUsernameChange": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  }
 }

@@ -14,6 +14,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
+import '../../data/repositories/profile_repository.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -68,7 +69,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               if (user == null) {
                 return Center(
                   child: Text(
-                    'Unable to load profile',
+                    context.l10n.errorGeneric,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: Colors.grey[600],
                     ),
@@ -83,7 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Something went wrong',
+                    context.l10n.errorGeneric,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: Colors.grey[600],
                     ),
@@ -91,7 +92,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: () => ref.invalidate(currentUserProfileProvider),
-                    child: const Text('Retry'),
+                    child: Text(context.l10n.retry),
                   ),
                 ],
               ),
@@ -173,7 +174,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Something went wrong')),
+        SnackBar(
+          content: Text(result.error ?? context.l10n.errorGeneric),
+        ),
       );
     }
   }
@@ -226,11 +229,6 @@ class _OwnProfileContent extends StatelessWidget {
           ),
           child: Row(
             children: [
-              IconButton(
-                icon: const Icon(Iconsax.arrow_left_2_copy),
-                onPressed: () => context.pushReplacement(AppRoutes.feed),
-              ),
-              SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
                   user.username,
@@ -361,16 +359,16 @@ class _OwnProfileContent extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Icon(
+                          children: [
+                            const Icon(
                               Iconsax.edit_copy,
                               size: 18,
                               color: Colors.black,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
-                              'Edit profile',
-                              style: TextStyle(
+                              context.l10n.editProfile,
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 14,
                               ),
@@ -443,11 +441,11 @@ class _OwnProfileContent extends StatelessWidget {
                   unselectedLabelColor: Colors.grey,
                   indicatorColor: Colors.orange,
                   tabAlignment: TabAlignment.center,
-                  tabs: const [
-                    Tab(text: 'Videos'),
-                    Tab(text: 'Jobs Posted'),
-                    Tab(text: 'Jobs Done'),
-                    Tab(text: 'Saved'),
+                  tabs: [
+                    Tab(text: context.l10n.profileTabVideos),
+                    Tab(text: context.l10n.profileTabJobsPosted),
+                    Tab(text: context.l10n.profileTabJobsDone),
+                    Tab(text: context.l10n.profileTabSaved),
                   ],
                 ),
                 SizedBox(height: AppSpacing.sm),
@@ -460,19 +458,19 @@ class _OwnProfileContent extends StatelessWidget {
                       ),
                       Center(
                         child: Text(
-                          'Jobs Posted',
+                          context.l10n.profileTabJobsPosted,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       Center(
                         child: Text(
-                          'Jobs Done',
+                          context.l10n.profileTabJobsDone,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       Center(
                         child: Text(
-                          'Saved',
+                          context.l10n.profileTabSaved,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
@@ -761,17 +759,17 @@ class _ViewerProfileContent extends StatelessWidget {
             length: 4,
             child: Column(
               children: [
-                const TabBar(
+                TabBar(
                   isScrollable: true,
                   labelColor: Colors.orange,
                   unselectedLabelColor: Colors.grey,
                   indicatorColor: Colors.orange,
                   tabAlignment: TabAlignment.center,
                   tabs: [
-                    Tab(text: 'Videos'),
-                    Tab(text: 'Jobs Posted'),
-                    Tab(text: 'Jobs Done'),
-                    Tab(text: 'Saved'),
+                    Tab(text: context.l10n.profileTabVideos),
+                    Tab(text: context.l10n.profileTabJobsPosted),
+                    Tab(text: context.l10n.profileTabJobsDone),
+                    Tab(text: context.l10n.profileTabSaved),
                   ],
                 ),
                 SizedBox(height: AppSpacing.sm),
@@ -784,19 +782,19 @@ class _ViewerProfileContent extends StatelessWidget {
                       ),
                       Center(
                         child: Text(
-                          'Jobs Posted',
+                          context.l10n.profileTabJobsPosted,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       Center(
                         child: Text(
-                          'Jobs Done',
+                          context.l10n.profileTabJobsDone,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       Center(
                         child: Text(
-                          'Saved',
+                          context.l10n.profileTabSaved,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
@@ -813,7 +811,7 @@ class _ViewerProfileContent extends StatelessWidget {
 
   void _showProfileActionsSheet(BuildContext context) {
     final container = ProviderScope.containerOf(context, listen: false);
-    final repo = container.read(onboardingRepositoryProvider);
+    final repo = container.read(profileRepositoryProvider);
 
     showModalBottomSheet<void>(
       context: context,

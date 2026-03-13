@@ -80,16 +80,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
-  static String _genderLabel(Gender g) {
+  String _genderLabel(BuildContext context, Gender g) {
+    final l10n = context.l10n;
     switch (g) {
       case Gender.GENDER_MALE:
-        return 'Male';
+        return l10n.genderMale;
       case Gender.GENDER_FEMALE:
-        return 'Female';
+        return l10n.genderFemale;
       case Gender.GENDER_OTHER:
-        return 'Other';
+        return l10n.genderOther;
       case Gender.GENDER_PREFER_NOT_TO_SAY:
-        return 'Prefer not to say';
+        return l10n.genderPreferNotToSay;
       default:
         return '';
     }
@@ -245,7 +246,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       body: userAsync.when(
         data: (user) {
           if (user == null) {
-            return const Center(child: Text('Unable to load profile'));
+            return Center(
+              child: Text(
+                context.l10n.errorGeneric,
+                style: TextStyle(color: Colors.grey[600]),
+              ),
+            );
           }
           _loadUser(user);
           return _buildBody(context, user);
@@ -256,13 +262,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Something went wrong',
+                context.l10n.errorGeneric,
                 style: TextStyle(color: Colors.grey[600]),
               ),
               const SizedBox(height: 16),
               TextButton(
                 onPressed: () => ref.invalidate(currentUserProfileProvider),
-                child: const Text('Retry'),
+                child: Text(context.l10n.retry),
               ),
             ],
           ),
@@ -403,7 +409,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 },
                               );
                             },
-                            child: const Text('Change'),
+                            child: Text(context.l10n.change),
                           )
                         : null,
                   ),
@@ -417,7 +423,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Next change: ${DateFormat.yMMMd().format(nextChangeAt)}',
+                            context.l10n.nextUsernameChange(
+                              DateFormat.yMMMd().format(nextChangeAt),
+                            ),
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey[600],
@@ -446,7 +454,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         .map(
                           (g) => DropdownMenuItem(
                             value: g,
-                            child: Text(_genderLabel(g)),
+                            child: Text(_genderLabel(context, g)),
                           ),
                         ),
                   ],
@@ -457,7 +465,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 InputDecorator(
                   decoration: VihiInputDecorations.standard(
                     context,
-                    labelText: 'Date of birth',
+                    labelText: context.l10n.dateOfBirth,
                     prefixIcon: const Icon(Iconsax.calendar_copy),
                   ),
                   child: InkWell(
@@ -516,7 +524,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   controller: _countryController,
                   decoration: VihiInputDecorations.standard(
                     context,
-                    labelText: 'Country',
+                    labelText: context.l10n.country,
                     prefixIcon: const Icon(Iconsax.global_copy),
                   ),
                 ),

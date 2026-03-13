@@ -104,28 +104,47 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: VihiSearchField(
-              controller: _searchController,
-              focusNode: _focusNode,
-              autofocus: true,
-              maxLength: 150,
-              onChanged: _onQueryChanged,
-              hintText: context.l10n.search,
-              prefixIcon: const Icon(Iconsax.search_normal_copy, size: 20),
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Iconsax.close_circle_copy, size: 20),
-                      onPressed: () {
-                        _searchController.clear();
-                        ref
-                            .read(userSearchProvider.notifier)
-                            .clearSuggestions();
-                        ref.read(userSearchProvider.notifier).search('');
-                        setState(() {});
-                      },
-                    )
-                  : null,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePaddingHorizontal,
+              vertical: AppSpacing.sm,
+            ),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              child: TextField(
+                controller: _searchController,
+                focusNode: _focusNode,
+                autofocus: false,
+                textAlignVertical: TextAlignVertical.center,
+                onChanged: _onQueryChanged,
+                decoration: InputDecoration(
+                  hintText: context.l10n.search,
+                  hintStyle: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
+                  suffixIcon: const Padding(
+                    padding: EdgeInsets.only(right: AppSpacing.lg),
+                    child: Icon(
+                      Iconsax.search_normal_copy,
+                      color: AppColors.textSecondary,
+                      size: 18,
+                    ),
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  counterText: '',
+                ),
+              ),
             ),
           ),
           if (searchState.autocompleteSuggestions.isNotEmpty)

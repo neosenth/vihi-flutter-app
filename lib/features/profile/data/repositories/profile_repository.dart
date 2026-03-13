@@ -3,6 +3,7 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi_api/job/v1/job.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -10,6 +11,7 @@ import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../feed/domain/feed_video.dart';
 
@@ -27,8 +29,9 @@ class ProfileResult<T> {
 /// Repository for fetching user profile by ID (e.g. for profile viewer / deep links).
 class ProfileRepository {
   final Transport _transport;
+  final AuthStorage _storage;
 
-  ProfileRepository(this._transport);
+  ProfileRepository(this._transport, this._storage);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
@@ -37,6 +40,76 @@ class ProfileRepository {
   Future<ProfileResult<GetMeResponse>> getMe() async {
     try {
       final response = await _userService.getMe(GetMeRequest());
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Block a user.
+  Future<ProfileResult<BlockUserResponse>> blockUser(
+    String blockedUserId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = BlockUserRequest(
+        userId: userId,
+        blockedId: blockedUserId,
+      );
+      final response = await _userService.blockUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Unblock a user.
+  Future<ProfileResult<UnblockUserResponse>> unblockUser(
+    String blockedUserId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = UnblockUserRequest(
+        userId: userId,
+        blockedId: blockedUserId,
+      );
+      final response = await _userService.unblockUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get list of users blocked by the current user.
+  Future<ProfileResult<GetBlockedUsersResponse>> getBlockedUsers({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = GetBlockedUsersRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getBlockedUsers(request);
       return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -247,5 +320,6 @@ class ProfileRepository {
 /// Provider for ProfileRepository
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   final transport = ref.watch(transportProvider);
-  return ProfileRepository(transport);
+  final storage = ref.watch(authStorageProvider);
+  return ProfileRepository(transport, storage);
 });
