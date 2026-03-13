@@ -299,6 +299,7 @@ class ProfileRepository {
         rating: ratingSummary.avgRating.toStringAsFixed(1),
         jobsDone: totalJobsDone.toString(),
         totalRatings: ratingSummary.totalRatings.toString(),
+        isFollowing: user.isFollowing,
       );
       return ProfileResult.success(data);
     } on ConnectException catch (e) {

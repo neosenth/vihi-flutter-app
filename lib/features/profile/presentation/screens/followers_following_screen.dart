@@ -179,10 +179,9 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   /// IDs we followed in this session so we show Message without waiting for refetch.
   final Set<String> _justFollowedIds = <String>{};
 
-  /// Builds one row. Message if we already follow them.
+  /// Builds one row. Message if we already follow them (from API or session).
   static _FollowerItem _userToItem(
     PublicUser u,
-    Set<String> followingIds,
     Set<String> justFollowedIds,
   ) {
     final id = u.id;
@@ -193,8 +192,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       u.lastName,
     ].where((s) => s.isNotEmpty).join(' ').trim();
     final displayName = name.isEmpty ? usernameStr : name;
-    final alreadyFollow =
-        followingIds.contains(id) || justFollowedIds.contains(id);
+    final alreadyFollow = u.isFollowing || justFollowedIds.contains(id);
     final status = alreadyFollow
         ? _FollowStatus.message
         : _FollowStatus.followBack;
@@ -259,17 +257,10 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final bool canRemove = widget.listUserId == widget.currentUserId;
-    // List content comes from the viewed user's lists.
+    // List content comes from the viewed user's lists (API includes is_following).
     final asyncUsers = widget.mode == FollowersTab.followers
         ? ref.watch(followersProvider(widget.listUserId))
         : ref.watch(followingProvider(widget.listUserId));
-    // Follow/message state is based on who the CURRENT user follows.
-    final asyncFollowing = ref.watch(followingProvider(widget.currentUserId));
-    final followingIds = asyncFollowing.when(
-      data: (list) => list.map((u) => u.id).toSet(),
-      loading: () => <String>{},
-      error: (_, _) => <String>{},
-    );
 
     return asyncUsers.when(
       data: (users) {
@@ -285,7 +276,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
         }
 
         final items = others
-            .map((u) => _userToItem(u, followingIds, _justFollowedIds))
+            .map((u) => _userToItem(u, _justFollowedIds))
             .toList();
 
         if (me == null && items.isEmpty) {

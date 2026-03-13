@@ -52,6 +52,7 @@ Map<String, dynamic> encodeViewerProfileForCache(ViewerProfileData data) {
     'rating': data.rating,
     'jobsDone': data.jobsDone,
     'totalRatings': data.totalRatings,
+    'isFollowing': data.isFollowing,
   };
 }
 
@@ -67,5 +68,6 @@ ViewerProfileData decodeViewerProfileFromCache(Map<String, dynamic> json) {
     rating: (json['rating'] as String?) ?? '0',
     jobsDone: (json['jobsDone'] as String?) ?? '0',
     totalRatings: (json['totalRatings'] as String?) ?? '0',
+    isFollowing: (json['isFollowing'] as bool?) ?? false,
   );
 }

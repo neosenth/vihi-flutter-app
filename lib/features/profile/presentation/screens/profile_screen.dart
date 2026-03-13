@@ -49,7 +49,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   static final Map<String, bool> _followStateCache = {};
   static final Map<String, int> _followersCountCache = {};
 
-  bool _isFollowing = false;
   bool _followLoading = false;
   int? _viewerFollowersCount;
 
@@ -103,9 +102,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     // Viewing someone else's profile (full-screen, bottom nav hidden)
-    // Restore cached follow state for this viewed profile in this session.
-    _isFollowing = _followStateCache[viewingUserId] ?? _isFollowing;
-
     final profileAsync = ref.watch(viewerProfileProvider(viewingUserId));
     return Scaffold(
       backgroundColor: Colors.white,
@@ -117,6 +113,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (data == null) {
               return _buildViewerErrorContent(context, theme);
             }
+            // Update follow state from API; cache used by toggle for optimistic updates.
+            _followStateCache[viewingUserId] = data.isFollowing;
             // Initialize follower count once from cache or API data.
             _viewerFollowersCount ??=
                 _followersCountCache[viewingUserId] ??
@@ -124,10 +122,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 0;
             return _ViewerProfileContent(
               profile: data,
-              isFollowing: _isFollowing,
+              isFollowing: data.isFollowing,
               followLoading: _followLoading,
               followersCount: _viewerFollowersCount ?? 0,
-              onToggleFollow: () => _toggleFollow(data.userId),
+              onToggleFollow: () => _toggleFollow(data.userId, data.isFollowing),
             );
           },
         ),
@@ -135,21 +133,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Future<void> _toggleFollow(String userId) async {
+  Future<void> _toggleFollow(String userId, bool currentIsFollowing) async {
     if (_followLoading || userId.isEmpty) return;
     setState(() => _followLoading = true);
     final repo = ref.read(onboardingRepositoryProvider);
-    final result = _isFollowing
+    final result = currentIsFollowing
         ? await repo.unfollowUser(userId)
         : await repo.followUser(userId);
     if (!mounted) return;
     setState(() => _followLoading = false);
     if (result.isSuccess) {
+      final newIsFollowing = !currentIsFollowing;
       setState(() {
-        _isFollowing = !_isFollowing;
-        _followStateCache[userId] = _isFollowing;
+        _followStateCache[userId] = newIsFollowing;
         if (_viewerFollowersCount != null) {
-          final delta = _isFollowing ? 1 : -1;
+          final delta = newIsFollowing ? 1 : -1;
           _viewerFollowersCount = (_viewerFollowersCount! + delta).clamp(
             0,
             1 << 30,
@@ -171,6 +169,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ref.invalidate(followersProvider(userId));
         ref.invalidate(followingProvider(currentUserId));
         ref.invalidate(currentUserProfileProvider);
+        ref.invalidate(viewerProfileProvider(userId));
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
