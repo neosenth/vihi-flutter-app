@@ -117,8 +117,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               return _buildViewerErrorContent(context, theme);
             }
             // Initialize follower count once from cache or API data.
-            _viewerFollowersCount ??= _followersCountCache[viewingUserId] ??
-                int.tryParse(data.followersCount) ?? 0;
+            _viewerFollowersCount ??=
+                _followersCountCache[viewingUserId] ??
+                int.tryParse(data.followersCount) ??
+                0;
             return _ViewerProfileContent(
               profile: data,
               isFollowing: _isFollowing,
@@ -162,10 +164,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               namespace: ApiCachePolicies.viewerProfile.namespace,
               userScope: '$currentUserId::$userId',
             );
-      
 
-      // Refresh followers/following lists and current user profile counts.
-      
+        // Refresh followers/following lists and current user profile counts.
+
         ref.invalidate(followersProvider(userId));
         ref.invalidate(followingProvider(currentUserId));
         ref.invalidate(currentUserProfileProvider);
@@ -879,7 +880,7 @@ class _ViewerProfileContent extends StatelessWidget {
                                 result.isSuccess
                                     ? context.l10n.blockUserMessage
                                     : (result.error ??
-                                        context.l10n.errorGeneric),
+                                          context.l10n.errorGeneric),
                               ),
                             ),
                           );
@@ -991,9 +992,7 @@ class _ProfileActionItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.sm,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(

@@ -8,6 +8,8 @@ import '../../../feed/domain/feed_video.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../video_player/presentation/widgets/video_comment_bar.dart';
+import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../../core/router/app_routes.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_videos_provider.dart';
 import '../providers/user_videos_list_provider.dart';
@@ -41,23 +43,52 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>
               ref.read(userVideosListProvider(userId).notifier).loadMore(),
-          onReport: (video, reason) async {
-            final success = await ref
-                .read(videoInteractionCallbacksProvider)
-                .onReportVideo(video.id, reason: reason);
-            if (success && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Video reported. Thank you for making the community safe.',
+          onReport: (context, video, reason) => ref
+              .read(videoInteractionCallbacksProvider)
+              .onReportVideo(context, video.id, reason: reason),
+          onReportComment: (context, commentId, reason) => ref
+              .read(videoInteractionCallbacksProvider)
+              .onReportComment(context, commentId, reason: reason),
+          onDelete: (video) async {
+            final result = await ref
+                .read(videoRepositoryProvider)
+                .deleteVideo(video.id);
+            if (result.isSuccess) {
+              ref.read(userVideosListProvider(userId).notifier).loadInitial();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Video deleted')),
+                );
+              }
+            } else {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Delete failed: ${result.error}'),
+                    backgroundColor: Colors.red,
                   ),
+                );
+              }
+            }
+          },
+          onEdit: (video) async {
+            final result = await ref
+                .read(videoRepositoryProvider)
+                .getVideo(video.id);
+            if (result.isSuccess && result.data != null && context.mounted) {
+              context.push(
+                AppRoutes.newJobPost,
+                extra: {'extra': result.data!.video, 'isTask': video.isJob},
+              );
+            } else if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Could not load video for editing'),
+                  backgroundColor: Colors.red,
                 ),
               );
             }
           },
-          onReportComment: (commentId, reason) => ref
-              .read(videoInteractionCallbacksProvider)
-              .onReportComment(commentId, reason: reason),
           topBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(top: 12, left: 8),

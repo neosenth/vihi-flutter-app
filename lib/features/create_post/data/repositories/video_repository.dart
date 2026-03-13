@@ -352,12 +352,36 @@ class VideoRepository {
   /// Update video metadata (e.g. set is_job for job postings).
   Future<VideoResult<videov1.UpdateVideoResponse>> updateVideo(
     String videoId, {
+    String? caption,
+    List<String>? hashtags,
+    List<String>? mentions,
     bool? isJob,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+    String? placeId,
   }) async {
     try {
       final request = videov1.UpdateVideoRequest(id: videoId);
+      if (caption != null) request.caption = caption;
+      if (hashtags != null) {
+        request.hashtags.clear();
+        request.hashtags.addAll(hashtags);
+      }
+      if (mentions != null) {
+        request.mentions.clear();
+        request.mentions.addAll(mentions);
+      }
       if (isJob != null) {
         request.isJob = isJob;
+      }
+      if (locationName != null || latitude != null || longitude != null) {
+        request.location = videov1.Location(
+          placeName: locationName ?? '',
+          latitude: latitude ?? 0,
+          longitude: longitude ?? 0,
+          placeId: placeId ?? '',
+        );
       }
       final response = await _videoClient.updateVideo(request);
       return VideoResult.success(response);

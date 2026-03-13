@@ -25,6 +25,7 @@ class VideoActionsColumn extends StatelessWidget {
   final VoidCallback? onMore;
 
   static String _formatCount(int n) {
+    if (n <= 0) return '';
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
     if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
     return n.toString();
@@ -51,7 +52,7 @@ class VideoActionsColumn extends StatelessWidget {
               onLike?.call();
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _ActionButton(
             icon: Iconsax.message_text_copy,
             label: _formatCount(video.commentCount),
@@ -61,7 +62,7 @@ class VideoActionsColumn extends StatelessWidget {
               onComment?.call();
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _ActionButton(
             icon: Iconsax.share,
             label: _formatCount(video.shareCount),
@@ -71,7 +72,7 @@ class VideoActionsColumn extends StatelessWidget {
               onShare?.call();
             },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           _ActionButton(
             icon: Iconsax.archive_tick_copy,
             isActive: isBookmarked,
@@ -83,7 +84,7 @@ class VideoActionsColumn extends StatelessWidget {
               onSave?.call();
             },
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           _ActionButton(
             icon: Icons.more_vert,
             label: '',
@@ -136,7 +137,7 @@ class _ActionButton extends StatelessWidget {
           children: [
             Container(
               width: 48,
-              height: 40,
+              height: 38,
               alignment: Alignment.center,
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
@@ -152,7 +153,9 @@ class _ActionButton extends StatelessWidget {
               ),
             ),
             if (label.isNotEmpty) ...[
-              const SizedBox(height: 2), // Reduced gap to fix 8px overflow
+              const SizedBox(
+                height: 3,
+              ), // Slightly more breathing room for labels
               Container(
                 width: 81,
                 alignment: Alignment.center,

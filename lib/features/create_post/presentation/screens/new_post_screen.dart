@@ -24,6 +24,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/video_post_provider.dart';
+import '../../data/repositories/video_repository.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/post_location.dart';
@@ -49,6 +50,10 @@ class NewPostScreen extends ConsumerStatefulWidget {
   videov1.Video? get video {
     if (extra is videov1.Video) {
       return extra as videov1.Video;
+    }
+    if (extra is Map) {
+      final e = (extra as Map)['extra'];
+      if (e is videov1.Video) return e;
     }
     return null;
   }
@@ -239,9 +244,29 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _tagsController.addListener(() => _markEdited('tags'));
     _estimatedDurationController.addListener(() => _markEdited('duration'));
 
-    // Hydrate from draft session (if available).
+    // Hydrate from draft session or existing video (if editing).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+
+      if (widget.video != null) {
+        final v = widget.video!;
+        if (_descriptionController.text.isEmpty) {
+          _descriptionController.text = v.caption;
+        }
+        if (v.hasLocation() && _locationController.text.isEmpty) {
+          _selectedLocation = PostLocation(
+            placeName: v.location.placeName,
+            latitude: v.location.latitude,
+            longitude: v.location.longitude,
+            placeId: v.location.placeId,
+          );
+          _locationController.text = v.location.placeName;
+        }
+        if (_tagsController.text.isEmpty && v.hashtags.isNotEmpty) {
+          _tagsController.text = v.hashtags.join(', ');
+        }
+      }
+
       final draft = ref.read(createPostDraftProvider);
       if (_descriptionController.text.isEmpty &&
           draft.descriptionText.isNotEmpty) {
@@ -1239,7 +1264,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       child: SizedBox(
                         height: 56,
                         child: ElevatedButton(
-                          onPressed: isUploading || isExporting
+                          onPressed: isUploading || (isExporting && widget.video == null)
                               ? null
                               : () => _handlePost(authState?.username ?? ''),
                           style: ElevatedButton.styleFrom(
@@ -1276,9 +1301,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                     ),
                                   ],
                                 )
-                              : const Text(
-                                  'Post',
-                                  style: TextStyle(
+                              : Text(
+                                  widget.video != null ? 'Update' : 'Post',
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
@@ -1343,6 +1368,41 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
+
+    // IF EDITING EXISTING VIDEO: Skip export/file checks and call updateVideo
+    if (widget.video != null) {
+      final repository = ref.read(videoRepositoryProvider);
+      final result = await repository.updateVideo(
+        widget.video!.id,
+        caption: widget.isTask && title.isNotEmpty ? '$title\n$description' : description,
+        hashtags: allTags,
+        mentions: _selectedMentions,
+        locationName: _selectedLocation?.placeName,
+        latitude: _selectedLocation?.latitude,
+        longitude: _selectedLocation?.longitude,
+        placeId: _selectedLocation?.placeId,
+      );
+
+      if (result.isSuccess) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Post updated successfully')),
+          );
+          context.pop();
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Update failed: ${result.error}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+      return;
+    }
+
     if (fileToUpload == null || export.isExporting) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Exporting video… please wait')),

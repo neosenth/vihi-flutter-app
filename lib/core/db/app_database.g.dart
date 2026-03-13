@@ -1373,6 +1373,359 @@ class PreferenceEntriesCompanion extends UpdateCompanion<PreferenceEntry> {
   }
 }
 
+class $OfflineActionsTable extends OfflineActions
+    with TableInfo<$OfflineActionsTable, OfflineAction> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OfflineActionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _videoIdMeta = const VerificationMeta(
+    'videoId',
+  );
+  @override
+  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
+    'video_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actionTypeMeta = const VerificationMeta(
+    'actionType',
+  );
+  @override
+  late final GeneratedColumn<String> actionType = GeneratedColumn<String>(
+    'action_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    videoId,
+    actionType,
+    payload,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'offline_actions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OfflineAction> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('video_id')) {
+      context.handle(
+        _videoIdMeta,
+        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_videoIdMeta);
+    }
+    if (data.containsKey('action_type')) {
+      context.handle(
+        _actionTypeMeta,
+        actionType.isAcceptableOrUnknown(data['action_type']!, _actionTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionTypeMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OfflineAction map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OfflineAction(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      videoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}video_id'],
+      )!,
+      actionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action_type'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OfflineActionsTable createAlias(String alias) {
+    return $OfflineActionsTable(attachedDatabase, alias);
+  }
+}
+
+class OfflineAction extends DataClass implements Insertable<OfflineAction> {
+  final int id;
+  final String videoId;
+  final String actionType;
+  final String? payload;
+  final DateTime createdAt;
+  const OfflineAction({
+    required this.id,
+    required this.videoId,
+    required this.actionType,
+    this.payload,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['video_id'] = Variable<String>(videoId);
+    map['action_type'] = Variable<String>(actionType);
+    if (!nullToAbsent || payload != null) {
+      map['payload'] = Variable<String>(payload);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  OfflineActionsCompanion toCompanion(bool nullToAbsent) {
+    return OfflineActionsCompanion(
+      id: Value(id),
+      videoId: Value(videoId),
+      actionType: Value(actionType),
+      payload: payload == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payload),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory OfflineAction.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OfflineAction(
+      id: serializer.fromJson<int>(json['id']),
+      videoId: serializer.fromJson<String>(json['videoId']),
+      actionType: serializer.fromJson<String>(json['actionType']),
+      payload: serializer.fromJson<String?>(json['payload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'videoId': serializer.toJson<String>(videoId),
+      'actionType': serializer.toJson<String>(actionType),
+      'payload': serializer.toJson<String?>(payload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  OfflineAction copyWith({
+    int? id,
+    String? videoId,
+    String? actionType,
+    Value<String?> payload = const Value.absent(),
+    DateTime? createdAt,
+  }) => OfflineAction(
+    id: id ?? this.id,
+    videoId: videoId ?? this.videoId,
+    actionType: actionType ?? this.actionType,
+    payload: payload.present ? payload.value : this.payload,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  OfflineAction copyWithCompanion(OfflineActionsCompanion data) {
+    return OfflineAction(
+      id: data.id.present ? data.id.value : this.id,
+      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      actionType: data.actionType.present
+          ? data.actionType.value
+          : this.actionType,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineAction(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('actionType: $actionType, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, videoId, actionType, payload, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OfflineAction &&
+          other.id == this.id &&
+          other.videoId == this.videoId &&
+          other.actionType == this.actionType &&
+          other.payload == this.payload &&
+          other.createdAt == this.createdAt);
+}
+
+class OfflineActionsCompanion extends UpdateCompanion<OfflineAction> {
+  final Value<int> id;
+  final Value<String> videoId;
+  final Value<String> actionType;
+  final Value<String?> payload;
+  final Value<DateTime> createdAt;
+  const OfflineActionsCompanion({
+    this.id = const Value.absent(),
+    this.videoId = const Value.absent(),
+    this.actionType = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  OfflineActionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String videoId,
+    required String actionType,
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : videoId = Value(videoId),
+       actionType = Value(actionType);
+  static Insertable<OfflineAction> custom({
+    Expression<int>? id,
+    Expression<String>? videoId,
+    Expression<String>? actionType,
+    Expression<String>? payload,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (videoId != null) 'video_id': videoId,
+      if (actionType != null) 'action_type': actionType,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  OfflineActionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? videoId,
+    Value<String>? actionType,
+    Value<String?>? payload,
+    Value<DateTime>? createdAt,
+  }) {
+    return OfflineActionsCompanion(
+      id: id ?? this.id,
+      videoId: videoId ?? this.videoId,
+      actionType: actionType ?? this.actionType,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (videoId.present) {
+      map['video_id'] = Variable<String>(videoId.value);
+    }
+    if (actionType.present) {
+      map['action_type'] = Variable<String>(actionType.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OfflineActionsCompanion(')
+          ..write('id: $id, ')
+          ..write('videoId: $videoId, ')
+          ..write('actionType: $actionType, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1383,11 +1736,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FeatureCacheEntriesTable(this);
   late final $PreferenceEntriesTable preferenceEntries =
       $PreferenceEntriesTable(this);
+  late final $OfflineActionsTable offlineActions = $OfflineActionsTable(this);
   late final ApiCacheDao apiCacheDao = ApiCacheDao(this as AppDatabase);
   late final FeatureCacheDao featureCacheDao = FeatureCacheDao(
     this as AppDatabase,
   );
   late final PreferencesDao preferencesDao = PreferencesDao(
+    this as AppDatabase,
+  );
+  late final OfflineActionsDao offlineActionsDao = OfflineActionsDao(
     this as AppDatabase,
   );
   @override
@@ -1398,6 +1755,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     apiCacheEntries,
     featureCacheEntries,
     preferenceEntries,
+    offlineActions,
   ];
 }
 
@@ -2129,6 +2487,204 @@ typedef $$PreferenceEntriesTableProcessedTableManager =
       PreferenceEntry,
       PrefetchHooks Function()
     >;
+typedef $$OfflineActionsTableCreateCompanionBuilder =
+    OfflineActionsCompanion Function({
+      Value<int> id,
+      required String videoId,
+      required String actionType,
+      Value<String?> payload,
+      Value<DateTime> createdAt,
+    });
+typedef $$OfflineActionsTableUpdateCompanionBuilder =
+    OfflineActionsCompanion Function({
+      Value<int> id,
+      Value<String> videoId,
+      Value<String> actionType,
+      Value<String?> payload,
+      Value<DateTime> createdAt,
+    });
+
+class $$OfflineActionsTableFilterComposer
+    extends Composer<_$AppDatabase, $OfflineActionsTable> {
+  $$OfflineActionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OfflineActionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OfflineActionsTable> {
+  $$OfflineActionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get videoId => $composableBuilder(
+    column: $table.videoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OfflineActionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OfflineActionsTable> {
+  $$OfflineActionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get videoId =>
+      $composableBuilder(column: $table.videoId, builder: (column) => column);
+
+  GeneratedColumn<String> get actionType => $composableBuilder(
+    column: $table.actionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$OfflineActionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OfflineActionsTable,
+          OfflineAction,
+          $$OfflineActionsTableFilterComposer,
+          $$OfflineActionsTableOrderingComposer,
+          $$OfflineActionsTableAnnotationComposer,
+          $$OfflineActionsTableCreateCompanionBuilder,
+          $$OfflineActionsTableUpdateCompanionBuilder,
+          (
+            OfflineAction,
+            BaseReferences<_$AppDatabase, $OfflineActionsTable, OfflineAction>,
+          ),
+          OfflineAction,
+          PrefetchHooks Function()
+        > {
+  $$OfflineActionsTableTableManager(
+    _$AppDatabase db,
+    $OfflineActionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OfflineActionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OfflineActionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OfflineActionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> videoId = const Value.absent(),
+                Value<String> actionType = const Value.absent(),
+                Value<String?> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => OfflineActionsCompanion(
+                id: id,
+                videoId: videoId,
+                actionType: actionType,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String videoId,
+                required String actionType,
+                Value<String?> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => OfflineActionsCompanion.insert(
+                id: id,
+                videoId: videoId,
+                actionType: actionType,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OfflineActionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OfflineActionsTable,
+      OfflineAction,
+      $$OfflineActionsTableFilterComposer,
+      $$OfflineActionsTableOrderingComposer,
+      $$OfflineActionsTableAnnotationComposer,
+      $$OfflineActionsTableCreateCompanionBuilder,
+      $$OfflineActionsTableUpdateCompanionBuilder,
+      (
+        OfflineAction,
+        BaseReferences<_$AppDatabase, $OfflineActionsTable, OfflineAction>,
+      ),
+      OfflineAction,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2139,4 +2695,6 @@ class $AppDatabaseManager {
       $$FeatureCacheEntriesTableTableManager(_db, _db.featureCacheEntries);
   $$PreferenceEntriesTableTableManager get preferenceEntries =>
       $$PreferenceEntriesTableTableManager(_db, _db.preferenceEntries);
+  $$OfflineActionsTableTableManager get offlineActions =>
+      $$OfflineActionsTableTableManager(_db, _db.offlineActions);
 }

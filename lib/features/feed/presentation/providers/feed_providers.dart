@@ -110,10 +110,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         return;
       }
 
+      final overrides = ref.watch(videoInteractionOverridesProvider);
       final cache = ref.read(platformVideoSnapshotCacheProvider);
       final cached = await cache.getSharedVideo(videoId);
       if (cached != null) {
-        yield [cached];
+        yield [cached.mergeWith(overrides[videoId])];
       }
 
       final resolver = ref.read(feedPlaybackResolverProvider);
@@ -127,7 +128,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
               '[ShareVideo] resolver exception videoId=$videoId using cached: $e',
             );
           }
-          yield [cached];
+          yield [cached.mergeWith(overrides[videoId])];
           return;
         }
         yield [
@@ -142,7 +143,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
 
       // Keep stale value on transient refresh failure when we already have usable cache.
       if (cached != null && fresh.error != null && !fresh.hasPlayableUrl) {
-        yield [cached];
+        yield [cached.mergeWith(overrides[videoId])];
         return;
       }
 
@@ -151,7 +152,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
           fresh.thumbnailUrl != null) {
         await cache.putSharedVideo(videoId, fresh);
       }
-      yield [fresh];
+      yield [fresh.mergeWith(overrides[videoId])];
     });
 
 class ChatSharedFeedTimelineArgs {
@@ -394,21 +395,26 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
         chatSharedFeedTimelineNotifierProvider(args),
       );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
+      final overrides = ref.watch(videoInteractionOverridesProvider);
 
       final merged = <FeedVideo>[];
       // Always anchor the experience on the requested shared video first.
       // While hydration is pending, keep a placeholder at index 0 instead of
       // returning loading forever (which can show a stuck spinner).
       if (sharedState.sharedVideos.isEmpty) {
-        merged.add(FeedVideo(id: args.videoId));
+        merged.add(
+          FeedVideo(id: args.videoId).mergeWith(overrides[args.videoId]),
+        );
       } else {
-        merged.addAll(sharedState.sharedVideos);
+        merged.addAll(
+          sharedState.sharedVideos.map((v) => v.mergeWith(overrides[v.id])),
+        );
       }
       if (feedAsync.hasValue) {
         for (final v in feedAsync.value!) {
           final existingIndex = merged.indexWhere((e) => e.id == v.id);
           if (existingIndex == -1) {
-            merged.add(v);
+            merged.add(v); // feedAsync already has overrides merged
             continue;
           }
           merged[existingIndex] = _preferRicherVideo(merged[existingIndex], v);
