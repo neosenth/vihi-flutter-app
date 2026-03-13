@@ -582,4 +582,24 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'Select album';
+  
+  @override
+  // TODO: implement profileFollowers
+  String get profileFollowers => throw UnimplementedError();
+  
+  @override
+  // TODO: implement profileJobsDone
+  String get profileJobsDone => throw UnimplementedError();
+  
+  @override
+  // TODO: implement profilePosts
+  String get profilePosts => throw UnimplementedError();
+  
+  @override
+  // TODO: implement profileRatings
+  String get profileRatings => throw UnimplementedError();
+  
+  @override
+  // TODO: implement shareProfile
+  String get shareProfile => throw UnimplementedError();
 }
