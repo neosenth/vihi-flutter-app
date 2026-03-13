@@ -66,6 +66,6 @@ ViewerProfileData decodeViewerProfileFromCache(Map<String, dynamic> json) {
     followersCount: (json['followersCount'] as String?) ?? '0',
     rating: (json['rating'] as String?) ?? '0',
     jobsDone: (json['jobsDone'] as String?) ?? '0',
-    totalRatings: (json['totalRatings'] as String?) ?? '0',
+    totalRatings: (json['totalRatings'] as String?) ?? '0', username: '',
   );
 }
