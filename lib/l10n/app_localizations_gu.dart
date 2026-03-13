@@ -15,571 +15,589 @@ class AppLocalizationsGu extends AppLocalizations {
   String get continueButton => 'આગળ વધો';
 
   @override
-  String get cancel => 'Cancel';
+  String get cancel => 'રદ કરો';
 
   @override
-  String get skip => 'Skip';
+  String get skip => 'છોડી દો';
 
   @override
-  String get save => 'Save';
+  String get save => 'સાચવો';
 
   @override
-  String get done => 'Done';
+  String get done => 'સંપન્ન';
 
   @override
-  String get next => 'Next';
+  String get next => 'આગળ';
 
   @override
-  String get back => 'Back';
+  String get back => 'પાછળ';
 
   @override
-  String get search => 'Search';
+  String get search => 'શોધો';
 
   @override
-  String get home => 'Home';
+  String get home => 'હોમ';
 
   @override
-  String get discover => 'Discover';
+  String get discover => 'શોધો';
 
   @override
-  String get retry => 'Retry';
+  String get retry => 'ફરી પ્રયાસ કરો';
 
   @override
   String get chooseLanguageTitle => 'તમારી ભાષા\nપસંદ કરો';
 
   @override
   String get chooseLanguageSubtitle =>
-      'આગળ વધવા માટે તમારી પસંદગીની ભાષા પસંદ કરો. આ એપની સામગ્રીને અપડેટ કરશે.';
+      'આગળ વધવા માટે તમારી પસંદગીની ભાષા પસંદ કરો. આ એપની માહિતી અપડેટ કરશે.';
 
   @override
   String get searchLanguage => 'ભાષા શોધો';
 
   @override
-  String get phoneScreenTitle => 'Enter your\nphone number';
+  String get phoneScreenTitle => 'તમારો ફોન નંબર\nદાખલ કરો';
 
   @override
-  String get phoneScreenSubtitle => 'We will send you a verification code';
+  String get phoneScreenSubtitle => 'અમે તમને એક વેરિફિકેશન કોડ મોકલીશું';
 
   @override
-  String get otpTitle => 'Enter OTP';
+  String get otpTitle => 'OTP દાખલ કરો';
 
   @override
-  String get otpSubtitle =>
-      'You would\'ve received a 6 digit code on your phone';
+  String get otpSubtitle => 'તમારા ફોન પર 6 અંકનો કોડ આવ્યો હશે';
 
   @override
-  String get resendCode => 'Resend Code';
+  String get resendCode => 'કોડ ફરીથી મોકલો';
 
   @override
   String resendCodeIn(int seconds) {
-    return 'Resend code in ${seconds}s';
+    return '$seconds સેકન્ડમાં કોડ ફરીથી મોકલો';
   }
 
   @override
-  String get didNotReceiveCode => 'Didn\'t receive the code?';
+  String get didNotReceiveCode => 'કોડ નથી મળ્યો?';
 
   @override
-  String get splashTitle => 'Welcome to ViHi';
+  String get splashTitle => 'ViHi માં સ્વાગત છે';
 
   @override
-  String get splashSubtitle => 'Connect, Share, Inspire';
+  String get splashSubtitle => 'જોડાઓ, શેર કરો, પ્રેરિત કરો';
 
   @override
-  String get getStarted => 'Get Started';
+  String get getStarted => 'શરૂ કરો';
 
   @override
-  String get onboardingNameTitle => 'What\'s your name?';
+  String get onboardingNameTitle => 'તમારું નામ શું છે?';
 
   @override
-  String get onboardingNameSubtitle => 'Add your name so others can find you';
+  String get onboardingNameSubtitle =>
+      'તમારું નામ ઉમેરો જેથી અન્ય લોકો તમને શોધી શકે';
 
   @override
-  String get firstName => 'First Name';
+  String get firstName => 'પ્રથમ નામ';
 
   @override
-  String get lastName => 'Last Name';
+  String get lastName => 'અટક';
 
   @override
-  String get onboardingDobTitle => 'When\'s your birthday?';
+  String get onboardingDobTitle => 'તમારો જન્મદિવસ ક્યારે છે?';
 
   @override
   String get onboardingDobSubtitle =>
-      'Your birthday helps us customize your experience';
+      'તમારો જન્મદિવસ અમને તમારો અનુભવ કસ્ટમાઇઝ કરવામાં મદદ કરે છે';
 
   @override
-  String get selectDate => 'Select Date';
+  String get selectDate => 'તારીખ પસંદ કરો';
 
   @override
-  String get onboardingProfileTitle => 'Set up your profile';
+  String get onboardingProfileTitle => 'તમારી પ્રોફાઇલ સેટ કરો';
 
   @override
   String get onboardingProfileSubtitle =>
-      'Add a photo and username to complete your profile';
+      'તમારી પ્રોફાઇલ પૂર્ણ કરવા માટે ફોટો અને યુઝરનેમ ઉમેરો';
 
   @override
-  String get username => 'Username';
+  String get username => 'યુઝરનેમ';
 
   @override
-  String get usernameAvailable => 'Username is available';
+  String get usernameAvailable => 'યુઝરનેમ ઉપલબ્ધ છે';
 
   @override
-  String get usernameTaken => 'Username is already taken';
+  String get usernameTaken => 'યુઝરનેમ પહેલેથી લેવાયેલું છે';
 
   @override
-  String get addPhoto => 'Add Photo';
+  String get addPhoto => 'ફોટો ઉમેરો';
 
   @override
-  String get changePhoto => 'Change Photo';
+  String get changePhoto => 'ફોટો બદલો';
 
   @override
-  String get onboardingPermissionsTitle => 'Enable permissions';
+  String get onboardingPermissionsTitle => 'પરવાનગીઓ સક્ષમ કરો';
 
   @override
   String get onboardingPermissionsSubtitle =>
-      'These permissions help us provide a better experience';
+      'આ પરવાનગીઓ અમને વધુ સારો અનુભવ આપવામાં મદદ કરે છે';
 
   @override
-  String get cameraPermission => 'Camera';
+  String get cameraPermission => 'કેમેરા';
 
   @override
-  String get cameraPermissionDesc => 'Take photos and videos';
+  String get cameraPermissionDesc => 'ફોટા અને વીડિયો લો';
 
   @override
-  String get microphonePermission => 'Microphone';
+  String get microphonePermission => 'માઇક્રોફોન';
 
   @override
-  String get microphonePermissionDesc => 'Record audio for videos';
+  String get microphonePermissionDesc => 'વીડિયો માટે ઓડિયો રેકોર્ડ કરો';
 
   @override
-  String get notificationPermission => 'Notifications';
+  String get notificationPermission => 'સૂચનાઓ';
 
   @override
-  String get notificationPermissionDesc => 'Stay updated with latest activity';
+  String get notificationPermissionDesc => 'તાજી પ્રવૃત્તિઓથી અપડેટ રહો';
 
   @override
-  String get allowAll => 'Allow All';
+  String get allowAll => 'બધું મંજૂર કરો';
 
   @override
-  String get onboardingFollowTitle => 'People you may know';
+  String get onboardingFollowTitle => 'તમારા ઓળખીતા લોકો';
 
   @override
-  String get onboardingFollowSubtitle => 'Follow some accounts to get started';
+  String get onboardingFollowSubtitle =>
+      'શરૂ કરવા માટે કેટલાક એકાઉન્ટ્સને ફોલો કરો';
 
   @override
-  String get follow => 'Follow';
+  String get follow => 'ફોલો કરો';
 
   @override
-  String get following => 'Following';
+  String get following => 'ફોલો કરી રહ્યા છો';
 
   @override
-  String get profileTitle => 'Profile';
+  String get profileTitle => 'પ્રોફાઇલ';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'સેટિંગ્સ';
 
   @override
-  String get helpSupport => 'Help & Support';
+  String get helpSupport => 'મદદ અને સહાય';
 
   @override
-  String get about => 'About';
+  String get about => 'વિશે';
 
   @override
-  String get welcomeToVihi => 'Welcome to ViHi!';
+  String get welcomeToVihi => 'ViHi માં સ્વાગત છે!';
 
   @override
-  String get logout => 'Logout';
+  String get logout => 'લોગ આઉટ';
 
   @override
-  String get logoutConfirmTitle => 'Logout';
+  String get logoutConfirmTitle => 'લોગ આઉટ';
 
   @override
-  String get logoutConfirmMessage => 'Are you sure you want to logout?';
+  String get logoutConfirmMessage => 'શું તમે ખરેખર લોગ આઉટ કરવા માંગો છો?';
 
   @override
-  String get feedForYou => 'For You';
+  String get feedForYou => 'તમારા માટે';
 
   @override
-  String get feedFollowing => 'Following';
+  String get feedFollowing => 'ફોલો કરી રહ્યા છો';
 
   @override
-  String get feedJobs => 'Jobs';
+  String get feedJobs => 'નોકરીઓ';
 
   @override
-  String get bid => 'Bid';
+  String get bid => 'બોલી';
 
   @override
-  String get errorGeneric => 'Something went wrong. Please try again.';
+  String get errorGeneric => 'કંઈક ખોટું થયું છે. કૃપા કરીને ફરી પ્રયાસ કરો.';
 
   @override
-  String get errorNetwork => 'Connection error. Please check your internet.';
+  String get errorNetwork => 'કનેક્શન ભૂલ. કૃપા કરીને તમારું ઇન્ટરનેટ તપાસો.';
 
   @override
-  String get errorInvalidOtp => 'Invalid OTP. Please try again.';
+  String get errorInvalidOtp => 'અમાન્ય OTP. કૃપા કરીને ફરી પ્રયાસ કરો.';
 
   @override
-  String get pageNotFound => 'Page not found';
+  String get pageNotFound => 'પેજ મળ્યું નથી';
 
   @override
-  String get phoneNumber => 'Phone Number';
+  String get phoneNumber => 'ફોન નંબર';
 
   @override
-  String get or => 'Or';
+  String get or => 'અથવા';
 
   @override
-  String get signWithGoogle => 'Sign with Google';
+  String get signWithGoogle => 'Google થી સાઇન ઇન કરો';
 
   @override
-  String get wrongCodeTryAgain => 'Wrong Code, please try again';
+  String get wrongCodeTryAgain => 'ખોટો કોડ, કૃપા કરીને ફરી પ્રયાસ કરો';
 
   @override
-  String get failedToGetIdToken => 'Failed to get ID token';
+  String get failedToGetIdToken => 'ID ટોકન મેળવવામાં નિષ્ફળતા';
 
   @override
-  String get phoneNumberNotSet => 'Phone number not set';
+  String get phoneNumberNotSet => 'ફોન નંબર સેટ કરેલ નથી';
 
   @override
-  String get blockedAccounts => 'Blocked Accounts';
+  String get blockedAccounts => 'બ્લોક કરેલા એકાઉન્ટ્સ';
 
   @override
-  String get unblock => 'Unblock';
+  String get unblock => 'અનબ્લોક કરો';
 
   @override
-  String get editProfile => 'Edit Profile';
+  String get editProfile => 'પ્રોફાઇલ સંપાદિત કરો';
 
   @override
-  String get fullName => 'Full Name';
+  String get fullName => 'આખું નામ';
 
   @override
-  String get gender => 'Gender';
+  String get gender => 'જાતિ';
 
   @override
-  String get bioAbout => 'Bio / About';
+  String get bioAbout => 'બાયો / વિશે';
 
   @override
-  String get phoneNo => 'Phone no.';
+  String get phoneNo => 'ફોન નં.';
 
   @override
-  String get jobHistory => 'Job History';
+  String get jobHistory => 'નોકરીનો ઇતિહાસ';
 
   @override
-  String get bidHistory => 'Bid History';
+  String get bidHistory => 'બોલીનો ઇતિહાસ';
 
   @override
-  String get postUploadedSuccess => 'Post uploaded successfully!';
+  String get profilePosts => 'પોસ્ટ્સ';
 
   @override
-  String get videoFeedComingSoon => 'Video Feed Coming Soon';
+  String get profileFollowers => 'ફોલોઅર્સ';
 
   @override
-  String get connectBackendToLoadVideos => 'Connect to backend to load videos';
+  String get profileRatings => 'રેટિંગ્સ';
 
   @override
-  String get addAudio => 'Add Audio';
+  String get profileJobsDone => 'કરેલા કામ';
 
   @override
-  String get royaltyFreeMusic => 'Royalty Free Music';
+  String get postUploadedSuccess => 'પોસ્ટ સફળતાપૂર્વક અપલોડ થઈ!';
 
   @override
-  String get browseBuiltInLibrary => 'Browse our built-in library';
+  String get videoFeedComingSoon => 'વીડિયો ફીડ ટૂંક સમયમાં આવી રહ્યું છે';
 
   @override
-  String get yourMusic => 'Your Music';
+  String get connectBackendToLoadVideos =>
+      'વીડિયો લોડ કરવા માટે બેકએન્ડ સાથે કનેક્ટ કરો';
 
   @override
-  String get pickFromDevice => 'Pick from your device';
+  String get addAudio => 'ઓડિયો ઉમેરો';
 
   @override
-  String get recordVoice => 'Record Voice';
+  String get royaltyFreeMusic => 'રોયલ્ટી ફ્રી સંગીત';
 
   @override
-  String get recordYourOwnNarration => 'Record your own narration';
+  String get browseBuiltInLibrary => 'અમારી લાઇબ્રેરી બ્રાઉઝ કરો';
 
   @override
-  String get add => 'Add';
+  String get yourMusic => 'તમારું સંગીત';
 
   @override
-  String get segmentRemoved => 'Segment removed';
+  String get pickFromDevice => 'તમારા ઉપકરણમાંથી પસંદ કરો';
 
   @override
-  String get segmentAdded => 'Segment added!';
+  String get recordVoice => 'અવાજ રેકોર્ડ કરો';
 
   @override
-  String get audioRemoved => 'Audio removed';
+  String get recordYourOwnNarration => 'તમારું પોતાનું વર્ણન રેકર્ડ કરો';
 
   @override
-  String get exportError => 'Export Error';
+  String get add => 'ઉમેરો';
 
   @override
-  String get failedToRenderVideo => 'Failed to render video';
+  String get segmentRemoved => 'સેગમેન્ટ દૂર કરવામાં આવ્યું';
 
   @override
-  String get processingVideo => 'Processing Video...';
+  String get segmentAdded => 'સેગમેન્ટ ઉમેરવામાં આવ્યું!';
 
   @override
-  String get exporting => 'Exporting...';
+  String get audioRemoved => 'ઓડિયો દૂર કરવામાં આવ્યો';
 
   @override
-  String get failedToDownloadMusic => 'Failed to download music. Try again.';
+  String get exportError => 'એક્સપોર્ટ ભૂલ';
 
   @override
-  String get libraryMusicApplied => 'Library Music Applied';
+  String get failedToRenderVideo => 'વીડિયો રેન્ડર કરવામાં નિષ્ફળતા';
 
   @override
-  String get camera => 'Camera';
+  String get processingVideo => 'વીડિયો પ્રક્રિયા હેઠળ છે...';
 
   @override
-  String get gallery => 'Gallery';
+  String get exporting => 'એક્સપોર્ટ થઈ રહ્યું છે...';
 
   @override
-  String get cameraAccess => 'Camera Access';
+  String get failedToDownloadMusic =>
+      'સંગીત ડાઉનલોડ કરવામાં નિષ્ફળતા. ફરી પ્રયાસ કરો.';
 
   @override
-  String get photoLibraryAccess => 'Photo Library Access';
+  String get libraryMusicApplied => 'લાઇબ્રેરી સંગીત લાગુ કરવામાં આવ્યું';
+
+  @override
+  String get camera => 'કેમેરા';
+
+  @override
+  String get gallery => 'ગેલેરી';
+
+  @override
+  String get cameraAccess => 'કેમેરા એક્સેસ';
+
+  @override
+  String get photoLibraryAccess => 'ફોટો લાઇબ્રેરી એક્સેસ';
 
   @override
   String get cameraAccessMessage =>
-      'Vihi needs camera access to take your profile picture. This helps others recognize you.';
+      'તમારો પ્રોફાઇલ ફોટો લેવા માટે ViHi ને કેમેરા એક્સેસની જરૂર છે. આ અન્ય લોકોને તમને ઓળખવામાં મદદ કરશે.';
 
   @override
   String get photoLibraryAccessMessage =>
-      'Vihi needs access to your photos to select a profile picture. This helps others recognize you.';
+      'પ્રોફાઇલ ફોટો પસંદ કરવા માટે ViHi ને તમારા ફોટાની એક્સેસની જરૂર છે. આ અન્ય લોકોને તમને ઓળખવામાં મદદ કરશે.';
 
   @override
-  String get allowAccess => 'Allow Access';
+  String get allowAccess => 'એક્સેસ આપો';
 
   @override
-  String get notNow => 'Not Now';
+  String get notNow => 'અત્યારે નહીં';
 
   @override
-  String get openSettings => 'Open Settings';
+  String get openSettings => 'સેટિંગ્સ ખોલો';
 
   @override
-  String get cameraDisabled => 'Camera Disabled';
+  String get cameraDisabled => 'કેમેરા અક્ષમ છે';
 
   @override
-  String get photosDisabled => 'Photos Disabled';
+  String get photosDisabled => 'ફોટા અક્ષમ છે';
 
   @override
   String get cameraDisabledMessage =>
-      'Camera access is disabled. Please enable it in Settings to take photos.';
+      'કેમેરા એક્સેસ અક્ષમ છે. ફોટા લેવા માટે કૃપા કરીને સેટિંગ્સમાં જઈ તેને સક્ષમ કરો.';
 
   @override
   String get photosDisabledMessage =>
-      'Photo library access is disabled. Please enable it in Settings to select photos.';
+      'ફોટો લાઇબ્રેરી એક્સેસ અક્ષમ છે. ફોટા પસંદ કરવા માટે કૃપા કરીને સેટિંગ્સમાં જઈ તેને સક્ષમ કરો.';
 
   @override
   String get allowVihiCameraGallery =>
-      'Allow Vihi to access this device\'s camera and gallery?';
+      'શું તમે ViHi ને આ ઉપકરણના કેમેરા અને ગેલેરીને એક્સેસ કરવાની મંજૂરી આપો છો?';
 
   @override
-  String get allowAllTheTime => 'Allow all the time';
+  String get allowAllTheTime => 'હંમેશા મંજૂરી આપો';
 
   @override
-  String get allowOnlyWhileUsing => 'Allow only while using the app';
+  String get allowOnlyWhileUsing => 'એપ વાપરતી વખતે જ મંજૂરી આપો';
 
   @override
-  String get deny => 'Deny';
+  String get deny => 'ના પાડો';
 
   @override
-  String get ok => 'OK';
+  String get ok => 'ઠીક છે';
 
   @override
-  String get inbox => 'Inbox';
+  String get inbox => 'ઇનબોક્સ';
 
   @override
-  String get searchInbox => 'Search inbox...';
+  String get searchInbox => 'ઇનબોક્સ શોધો...';
 
   @override
-  String get typeAMessage => 'Type a message...';
+  String get typeAMessage => 'સંદેશ લખો...';
 
   @override
-  String get messages => 'Messages';
+  String get messages => 'સંદેશાઓ';
 
   @override
-  String get noChatsYet => 'No chats yet';
+  String get noChatsYet => 'હજી સુધી કોઈ ચેટ નથી';
 
   @override
   String get noChatsDescription =>
-      'When you connect with someone, your conversations will appear here.';
+      'જ્યારે તમે કોઈની સાથે જોડાશો, ત્યારે તમારી વાતચીત અહીં દેખાશે.';
 
   @override
-  String get accept => 'Accept';
+  String get accept => 'સ્વીકારો';
 
   @override
-  String get decline => 'Decline';
+  String get decline => 'નકારશો';
 
   @override
-  String get connectionRequest => 'Connection Request';
+  String get connectionRequest => 'કનેક્શન વિનંતી';
 
   @override
-  String get viewProfile => 'View Profile';
+  String get viewProfile => 'પ્રોફાઇલ જુઓ';
 
   @override
-  String get hired => 'Hired';
+  String get hired => 'કામ પર રાખ્યા';
 
   @override
-  String get confirmHiring => 'Confirm Hiring';
+  String get confirmHiring => 'કામ પર રાખવાની પુષ્ટિ કરો';
 
   @override
-  String get confirmHiringTitle => 'You\'re about to hire';
+  String get confirmHiringTitle => 'તમે કામ પર રાખવા જઈ રહ્યા છો';
 
   @override
-  String get addPost => 'Add Post';
+  String get addPost => 'પોસ્ટ ઉમેરો';
 
   @override
-  String get newPost => 'New Post';
+  String get newPost => 'નવી પોસ્ટ';
 
   @override
-  String get createJobPost => 'Create Job Post';
+  String get createJobPost => 'નોકરીની પોસ્ટ બનાવો';
 
   @override
-  String get selectMedia => 'Select Media';
+  String get selectMedia => 'મીડિયા પસંદ કરો';
 
   @override
-  String get nextStep => 'Next';
+  String get nextStep => 'આગળ';
 
   @override
-  String get alerts => 'Alerts';
+  String get alerts => 'એલર્ટ્સ';
 
   @override
-  String get noNotifications => 'No notifications yet';
+  String get noNotifications => 'હજી સુધી કોઈ સૂચના નથી';
 
   @override
   String get noNotificationsDescription =>
-      'When you get notifications, they\'ll show up here.';
+      'જ્યારે તમને સૂચનાઓ મળશે ત્યારે તે અહીં દેખાશે.';
 
   @override
-  String get ratingsAndReviews => 'Ratings & Reviews';
+  String get ratingsAndReviews => 'રેટિંગ્સ અને રિવ્યૂઝ';
 
   @override
-  String get notificationSettings => 'Notification Settings';
+  String get notificationSettings => 'સૂચના સેટિંગ્સ';
 
   @override
-  String get language => 'Language';
+  String get language => 'ભાષા';
 
   @override
-  String get locationSettings => 'Location Settings';
+  String get locationSettings => 'લોકેશન સેટિંગ્સ';
 
   @override
-  String get clearCache => 'Clear cache';
+  String get clearCache => 'કેશ સાફ કરો';
 
   @override
-  String get cacheCleared => 'Cache cleared';
+  String get cacheCleared => 'કેશ સાફ કરવામાં આવી';
 
   @override
-  String get reportProblem => 'Report Problem';
+  String get reportProblem => 'સમસ્યાની જાણ કરો';
 
   @override
-  String get termsAndPrivacyPolicy => 'Terms & Privacy Policy';
+  String get termsAndPrivacyPolicy => 'શરતો અને ગોપનીયતા નીતિ';
 
   @override
-  String get account => 'Account';
+  String get account => 'એકાઉન્ટ';
 
   @override
-  String get preferences => 'Preferences';
+  String get preferences => 'પસંદગીઓ';
 
   @override
-  String get support => 'Support';
+  String get support => 'સપોર્ટ';
 
   @override
-  String get continueToChat => 'Continue to chat';
+  String get continueToChat => 'ચેટ શરૂ રાખો';
 
   @override
-  String get youAreHired => 'You are Hired!';
+  String get youAreHired => 'તમને કામ પર રાખવામાં આવ્યા છે!';
 
   @override
-  String get hiredExclamation => 'Hired!';
+  String get hiredExclamation => 'કામ પર રાખ્યા!';
 
   @override
   String youHaveBeenHiredBy(String name) {
-    return 'You have been hired by $name!\nTime to get to work.';
+    return 'તમને $name દ્વારા કામ પર રાખવામાં આવ્યા છે!\nકામ શરૂ કરવાનો સમય થઈ ગયો છે.';
   }
 
   @override
   String hiringOfConfirmed(String name) {
-    return 'Hiring of $name is confirmed!\nHelp is on the way.';
+    return '$name ને કામ પર રાખવાની પુષ્ટિ થઈ ગઈ છે!\nમદદ જલ્દી પહોંચશે.';
   }
 
   @override
-  String get yesHire => 'Yes, hire';
+  String get yesHire => 'હા, કામ પર રાખો';
 
   @override
-  String get confirmHiringQuestion => 'Confirm Hiring?';
+  String get confirmHiringQuestion => 'કામ પર રાખવાની પુષ્ટિ કરો છો?';
 
   @override
   String areYouSureWantToHire(String name) {
-    return 'Are you sure you want to hire\n$name?';
+    return 'શું તમે ખરેખર $name ને\nકામ પર રાખવા માંગો છો?';
   }
 
   @override
-  String get notificationsDisabled => 'Notifications Disabled';
+  String get notificationsDisabled => 'સૂચનાઓ અક્ષમ છે';
 
   @override
   String get notificationsDisabledMessage =>
-      'Notifications are disabled. Please enable them in Settings to receive updates.';
+      'સૂચનાઓ અક્ષમ છે. અપડેટ્સ મેળવવા માટે કૃપા કરીને સેટિંગ્સમાં જઈ તેને સક્ષમ કરો.';
 
   @override
-  String get locationDisabled => 'Location Disabled';
+  String get locationDisabled => 'લોકેશન અક્ષમ છે';
 
   @override
   String get locationDisabledMessage =>
-      'Location access is disabled. Please enable it in Settings to use this feature.';
+      'લોકેશન એક્સેસ અક્ષમ છે. આ આ સુવિધાનો ઉપયોગ કરવા માટે કૃપા કરીને સેટિંગ્સમાં જઈ તેને સક્ષમ કરો.';
 
   @override
-  String get reportUser => 'Report User';
+  String get reportUser => 'વપરાશકર્તાની જાણ કરો';
 
   @override
   String get reportUserMessage =>
-      'Please select the reason for reporting this user.';
+      'કૃપા કરીને આ વપરાશકર્તાની જાણ કરવા માટેનું કારણ પસંદ કરો.';
 
   @override
-  String get report => 'Report';
+  String get report => 'રિપોર્ટ કરો';
 
   @override
-  String get blockUser => 'Block User';
+  String get blockUser => 'વપરાશકર્તાને બ્લોક કરો';
 
   @override
   String get blockUserMessage =>
-      'Are you sure you want to block this user? You will no longer receive messages from them.';
+      'શું તમે ખરેખર આ વપરાશકર્તાને બ્લોક કરવા માંગો છો? તમને હવે પછી તેમના તરફથી કોઈ સંદેશા મળશે નહીં.';
 
   @override
-  String get block => 'Block';
+  String get block => 'બ્લોક';
 
   @override
-  String get tapAgainToExit => 'Tap again to Exit';
+  String get shareProfile => 'પ્રોફાઇલ શેર કરો';
 
   @override
-  String get stopExportTitle => 'Stop export?';
+  String get tapAgainToExit => 'બહાર નીકળવા માટે ફરીથી ટેપ કરો';
+
+  @override
+  String get stopExportTitle => 'એક્સપોર્ટ રોકવો છે?';
 
   @override
   String get backToEditorExportMessage =>
-      'If you go back to the editor, the current export will be stopped and you\'ll need to export again. Go back?';
+      'જો તમે એડિટર પર પાછા જશો, તો વર્તમાન એક્સપોર્ટ રોકાઈ જશે અને તમારે ફરીથી એક્સપોર્ટ કરવું પડશે. પાછા જવું છે?';
 
   @override
   String get backExportGoBackMessage =>
-      'If you go back, export will be stopped and you\'ll need to export again. Continue?';
+      'જો તમે પાછા જશો, તો એક્સપોર્ટ રોકાઈ જશે અને તમારે ફરીથી એક્સપોર્ટ કરવું પડશે. આગળ વધવું છે?';
 
   @override
-  String get goBack => 'Go back';
+  String get goBack => 'પાછા જાઓ';
 
   @override
-  String get stay => 'Stay';
+  String get stay => 'રહો';
 
   @override
-  String get select => 'Select';
+  String get select => 'પસંદ કરો';
 
   @override
-  String get mediaPickerRecents => 'Recents';
+  String get mediaPickerRecents => 'તાજેતરના';
 
   @override
-  String get mediaPickerPhotos => 'Photos';
+  String get mediaPickerPhotos => 'ફોટા';
 
   @override
-  String get mediaPickerVideos => 'Videos';
+  String get mediaPickerVideos => 'વીડિયો';
 
   @override
-  String get mediaPickerAllAlbums => 'All Albums';
+  String get mediaPickerAllAlbums => 'બધા આલ્બમ્સ';
 
   @override
-  String get mediaPickerSelectAlbum => 'Select album';
+  String get mediaPickerSelectAlbum => 'આલ્બમ પસંદ કરો';
 }
