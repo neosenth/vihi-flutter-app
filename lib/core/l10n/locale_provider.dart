@@ -13,7 +13,6 @@ class LanguageOption {
   final String script;
   final String displayName;
   final String region;
-  final String flagEmoji;
 
   const LanguageOption({
     required this.code,
@@ -22,8 +21,14 @@ class LanguageOption {
     required this.script,
     required this.displayName,
     required this.region,
-    required this.flagEmoji,
   });
+
+  /// First letter of the language in its native script (e.g., ह for Hindi, E for English)
+  String get firstLetterInNative {
+    final s = nativeName.isNotEmpty ? nativeName : name;
+    if (s.isEmpty) return '';
+    return String.fromCharCode(s.runes.first);
+  }
 }
 
 /// Supported languages
@@ -35,7 +40,6 @@ const supportedLanguages = [
     script: 'E',
     displayName: 'English',
     region: 'India',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'hi',
@@ -44,7 +48,6 @@ const supportedLanguages = [
     script: 'हि',
     displayName: 'हिन्दी',
     region: 'भारत',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'ta',
@@ -53,7 +56,6 @@ const supportedLanguages = [
     script: 'தமி',
     displayName: 'தமிழ்',
     region: 'இந்தியா',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'te',
@@ -62,7 +64,6 @@ const supportedLanguages = [
     script: 'తెలు',
     displayName: 'తెలుగు',
     region: 'భారతదేశం',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'bn',
@@ -71,7 +72,6 @@ const supportedLanguages = [
     script: 'বাং',
     displayName: 'বাংলা',
     region: 'ভারত',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'mr',
@@ -80,7 +80,6 @@ const supportedLanguages = [
     script: 'मरा',
     displayName: 'मराठी',
     region: 'भारत',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'gu',
@@ -89,7 +88,6 @@ const supportedLanguages = [
     script: 'ગુજ',
     displayName: 'ગુજરાતી',
     region: 'ભારત',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'kn',
@@ -98,7 +96,6 @@ const supportedLanguages = [
     script: 'ಕನ್',
     displayName: 'ಕನ್ನಡ',
     region: 'ಭಾರತ',
-    flagEmoji: '🇮🇳',
   ),
   LanguageOption(
     code: 'ml',
@@ -107,7 +104,6 @@ const supportedLanguages = [
     script: 'മളാ',
     displayName: 'മലയാളം',
     region: 'ഇന്ത്യ',
-    flagEmoji: '🇮🇳',
   ),
 ];
 
