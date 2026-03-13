@@ -32,6 +32,7 @@ class ShareProfileBottomSheet extends ConsumerStatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
+      useRootNavigator: true,
       builder: (ctx) => ShareProfileBottomSheet(
         userId: userId,
         username: username,
@@ -47,13 +48,6 @@ class ShareProfileBottomSheet extends ConsumerStatefulWidget {
 class _ShareProfileBottomSheetState
     extends ConsumerState<ShareProfileBottomSheet> {
   final Set<String> _selectedUserIds = {};
-  final TextEditingController _messageController = TextEditingController();
-
-  @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
-  }
 
   String _getProfileUrl() {
     final config = ref.read(appConfigProvider);
@@ -122,7 +116,6 @@ class _ShareProfileBottomSheetState
   void _sendToSelected() {
     Navigator.pop(context, {
       'selectedUserIds': _selectedUserIds.toList(),
-      'message': _messageController.text,
     });
   }
 
@@ -139,7 +132,7 @@ class _ShareProfileBottomSheetState
     final asyncFollowing = ref.watch(followingProvider(currentUserId));
 
     final screenHeight = MediaQuery.of(context).size.height;
-    final maxHeight = screenHeight * 0.75;
+    final maxHeight = screenHeight * 0.7;
 
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -170,12 +163,12 @@ class _ShareProfileBottomSheetState
 
   Widget _buildDragHandle() {
     return Container(
-      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      padding: const EdgeInsets.only(top: 12, bottom: 16),
       child: Container(
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFFE9ECEF),
+          color: const Color(0xFFCED4DA),
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -209,8 +202,8 @@ class _ShareProfileBottomSheetState
         allUsersMap[user.id] = user;
       }
     }
-    final allUsers = allUsersMap.values.toList();
 
+    final allUsers = allUsersMap.values.toList();
     final isLoading = asyncFollowers.isLoading || asyncFollowing.isLoading;
 
     if (isLoading) {
@@ -251,8 +244,8 @@ class _ShareProfileBottomSheetState
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: 24,
+        vertical: 16,
       ),
       child: _buildUsersGrid(allUsers),
     );
@@ -265,22 +258,20 @@ class _ShareProfileBottomSheetState
       rows.add(
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
-          children: rowUsers.map((user) {
-            return Padding(
-              padding: EdgeInsets.only(
-                right: rowUsers.last != user ? AppSpacing.xxxl : 0,
+          children: [
+            for (var j = 0; j < rowUsers.length; j++) ...[
+              _UserSelectableItem(
+                user: rowUsers[j],
+                isSelected: _selectedUserIds.contains(rowUsers[j].id),
+                onTap: () => _toggleSelection(rowUsers[j].id),
               ),
-              child: _UserSelectableItem(
-                user: user,
-                isSelected: _selectedUserIds.contains(user.id),
-                onTap: () => _toggleSelection(user.id),
-              ),
-            );
-          }).toList(),
+              if (j < rowUsers.length - 1) const SizedBox(width: 48),
+            ],
+          ],
         ),
       );
       if (i + 3 < users.length) {
-        rows.add(const SizedBox(height: AppSpacing.xl));
+        rows.add(const SizedBox(height: 28));
       }
     }
     return Column(
@@ -293,8 +284,8 @@ class _ShareProfileBottomSheetState
     final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        horizontal: 16,
+        vertical: 12,
       ),
       decoration: const BoxDecoration(
         border: Border(
@@ -305,40 +296,112 @@ class _ShareProfileBottomSheetState
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _ShareOptionItem(
-            backgroundColor: const Color(0xFF25D366),
             label: l10n.whatsapp,
             onTap: _shareToWhatsApp,
-            child: const Icon(Icons.chat, color: Colors.white, size: 24),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0xFF25D366),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: _buildWhatsAppIcon(),
+              ),
+            ),
           ),
           _ShareOptionItem(
-            backgroundColor: const Color(0xFF00E877),
             label: l10n.whatsappStatus,
             onTap: _shareToWhatsAppStatus,
-            child: const Icon(Icons.add_circle_outline,
-                color: Colors.white, size: 24),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0xFF00E877),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: _buildWhatsAppStatusIcon(),
+              ),
+            ),
           ),
           _ShareOptionItem(
-            backgroundColor: const Color(0xFFFFFC00),
             label: l10n.snapchat,
             onTap: _shareToSnapchat,
-            child: const Icon(Icons.snapchat, color: Colors.black, size: 24),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFFC00),
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: _buildSnapchatIcon(),
+              ),
+            ),
           ),
           _ShareOptionItem(
-            backgroundColor: const Color(0xFFE9ECEF),
             label: l10n.copyLink,
             onTap: _copyLink,
-            child:
-                const Icon(Iconsax.link_1_copy, color: Colors.black54, size: 24),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE9ECEF),
+                shape: BoxShape.circle,
+              ),
+              child: const Center(
+                child: Icon(
+                  Iconsax.link_1_copy,
+                  color: Color(0xFF343A40),
+                  size: 24,
+                ),
+              ),
+            ),
           ),
           _ShareOptionItem(
-            backgroundColor: const Color(0xFFE9ECEF),
             label: l10n.share,
             onTap: _shareGeneric,
-            child:
-                const Icon(Iconsax.share_copy, color: Colors.black54, size: 24),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE9ECEF),
+                shape: BoxShape.circle,
+              ),
+              child: const Center(
+                child: Icon(
+                  Iconsax.share_copy,
+                  color: Color(0xFF343A40),
+                  size: 24,
+                ),
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildWhatsAppIcon() {
+    return CustomPaint(
+      size: const Size(24, 24),
+      painter: _WhatsAppIconPainter(),
+    );
+  }
+
+  Widget _buildWhatsAppStatusIcon() {
+    return const Icon(
+      Icons.add,
+      color: Colors.white,
+      size: 24,
+    );
+  }
+
+  Widget _buildSnapchatIcon() {
+    return CustomPaint(
+      size: const Size(24, 24),
+      painter: _SnapchatIconPainter(),
     );
   }
 
@@ -346,10 +409,10 @@ class _ShareProfileBottomSheetState
     final l10n = context.l10n;
     return Container(
       padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.md,
-        bottom: MediaQuery.of(context).padding.bottom + AppSpacing.md,
+        left: 16,
+        right: 16,
+        top: 15,
+        bottom: MediaQuery.of(context).padding.bottom + 15,
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -360,47 +423,37 @@ class _ShareProfileBottomSheetState
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              'Write a message...',
-              style: TextStyle(
-                fontFamily: 'Nunito Sans',
-                fontSize: 12,
-                color: const Color(0xFF343A40),
-                height: 1.5,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          GestureDetector(
-            onTap: _selectedUserIds.isNotEmpty ? _sendToSelected : null,
-            child: Container(
-              decoration: BoxDecoration(
-                color: _selectedUserIds.isNotEmpty
-                    ? AppColors.primary
-                    : AppColors.primary.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(100),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Iconsax.send_2_copy,
-                    color: Colors.white,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    l10n.send,
-                    style: const TextStyle(
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 16,
+            child: GestureDetector(
+              onTap: _selectedUserIds.isNotEmpty ? _sendToSelected : null,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    const Icon(
+                      Iconsax.send_2_copy,
                       color: Colors.white,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
+                      size: 16,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.send,
+                      style: const TextStyle(
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 16,
+                        color: Colors.white,
+                        fontWeight: FontWeight.normal,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -432,22 +485,28 @@ class _UserSelectableItem extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: SizedBox(
-        width: 82,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundColor: const Color(0xFFDFE2E8),
-                  backgroundImage: user.avatarUrl.isNotEmpty
-                      ? NetworkImage(user.avatarUrl)
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDFE2E8),
+                  shape: BoxShape.circle,
+                  image: user.avatarUrl.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(user.avatarUrl),
+                          fit: BoxFit.cover,
+                        )
                       : null,
-                  child: user.avatarUrl.isEmpty
-                      ? Text(
+                ),
+                child: user.avatarUrl.isEmpty
+                    ? Center(
+                        child: Text(
                           displayName.isNotEmpty
                               ? displayName[0].toUpperCase()
                               : '?',
@@ -456,32 +515,50 @@ class _UserSelectableItem extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                             color: Colors.grey,
                           ),
-                        )
-                      : null,
-                ),
-                if (isSelected)
-                  Positioned(
-                    top: -4,
-                    right: -4,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 14,
+                        ),
+                      )
+                    : null,
+              ),
+              if (isSelected)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: 20,
+                        height: 20,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          color: Colors.white,
+                          size: 14,
+                        ),
                       ),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: 82,
+            child: Text(
               displayName,
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -494,8 +571,8 @@ class _UserSelectableItem extends StatelessWidget {
                 height: 1.5,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -503,13 +580,11 @@ class _UserSelectableItem extends StatelessWidget {
 
 class _ShareOptionItem extends StatelessWidget {
   const _ShareOptionItem({
-    required this.backgroundColor,
     required this.label,
     required this.onTap,
     required this.child,
   });
 
-  final Color backgroundColor;
   final String label;
   final VoidCallback onTap;
   final Widget child;
@@ -521,16 +596,8 @@ class _ShareOptionItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              shape: BoxShape.circle,
-            ),
-            child: Center(child: child),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
+          child,
+          const SizedBox(height: 3),
           Text(
             label,
             textAlign: TextAlign.center,
@@ -546,4 +613,93 @@ class _ShareOptionItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WhatsAppIconPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width * 0.4;
+
+    canvas.drawCircle(center, radius, paint);
+
+    final phonePath = Path();
+    phonePath.moveTo(size.width * 0.35, size.height * 0.65);
+    phonePath.quadraticBezierTo(
+      size.width * 0.3,
+      size.height * 0.5,
+      size.width * 0.4,
+      size.height * 0.4,
+    );
+    phonePath.quadraticBezierTo(
+      size.width * 0.5,
+      size.height * 0.35,
+      size.width * 0.6,
+      size.height * 0.4,
+    );
+    phonePath.quadraticBezierTo(
+      size.width * 0.7,
+      size.height * 0.5,
+      size.width * 0.65,
+      size.height * 0.65,
+    );
+
+    canvas.drawPath(phonePath, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SnapchatIconPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.fill;
+
+    final path = Path();
+
+    final centerX = size.width / 2;
+    final centerY = size.height / 2;
+
+    path.moveTo(centerX, centerY - size.height * 0.25);
+    path.quadraticBezierTo(
+      centerX + size.width * 0.35,
+      centerY - size.height * 0.15,
+      centerX + size.width * 0.3,
+      centerY + size.height * 0.1,
+    );
+    path.lineTo(centerX + size.width * 0.4, centerY + size.height * 0.15);
+    path.quadraticBezierTo(
+      centerX + size.width * 0.25,
+      centerY + size.height * 0.25,
+      centerX,
+      centerY + size.height * 0.3,
+    );
+    path.quadraticBezierTo(
+      centerX - size.width * 0.25,
+      centerY + size.height * 0.25,
+      centerX - size.width * 0.4,
+      centerY + size.height * 0.15,
+    );
+    path.lineTo(centerX - size.width * 0.3, centerY + size.height * 0.1);
+    path.quadraticBezierTo(
+      centerX - size.width * 0.35,
+      centerY - size.height * 0.15,
+      centerX,
+      centerY - size.height * 0.25,
+    );
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
