@@ -265,6 +265,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get bidHistory => 'Bid History';
 
   @override
+  String get profilePosts => 'Posts';
+
+  @override
+  String get profileFollowers => 'Followers';
+
+  @override
+  String get profileRatings => 'Ratings';
+
+  @override
+  String get profileJobsDone => 'Jobs Done';
+
+  @override
   String get postUploadedSuccess => 'Post uploaded successfully!';
 
   @override
@@ -546,6 +558,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get block => 'Block';
 
   @override
+  String get shareProfile => 'Share profile';
+
+  @override
   String get tapAgainToExit => 'Tap again to Exit';
 
   @override
@@ -582,24 +597,4 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get mediaPickerSelectAlbum => 'Select album';
-  
-  @override
-  // TODO: implement profileFollowers
-  String get profileFollowers => throw UnimplementedError();
-  
-  @override
-  // TODO: implement profileJobsDone
-  String get profileJobsDone => throw UnimplementedError();
-  
-  @override
-  // TODO: implement profilePosts
-  String get profilePosts => throw UnimplementedError();
-  
-  @override
-  // TODO: implement profileRatings
-  String get profileRatings => throw UnimplementedError();
-  
-  @override
-  // TODO: implement shareProfile
-  String get shareProfile => throw UnimplementedError();
 }
