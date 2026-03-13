@@ -564,41 +564,41 @@ class AppLocalizationsGu extends AppLocalizations {
   String get shareProfile => 'પ્રોફાઇલ શેર કરો';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'વિડિયો';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'પોસ્ટ કરેલી નોકરીઓ';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'પૂર્ણ કરેલી નોકરીઓ';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'સાચવેલી';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'પુરુષ';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'સ્ત્રી';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'અન્ય';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'કહેવું નથી ઇચ્છતા';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'જન્મ તારીખ';
 
   @override
-  String get country => 'Country';
+  String get country => 'દેશ';
 
   @override
-  String get change => 'Change';
+  String get change => 'ફેરફાર કરો';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'આગલો ફેરફાર: $date';
   }
 
   @override
@@ -657,8 +657,32 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get updateAvailableMessage =>
-      'પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવો માટે હમણાં અપડેટ કરો.';
+      'પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવવા માટે હમણાં અપડેટ કરો.';
 
   @override
   String get update => 'અપડેટ કરો';
+
+  @override
+  String get shareWith => 'સાથે શેર કરો';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'લિંક કૉપિ કરો';
+
+  @override
+  String get share => 'શેર કરો';
+
+  @override
+  String get send => 'મોકલો';
+
+  @override
+  String get linkCopied => 'લિંક ક્લિપબોર્ડ પર કૉપિ થયું';
 }

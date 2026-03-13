@@ -657,4 +657,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get update => 'Update';
+
+  @override
+  String get shareWith => 'Share with';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'Copy Link';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get linkCopied => 'Link copied to clipboard';
 }

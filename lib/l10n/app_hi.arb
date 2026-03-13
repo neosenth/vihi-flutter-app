@@ -251,6 +251,15 @@
   "remindMeIn5Min": "5 मिनट बाद याद दिलाएं",
   "updateAvailableTitle": "अपडेट उपलब्ध",
   "updateAvailableMessage": "प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।",
-  "update": "अपडेट करें"
+  "update": "अपडेट करें",
+
+  "shareWith": "साझा करें",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "लिंक कॉपी करें",
+  "share": "शेयर",
+  "send": "भेजें",
+  "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया"
 }
 

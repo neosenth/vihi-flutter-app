@@ -251,6 +251,15 @@
   "remindMeIn5Min": "Remind me in 5 min",
   "updateAvailableTitle": "Update available",
   "updateAvailableMessage": "A new version is available on the Play Store. Update now to get the latest features.",
-  "update": "Update"
+  "update": "Update",
+
+  "shareWith": "Share with",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "Copy Link",
+  "share": "Share",
+  "send": "Send",
+  "linkCopied": "Link copied to clipboard"
 }
 

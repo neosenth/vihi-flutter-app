@@ -568,41 +568,41 @@ class AppLocalizationsTe extends AppLocalizations {
   String get shareProfile => 'ప్రొఫైల్ షేర్ చేయండి';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'వీడియోలు';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'ప్రచురించిన పనులు';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'పూర్తి చేసిన పనులు';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'సేవ్ చేసినవి';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'పురుషుడు';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'స్త్రీ';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'ఇతరులు';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'చెప్పాలని ఇష్టంలేదు';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'పుట్టిన తేది';
 
   @override
-  String get country => 'Country';
+  String get country => 'దేశం';
 
   @override
-  String get change => 'Change';
+  String get change => 'మార్చు';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'తదుపరి మార్పు: $date';
   }
 
   @override
@@ -661,8 +661,32 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get updateAvailableMessage =>
-      'ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది। తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి।';
+      'ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది. తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి.';
 
   @override
   String get update => 'అప్‌డేట్ చేయండి';
+
+  @override
+  String get shareWith => 'ఇతరులతో షేర్ చేయండి';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'లింక్ కాపీ చేయండి';
+
+  @override
+  String get share => 'షేర్ చేయండి';
+
+  @override
+  String get send => 'పంపండి';
+
+  @override
+  String get linkCopied => 'లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది';
 }

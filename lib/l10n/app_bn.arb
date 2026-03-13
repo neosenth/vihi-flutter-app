@@ -226,23 +226,32 @@
   "updateAvailableMessage": "প্লে স্টোরে নতুন সংস্করণ উপলব্ধ। সর্বশেষ বৈশিষ্ট্য পেতে এখনই আপডেট করুন।",
   "update": "আপডেট করুন",
 
-  "profileTabVideos": "Videos",
-  "profileTabJobsPosted": "Jobs Posted",
-  "profileTabJobsDone": "Jobs Done",
-  "profileTabSaved": "Saved",
+  "profileTabVideos": "ভিডিও",
+  "profileTabJobsPosted": "প্রকাশিত কাজগুলো",
+  "profileTabJobsDone": "সমাপ্ত কাজগুলো",
+  "profileTabSaved": "সংরক্ষিত",
 
-  "genderMale": "Male",
-  "genderFemale": "Female",
-  "genderOther": "Other",
-  "genderPreferNotToSay": "Prefer not to say",
+  "genderMale": "পুরুষ",
+  "genderFemale": "মহিলা",
+  "genderOther": "অন্যান্য",
+  "genderPreferNotToSay": "বলতে ইচ্ছুক নই",
 
-  "dateOfBirth": "Date of birth",
-  "country": "Country",
-  "change": "Change",
-  "nextUsernameChange": "Next change: {date}",
+  "dateOfBirth": "জন্মতারিখ",
+  "country": "দেশ",
+  "change": "পরিবর্তন",
+  "nextUsernameChange": "পরবর্তী পরিবর্তন: {date}",
   "@nextUsernameChange": {
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
+  },
+
+  "shareWith": "সাথে শেয়ার করুন",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "লিংক কপি করুন",
+  "share": "শেয়ার",
+  "send": "পাঠান",
+  "linkCopied": "লিংক ক্লিপবোর্ডে কপি হয়েছে"
 }

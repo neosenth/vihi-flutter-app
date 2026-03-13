@@ -331,7 +331,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get exportError => 'ஏற்றுமதி பிழை';
 
   @override
-  String get failedToRenderVideo => 'வீடியோை வழங்கத் தவறிவிட்டது';
+  String get failedToRenderVideo => 'வீடியோ வழங்கத் தவறிவிட்டது';
 
   @override
   String get processingVideo => 'வீடியோ செயலாக்கப்படிகிறது...';
@@ -573,41 +573,41 @@ class AppLocalizationsTa extends AppLocalizations {
   String get shareProfile => 'சுயவிவரத்தைப் பகிர்';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'வீடியோக்கள்';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'வெளியிடப்பட்ட வேலைகள்';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'நிறைவு செய்த வேலைகள்';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'சேமிக்கப்பட்டவை';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'ஆண்';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'பெண்';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'மற்றவை';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'சொல்ல விரும்பவில்லை';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'பிறந்த தேதி';
 
   @override
-  String get country => 'Country';
+  String get country => 'நாடு';
 
   @override
-  String get change => 'Change';
+  String get change => 'மாற்று';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'அடுத்த மாற்றம்: $date';
   }
 
   @override
@@ -670,4 +670,28 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get update => 'புதுப்பிக்கவும்';
+
+  @override
+  String get shareWith => 'பகிர்';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'இணைப்பை நகலெடு';
+
+  @override
+  String get share => 'பகிர்';
+
+  @override
+  String get send => 'அனுப்பு';
+
+  @override
+  String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
 }

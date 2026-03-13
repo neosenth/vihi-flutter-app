@@ -568,41 +568,41 @@ class AppLocalizationsKn extends AppLocalizations {
   String get shareProfile => 'ಪ್ರೊಫೈಲ್ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
-  String get profileTabVideos => 'Videos';
+  String get profileTabVideos => 'ವೀಡಿಯೊಗಳು';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabJobsPosted => 'ಪ್ರಕಟಿಸಿದ ಕೆಲಸಗಳು';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabJobsDone => 'ಮುಗಿಸಿದ ಕೆಲಸಗಳು';
 
   @override
-  String get profileTabSaved => 'Saved';
+  String get profileTabSaved => 'ಉಳಿಸಿದವು';
 
   @override
-  String get genderMale => 'Male';
+  String get genderMale => 'ಪುರುಷ';
 
   @override
-  String get genderFemale => 'Female';
+  String get genderFemale => 'ಮಹಿಳೆ';
 
   @override
-  String get genderOther => 'Other';
+  String get genderOther => 'ಇತರೆ';
 
   @override
-  String get genderPreferNotToSay => 'Prefer not to say';
+  String get genderPreferNotToSay => 'ಹೇಳಲು ಇಷ್ಟವಿಲ್ಲ';
 
   @override
-  String get dateOfBirth => 'Date of birth';
+  String get dateOfBirth => 'ಜನ್ಮ ದಿನಾಂಕ';
 
   @override
-  String get country => 'Country';
+  String get country => 'ದೇಶ';
 
   @override
-  String get change => 'Change';
+  String get change => 'ಬದಲಿಸಿ';
 
   @override
   String nextUsernameChange(String date) {
-    return 'Next change: $date';
+    return 'ಮುಂದಿನ ಬದಲಾವಣೆ: $date';
   }
 
   @override
@@ -665,4 +665,28 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get update => 'ಅಪ್‌ಡೇಟ್ ಮಾಡಿ';
+
+  @override
+  String get shareWith => 'ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get whatsapp => 'Whatsapp';
+
+  @override
+  String get whatsappStatus => 'Whatsapp Status';
+
+  @override
+  String get snapchat => 'Snapchat';
+
+  @override
+  String get copyLink => 'ಲಿಂಕ್ ನಕಲು ಮಾಡಿ';
+
+  @override
+  String get share => 'ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get send => 'ಕಳುಹಿಸಿ';
+
+  @override
+  String get linkCopied => 'ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ';
 }

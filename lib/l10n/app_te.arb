@@ -245,5 +245,14 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
+  },
+
+  "shareWith": "ఇతరులతో షేర్ చేయండి",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
+  "copyLink": "లింక్ కాపీ చేయండి",
+  "share": "షేర్ చేయండి",
+  "send": "పంపండి",
+  "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది"
 }
