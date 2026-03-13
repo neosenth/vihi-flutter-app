@@ -11,6 +11,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
+import '../widgets/remove_follower_bottom_sheet.dart';
 
 enum FollowersTab { followers, following }
 
@@ -134,18 +135,21 @@ class _FollowerItem {
     required this.username,
     required this.name,
     required this.status,
+    this.avatarUrl,
   });
 
   final String userId;
   final String username;
   final String name;
   final _FollowStatus status;
+  final String? avatarUrl;
 
   _FollowerItem copyWith({_FollowStatus? status}) => _FollowerItem(
     userId: userId,
     username: username,
     name: name,
     status: status ?? this.status,
+    avatarUrl: avatarUrl,
   );
 }
 
@@ -199,6 +203,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       username: handle,
       name: displayName,
       status: status,
+      avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
     );
   }
 
@@ -225,6 +230,29 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       ref.invalidate(followingProvider(widget.currentUserId));
       ref.invalidate(currentUserProfileProvider);
     }
+  }
+
+  void _handleRemove(BuildContext context, _FollowerItem item) {
+    final isFollowing = widget.mode == FollowersTab.following;
+    RemoveFollowerBottomSheet.show(
+      context,
+      username: item.username,
+      displayName: item.name,
+      avatarUrl: item.avatarUrl,
+      isFollowing: isFollowing,
+      onRemove: () async {
+        final repo = ref.read(onboardingRepositoryProvider);
+        final result = await repo.unfollowUser(item.userId);
+        if (!mounted) return;
+        if (result.isSuccess) {
+          // Refresh the lists
+          ref.invalidate(followersProvider(widget.listUserId));
+          ref.invalidate(followingProvider(widget.listUserId));
+          ref.invalidate(followingProvider(widget.currentUserId));
+          ref.invalidate(currentUserProfileProvider);
+        }
+      },
+    );
   }
 
   @override
@@ -293,6 +321,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
               colorScheme: colorScheme,
               isLoading: isLoading,
               onPressed: () => _handleAction(context, item),
+              onRemove: () => _handleRemove(context, item),
             );
           },
         );
@@ -386,12 +415,14 @@ class _FollowerRow extends StatelessWidget {
     required this.colorScheme,
     required this.isLoading,
     required this.onPressed,
+    required this.onRemove,
   });
 
   final _FollowerItem item;
   final ColorScheme colorScheme;
   final bool isLoading;
   final VoidCallback onPressed;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +435,23 @@ class _FollowerRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const CircleAvatar(radius: 24, backgroundColor: Color(0xFFE0E0E0)),
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: const Color(0xFFE0E0E0),
+            backgroundImage: item.avatarUrl != null && item.avatarUrl!.isNotEmpty
+                ? NetworkImage(item.avatarUrl!)
+                : null,
+            child: item.avatarUrl == null || item.avatarUrl!.isEmpty
+                ? Text(
+                    item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey,
+                    ),
+                  )
+                : null,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -439,10 +486,13 @@ class _FollowerRow extends StatelessWidget {
             onPressed: onPressed,
           ),
           const SizedBox(width: 12),
-          const Icon(
-            Iconsax.close_circle_copy,
-            size: 16,
-            color: AppColors.iconSecondary,
+          GestureDetector(
+            onTap: onRemove,
+            child: const Icon(
+              Iconsax.close_circle_copy,
+              size: 16,
+              color: AppColors.iconSecondary,
+            ),
           ),
         ],
       ),
