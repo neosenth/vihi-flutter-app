@@ -63,10 +63,16 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (job.description.isNotEmpty) ...[
+                if (job.description.isNotEmpty &&
+                    job.description.trim() != job.title.trim()) ...[
                   const SizedBox(height: 12),
                   Text(
-                    job.description,
+                    job.description.trim().startsWith(job.title.trim())
+                        ? job.description
+                            .trim()
+                            .substring(job.title.trim().length)
+                            .trim()
+                        : job.description,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],

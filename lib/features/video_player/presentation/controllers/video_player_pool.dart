@@ -306,8 +306,6 @@ class VideoPlayerPool extends ChangeNotifier {
               } else {
                 playCurrent();
               }
-            } else {
-              playCurrent();
             }
           });
         }

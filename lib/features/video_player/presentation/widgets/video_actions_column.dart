@@ -74,7 +74,8 @@ class VideoActionsColumn extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           _ActionButton(
-            icon: Iconsax.archive_tick_copy,
+            icon: Iconsax.archive_1_copy,
+            activeIcon: Iconsax.archive_1,
             isActive: isBookmarked,
             label: _formatCount(video.saveCount),
             enabled: onSave != null,
@@ -149,6 +150,13 @@ class _ActionButton extends StatelessWidget {
                   key: ValueKey(effectiveIcon),
                   color: color,
                   size: 28,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      offset: const Offset(0, 1),
+                      blurRadius: 4,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -167,6 +175,13 @@ class _ActionButton extends StatelessWidget {
                     color: color,
                     letterSpacing: 0.36,
                     height: 1.0,
+                    shadows: [
+                      Shadow(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        offset: const Offset(0, 1),
+                        blurRadius: 4,
+                      ),
+                    ],
                   ),
                   textAlign: TextAlign.center,
                 ),
