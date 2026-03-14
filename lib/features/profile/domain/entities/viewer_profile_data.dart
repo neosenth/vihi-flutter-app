@@ -16,6 +16,9 @@ class ViewerProfileData {
   final String jobsDone;
   final String totalRatings;
 
+  /// True if the current user follows this profile; from API.
+  final bool isFollowing;
+
   const ViewerProfileData({
     required this.userId,
     required this.username,
@@ -27,5 +30,6 @@ class ViewerProfileData {
     this.rating = '0',
     this.jobsDone = '0',
     this.totalRatings = '0',
+    this.isFollowing = false,
   });
 }
