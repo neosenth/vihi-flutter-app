@@ -522,7 +522,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const JobHistoryScreen(),
+          child: JobHistoryScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -647,7 +649,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const RatingsReviewsScreen(),
+          child: RatingsReviewsScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(

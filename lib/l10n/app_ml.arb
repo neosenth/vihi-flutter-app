@@ -245,7 +245,6 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
   },
 
   "shareWith": "ഇതുമായി പങ്കിടുക",

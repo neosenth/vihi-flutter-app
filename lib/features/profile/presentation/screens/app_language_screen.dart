@@ -108,7 +108,9 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                lang.name,
+                                lang.code == 'en'
+                                    ? lang.name
+                                    : '${lang.name} (${lang.nativeName})',
                                 style: const TextStyle(
                                   color: _AppLanguageColors.listText,
                                   fontSize: 16,

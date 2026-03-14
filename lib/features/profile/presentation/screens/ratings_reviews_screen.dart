@@ -14,7 +14,10 @@ import '../providers/current_user_profile_provider.dart';
 enum _SortOrder { newest, oldest }
 
 class RatingsReviewsScreen extends ConsumerStatefulWidget {
-  const RatingsReviewsScreen({super.key});
+  const RatingsReviewsScreen({super.key, this.returnTo});
+
+  /// When 'profile', back goes to profile; when 'settings', back goes to settings.
+  final String? returnTo;
 
   @override
   ConsumerState<RatingsReviewsScreen> createState() =>
@@ -112,10 +115,19 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
             color: AppColors.textPrimary,
           ),
           onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.settings);
+            switch (widget.returnTo) {
+              case 'settings':
+                context.go(AppRoutes.settings);
+                break;
+              case 'profile':
+                context.go(AppRoutes.profile);
+                break;
+              default:
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.profile);
+                }
             }
           },
         ),

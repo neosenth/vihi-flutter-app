@@ -8,6 +8,8 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -370,7 +372,39 @@ class _SelfFollowerRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const CircleAvatar(radius: 24, backgroundColor: Color(0xFFE0E0E0)),
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: const Color(0xFFE0E0E0),
+            backgroundImage: () {
+              final url = SafeUrl.sanitizeNetworkUrl(
+                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+              );
+              return url != null ? VihiImage.provider(url) : null;
+            }(),
+            child: () {
+              final url = SafeUrl.sanitizeNetworkUrl(
+                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+              );
+              if (url != null) return null;
+              final name = [
+                user.firstName,
+                user.lastName,
+              ].where((s) => s.isNotEmpty).join(' ').trim();
+              final initial = name.isNotEmpty
+                  ? name[0].toUpperCase()
+                  : (user.username.isNotEmpty
+                      ? user.username[0].toUpperCase()
+                      : '?');
+              return Text(
+                initial,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey,
+                ),
+              );
+            }(),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -442,20 +476,22 @@ class _FollowerRow extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: const Color(0xFFE0E0E0),
-            backgroundImage:
-                item.avatarUrl != null && item.avatarUrl!.isNotEmpty
-                ? NetworkImage(item.avatarUrl!)
-                : null,
-            child: item.avatarUrl == null || item.avatarUrl!.isEmpty
-                ? Text(
-                    item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey,
-                    ),
-                  )
-                : null,
+            backgroundImage: () {
+              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
+              return url != null ? VihiImage.provider(url) : null;
+            }(),
+            child: () {
+              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
+              if (url != null) return null;
+              return Text(
+                item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey,
+                ),
+              );
+            }(),
           ),
           const SizedBox(width: 12),
           Expanded(

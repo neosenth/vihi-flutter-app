@@ -246,7 +246,6 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
   },
 
   "shareWith": "பகிர்",

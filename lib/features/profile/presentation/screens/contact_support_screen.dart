@@ -93,51 +93,51 @@ class ContactSupportScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    // Contact number row
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(80),
-                          ),
-                          child: Icon(
-                            Iconsax.call_calling_copy,
-                            color: colorScheme.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            Text(
-                              'Contact number',
-                              style: TextStyle(
-                                color: Color(0xFF6F7680),
-                                fontFamily: 'Nunito Sans',
-                                fontSize: 14,
-                                height: 1.5,
-                              ),
-                            ),
-                            SizedBox(height: 0),
-                            Text(
-                              '+1 (999) 123-4567',
-                              style: TextStyle(
-                                color: Color(0xFF212529),
-                                fontFamily: 'Nunito Sans',
-                                fontSize: 14,
-                                height: 1.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                    // Contact number row (commented out)
+                    // Row(
+                    //   crossAxisAlignment: CrossAxisAlignment.center,
+                    //   children: [
+                    //     Container(
+                    //       width: 38,
+                    //       height: 38,
+                    //       decoration: BoxDecoration(
+                    //         color: colorScheme.primary.withValues(alpha: 0.08),
+                    //         borderRadius: BorderRadius.circular(80),
+                    //       ),
+                    //       child: Icon(
+                    //         Iconsax.call_calling_copy,
+                    //         color: colorScheme.primary,
+                    //         size: 20,
+                    //       ),
+                    //     ),
+                    //     const SizedBox(width: 12),
+                    //     Column(
+                    //       crossAxisAlignment: CrossAxisAlignment.start,
+                    //       mainAxisSize: MainAxisSize.min,
+                    //       children: const [
+                    //         Text(
+                    //           'Contact number',
+                    //           style: TextStyle(
+                    //             color: Color(0xFF6F7680),
+                    //             fontFamily: 'Nunito Sans',
+                    //             fontSize: 14,
+                    //             height: 1.5,
+                    //           ),
+                    //         ),
+                    //         SizedBox(height: 0),
+                    //         Text(
+                    //           '+1 (999) 123-4567',
+                    //           style: TextStyle(
+                    //             color: Color(0xFF212529),
+                    //             fontFamily: 'Nunito Sans',
+                    //             fontSize: 14,
+                    //             height: 1.5,
+                    //           ),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   ],
+                    // ),
                     const SizedBox(height: AppSpacing.xl),
                     // Email row
                     Row(
@@ -172,7 +172,7 @@ class ContactSupportScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 0),
                             Text(
-                              'help@vihiapp.com',
+                              'hello@neosenth.com',
                               style: TextStyle(
                                 color: Color(0xFF212529),
                                 fontFamily: 'Nunito Sans',
@@ -259,32 +259,6 @@ class ContactSupportScreen extends StatelessWidget {
                           color: colorScheme.primary,
                         ),
                       ],
-                    ),
-                  ),
-                ),
-              ),
-              const Spacer(),
-              // Submit button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                    ),
-                  ),
-                  onPressed: () => context.push(AppRoutes.reportProblem),
-                  child: const Text(
-                    'Submit',
-                    style: TextStyle(
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

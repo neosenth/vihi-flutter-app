@@ -599,44 +599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileTabVideos => 'Videos';
-
-  @override
-  String get profileTabJobsPosted => 'Jobs Posted';
-
-  @override
-  String get profileTabJobsDone => 'Jobs Done';
-
-  @override
-  String get profileTabSaved => 'Saved';
-
-  @override
-  String get genderMale => 'Male';
-
-  @override
-  String get genderFemale => 'Female';
-
-  @override
-  String get genderOther => 'Other';
-
-  @override
-  String get genderPreferNotToSay => 'Prefer not to say';
-
-  @override
-  String get dateOfBirth => 'Date of birth';
-
-  @override
-  String get country => 'Country';
-
-  @override
-  String get change => 'Change';
-
-  @override
-  String nextUsernameChange(String date) {
-    return 'Next change: $date';
-  }
-
-  @override
   String get tapAgainToExit => 'Tap again to Exit';
 
   @override
@@ -695,30 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get update => 'Update';
-
-  @override
-  String get shareWith => 'Share with';
-
-  @override
-  String get whatsapp => 'Whatsapp';
-
-  @override
-  String get whatsappStatus => 'Whatsapp Status';
-
-  @override
-  String get snapchat => 'Snapchat';
-
-  @override
-  String get copyLink => 'Copy Link';
-
-  @override
-  String get share => 'Share';
-
-  @override
-  String get send => 'Send';
-
-  @override
-  String get linkCopied => 'Link copied to clipboard';
 
   @override
   String get shareWith => 'Share with';

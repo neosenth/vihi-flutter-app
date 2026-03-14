@@ -21,6 +21,7 @@ import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 import '../widgets/profile_videos_grid.dart';
+import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
 
 String _formatCount(int n) {
@@ -103,8 +104,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     // Viewing someone else's profile (full-screen, bottom nav hidden)
-    // Restore cached follow state for this viewed profile in this session.
-    _isFollowing = _followStateCache[viewingUserId] ?? _isFollowing;
+    // Use cached follow state if user toggled this session; else from API (following list).
+    final isFollowingFromApi = ref.watch(doesCurrentUserFollowProvider(viewingUserId));
+    _isFollowing = _followStateCache[viewingUserId] ?? isFollowingFromApi;
 
     final profileAsync = ref.watch(viewerProfileProvider(viewingUserId));
     return Scaffold(
@@ -174,9 +176,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.error ?? context.l10n.errorGeneric),
-        ),
+        SnackBar(content: Text(result.error ?? context.l10n.errorGeneric)),
       );
     }
   }
@@ -325,7 +325,7 @@ class _OwnProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
                     child: _ProfileStat(
                       value: '0',
                       label: context.l10n.profileRatings,
@@ -333,10 +333,14 @@ class _OwnProfileContent extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: AppSpacing.xxl),
-                  _ProfileStat(
-                    value: '0',
-                    label: context.l10n.profileJobsDone,
-                    showStar: false,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    child: _ProfileStat(
+                      value: '0',
+                      label: context.l10n.profileJobsDone,
+                      showStar: false,
+                    ),
                   ),
                 ],
               ),
@@ -549,20 +553,24 @@ class _ViewerProfileContent extends StatelessWidget {
                   CircleAvatar(
                     radius: 40,
                     backgroundColor: const Color(0xFFE0E0E0),
-                    backgroundImage:
-                        profile.avatarUrl != null &&
-                            (profile.avatarUrl as String).isNotEmpty
-                        ? VihiImage.provider(profile.avatarUrl as String)
-                        : null,
-                    child:
-                        (profile.avatarUrl == null ||
-                            (profile.avatarUrl as String).isEmpty)
-                        ? const Icon(
-                            Iconsax.user_copy,
-                            size: 40,
-                            color: Colors.white,
-                          )
-                        : null,
+                    backgroundImage: () {
+                      final url = SafeUrl.sanitizeNetworkUrl(
+                        profile.avatarUrl as String?,
+                      );
+                      return url != null ? VihiImage.provider(url) : null;
+                    }(),
+                    child: () {
+                      final url = SafeUrl.sanitizeNetworkUrl(
+                        profile.avatarUrl as String?,
+                      );
+                      return url == null
+                          ? const Icon(
+                              Iconsax.user_copy,
+                              size: 40,
+                              color: Colors.white,
+                            )
+                          : null;
+                    }(),
                   ),
                   SizedBox(width: AppSpacing.lg),
                   Expanded(
@@ -623,7 +631,7 @@ class _ViewerProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
                     child: _ProfileStat(
                       value: profile.rating ?? '0',
                       label: context.l10n.profileRatings,
@@ -631,10 +639,14 @@ class _ViewerProfileContent extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: AppSpacing.xxl),
-                  _ProfileStat(
-                    value: profile.jobsDone as String,
-                    label: context.l10n.profileJobsDone,
-                    showStar: false,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    child: _ProfileStat(
+                      value: profile.jobsDone as String,
+                      label: context.l10n.profileJobsDone,
+                      showStar: false,
+                    ),
                   ),
                 ],
               ),
@@ -645,7 +657,22 @@ class _ViewerProfileContent extends StatelessWidget {
                     child: SizedBox(
                       height: 34,
                       child: OutlinedButton(
-                        onPressed: followLoading ? null : onToggleFollow,
+                        onPressed: followLoading
+                            ? null
+                            : () {
+                                if (isFollowing) {
+                                  RemoveFollowerBottomSheet.show(
+                                    context,
+                                    username: profile.username,
+                                    displayName: profile.displayName,
+                                    avatarUrl: profile.avatarUrl,
+                                    isFollowing: true,
+                                    onRemove: onToggleFollow,
+                                  );
+                                } else {
+                                  onToggleFollow();
+                                }
+                              },
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFFE9ECEF),
                           side: BorderSide.none,
@@ -756,7 +783,7 @@ class _ViewerProfileContent extends StatelessWidget {
         SizedBox(height: AppSpacing.lg),
         Expanded(
           child: DefaultTabController(
-            length: 4,
+            length: 3,
             child: Column(
               children: [
                 TabBar(
@@ -769,7 +796,6 @@ class _ViewerProfileContent extends StatelessWidget {
                     Tab(text: context.l10n.profileTabVideos),
                     Tab(text: context.l10n.profileTabJobsPosted),
                     Tab(text: context.l10n.profileTabJobsDone),
-                    Tab(text: context.l10n.profileTabSaved),
                   ],
                 ),
                 SizedBox(height: AppSpacing.sm),
@@ -789,12 +815,6 @@ class _ViewerProfileContent extends StatelessWidget {
                       Center(
                         child: Text(
                           context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),

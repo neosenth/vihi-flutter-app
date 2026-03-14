@@ -642,30 +642,29 @@ class AppLocalizationsBn extends AppLocalizations {
   String get mediaPickerSelectAlbum => 'অ্যালবাম নির্বাচন করুন';
 
   @override
-  String get updateReadyTitle => 'আপডেট প্রস্তুত';
+  String get updateReadyTitle => 'Update ready';
 
   @override
-  String get updateReadyMessage =>
-      'সর্বশেষ পরিবর্তন প্রয়োগ করতে এখনই পুনরায় চালু করুন।';
+  String get updateReadyMessage => 'Restart now to apply the latest changes.';
 
   @override
-  String get restartNow => 'এখনই পুনরায় চালু করুন';
+  String get restartNow => 'Restart Now';
 
   @override
-  String get remindMeIn5Min => '৫ মিনিট পরে মনে করিয়ে দিন';
+  String get remindMeIn5Min => 'Remind me in 5 min';
 
   @override
-  String get updateAvailableTitle => 'আপডেট উপলব্ধ';
+  String get updateAvailableTitle => 'Update available';
 
   @override
   String get updateAvailableMessage =>
-      'প্লে স্টোরে নতুন সংস্করণ উপলব্ধ। সর্বশেষ বৈশিষ্ট্য পেতে এখনই আপডেট করুন।';
+      'A new version is available on the Play Store. Update now to get the latest features.';
 
   @override
-  String get update => 'আপডেট করুন';
+  String get update => 'Update';
 
   @override
-  String get shareWith => 'সাথে শেয়ার করুন';
+  String get shareWith => 'Share with';
 
   @override
   String get whatsapp => 'Whatsapp';
@@ -677,14 +676,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get snapchat => 'Snapchat';
 
   @override
-  String get copyLink => 'লিংক কপি করুন';
+  String get copyLink => 'Copy Link';
 
   @override
-  String get share => 'শেয়ার';
+  String get share => 'Share';
 
   @override
-  String get send => 'পাঠান';
+  String get send => 'Send';
 
   @override
-  String get linkCopied => 'লিংক ক্লিপবোর্ডে কপি হয়েছে';
+  String get linkCopied => 'Link copied to clipboard';
 }

@@ -248,7 +248,6 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
   },
 
   "shareWith": "सह शेअर करा",

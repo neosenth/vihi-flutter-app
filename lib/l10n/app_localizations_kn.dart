@@ -644,7 +644,6 @@ class AppLocalizationsKn extends AppLocalizations {
   String get mediaPickerSelectAlbum => 'ಆಲ್ಬಮ್ ಆಯ್ಕೆಮಾಡಿ';
 
   @override
-  String get shareWith => 'Share with';
   String get updateReadyTitle => 'ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧವಾಗಿದೆ';
 
   @override
