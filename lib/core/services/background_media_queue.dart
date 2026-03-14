@@ -107,6 +107,7 @@ class BackgroundMediaQueue {
   int _activeUploads = 0;
   int _activeProcessing = 0;
   bool _wakeLockHeld = false;
+  int _serverProcessingHoldCount = 0;
 
   final _statusController = StreamController<MediaTask>.broadcast();
   Stream<MediaTask> get statusStream => _statusController.stream;
@@ -138,7 +139,7 @@ class BackgroundMediaQueue {
     _tasks[task.id] = task;
     _uploadQueue.add(task.id);
     _taskCompleters[task.id] = Completer<MediaTask>();
-    await _ensureWakeLock();
+    await _ensureWakeLock('uploading');
     _drainUploadQueue();
     return task;
   }
@@ -157,7 +158,7 @@ class BackgroundMediaQueue {
     _tasks[task.id] = task;
     _processingQueue.add(task.id);
     _taskCompleters[task.id] = Completer<MediaTask>();
-    await _ensureWakeLock();
+    await _ensureWakeLock('compressing');
     _drainProcessingQueue();
     return task;
   }
@@ -205,6 +206,30 @@ class BackgroundMediaQueue {
     final task = _tasks[taskId];
     if (task != null) return Future.value(task);
     return Future.error(StateError('Task $taskId not found'));
+  }
+
+  /// Acquires foreground service for server-side processing (e.g. waiting for
+  /// video transcoding). Call [releaseServerProcessingHold] when done.
+  Future<void> acquireServerProcessingHold() async {
+    _serverProcessingHoldCount++;
+    try {
+      if (!_wakeLockHeld) {
+        await _channel.invokeMethod('acquireWakeLock', {'phase': 'processing'});
+        _wakeLockHeld = true;
+      } else {
+        _channel.invokeMethod('updatePhase', {'phase': 'processing'});
+      }
+    } catch (e) {
+      debugPrint(
+        'BackgroundMediaQueue: failed to acquire server processing hold: $e',
+      );
+    }
+  }
+
+  /// Releases the server processing hold. Call after [acquireServerProcessingHold].
+  void releaseServerProcessingHold() {
+    _serverProcessingHoldCount = (_serverProcessingHoldCount - 1).clamp(0, 999);
+    _releaseWakeLockIfIdle();
   }
 
   void onAppPaused() {
@@ -415,10 +440,10 @@ class BackgroundMediaQueue {
     }
   }
 
-  Future<void> _ensureWakeLock() async {
+  Future<void> _ensureWakeLock(String phase) async {
     if (_wakeLockHeld) return;
     try {
-      await _channel.invokeMethod('acquireWakeLock', {'phase': 'uploading'});
+      await _channel.invokeMethod('acquireWakeLock', {'phase': phase});
       _wakeLockHeld = true;
     } catch (e) {
       debugPrint('BackgroundMediaQueue: failed to acquire wake lock: $e');
@@ -427,12 +452,13 @@ class BackgroundMediaQueue {
 
   Future<void> _releaseWakeLockIfIdle() async {
     if (!_wakeLockHeld) return;
-    final hasActive = _tasks.values.any(
+    final hasActiveTasks = _tasks.values.any(
       (t) =>
           t.status == MediaTaskStatus.active ||
           t.status == MediaTaskStatus.queued,
     );
-    if (!hasActive) {
+    final hasServerProcessingHold = _serverProcessingHoldCount > 0;
+    if (!hasActiveTasks && !hasServerProcessingHold) {
       try {
         await _channel.invokeMethod('releaseWakeLock');
         _wakeLockHeld = false;

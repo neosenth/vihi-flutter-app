@@ -7,6 +7,7 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
 
 /// Result wrapper for onboarding operations
@@ -232,12 +233,14 @@ class OnboardingRepository {
       final String path = file.path;
       final String filename = path.split('/').last;
 
-      // 1. Read file bytes
-      final bytes = await file.readAsBytes();
-      final length = bytes.length;
+      if (!file.existsSync()) {
+        return OnboardingResult.failure('File not found');
+      }
+
+      final length = await file.length();
       final mimeType = _getMimeType(filename);
 
-      // 2. Initiate Upload
+      // 1. Initiate Upload
       final initReq = InitiateAvatarUploadRequest(
         filename: filename,
         fileSize: Int64(length),
@@ -246,31 +249,27 @@ class OnboardingRepository {
 
       final initResp = await _userService.initiateAvatarUpload(initReq);
 
-      // 3. Upload to S3 (using dart:io HttpClient to avoid extra dependencies)
-      final client = io.HttpClient();
-      final request = await client.putUrl(Uri.parse(initResp.uploadUrl));
+      // 2. Upload via BackgroundMediaQueue (shows persistent notification)
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: path,
+        uploadUrl: initResp.uploadUrl,
+        headers: Map<String, String>.from(initResp.headers),
+        fileSize: length,
+        tag: 'onboarding_avatar',
+      );
 
-      // Add required headers (including Content-Type etc)
-      initResp.headers.forEach((key, value) {
-        request.headers.set(key, value);
-      });
-
-      // Write body
-      request.add(bytes);
-
-      final uploadResponse = await request.close();
-
-      if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
         return OnboardingResult.failure(
-          'Upload failed with status: ${uploadResponse.statusCode}',
+          completed.error ?? 'Upload failed',
         );
       }
 
-      // Get ETag
-      final etag =
-          uploadResponse.headers.value('etag')?.replaceAll('"', '') ?? '';
+      var etag = (completed as UploadTask).etag ?? '';
+      etag = etag.replaceAll('"', '');
 
-      // 4. Confirm Upload
+      // 3. Confirm Upload
       final confirmReq = ConfirmAvatarUploadRequest(
         uploadId: initResp.uploadId,
         etag: etag,

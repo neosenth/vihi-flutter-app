@@ -1,6 +1,7 @@
 import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
+import '../../../../core/services/background_media_queue.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -423,6 +424,21 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }
 
   Future<_PlaybackReadyResolution> _waitForReadyPlayback({
+    required VideoRepository repository,
+    required String videoId,
+  }) async {
+    await BackgroundMediaQueue.instance.acquireServerProcessingHold();
+    try {
+      return await _waitForReadyPlaybackImpl(
+        repository: repository,
+        videoId: videoId,
+      );
+    } finally {
+      BackgroundMediaQueue.instance.releaseServerProcessingHold();
+    }
+  }
+
+  Future<_PlaybackReadyResolution> _waitForReadyPlaybackImpl({
     required VideoRepository repository,
     required String videoId,
   }) async {

@@ -51,7 +51,7 @@ class MediaProcessingForegroundService : Service() {
     private fun buildNotification(): Notification {
         val (title, text) = when (currentPhase) {
             "uploading" -> "Uploading" to "Uploading your media. Please keep the app open."
-            "processing" -> "Processing" to "Processing your video on the server..."
+            "processing" -> "Processing" to "AI analysing at our servers..."
             "compressing" -> "Compressing" to "Compressing your media..."
             else -> "Exporting" to "Processing your video. Please keep the app open."
         }

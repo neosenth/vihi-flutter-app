@@ -21,6 +21,11 @@ class VideoExportService {
 
   /// Exports [composition] using an explicit [NativeExportConfig] for full
   /// control over resolution, bitrate, fps, speed, and audio stripping.
+  ///
+  /// When [config] is ultra resolution (1080p+) and export fails with a
+  /// retriable error, automatically retries with balanced (720p) then safe
+  /// (540p). Native code always honors the requested config and never renders
+  /// at a different resolution than requested.
   Future<(File?, String?)> exportWithConfig(
     VideoEditorComposition composition, {
     required NativeExportConfig config,
@@ -30,12 +35,44 @@ class VideoExportService {
   }) async {
     if (kIsWeb) return (null, null);
     _ensureTempCleanup();
-    return VideoExportNative.exportWithConfig(
+
+    var (file, nativeError) = await VideoExportNative.exportWithConfig(
       composition,
       config: config,
       overlayPngPath: overlayPngPath,
       onSessionStarted: onSessionStarted,
       onProgress: onProgress,
     );
+
+    if (file != null) return (file, null);
+    if (nativeError == null) return (null, null);
+
+    if (!config.isUltraResolution ||
+        !VideoExportNative.isRetriableError(nativeError)) {
+      return (null, nativeError);
+    }
+
+    final fallbackConfigs = [
+      const NativeExportConfig.balanced(),
+      const NativeExportConfig.safe(),
+    ];
+
+    for (final fallback in fallbackConfigs) {
+      final result = await VideoExportNative.exportWithConfig(
+        composition,
+        config: fallback,
+        overlayPngPath: overlayPngPath,
+        onSessionStarted: onSessionStarted,
+        onProgress: onProgress,
+      );
+      if (result.$1 != null) return result;
+      nativeError = result.$2;
+      if (nativeError == null ||
+          !VideoExportNative.isRetriableError(nativeError)) {
+        break;
+      }
+    }
+
+    return (null, nativeError);
   }
 }
