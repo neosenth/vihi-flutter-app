@@ -4,6 +4,8 @@ import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
+import 'package:vihi_api/feed/v1/feed.connect.client.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi_api/job/v1/job.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -35,6 +37,7 @@ class ProfileRepository {
 
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
+  FeedServiceClient get _feedService => FeedServiceClient(_transport);
 
   /// Gets the current authenticated user (for profile / edit screens).
   Future<ProfileResult<GetMeResponse>> getMe() async {
@@ -284,6 +287,74 @@ class ProfileRepository {
         );
       }
       return ProfileResult.success(map);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get job posted feed for a user (profile Jobs Posted tab). [userId] = current user for own profile, or viewed user for viewer.
+  Future<ProfileResult<feedv1.GetJobPostedFeedResponse>> getJobPostedFeed({
+    required String userId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final request = feedv1.GetJobPostedFeedRequest(
+        creatorId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _feedService.getJobPostedFeed(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get job done feed for a user (profile Jobs Done tab). [userId] = current user for own profile, or viewed user for viewer.
+  Future<ProfileResult<feedv1.GetJobDoneFeedResponse>> getJobDoneFeed({
+    required String userId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final request = feedv1.GetJobDoneFeedRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _feedService.getJobDoneFeed(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get bookmark/saved feed for a user (profile Saved tab). [userId] = current user for own profile; for viewer, only own profile shows saved.
+  Future<ProfileResult<feedv1.GetBookmarkFeedResponse>> getBookmarkFeed({
+    required String userId,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final request = feedv1.GetBookmarkFeedRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _feedService.getBookmarkFeed(request);
+      return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {

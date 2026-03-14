@@ -20,6 +20,7 @@ import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
+import '../widgets/profile_feed_grid.dart';
 import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/report_user_bottom_sheet.dart';
@@ -461,23 +462,20 @@ class _OwnProfileContent extends StatelessWidget {
                         userId: user.id,
                         username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileFeedGrid(
+                        userId: user.id,
+                        username: user.username,
+                        feedType: ProfileFeedGridType.jobPosted,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileFeedGrid(
+                        userId: user.id,
+                        username: user.username,
+                        feedType: ProfileFeedGridType.jobDone,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileFeedGrid(
+                        userId: user.id,
+                        username: user.username,
+                        feedType: ProfileFeedGridType.bookmark,
                       ),
                     ],
                   ),
@@ -807,17 +805,15 @@ class _ViewerProfileContent extends StatelessWidget {
                         userId: profile.userId as String,
                         username: profile.displayName as String,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileFeedGrid(
+                        userId: profile.userId as String,
+                        username: profile.displayName as String,
+                        feedType: ProfileFeedGridType.jobPosted,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileFeedGrid(
+                        userId: profile.userId as String,
+                        username: profile.displayName as String,
+                        feedType: ProfileFeedGridType.jobDone,
                       ),
                     ],
                   ),
