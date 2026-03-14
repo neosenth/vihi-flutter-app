@@ -115,7 +115,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                               ),
                               child: Center(
                                 child: Text(
-                                  lang.code.toUpperCase(),
+                                  lang.script,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,

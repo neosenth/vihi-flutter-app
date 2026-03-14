@@ -246,7 +246,7 @@ class _LanguageLetterCircle extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          language.code.toUpperCase(),
+          language.script,
           style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
