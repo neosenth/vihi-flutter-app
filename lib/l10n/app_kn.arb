@@ -253,5 +253,17 @@
   "copyLink": "ಲಿಂಕ್ ನಕಲು ಮಾಡಿ",
   "share": "ಹಂಚಿಕೊಳ್ಳಿ",
   "send": "ಕಳುಹಿಸಿ",
-  "linkCopied": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ"
+  "linkCopied": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ",
+
+  "jobRibbonView": "ನೋಡಿ",
+  "jobDetailsUrgent": "ತುರ್ತು",
+  "jobDetailsJobCompleted": "ಕೆಲಸ ಪೂರ್ಣ",
+  "jobDetailsJobInProgress": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ",
+  "jobDetailsEngineerArriving": "ಇಂಜಿನಿಯರ್ ಬರಲಿದ್ದಾರೆ",
+  "jobDetailsJobStartPending": "ಕೆಲಸ ಪ್ರಾರಂಭಕ್ಕೆ ನಿರೀಕ್ಷಿಸಲಾಗಿದೆ",
+  "jobDetailsCancelJob": "ಕೆಲಸ ರದ್ದುಮಾಡಿ",
+  "jobDetailsReject": "ತಿರಸ್ಕರಿಸಿ",
+  "jobDetailsStart": "ಪ್ರಾರಂಭಿಸಿ",
+  "jobDetailsHire": "ನೇಮಿಸಿ",
+  "jobDetailsMarkAsDone": "ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ"
 }

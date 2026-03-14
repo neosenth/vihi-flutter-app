@@ -86,6 +86,7 @@
   
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Connection error. Please check your internet.",
+  "offlineBannerMessage": "You're offline. Some features may be limited.",
   "errorInvalidOtp": "Invalid OTP. Please try again.",
   "pageNotFound": "Page not found",
 
@@ -260,6 +261,18 @@
   "copyLink": "Copy Link",
   "share": "Share",
   "send": "Send",
-  "linkCopied": "Link copied to clipboard"
+  "linkCopied": "Link copied to clipboard",
+
+  "jobRibbonView": "View",
+  "jobDetailsUrgent": "Urgent",
+  "jobDetailsJobCompleted": "Job Completed",
+  "jobDetailsJobInProgress": "Job In Progress",
+  "jobDetailsEngineerArriving": "Engineer Arriving",
+  "jobDetailsJobStartPending": "Job Start Pending",
+  "jobDetailsCancelJob": "Cancel Job",
+  "jobDetailsReject": "Reject",
+  "jobDetailsStart": "Start",
+  "jobDetailsHire": "Hire",
+  "jobDetailsMarkAsDone": "Mark as Done"
 }
 

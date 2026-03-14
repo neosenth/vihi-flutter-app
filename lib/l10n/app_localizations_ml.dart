@@ -220,6 +220,10 @@ class AppLocalizationsMl extends AppLocalizations {
       'കണക്ഷൻ പിശക്. നിങ്ങളുടെ ഇൻ്റർനെറ്റ് പരിശോധിക്കുക.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'അസാധുവായ OTP. വീണ്ടും ശ്രമിക്കുക.';
 
   @override
@@ -692,4 +696,37 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get linkCopied => 'ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി';
+
+  @override
+  String get jobRibbonView => 'കാണുക';
+
+  @override
+  String get jobDetailsUrgent => 'അടിയന്തിരം';
+
+  @override
+  String get jobDetailsJobCompleted => 'ജോലി പൂർത്തിയായി';
+
+  @override
+  String get jobDetailsJobInProgress => 'ജോലി നടക്കുന്നു';
+
+  @override
+  String get jobDetailsEngineerArriving => 'എഞ്ചിനീയർ വരുന്നു';
+
+  @override
+  String get jobDetailsJobStartPending => 'ജോലി ആരംഭിക്കാൻ താമസിക്കുന്നു';
+
+  @override
+  String get jobDetailsCancelJob => 'ജോലി റദ്ദാക്കുക';
+
+  @override
+  String get jobDetailsReject => 'നിരസിക്കുക';
+
+  @override
+  String get jobDetailsStart => 'ആരംഭിക്കുക';
+
+  @override
+  String get jobDetailsHire => 'നിയമിക്കുക';
+
+  @override
+  String get jobDetailsMarkAsDone => 'പൂർത്തിയായി അടയാളപ്പെടുത്തുക';
 }

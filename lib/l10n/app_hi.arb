@@ -260,6 +260,18 @@
   "copyLink": "लिंक कॉपी करें",
   "share": "शेयर",
   "send": "भेजें",
-  "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया"
+  "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
+
+  "jobRibbonView": "देखें",
+  "jobDetailsUrgent": "जरूरी",
+  "jobDetailsJobCompleted": "काम पूरा",
+  "jobDetailsJobInProgress": "काम चल रहा है",
+  "jobDetailsEngineerArriving": "इंजीनियर आ रहा है",
+  "jobDetailsJobStartPending": "काम शुरू होने की प्रतीक्षा",
+  "jobDetailsCancelJob": "काम रद्द करें",
+  "jobDetailsReject": "अस्वीकार",
+  "jobDetailsStart": "शुरू करें",
+  "jobDetailsHire": "काम पर रखें",
+  "jobDetailsMarkAsDone": "पूर्ण के रूप में चिह्नित करें"
 }
 

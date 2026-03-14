@@ -214,6 +214,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNetwork => 'Connection error. Please check your internet.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'Invalid OTP. Please try again.';
 
   @override
@@ -681,4 +685,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied to clipboard';
+
+  @override
+  String get jobRibbonView => 'View';
+
+  @override
+  String get jobDetailsUrgent => 'Urgent';
+
+  @override
+  String get jobDetailsJobCompleted => 'Job Completed';
+
+  @override
+  String get jobDetailsJobInProgress => 'Job In Progress';
+
+  @override
+  String get jobDetailsEngineerArriving => 'Engineer Arriving';
+
+  @override
+  String get jobDetailsJobStartPending => 'Job Start Pending';
+
+  @override
+  String get jobDetailsCancelJob => 'Cancel Job';
+
+  @override
+  String get jobDetailsReject => 'Reject';
+
+  @override
+  String get jobDetailsStart => 'Start';
+
+  @override
+  String get jobDetailsHire => 'Hire';
+
+  @override
+  String get jobDetailsMarkAsDone => 'Mark as Done';
 }

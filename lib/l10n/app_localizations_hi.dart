@@ -215,6 +215,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get errorNetwork => 'कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'अमान्य OTP। कृपया पुनः प्रयास करें।';
 
   @override
@@ -685,4 +689,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get linkCopied => 'लिंक क्लिपबोर्ड पर कॉपी हो गया';
+
+  @override
+  String get jobRibbonView => 'देखें';
+
+  @override
+  String get jobDetailsUrgent => 'जरूरी';
+
+  @override
+  String get jobDetailsJobCompleted => 'काम पूरा';
+
+  @override
+  String get jobDetailsJobInProgress => 'काम चल रहा है';
+
+  @override
+  String get jobDetailsEngineerArriving => 'इंजीनियर आ रहा है';
+
+  @override
+  String get jobDetailsJobStartPending => 'काम शुरू होने की प्रतीक्षा';
+
+  @override
+  String get jobDetailsCancelJob => 'काम रद्द करें';
+
+  @override
+  String get jobDetailsReject => 'अस्वीकार';
+
+  @override
+  String get jobDetailsStart => 'शुरू करें';
+
+  @override
+  String get jobDetailsHire => 'काम पर रखें';
+
+  @override
+  String get jobDetailsMarkAsDone => 'पूर्ण के रूप में चिह्नित करें';
 }

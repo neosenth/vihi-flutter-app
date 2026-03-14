@@ -144,10 +144,15 @@ class ChatStreamConnection {
   ChatStreamConnection({
     required this.currentUserId,
     required this.onMessageReceived,
+    this.onConnectivityRestored,
   });
 
   final String currentUserId;
   final OnMessageReceived onMessageReceived;
+
+  /// When provided, emits when connectivity is restored. Used to break out of
+  /// reconnection delay early instead of waiting for full backoff.
+  final Stream<void>? onConnectivityRestored;
   final StreamController<ChatStreamMessageEvent> _eventController =
       StreamController<ChatStreamMessageEvent>.broadcast();
   final StreamController<void> _reconnectedController =
@@ -215,6 +220,30 @@ class ChatStreamConnection {
     return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
   }
 
+  /// Waits for [delayMs] or until [onConnectivityRestored] emits.
+  /// Returns true if connectivity restored (reconnect immediately), false if delay completed.
+  Future<bool> _waitForDelayOrConnectivityRestored(int delayMs) async {
+    final stream = onConnectivityRestored;
+    if (stream == null) {
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+      return false;
+    }
+    final completer = Completer<bool>();
+    StreamSubscription<void>? sub;
+    sub = stream.listen((_) {
+      if (!completer.isCompleted) {
+        completer.complete(true);
+        sub?.cancel();
+      }
+    });
+    Future<void>.delayed(Duration(milliseconds: delayMs)).then((_) {
+      if (!completer.isCompleted) completer.complete(false);
+    });
+    final result = await completer.future;
+    await sub.cancel();
+    return result;
+  }
+
   Future<void> _runLoop(ChatRepository repo) async {
     while (_active) {
       _setState(ChatStreamConnectionState.connecting);
@@ -280,8 +309,15 @@ class ChatStreamConnection {
           'ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)',
         );
       }
-      await Future<void>.delayed(Duration(milliseconds: delayMs));
+      final connectivityRestored =
+          await _waitForDelayOrConnectivityRestored(delayMs);
       if (!_active) break;
+      if (connectivityRestored) {
+        _backoffMs = 1000;
+        if (kDebugMode) {
+          debugPrint('ChatStream reconnecting immediately (connectivity restored)');
+        }
+      }
       if (!_reconnectedController.isClosed) {
         try {
           _reconnectedController.add(null);
@@ -291,7 +327,7 @@ class ChatStreamConnection {
           }
         }
       }
-      if (_backoffMs < _maxBackoffMs) {
+      if (!connectivityRestored && _backoffMs < _maxBackoffMs) {
         _backoffMs = (_backoffMs * 2).clamp(0, _maxBackoffMs);
       }
     }

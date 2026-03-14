@@ -11,8 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
-import '../../../../core/router/app_routes.dart';
 import '../../../../core/config/app_config.dart';
+import '../../../../core/network/network_recovery_notifier.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -201,7 +202,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       _pool = widget.reusePool!;
       _ownsPool = false;
     } else {
-      _pool = VideoPlayerPool();
+      final networkRecovery = ref.read(networkRecoveryServiceProvider);
+      _pool = VideoPlayerPool(
+        onConnectivityRestored: networkRecovery.onConnectivityRestored,
+      );
       _ownsPool = true;
     }
     _currentPageIndex = widget.initialIndex.clamp(0, 999999);

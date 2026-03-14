@@ -254,5 +254,17 @@
   "copyLink": "இணைப்பை நகலெடு",
   "share": "பகிர்",
   "send": "அனுப்பு",
-  "linkCopied": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது"
+  "linkCopied": "இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது",
+
+  "jobRibbonView": "காண்க",
+  "jobDetailsUrgent": "அவசரம்",
+  "jobDetailsJobCompleted": "வேலை முடிந்தது",
+  "jobDetailsJobInProgress": "வேலை நடக்கிறது",
+  "jobDetailsEngineerArriving": "பொறியாளர் வருகிறார்",
+  "jobDetailsJobStartPending": "வேலை தொடங்குவதற்கு காத்திருக்கிறது",
+  "jobDetailsCancelJob": "வேலையை ரத்து செய்",
+  "jobDetailsReject": "நிராகரி",
+  "jobDetailsStart": "தொடங்கு",
+  "jobDetailsHire": "நியமி",
+  "jobDetailsMarkAsDone": "முடிந்ததாகக் குறி"
 }

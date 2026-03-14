@@ -31,6 +31,22 @@ class ProfileVideosGrid extends ConsumerWidget {
     return n.toString();
   }
 
+  /// Shared formatter for view count. Used by profile grids.
+  static String formatViewCount(int n) => _formatViewCount(n);
+
+  /// Shared video grid cell. Used by ProfileSavedGrid, ProfileJobsPostedGrid, ProfileJobsDoneGrid.
+  static Widget buildVideoGridCell({
+    required String? thumbnailUrl,
+    required String viewCountLabel,
+    required VoidCallback onTap,
+  }) {
+    return _VideoGridCell(
+      thumbnailUrl: thumbnailUrl,
+      viewCountLabel: viewCountLabel,
+      onTap: onTap,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.isEmpty) {

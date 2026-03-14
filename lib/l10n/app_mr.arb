@@ -254,5 +254,17 @@
   "copyLink": "लिंक कॉपी करा",
   "share": "शेअर करा",
   "send": "पाठवा",
-  "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला"
+  "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला",
+
+  "jobRibbonView": "पहा",
+  "jobDetailsUrgent": "तातडीचे",
+  "jobDetailsJobCompleted": "काम पूर्ण",
+  "jobDetailsJobInProgress": "काम चालू आहे",
+  "jobDetailsEngineerArriving": "अभियंता येत आहेत",
+  "jobDetailsJobStartPending": "काम सुरू होण्याची वाट पाहत आहे",
+  "jobDetailsCancelJob": "काम रद्द करा",
+  "jobDetailsReject": "नकार",
+  "jobDetailsStart": "सुरू करा",
+  "jobDetailsHire": "नियुक्त करा",
+  "jobDetailsMarkAsDone": "पूर्ण म्हणून चिन्हांकित करा"
 }

@@ -254,5 +254,17 @@
   "copyLink": "లింక్ కాపీ చేయండి",
   "share": "షేర్ చేయండి",
   "send": "పంపండి",
-  "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది"
+  "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
+
+  "jobRibbonView": "చూడండి",
+  "jobDetailsUrgent": "అత్యవసరం",
+  "jobDetailsJobCompleted": "ఉద్యోగం పూర్తయింది",
+  "jobDetailsJobInProgress": "ఉద్యోగం జరుగుతోంది",
+  "jobDetailsEngineerArriving": "ఇంజనీర్ రావడం",
+  "jobDetailsJobStartPending": "ఉద్యోగం ప్రారంభానికి వేచి ఉంది",
+  "jobDetailsCancelJob": "ఉద్యోగం రద్దు చేయండి",
+  "jobDetailsReject": "తిరస్కరించండి",
+  "jobDetailsStart": "ప్రారంభించండి",
+  "jobDetailsHire": "నియమించండి",
+  "jobDetailsMarkAsDone": "పూర్తయిందిగా గుర్తించండి"
 }

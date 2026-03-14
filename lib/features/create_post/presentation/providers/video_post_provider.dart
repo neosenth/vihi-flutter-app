@@ -2,6 +2,8 @@ import 'dart:io' as io;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
 import '../../../job/data/repositories/job_repository.dart';
+import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/video_repository.dart';
 
 class VideoPostState {
@@ -375,7 +377,13 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         locationName: locationName ?? '',
         estimatedDuration: estimatedDuration,
       );
-      if (createResult.isSuccess) return true;
+      if (createResult.isSuccess) {
+        final userId = ref.read(authStateProvider).value?.user?.id;
+        if (userId != null && userId.isNotEmpty) {
+          ref.invalidate(userJobPostedVideosListProvider(userId));
+        }
+        return true;
+      }
       if (i == _maxRetries - 1) {
         await jobRepo.releaseJobPostSlot(reservationId);
         state = state.copyWith(

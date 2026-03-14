@@ -508,6 +508,12 @@ abstract class AppLocalizations {
   /// **'Connection error. Please check your internet.'**
   String get errorNetwork;
 
+  /// No description provided for @offlineBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Some features may be limited.'**
+  String get offlineBannerMessage;
+
   /// No description provided for @errorInvalidOtp.
   ///
   /// In en, this message translates to:
@@ -1401,6 +1407,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied to clipboard'**
   String get linkCopied;
+
+  /// No description provided for @jobRibbonView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get jobRibbonView;
+
+  /// No description provided for @jobDetailsUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get jobDetailsUrgent;
+
+  /// No description provided for @jobDetailsJobCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Completed'**
+  String get jobDetailsJobCompleted;
+
+  /// No description provided for @jobDetailsJobInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Job In Progress'**
+  String get jobDetailsJobInProgress;
+
+  /// No description provided for @jobDetailsEngineerArriving.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineer Arriving'**
+  String get jobDetailsEngineerArriving;
+
+  /// No description provided for @jobDetailsJobStartPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Start Pending'**
+  String get jobDetailsJobStartPending;
+
+  /// No description provided for @jobDetailsCancelJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Job'**
+  String get jobDetailsCancelJob;
+
+  /// No description provided for @jobDetailsReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get jobDetailsReject;
+
+  /// No description provided for @jobDetailsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get jobDetailsStart;
+
+  /// No description provided for @jobDetailsHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Hire'**
+  String get jobDetailsHire;
+
+  /// No description provided for @jobDetailsMarkAsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Done'**
+  String get jobDetailsMarkAsDone;
 }
 
 class _AppLocalizationsDelegate

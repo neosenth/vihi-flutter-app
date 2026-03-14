@@ -218,6 +218,10 @@ class AppLocalizationsTe extends AppLocalizations {
       'కనెక్షన్ లోపం. దయచేసి మీ ఇంటర్నెట్‌ని తనిఖీ చేయండి.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'చెల్లని OTP. దయచేసి మళ్ళీ ప్రయత్నించండి.';
 
   @override
@@ -689,4 +693,37 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get linkCopied => 'లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది';
+
+  @override
+  String get jobRibbonView => 'చూడండి';
+
+  @override
+  String get jobDetailsUrgent => 'అత్యవసరం';
+
+  @override
+  String get jobDetailsJobCompleted => 'ఉద్యోగం పూర్తయింది';
+
+  @override
+  String get jobDetailsJobInProgress => 'ఉద్యోగం జరుగుతోంది';
+
+  @override
+  String get jobDetailsEngineerArriving => 'ఇంజనీర్ రావడం';
+
+  @override
+  String get jobDetailsJobStartPending => 'ఉద్యోగం ప్రారంభానికి వేచి ఉంది';
+
+  @override
+  String get jobDetailsCancelJob => 'ఉద్యోగం రద్దు చేయండి';
+
+  @override
+  String get jobDetailsReject => 'తిరస్కరించండి';
+
+  @override
+  String get jobDetailsStart => 'ప్రారంభించండి';
+
+  @override
+  String get jobDetailsHire => 'నియమించండి';
+
+  @override
+  String get jobDetailsMarkAsDone => 'పూర్తయిందిగా గుర్తించండి';
 }

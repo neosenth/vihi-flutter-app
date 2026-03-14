@@ -4,8 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../core/network/media_url.dart';
+import '../../../../core/network/network_recovery_notifier.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
@@ -165,8 +166,10 @@ final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((
 final _chatStreamConnectionForUserProvider = Provider.autoDispose
     .family<ChatStreamConnection?, String>((ref, userId) {
       final repo = ref.watch(chatRepositoryProvider);
+      final networkRecovery = ref.watch(networkRecoveryServiceProvider);
       final connection = ChatStreamConnection(
         currentUserId: userId,
+        onConnectivityRestored: networkRecovery.onConnectivityRestored,
         onMessageReceived:
             (conversationId, content, createdAtMs, isFromMe, senderId) {
               ref

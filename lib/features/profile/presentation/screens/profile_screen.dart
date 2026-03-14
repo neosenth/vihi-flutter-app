@@ -20,6 +20,9 @@ import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
+import '../widgets/profile_jobs_done_grid.dart';
+import '../widgets/profile_jobs_posted_grid.dart';
+import '../widgets/profile_saved_grid.dart';
 import '../widgets/profile_videos_grid.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
 
@@ -455,24 +458,15 @@ class _OwnProfileContent extends StatelessWidget {
                         userId: user.id,
                         username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsPostedGrid(
+                        creatorId: user.id,
+                        username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsDoneGrid(
+                        userId: user.id,
+                        username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
+                      const ProfileSavedGrid(),
                     ],
                   ),
                 ),
@@ -779,22 +773,20 @@ class _ViewerProfileContent extends StatelessWidget {
                         userId: profile.userId as String,
                         username: profile.displayName as String,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsPostedGrid(
+                        creatorId: profile.userId as String,
+                        username: profile.displayName as String,
+                      ),
+                      ProfileJobsDoneGrid(
+                        userId: profile.userId as String,
+                        username: profile.displayName as String,
                       ),
                       Center(
                         child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
-                          style: theme.textTheme.titleMedium,
+                          'Only visible on your profile',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[600],
+                          ),
                         ),
                       ),
                     ],

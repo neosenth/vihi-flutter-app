@@ -253,5 +253,17 @@
   "copyLink": "লিংক কপি করুন",
   "share": "শেয়ার",
   "send": "পাঠান",
-  "linkCopied": "লিংক ক্লিপবোর্ডে কপি হয়েছে"
+  "linkCopied": "লিংক ক্লিপবোর্ডে কপি হয়েছে",
+
+  "jobRibbonView": "দেখুন",
+  "jobDetailsUrgent": "জরুরি",
+  "jobDetailsJobCompleted": "কাজ সম্পন্ন",
+  "jobDetailsJobInProgress": "কাজ চলছে",
+  "jobDetailsEngineerArriving": "ইঞ্জিনিয়ার আসছেন",
+  "jobDetailsJobStartPending": "কাজ শুরুর অপেক্ষায়",
+  "jobDetailsCancelJob": "কাজ বাতিল করুন",
+  "jobDetailsReject": "প্রত্যাখ্যান",
+  "jobDetailsStart": "শুরু করুন",
+  "jobDetailsHire": "নিয়োগ দিন",
+  "jobDetailsMarkAsDone": "সম্পন্ন হিসাবে চিহ্নিত করুন"
 }

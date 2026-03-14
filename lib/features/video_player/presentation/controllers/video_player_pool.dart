@@ -13,7 +13,7 @@ import '../../core/video_source_resolver.dart';
 /// Uses video-id → player reuse so scrolling back to a video does not reopen it
 /// (no loading spinner). Shared by feed, profile, and (future) chat.
 class VideoPlayerPool extends ChangeNotifier {
-  VideoPlayerPool() {
+  VideoPlayerPool({Stream<void>? onConnectivityRestored}) {
     for (int i = 0; i < _windowSize; i++) {
       final p = Player();
       _players.add(p);
@@ -30,7 +30,14 @@ class VideoPlayerPool extends ChangeNotifier {
       _playerToSource.add(null);
       _positionToPlayerIndex.add(i);
     }
+    _connectivityRestoredSub = onConnectivityRestored?.listen((_) {
+      _retryFailedOpen();
+    });
   }
+
+  StreamSubscription<void>? _connectivityRestoredSub;
+  int? _failedOpenSlot;
+  String? _failedOpenSource;
 
   static const int _halfWindow = 5;
   static const int _windowSize = 11; // _halfWindow * 2 + 1
@@ -280,14 +287,32 @@ class VideoPlayerPool extends ChangeNotifier {
         }
 
         final media = mediaForHlsPlayback(source);
+        _failedOpenSlot = null;
+        _failedOpenSource = null;
         if (slot == _currentSlot) {
           player.open(media).then((_) {
+            _failedOpenSlot = null;
+            _failedOpenSource = null;
             player.seek(Duration.zero).then((_) {
               player.play();
             });
+          }).catchError((Object e) {
+            if (kDebugMode) {
+              debugPrint('[VideoPool] open failed slot=$slot: $e');
+            }
+            _failedOpenSlot = slot;
+            _failedOpenSource = source;
           });
         } else {
-          player.open(media);
+          player.open(media).then((_) {
+            _failedOpenSlot = null;
+          }).catchError((Object e) {
+            if (kDebugMode) {
+              debugPrint('[VideoPool] open failed slot=$slot: $e');
+            }
+            _failedOpenSlot = slot;
+            _failedOpenSource = source;
+          });
           player.pause();
         }
       }
@@ -373,6 +398,35 @@ class VideoPlayerPool extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _retryFailedOpen() {
+    if (_failedOpenSlot == null || _failedOpenSource == null) return;
+    if (_failedOpenSlot != _currentSlot) return;
+    final slot = _currentSlot;
+    if (slot < 0 || slot >= _positionToPlayerIndex.length) return;
+    final pi = _positionToPlayerIndex[slot];
+    if (pi < 0 || pi >= _players.length) return;
+    final source = _failedOpenSource!;
+    final player = _players[pi];
+    if (kDebugMode) {
+      debugPrint('[VideoPool] retrying open slot=$slot player=$pi source=$source');
+    }
+    _failedOpenSlot = null;
+    _failedOpenSource = null;
+    final media = mediaForHlsPlayback(source);
+    player.open(media).then((_) {
+      player.seek(Duration.zero).then((_) {
+        player.play();
+      });
+    }).catchError((Object e) {
+      if (kDebugMode) {
+        debugPrint('[VideoPool] retry open failed: $e');
+      }
+      _failedOpenSlot = slot;
+      _failedOpenSource = source;
+    });
+    notifyListeners();
+  }
+
   void togglePlayPauseCurrent() {
     final pi = _currentPlayerIndex;
     if (pi < 0 || pi >= _players.length) return;
@@ -387,6 +441,8 @@ class VideoPlayerPool extends ChangeNotifier {
 
   @override
   void dispose() {
+    _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = null;
     _positionSub?.cancel();
     _durationSub?.cancel();
     _completedSub?.cancel();

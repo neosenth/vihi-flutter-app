@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
+import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
 
@@ -54,6 +57,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   bool _bootstrapped = false;
   bool _disposed = false;
   bool _disposeRegistered = false;
+  StreamSubscription<void>? _connectivityRestoredSub;
 
   bool get _canUseRef => !_disposed && ref.mounted;
 
@@ -63,8 +67,18 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       _disposeRegistered = true;
       ref.onDispose(() {
         _disposed = true;
+        _connectivityRestoredSub?.cancel();
       });
     }
+    _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = ref
+        .read(networkRecoveryServiceProvider)
+        .onConnectivityRestored
+        .listen((_) {
+      if (_canUseRef && state.error != null) {
+        loadInitial();
+      }
+    });
     if (userId.isEmpty) return const UserVideosListState();
     if (!_bootstrapped) {
       _bootstrapped = true;

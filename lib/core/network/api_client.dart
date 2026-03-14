@@ -8,6 +8,7 @@ import '../config/app_config.dart';
 import '../storage/auth_storage.dart';
 import 'auth_interceptor.dart';
 import 'media_cdn_config.dart';
+import 'retry_interceptor.dart';
 import 'media_token_provider.dart';
 import 'token_refresh_service.dart';
 
@@ -58,8 +59,9 @@ final transportProvider = Provider<Transport>((ref) {
   // Create HTTP/2 client (required for bidi streaming e.g. MessageStream)
   final httpClient = createHttpClient();
 
-  // Create interceptors
+  // Create interceptors (order: retry wraps auth wraps cookie wraps logging)
   final interceptors = <Interceptor>[
+    createRetryInterceptor(),
     createAuthInterceptor(
       getAccessToken: () => storage.getAccessToken(),
       tokenRefreshService: tokenRefreshService,

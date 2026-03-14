@@ -254,5 +254,17 @@
   "copyLink": "લિંક કૉપિ કરો",
   "share": "શેર કરો",
   "send": "મોકલો",
-  "linkCopied": "લિંક ક્લિપબોર્ડ પર કૉપિ થયું"
+  "linkCopied": "લિંક ક્લિપબોર્ડ પર કૉપિ થયું",
+
+  "jobRibbonView": "જુઓ",
+  "jobDetailsUrgent": "જરૂરી",
+  "jobDetailsJobCompleted": "કામ પૂર્ણ",
+  "jobDetailsJobInProgress": "કામ ચાલુ છે",
+  "jobDetailsEngineerArriving": "ઇજનેર આવી રહ્યા છે",
+  "jobDetailsJobStartPending": "કામ શરૂ થવાની રાહ",
+  "jobDetailsCancelJob": "કામ રદ કરો",
+  "jobDetailsReject": "અસ્વીકાર",
+  "jobDetailsStart": "શરૂ કરો",
+  "jobDetailsHire": "નોકરી પર રાખો",
+  "jobDetailsMarkAsDone": "પૂર્ણ તરીકે ચિહ્નિત કરો"
 }

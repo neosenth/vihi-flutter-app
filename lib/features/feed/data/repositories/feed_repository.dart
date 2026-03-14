@@ -91,6 +91,78 @@ class FeedRepository {
     }
   }
 
+  /// Get bookmark feed (Saved tab). Auth required.
+  Future<FeedResult<feedv1.GetBookmarkFeedResponse>> getBookmarkFeed({
+    int page = 1,
+    int pageSize = 20,
+    String? collectionId,
+  }) async {
+    try {
+      final request = feedv1.GetBookmarkFeedRequest(
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        collectionId: collectionId ?? '',
+      );
+      final response = await _client.getBookmarkFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  /// Get job posted feed (Jobs Posted tab). Auth required.
+  /// [creatorId] = whose jobs to show (own or viewed user).
+  Future<FeedResult<feedv1.GetJobPostedFeedResponse>> getJobPostedFeed({
+    required String creatorId,
+    int page = 1,
+    int pageSize = 20,
+    String? statusFilter,
+  }) async {
+    if (creatorId.isEmpty) {
+      return FeedResult.failure('creator_id is required');
+    }
+    try {
+      final request = feedv1.GetJobPostedFeedRequest(
+        creatorId: creatorId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        statusFilter: statusFilter,
+      );
+      final response = await _client.getJobPostedFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  /// Get job done feed (Jobs Done tab). Auth required.
+  /// [userId] = whose completed jobs to show (own or viewed user).
+  Future<FeedResult<feedv1.GetJobDoneFeedResponse>> getJobDoneFeed({
+    required String userId,
+    int page = 1,
+    int pageSize = 20,
+    String? statusFilter,
+  }) async {
+    if (userId.isEmpty) {
+      return FeedResult.failure('user_id is required');
+    }
+    try {
+      final request = feedv1.GetJobDoneFeedRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        statusFilter: statusFilter,
+      );
+      final response = await _client.getJobDoneFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
   /// Mark content as "not interested".
   Future<FeedResult<feedv1.NotInterestedResponse>> notInterested({
     required feedv1.ContentType contentType,

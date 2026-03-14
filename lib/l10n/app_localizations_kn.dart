@@ -217,6 +217,10 @@ class AppLocalizationsKn extends AppLocalizations {
   String get errorNetwork => 'ಸಂಪರ್ಕ ದೋಷ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'ಅಮಾನ್ಯವಾದ OTP. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
@@ -689,4 +693,37 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get linkCopied => 'ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ';
+
+  @override
+  String get jobRibbonView => 'ನೋಡಿ';
+
+  @override
+  String get jobDetailsUrgent => 'ತುರ್ತು';
+
+  @override
+  String get jobDetailsJobCompleted => 'ಕೆಲಸ ಪೂರ್ಣ';
+
+  @override
+  String get jobDetailsJobInProgress => 'ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ';
+
+  @override
+  String get jobDetailsEngineerArriving => 'ಇಂಜಿನಿಯರ್ ಬರಲಿದ್ದಾರೆ';
+
+  @override
+  String get jobDetailsJobStartPending => 'ಕೆಲಸ ಪ್ರಾರಂಭಕ್ಕೆ ನಿರೀಕ್ಷಿಸಲಾಗಿದೆ';
+
+  @override
+  String get jobDetailsCancelJob => 'ಕೆಲಸ ರದ್ದುಮಾಡಿ';
+
+  @override
+  String get jobDetailsReject => 'ತಿರಸ್ಕರಿಸಿ';
+
+  @override
+  String get jobDetailsStart => 'ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get jobDetailsHire => 'ನೇಮಿಸಿ';
+
+  @override
+  String get jobDetailsMarkAsDone => 'ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ';
 }

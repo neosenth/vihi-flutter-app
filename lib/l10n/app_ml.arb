@@ -254,5 +254,17 @@
   "copyLink": "ലിങ്ക് പകർത്തുക",
   "share": "പങ്കിടുക",
   "send": "അയയ്ക്കുക",
-  "linkCopied": "ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി"
+  "linkCopied": "ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി",
+
+  "jobRibbonView": "കാണുക",
+  "jobDetailsUrgent": "അടിയന്തിരം",
+  "jobDetailsJobCompleted": "ജോലി പൂർത്തിയായി",
+  "jobDetailsJobInProgress": "ജോലി നടക്കുന്നു",
+  "jobDetailsEngineerArriving": "എഞ്ചിനീയർ വരുന്നു",
+  "jobDetailsJobStartPending": "ജോലി ആരംഭിക്കാൻ താമസിക്കുന്നു",
+  "jobDetailsCancelJob": "ജോലി റദ്ദാക്കുക",
+  "jobDetailsReject": "നിരസിക്കുക",
+  "jobDetailsStart": "ആരംഭിക്കുക",
+  "jobDetailsHire": "നിയമിക്കുക",
+  "jobDetailsMarkAsDone": "പൂർത്തിയായി അടയാളപ്പെടുത്തുക"
 }

@@ -221,6 +221,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get errorNetwork => 'இணைப்பு பிழை. உங்கள் இணையத்தை சரிபார்க்கவும்.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'தவறான OTP. மீண்டும் முயற்சிக்கவும்.';
 
   @override
@@ -694,4 +698,37 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
+
+  @override
+  String get jobRibbonView => 'காண்க';
+
+  @override
+  String get jobDetailsUrgent => 'அவசரம்';
+
+  @override
+  String get jobDetailsJobCompleted => 'வேலை முடிந்தது';
+
+  @override
+  String get jobDetailsJobInProgress => 'வேலை நடக்கிறது';
+
+  @override
+  String get jobDetailsEngineerArriving => 'பொறியாளர் வருகிறார்';
+
+  @override
+  String get jobDetailsJobStartPending => 'வேலை தொடங்குவதற்கு காத்திருக்கிறது';
+
+  @override
+  String get jobDetailsCancelJob => 'வேலையை ரத்து செய்';
+
+  @override
+  String get jobDetailsReject => 'நிராகரி';
+
+  @override
+  String get jobDetailsStart => 'தொடங்கு';
+
+  @override
+  String get jobDetailsHire => 'நியமி';
+
+  @override
+  String get jobDetailsMarkAsDone => 'முடிந்ததாகக் குறி';
 }
