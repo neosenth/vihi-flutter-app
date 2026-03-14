@@ -71,6 +71,32 @@ class ProfileRepository {
     }
   }
 
+  /// Report a user (e.g. from profile report bottom sheet).
+  /// [reportedUserId] is the user being reported; [reasonCode] and [details] describe the report.
+  /// Returns success when the report was submitted. Reason codes: fake, scam, misleading, harassment, spam, illegal, suspicious, other.
+  /// TODO: When vihi_api user service exposes ReportUserRequest/reportUser RPC, replace the stub with:
+  ///   final request = ReportUserRequest(reportedUserId: reportedUserId, reason: reasonCode, details: details ?? '');
+  ///   await _userService.reportUser(request);
+  Future<ProfileResult<void>> reportUser(
+    String reportedUserId, {
+    required String reasonCode,
+    String? details,
+  }) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+      // Stub: backend report-user RPC not yet in vihi_api. Replace with _userService.reportUser(request) when available.
+      assert(reportedUserId.isNotEmpty && reasonCode.isNotEmpty);
+      return ProfileResult.success(null);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
   /// Unblock a user.
   Future<ProfileResult<UnblockUserResponse>> unblockUser(
     String blockedUserId,

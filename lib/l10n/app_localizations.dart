@@ -1144,6 +1144,90 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get report;
 
+  /// No description provided for @reportWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this account?'**
+  String get reportWhyTitle;
+
+  /// No description provided for @reportWhySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report is anonymous and in case of danger, call the local emergency services.'**
+  String get reportWhySubtitle;
+
+  /// No description provided for @reportReasonFake.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake or impersonating someone'**
+  String get reportReasonFake;
+
+  /// No description provided for @reportReasonScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam or fraudulent activity'**
+  String get reportReasonScam;
+
+  /// No description provided for @reportReasonMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading service provider information'**
+  String get reportReasonMisleading;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or abusive behavior'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam account'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonIllegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Offering illegal or unsafe services'**
+  String get reportReasonIllegal;
+
+  /// No description provided for @reportReasonSuspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicious activity'**
+  String get reportReasonSuspicious;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportOtherPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your reason of report here.'**
+  String get reportOtherPlaceholder;
+
+  /// No description provided for @reportThanksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your feedback'**
+  String get reportThanksTitle;
+
+  /// No description provided for @reportThanksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.'**
+  String get reportThanksMessage;
+
+  /// No description provided for @blockUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {username}'**
+  String blockUsername(String username);
+
   /// No description provided for @blockUser.
   ///
   /// In en, this message translates to:

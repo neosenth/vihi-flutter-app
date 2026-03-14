@@ -558,6 +558,57 @@ class AppLocalizationsMl extends AppLocalizations {
   String get report => 'റിപ്പോർട്ട്';
 
   @override
+  String get reportWhyTitle =>
+      'നിങ്ങൾ എന്തുകൊണ്ട് ഈ അക്കൗണ്ട് റിപ്പോർട്ട് ചെയ്യുന്നു?';
+
+  @override
+  String get reportWhySubtitle =>
+      'നിങ്ങളുടെ റിപ്പോർട്ട് അജ്ഞാതമാണ്; അപകടസാധ്യതയുണ്ടെങ്കിൽ പ്രാദേശിക എമർജൻസി സേവനങ്ങളെ ബന്ധപ്പെടുക.';
+
+  @override
+  String get reportReasonFake => 'വ്യാജ അല്ലെങ്കിൽ മറ്റൊരാളെ അനുകരിക്കുന്നു';
+
+  @override
+  String get reportReasonScam => 'തട്ടിപ്പ് അല്ലെങ്കിൽ വഞ്ചനാപരമായ പ്രവർത്തനം';
+
+  @override
+  String get reportReasonMisleading =>
+      'ദിഷ്ടിതെറ്റിക്കുന്ന സേവന നൽകുന്നയാളുടെ വിവരങ്ങൾ';
+
+  @override
+  String get reportReasonHarassment =>
+      'ശല്യപ്പെടുത്തൽ അല്ലെങ്കിൽ അക്രമാസക്തമായ പെരുമാറ്റം';
+
+  @override
+  String get reportReasonSpam => 'സ്പാം അക്കൗണ്ട്';
+
+  @override
+  String get reportReasonIllegal =>
+      'നിയമവിരുദ്ധമോ അപകടകരമോ ആയ സേവനങ്ങൾ വാഗ്ദാനം ചെയ്യുന്നു';
+
+  @override
+  String get reportReasonSuspicious => 'സംശയാസ്പദ പ്രവർത്തനം';
+
+  @override
+  String get reportReasonOther => 'മറ്റുള്ളവ';
+
+  @override
+  String get reportOtherPlaceholder =>
+      'നിങ്ങളുടെ റിപ്പോർട്ട് കാരണം ഇവിടെ എഴുതുക.';
+
+  @override
+  String get reportThanksTitle => 'നിങ്ങളുടെ ഫീഡ്‌ബാക്കിന് നന്ദി';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിച്ചതിന് നന്ദി. ഞങ്ങളുടെ ടീം ഈ റിപ്പോർട്ട് സമീകരിച്ച് ആവശ്യമെങ്കിൽ ഉചിതമായ നടപടി എടുക്കും.';
+
+  @override
+  String blockUsername(String username) {
+    return 'ബ്ലോക്ക് ചെയ്യുക $username';
+  }
+
+  @override
   String get blockUser => 'ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്യുക';
 
   @override

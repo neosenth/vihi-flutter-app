@@ -555,6 +555,53 @@ class AppLocalizationsTe extends AppLocalizations {
   String get report => 'నివేదించు';
 
   @override
+  String get reportWhyTitle => 'మీరు ఈ ఖాతాను ఎందుకు నివేదిస్తున్నారు?';
+
+  @override
+  String get reportWhySubtitle =>
+      'మీ నివేదిక అజ్ఞాతంగా ఉంటుంది; ప్రమాద సందర్భంలో స్థానిక ఎమర్జెన్సీ సేవలను సంప్రదించండి.';
+
+  @override
+  String get reportReasonFake => 'నకిలీ లేదా ఎవరినైనా అనుకరించడం';
+
+  @override
+  String get reportReasonScam => 'మోసం లేదా వంచనా కార్యకలాపం';
+
+  @override
+  String get reportReasonMisleading => 'దారి తప్పించే సేవా ప్రదాత సమాచారం';
+
+  @override
+  String get reportReasonHarassment => 'అసహనం లేదా దుర్వినియోగ ప్రవర్తన';
+
+  @override
+  String get reportReasonSpam => 'స్పామ్ ఖాతా';
+
+  @override
+  String get reportReasonIllegal =>
+      'చట్టవిరుద్ధమైన లేదా అసురక్షిత సేవలను అందించడం';
+
+  @override
+  String get reportReasonSuspicious => 'అనుమానాస్పద కార్యకలాపం';
+
+  @override
+  String get reportReasonOther => 'ఇతర';
+
+  @override
+  String get reportOtherPlaceholder => 'మీ నివేదిక కారణం ఇక్కడ రాయండి.';
+
+  @override
+  String get reportThanksTitle => 'మీ అభిప్రాయానికి ధన్యవాదాలు';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihiను సురక్షితంగా ఉంచడంలో సహాయం చేసినందుకు ధన్యవాదాలు. మా టీమ్ ఈ నివేదికను సమీక్షించి, అవసరమైతే తగిన చర్య తీసుకుంటుంది.';
+
+  @override
+  String blockUsername(String username) {
+    return 'బ్లాక్ చేయి $username';
+  }
+
+  @override
   String get blockUser => 'యూజర్‌ని బ్లాక్ చేయి';
 
   @override

@@ -560,6 +560,54 @@ class AppLocalizationsTa extends AppLocalizations {
   String get report => 'புகார்';
 
   @override
+  String get reportWhyTitle => 'இந்த கணக்கை ஏன் புகாரளிக்கிறீர்கள்?';
+
+  @override
+  String get reportWhySubtitle =>
+      'உங்கள் புகர் அடையாளமறையானது; ஆபத்து ஏற்பட்டால் உள்ளூர் அவசர சேவைகளைத் தொடர்பு கொள்ளுங்கள்.';
+
+  @override
+  String get reportReasonFake => 'போலி அல்லது ஒருவரைப் பிரதிபலித்தல்';
+
+  @override
+  String get reportReasonScam => 'மோசடி அல்லது மோசடி நடவடிக்கை';
+
+  @override
+  String get reportReasonMisleading => 'தவறாக வழிநடத்தும் சேவை வழங்குநர் தகவல்';
+
+  @override
+  String get reportReasonHarassment => 'துன்புறுத்தல் அல்லது துஷ்பிரயோக நடத்தை';
+
+  @override
+  String get reportReasonSpam => 'ஸ்பேம் கணக்கு';
+
+  @override
+  String get reportReasonIllegal =>
+      'சட்டவிரோத அல்லது பாதுகாப்பற்ற சேவைகளை வழங்குதல்';
+
+  @override
+  String get reportReasonSuspicious => 'சந்தேகத்திற்குரிய நடவடிக்கை';
+
+  @override
+  String get reportReasonOther => 'மற்றவை';
+
+  @override
+  String get reportOtherPlaceholder =>
+      'உங்கள் புகரின் காரணத்தை இங்கே எழுதுங்கள்.';
+
+  @override
+  String get reportThanksTitle => 'உங்கள் கருத்துக்கு நன்றி';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi பாதுகாப்பாக வைத்திருக்க உதவியதற்கு நன்றி. எங்கள் குழு இந்த புகாரை மதிப்பாய்வு செய்து தேவைப்பட்டால் பொருத்தமான நடவடிக்கை எடுக்கும்.';
+
+  @override
+  String blockUsername(String username) {
+    return 'தடு $username';
+  }
+
+  @override
   String get blockUser => 'பயனரைத் தடு';
 
   @override

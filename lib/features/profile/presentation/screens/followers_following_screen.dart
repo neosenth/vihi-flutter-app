@@ -123,7 +123,7 @@ class _FollowersTabBar extends StatelessWidget {
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.label,
         tabs: [
-          const Tab(text: 'Followers'),
+          Tab(text: context.l10n.profileFollowers),
           Tab(text: context.l10n.following),
         ],
       ),
@@ -182,10 +182,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   final Set<String> _justFollowedIds = <String>{};
 
   /// Builds one row. Message if we already follow them (from API or session).
-  static _FollowerItem _userToItem(
-    PublicUser u,
-    Set<String> justFollowedIds,
-  ) {
+  static _FollowerItem _userToItem(PublicUser u, Set<String> justFollowedIds) {
     final id = u.id;
     final usernameStr = u.username.isEmpty ? id : u.username;
     final handle = usernameStr.startsWith('@') ? usernameStr : '@$usernameStr';
@@ -384,8 +381,8 @@ class _SelfFollowerRow extends StatelessWidget {
               final initial = name.isNotEmpty
                   ? name[0].toUpperCase()
                   : (user.username.isNotEmpty
-                      ? user.username[0].toUpperCase()
-                      : '?');
+                        ? user.username[0].toUpperCase()
+                        : '?');
               return Text(
                 initial,
                 style: const TextStyle(
@@ -547,10 +544,14 @@ class _FollowerActionChip extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onPressed;
 
+  /// Fixed size so Follow back and Message buttons stay the same size.
+  static const double _chipWidth = 112;
+  static const double _chipHeight = 36;
+
   @override
   Widget build(BuildContext context) {
     final label = switch (item.status) {
-      _FollowStatus.followBack => 'Follow',
+      _FollowStatus.followBack => 'Follow back',
       _FollowStatus.message => 'Message',
       _FollowStatus.requested => 'Requested',
     };
@@ -563,6 +564,8 @@ class _FollowerActionChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: isLoading ? null : onPressed,
         child: Container(
+          width: _chipWidth,
+          height: _chipHeight,
           decoration: BoxDecoration(
             color: filled ? AppColors.primary : Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -571,7 +574,7 @@ class _FollowerActionChip extends StatelessWidget {
               width: filled ? 0 : 0.75,
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          alignment: Alignment.center,
           child: isLoading
               ? SizedBox(
                   height: 16,
@@ -590,6 +593,7 @@ class _FollowerActionChip extends StatelessWidget {
                     fontSize: 14,
                     color: filled ? Colors.white : AppColors.primary,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
         ),
       ),

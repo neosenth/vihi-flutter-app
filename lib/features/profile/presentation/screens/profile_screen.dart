@@ -13,15 +13,16 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
+import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
+import '../widgets/report_user_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
 
 String _formatCount(int n) {
@@ -103,10 +104,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
 
     // Viewing someone else's profile (full-screen, bottom nav hidden)
-    // Use cached follow state if user toggled this session; else from API (following list).
-    final isFollowingFromApi = ref.watch(doesCurrentUserFollowProvider(viewingUserId));
-    _isFollowing = _followStateCache[viewingUserId] ?? isFollowingFromApi;
-
     final profileAsync = ref.watch(viewerProfileProvider(viewingUserId));
     return Scaffold(
       backgroundColor: Colors.white,
@@ -118,8 +115,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (data == null) {
               return _buildViewerErrorContent(context, theme);
             }
-            // Update follow state from API; cache used by toggle for optimistic updates.
-            _followStateCache[viewingUserId] = data.isFollowing;
+            // Merge follow state: cache (from toggle) overrides API so UI updates immediately.
+            _followStateCache[viewingUserId] ??= data.isFollowing;
+            final isFollowing =
+                _followStateCache[viewingUserId] ?? data.isFollowing;
             // Initialize follower count once from cache or API data.
             _viewerFollowersCount ??=
                 _followersCountCache[viewingUserId] ??
@@ -127,10 +126,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 0;
             return _ViewerProfileContent(
               profile: data,
-              isFollowing: data.isFollowing,
+              isFollowing: isFollowing,
               followLoading: _followLoading,
               followersCount: _viewerFollowersCount ?? 0,
-              onToggleFollow: () => _toggleFollow(data.userId, data.isFollowing),
+              onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
             );
           },
         ),
@@ -669,7 +668,7 @@ class _ViewerProfileContent extends StatelessWidget {
                                     displayName: profile.displayName,
                                     avatarUrl: profile.avatarUrl,
                                     isFollowing: true,
-                                    onRemove: onToggleFollow,
+                                    onRemove: () {}, // Unfollow API not integrated; sheet only closes.
                                   );
                                 } else {
                                   onToggleFollow();
@@ -872,10 +871,50 @@ class _ViewerProfileContent extends StatelessWidget {
                     isDestructive: true,
                     onTap: () {
                       Navigator.of(ctx).pop();
-                      ReportDialog.show(
+                      ReportUserBottomSheet.show(
                         context,
-                        onReport: () {
-                          // Integrate report API here when available.
+                        reportedUsername: profile.username.isNotEmpty
+                            ? profile.username
+                            : profile.displayName,
+                        onReport: (reason, otherText) async {
+                          final result = await repo.reportUser(
+                            profile.userId,
+                            reasonCode: reportReasonToCode(reason),
+                            details: otherText,
+                          );
+                          if (!context.mounted) return false;
+                          if (!result.isSuccess) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  result.error ?? context.l10n.errorGeneric,
+                                ),
+                              ),
+                            );
+                            return false;
+                          }
+                          return true;
+                        },
+                        onBlock: () async {
+                          final result =
+                              await repo.blockUser(profile.userId);
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                result.isSuccess
+                                    ? context.l10n.blockUserMessage
+                                    : (result.error ??
+                                        context.l10n.errorGeneric),
+                              ),
+                            ),
+                          );
+
+                          if (result.isSuccess) {
+                            context.pop(); // close report sheet
+                            context.pop(); // leave blocked user's profile
+                          }
                         },
                       );
                     },
