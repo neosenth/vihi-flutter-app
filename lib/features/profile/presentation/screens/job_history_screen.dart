@@ -37,7 +37,10 @@ class JobHistoryEntry {
 }
 
 class JobHistoryScreen extends ConsumerStatefulWidget {
-  const JobHistoryScreen({super.key});
+  const JobHistoryScreen({super.key, this.returnTo});
+
+  /// When 'profile', back goes to profile; when 'settings', back goes to settings.
+  final String? returnTo;
 
   @override
   ConsumerState<JobHistoryScreen> createState() => _JobHistoryScreenState();
@@ -50,7 +53,6 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
   String? _error;
 
   static const Color _orangeAccent = Color(0xFFF16D34);
-  static const Color _topBarBg = Color(0xFFE5DDEB);
   static const Color _textTitle = Color(0xFF1D1B20);
   static const Color _textBody = Color(0xFF49454F);
   static const Color _textMuted = Color(0xFF6C757D);
@@ -140,11 +142,26 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: _topBarBg,
+        backgroundColor: AppColors.background,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
-          onPressed: () => context.push(AppRoutes.settings),
+          onPressed: () {
+            switch (widget.returnTo) {
+              case 'settings':
+                context.go(AppRoutes.settings);
+                break;
+              case 'profile':
+                context.go(AppRoutes.profile);
+                break;
+              default:
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(AppRoutes.profile);
+                }
+            }
+          },
         ),
         centerTitle: true,
         title: Text(

@@ -555,6 +555,52 @@ class AppLocalizationsHi extends AppLocalizations {
   String get report => 'रिपोर्ट';
 
   @override
+  String get reportWhyTitle => 'आप यह खाता क्यों रिपोर्ट कर रहे हैं?';
+
+  @override
+  String get reportWhySubtitle =>
+      'आपकी रिपोर्ट गुमनाम है; खतरे की स्थिति में स्थानीय आपातकालीन सेवाओं से संपर्क करें।';
+
+  @override
+  String get reportReasonFake => 'नकली या किसी की नकल करना';
+
+  @override
+  String get reportReasonScam => 'धोखाधड़ी या फ्रॉड गतिविधि';
+
+  @override
+  String get reportReasonMisleading => 'गुमराह करने वाली सेवा प्रदाता जानकारी';
+
+  @override
+  String get reportReasonHarassment => 'उत्पीड़न या अपमानजनक व्यवहार';
+
+  @override
+  String get reportReasonSpam => 'स्पैम खाता';
+
+  @override
+  String get reportReasonIllegal => 'अवैध या असुरक्षित सेवाएं प्रदान करना';
+
+  @override
+  String get reportReasonSuspicious => 'संदिग्ध गतिविधि';
+
+  @override
+  String get reportReasonOther => 'अन्य';
+
+  @override
+  String get reportOtherPlaceholder => 'अपनी रिपोर्ट का कारण यहाँ लिखें।';
+
+  @override
+  String get reportThanksTitle => 'आपकी प्रतिक्रिया के लिए धन्यवाद';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।';
+
+  @override
+  String blockUsername(String username) {
+    return 'ब्लॉक करें $username';
+  }
+
+  @override
   String get blockUser => 'उपयोगकर्ता ब्लॉक करें';
 
   @override

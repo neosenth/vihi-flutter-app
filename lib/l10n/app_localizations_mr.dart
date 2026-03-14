@@ -555,6 +555,52 @@ class AppLocalizationsMr extends AppLocalizations {
   String get report => 'तक्रार करा';
 
   @override
+  String get reportWhyTitle => 'तुम्ही हे खाते का नोंदवत आहात?';
+
+  @override
+  String get reportWhySubtitle =>
+      'तुमची नोंद गुमनाम आहे; धोक्याच्या परिस्थितीत स्थानिक आणीबाणी सेवांशी संपर्क साधा.';
+
+  @override
+  String get reportReasonFake => 'बनावट किंवा कोणाचीतरी नक्कल करणे';
+
+  @override
+  String get reportReasonScam => 'फसवणूक किंवा वंचनात्मक क्रियाकलाप';
+
+  @override
+  String get reportReasonMisleading => 'दिशाभूल करणारी सेवा देणाऱ्याची माहिती';
+
+  @override
+  String get reportReasonHarassment => 'छेडछाड किंवा अत्याचारी वर्तन';
+
+  @override
+  String get reportReasonSpam => 'स्पॅम खाते';
+
+  @override
+  String get reportReasonIllegal => 'बेकायदेशीर किंवा असुरक्षित सेवा देणे';
+
+  @override
+  String get reportReasonSuspicious => 'संशयास्पद क्रियाकलाप';
+
+  @override
+  String get reportReasonOther => 'इतर';
+
+  @override
+  String get reportOtherPlaceholder => 'तुमच्या नोंदीचे कारण येथे लिहा.';
+
+  @override
+  String get reportThanksTitle => 'तुमच्या अभिप्रायाबद्दल धन्यवाद';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
+
+  @override
+  String blockUsername(String username) {
+    return 'ब्लॉक करा $username';
+  }
+
+  @override
   String get blockUser => 'वापरकर्त्याला ब्लॉक करा';
 
   @override

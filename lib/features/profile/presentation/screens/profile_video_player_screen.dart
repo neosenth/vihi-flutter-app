@@ -10,28 +10,70 @@ import '../../../video_player/presentation/widgets/full_screen_video_player.dart
 import '../../../video_player/presentation/widgets/video_comment_bar.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
 import '../../../../core/router/app_routes.dart';
+import '../providers/profile_feed_list_providers.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_videos_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 
-/// Full-screen vertical video player for a user's videos (profile Videos tab).
-/// Uses [FullScreenVideoPlayer] with [userFeedVideosProvider]. Like/comment/share/save
-/// are shown but disabled. Loads more when user scrolls near the end.
+/// Full-screen vertical video player for a user's videos (profile tabs).
+/// When [feedType] is null, uses creator feed (Videos tab). Otherwise uses
+/// Jobs Posted / Jobs Done / Saved feed. Like/comment/share/save are shown but disabled.
 class ProfileVideoPlayerScreen extends ConsumerWidget {
   const ProfileVideoPlayerScreen({
     super.key,
     required this.userId,
     this.initialIndex = 0,
     this.username = '',
+    this.feedType,
   });
 
   final String userId;
   final int initialIndex;
   final String username;
+  /// When non-null, uses Jobs Posted / Jobs Done / Saved feed instead of creator feed.
+  final ProfileFeedType? feedType;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videosAsync = ref.watch(userFeedVideosProvider(userId));
+    final videosAsync = ref.watch(
+      profileFeedVideosProvider((userId: userId, feedType: feedType)),
+    );
+
+    void loadMore() {
+      if (feedType == null) {
+        ref.read(userVideosListProvider(userId).notifier).loadMore();
+      } else {
+        switch (feedType!) {
+          case ProfileFeedType.jobPosted:
+            ref.read(jobPostedFeedListProvider(userId).notifier).loadMore();
+            break;
+          case ProfileFeedType.jobDone:
+            ref.read(jobDoneFeedListProvider(userId).notifier).loadMore();
+            break;
+          case ProfileFeedType.bookmark:
+            ref.read(bookmarkFeedListProvider(userId).notifier).loadMore();
+            break;
+        }
+      }
+    }
+
+    void refreshList() {
+      if (feedType == null) {
+        ref.read(userVideosListProvider(userId).notifier).loadInitial();
+      } else {
+        switch (feedType!) {
+          case ProfileFeedType.jobPosted:
+            ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+            break;
+          case ProfileFeedType.jobDone:
+            ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+            break;
+          case ProfileFeedType.bookmark:
+            ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
+            break;
+        }
+      }
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _overlayStyle,
@@ -41,8 +83,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           videos: videosAsync,
           initialIndex: initialIndex.clamp(0, 999999),
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
-          onLoadMore: () =>
-              ref.read(userVideosListProvider(userId).notifier).loadMore(),
+          onLoadMore: loadMore,
           onReport: (context, video, reason) => ref
               .read(videoInteractionCallbacksProvider)
               .onReportVideo(context, video.id, reason: reason),
@@ -54,7 +95,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
                 .read(videoRepositoryProvider)
                 .deleteVideo(video.id);
             if (result.isSuccess) {
-              ref.read(userVideosListProvider(userId).notifier).loadInitial();
+              refreshList();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Video deleted')),

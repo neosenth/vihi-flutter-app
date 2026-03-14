@@ -8,6 +8,8 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -121,7 +123,7 @@ class _FollowersTabBar extends StatelessWidget {
         indicatorWeight: 3,
         indicatorSize: TabBarIndicatorSize.label,
         tabs: [
-          const Tab(text: 'Followers'),
+          Tab(text: context.l10n.profileFollowers),
           Tab(text: context.l10n.following),
         ],
       ),
@@ -180,10 +182,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   final Set<String> _justFollowedIds = <String>{};
 
   /// Builds one row. Message if we already follow them (from API or session).
-  static _FollowerItem _userToItem(
-    PublicUser u,
-    Set<String> justFollowedIds,
-  ) {
+  static _FollowerItem _userToItem(PublicUser u, Set<String> justFollowedIds) {
     final id = u.id;
     final usernameStr = u.username.isEmpty ? id : u.username;
     final handle = usernameStr.startsWith('@') ? usernameStr : '@$usernameStr';
@@ -361,7 +360,39 @@ class _SelfFollowerRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const CircleAvatar(radius: 24, backgroundColor: Color(0xFFE0E0E0)),
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: const Color(0xFFE0E0E0),
+            backgroundImage: () {
+              final url = SafeUrl.sanitizeNetworkUrl(
+                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+              );
+              return url != null ? VihiImage.provider(url) : null;
+            }(),
+            child: () {
+              final url = SafeUrl.sanitizeNetworkUrl(
+                user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+              );
+              if (url != null) return null;
+              final name = [
+                user.firstName,
+                user.lastName,
+              ].where((s) => s.isNotEmpty).join(' ').trim();
+              final initial = name.isNotEmpty
+                  ? name[0].toUpperCase()
+                  : (user.username.isNotEmpty
+                        ? user.username[0].toUpperCase()
+                        : '?');
+              return Text(
+                initial,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey,
+                ),
+              );
+            }(),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -433,20 +464,22 @@ class _FollowerRow extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: const Color(0xFFE0E0E0),
-            backgroundImage:
-                item.avatarUrl != null && item.avatarUrl!.isNotEmpty
-                ? NetworkImage(item.avatarUrl!)
-                : null,
-            child: item.avatarUrl == null || item.avatarUrl!.isEmpty
-                ? Text(
-                    item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey,
-                    ),
-                  )
-                : null,
+            backgroundImage: () {
+              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
+              return url != null ? VihiImage.provider(url) : null;
+            }(),
+            child: () {
+              final url = SafeUrl.sanitizeNetworkUrl(item.avatarUrl);
+              if (url != null) return null;
+              return Text(
+                item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey,
+                ),
+              );
+            }(),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -511,10 +544,14 @@ class _FollowerActionChip extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onPressed;
 
+  /// Fixed size so Follow back and Message buttons stay the same size.
+  static const double _chipWidth = 112;
+  static const double _chipHeight = 36;
+
   @override
   Widget build(BuildContext context) {
     final label = switch (item.status) {
-      _FollowStatus.followBack => 'Follow',
+      _FollowStatus.followBack => 'Follow back',
       _FollowStatus.message => 'Message',
       _FollowStatus.requested => 'Requested',
     };
@@ -527,6 +564,8 @@ class _FollowerActionChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         onTap: isLoading ? null : onPressed,
         child: Container(
+          width: _chipWidth,
+          height: _chipHeight,
           decoration: BoxDecoration(
             color: filled ? AppColors.primary : Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -535,7 +574,7 @@ class _FollowerActionChip extends StatelessWidget {
               width: filled ? 0 : 0.75,
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          alignment: Alignment.center,
           child: isLoading
               ? SizedBox(
                   height: 16,
@@ -554,6 +593,7 @@ class _FollowerActionChip extends StatelessWidget {
                     fontSize: 14,
                     color: filled ? Colors.white : AppColors.primary,
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
         ),
       ),

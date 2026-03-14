@@ -206,6 +206,25 @@
   "reportUser": "Report User",
   "reportUserMessage": "Please select the reason for reporting this user.",
   "report": "Report",
+  "reportWhyTitle": "Why are you reporting this account?",
+  "reportWhySubtitle": "Your report is anonymous and in case of danger, call the local emergency services.",
+  "reportReasonFake": "Fake or impersonating someone",
+  "reportReasonScam": "Scam or fraudulent activity",
+  "reportReasonMisleading": "Misleading service provider information",
+  "reportReasonHarassment": "Harassment or abusive behavior",
+  "reportReasonSpam": "Spam account",
+  "reportReasonIllegal": "Offering illegal or unsafe services",
+  "reportReasonSuspicious": "Suspicious activity",
+  "reportReasonOther": "Other",
+  "reportOtherPlaceholder": "Write your reason of report here.",
+  "reportThanksTitle": "Thanks for your feedback",
+  "reportThanksMessage": "Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.",
+  "blockUsername": "Block {username}",
+  "@blockUsername": {
+    "placeholders": {
+      "username": {"type": "String"}
+    }
+  },
   "blockUser": "Block User",
   "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
   "block": "Block",

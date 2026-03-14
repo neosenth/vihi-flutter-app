@@ -557,6 +557,52 @@ class AppLocalizationsBn extends AppLocalizations {
   String get report => 'রিপোর্ট';
 
   @override
+  String get reportWhyTitle => 'আপনি এই অ্যাকাউন্টটি কেন রিপোর্ট করছেন?';
+
+  @override
+  String get reportWhySubtitle =>
+      'আপনার রিপোর্ট বেনামী; বিপদের ক্ষেত্রে স্থানীয় জরুরি সেবায় যোগাযোগ করুন।';
+
+  @override
+  String get reportReasonFake => 'জাল বা কাউকে অনুকরণ করা';
+
+  @override
+  String get reportReasonScam => 'কেলেঙ্কারি বা প্রতারণামূলক কার্যকলাপ';
+
+  @override
+  String get reportReasonMisleading => 'ভ্রান্তিকর সেবা প্রদানকারীর তথ্য';
+
+  @override
+  String get reportReasonHarassment => 'হয়রানি বা অপব্যবহারমূলক আচরণ';
+
+  @override
+  String get reportReasonSpam => 'স্প্যাম অ্যাকাউন্ট';
+
+  @override
+  String get reportReasonIllegal => 'অবৈধ বা অনিরাপদ সেবা প্রদান';
+
+  @override
+  String get reportReasonSuspicious => 'সন্দেহজনক কার্যকলাপ';
+
+  @override
+  String get reportReasonOther => 'অন্যান্য';
+
+  @override
+  String get reportOtherPlaceholder => 'এখানে আপনার রিপোর্টের কারণ লিখুন।';
+
+  @override
+  String get reportThanksTitle => 'আপনার মতামতের জন্য ধন্যবাদ';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi কে নিরাপদ রাখতে সাহায্য করার জন্য ধন্যবাদ। আমাদের দল এই রিপোর্ট পরীক্ষা করবে এবং প্রয়োজনে উপযুক্ত ব্যবস্থা নেবে।';
+
+  @override
+  String blockUsername(String username) {
+    return 'ব্লক করুন $username';
+  }
+
+  @override
   String get blockUser => 'ব্যবহারকারী ব্লক করুন';
 
   @override
@@ -573,10 +619,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get profileTabVideos => 'ভিডিও';
 
   @override
-  String get profileTabJobsPosted => 'প্রকাশিত কাজগুলো';
+  String get profileTabJobsPosted => 'পোস্ট করা কাজ';
 
   @override
-  String get profileTabJobsDone => 'সমাপ্ত কাজগুলো';
+  String get profileTabJobsDone => 'সম্পন্ন কাজ';
 
   @override
   String get profileTabSaved => 'সংরক্ষিত';
@@ -591,16 +637,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get genderOther => 'অন্যান্য';
 
   @override
-  String get genderPreferNotToSay => 'বলতে ইচ্ছুক নই';
+  String get genderPreferNotToSay => 'বলতে অনিচ্ছুক';
 
   @override
-  String get dateOfBirth => 'জন্মতারিখ';
+  String get dateOfBirth => 'জন্ম তারিখ';
 
   @override
   String get country => 'দেশ';
 
   @override
-  String get change => 'পরিবর্তন';
+  String get change => 'পরিবর্তন করুন';
 
   @override
   String nextUsernameChange(String date) {

@@ -1,0 +1,251 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../../shared/widgets/vihi_image.dart';
+import '../providers/profile_feed_list_providers.dart';
+import '../providers/user_feed_videos_provider.dart';
+
+/// Type of profile feed tab (Jobs Posted, Jobs Done, Saved).
+enum ProfileFeedGridType {
+  jobPosted,
+  jobDone,
+  bookmark,
+}
+
+/// Grid of videos for profile Jobs Posted / Jobs Done / Saved tabs. Uses
+/// GetJobPostedFeed, GetJobDoneFeed, or GetBookmarkFeed per [feedType].
+/// [userId] = current user for own profile, or viewed user for viewer.
+/// Tapping a cell opens the full-screen profile video player for that feed.
+class ProfileFeedGrid extends ConsumerWidget {
+  const ProfileFeedGrid({
+    super.key,
+    required this.userId,
+    required this.feedType,
+    this.username = '',
+  });
+
+  final String userId;
+  final ProfileFeedGridType feedType;
+  final String username;
+
+  static String _formatViewCount(int n) {
+    if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return n.toString();
+  }
+
+  ProfileFeedType get _profileFeedType => switch (feedType) {
+        ProfileFeedGridType.jobPosted => ProfileFeedType.jobPosted,
+        ProfileFeedGridType.jobDone => ProfileFeedType.jobDone,
+        ProfileFeedGridType.bookmark => ProfileFeedType.bookmark,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (userId.isEmpty) {
+      return const Center(child: Text('No user'));
+    }
+    final listState = switch (feedType) {
+      ProfileFeedGridType.jobPosted => ref.watch(jobPostedFeedListProvider(userId)),
+      ProfileFeedGridType.jobDone => ref.watch(jobDoneFeedListProvider(userId)),
+      ProfileFeedGridType.bookmark => ref.watch(bookmarkFeedListProvider(userId)),
+    };
+
+    // While loading first page, show a spinner instead of the empty state text.
+    if (listState.isLoading && listState.videos.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (listState.error != null && listState.videos.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              listState.error!,
+              style: TextStyle(color: Colors.grey[600]),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () {
+                switch (feedType) {
+                  case ProfileFeedGridType.jobPosted:
+                    ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+                    break;
+                  case ProfileFeedGridType.jobDone:
+                    ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+                    break;
+                  case ProfileFeedGridType.bookmark:
+                    ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
+                    break;
+                }
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (listState.videos.isEmpty) {
+      return Center(
+        child: Text(
+          'No items yet',
+          style: TextStyle(color: Colors.grey[600]),
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        switch (feedType) {
+          case ProfileFeedGridType.jobPosted:
+            await ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+            break;
+          case ProfileFeedGridType.jobDone:
+            await ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+            break;
+          case ProfileFeedGridType.bookmark:
+            await ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
+            break;
+        }
+      },
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 130 / 201,
+        ),
+        itemCount: listState.videos.length,
+        itemBuilder: (context, index) {
+          final video = listState.videos[index];
+          final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
+          final thumbnailUrl =
+              video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
+                  ? video.thumbnailUrl
+                  : null;
+          if (video.videoId.isNotEmpty) {
+            unawaited(
+              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds(
+                    [video.videoId],
+                    max: 1,
+                  ),
+            );
+          }
+          return _VideoGridCell(
+            thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
+                ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
+                : null,
+            viewCountLabel: _formatViewCount(viewCount),
+            onTap: () {
+              context.push(
+                AppRoutes.userVideosWith(userId),
+                extra: {
+                  'initialIndex': index,
+                  'username': username,
+                  'feedType': _profileFeedType,
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _VideoGridCell extends StatelessWidget {
+  const _VideoGridCell({
+    required this.thumbnailUrl,
+    required this.viewCountLabel,
+    required this.onTap,
+  });
+
+  final String? thumbnailUrl;
+  final String viewCountLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (thumbnailUrl != null)
+              VihiImage(
+                url: thumbnailUrl!,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => Container(
+                  color: Colors.grey[300],
+                  child: const Icon(
+                    Iconsax.play_circle_copy,
+                    size: 40,
+                    color: Colors.white54,
+                  ),
+                ),
+                errorWidget: (_, __, ___) => Container(
+                  color: Colors.grey[300],
+                  child: const Icon(
+                    Iconsax.play_circle_copy,
+                    size: 40,
+                    color: Colors.white54,
+                  ),
+                ),
+              )
+            else
+              Container(
+                color: Colors.grey[300],
+                child: const Icon(
+                  Iconsax.play_circle_copy,
+                  size: 40,
+                  color: Colors.white54,
+                ),
+              ),
+            Positioned(
+              bottom: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.6),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Iconsax.play_circle_copy,
+                      size: 14,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      viewCountLabel,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

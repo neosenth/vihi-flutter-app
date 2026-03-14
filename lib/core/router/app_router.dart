@@ -41,6 +41,8 @@ import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
+import '../../features/profile/presentation/providers/user_feed_videos_provider.dart'
+    show ProfileFeedType;
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/profile/presentation/screens/profile_saved_video_player_screen.dart';
 import '../../features/profile/presentation/screens/profile_jobs_posted_video_player_screen.dart';
@@ -567,7 +569,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const JobHistoryScreen(),
+          child: JobHistoryScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -692,7 +696,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const RatingsReviewsScreen(),
+          child: RatingsReviewsScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -713,6 +719,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final extra = state.extra as Map<String, dynamic>?;
           final initialIndex = extra?['initialIndex'] as int? ?? 0;
           final username = extra?['username'] as String? ?? '';
+          final feedType = extra?['feedType'];
           return buildSlideTransition(
             context: context,
             state: state,
@@ -720,6 +727,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               userId: userId,
               initialIndex: initialIndex,
               username: username,
+              feedType: feedType is ProfileFeedType ? feedType : null,
             ),
           );
         },
