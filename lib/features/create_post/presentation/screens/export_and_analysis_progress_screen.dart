@@ -371,7 +371,16 @@ class _ExportAndAnalysisProgressScreenState
     if (!file.existsSync()) {
       return Container(color: Colors.grey[900]);
     }
-    return Image.file(file, fit: BoxFit.cover);
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      child: Image.file(
+        file,
+        key: ValueKey(file.path),
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      ),
+    );
   }
 }
 
@@ -431,13 +440,18 @@ class _PhoneFrameWithArc extends StatelessWidget {
                 SizedBox(
                   width: width - (strokePadding * 2),
                   height: height - (strokePadding * 2),
-                  child: CustomPaint(
-                    painter: _ProgressBorderPainter(
-                      progress: progress,
-                      cornerRadius: 24,
-                      strokeWidth: 16,
-                      color: AppColors.primary,
-                      trackColor: Colors.grey.withValues(alpha: 0.3),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: progress),
+                    duration: const Duration(milliseconds: 400),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => CustomPaint(
+                      painter: _ProgressBorderPainter(
+                        progress: value,
+                        cornerRadius: 24,
+                        strokeWidth: 16,
+                        color: AppColors.primary,
+                        trackColor: Colors.grey.withValues(alpha: 0.3),
+                      ),
                     ),
                   ),
                 ),
