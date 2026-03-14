@@ -246,8 +246,12 @@ class _LanguageLetterCircle extends StatelessWidget {
       ),
       child: Center(
         child: Text(
-          language.firstLetterInNative,
-          style: const TextStyle(fontSize: 24),
+          language.script,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF6B4FA9),
+          ),
         ),
       ),
     );

@@ -647,7 +647,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                           ),
                                           const SizedBox(height: 18),
                                           SizedBox(
-                                            height: 80,
+                                            height: 94, // Increased height to allow the selection border to "pop" outside
                                             child: ListView.separated(
                                               padding:
                                                   const EdgeInsets.symmetric(
@@ -656,37 +656,55 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                               scrollDirection: Axis.horizontal,
                                               itemCount: _thumbs.length,
                                               separatorBuilder: (_, _) =>
-                                                  const SizedBox(width: 10),
+                                                  const SizedBox(width: 12),
                                               itemBuilder: (context, i) {
                                                 final selected =
                                                     i == _selectedIndex;
-                                                return GestureDetector(
-                                                  onTap: exportReady
-                                                      ? () =>
-                                                            _persistSelected(i)
-                                                      : null,
-                                                  child: Container(
-                                                    width: 45,
-                                                    height: 80,
-                                                    decoration: BoxDecoration(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            12,
-                                                          ),
-                                                      border: Border.all(
-                                                        color: selected
-                                                            ? AppColors.primary
-                                                            : Colors.white12,
-                                                        width: selected ? 2 : 1,
+                                                return Center(
+                                                  child: GestureDetector(
+                                                    onTap: exportReady
+                                                        ? () =>
+                                                              _persistSelected(i)
+                                                        : null,
+                                                    child: AnimatedContainer(
+                                                      duration: const Duration(
+                                                        milliseconds: 200,
                                                       ),
-                                                    ),
-                                                    clipBehavior:
-                                                        Clip.antiAlias,
-                                                    child: Container(
-                                                      color: Colors.black,
-                                                      child: Image.memory(
-                                                        _thumbs[i],
-                                                        fit: BoxFit.contain,
+                                                      curve: Curves.easeOut,
+                                                      width: selected ? 52 : 46,
+                                                      height:
+                                                          selected ? 88 : 82,
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              14,
+                                                            ),
+                                                        border: Border.all(
+                                                          color: selected
+                                                              ? AppColors.primary
+                                                              : Colors.white12,
+                                                          width:
+                                                              selected ? 2.5 : 1,
+                                                        ),
+                                                      ),
+                                                      padding:
+                                                          selected
+                                                          ? const EdgeInsets.all(
+                                                            2.5,
+                                                          )
+                                                          : EdgeInsets.zero,
+                                                      child: ClipRRect(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              10,
+                                                            ),
+                                                        child: Container(
+                                                          color: Colors.black,
+                                                          child: Image.memory(
+                                                            _thumbs[i],
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

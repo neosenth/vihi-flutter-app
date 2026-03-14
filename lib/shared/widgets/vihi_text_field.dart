@@ -183,7 +183,7 @@ class VihiTextField extends StatelessWidget {
   final bool enabled;
   final bool autofocus;
   final int? maxLength;
-  final int maxLines;
+  final int? maxLines;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final List<TextInputFormatter>? inputFormatters;
@@ -193,6 +193,7 @@ class VihiTextField extends StatelessWidget {
   final bool readOnly;
   final TextStyle? style;
   final VoidCallback? onTap;
+  final ScrollController? scrollController;
 
   const VihiTextField({
     super.key,
@@ -218,6 +219,7 @@ class VihiTextField extends StatelessWidget {
     this.readOnly = false,
     this.style,
     this.onTap,
+    this.scrollController,
   });
 
   @override
@@ -259,6 +261,7 @@ class VihiTextField extends StatelessWidget {
       focusNode: focusNode,
       style: style ?? theme.textTheme.bodyMedium,
       decoration: finalDecoration,
+      scrollController: scrollController,
     );
   }
 }

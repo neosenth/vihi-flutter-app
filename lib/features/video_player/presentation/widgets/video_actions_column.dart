@@ -36,7 +36,7 @@ class VideoActionsColumn extends StatelessWidget {
     final isLiked = video.isLiked == true;
     final isBookmarked = video.isBookmarked == true;
     return SizedBox(
-      width: 81,
+      width: 60,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -132,7 +132,7 @@ class _ActionButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 81,
+        width: 60,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -165,7 +165,7 @@ class _ActionButton extends StatelessWidget {
                 height: 3,
               ), // Slightly more breathing room for labels
               Container(
-                width: 81,
+                width: 60,
                 alignment: Alignment.center,
                 child: Text(
                   label,
