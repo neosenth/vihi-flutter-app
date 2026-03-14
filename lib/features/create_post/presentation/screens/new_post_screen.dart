@@ -107,6 +107,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   late final MentionTextEditingController _descriptionController;
+  late final ScrollController _descriptionScrollController;
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   final TextEditingController _estimatedAmountController =
@@ -239,6 +240,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   void initState() {
     super.initState();
     _descriptionController = MentionTextEditingController();
+    _descriptionScrollController = ScrollController();
 
     // Listen for mentions/hashtags
     _descriptionController.addListener(_onTextChanged);
@@ -296,6 +298,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   @override
   void dispose() {
     _descriptionController.dispose();
+    _descriptionScrollController.dispose();
     _titleController.dispose();
     _locationController.dispose();
     _currencyController.dispose();
@@ -1346,19 +1349,32 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           color: Colors.black87,
                           letterSpacing: 0.5,
                         ),
-                        field: VihiTextField(
-                          controller: _descriptionController,
-                          focusNode: _descriptionFocusNode,
-                          maxLines: 4,
-                          enabled: !isUploading,
-                          decoration: const InputDecoration(
-                            hintText: 'Describe the problem briefly',
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: EdgeInsets.symmetric(vertical: 8),
-                            alignLabelWithHint: true,
+                        field: SizedBox(
+                          height: 120, // Give it a fixed height or constraint
+                          child: RawScrollbar(
+                            controller: _descriptionScrollController,
+                            thumbColor: AppColors.textSecondary.withOpacity(0.3),
+                            thickness: 4,
+                            radius: const Radius.circular(2),
+                            thumbVisibility:
+                                false, // Show only when scrolling
+                            child: VihiTextField(
+                              controller: _descriptionController,
+                              focusNode: _descriptionFocusNode,
+                              scrollController: _descriptionScrollController,
+                              maxLines: null, // Allow it to expand vertically
+                              enabled: !isUploading,
+                              decoration: const InputDecoration(
+                                hintText: 'Describe the problem briefly',
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                                contentPadding:
+                                    EdgeInsets.symmetric(vertical: 8),
+                                alignLabelWithHint: true,
+                              ),
+                            ),
                           ),
                         ),
                       ),
