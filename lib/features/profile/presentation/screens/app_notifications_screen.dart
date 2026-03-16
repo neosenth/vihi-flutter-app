@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/router/app_router.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../data/repositories/profile_repository.dart';
 
-/// Design colors for Notifications screen (Figma)
-class _NotificationColors {
-  static const Color appBarTitle = Color(0xFF494D4F); // 73, 69, 79
-  static const Color primaryText = Color(0xFF1E1E1E); // 30, 30, 30
-  static const Color subtitle = Color(0xFF757575); // 117, 117, 117
-  static const Color sectionHeader = Color(0xFF6F7680); // 111, 118, 128
-  static const Color disabledText = Color(0xFFADB5BD); // 173, 181, 189
-  static const Color divider = Color(0xFFE9ECEF);
+extension _L10nX on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this)!;
 }
 
 class AppNotificationsScreen extends ConsumerStatefulWidget {
@@ -29,24 +23,110 @@ class _AppNotificationsScreenState
     extends ConsumerState<AppNotificationsScreen> {
   bool _pauseAll = false;
 
-  // Individual toggles (only effective when pauseAll is false)
-  bool _newJobPostings = true;
-  bool _bidStatusUpdates = true;
-  bool _directMessages = true;
-  bool _comments = true;
-  bool _mentions = true;
-  bool _personalizedOffers = true;
-  bool _newsletter = true;
+  bool? _newJobPostings;
+  bool? _bidStatusUpdates;
 
-  bool _getEffectiveValue(bool value) => _pauseAll ? false : value;
-  Color _itemTextColor(bool value) => _getEffectiveValue(value)
-      ? _NotificationColors.primaryText
-      : _NotificationColors.disabledText;
+  bool? _directMessages;
+  bool? _comments;
+  bool? _mentions;
+
+  bool? _personalizedOffers;
+  bool? _newsletter;
+
+  bool _loadingPrefs = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotificationPreferences();
+  }
+
+  Future<void> _loadNotificationPreferences() async {
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.getNotificationPreferences();
+
+    if (!mounted) return;
+
+    if (!result.isSuccess) {
+      setState(() {
+        _loadingPrefs = false;
+        _loadError = result.error ?? 'Failed to load preferences';
+      });
+      return;
+    }
+
+    final prefs = result.data!;
+    setState(() {
+      _loadingPrefs = false;
+      _loadError = null;
+      _newJobPostings = prefs.newJobPostings;
+      _bidStatusUpdates = prefs.bidStatusUpdates;
+      _directMessages = prefs.directMessages;
+      _comments = prefs.comments;
+      _mentions = prefs.mentions;
+      _personalizedOffers = prefs.personalizedOffers;
+      _newsletter = prefs.newsletter;
+    });
+  }
+
+  Future<void> _saveNotificationPreferences() async {
+    final repo = ref.read(profileRepositoryProvider);
+    final prefs = NotificationPreferences(
+      newJobPostings: _newJobPostings ?? true,
+      bidStatusUpdates: _bidStatusUpdates ?? true,
+      directMessages: _directMessages ?? true,
+      comments: _comments ?? true,
+      mentions: _mentions ?? true,
+      personalizedOffers: _personalizedOffers ?? true,
+      newsletter: _newsletter ?? true,
+    );
+
+    final result = await repo.updateNotificationPreferences(prefs);
+    if (!mounted || result.isSuccess) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger != null) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            result.error ?? 'Failed to update preferences',
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    if (_loadingPrefs) {
+      return const Scaffold(
+        backgroundColor: AppColors.backgroundSecondary,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_loadError != null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundSecondary,
+        body: Center(
+          child: Text(
+            _loadError!,
+            style: const TextStyle(
+              fontFamily: 'Nunito Sans',
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -54,181 +134,126 @@ class _AppNotificationsScreenState
         leading: IconButton(
           icon: const Icon(
             Iconsax.arrow_left_2_copy,
-            color: _NotificationColors.appBarTitle,
+            color: AppColors.iconPrimary,
           ),
-          onPressed: () => context.go(AppRoutes.settings),
-        ),
-        title: const Text(
-          'Notifications',
-          style: TextStyle(
-            color: _NotificationColors.appBarTitle,
-            fontFamily: 'Poppins',
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-            height: 1.5,
-          ),
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
         centerTitle: true,
+        title: Text(
+          l10n.notificationsTitle, // e.g. "Notifications"
+          style: const TextStyle(
+            fontFamily: 'Nunito Sans',
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
+          padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.pagePaddingHorizontal,
+            vertical: AppSpacing.lg,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 8),
-
-              // Pause all
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              _buildPauseAllCard(theme, l10n),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.notificationsSystemAlerts),
+              SizedBox(height: AppSpacing.sm),
+              _buildCard(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Pause all',
-                          style: TextStyle(
-                            color: _NotificationColors.primaryText,
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 18,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 0),
-                        const Text(
-                          'Temporarily pause all notifications',
-                          style: TextStyle(
-                            color: _NotificationColors.subtitle,
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 16,
-                            fontWeight: FontWeight.normal,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _NotificationRow(
+                    title: l10n.notificationsNewJobPostings,
+                    value: _newJobPostings ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _newJobPostings = v;
+                              _saveNotificationPreferences();
+                            }),
                   ),
-                  const SizedBox(width: 12),
-                  Switch(
-                    value: _pauseAll,
-                    onChanged: (v) => setState(() => _pauseAll = v),
-                    activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
-                    activeThumbColor: AppColors.primary,
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsBidStatusUpdates,
+                    value: _bidStatusUpdates ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _bidStatusUpdates = v;
+                              _saveNotificationPreferences();
+                            }),
                   ),
                 ],
               ),
-
-              const SizedBox(height: 32),
-
-              // SYSTEM ALERTS
-              _sectionHeader('SYSTEM ALERTS'),
-              const SizedBox(height: 12),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.notificationsMessagesSection),
+              SizedBox(height: AppSpacing.sm),
+              _buildCard(
+                children: [
+                  _NotificationRow(
+                    title: l10n.notificationsDirectMessages,
+                    value: _directMessages ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _directMessages = v;
+                              _saveNotificationPreferences();
+                            }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsComments,
+                    value: _comments ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _comments = v;
+                              _saveNotificationPreferences();
+                            }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsMentions,
+                    value: _mentions ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _mentions = v;
+                              _saveNotificationPreferences();
+                            }),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              _notificationRow(
-                'New Job Postings',
-                _newJobPostings,
-                (v) => setState(() => _newJobPostings = v),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.notificationsPromotionSection),
+              SizedBox(height: AppSpacing.sm),
+              _buildCard(
+                children: [
+                  _NotificationRow(
+                    title: l10n.notificationsPersonalizedOffers,
+                    value: _personalizedOffers ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _personalizedOffers = v;
+                              _saveNotificationPreferences();
+                            }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsNewsletter,
+                    value: _newsletter ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => setState(() {
+                              _newsletter = v;
+                              _saveNotificationPreferences();
+                            }),
+                  ),
+                ],
               ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              _notificationRow(
-                'Bid Status Updates',
-                _bidStatusUpdates,
-                (v) => setState(() => _bidStatusUpdates = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-
-              const SizedBox(height: 32),
-
-              // MESSAGES
-              _sectionHeader('MESSAGES'),
-              const SizedBox(height: 12),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              const SizedBox(height: 8),
-              _notificationRow(
-                'Direct Messages',
-                _directMessages,
-                (v) => setState(() => _directMessages = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              _notificationRow(
-                'Comments',
-                _comments,
-                (v) => setState(() => _comments = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              _notificationRow(
-                'Mentions',
-                _mentions,
-                (v) => setState(() => _mentions = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-
-              const SizedBox(height: 32),
-
-              // PROMOTIONS
-              _sectionHeader('PROMOTIONS'),
-              const SizedBox(height: 12),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              const SizedBox(height: 8),
-              _notificationRow(
-                'Personalized offers',
-                _personalizedOffers,
-                (v) => setState(() => _personalizedOffers = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-              _notificationRow(
-                'Newsletter',
-                _newsletter,
-                (v) => setState(() => _newsletter = v),
-              ),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: _NotificationColors.divider,
-              ),
-
-              const SizedBox(height: 24),
             ],
           ),
         ),
@@ -236,48 +261,198 @@ class _AppNotificationsScreenState
     );
   }
 
-  Widget _sectionHeader(String text) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: _NotificationColors.sectionHeader,
-        fontFamily: 'Nunito Sans',
-        fontSize: 12,
-        fontWeight: FontWeight.normal,
-        height: 1.5,
+  Widget _buildPauseAllCard(ThemeData theme, AppLocalizations l10n) {
+    return _buildCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3ED),
+                borderRadius: BorderRadius.circular(28),
+              ),
+              padding: const EdgeInsets.all(6),
+              child: const Icon(
+                Iconsax.notification_copy,
+                size: 18,
+                color: AppColors.primary,
+              ),
+            ),
+            SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.notificationsPauseAllTitle, // "Pause all"
+                    style: const TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF212529),
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    l10n.notificationsPauseAllSubtitle,
+                    style: const TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFF757575),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Transform.scale(
+              scale: 0.85,
+              child: Switch(
+                value: _pauseAll,
+                onChanged: (v) {
+                  setState(() => _pauseAll = v);
+                },
+                activeColor: AppColors.primary,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _notificationRow(
-    String title,
-    bool value,
-    ValueChanged<bool> onChanged,
-  ) {
-    final effective = _getEffectiveValue(value);
-    final disabled = _pauseAll;
+  Widget _buildCard({
+    required List<Widget> children,
+    EdgeInsets? padding,
+  }) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.04),
+            offset: Offset(0, 2),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      padding: padding ??
+          EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding:
+          EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontFamily: 'Nunito Sans',
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF49454F),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionDivider extends StatelessWidget {
+  const _SectionDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      child: Divider(
+        color: Color(0xFFCAC4D0),
+        thickness: 1,
+        height: 1,
+      ),
+    );
+  }
+}
+
+class _NotificationRow extends StatelessWidget {
+  const _NotificationRow({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = onChanged == null;
+
+    return Container(
+      color: Colors.white,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         children: [
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3ED),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            padding: const EdgeInsets.all(3),
+            child: const Icon(
+              Iconsax.notification_copy,
+              size: 16,
+              color: AppColors.primary,
+            ),
+          ),
+          SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               title,
               style: TextStyle(
-                color: _itemTextColor(value),
                 fontFamily: 'Nunito Sans',
-                fontSize: 18,
-                fontWeight: FontWeight.normal,
-                height: 1.5,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: disabled
+                    ? AppColors.textSecondary
+                    : const Color(0xFF1F2121),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Switch(
-            value: effective,
-            onChanged: disabled ? null : (v) => onChanged(v),
-            activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
-            activeThumbColor: AppColors.primary,
+          Transform.scale(
+            scale: 0.85,
+            child: Switch(
+              value: value && !disabled,
+              onChanged: disabled ? null : onChanged,
+              activeColor: AppColors.primary,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
         ],
       ),

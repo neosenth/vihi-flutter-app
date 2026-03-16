@@ -11,6 +11,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../job/presentation/providers/job_providers.dart';
+import '../../../../app.dart';
 
 class BidHistoryScreen extends ConsumerStatefulWidget {
   const BidHistoryScreen({super.key});
@@ -116,7 +117,7 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -125,9 +126,9 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
           onPressed: () => context.pop(),
         ),
         centerTitle: true,
-        title: const Text(
-          'My Bids',
-          style: TextStyle(
+        title: Text(
+          context.l10n.bidHistory,
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Color(0xFF303030),
@@ -178,25 +179,25 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
                   child: Row(
                     children: [
                       _FilterPill(
-                        label: 'All',
+                        label: context.l10n.bidHistoryAll,
                         isSelected: bidsState.selectedTab == MyBidsTab.all,
                         onTap: () => bidNotifier.switchTab(MyBidsTab.all),
                       ),
                       const SizedBox(width: 8),
                       _FilterPill(
-                        label: 'Hired',
+                        label: context.l10n.bidHistoryHired,
                         isSelected: bidsState.selectedTab == MyBidsTab.hired,
                         onTap: () => bidNotifier.switchTab(MyBidsTab.hired),
                       ),
                       const SizedBox(width: 8),
                       _FilterPill(
-                        label: 'Pending',
+                        label: context.l10n.bidHistoryPending,
                         isSelected: bidsState.selectedTab == MyBidsTab.pending,
                         onTap: () => bidNotifier.switchTab(MyBidsTab.pending),
                       ),
                       const SizedBox(width: 8),
                       _FilterPill(
-                        label: 'Rejected',
+                        label: context.l10n.bidHistoryRejected,
                         isSelected: bidsState.selectedTab == MyBidsTab.rejected,
                         onTap: () => bidNotifier.switchTab(MyBidsTab.rejected),
                       ),

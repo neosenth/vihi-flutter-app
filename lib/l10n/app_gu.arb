@@ -282,5 +282,59 @@
   "jobDetailsReject": "અસ્વીકાર",
   "jobDetailsStart": "શરૂ કરો",
   "jobDetailsHire": "નોકરી પર રાખો",
-  "jobDetailsMarkAsDone": "પૂર્ણ તરીકે ચિહ્નિત કરો"
+  "jobDetailsMarkAsDone": "પૂર્ણ તરીકે ચિહ્નિત કરો",
+
+  "jobHistoryAll": "બધું",
+  "jobHistoryThisMonth": "આ મહિને",
+  "jobHistoryCompleted": "પૂર્ણ થયું",
+  "jobHistoryEmpty": "હજુ સુધી કોઈ નોકરી નથી.",
+
+  "bidHistoryAll": "બધું",
+  "bidHistoryHired": "નિયુક્ત",
+  "bidHistoryPending": "બાકી",
+  "bidHistoryRejected": "નકારવામાં આવ્યું",
+
+  "notificationsTitle": "નોટિફિકેશન્સ",
+  "notificationsPauseAllTitle": "બધું રોકો",
+  "notificationsPauseAllSubtitle": "બધા નોટિફિકેશનો તાત્કાલિક રોકો",
+  "notificationsSystemAlerts": "સિસ્ટમ એલર્ટ્સ",
+  "notificationsNewJobPostings": "નવી નોકરીની જાહેરાતો",
+  "notificationsBidStatusUpdates": "બિડ સ્થિતિ અપડેટ્સ",
+  "notificationsMessagesSection": "સંદેશાઓ",
+  "notificationsDirectMessages": "ડાયરેક્ટ મેસેજીસ",
+  "notificationsComments": "ટિપ્પણીઓ",
+  "notificationsMentions": "ઉલ્લેખો",
+  "notificationsPromotionSection": "પ્રમોશન",
+  "notificationsPersonalizedOffers": "વ્યક્તિગત ઓફર્સ",
+  "notificationsNewsletter": "ન્યૂઝલેટર",
+
+  "contactSupportIntro": "નીચે અમારો સંપર્ક કરો અથવા સમસ્યા રિપોર્ટ કરો. અમારી ટીમ શક્ય તેટલી વહેલી તકે તમારી સાથે સંપર્ક કરશે.",
+  "contactSupportSectionCustomerSupport": "કસ્ટમર સપોર્ટ",
+  "contactSupportEmailLabel": "ઇમેઇલ સરનામું",
+  "contactSupportEmailValue": "hello@neosenth.com",
+  "contactSupportReportProblemSubtitle": "અહીં કોઈ સમસ્યા અથવા ટેકનિકલ ફરિયાદ સબમિટ કરો",
+
+  "helpSupportSectionContactUs": "અમારો સંપર્ક કરો",
+  "helpSupportSectionFaq": "વારંવાર પૂછાતા પ્રશ્નો",
+  "helpSupportContactSupportButton": "સપોર્ટનો સંપર્ક કરો",
+  "helpSupportFaqQ1": "નોકરી કેવી રીતે પોસ્ટ કરવી?",
+  "helpSupportFaqA1": "ફીડ ટૅબમાં જઈને + બટન ટૅપ કરો, અથવા Jobs વિભાગ ખોલીને \"Post a job\" પર ટૅપ કરો. વિગતો ભરો અને પબ્લિશ કરો.",
+  "helpSupportFaqQ2": "કયા પેમેન્ટ પદ્ધતિઓ સપોર્ટેડ છે?",
+  "helpSupportFaqA2": "અમે કાર્ડ પેમેન્ટ, UPI અને વૉલેટ સપોર્ટ કરીએ છીએ. તમે સેટિંગ્સમાં પેમેન્ટ પદ્ધતિઓ ઉમેર અથવા બદલી શકો છો.",
+  "helpSupportFaqQ3": "હું મારું એકાઉન્ટ કેવી રીતે વેરિફાય કરું?",
+  "helpSupportFaqA3": "તમારી પ્રોફાઇલ પૂર્ણ કરો અને ફોન નંબર ઉમેરો. અમે તમારી ઓળખ વેરિફાય કરવા માટે તમને વેરિફિકેશન કોડ અથવા લિંક મોકલી શકીએ છીએ.",
+  "helpSupportFaqQ4": "શું હું હાયર કરેલી સેવા રદ કરી શકું?",
+  "helpSupportFaqA4": "હા. Job અથવા Bid વિગતો પેજ ખોલો અને કામ શરૂ થવા પહેલાં \"Cancel\" નો ઉપયોગ કરો. રિફંડ અમારી કૅન્સલેશન નીતિ પ્રમાણે થશે.",
+
+  "reportProblemIssueTitleLabel": "ઇશ્યૂ ટાઇટલ",
+  "reportProblemIssueTitleHint": "ઉદાહરણ: જૉબ વિડિયો અપલોડ થઈ રહ્યો નથી",
+  "reportProblemDescriptionLabel": "વર્ણન",
+  "reportProblemDescriptionHint": "તમારી સમસ્યા અહીં લખો",
+  "reportProblemSupportingText": "સપોર્ટિંગ ટેક્સ્ટ",
+  "reportProblemUploadProofLabel": "પ્રૂફ અપલોડ કરો",
+  "reportProblemUploadButtonTitle": "ઈમેજ અથવા વીડિયો ઉમેરો",
+  "reportProblemUploadButtonSubtitle": "વધુમાં વધુ 3 ફાઇલ્સ (દરેક 100MB સુધી)",
+  "reportProblemSubmitButton": "સબમિટ"
 }
+
+

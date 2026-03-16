@@ -118,12 +118,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (data == null) {
               return _buildViewerErrorContent(context, theme);
             }
-            // Merge follow state: cache (from toggle) overrides API so UI updates immediately.
+            // Follow state and follower count are per viewed profile only (do not affect others).
             _followStateCache[viewingUserId] ??= data.isFollowing;
             final isFollowing =
                 _followStateCache[viewingUserId] ?? data.isFollowing;
-            // Initialize follower count once from cache or API data.
-            _viewerFollowersCount ??=
+            // Always use this profile's follower count so switching profiles shows correct count.
+            _viewerFollowersCount =
                 _followersCountCache[viewingUserId] ??
                 int.tryParse(data.followersCount) ??
                 0;
@@ -133,6 +133,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               followLoading: _followLoading,
               followersCount: _viewerFollowersCount ?? 0,
               onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
+              onConfirmUnfollow: () => _toggleFollow(data.userId, true), // unfollow API → button "Follow"
             );
           },
         ),
@@ -140,6 +141,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  /// Calls follow API when [currentIsFollowing] is false (button shows "Follow") and
+  /// unfollow API when true (button shows "Following"). On success, updates button state
+  /// for this profile only: follow → "Following", unfollow → "Follow".
   Future<void> _toggleFollow(String userId, bool currentIsFollowing) async {
     if (_followLoading || userId.isEmpty) return;
     setState(() => _followLoading = true);
@@ -150,16 +154,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!mounted) return;
     setState(() => _followLoading = false);
     if (result.isSuccess) {
+      // Update this profile's button: follow → Following, unfollow → Follow.
       final newIsFollowing = !currentIsFollowing;
       setState(() {
         _followStateCache[userId] = newIsFollowing;
-        if (_viewerFollowersCount != null) {
-          final delta = newIsFollowing ? 1 : -1;
+        final delta = newIsFollowing ? 1 : -1;
+        _followersCountCache[userId] =
+            ((_followersCountCache[userId] ?? 0) + delta).clamp(0, 1 << 30);
+        // Update on-screen count only when the toggled user is the one we're viewing.
+        if (widget.userId == userId && _viewerFollowersCount != null) {
           _viewerFollowersCount = (_viewerFollowersCount! + delta).clamp(
             0,
             1 << 30,
           );
-          _followersCountCache[userId] = _viewerFollowersCount!;
         }
       });
       final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
@@ -233,13 +240,17 @@ class _OwnProfileContent extends StatelessWidget {
           ),
           child: Row(
             children: [
+              const SizedBox(width: 40), // balance settings icon on the right
               Expanded(
-                child: Text(
-                  user.username,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                child: Center(
+                  child: Text(
+                    user.username,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
@@ -437,7 +448,9 @@ class _OwnProfileContent extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.lg),
+        const _ProfileReviewsStrip(),
+        const SizedBox(height: AppSpacing.lg),
         Expanded(
           child: DefaultTabController(
             length: 4,
@@ -492,6 +505,7 @@ class _ViewerProfileContent extends StatelessWidget {
     required this.followLoading,
     required this.followersCount,
     required this.onToggleFollow,
+    required this.onConfirmUnfollow,
   });
 
   final ViewerProfileData profile;
@@ -499,13 +513,15 @@ class _ViewerProfileContent extends StatelessWidget {
   final bool followLoading;
   final int followersCount;
   final VoidCallback onToggleFollow;
+  /// Called when user confirms unfollow in the bottom sheet. Runs unfollow API and updates state so button shows Follow.
+  final Future<void> Function() onConfirmUnfollow;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final username = profile.username.isNotEmpty
+    final headerUsername = profile.username.isNotEmpty
         ? profile.username
-        : profile.displayName;
+        : (profile.displayName as String);
 
     return Column(
       children: [
@@ -520,14 +536,16 @@ class _ViewerProfileContent extends StatelessWidget {
                 icon: const Icon(Iconsax.arrow_left_2_copy),
                 onPressed: () => context.pop(),
               ),
-              SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
-                  username,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                child: Center(
+                  child: Text(
+                    headerUsername,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
@@ -612,7 +630,9 @@ class _ViewerProfileContent extends StatelessWidget {
                     onTap: () => context.push(
                       AppRoutes.followersFollowing,
                       extra: {
-                        'username': profile.displayName as String,
+                        'username': profile.username.isNotEmpty
+                            ? profile.username
+                            : (profile.displayName as String),
                         'userId': profile.userId as String,
                         'initialTab': 'followers',
                       },
@@ -656,15 +676,17 @@ class _ViewerProfileContent extends StatelessWidget {
                             ? null
                             : () {
                                 if (isFollowing) {
+                                  // Unfollow: sheet calls unfollow API then button goes back to "Follow".
                                   RemoveFollowerBottomSheet.show(
                                     context,
                                     username: profile.username,
                                     displayName: profile.displayName,
                                     avatarUrl: profile.avatarUrl,
                                     isFollowing: true,
-                                    onRemove: () {}, // Unfollow API not integrated; sheet only closes.
+                                    onRemove: onConfirmUnfollow,
                                   );
                                 } else {
+                                  // Follow: call follow API then button changes to "Following".
                                   onToggleFollow();
                                 }
                               },
@@ -775,7 +797,9 @@ class _ViewerProfileContent extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.lg),
+        const _ProfileReviewsStrip(),
+        const SizedBox(height: AppSpacing.lg),
         Expanded(
           child: DefaultTabController(
             length: 3,
@@ -972,6 +996,237 @@ class _ViewerProfileContent extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ProfileReviewsStrip extends StatefulWidget {
+  const _ProfileReviewsStrip();
+
+  @override
+  State<_ProfileReviewsStrip> createState() => _ProfileReviewsStripState();
+}
+
+class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
+  final PageController _pageController = PageController(viewportFraction: 0.8);
+  int _currentPage = 0;
+
+  final List<_Review> _mockReviews = const [
+    _Review(
+      name: 'Saksham',
+      date: '15 Dec 2025',
+      text:
+          '“Arrived on time and fixed the issue quickly. Very professional.”',
+    ),
+    _Review(
+      name: 'Charu',
+      date: '15 Dec 2025',
+      text:
+          '“Great experience! Explained the problem well and shared useful tips.”',
+    ),
+    _Review(
+      name: 'Aryan',
+      date: '15 Dec 2025',
+      text:
+          '“Smooth installation and clean setup. Happy with the overall service.”',
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePaddingHorizontal),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                l10n.ratingsAndReviews,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontFamily: 'Nunito Sans',
+                  fontSize: 18,
+                  color: Colors.black,
+                  height: 1.5,
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () {
+                  context.push(AppRoutes.ratingsReviews, extra: 'profile');
+                },
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, 0),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'See all',
+                  style: const TextStyle(
+                    color: Color(0xFFF16D34),
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 140,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: _mockReviews.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentPage = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                final review = _mockReviews[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: _ReviewCard(review: review),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(_mockReviews.length, (index) {
+              final isActive = index == _currentPage;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? const Color(0xFFF16D34)
+                      : const Color(0xFFDEE2E6),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Review {
+  final String name;
+  final String date;
+  final String text;
+
+  const _Review({
+    required this.name,
+    required this.date,
+    required this.text,
+  });
+}
+
+class _ReviewCard extends StatelessWidget {
+  final _Review review;
+
+  const _ReviewCard({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.15),
+            offset: Offset(0, 1),
+            blurRadius: 3,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFE9ECEF),
+                ),
+                child: Center(
+                  child: Text(
+                    review.name.substring(0, 1).toUpperCase(),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF212529),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      review.name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        color: Color(0xFF212529),
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      review.date,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontFamily: 'Nunito Sans',
+                        color: Color(0xFF6C757D),
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            review.text,
+            style: const TextStyle(
+              fontSize: 12,
+              fontFamily: 'Nunito Sans',
+              color: Color(0xFF343A40),
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

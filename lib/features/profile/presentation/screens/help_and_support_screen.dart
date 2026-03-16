@@ -11,7 +11,7 @@ import '../../../../core/router/app_router.dart';
 class _HelpSupportColors {
   static const Color title = Color(0xFF494D4F);
   static const Color sectionHeader = Color(0xFF6F7680);
-  static const Color cardBg = Color(0xFFF8F9FA);
+  static const Color cardBg = Color(0xFFFFFFFF);
   static const Color iconCircleBg = Color(0xFFFFE7DB);
   static const Color questionText = Color(0xFF1F2121);
   static const Color answerText = Color(0xFF6F7680);
@@ -28,33 +28,11 @@ class HelpAndSupportScreen extends StatefulWidget {
 class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
   int? _expandedIndex;
 
-  static const List<Map<String, String>> _faqItems = [
-    {
-      'question': 'How to post a job?',
-      'answer':
-          'Go to the Feed tab and tap the + button, or open the Jobs section and tap "Post a job". Fill in the details and publish.',
-    },
-    {
-      'question': 'What payment methods are supported?',
-      'answer':
-          'We support card payments, UPI, and wallet. You can add or change payment methods in Settings.',
-    },
-    {
-      'question': 'How do I verify my account?',
-      'answer':
-          'Complete your profile and add a phone number. We may send a verification code or link to verify your identity.',
-    },
-    {
-      'question': 'Can I cancel a hired service?',
-      'answer':
-          'Yes. Open the job or bid details and use "Cancel" before work starts. Refunds follow our cancellation policy.',
-    },
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -67,7 +45,7 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
           onPressed: () => context.go(AppRoutes.settings),
         ),
         title: Text(
-          context.l10n.helpSupport,
+          l10n.helpSupport,
           style: const TextStyle(
             color: _HelpSupportColors.title,
             fontSize: 18,
@@ -87,9 +65,9 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // CONTACT US
-              const Text(
-                'CONTACT US',
-                style: TextStyle(
+              Text(
+                l10n.helpSupportSectionContactUs,
+                style: const TextStyle(
                   color: _HelpSupportColors.sectionHeader,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -103,16 +81,16 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
                   constraints: const BoxConstraints(maxWidth: 260),
                   child: _ContactCard(
                     icon: Iconsax.sms_copy,
-                    label: 'Contact Support',
+                    label: l10n.helpSupportContactSupportButton,
                     onTap: () => context.push(AppRoutes.contactSupport),
                   ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
               // FREQUENTLY ASKED QUESTIONS
-              const Text(
-                'FREQUENTLY ASKED QUESTIONS',
-                style: TextStyle(
+              Text(
+                l10n.helpSupportSectionFaq,
+                style: const TextStyle(
                   color: _HelpSupportColors.sectionHeader,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -121,14 +99,31 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              ...List.generate(_faqItems.length, (index) {
-                final item = _faqItems[index];
+              ...List.generate(4, (index) {
+                final item = switch (index) {
+                  0 => (
+                      question: l10n.helpSupportFaqQ1,
+                      answer: l10n.helpSupportFaqA1,
+                    ),
+                  1 => (
+                      question: l10n.helpSupportFaqQ2,
+                      answer: l10n.helpSupportFaqA2,
+                    ),
+                  2 => (
+                      question: l10n.helpSupportFaqQ3,
+                      answer: l10n.helpSupportFaqA3,
+                    ),
+                  _ => (
+                      question: l10n.helpSupportFaqQ4,
+                      answer: l10n.helpSupportFaqA4,
+                    ),
+                };
                 final isExpanded = _expandedIndex == index;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _FaqTile(
-                    question: item['question']!,
-                    answer: item['answer']!,
+                    question: item.question,
+                    answer: item.answer,
                     isExpanded: isExpanded,
                     onTap: () {
                       setState(() {

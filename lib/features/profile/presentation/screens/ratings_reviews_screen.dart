@@ -104,7 +104,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -171,7 +171,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FA),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(28),
                 ),
                 padding: const EdgeInsets.symmetric(

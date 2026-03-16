@@ -28,6 +28,47 @@ class ProfileResult<T> {
   ProfileResult.failure(this.error) : data = null, isSuccess = false;
 }
 
+/// Notification preferences model used by the App Notifications screen.
+class NotificationPreferences {
+  final bool newJobPostings;
+  final bool bidStatusUpdates;
+  final bool directMessages;
+  final bool comments;
+  final bool mentions;
+  final bool personalizedOffers;
+  final bool newsletter;
+
+  const NotificationPreferences({
+    required this.newJobPostings,
+    required this.bidStatusUpdates,
+    required this.directMessages,
+    required this.comments,
+    required this.mentions,
+    required this.personalizedOffers,
+    required this.newsletter,
+  });
+
+  NotificationPreferences copyWith({
+    bool? newJobPostings,
+    bool? bidStatusUpdates,
+    bool? directMessages,
+    bool? comments,
+    bool? mentions,
+    bool? personalizedOffers,
+    bool? newsletter,
+  }) {
+    return NotificationPreferences(
+      newJobPostings: newJobPostings ?? this.newJobPostings,
+      bidStatusUpdates: bidStatusUpdates ?? this.bidStatusUpdates,
+      directMessages: directMessages ?? this.directMessages,
+      comments: comments ?? this.comments,
+      mentions: mentions ?? this.mentions,
+      personalizedOffers: personalizedOffers ?? this.personalizedOffers,
+      newsletter: newsletter ?? this.newsletter,
+    );
+  }
+}
+
 /// Repository for fetching user profile by ID (e.g. for profile viewer / deep links).
 class ProfileRepository {
   final Transport _transport;
@@ -38,6 +79,115 @@ class ProfileRepository {
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
+
+  /// Local/settings model for notification preferences used by the
+  /// App Notifications screen. This is intentionally simple so it can
+  /// be backed by either a backend API or local preferences.
+  ///
+  /// When the backend exposes a concrete `GetNotificationPreferences`
+  /// / `UpdateNotificationPreferences` RPC, wire these fields to the
+  /// proto message shape and update the methods below accordingly.
+  ///
+  /// For now, we treat all toggles as enabled by default and persist
+  /// them in local preferences (once that wiring is added).
+  ///
+  /// NOTE: This class is defined inside the repository file to keep
+  /// the profile/notifications feature self‑contained.
+  ///
+  /// If you later need this in more places, you can move it to a
+  /// dedicated domain entity file.
+  ///
+  /// Fields:
+  /// - [newJobPostings] – alerts for new job postings
+  /// - [bidStatusUpdates] – updates when bid status changes
+  /// - [directMessages] – direct message notifications
+  /// - [comments] – comment notifications
+  /// - [mentions] – mention notifications
+  /// - [personalizedOffers] – marketing/promo offers
+  /// - [newsletter] – newsletter emails/notifications
+  ///
+  /// All fields default to `true`.
+  NotificationPreferences get _defaultNotificationPreferences =>
+      const NotificationPreferences(
+        newJobPostings: true,
+        bidStatusUpdates: true,
+        directMessages: true,
+        comments: true,
+        mentions: true,
+        personalizedOffers: true,
+        newsletter: true,
+      );
+
+  /// Get notification preferences for the current user.
+  ///
+  /// TODO: Wire this to a real backend RPC once available. For now we
+  /// simply return all‑true defaults so the UI can be integrated with
+  /// [ProfileRepository] without blocking on server changes.
+  Future<ProfileResult<NotificationPreferences>>
+      getNotificationPreferences() async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      // Replace this with real API call when backend is ready, e.g.:
+      // final response = await _userService.getNotificationPreferences(
+      //   GetNotificationPreferencesRequest(userId: userId),
+      // );
+      // return ProfileResult.success(
+      //   NotificationPreferences(
+      //     newJobPostings: response.newJobPostings,
+      //     bidStatusUpdates: response.bidStatusUpdates,
+      //     directMessages: response.directMessages,
+      //     comments: response.comments,
+      //     mentions: response.mentions,
+      //     personalizedOffers: response.personalizedOffers,
+      //     newsletter: response.newsletter,
+      //   ),
+      // );
+
+      return ProfileResult.success(_defaultNotificationPreferences);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Update notification preferences for the current user.
+  ///
+  /// TODO: Wire this to a real backend RPC once available. Currently
+  /// this is a lightweight stub that just validates login state.
+  Future<ProfileResult<void>> updateNotificationPreferences(
+    NotificationPreferences preferences,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      // Replace this with real API call when backend is ready, e.g.:
+      // final request = UpdateNotificationPreferencesRequest(
+      //   userId: userId,
+      //   newJobPostings: preferences.newJobPostings,
+      //   bidStatusUpdates: preferences.bidStatusUpdates,
+      //   directMessages: preferences.directMessages,
+      //   comments: preferences.comments,
+      //   mentions: preferences.mentions,
+      //   personalizedOffers: preferences.personalizedOffers,
+      //   newsletter: preferences.newsletter,
+      // );
+      // await _userService.updateNotificationPreferences(request);
+
+      return ProfileResult.success(null);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
 
   /// Gets the current authenticated user (for profile / edit screens).
   Future<ProfileResult<GetMeResponse>> getMe() async {

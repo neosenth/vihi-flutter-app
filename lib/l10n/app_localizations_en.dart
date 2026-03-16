@@ -765,4 +765,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobDetailsMarkAsDone => 'Mark as Done';
+
+  @override
+  String get jobHistoryAll => 'All';
+
+  @override
+  String get jobHistoryThisMonth => 'This month';
+
+  @override
+  String get jobHistoryCompleted => 'Completed';
+
+  @override
+  String get jobHistoryEmpty => 'No jobs yet.';
+
+  @override
+  String get bidHistoryAll => 'All';
+
+  @override
+  String get bidHistoryHired => 'Hired';
+
+  @override
+  String get bidHistoryPending => 'Pending';
+
+  @override
+  String get bidHistoryRejected => 'Rejected';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsPauseAllTitle => 'Pause all';
+
+  @override
+  String get notificationsPauseAllSubtitle =>
+      'Temporarily pause all notifications';
+
+  @override
+  String get notificationsSystemAlerts => 'System Alerts';
+
+  @override
+  String get notificationsNewJobPostings => 'New Job Postings';
+
+  @override
+  String get notificationsBidStatusUpdates => 'Bid Status Updates';
+
+  @override
+  String get notificationsMessagesSection => 'Messages';
+
+  @override
+  String get notificationsDirectMessages => 'Direct Messages';
+
+  @override
+  String get notificationsComments => 'Comments';
+
+  @override
+  String get notificationsMentions => 'Mentions';
+
+  @override
+  String get notificationsPromotionSection => 'Promotion';
+
+  @override
+  String get notificationsPersonalizedOffers => 'Personalized offers';
+
+  @override
+  String get notificationsNewsletter => 'Newsletter';
+
+  @override
+  String get contactSupportIntro =>
+      'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.';
+
+  @override
+  String get contactSupportSectionCustomerSupport => 'Customer Support';
+
+  @override
+  String get contactSupportEmailLabel => 'Email address';
+
+  @override
+  String get contactSupportEmailValue => 'hello@neosenth.com';
+
+  @override
+  String get contactSupportReportProblemSubtitle =>
+      'Submit an issue or a technical complaint here';
+
+  @override
+  String get helpSupportSectionContactUs => 'Contact Us';
+
+  @override
+  String get helpSupportSectionFaq => 'Frequently Asked Questions';
+
+  @override
+  String get helpSupportContactSupportButton => 'Contact Support';
+
+  @override
+  String get helpSupportFaqQ1 => 'How to post a job?';
+
+  @override
+  String get helpSupportFaqA1 =>
+      'Go to the Feed tab and tap the + button, or open the Jobs section and tap \"Post a job\". Fill in the details and publish.';
+
+  @override
+  String get helpSupportFaqQ2 => 'What payment methods are supported?';
+
+  @override
+  String get helpSupportFaqA2 =>
+      'We support card payments, UPI, and wallet. You can add or change payment methods in Settings.';
+
+  @override
+  String get helpSupportFaqQ3 => 'How do I verify my account?';
+
+  @override
+  String get helpSupportFaqA3 =>
+      'Complete your profile and add a phone number. We may send a verification code or link to verify your identity.';
+
+  @override
+  String get helpSupportFaqQ4 => 'Can I cancel a hired service?';
+
+  @override
+  String get helpSupportFaqA4 =>
+      'Yes. Open the job or bid details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.';
+
+  @override
+  String get reportProblemIssueTitleLabel => 'Issue Title';
+
+  @override
+  String get reportProblemIssueTitleHint => 'eg. Unable to upload job video';
+
+  @override
+  String get reportProblemDescriptionLabel => 'Description';
+
+  @override
+  String get reportProblemDescriptionHint => 'Describe your problem here';
+
+  @override
+  String get reportProblemSupportingText => 'Supporting text';
+
+  @override
+  String get reportProblemUploadProofLabel => 'Upload Proof';
+
+  @override
+  String get reportProblemUploadButtonTitle => 'Add Images or Videos';
+
+  @override
+  String get reportProblemUploadButtonSubtitle =>
+      'Upto 3 files (Max 100MB each)';
+
+  @override
+  String get reportProblemSubmitButton => 'Submit';
+
+  @override
+  String get termsOfServiceFullText =>
+      '1. Acceptance of Terms\nWelcome to ViHi, a video-based gig hiring platform operated by Neosenth India Private Limited (“Company,” “we,” “us,” or “our”).\nBy accessing or using the ViHi platform, website, or mobile application (collectively, the “Service”), you agree to be bound by these Terms of Service (“Terms”).\nIf you do not agree to these Terms, you should not access or use the Service.\nWe may update these Terms from time to time. When we make material changes, we will update the “Last Updated” date and may notify users through the platform or email. Your continued use of the Service after such changes constitutes acceptance of the updated Terms.\nYour use of ViHi is also subject to our Privacy Policy.\n\n2. Description of Service\nViHi is a platform that enables freelancers (“Talent”) and clients (“Hirers”) to connect through video-based profiles and discovery tools.\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Talent discovery and job posting\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between Talent and Hirers.\nNeosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nTalent using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.\n\n3. User Accounts\n3.1 Registration\nTo access certain features of ViHi, you must create an account.\nYou agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Types\nViHi supports different account roles:\n• Talent Account – for freelancers seeking opportunities\n• Hirer Account – for individuals or organizations hiring talent\nUsers may operate as both Talent and Hirer within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.\n\n4. User Content and Video Profiles\n4.1 Ownership of Content\nYou retain ownership of the content you upload to ViHi, including videos, images, and profile information.\nBy uploading content, you grant the Company a non-exclusive, worldwide, royalty-free license to host, display, reproduce, distribute, and promote such content for the purposes of operating and improving the platform.\n\n4.2 Content Guidelines\nYou agree that content you upload will not:\n• Contain false or misleading information\n• Include sexually explicit or pornographic material\n• Promote violence, harassment, discrimination, or hate\n• Infringe intellectual property rights of others\n• Violate privacy rights of individuals\n• Contain malware, viruses, or harmful code\n• Include spam or deceptive promotional content\n• Impersonate another person or organization\n\n4.3 Content Removal\nWe reserve the right to remove or restrict any content that violates these Terms or may harm users or the platform.\nRepeated violations may result in suspension or termination of your account.\n\n5. Platform Intellectual Property\nAll intellectual property related to the ViHi platform, including but not limited to:\n• software\n• product design\n• user interface\n• branding and trademarks\n• algorithms and technology\nis owned by Neosenth India Private Limited.\nUsers are granted a limited, non-exclusive, non-transferable license to access and use the platform in accordance with these Terms.\nYou may not copy, distribute, reverse engineer, or exploit any part of the platform without written permission.\n\n6. Payments and Fees\n6.1 Subscription Model\nViHi may operate on a subscription-based pricing model. Pricing and billing terms will be communicated within the platform.\nUnless otherwise stated, subscription fees are non-refundable, except where required by law.\n\n6.2 Payment Processing\nPayments are processed through secure third-party payment providers.\nFor certain services, the platform may facilitate escrow or payment holding until work is completed and approved.\nViHi does not guarantee payment performance or the successful completion of services between users.\n\n6.3 Payment Disputes\nIf a dispute arises regarding payment for services between users, we encourage users to attempt to resolve the issue directly.\nWhere necessary, ViHi may assist with mediation or temporarily hold funds while a dispute is reviewed.\n\n7. User Conduct\nWhen using ViHi, you agree not to:\n• Violate any applicable laws or regulations\n• Impersonate another person or entity\n• Harass, threaten, or abuse other users\n• Send spam or unsolicited communications\n• Upload malicious software or harmful content\n• Attempt to gain unauthorized access to our systems\n• Interfere with platform functionality\n• Scrape, harvest, or collect data from the platform without permission\n• Use bots, automation, or scripts to manipulate the platform\n• Circumvent platform algorithms or security features\n• Create multiple accounts to abuse promotions or services\n\n8. AI Features and Recommendations\nViHi may use automated systems and algorithms to recommend Talent or opportunities based on profile data and platform activity.\nThese recommendations are provided for convenience and do not guarantee outcomes, accuracy, or hiring decisions.\n\n9. Dispute Resolution\n9.1 Disputes Between Users\nViHi is not responsible for disputes between Talent and Hirers.\nUsers are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations.\nIf unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India).\nThe seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.\n\n10. Disclaimers\nThe Service is provided “as is” and “as available.”\nTo the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\nWe do not guarantee:\n• the quality or accuracy of user content\n• the performance or reliability of Talent or Hirers\n• uninterrupted or error-free platform operation\n• results from AI-powered matching or recommendations\n\n11. Limitation of Liability\nTo the maximum extent permitted by law, Neosenth shall not be liable for any indirect, incidental, special, consequential, or punitive damages.\n\n12. Indemnification\nYou agree to indemnify and hold harmless Neosenth India Private Limited, its directors, employees, and affiliates from any claims, damages, liabilities, or expenses arising from:\n• your use of the platform\n• your violation of these Terms\n• infringement of any third-party rights\n• disputes between you and other users\n\n13. Account Suspension and Termination\nWe may suspend or terminate your account if:\n• you violate these Terms\n• your activity poses risk to other users or the platform\n• required by law or regulatory authorities\nUpon termination:\n• your access to the platform will cease\n• your content may be removed\n• outstanding disputes or payments may be held until resolved\nUsers may also delete their account through account settings.\n\n14. Force Majeure\nWe are not responsible for delays or failures in service caused by events beyond our reasonable control, including natural disasters, internet outages, or government actions.\n\n15. Governing Law\nThese Terms shall be governed by and interpreted in accordance with the laws of India.\n\n16. Survival\nThe following provisions shall survive termination of this Agreement:\n• Intellectual Property\n• Limitation of Liability\n• Indemnification\n• Dispute Resolution\n• Governing Law\n\n17. Contact Us\nIf you have questions about these Terms, please contact us at:\nGeneral Support\nhello@neosenth.com';
 }
