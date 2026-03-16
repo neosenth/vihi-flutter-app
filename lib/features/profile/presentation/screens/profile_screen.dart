@@ -1008,7 +1008,7 @@ class _ProfileReviewsStrip extends StatefulWidget {
 }
 
 class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
-  final PageController _pageController = PageController(viewportFraction: 0.8);
+  final PageController _pageController = PageController(viewportFraction: 0.9);
   int _currentPage = 0;
 
   final List<_Review> _mockReviews = const [
@@ -1052,7 +1052,7 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
           Row(
             children: [
               Text(
-                l10n.ratingsAndReviews,
+                l10n.customerReviews,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontFamily: 'Nunito Sans',
                   fontSize: 18,
@@ -1084,7 +1084,7 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(
-            height: 140,
+            height: 120,
             child: PageView.builder(
               controller: _pageController,
               itemCount: _mockReviews.length,
@@ -1152,13 +1152,14 @@ class _ReviewCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.15),
-            offset: Offset(0, 1),
-            blurRadius: 3,
+            color: Color.fromRGBO(0, 0, 0, 0.12),
+            offset: Offset(0, 2),
+            blurRadius: 8,
+            spreadRadius: 1,
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1191,14 +1192,36 @@ class _ReviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      review.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Poppins',
-                        color: Color(0xFF212529),
-                        height: 1.5,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            review.name,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Poppins',
+                              color: Color(0xFF212529),
+                              height: 1.5,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(5, (index) {
+                            return const Padding(
+                              padding: EdgeInsets.only(left: 2),
+                              child: Icon(
+                                Icons.star_rounded,
+                                size: 14,
+                                color: Color(0xFFF6B11E),
+                              ),
+                            );
+                          }),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

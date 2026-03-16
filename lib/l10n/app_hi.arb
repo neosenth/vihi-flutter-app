@@ -343,6 +343,8 @@
   "reportProblemUploadProofLabel": "प्रूफ अपलोड करें",
   "reportProblemUploadButtonTitle": "इमेज या वीडियो जोड़ें",
   "reportProblemUploadButtonSubtitle": "अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)",
-  "reportProblemSubmitButton": "सबमिट"
+  "reportProblemSubmitButton": "सबमिट",
+
+  "customerReviews": "कस्टमर रिव्यू"
 
 }

@@ -1834,6 +1834,12 @@ abstract class AppLocalizations {
   /// **'Submit'**
   String get reportProblemSubmitButton;
 
+  /// No description provided for @customerReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer reviews'**
+  String get customerReviews;
+
   /// No description provided for @termsOfServiceFullText.
   ///
   /// In en, this message translates to:
