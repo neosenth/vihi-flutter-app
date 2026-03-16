@@ -11,6 +11,7 @@ import '../../../../core/router/app_router.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
@@ -41,6 +42,7 @@ import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_input_widgets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/dialogs/cancel_job_bottom_sheet.dart';
+import '../widgets/job_ribbon.dart';
 import '../widgets/dialogs/happy_code_dialog.dart';
 import '../widgets/dialogs/hire_dialog.dart';
 import '../widgets/dialogs/job_details_dialog.dart';
@@ -55,6 +57,7 @@ import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
+import '../providers/chat_job_ribbon_provider.dart';
 import '../providers/chat_providers.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
@@ -70,6 +73,8 @@ import '../../../../core/network/media_token_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../profile/presentation/providers/user_job_done_videos_list_provider.dart';
+import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final String? userName;
@@ -253,6 +258,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final bool _isJobSeeker = false;
   bool _isJobCompleted = false;
   bool _isPickerOpen = false;
+
+  /// Index for job ribbon carousel when multiple items.
+  int _ribbonIndex = 0;
 
   /// True while one or more media uploads are in progress.
   bool _isSendingMedia = false;
@@ -2074,27 +2082,70 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  void _showJobDetailsDialog() {
+  void _showJobDetailsDialog([jobv1.ChatJobRibbonItem? ribbonItem]) {
+    final item = ribbonItem;
+    final isJobCompleted = item != null
+        ? item.statusLabel.contains('Completed')
+        : _isJobCompleted;
+    final jobInProgress = item != null
+        ? item.statusLabel.contains('progress')
+        : _jobInProgress;
+    final isHired = item != null
+        ? item.statusLabel.contains('start pending') ||
+            item.statusLabel.contains('progress')
+        : _isHired;
+    final isJobSeeker = item != null ? !item.isPoster : _isJobSeeker;
+    final jobId = item?.jobId ?? widget.jobId;
+
+    final hasValidJobContext =
+        jobId != null && jobId.trim().isNotEmpty;
+    final hasValidBidContext =
+        (item?.bidId ?? '').trim().isNotEmpty;
     showDialog(
       context: context,
       builder: (context) => JobDetailsDialog(
-        isJobCompleted: _isJobCompleted,
-        jobInProgress: _jobInProgress,
-        isHired: _isHired,
-        isJobSeeker: _isJobSeeker,
-        onCancelJob: _showCancelJobBottomSheet,
-        onReject: () => Navigator.pop(context),
+        isJobCompleted: isJobCompleted,
+        jobInProgress: jobInProgress,
+        isHired: isHired,
+        isJobSeeker: isJobSeeker,
+        ribbonItem: item,
+        hasValidJobContext: hasValidJobContext,
+        hasValidBidContext: hasValidBidContext,
+        conversationId: _effectiveConversationId,
+        onCancelJob: () => _showCancelJobBottomSheet(jobId),
+        onReject: () {
+          Navigator.pop(context);
+          if (item != null) _rejectBid(item.bidId);
+        },
         onStart: () {
-          if (_isJobSeeker) {
+          Navigator.pop(context);
+          if (isJobSeeker) {
             setState(() => _jobInProgress = true);
-          } else if (_isHired) {
+          } else if (isHired) {
             _showVerificationDialog();
           }
         },
-        onHire: _showHireDialog,
-        onMarkAsDone: _showHappyCodeDialog,
+        onHire: () {
+          Navigator.pop(context);
+          _showHireDialog(item?.bidId);
+        },
+        onMarkAsDone: () {
+          Navigator.pop(context);
+          _showHappyCodeDialog(jobId ?? '');
+        },
       ),
     );
+  }
+
+  void _rejectBid(String bidId) async {
+    final result = await ref.read(jobRepositoryProvider).rejectBid(bidId: bidId);
+    if (!mounted) return;
+    if (result.isSuccess) {
+      ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
+      AppSnackbar.show(context, message: 'Bid rejected');
+    } else {
+      AppSnackbar.show(context, message: result.error ?? 'Failed to reject bid');
+    }
   }
 
   void _showVerificationDialog() {
@@ -2129,13 +2180,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showHireDialog() {
+  void _showHireDialog([String? bidId]) {
+    final rootContext = context;
     showDialog(
       context: context,
       builder: (context) => HireDialog(
         engineerName: _engineerName,
-        onHiringConfirmed: (confirmed) {
-          if (confirmed) {
+        onHiringConfirmed: (confirmed) async {
+          if (confirmed && bidId != null && bidId.isNotEmpty) {
+            final result = await ref
+                .read(jobRepositoryProvider)
+                .hireBidder(bidId: bidId);
+            if (!mounted) return;
+            if (!rootContext.mounted) return;
+            if (result.isSuccess) {
+              ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
+              ref.invalidate(jobDetailProvider(result.data!.job.id));
+              ref.invalidate(jobBidsProvider(result.data!.job.id));
+              ref.invalidate(myBidsProvider);
+              ref.invalidate(bidQuotaProvider);
+              setState(() {
+                _isHired = true;
+                _messages.add(
+                  ChatMessage(
+                    text: 'Hired 🎉',
+                    isMe: false,
+                    time: DateTime.now(),
+                    type: MessageType.hired,
+                  ),
+                );
+              });
+              _scrollToBottom();
+            } else {
+              AppSnackbar.show(
+                rootContext,
+                message: result.error ?? 'Failed to hire',
+              );
+            }
+          } else if (confirmed) {
             setState(() {
               _isHired = true;
               _messages.add(
@@ -2154,17 +2236,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showHappyCodeDialog() {
+  void _showHappyCodeDialog([String? jobId]) {
     final rootContext = context;
+    final effectiveJobId = jobId ?? widget.jobId;
     showDialog(
       context: context,
       builder: (_) => HappyCodeDialog(
         onSuccess: () async {
-          final jobId = widget.jobId;
-          if (jobId != null && jobId.isNotEmpty) {
+          final jid = effectiveJobId;
+          if (jid != null && jid.isNotEmpty) {
             final result = await ref
                 .read(jobRepositoryProvider)
-                .completeJob(jobId);
+                .completeJob(jid);
             if (!mounted) return;
             if (!rootContext.mounted) return;
             if (!result.isSuccess) {
@@ -2175,8 +2258,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               );
               return;
             }
-            ref.invalidate(jobDetailProvider(jobId));
-            ref.invalidate(jobBidsProvider(jobId));
+            final jobResult = ref.read(jobDetailProvider(jid)).value;
+            final job = jobResult?.data?.job;
+            if (job != null) {
+              if (job.posterId.isNotEmpty) {
+                ref.invalidate(userJobPostedVideosListProvider(job.posterId));
+              }
+              if (job.hiredUserId.isNotEmpty) {
+                ref.invalidate(userJobDoneVideosListProvider(job.hiredUserId));
+              }
+            }
+            ref.invalidate(jobDetailProvider(jid));
+            ref.invalidate(jobBidsProvider(jid));
+            ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
             ref.invalidate(myBidsProvider);
             ref.invalidate(bidQuotaProvider);
           }
@@ -2193,19 +2287,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             );
           });
           _scrollToBottom();
-          _showRatingDialog();
+          _showRatingDialog(jid);
         },
       ),
     );
   }
 
-  void _showRatingDialog() {
+  void _showRatingDialog([String? jobId]) {
     showDialog(
       context: context,
       builder: (context) => RatingDialog(
         engineerName: _engineerName,
         onSubmit: (rating, review, attachments) async {
           await _submitJobRating(
+            jobId: jobId ?? widget.jobId,
             rating: rating,
             review: review,
             attachments: attachments,
@@ -2216,12 +2311,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _submitJobRating({
+    String? jobId,
     required int rating,
     required String review,
     required List<XFile> attachments,
   }) async {
-    final jobId = widget.jobId;
-    if (jobId == null || jobId.isEmpty) {
+    final jid = jobId ?? widget.jobId;
+    if (jid == null || jid.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No job context found for rating')),
       );
@@ -2269,7 +2365,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final result = await ref
         .read(jobRepositoryProvider)
         .submitRating(
-          jobId: jobId,
+          jobId: jid,
           score: rating,
           reviewText: review,
           photoUrls: photoUrls,
@@ -2341,24 +2437,41 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showCancelJobBottomSheet() {
+  void _showCancelJobBottomSheet([String? jobId]) {
     final rootContext = context;
+    final effectiveJobId = jobId ?? widget.jobId;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => CancelJobBottomSheet(
         onCancelJob: (reason) {
-          final jobId = widget.jobId;
-          if (jobId != null && jobId.isNotEmpty) {
+          final jid = effectiveJobId;
+          if (jid != null && jid.isNotEmpty) {
             ref
                 .read(jobRepositoryProvider)
-                .cancelHiring(jobId, reason: reason)
+                .cancelHiring(jid, reason: reason)
                 .then((result) {
                   if (!mounted) return;
                   if (!rootContext.mounted) return;
-                  ref.invalidate(jobDetailProvider(jobId));
-                  ref.invalidate(jobBidsProvider(jobId));
+                  if (result.isSuccess) {
+                    final jobResult =
+                        ref.read(jobDetailProvider(jid)).value;
+                    final job = jobResult?.data?.job;
+                    if (job != null && job.posterId.isNotEmpty) {
+                      ref.invalidate(
+                        userJobPostedVideosListProvider(job.posterId),
+                      );
+                    }
+                    if (job != null && job.hiredUserId.isNotEmpty) {
+                      ref.invalidate(
+                        userJobDoneVideosListProvider(job.hiredUserId),
+                      );
+                    }
+                  }
+                  ref.invalidate(jobDetailProvider(jid));
+                  ref.invalidate(jobBidsProvider(jid));
+                  ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
                   ref.invalidate(myBidsProvider);
                   ref.invalidate(bidQuotaProvider);
                   setState(() => _isHired = false);
@@ -2370,8 +2483,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   );
                 });
           } else {
-            setState(() => _isHired = false);
-            AppSnackbar.show(rootContext, message: 'Job cancelled successfully');
+            AppSnackbar.show(
+              rootContext,
+              message: 'Unable to cancel: no job context',
+            );
           }
         },
       ),
@@ -2388,22 +2503,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _showBlockDialog() {
+    final blockContext = context;
     BlockDialog.show(
-      context,
+      blockContext,
       onBlock: () {
         final otherId = widget.otherUserId?.trim();
         if (otherId == null || otherId.isEmpty) {
-          AppSnackbar.show(context, message: 'Unable to block user');
+          AppSnackbar.show(blockContext, message: 'Unable to block user');
           return;
         }
         ref
             .read(profileRepositoryProvider)
             .blockUser(otherId)
             .then((result) {
+          if (!blockContext.mounted) return;
           ref.read(inboxStateNotifierProvider.notifier).refresh();
-          context.pop(); // Go back from chat
+          blockContext.pop(); // Go back from chat
           AppSnackbar.show(
-            context,
+            blockContext,
             message: result.isSuccess
                 ? 'User blocked'
                 : (result.error ?? 'Failed to block user'),
@@ -2746,15 +2863,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
                 ),
-              // Sink repair ribbon / Chat banner temporarily disabled.
-              // if (hasMessages)
-              //   ChatBanner(
-              //     isJobCompleted: _isJobCompleted,
-              //     jobInProgress: _jobInProgress,
-              //     isHired: _isHired,
-              //     onViewDetails: _showJobDetailsDialog,
-              //   ),
-
+              Consumer(
+                builder: (context, ref, _) {
+                  final cid = _effectiveConversationId;
+                  final ribbonAsync = ref.watch(chatJobRibbonProvider(cid));
+                  return ribbonAsync.when(
+                    data: (items) {
+                      if (items.isEmpty) return const SizedBox.shrink();
+                      return JobRibbon(
+                        items: items,
+                        currentIndex: _ribbonIndex,
+                        onIndexChanged: (i) =>
+                            setState(() => _ribbonIndex = i),
+                        onViewDetails: (item) => _showJobDetailsDialog(item),
+                      );
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (err, stack) => const SizedBox.shrink(),
+                  );
+                },
+              ),
               Expanded(
                 child: Stack(
                   children: [

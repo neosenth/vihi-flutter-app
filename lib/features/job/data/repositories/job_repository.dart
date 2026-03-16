@@ -280,6 +280,22 @@ class JobRepository {
     }
   }
 
+  Future<JobResult<jobv1.ListActiveJobsForConversationResponse>>
+      listActiveJobsForConversation(String conversationId) async {
+    try {
+      final response = await _client.listActiveJobsForConversation(
+        jobv1.ListActiveJobsForConversationRequest(
+          conversationId: conversationId,
+        ),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
   Future<JobResult<jobv1.ListMyPostedJobsResponse>> listMyPostedJobs({
     String? statusFilter,
     int page = 1,

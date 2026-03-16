@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 
-class RemoveFollowerBottomSheet extends StatelessWidget {
+/// Callback for remove/unfollow action. Can be sync or async (e.g. call API).
+typedef OnRemoveCallback = FutureOr<void> Function();
+
+class RemoveFollowerBottomSheet extends StatefulWidget {
   const RemoveFollowerBottomSheet({
     super.key,
     required this.username,
@@ -15,7 +22,7 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
   final String username;
   final String displayName;
   final String? avatarUrl;
-  final VoidCallback onRemove;
+  final OnRemoveCallback onRemove;
   final bool isFollowing;
 
   static Future<bool?> show(
@@ -23,7 +30,7 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
     required String username,
     required String displayName,
     String? avatarUrl,
-    required VoidCallback onRemove,
+    required OnRemoveCallback onRemove,
     bool isFollowing = false,
   }) {
     return showModalBottomSheet<bool>(
@@ -43,12 +50,33 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
   }
 
   @override
+  State<RemoveFollowerBottomSheet> createState() =>
+      _RemoveFollowerBottomSheetState();
+}
+
+class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
+  bool _loading = false;
+
+  Future<void> _handleTap() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      final result = widget.onRemove();
+      if (result is Future) await result;
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final title = isFollowing ? 'Unfollow?' : 'Remove Follower?';
-    final message = isFollowing
-        ? 'Are you sure you want to unfollow $username?'
-        : 'Are you sure you want $username to be removed from your followers?';
-    final buttonText = isFollowing ? 'Unfollow' : 'Remove';
+    final title = widget.isFollowing ? 'Unfollow?' : 'Remove Follower?';
+    final message = widget.isFollowing
+        ? 'Are you sure you want to unfollow ${widget.username}?'
+        : 'Are you sure you want ${widget.username} to be removed from your followers?';
+    final buttonText = widget.isFollowing ? 'Unfollow' : 'Remove';
 
     return Container(
       decoration: const BoxDecoration(
@@ -87,27 +115,36 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: const Color(0xFFE0E0E0),
-                        image: avatarUrl != null && avatarUrl!.isNotEmpty
-                            ? DecorationImage(
-                                image: NetworkImage(avatarUrl!),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
+                        image: () {
+                          final url = SafeUrl.sanitizeNetworkUrl(
+                            widget.avatarUrl,
+                          );
+                          return url != null
+                              ? DecorationImage(
+                                  image: VihiImage.provider(url),
+                                  fit: BoxFit.cover,
+                                )
+                              : null;
+                        }(),
                       ),
-                      child: avatarUrl == null || avatarUrl!.isEmpty
-                          ? Center(
-                              child: Text(
-                                displayName.isNotEmpty
-                                    ? displayName[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            )
-                          : null,
+                      child: () {
+                        final url = SafeUrl.sanitizeNetworkUrl(
+                          widget.avatarUrl,
+                        );
+                        if (url != null) return null;
+                        return Center(
+                          child: Text(
+                            widget.displayName.isNotEmpty
+                                ? widget.displayName[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        );
+                      }(),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -151,23 +188,29 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context, true);
-                      onRemove();
-                    },
+                    onTap: _loading ? null : _handleTap,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        buttonText,
-                        style: const TextStyle(
-                          color: Color(0xFFDC3545),
-                          fontSize: 16,
-                          fontFamily: 'Nunito Sans',
-                          fontWeight: FontWeight.w600,
-                          height: 1.5,
-                          letterSpacing: 0.32,
-                        ),
-                      ),
+                      child: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFDC3545),
+                              ),
+                            )
+                          : Text(
+                              buttonText,
+                              style: const TextStyle(
+                                color: Color(0xFFDC3545),
+                                fontSize: 16,
+                                fontFamily: 'Nunito Sans',
+                                fontWeight: FontWeight.w600,
+                                height: 1.5,
+                                letterSpacing: 0.32,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -194,3 +237,4 @@ class RemoveFollowerBottomSheet extends StatelessWidget {
     );
   }
 }
+

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 
 /// Fetches the list of users who follow [userId] (followers).
@@ -24,3 +25,19 @@ final followingProvider = FutureProvider.autoDispose
       if (!result.isSuccess || result.data == null) return [];
       return result.data!.following;
     });
+
+/// Whether the current user follows [viewedUserId]. Used to show correct
+/// follow button state on viewer profile (e.g. "Following" if already following).
+final doesCurrentUserFollowProvider = Provider.family<bool, String>(
+  (ref, viewedUserId) {
+    final currentUserId =
+        ref.watch(authStateProvider).value?.user?.id ?? '';
+    if (currentUserId.isEmpty || viewedUserId.isEmpty) return false;
+    final followingAsync = ref.watch(followingProvider(currentUserId));
+    return followingAsync.when(
+      data: (list) => list.any((u) => u.id == viewedUserId),
+      loading: () => false,
+      error: (_, __) => false,
+    );
+  },
+);

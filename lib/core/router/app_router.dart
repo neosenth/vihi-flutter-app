@@ -10,6 +10,8 @@ import 'package:camera/camera.dart';
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
 import '../../shared/widgets/bottom_nav_bar.dart';
+import '../../shared/widgets/offline_banner.dart';
+import '../network/network_recovery_notifier.dart';
 import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
@@ -39,7 +41,12 @@ import '../../features/profile/presentation/screens/job_history_screen.dart';
 import '../../features/profile/presentation/screens/bid_history_screen.dart';
 import '../../features/job/presentation/screens/job_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
+import '../../features/profile/presentation/providers/user_feed_videos_provider.dart'
+    show ProfileFeedType;
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
+import '../../features/profile/presentation/screens/profile_saved_video_player_screen.dart';
+import '../../features/profile/presentation/screens/profile_jobs_posted_video_player_screen.dart';
+import '../../features/profile/presentation/screens/profile_jobs_done_video_player_screen.dart';
 import '../../features/profile/presentation/screens/followers_following_screen.dart';
 import '../../features/profile/presentation/screens/help_and_support_screen.dart';
 import '../../features/profile/presentation/screens/contact_support_screen.dart';
@@ -208,6 +215,62 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
       return path.substring(0, path.length - 1);
     }
     return path;
+  }
+}
+
+/// Main shell with optional offline banner. Uses [networkRecoveryServiceProvider]
+/// to show [OfflineBanner] when connectivity is lost.
+class _MainShellWithBanner extends ConsumerWidget {
+  const _MainShellWithBanner({
+    required this.navigationShell,
+    required this.barIndex,
+    required this.lifecycleCoordinator,
+    required this.onTabTap,
+  });
+
+  final Widget navigationShell;
+  final int barIndex;
+  final PlaybackLifecycleCoordinator lifecycleCoordinator;
+  final void Function(int) onTabTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final networkRecovery = ref.watch(networkRecoveryServiceProvider);
+    return ValueListenableBuilder<bool>(
+      valueListenable: networkRecovery.isOfflineNotifier,
+      builder: (context, isOffline, _) {
+        return _ShellBackHandler(
+          child: _FeedVisibilityPauseController(
+            lifecycleCoordinator: lifecycleCoordinator,
+            child: ValueListenableBuilder<int>(
+              valueListenable: ShellPathHolder.currentBranchIndex,
+              builder: (_, index, child) {
+                return ShellBranchIndexScope(
+                  currentIndex: index,
+                  child: child!,
+                );
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isOffline) const OfflineBanner(),
+                  Expanded(
+                    child: Scaffold(
+                      body: navigationShell,
+                      bottomNavigationBar: BottomNavBar(
+                        currentIndex: barIndex,
+                        useLightStyle: barIndex != 0,
+                        onTabTap: onTabTap,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -414,31 +477,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
           // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
-          return _ShellBackHandler(
-            child: _FeedVisibilityPauseController(
-              lifecycleCoordinator: playbackLifecycleCoordinator,
-              child: ValueListenableBuilder<int>(
-                valueListenable: ShellPathHolder.currentBranchIndex,
-                builder: (_, index, child) {
-                  return ShellBranchIndexScope(
-                    currentIndex: index,
-                    child: child!,
-                  );
-                },
-                child: Scaffold(
-                  body: navigationShell,
-                  bottomNavigationBar: BottomNavBar(
-                    currentIndex: barIndex,
-                    useLightStyle: barIndex != 0,
-                    onTabTap: (navIndex) {
-                      final branch = navIndex <= 1 ? navIndex : navIndex - 1;
-                      ShellPathHolder.currentBranchIndex.value = branch;
-                      navigationShell.goBranch(branch);
-                    },
-                  ),
-                ),
-              ),
-            ),
+          return _MainShellWithBanner(
+            navigationShell: navigationShell,
+            barIndex: barIndex,
+            lifecycleCoordinator: playbackLifecycleCoordinator,
+            onTabTap: (navIndex) {
+              final branch = navIndex <= 1 ? navIndex : navIndex - 1;
+              ShellPathHolder.currentBranchIndex.value = branch;
+              navigationShell.goBranch(branch);
+            },
           );
         },
         branches: [
@@ -522,7 +569,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const JobHistoryScreen(),
+          child: JobHistoryScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -647,7 +696,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const RatingsReviewsScreen(),
+          child: RatingsReviewsScreen(
+            returnTo: state.extra as String?,
+          ),
         ),
       ),
       GoRoute(
@@ -668,10 +719,63 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final extra = state.extra as Map<String, dynamic>?;
           final initialIndex = extra?['initialIndex'] as int? ?? 0;
           final username = extra?['username'] as String? ?? '';
+          final feedType = extra?['feedType'];
           return buildSlideTransition(
             context: context,
             state: state,
             child: ProfileVideoPlayerScreen(
+              userId: userId,
+              initialIndex: initialIndex,
+              username: username,
+              feedType: feedType is ProfileFeedType ? feedType : null,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.savedVideosPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final initialIndex = extra?['initialIndex'] as int? ?? 0;
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileSavedVideoPlayerScreen(initialIndex: initialIndex),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.jobsPostedVideosPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? '';
+          final extra = state.extra as Map<String, dynamic>?;
+          final initialIndex = extra?['initialIndex'] as int? ?? 0;
+          final username = extra?['username'] as String? ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileJobsPostedVideoPlayerScreen(
+              creatorId: userId,
+              initialIndex: initialIndex,
+              username: username,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.jobsDoneVideosPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'] ?? '';
+          final extra = state.extra as Map<String, dynamic>?;
+          final initialIndex = extra?['initialIndex'] as int? ?? 0;
+          final username = extra?['username'] as String? ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ProfileJobsDoneVideoPlayerScreen(
               userId: userId,
               initialIndex: initialIndex,
               username: username,

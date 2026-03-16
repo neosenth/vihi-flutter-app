@@ -475,6 +475,17 @@ class AndroidMedia3ExportEngine(
                 disableColorEffects = false
             ),
             ExportStrategy(
+                id = "$label-patient",
+                videoMime = mimePrimary,
+                width = width,
+                height = height,
+                frameRate = firstFps,
+                bitrate = exportConfig.bitrate,
+                timeoutMs = exportConfig.segmentStallTimeoutMs * 6,
+                disableOverlay = false,
+                disableColorEffects = false
+            ),
+            ExportStrategy(
                 id = "$label-compat",
                 videoMime = mimePrimary,
                 width = width,
@@ -524,6 +535,7 @@ class AndroidMedia3ExportEngine(
             lower.contains("timeout") || lower.contains("timed out") -> "transformer_timeout"
             lower.contains("c2.qti") -> "vendor_qti_codec_failure"
             lower.contains("unsupported") -> "codec_unsupported"
+            lower.contains("asset") || lower.contains("loader") -> "asset_loader_error"
             else -> "codec_generic_failure"
         }
     }

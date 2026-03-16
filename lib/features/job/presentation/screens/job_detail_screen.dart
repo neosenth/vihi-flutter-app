@@ -5,8 +5,11 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../feed/domain/feed_video.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../data/repositories/job_repository.dart';
 import '../providers/job_providers.dart';
 import '../widgets/place_bid_bottom_sheet.dart';
@@ -53,11 +56,68 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           final isPoster = auth?.user?.id == job.posterId;
           final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
 
+          final videoId = (job.videoId).trim();
+          final thumbAsync = videoId.isNotEmpty
+              ? ref.watch(singleVideoForShareProvider(videoId))
+              : const AsyncValue.data(<FeedVideo>[]);
+          final thumbnailUrl = thumbAsync.maybeWhen(
+            data: (List<FeedVideo> videos) {
+              if (videos.isEmpty) return null;
+              final u = videos.first.thumbnailUrl;
+              return (u != null && u.isNotEmpty)
+                  ? SafeUrl.sanitizeNetworkUrl(u)
+                  : null;
+            },
+            orElse: () => null,
+          );
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (videoId.isNotEmpty) ...[
+                  GestureDetector(
+                    onTap: () => context.push(
+                      AppRoutes.chatSharedVideoFeedWith(videoId),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        height: 200,
+                        width: double.infinity,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (thumbnailUrl != null)
+                              VihiImage(
+                                url: thumbnailUrl,
+                                fit: BoxFit.cover,
+                                errorWidget: (context, url, error) => _videoPlaceholder(),
+                              )
+                            else
+                              _videoPlaceholder(),
+                            Center(
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.5),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Iconsax.play,
+                                  color: Colors.white,
+                                  size: 32,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 Text(
                   job.title,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -204,6 +264,15 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
   String _formatStatus(String name) {
     if (name.isEmpty) return '';
     return name.replaceFirst('JOB_STATUS_', '').toLowerCase();
+  }
+
+  Widget _videoPlaceholder() {
+    return Container(
+      color: const Color(0xFFE9ECEF),
+      child: const Center(
+        child: Icon(Iconsax.video, color: Colors.white54, size: 48),
+      ),
+    );
   }
 
   Future<void> _acceptBid(String bidId) async {

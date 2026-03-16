@@ -69,7 +69,7 @@ class NativeExportConfig {
         segmentStallTimeoutMs = 12000,
         removeAudio = false;
 
-  /// 480x854, 1.5 Mbps, 24 fps, 2x speed, no audio — for AI analysis upload.
+  /// 480x854, 1.5 Mbps, 24 fps, 2x speed — for AI analysis upload.
   const NativeExportConfig.aiPreview()
       : outputWidth = 480,
         outputHeight = 854,
@@ -77,7 +77,15 @@ class NativeExportConfig {
         frameRate = 24,
         speedMultiplier = 2.0,
         segmentStallTimeoutMs = 12000,
-        removeAudio = true;
+        removeAudio = false;
+
+  /// True when resolution is 1080p or higher (ultra). Used to decide whether
+  /// to apply resolution fallback at call time when export fails.
+  bool get isUltraResolution {
+    final w = outputWidth ?? 0;
+    final h = outputHeight ?? 0;
+    return w >= 1080 || h >= 1920;
+  }
 
   /// Backwards-compatible profile name for the legacy `exportProfile` key.
   /// Returns null when this config doesn't map to a legacy profile.

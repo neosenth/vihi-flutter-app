@@ -7,6 +7,7 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/hls_preload_coordinator.dart';
+import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../data/feed_creator_cache.dart';
 import '../../data/feed_creator_resolver.dart';
@@ -517,11 +518,25 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
   final FeedMode mode;
   bool _bootstrapped = false;
 
+  StreamSubscription<void>? _connectivityRestoredSub;
+
   @override
   FeedFeedState build() {
     if (kDebugMode) {
       debugPrint('[Feed] FeedFeedNotifier.build() mode=${mode.name}');
     }
+    ref.onDispose(() {
+      _connectivityRestoredSub?.cancel();
+    });
+    _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = ref
+        .read(networkRecoveryServiceProvider)
+        .onConnectivityRestored
+        .listen((_) {
+      if (state.error != null) {
+        unawaited(refresh());
+      }
+    });
     if (!_bootstrapped) {
       _bootstrapped = true;
       unawaited(_bootstrap());

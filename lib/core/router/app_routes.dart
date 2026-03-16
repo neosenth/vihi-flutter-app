@@ -89,4 +89,16 @@ class AppRoutes {
   /// Extra: {'initialIndex': int}.
   static const String userVideosPath = '/user/:userId/videos';
   static String userVideosWith(String userId) => '/user/$userId/videos';
+
+  /// Saved videos full-screen player (own profile only). Extra: {'initialIndex': int}.
+  static const String savedVideosPath = '/saved/videos';
+  static const String savedVideos = '/saved/videos';
+
+  /// Jobs posted full-screen player. Extra: {'initialIndex': int, 'username': String}.
+  static const String jobsPostedVideosPath = '/user/:userId/jobsPosted';
+  static String jobsPostedVideosWith(String userId) => '/user/$userId/jobsPosted';
+
+  /// Jobs done full-screen player. Extra: {'initialIndex': int, 'username': String}.
+  static const String jobsDoneVideosPath = '/user/:userId/jobsDone';
+  static String jobsDoneVideosWith(String userId) => '/user/$userId/jobsDone';
 }

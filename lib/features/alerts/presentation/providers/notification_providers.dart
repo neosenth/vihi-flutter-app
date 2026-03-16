@@ -7,6 +7,7 @@ import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
+import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
@@ -66,6 +67,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
   static const int _pageSize = 20;
   static const Duration _unreadRefreshDebounce = Duration(milliseconds: 350);
   StreamSubscription<notif.Notification>? _streamSub;
+  StreamSubscription<void>? _connectivityRestoredSub;
   int _streamRetryCount = 0;
   Timer? _streamRetryTimer;
   Timer? _unreadRefreshTimer;
@@ -77,9 +79,14 @@ class AlertsNotifier extends Notifier<AlertsState> {
   AlertsState build() {
     ref.onDispose(() {
       _streamSub?.cancel();
+      _connectivityRestoredSub?.cancel();
       _streamRetryTimer?.cancel();
       _unreadRefreshTimer?.cancel();
     });
+    _connectivityRestoredSub = ref
+        .read(networkRecoveryServiceProvider)
+        .onConnectivityRestored
+        .listen((_) => _onConnectivityRestored());
     Future.microtask(_bootstrap);
     return const AlertsState(isLoading: true);
   }
@@ -366,6 +373,16 @@ class AlertsNotifier extends Notifier<AlertsState> {
   void onAppResumed() {
     _streamRetryCount = 0;
     _fetchUnreadCount();
+    _startStream();
+  }
+
+  /// Called when connectivity is restored. Immediately reconnect instead of
+  /// waiting for the next backoff.
+  void _onConnectivityRestored() {
+    _streamRetryTimer?.cancel();
+    _streamRetryTimer = null;
+    _streamRetryCount = 0;
+    unawaited(_fetchUnreadCount());
     _startStream();
   }
 

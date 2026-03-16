@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
@@ -56,7 +57,7 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.clock_copy,
                 title: context.l10n.jobHistory,
-                onTap: () => context.push(AppRoutes.jobHistory),
+                onTap: () => context.push(AppRoutes.jobHistory, extra: 'settings'),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
@@ -68,7 +69,7 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.star_copy,
                 title: context.l10n.ratingsAndReviews,
-                onTap: () => context.push(AppRoutes.ratingsReviews),
+                onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'settings'),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
@@ -91,15 +92,17 @@ class SettingsScreen extends ConsumerWidget {
               _SettingsRow(
                 icon: Iconsax.language_circle_copy,
                 title: context.l10n.language,
-                subtitle: 'English',
+                subtitle: getLanguageByCode(
+                  ref.watch(currentLocaleProvider).languageCode,
+                ).name,
                 onTap: () => context.push(AppRoutes.appLanguage),
               ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.location_copy,
-                title: context.l10n.locationSettings,
-                onTap: () => context.push(AppRoutes.location),
-              ),
+              // const Divider(height: 1, color: Color(0xFFDEE2E6)),
+              // _SettingsRow(
+              //   icon: Iconsax.location_copy,
+              //   title: context.l10n.locationSettings,
+              //   onTap: () => context.push(AppRoutes.location),
+              // ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               Consumer(
                 builder: (context, ref, _) {

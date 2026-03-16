@@ -9,6 +9,8 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 
@@ -497,27 +499,36 @@ class _UserSelectableItem extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFFDFE2E8),
                   shape: BoxShape.circle,
-                  image: user.avatarUrl.isNotEmpty
-                      ? DecorationImage(
-                          image: NetworkImage(user.avatarUrl),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
+                  image: () {
+                    final url = SafeUrl.sanitizeNetworkUrl(
+                      user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+                    );
+                    return url != null
+                        ? DecorationImage(
+                            image: VihiImage.provider(url),
+                            fit: BoxFit.cover,
+                          )
+                        : null;
+                  }(),
                 ),
-                child: user.avatarUrl.isEmpty
-                    ? Center(
-                        child: Text(
-                          displayName.isNotEmpty
-                              ? displayName[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      )
-                    : null,
+                child: () {
+                  final url = SafeUrl.sanitizeNetworkUrl(
+                    user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
+                  );
+                  if (url != null) return null;
+                  return Center(
+                    child: Text(
+                      displayName.isNotEmpty
+                          ? displayName[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  );
+                }(),
               ),
               if (isSelected)
                 Positioned(

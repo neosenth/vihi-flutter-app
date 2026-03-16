@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../network/network_recovery_notifier.dart';
 import 'hls_url_resolver.dart';
 
 enum HlsPreloadMode { manifestOnly, manifestAndSegment }
@@ -64,15 +65,21 @@ class HlsPreloadCoordinator {
   HlsPreloadCoordinator({
     http.Client? client,
     Connectivity? connectivity,
+    Stream<void>? onConnectivityRestored,
     this.maxConcurrent = 2,
     this.maxQueue = 64,
     this.maxRecentKeys = 256,
     this.rededupeInterval = const Duration(minutes: 3),
   }) : _client = client ?? http.Client(),
-       _connectivity = connectivity ?? Connectivity();
+       _connectivity = connectivity ?? Connectivity() {
+    _connectivityRestoredSub = onConnectivityRestored?.listen((_) {
+      unawaited(_drain());
+    });
+  }
 
   final http.Client _client;
   final Connectivity _connectivity;
+  StreamSubscription<void>? _connectivityRestoredSub;
   final int maxConcurrent;
   final int maxQueue;
   final int maxRecentKeys;
@@ -101,6 +108,8 @@ class HlsPreloadCoordinator {
   }
 
   Future<void> dispose() async {
+    await _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = null;
     _client.close();
   }
 
@@ -264,7 +273,10 @@ class _PreloadTask {
 }
 
 final hlsPreloadCoordinatorProvider = Provider<HlsPreloadCoordinator>((ref) {
-  final coordinator = HlsPreloadCoordinator();
+  final networkRecovery = ref.watch(networkRecoveryServiceProvider);
+  final coordinator = HlsPreloadCoordinator(
+    onConnectivityRestored: networkRecovery.onConnectivityRestored,
+  );
   ref.onDispose(() {
     unawaited(coordinator.dispose());
   });

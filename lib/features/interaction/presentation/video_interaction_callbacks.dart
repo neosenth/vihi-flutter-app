@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import '../../feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../profile/presentation/providers/user_bookmark_videos_list_provider.dart';
 
 /// Shared callbacks for like, save, share, and comments used by feed and profile.
 /// Call repository and update [VideoInteractionOverridesNotifier] so UI updates without refetch.
@@ -28,13 +29,15 @@ class VideoInteractionCallbacks {
     ShareLinkRepository? shareLinkRepo,
     FeedRepository? feedRepo,
     OnboardingRepository? onboardingRepo,
+    void Function()? onBookmarkChanged,
   }) : _repo = repo,
        _overrides = overrides,
        _queueService = queueService,
        _connectivity = connectivity ?? Connectivity(),
        _shareLinkRepo = shareLinkRepo,
        _feedRepo = feedRepo,
-       _onboardingRepo = onboardingRepo;
+       _onboardingRepo = onboardingRepo,
+       _onBookmarkChanged = onBookmarkChanged;
 
   final InteractionRepository _repo;
   final VideoInteractionOverridesNotifier _overrides;
@@ -43,6 +46,7 @@ class VideoInteractionCallbacks {
   final ShareLinkRepository? _shareLinkRepo;
   final FeedRepository? _feedRepo;
   final OnboardingRepository? _onboardingRepo;
+  final void Function()? _onBookmarkChanged;
 
   /// Toggle like. Updates overrides with new isLiked and likeCount.
   Future<void> onLike(BuildContext context, FeedVideo video) async {
@@ -130,6 +134,8 @@ class VideoInteractionCallbacks {
             ),
           );
         }
+      } else {
+        _onBookmarkChanged?.call();
       }
     } else {
       // 4. Offline: Queue it
@@ -584,5 +590,6 @@ final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((
     shareLinkRepo: shareLinkRepo,
     feedRepo: feedRepo,
     onboardingRepo: onboardingRepo,
+    onBookmarkChanged: () => ref.invalidate(userBookmarkVideosListProvider),
   );
 });

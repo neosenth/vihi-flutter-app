@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
-import '../../../../../core/constants/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class JobDetailsDialog extends StatelessWidget {
+import '../../../../../app.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:intl/intl.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+
+import '../../../../../core/constants/app_colors.dart';
+import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/util/safe_url.dart';
+import '../../../../../shared/widgets/vihi_image.dart';
+import '../../../../feed/domain/feed_video.dart';
+import '../../../../feed/presentation/providers/feed_providers.dart';
+
+class JobDetailsDialog extends ConsumerWidget {
   final bool isJobCompleted;
   final bool jobInProgress;
   final bool isHired;
@@ -12,6 +24,18 @@ class JobDetailsDialog extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onHire;
   final VoidCallback onMarkAsDone;
+
+  /// When provided, uses ribbon data for title, description, location, price, etc.
+  final jobv1.ChatJobRibbonItem? ribbonItem;
+
+  /// When false, hides Cancel Job and Mark as Done (e.g. when jobId is unknown).
+  final bool hasValidJobContext;
+
+  /// When false, hides Reject and Hire (e.g. when bidId is unknown).
+  final bool hasValidBidContext;
+
+  /// When provided, passed to shared video feed for chat context (scroll to other shared videos).
+  final String? conversationId;
 
   const JobDetailsDialog({
     super.key,
@@ -24,10 +48,14 @@ class JobDetailsDialog extends StatelessWidget {
     required this.onStart,
     required this.onHire,
     required this.onMarkAsDone,
+    this.ribbonItem,
+    this.hasValidJobContext = true,
+    this.hasValidBidContext = true,
+    this.conversationId,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: Colors.white,
@@ -56,83 +84,59 @@ class JobDetailsDialog extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Sink Repair Job',
-                      style: TextStyle(
+                      (ribbonItem?.title ?? '').trim().isNotEmpty
+                          ? ribbonItem!.title
+                          : '—',
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.primary,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE53935),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Iconsax.danger_copy,
-                          color: Colors.white,
-                          size: 10,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Urgent',
-                          style: TextStyle(
+                  if (ribbonItem?.isUrgent ?? true) ...[
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE53935),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Iconsax.danger_copy,
                             color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
+                            size: 10,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            context.l10n.jobDetailsUrgent,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 16),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 80,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppColors.primary.withValues(alpha: 0.6),
-                          AppColors.primary.withValues(alpha: 0.3),
-                        ],
-                      ),
-                    ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.24),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Iconsax.play_copy,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                        ),
-                      ],
-                    ),
+                  _JobVideoThumbnail(
+                    videoId: ribbonItem?.videoId ?? '',
+                    conversationId: conversationId,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -150,12 +154,12 @@ class JobDetailsDialog extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 isJobCompleted
-                                    ? 'Job Completed'
+                                    ? context.l10n.jobDetailsJobCompleted
                                     : jobInProgress
-                                    ? 'Job In Progress'
+                                    ? context.l10n.jobDetailsJobInProgress
                                     : isHired
-                                    ? 'Engineer Arriving'
-                                    : 'Job Start Pending',
+                                    ? context.l10n.jobDetailsEngineerArriving
+                                    : context.l10n.jobDetailsJobStartPending,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
@@ -165,9 +169,11 @@ class JobDetailsDialog extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Fix the leak under the kitchen sink and replace the gasket to prevent future water damage.',
-                          style: TextStyle(
+                        Text(
+                          (ribbonItem?.description ?? '').trim().isNotEmpty
+                              ? ribbonItem!.description
+                              : '—',
+                          style: const TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,
                             height: 1.3,
@@ -185,15 +191,24 @@ class JobDetailsDialog extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _buildInfoChip(
-                      Iconsax.location_copy,
-                      'Green Park, New Delhi',
+                    Iconsax.location_copy,
+                    (ribbonItem?.locationName ?? '').trim().isNotEmpty
+                        ? ribbonItem!.locationName
+                        : '—',
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _buildInfoChip(
                       Iconsax.clock_copy,
-                      'Today, 10:00 AM',
+                      ribbonItem?.scheduledTime != null &&
+                              ribbonItem!.scheduledTime > 0
+                          ? DateFormat('MMM d, h:mm a').format(
+                              DateTime.fromMillisecondsSinceEpoch(
+                                ribbonItem!.scheduledTime.toInt(),
+                              ),
+                            )
+                          : '—',
                     ),
                   ),
                 ],
@@ -208,18 +223,18 @@ class JobDetailsDialog extends StatelessWidget {
                   color: const Color(0xFFE8F5E9),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Iconsax.wallet_3_copy,
                       color: AppColors.success,
                       size: 14,
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
-                      '₹1000',
-                      style: TextStyle(
+                      _formatPrice(ribbonItem?.price.toInt() ?? 1000, ribbonItem?.currency ?? 'INR'),
+                      style: const TextStyle(
                         color: AppColors.success,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -230,7 +245,9 @@ class JobDetailsDialog extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               if (!isJobCompleted) ...[
-                if (!jobInProgress && (!isJobSeeker || isHired))
+                if (!jobInProgress &&
+                    (!isJobSeeker || isHired) &&
+                    (isHired ? hasValidJobContext : hasValidBidContext))
                   Row(
                     children: [
                       Expanded(
@@ -253,7 +270,7 @@ class JobDetailsDialog extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           child: Text(
-                            isHired ? 'Cancel Job' : 'Reject',
+                            isHired ? context.l10n.jobDetailsCancelJob : context.l10n.jobDetailsReject,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -269,7 +286,7 @@ class JobDetailsDialog extends StatelessWidget {
                             if (isJobSeeker) {
                               onStart();
                             } else if (isHired) {
-                              onStart(); // This handles _showVerificationDialog in chat screen
+                              onStart();
                             } else {
                               onHire();
                             }
@@ -284,7 +301,7 @@ class JobDetailsDialog extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           child: Text(
-                            isHired ? 'Start' : 'Hire',
+                            isHired ? context.l10n.jobDetailsStart : context.l10n.jobDetailsHire,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -294,7 +311,7 @@ class JobDetailsDialog extends StatelessWidget {
                       ),
                     ],
                   ),
-                if (jobInProgress && isJobSeeker)
+                if (hasValidJobContext && jobInProgress && isJobSeeker)
                   Row(
                     children: [
                       Expanded(
@@ -312,8 +329,8 @@ class JobDetailsDialog extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          child: const Text(
-                            'Cancel Job',
+                          child: Text(
+                            context.l10n.jobDetailsCancelJob,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -337,8 +354,8 @@ class JobDetailsDialog extends StatelessWidget {
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          child: const Text(
-                            'Mark as Done',
+                          child: Text(
+                            context.l10n.jobDetailsMarkAsDone,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -354,6 +371,13 @@ class JobDetailsDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  static String _formatPrice(int pricePaise, String currency) {
+    if (currency.toUpperCase() == 'INR') {
+      return '₹${(pricePaise / 100).toStringAsFixed(0)}';
+    }
+    return '$currency $pricePaise';
   }
 
   Widget _buildInfoChip(IconData icon, String label) {
@@ -381,6 +405,100 @@ class JobDetailsDialog extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Clickable job video thumbnail. On tap opens shared video feed (same as chat shared media).
+class _JobVideoThumbnail extends ConsumerWidget {
+  const _JobVideoThumbnail({
+    required this.videoId,
+    this.conversationId,
+  });
+
+  final String videoId;
+  final String? conversationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasVideo = videoId.trim().isNotEmpty;
+    final thumbAsync = hasVideo
+        ? ref.watch(singleVideoForShareProvider(videoId))
+        : const AsyncValue.data(<FeedVideo>[]);
+    final thumbnailUrl = thumbAsync.maybeWhen(
+      data: (List<FeedVideo> videos) {
+        if (videos.isEmpty) return null;
+        final u = videos.first.thumbnailUrl;
+        return (u != null && u.isNotEmpty)
+            ? SafeUrl.sanitizeNetworkUrl(u)
+            : null;
+      },
+      orElse: () => null,
+    );
+
+    final child = ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: 80,
+        height: 100,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (thumbnailUrl != null)
+              VihiImage(
+                url: thumbnailUrl,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => _placeholder(),
+              )
+            else
+              _placeholder(),
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Iconsax.play_copy,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!hasVideo) return child;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        context.push(
+          AppRoutes.chatSharedVideoFeedWith(
+            videoId,
+            conversationId: conversationId,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary.withValues(alpha: 0.6),
+            AppColors.primary.withValues(alpha: 0.3),
+          ],
+        ),
       ),
     );
   }

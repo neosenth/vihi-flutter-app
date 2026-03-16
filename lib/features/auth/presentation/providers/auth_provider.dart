@@ -190,6 +190,15 @@ class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
         state = state.copyWith(isLoading: false, error: result.error);
         return false;
       }
+    } on GoogleSignInException catch (e) {
+      // User cancelled or Credential Manager failed (e.g. "Account reauth failed")
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        // Don't show error for user cancellation; avoid raw "Account reauth failed" for config issues
+        state = state.copyWith(isLoading: false, error: null);
+        return false;
+      }
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
     } on Exception catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;

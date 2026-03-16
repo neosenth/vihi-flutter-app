@@ -13,14 +13,19 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
+import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../providers/followers_following_provider.dart';
+import '../widgets/profile_jobs_done_grid.dart';
+import '../widgets/profile_jobs_posted_grid.dart';
+import '../widgets/profile_saved_grid.dart';
 import '../widgets/profile_videos_grid.dart';
+import '../widgets/remove_follower_bottom_sheet.dart';
+import '../widgets/report_user_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
 
 String _formatCount(int n) {
@@ -113,8 +118,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (data == null) {
               return _buildViewerErrorContent(context, theme);
             }
-            // Update follow state from API; cache used by toggle for optimistic updates.
-            _followStateCache[viewingUserId] = data.isFollowing;
+            // Merge follow state: cache (from toggle) overrides API so UI updates immediately.
+            _followStateCache[viewingUserId] ??= data.isFollowing;
+            final isFollowing =
+                _followStateCache[viewingUserId] ?? data.isFollowing;
             // Initialize follower count once from cache or API data.
             _viewerFollowersCount ??=
                 _followersCountCache[viewingUserId] ??
@@ -122,10 +129,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 0;
             return _ViewerProfileContent(
               profile: data,
-              isFollowing: data.isFollowing,
+              isFollowing: isFollowing,
               followLoading: _followLoading,
               followersCount: _viewerFollowersCount ?? 0,
-              onToggleFollow: () => _toggleFollow(data.userId, data.isFollowing),
+              onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
             );
           },
         ),
@@ -173,9 +180,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.error ?? context.l10n.errorGeneric),
-        ),
+        SnackBar(content: Text(result.error ?? context.l10n.errorGeneric)),
       );
     }
   }
@@ -324,7 +329,7 @@ class _OwnProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
                     child: _ProfileStat(
                       value: '0',
                       label: context.l10n.profileRatings,
@@ -332,10 +337,14 @@ class _OwnProfileContent extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: AppSpacing.xxl),
-                  _ProfileStat(
-                    value: '0',
-                    label: context.l10n.profileJobsDone,
-                    showStar: false,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    child: _ProfileStat(
+                      value: '0',
+                      label: context.l10n.profileJobsDone,
+                      showStar: false,
+                    ),
                   ),
                 ],
               ),
@@ -455,24 +464,15 @@ class _OwnProfileContent extends StatelessWidget {
                         userId: user.id,
                         username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsPostedGrid(
+                        creatorId: user.id,
+                        username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsDoneGrid(
+                        userId: user.id,
+                        username: user.username,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
+                      const ProfileSavedGrid(),
                     ],
                   ),
                 ),
@@ -548,20 +548,24 @@ class _ViewerProfileContent extends StatelessWidget {
                   CircleAvatar(
                     radius: 40,
                     backgroundColor: const Color(0xFFE0E0E0),
-                    backgroundImage:
-                        profile.avatarUrl != null &&
-                            (profile.avatarUrl as String).isNotEmpty
-                        ? VihiImage.provider(profile.avatarUrl as String)
-                        : null,
-                    child:
-                        (profile.avatarUrl == null ||
-                            (profile.avatarUrl as String).isEmpty)
-                        ? const Icon(
-                            Iconsax.user_copy,
-                            size: 40,
-                            color: Colors.white,
-                          )
-                        : null,
+                    backgroundImage: () {
+                      final url = SafeUrl.sanitizeNetworkUrl(
+                        profile.avatarUrl as String?,
+                      );
+                      return url != null ? VihiImage.provider(url) : null;
+                    }(),
+                    child: () {
+                      final url = SafeUrl.sanitizeNetworkUrl(
+                        profile.avatarUrl as String?,
+                      );
+                      return url == null
+                          ? const Icon(
+                              Iconsax.user_copy,
+                              size: 40,
+                              color: Colors.white,
+                            )
+                          : null;
+                    }(),
                   ),
                   SizedBox(width: AppSpacing.lg),
                   Expanded(
@@ -622,7 +626,7 @@ class _ViewerProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
                     child: _ProfileStat(
                       value: profile.rating ?? '0',
                       label: context.l10n.profileRatings,
@@ -630,10 +634,14 @@ class _ViewerProfileContent extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: AppSpacing.xxl),
-                  _ProfileStat(
-                    value: profile.jobsDone as String,
-                    label: context.l10n.profileJobsDone,
-                    showStar: false,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    child: _ProfileStat(
+                      value: profile.jobsDone as String,
+                      label: context.l10n.profileJobsDone,
+                      showStar: false,
+                    ),
                   ),
                 ],
               ),
@@ -644,7 +652,22 @@ class _ViewerProfileContent extends StatelessWidget {
                     child: SizedBox(
                       height: 34,
                       child: OutlinedButton(
-                        onPressed: followLoading ? null : onToggleFollow,
+                        onPressed: followLoading
+                            ? null
+                            : () {
+                                if (isFollowing) {
+                                  RemoveFollowerBottomSheet.show(
+                                    context,
+                                    username: profile.username,
+                                    displayName: profile.displayName,
+                                    avatarUrl: profile.avatarUrl,
+                                    isFollowing: true,
+                                    onRemove: () {}, // Unfollow API not integrated; sheet only closes.
+                                  );
+                                } else {
+                                  onToggleFollow();
+                                }
+                              },
                         style: OutlinedButton.styleFrom(
                           backgroundColor: const Color(0xFFE9ECEF),
                           side: BorderSide.none,
@@ -755,7 +778,7 @@ class _ViewerProfileContent extends StatelessWidget {
         SizedBox(height: AppSpacing.lg),
         Expanded(
           child: DefaultTabController(
-            length: 4,
+            length: 3,
             child: Column(
               children: [
                 TabBar(
@@ -768,7 +791,6 @@ class _ViewerProfileContent extends StatelessWidget {
                     Tab(text: context.l10n.profileTabVideos),
                     Tab(text: context.l10n.profileTabJobsPosted),
                     Tab(text: context.l10n.profileTabJobsDone),
-                    Tab(text: context.l10n.profileTabSaved),
                   ],
                 ),
                 SizedBox(height: AppSpacing.sm),
@@ -779,22 +801,20 @@ class _ViewerProfileContent extends StatelessWidget {
                         userId: profile.userId as String,
                         username: profile.displayName as String,
                       ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabJobsPosted,
-                          style: theme.textTheme.titleMedium,
-                        ),
+                      ProfileJobsPostedGrid(
+                        creatorId: profile.userId as String,
+                        username: profile.displayName as String,
+                      ),
+                      ProfileJobsDoneGrid(
+                        userId: profile.userId as String,
+                        username: profile.displayName as String,
                       ),
                       Center(
                         child: Text(
-                          context.l10n.profileTabJobsDone,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      Center(
-                        child: Text(
-                          context.l10n.profileTabSaved,
-                          style: theme.textTheme.titleMedium,
+                          'Only visible on your profile',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[600],
+                          ),
                         ),
                       ),
                     ],
@@ -849,10 +869,50 @@ class _ViewerProfileContent extends StatelessWidget {
                     isDestructive: true,
                     onTap: () {
                       Navigator.of(ctx).pop();
-                      ReportDialog.show(
+                      ReportUserBottomSheet.show(
                         context,
-                        onReport: () {
-                          // Integrate report API here when available.
+                        reportedUsername: profile.username.isNotEmpty
+                            ? profile.username
+                            : profile.displayName,
+                        onReport: (reason, otherText) async {
+                          final result = await repo.reportUser(
+                            profile.userId,
+                            reasonCode: reportReasonToCode(reason),
+                            details: otherText,
+                          );
+                          if (!context.mounted) return false;
+                          if (!result.isSuccess) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  result.error ?? context.l10n.errorGeneric,
+                                ),
+                              ),
+                            );
+                            return false;
+                          }
+                          return true;
+                        },
+                        onBlock: () async {
+                          final result =
+                              await repo.blockUser(profile.userId);
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                result.isSuccess
+                                    ? context.l10n.blockUserMessage
+                                    : (result.error ??
+                                        context.l10n.errorGeneric),
+                              ),
+                            ),
+                          );
+
+                          if (result.isSuccess) {
+                            context.pop(); // close report sheet
+                            context.pop(); // leave blocked user's profile
+                          }
                         },
                       );
                     },

@@ -29,6 +29,7 @@ import 'features/chat/presentation/providers/in_app_chat_notification_provider.d
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'shared/providers/auth_state_provider.dart';
 import 'core/network/action_queue_service.dart';
+import 'core/network/network_recovery_notifier.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
   const VihiApp({super.key});
@@ -187,6 +188,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Initialize ActionQueueService to listen for connectivity and sync offline actions.
     ref.watch(actionQueueServiceProvider);
+
+    // Keep NetworkRecoveryService alive so onConnectivityRestored emits when connectivity returns.
+    ref.watch(networkRecoveryServiceProvider);
 
     // Register notification tap handler once (router is ready after first frame)
     if (!_notificationHandlerRegistered) {

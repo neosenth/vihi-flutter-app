@@ -163,6 +163,13 @@ class VideoExportNative {
     return code.isEmpty ? null : code;
   }
 
+  /// Whether the native error suggests a retry (possibly with lower config)
+  /// might succeed. Used for resolution fallback at call time.
+  static bool isRetriableError(String? nativeError) {
+    if (nativeError == null || nativeError.isEmpty) return false;
+    return _isRetriableError(nativeError);
+  }
+
   static bool _isRetriableError(String nativeError) {
     final code = _extractErrorCode(nativeError);
     if (code != null) {
