@@ -75,6 +75,7 @@
   "bid": "ബിഡ്",
   "errorGeneric": "എന്തോ തകരാർ സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.",
   "errorNetwork": "കണക്ഷൻ പിശക്. നിങ്ങളുടെ ഇൻ്റർനെറ്റ് പരിശോധിക്കുക.",
+  "offlineBannerMessage": "നിങ്ങൾ ഓഫ്‌ലൈനിലാണ്. ചില ഫീച്ചറുകൾ പരിമിതമായിരിക്കാം.",
   "errorInvalidOtp": "അസാധുവായ OTP. വീണ്ടും ശ്രമിക്കുക.",
   "pageNotFound": "പേജ് കണ്ടെത്തിയില്ല",
   "phoneNumber": "ഫോൺ നമ്പർ",
@@ -281,5 +282,174 @@
   "jobDetailsReject": "നിരസിക്കുക",
   "jobDetailsStart": "ആരംഭിക്കുക",
   "jobDetailsHire": "നിയമിക്കുക",
-  "jobDetailsMarkAsDone": "പൂർത്തിയായി അടയാളപ്പെടുത്തുക"
+  "jobDetailsMarkAsDone": "പൂർത്തിയായി അടയാളപ്പെടുത്തുക",
+  "jobDetailsAccept": "സ്വീകരിക്കുക",
+  "jobBidUnavailable": "ബിഡ് (ലഭ്യമല്ല)",
+  "jobViewBid": "ബിഡ് കാണുക",
+  "jobBidAction": "ബിഡ്",
+  "selectedDate": "തിരഞ്ഞെടുത്ത തീയതി",
+  "myBidsTitle": "എന്റെ ബിഡുകൾ",
+  "bidsFilterAll": "എല്ലാം",
+  "bidsFilterHired": "ജോലിക്ക് എടുത്തു",
+  "bidsFilterPending": "ബാക്കി ഉണ്ട്",
+  "bidsFilterRejected": "നിരസിച്ചു",
+  "bidsNoBids": "ഇതുവരെ ബിഡുകൾ ഇല്ല.",
+  "bidsCancelConfirmTitle": "ഈ ബിഡ് റദ്ദാക്കണോ?",
+  "bidsCancelConfirmMessage": "നിങ്ങൾക്ക് ഈ ബിഡ് റദ്ദാക്കണമെന്ന് ഉറപ്പാണോ? ഈ പ്രവർത്തനം മാറ്റാൻ കഴിയില്ല.",
+  "bidsKeepBid": "ബിഡ് നിലനിർത്തുക",
+  "bidsConfirmCancel": "റദ്ദാക്കുന്നത് സ്ഥിരീകരിക്കുക",
+  "bidsCancelSuccess": "ബിഡ് വിജയകരമായി റദ്ദാക്കി",
+  "bidsCancelError": "ബിഡ് റദ്ദാക്കുന്നതിൽ പരാജയപ്പെട്ടു",
+  "bidsViewDetails": "വിശദാംശങ്ങൾ കാണുക",
+  "bidsCancelling": "റദ്ദാക്കുന്നു...",
+  "bidsCancelBid": "ബിഡ് റദ്ദാക്കുക",
+  "bidsStatusPending": "ബാക്കി ഉണ്ട്",
+  "bidsStatusAccepted": "സ്വീകരിച്ചു",
+  "bidsStatusRejected": "നിരസിച്ചു",
+  "bidsStatusWithdrawn": "പിൻവലിച്ചു",
+  "bidsStatusHired": "നിയമിക്കപ്പെട്ടു",
+  "bidsStatusUnknown": "അജ്ഞാതം",
+  "bidDetailsYourAmount": "നിങ്ങളുടെ ബിഡ് തുക",
+  "bidDetailsJobDescription": "ജോലി വിവരണം",
+  "bidDetailsSubmittedAt": "{time} മുമ്പ് സമർപ്പിച്ചു",
+  "bidDetailsEmployer": "തൊഴിലുടമ",
+  "bidDetailsRejectedMessage": "ഈ ബിഡ് തിരഞ്ഞെടുക്കപ്പെട്ടില്ല. മറ്റ് ജോലികൾ അന്വേഷിക്കുകയും അപേക്ഷിക്കുന്നത് തുടരുകയും ചെയ്യുക.",
+  "bidDetailsChatWithClient": "ക്ലയന്റുമായി ചാറ്റ് ചെയ്യുക",
+  "jobDetailTitle": "ജോലി",
+  "bidsSectionTitle": "ബിഡുകൾ",
+  "couldNotLoadBids": "ബിഡുകൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല",
+  "bidAcceptedMessage": "ബിഡ് സ്വീകരിച്ചു",
+  "bidRejectedMessage": "ബിഡ് നിരസിച്ചു",
+  "failedToAcceptBid": "ബിഡ് സ്വീകരിക്കുന്നതിൽ പരാജയപ്പെട്ടു",
+  "failedToRejectBid": "ബിഡ് നിരസിക്കുന്നതിൽ പരാജയപ്പെട്ടു",
+  "hiredSuccessMessage": "നിയമിക്കപ്പെട്ടു! നിങ്ങൾക്ക് സംഭാഷണത്തിൽ ചാറ്റ് ചെയ്യാം.",
+  "failedToHire": "നിയമിക്കുന്നതിൽ പരാജയപ്പെട്ടു",
+  "bidderLabel": "ബിഡർ",
+  "chatAction": "ചാറ്റ്",
+  "jobNotFound": "ജോലി കണ്ടെത്താനായില്ല",
+  "jobBidCount": "{count, plural, =1{1 ബിഡ്} other{{count} ബിഡുകൾ}}",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jobPostedByYou": "നിങ്ങൾ ഈ ജോലി പോസ്റ്റ് ചെയ്തിട്ടുണ്ട്. ജോലി വിശദാംശങ്ങളിൽ നിന്ന് ബിഡുകൾ കാണുക.",
+  "jobBiddingClosed": "ഈ ജോലിക്കുള്ള ബിഡ്ഡിംഗ് അവസാനിച്ചു.",
+  "bidsLeftToday": "ഇന്ന് ബാക്കിയുള്ള ബിഡുകൾ: {count}",
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noBidsLeftToday": "നിങ്ങൾക്ക് ഇന്ന് ബിഡുകളൊന്നും ബാക്കിയില്ല. നാളെ വീണ്ടും ശ്രമിക്കുക.",
+  "bidAmountLabel": "തുക (INR)",
+  "bidPitchLabel": "പിച്ച് (ഓപ്ഷണൽ)",
+  "submitBidAction": "ബിഡ് സമർപ്പിക്കുക",
+  "enterValidAmount": "സാധുവായ ഒരു തുക നൽകുക",
+  "pitchTooLong": "പിച്ച് വളരെ വലുതാണ്",
+  "bidQueuedOffline": "ഓൺലൈൻ ആകുമ്പോൾ ബിഡ് സമർപ്പിക്കപ്പെടും",
+  "bidPlacedSuccess": "ബിഡ് വിജയകരമായി സമർപ്പിച്ചു",
+  "bidSourceUnavailable": "ഉറവിട വീഡിയോ ലഭ്യമല്ല. ഈ ജോലിക്ക് ഇനി ബിഡുകൾ സ്വീകരിക്കാൻ കഴിയില്ല.",
+  "bidPlaceError": "ബിഡ് സമർപ്പിക്കുന്നതിൽ പരാജയപ്പെട്ടു",
+  "bidsQuotaUnavailable": "ക്വോട്ട ലഭ്യമല്ല",
+  "bidsTimeJustNow": "ഇപ്പോൾ",
+  "bidsTimeMinsAgo": "{minutes} മിനിറ്റ് മുമ്പ്",
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "bidsTimeHrsAgo": "{hours} മണിക്കൂർ മുമ്പ്",
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "bidsTimeDaysAgo": "{days} ദിവസം മുമ്പ്",
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "bidsLeft": "{left}/{total} ബാക്കിയുണ്ട്",
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "jobLabel": "ജോലി",
+  "bidCountLabel": "{count, plural, =1{1 ബിഡ്} other{{count} ബിഡുകൾ}}",
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moreLabel": "കൂടുതൽ",
+  "lessLabel": "കുറച്ച്",
+  "editPostLabel": "പോസ്റ്റ് എഡിറ്റ് ചെയ്യുക",
+  "deletePostLabel": "നീക്കം ചെയ്യുക",
+  "deleteVideoTitle": "വീഡിയോ നീക്കം ചെയ്യുക",
+  "deleteVideoConfirmation": "നിങ്ങൾക്ക് ഈ വീഡിയോ നീക്കം ചെയ്യണമെന്ന് ഉറപ്പാണോ? ഈ പ്രവർത്തനം മാറ്റാൻ കഴിയില്ല.",
+  "notInterestedInPost": "ഈ പോസ്റ്റിൽ താൽപ്പര്യമില്ല",
+  "reportLabel": "റിപ്പോർട്ട്",
+  "interestedInPost": "ഈ പോസ്റ്റിൽ താൽപ്പര്യമുണ്ട്",
+  "notInterestedInVideo": "എനിക്ക് ഈ വീഡിയോയിൽ താൽപ്പര്യമില്ല",
+  "notInterestedInCreator": "എനിക്ക് @{username}-ൽ താൽപ്പര്യമില്ല",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alreadySeenVideo": "ഞാൻ ഈ വീഡിയോ മുമ്പ് കണ്ടിട്ടുണ്ട്",
+  "otherLabel": "മറ്റുള്ളവ",
+  "notInterestedTitle": "താൽപ്പര്യമില്ല",
+  "reportReasonHateSpeech": "വിദ്വേഷ പ്രസംഗം",
+  "reportReasonViolence": "അക്രമം",
+  "reportReasonNudity": "നഗ്നത",
+  "reportReasonMisinformation": "തെറ്റായ വിവരങ്ങൾ",
+  "reportReasonCopyright": "പകർപ്പവകാശം",
+  "reportReasonSelfHarm": "സ്വയം ഉപദ്രവിക്കൽ",
+  "originalSoundLabel": "ഒറിജിനൽ സൗണ്ട്",
+  "creatorLabel": "സ്രഷ്ടാവ്",
+  "userLabel": "ഉപയോക്താവ്",
+  "searchHint": "തിരയുക",
+  "copyLinkLabel": "ലിങ്ക് കോപ്പി ചെയ്യുക",
+  "whatsappLabel": "വാട്ട്‌സ്ആപ്പ്",
+  "smsLabel": "എസ്എംഎസ്",
+  "facebookLabel": "ഫേസ്ബുക്ക്",
+  "threadsLabel": "ത്രെഡ്‌സ്",
+  "moreShareLabel": "കൂടുതൽ",
+  "linkCopiedMessage": "ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു",
+  "commentsTitle": "കമന്റുകൾ",
+  "noCommentsMessage": "ഇതുവരെ കമന്റുകൾ ഒന്നുമില്ല.",
+  "writeCommentHint": "നിങ്ങൾ ഇതിനെക്കുറിച്ച് എന്ത് ചിന്തിക്കുന്നു?",
+  "replyAction": "മറുപടി നൽകുക",
+  "viewReplies": "{count, plural, =1{1 മറുപടി കാണുക} other{{count} മറുപടികൾ കാണുക}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hideReplies": "മറുപടികൾ മറയ്ക്കുക",
+  "editCommentAction": "കമന്റ് എഡിറ്റ് ചെയ്യുക",
+  "deleteCommentAction": "കമന്റ് ഡിലീറ്റ് ചെയ്യുക",
+  "deleteCommentTitle": "കമന്റ് ഡിലീറ്റ് ചെയ്യണോ?",
+  "deleteCommentConfirmation": "ഈ കമന്റ് നീക്കം ചെയ്യപ്പെടും.",
+  "reportCommentTitle": "കമന്റ് റിപ്പോർട്ട് ചെയ്യുക",
+  "commentReportedMessage": "കമന്റ് റിപ്പോർട്ട് ചെയ്തു. കമ്മ്യൂണിറ്റിയെ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിച്ചതിന് നന്ദി.",
+  "alreadyReportedComment": "നിങ്ങൾ നേരത്തെ തന്നെ ഈ കമന്റ് റിപ്പോർട്ട് ചെയ്തിട്ടുണ്ട്.",
+  "commentTooLongError": "കമന്റ് {max} അക്ഷരങ്ങളിൽ കൂടാൻ പാടില്ല",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "replyingToLabel": "@{username}-ന് മറുപടി നൽകുന്നു",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "editingCommentLabel": "കമന്റ് എഡിറ്റ് ചെയ്യുന്നു"
 }

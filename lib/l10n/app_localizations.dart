@@ -1557,6 +1557,684 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark as Done'**
   String get jobDetailsMarkAsDone;
+
+  /// No description provided for @jobDetailsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get jobDetailsAccept;
+
+  /// No description provided for @jobBidUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'BID (Unavailable)'**
+  String get jobBidUnavailable;
+
+  /// No description provided for @jobViewBid.
+  ///
+  /// In en, this message translates to:
+  /// **'VIEW BID'**
+  String get jobViewBid;
+
+  /// No description provided for @jobBidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'BID'**
+  String get jobBidAction;
+
+  /// No description provided for @selectedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Date'**
+  String get selectedDate;
+
+  /// No description provided for @myBidsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Bids'**
+  String get myBidsTitle;
+
+  /// No description provided for @bidsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get bidsFilterAll;
+
+  /// No description provided for @bidsFilterHired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get bidsFilterHired;
+
+  /// No description provided for @bidsFilterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get bidsFilterPending;
+
+  /// No description provided for @bidsFilterRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get bidsFilterRejected;
+
+  /// No description provided for @bidsNoBids.
+  ///
+  /// In en, this message translates to:
+  /// **'No bids yet.'**
+  String get bidsNoBids;
+
+  /// No description provided for @bidsCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this Bid?'**
+  String get bidsCancelConfirmTitle;
+
+  /// No description provided for @bidsCancelConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this bid? This action cannot be undone.'**
+  String get bidsCancelConfirmMessage;
+
+  /// No description provided for @bidsKeepBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Bid'**
+  String get bidsKeepBid;
+
+  /// No description provided for @bidsConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Cancel'**
+  String get bidsConfirmCancel;
+
+  /// No description provided for @bidsCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid cancelled successfully'**
+  String get bidsCancelSuccess;
+
+  /// No description provided for @bidsCancelError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel bid'**
+  String get bidsCancelError;
+
+  /// No description provided for @bidsViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get bidsViewDetails;
+
+  /// No description provided for @bidsCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling...'**
+  String get bidsCancelling;
+
+  /// No description provided for @bidsCancelBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Bid'**
+  String get bidsCancelBid;
+
+  /// No description provided for @bidsStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING'**
+  String get bidsStatusPending;
+
+  /// No description provided for @bidsStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCEPTED'**
+  String get bidsStatusAccepted;
+
+  /// No description provided for @bidsStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'REJECTED'**
+  String get bidsStatusRejected;
+
+  /// No description provided for @bidsStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'WITHDRAWN'**
+  String get bidsStatusWithdrawn;
+
+  /// No description provided for @bidsStatusHired.
+  ///
+  /// In en, this message translates to:
+  /// **'HIRED'**
+  String get bidsStatusHired;
+
+  /// No description provided for @bidsStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'UNKNOWN'**
+  String get bidsStatusUnknown;
+
+  /// No description provided for @bidDetailsYourAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR BID AMOUNT'**
+  String get bidDetailsYourAmount;
+
+  /// No description provided for @bidDetailsJobDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB DESCRIPTION'**
+  String get bidDetailsJobDescription;
+
+  /// No description provided for @bidDetailsSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {time}'**
+  String bidDetailsSubmittedAt(Object time);
+
+  /// No description provided for @bidDetailsEmployer.
+  ///
+  /// In en, this message translates to:
+  /// **'Employer'**
+  String get bidDetailsEmployer;
+
+  /// No description provided for @bidDetailsRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This bid was not selected. Explore other jobs and keep applying.'**
+  String get bidDetailsRejectedMessage;
+
+  /// No description provided for @bidDetailsChatWithClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Client'**
+  String get bidDetailsChatWithClient;
+
+  /// No description provided for @jobDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobDetailTitle;
+
+  /// No description provided for @bidsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids'**
+  String get bidsSectionTitle;
+
+  /// No description provided for @couldNotLoadBids.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load bids'**
+  String get couldNotLoadBids;
+
+  /// No description provided for @bidAcceptedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid accepted'**
+  String get bidAcceptedMessage;
+
+  /// No description provided for @bidRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid rejected'**
+  String get bidRejectedMessage;
+
+  /// No description provided for @failedToAcceptBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to accept bid'**
+  String get failedToAcceptBid;
+
+  /// No description provided for @failedToRejectBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reject bid'**
+  String get failedToRejectBid;
+
+  /// No description provided for @hiredSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired! You can chat in the conversation.'**
+  String get hiredSuccessMessage;
+
+  /// No description provided for @failedToHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to hire'**
+  String get failedToHire;
+
+  /// No description provided for @bidderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidder'**
+  String get bidderLabel;
+
+  /// No description provided for @chatAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatAction;
+
+  /// No description provided for @jobNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Job not found'**
+  String get jobNotFound;
+
+  /// No description provided for @jobBidCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
+  String jobBidCount(int count);
+
+  /// No description provided for @jobPostedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You posted this job. View bids from the job detail.'**
+  String get jobPostedByYou;
+
+  /// No description provided for @jobBiddingClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding is closed for this job.'**
+  String get jobBiddingClosed;
+
+  /// No description provided for @bidsLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids left today: {count}'**
+  String bidsLeftToday(int count);
+
+  /// No description provided for @noBidsLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no bids left today. Try again tomorrow.'**
+  String get noBidsLeftToday;
+
+  /// No description provided for @bidAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (INR)'**
+  String get bidAmountLabel;
+
+  /// No description provided for @bidPitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch (optional)'**
+  String get bidPitchLabel;
+
+  /// No description provided for @submitBidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit bid'**
+  String get submitBidAction;
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get enterValidAmount;
+
+  /// No description provided for @pitchTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch is too long'**
+  String get pitchTooLong;
+
+  /// No description provided for @bidQueuedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid will be placed when online'**
+  String get bidQueuedOffline;
+
+  /// No description provided for @bidPlacedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid placed successfully'**
+  String get bidPlacedSuccess;
+
+  /// No description provided for @bidSourceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Source video is unavailable. This job can no longer accept bids.'**
+  String get bidSourceUnavailable;
+
+  /// No description provided for @bidPlaceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to place bid'**
+  String get bidPlaceError;
+
+  /// No description provided for @bidsQuotaUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Quota unavailable'**
+  String get bidsQuotaUnavailable;
+
+  /// No description provided for @bidsTimeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get bidsTimeJustNow;
+
+  /// No description provided for @bidsTimeMinsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} mins ago'**
+  String bidsTimeMinsAgo(int minutes);
+
+  /// No description provided for @bidsTimeHrsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hrs ago'**
+  String bidsTimeHrsAgo(int hours);
+
+  /// No description provided for @bidsTimeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String bidsTimeDaysAgo(int days);
+
+  /// No description provided for @bidsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left}/{total} Left'**
+  String bidsLeft(int left, int total);
+
+  /// No description provided for @jobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobLabel;
+
+  /// No description provided for @bidCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
+  String bidCountLabel(int count);
+
+  /// No description provided for @moreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get moreLabel;
+
+  /// No description provided for @lessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'less'**
+  String get lessLabel;
+
+  /// No description provided for @editPostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Post'**
+  String get editPostLabel;
+
+  /// No description provided for @deletePostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deletePostLabel;
+
+  /// No description provided for @deleteVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Video'**
+  String get deleteVideoTitle;
+
+  /// No description provided for @deleteVideoConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this video? This action cannot be undone.'**
+  String get deleteVideoConfirmation;
+
+  /// No description provided for @notInterestedInPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Interested in this post'**
+  String get notInterestedInPost;
+
+  /// No description provided for @reportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportLabel;
+
+  /// No description provided for @interestedInPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Interested in this post'**
+  String get interestedInPost;
+
+  /// No description provided for @notInterestedInVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m not interested in this video'**
+  String get notInterestedInVideo;
+
+  /// No description provided for @notInterestedInCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m not interested in @{username}'**
+  String notInterestedInCreator(String username);
+
+  /// No description provided for @alreadySeenVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve already seen this video'**
+  String get alreadySeenVideo;
+
+  /// No description provided for @otherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherLabel;
+
+  /// No description provided for @notInterestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Interested'**
+  String get notInterestedTitle;
+
+  /// No description provided for @reportReasonHateSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Hate Speech'**
+  String get reportReasonHateSpeech;
+
+  /// No description provided for @reportReasonViolence.
+  ///
+  /// In en, this message translates to:
+  /// **'Violence'**
+  String get reportReasonViolence;
+
+  /// No description provided for @reportReasonNudity.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudity'**
+  String get reportReasonNudity;
+
+  /// No description provided for @reportReasonMisinformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Misinformation'**
+  String get reportReasonMisinformation;
+
+  /// No description provided for @reportReasonCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get reportReasonCopyright;
+
+  /// No description provided for @reportReasonSelfHarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Harm'**
+  String get reportReasonSelfHarm;
+
+  /// No description provided for @originalSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Sound'**
+  String get originalSoundLabel;
+
+  /// No description provided for @creatorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'creator'**
+  String get creatorLabel;
+
+  /// No description provided for @userLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get userLabel;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @copyLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLinkLabel;
+
+  /// No description provided for @whatsappLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsappLabel;
+
+  /// No description provided for @smsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get smsLabel;
+
+  /// No description provided for @facebookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get facebookLabel;
+
+  /// No description provided for @threadsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threadsLabel;
+
+  /// No description provided for @moreShareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreShareLabel;
+
+  /// No description provided for @linkCopiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard'**
+  String get linkCopiedMessage;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentsTitle;
+
+  /// No description provided for @noCommentsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get noCommentsMessage;
+
+  /// No description provided for @writeCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you think of this?'**
+  String get writeCommentHint;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @viewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View {count, plural, =1{1 reply} other{{count} replies}}'**
+  String viewReplies(int count);
+
+  /// No description provided for @hideReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get hideReplies;
+
+  /// No description provided for @editCommentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get editCommentAction;
+
+  /// No description provided for @deleteCommentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get deleteCommentAction;
+
+  /// No description provided for @deleteCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment?'**
+  String get deleteCommentTitle;
+
+  /// No description provided for @deleteCommentConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'This comment will be removed.'**
+  String get deleteCommentConfirmation;
+
+  /// No description provided for @reportCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Comment'**
+  String get reportCommentTitle;
+
+  /// No description provided for @commentReportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment reported. Thank you for keeping the community safe.'**
+  String get commentReportedMessage;
+
+  /// No description provided for @alreadyReportedComment.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this comment.'**
+  String get alreadyReportedComment;
+
+  /// No description provided for @commentTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment must be {max} characters or fewer'**
+  String commentTooLongError(int max);
+
+  /// No description provided for @replyingToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to @{username}'**
+  String replyingToLabel(String username);
+
+  /// No description provided for @editingCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing comment'**
+  String get editingCommentLabel;
 }
 
 class _AppLocalizationsDelegate
