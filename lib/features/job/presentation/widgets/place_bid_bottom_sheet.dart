@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
+import '../../../../app.dart';
+
 import '../../../interaction/presentation/video_interaction_overrides.dart';
 import '../../../../core/network/action_queue_service.dart';
 
@@ -68,7 +70,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                result?.error ?? 'Job not found',
+                result?.error ?? context.l10n.jobNotFound,
                 textAlign: TextAlign.center,
               ),
             );
@@ -115,8 +117,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                 runSpacing: 8,
                 children: [
                   _Chip(
-                    label:
-                        '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
+                    label: context.l10n.jobBidCount(job.totalBidCount),
                   ),
                   if (job.currency.isNotEmpty && job.estimatedPrice.toInt() > 0)
                     _Chip(
@@ -127,24 +128,24 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
               const SizedBox(height: 20),
               if (isPoster)
                 Text(
-                  'You posted this job. View bids from the job detail.',
+                  context.l10n.jobPostedByYou,
                   style: Theme.of(context).textTheme.bodyMedium,
                 )
               else if (!isOpen)
                 Text(
-                  'Bidding is closed for this job.',
+                  context.l10n.jobBiddingClosed,
                   style: Theme.of(context).textTheme.bodyMedium,
                 )
               else ...[
                 if (quotaAsync.hasValue && quotaAsync.value!.isSuccess)
                   Text(
-                    'Bids left today: $remaining',
+                    context.l10n.bidsLeftToday(remaining),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 if (remaining <= 0 && quotaAsync.hasValue) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'You have no bids left today. Try again tomorrow.',
+                    context.l10n.noBidsLeftToday,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -156,7 +157,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   keyboardType: TextInputType.number,
                   decoration: VihiInputDecorations.standard(
                     context,
-                    labelText: 'Amount (INR)',
+                    labelText: context.l10n.bidAmountLabel,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -166,7 +167,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                   maxLength: _maxPitchLength,
                   decoration: VihiInputDecorations.standard(
                     context,
-                    labelText: 'Pitch (optional)',
+                    labelText: context.l10n.bidPitchLabel,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -176,7 +177,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
                     onPressed: remaining <= 0 || !isOpen
                         ? null
                         : () => _submitBid(context),
-                    child: const Text('Submit bid'),
+                    child: Text(context.l10n.submitBidAction),
                   ),
                 ),
               ],
@@ -202,7 +203,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Enter a valid amount')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.enterValidAmount)));
       }
       return;
     }
@@ -210,7 +211,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Pitch is too long')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.pitchTooLong)));
       }
       return;
     }
@@ -247,7 +248,7 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
           );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Bid will be placed when online')),
+          SnackBar(content: Text(context.l10n.bidQueuedOffline)),
         );
       }
       return;
@@ -267,15 +268,15 @@ class _PlaceBidSheetContentState extends ConsumerState<_PlaceBidSheetContent> {
       ref.invalidate(myBidsProvider);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Bid placed successfully')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.bidPlacedSuccess)));
     } else {
       final err = res.error ?? 'Failed to place bid';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             err.toLowerCase().contains('not found')
-                ? 'Source video is unavailable. This job can no longer accept bids.'
-                : err,
+                ? context.l10n.bidSourceUnavailable
+                : context.l10n.bidPlaceError,
           ),
         ),
       );

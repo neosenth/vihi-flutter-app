@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../job/presentation/widgets/place_bid_bottom_sheet.dart';
@@ -158,12 +159,12 @@ class VideoPlayerChrome extends ConsumerWidget {
                 ),
                 child: Text(
                   !hasJobTarget
-                      ? 'BID (Unavailable)'
+                      ? context.l10n.jobBidUnavailable
                       : hasBid
-                      ? 'VIEW BID'
+                      ? context.l10n.jobViewBid
                       : canBid
-                      ? 'BID'
-                      : 'BID (Unavailable)',
+                      ? context.l10n.jobBidAction
+                      : context.l10n.jobBidUnavailable,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

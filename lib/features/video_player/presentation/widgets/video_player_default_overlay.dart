@@ -7,6 +7,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/domain/feed_video.dart';
+import '../../../../app.dart';
+
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
 /// Caption is expandable: initially 2 lines with bold "more"; tap to expand, then bold "less" to shrink.
@@ -60,8 +62,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                   ),
                   child: Text(
                     video.jobSummary != null && video.jobSummary!.bidCount > 0
-                        ? 'Job · ${video.jobSummary!.bidCount} bid${video.jobSummary!.bidCount == 1 ? '' : 's'}'
-                        : 'Job',
+                        ? '${context.l10n.jobLabel} · ${context.l10n.bidCountLabel(video.jobSummary!.bidCount)}'
+                        : context.l10n.jobLabel,
                     style: Theme.of(
                       context,
                     ).textTheme.labelMedium?.copyWith(color: Colors.white),
@@ -142,7 +144,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          'Original Sound - ${video.username.isEmpty ? 'creator' : video.username}',
+                          '${context.l10n.originalSoundLabel} - ${video.username.isEmpty ? context.l10n.creatorLabel : video.username}',
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.8),
@@ -216,7 +218,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                _captionExpanded ? 'less' : 'more',
+                _captionExpanded ? context.l10n.lessLabel : context.l10n.moreLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,

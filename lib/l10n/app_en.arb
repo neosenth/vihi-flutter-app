@@ -86,6 +86,7 @@
   
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Connection error. Please check your internet.",
+  "offlineBannerMessage": "You're offline. Some features may be limited.",
   "errorInvalidOtp": "Invalid OTP. Please try again.",
   "pageNotFound": "Page not found",
 
@@ -205,6 +206,25 @@
   "reportUser": "Report User",
   "reportUserMessage": "Please select the reason for reporting this user.",
   "report": "Report",
+  "reportWhyTitle": "Why are you reporting this account?",
+  "reportWhySubtitle": "Your report is anonymous and in case of danger, call the local emergency services.",
+  "reportReasonFake": "Fake or impersonating someone",
+  "reportReasonScam": "Scam or fraudulent activity",
+  "reportReasonMisleading": "Misleading service provider information",
+  "reportReasonHarassment": "Harassment or abusive behavior",
+  "reportReasonSpam": "Spam account",
+  "reportReasonIllegal": "Offering illegal or unsafe services",
+  "reportReasonSuspicious": "Suspicious activity",
+  "reportReasonOther": "Other",
+  "reportOtherPlaceholder": "Write your reason of report here.",
+  "reportThanksTitle": "Thanks for your feedback",
+  "reportThanksMessage": "Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.",
+  "blockUsername": "Block {username}",
+  "@blockUsername": {
+    "placeholders": {
+      "username": {"type": "String"}
+    }
+  },
   "blockUser": "Block User",
   "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
   "block": "Block",
@@ -260,6 +280,187 @@
   "copyLink": "Copy Link",
   "share": "Share",
   "send": "Send",
-  "linkCopied": "Link copied to clipboard"
+  "linkCopied": "Link copied to clipboard",
+
+  "jobRibbonView": "View",
+  "jobDetailsUrgent": "Urgent",
+  "jobDetailsJobCompleted": "Job Completed",
+  "jobDetailsJobInProgress": "Job In Progress",
+  "jobDetailsEngineerArriving": "Engineer Arriving",
+  "jobDetailsJobStartPending": "Job Start Pending",
+  "jobDetailsCancelJob": "Cancel Job",
+  "jobDetailsReject": "Reject",
+  "jobDetailsStart": "Start",
+  "jobDetailsHire": "Hire",
+  "jobDetailsMarkAsDone": "Mark as Done",
+  "jobDetailsAccept": "Accept",
+  "jobBidUnavailable": "BID (Unavailable)",
+  "jobViewBid": "VIEW BID",
+  "jobBidAction": "BID",
+  "selectedDate": "Selected Date",
+  "myBidsTitle": "My Bids",
+  "bidsFilterAll": "All",
+  "bidsFilterHired": "Hired",
+  "bidsFilterPending": "Pending",
+  "bidsFilterRejected": "Rejected",
+  "bidsNoBids": "No bids yet.",
+  "bidsCancelConfirmTitle": "Cancel this Bid?",
+  "bidsCancelConfirmMessage": "Are you sure you want to cancel this bid? This action cannot be undone.",
+  "bidsKeepBid": "Keep Bid",
+  "bidsConfirmCancel": "Confirm Cancel",
+  "bidsCancelSuccess": "Bid cancelled successfully",
+  "bidsCancelError": "Failed to cancel bid",
+  "bidsViewDetails": "View Details",
+  "bidsCancelling": "Cancelling...",
+  "bidsCancelBid": "Cancel Bid",
+  "bidsStatusPending": "PENDING",
+  "bidsStatusAccepted": "ACCEPTED",
+  "bidsStatusRejected": "REJECTED",
+  "bidsStatusWithdrawn": "WITHDRAWN",
+  "bidsStatusHired": "HIRED",
+  "bidsStatusUnknown": "UNKNOWN",
+  "bidDetailsYourAmount": "YOUR BID AMOUNT",
+  "bidDetailsJobDescription": "JOB DESCRIPTION",
+  "bidDetailsSubmittedAt": "Submitted {time}",
+  "bidDetailsEmployer": "Employer",
+  "bidDetailsRejectedMessage": "This bid was not selected. Explore other jobs and keep applying.",
+  "bidDetailsChatWithClient": "Chat with Client",
+  "jobDetailTitle": "Job",
+  "bidsSectionTitle": "Bids",
+  "couldNotLoadBids": "Could not load bids",
+  "bidAcceptedMessage": "Bid accepted",
+  "bidRejectedMessage": "Bid rejected",
+  "failedToAcceptBid": "Failed to accept bid",
+  "failedToRejectBid": "Failed to reject bid",
+  "hiredSuccessMessage": "Hired! You can chat in the conversation.",
+  "failedToHire": "Failed to hire",
+  "bidderLabel": "Bidder",
+  "chatAction": "Chat",
+  "jobNotFound": "Job not found",
+  "jobBidCount": "{count, plural, =1{1 bid} other{{count} bids}}",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jobPostedByYou": "You posted this job. View bids from the job detail.",
+  "jobBiddingClosed": "Bidding is closed for this job.",
+  "bidsLeftToday": "Bids left today: {count}",
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noBidsLeftToday": "You have no bids left today. Try again tomorrow.",
+  "bidAmountLabel": "Amount (INR)",
+  "bidPitchLabel": "Pitch (optional)",
+  "submitBidAction": "Submit bid",
+  "enterValidAmount": "Enter a valid amount",
+  "pitchTooLong": "Pitch is too long",
+  "bidQueuedOffline": "Bid will be placed when online",
+  "bidPlacedSuccess": "Bid placed successfully",
+  "bidSourceUnavailable": "Source video is unavailable. This job can no longer accept bids.",
+  "bidPlaceError": "Failed to place bid",
+  "bidsQuotaUnavailable": "Quota unavailable",
+  "bidsTimeJustNow": "Just now",
+  "bidsTimeMinsAgo": "{minutes} mins ago",
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "bidsTimeHrsAgo": "{hours} hrs ago",
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "bidsTimeDaysAgo": "{days} days ago",
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "bidsLeft": "{left}/{total} Left",
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "jobLabel": "Job",
+  "bidCountLabel": "{count, plural, =1{1 bid} other{{count} bids}}",
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moreLabel": "more",
+  "lessLabel": "less",
+  "editPostLabel": "Edit Post",
+  "deletePostLabel": "Delete",
+  "deleteVideoTitle": "Delete Video",
+  "deleteVideoConfirmation": "Are you sure you want to delete this video? This action cannot be undone.",
+  "notInterestedInPost": "Not Interested in this post",
+  "reportLabel": "Report",
+  "interestedInPost": "Interested in this post",
+  "notInterestedInVideo": "I'm not interested in this video",
+  "notInterestedInCreator": "I'm not interested in @{username}",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alreadySeenVideo": "I've already seen this video",
+  "otherLabel": "Other",
+  "notInterestedTitle": "Not Interested",
+  "reportReasonHateSpeech": "Hate Speech",
+  "reportReasonViolence": "Violence",
+  "reportReasonNudity": "Nudity",
+  "reportReasonMisinformation": "Misinformation",
+  "reportReasonCopyright": "Copyright",
+  "reportReasonSelfHarm": "Self-Harm",
+  "originalSoundLabel": "Original Sound",
+  "creatorLabel": "creator",
+  "userLabel": "User",
+  "searchHint": "Search",
+  "copyLinkLabel": "Copy link",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
+  "moreShareLabel": "More",
+  "linkCopiedMessage": "Link copied to clipboard",
+  "commentsTitle": "Comments",
+  "noCommentsMessage": "No comments yet.",
+  "writeCommentHint": "What do you think of this?",
+  "replyAction": "Reply",
+  "viewReplies": "View {count, plural, =1{1 reply} other{{count} replies}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hideReplies": "Hide replies",
+  "editCommentAction": "Edit comment",
+  "deleteCommentAction": "Delete comment",
+  "deleteCommentTitle": "Delete comment?",
+  "deleteCommentConfirmation": "This comment will be removed.",
+  "reportCommentTitle": "Report Comment",
+  "commentReportedMessage": "Comment reported. Thank you for keeping the community safe.",
+  "alreadyReportedComment": "You've already reported this comment.",
+  "commentTooLongError": "Comment must be {max} characters or fewer",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "replyingToLabel": "Replying to @{username}",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "editingCommentLabel": "Editing comment"
 }
 

@@ -221,6 +221,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get errorNetwork => 'இணைப்பு பிழை. உங்கள் இணையத்தை சரிபார்க்கவும்.';
 
   @override
+  String get offlineBannerMessage =>
+      'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள். சில அம்சங்கள் குறைவாக இருக்கலாம்.';
+
+  @override
   String get errorInvalidOtp => 'தவறான OTP. மீண்டும் முயற்சிக்கவும்.';
 
   @override
@@ -560,6 +564,54 @@ class AppLocalizationsTa extends AppLocalizations {
   String get report => 'புகார்';
 
   @override
+  String get reportWhyTitle => 'இந்த கணக்கை ஏன் புகாரளிக்கிறீர்கள்?';
+
+  @override
+  String get reportWhySubtitle =>
+      'உங்கள் புகர் அடையாளமறையானது; ஆபத்து ஏற்பட்டால் உள்ளூர் அவசர சேவைகளைத் தொடர்பு கொள்ளுங்கள்.';
+
+  @override
+  String get reportReasonFake => 'போலி அல்லது ஒருவரைப் பிரதிபலித்தல்';
+
+  @override
+  String get reportReasonScam => 'மோசடி அல்லது மோசடி நடவடிக்கை';
+
+  @override
+  String get reportReasonMisleading => 'தவறாக வழிநடத்தும் சேவை வழங்குநர் தகவல்';
+
+  @override
+  String get reportReasonHarassment => 'துன்புறுத்தல் அல்லது துஷ்பிரயோக நடத்தை';
+
+  @override
+  String get reportReasonSpam => 'ஸ்பேம் கணக்கு';
+
+  @override
+  String get reportReasonIllegal =>
+      'சட்டவிரோத அல்லது பாதுகாப்பற்ற சேவைகளை வழங்குதல்';
+
+  @override
+  String get reportReasonSuspicious => 'சந்தேகத்திற்குரிய நடவடிக்கை';
+
+  @override
+  String get reportReasonOther => 'மற்றவை';
+
+  @override
+  String get reportOtherPlaceholder =>
+      'உங்கள் புகரின் காரணத்தை இங்கே எழுதுங்கள்.';
+
+  @override
+  String get reportThanksTitle => 'உங்கள் கருத்துக்கு நன்றி';
+
+  @override
+  String get reportThanksMessage =>
+      'Vihi பாதுகாப்பாக வைத்திருக்க உதவியதற்கு நன்றி. எங்கள் குழு இந்த புகாரை மதிப்பாய்வு செய்து தேவைப்பட்டால் பொருத்தமான நடவடிக்கை எடுக்கும்.';
+
+  @override
+  String blockUsername(String username) {
+    return 'தடு $username';
+  }
+
+  @override
   String get blockUser => 'பயனரைத் தடு';
 
   @override
@@ -694,4 +746,428 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
+
+  @override
+  String get jobRibbonView => 'காண்க';
+
+  @override
+  String get jobDetailsUrgent => 'அவசரம்';
+
+  @override
+  String get jobDetailsJobCompleted => 'வேலை முடிந்தது';
+
+  @override
+  String get jobDetailsJobInProgress => 'வேலை நடக்கிறது';
+
+  @override
+  String get jobDetailsEngineerArriving => 'பொறியாளர் வருகிறார்';
+
+  @override
+  String get jobDetailsJobStartPending => 'வேலை தொடங்குவதற்கு காத்திருக்கிறது';
+
+  @override
+  String get jobDetailsCancelJob => 'வேலையை ரத்து செய்';
+
+  @override
+  String get jobDetailsReject => 'நிராகரி';
+
+  @override
+  String get jobDetailsStart => 'தொடங்கு';
+
+  @override
+  String get jobDetailsHire => 'நியமி';
+
+  @override
+  String get jobDetailsMarkAsDone => 'முடிந்ததாகக் குறி';
+
+  @override
+  String get jobDetailsAccept => 'ஏற்றுக்கொள்';
+
+  @override
+  String get jobBidUnavailable => 'ஏலம் (கிடைக்கவில்லை)';
+
+  @override
+  String get jobViewBid => 'ஏலத்தைப் பார்க்கவும்';
+
+  @override
+  String get jobBidAction => 'ஏலம்';
+
+  @override
+  String get selectedDate => 'தேர்ந்தெடுக்கப்பட்ட தேதி';
+
+  @override
+  String get myBidsTitle => 'எனது ஏலங்கள்';
+
+  @override
+  String get bidsFilterAll => 'அனைத்தும்';
+
+  @override
+  String get bidsFilterHired => 'பணியமர்த்தப்பட்டார்';
+
+  @override
+  String get bidsFilterPending => 'நிலுவையில் உள்ளது';
+
+  @override
+  String get bidsFilterRejected => 'நிராகரிக்கப்பட்டது';
+
+  @override
+  String get bidsNoBids => 'இன்னும் ஏலங்கள் இல்லை.';
+
+  @override
+  String get bidsCancelConfirmTitle => 'இந்த ஏலத்தை ரத்து செய்யவா?';
+
+  @override
+  String get bidsCancelConfirmMessage =>
+      'நிச்சயமாக இந்த ஏலத்தை ரத்து செய்ய விரும்புகிறீர்களா? இந்தச் செயலை மாற்ற முடியாது.';
+
+  @override
+  String get bidsKeepBid => 'ஏலத்தை வைத்திருங்கள்';
+
+  @override
+  String get bidsConfirmCancel => 'ரத்து செய்வதை உறுதிப்படுத்தவும்';
+
+  @override
+  String get bidsCancelSuccess => 'ஏலம் வெற்றிகரமாக ரத்து செய்யப்பட்டது';
+
+  @override
+  String get bidsCancelError => 'ஏலத்தை ரத்து செய்ய முடியவில்லை';
+
+  @override
+  String get bidsViewDetails => 'விவரங்களைக் காண்க';
+
+  @override
+  String get bidsCancelling => 'ரத்து செய்யப்படுகிறது...';
+
+  @override
+  String get bidsCancelBid => 'ஏலத்தை ரத்து செய்';
+
+  @override
+  String get bidsStatusPending => 'நிலுவையில் உள்ளது';
+
+  @override
+  String get bidsStatusAccepted => 'ஏற்கப்பட்டது';
+
+  @override
+  String get bidsStatusRejected => 'நிராகரிக்கப்பட்டது';
+
+  @override
+  String get bidsStatusWithdrawn => 'திரும்பப் பெறப்பட்டது';
+
+  @override
+  String get bidsStatusHired => 'பணியமர்த்தப்பட்டார்';
+
+  @override
+  String get bidsStatusUnknown => 'தெரியவில்லை';
+
+  @override
+  String get bidDetailsYourAmount => 'உங்கள் ஏலத் தொகை';
+
+  @override
+  String get bidDetailsJobDescription => 'பணி விளக்கம்';
+
+  @override
+  String bidDetailsSubmittedAt(Object time) {
+    return '$time முன்பு சமர்ப்பிக்கப்பட்டது';
+  }
+
+  @override
+  String get bidDetailsEmployer => 'வேலை வழங்குபவர்';
+
+  @override
+  String get bidDetailsRejectedMessage =>
+      'இந்த ஏலம் தேர்ந்தெடுக்கப்படவில்லை. மற்ற வேலைகளை ஆராய்ந்து தொடர்ந்து விண்ணப்பிக்கவும்.';
+
+  @override
+  String get bidDetailsChatWithClient => 'வாடிக்கையாளருடன் அரட்டை அடிக்கவும்';
+
+  @override
+  String get jobDetailTitle => 'வேலை';
+
+  @override
+  String get bidsSectionTitle => 'ஏலங்கள்';
+
+  @override
+  String get couldNotLoadBids => 'ஏலங்களை ஏற்ற முடியவில்லை';
+
+  @override
+  String get bidAcceptedMessage => 'ஏலம் ஏற்றுக்கொள்ளப்பட்டது';
+
+  @override
+  String get bidRejectedMessage => 'ஏலம் நிராகரிக்கப்பட்டது';
+
+  @override
+  String get failedToAcceptBid => 'ஏலத்தை ஏற்பதில் தோல்வி';
+
+  @override
+  String get failedToRejectBid => 'ஏலத்தை நிராகரிப்பதில் தோல்வி';
+
+  @override
+  String get hiredSuccessMessage =>
+      'பணியமர்த்தப்பட்டார்! நீங்கள் உரையாடலில் அரட்டை அடிக்கலாம்.';
+
+  @override
+  String get failedToHire => 'பணியமர்த்துவதில் தோல்வி';
+
+  @override
+  String get bidderLabel => 'ஏலதாரர்';
+
+  @override
+  String get chatAction => 'அரட்டை';
+
+  @override
+  String get jobNotFound => 'வேலை காணப்படவில்லை';
+
+  @override
+  String jobBidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பிட்கள்',
+      one: '1 பிட்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobPostedByYou =>
+      'இந்த வேலையை நீங்கள் பதிவிட்டுள்ளீர்கள். வேலை விவரங்களிலிருந்து பிட்களைக் காணவும்.';
+
+  @override
+  String get jobBiddingClosed => 'இந்த வேலைக்கான பிடிங் முடிவடைந்தது.';
+
+  @override
+  String bidsLeftToday(int count) {
+    return 'இன்று மீதமுள்ள பிட்கள்: $count';
+  }
+
+  @override
+  String get noBidsLeftToday =>
+      'இன்று உங்களுக்கு பிட்கள் எதுவும் மீதமில்லை. நாளை மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get bidAmountLabel => 'தொகை (INR)';
+
+  @override
+  String get bidPitchLabel => 'பிட்ச் (விருப்பமானது)';
+
+  @override
+  String get submitBidAction => 'பிட் சமர்ப்பி';
+
+  @override
+  String get enterValidAmount => 'சரியான தொகையை உள்ளிடவும்';
+
+  @override
+  String get pitchTooLong => 'பிட்ச் மிகவும் நீளமாக உள்ளது';
+
+  @override
+  String get bidQueuedOffline => 'ஆன்லைனில் வரும்போது பிட் சமர்ப்பிக்கப்படும்';
+
+  @override
+  String get bidPlacedSuccess => 'பிட் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது';
+
+  @override
+  String get bidSourceUnavailable =>
+      'ஆதார வீடியோ கிடைக்கவில்லை. இந்த வேலைக்கு இனி பிட்களை ஏற்க முடியாது.';
+
+  @override
+  String get bidPlaceError => 'பிட் சமர்ப்பிப்பதில் தோல்வி';
+
+  @override
+  String get bidsQuotaUnavailable => 'கோட்டா கிடைக்கவில்லை';
+
+  @override
+  String get bidsTimeJustNow => 'இப்பொழுது';
+
+  @override
+  String bidsTimeMinsAgo(int minutes) {
+    return '$minutes நிமிடங்களுக்கு முன்';
+  }
+
+  @override
+  String bidsTimeHrsAgo(int hours) {
+    return '$hours மணிநேரங்களுக்கு முன்';
+  }
+
+  @override
+  String bidsTimeDaysAgo(int days) {
+    return '$days நாட்களுக்கு முன்';
+  }
+
+  @override
+  String bidsLeft(int left, int total) {
+    return '$left/$total மீதமுள்ளது';
+  }
+
+  @override
+  String get jobLabel => 'பணி';
+
+  @override
+  String bidCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ஏலங்கள்',
+      one: '1 ஏலம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreLabel => 'மேலும்';
+
+  @override
+  String get lessLabel => 'குறைவாக';
+
+  @override
+  String get editPostLabel => 'பதிவைத் திருத்து';
+
+  @override
+  String get deletePostLabel => 'நீக்கு';
+
+  @override
+  String get deleteVideoTitle => 'வீடியோவை நீக்கு';
+
+  @override
+  String get deleteVideoConfirmation =>
+      'நிச்சயமாக இந்த வீடியோவை நீக்க விரும்புகிறீர்களா? இந்தச் செயலை மாற்ற முடியாது.';
+
+  @override
+  String get notInterestedInPost => 'இந்தப் பதிவில் விருப்பமில்லை';
+
+  @override
+  String get reportLabel => 'புகார்';
+
+  @override
+  String get interestedInPost => 'இந்தப் பதிவில் விருப்பம் உள்ளது';
+
+  @override
+  String get notInterestedInVideo => 'எனக்கு இந்த வீடியோவில் விருப்பமில்லை';
+
+  @override
+  String notInterestedInCreator(String username) {
+    return 'எனக்கு @$username மீது விருப்பமில்லை';
+  }
+
+  @override
+  String get alreadySeenVideo =>
+      'நான் ஏற்கனவே இந்த வீடியோவைப் பார்த்துவிட்டேன்';
+
+  @override
+  String get otherLabel => 'மற்றவை';
+
+  @override
+  String get notInterestedTitle => 'விருப்பமில்லை';
+
+  @override
+  String get reportReasonHateSpeech => 'வெறுப்புப் பேச்சு';
+
+  @override
+  String get reportReasonViolence => 'வன்முறை';
+
+  @override
+  String get reportReasonNudity => 'நிர்வாணம்';
+
+  @override
+  String get reportReasonMisinformation => 'தவறான தகவல்';
+
+  @override
+  String get reportReasonCopyright => 'பதிப்புரிமை';
+
+  @override
+  String get reportReasonSelfHarm => 'சுய-தீங்கு';
+
+  @override
+  String get originalSoundLabel => 'அசல் ஒலி';
+
+  @override
+  String get creatorLabel => 'உருவாக்கியவர்';
+
+  @override
+  String get userLabel => 'பயனர்';
+
+  @override
+  String get searchHint => 'தேடுக';
+
+  @override
+  String get copyLinkLabel => 'லிங்க் காப்பி செய்க';
+
+  @override
+  String get whatsappLabel => 'வாட்ஸ்அப்';
+
+  @override
+  String get smsLabel => 'எஸ்எம்எஸ்';
+
+  @override
+  String get facebookLabel => 'பேஸ்புக்';
+
+  @override
+  String get threadsLabel => 'த்ரெட்ஸ்';
+
+  @override
+  String get moreShareLabel => 'மேலும்';
+
+  @override
+  String get linkCopiedMessage => 'லிங்க் கிளிப்போர்டில் காப்பி செய்யப்பட்டது';
+
+  @override
+  String get commentsTitle => 'கருத்துகள்';
+
+  @override
+  String get noCommentsMessage => 'இன்னும் கருத்துகள் எதுவும் இல்லை.';
+
+  @override
+  String get writeCommentHint => 'இதைப்பற்றி நீங்கள் என்ன நினைக்கிறீர்கள்?';
+
+  @override
+  String get replyAction => 'பதிலளி';
+
+  @override
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பதில்களைக் காண்க',
+      one: '1 பதிலைப் காண்க',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideReplies => 'பதில்களை மறை';
+
+  @override
+  String get editCommentAction => 'கருத்தைத் தொகு';
+
+  @override
+  String get deleteCommentAction => 'கருத்தை நீக்கு';
+
+  @override
+  String get deleteCommentTitle => 'கருத்தை நீக்கவா?';
+
+  @override
+  String get deleteCommentConfirmation => 'இந்தக் கருத்து அகற்றப்படும்.';
+
+  @override
+  String get reportCommentTitle => 'கருத்தைப் புகாரளி';
+
+  @override
+  String get commentReportedMessage =>
+      'கருத்து புகாரளிக்கப்பட்டது. சமூகத்தைப் பாதுகாப்பாக வைக்க உதவியதற்கு நன்றி.';
+
+  @override
+  String get alreadyReportedComment =>
+      'நீங்கள் ஏற்கனவே இந்தக் கருத்தைப் புகாரளித்துள்ளீர்கள்.';
+
+  @override
+  String commentTooLongError(int max) {
+    return 'கருத்து $max எழுத்துகளுக்கு மிகாமல் இருக்க வேண்டும்';
+  }
+
+  @override
+  String replyingToLabel(String username) {
+    return '@$username என்பவருக்குப் பதிலளிக்கிறீர்கள்';
+  }
+
+  @override
+  String get editingCommentLabel => 'கருத்தைத் தொகுக்கிறீர்கள்';
 }

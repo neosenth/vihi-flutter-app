@@ -21,7 +21,7 @@ class VideoPlayerPool extends ChangeNotifier {
         VideoController(
           p,
           configuration: const VideoControllerConfiguration(
-            enableHardwareAcceleration: true,
+            enableHardwareAcceleration: false,
           ),
         ),
       );

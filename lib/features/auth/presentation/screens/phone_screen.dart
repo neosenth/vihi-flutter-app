@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:intl_phone_field/phone_number.dart';
+import '../../../../shared/widgets/vihi_phone_field.dart';
 
 import '../../../../app.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
-import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/auth_provider.dart';
 
 const _phoneIllustrationAsset = 'assets/images/auth/phone_illustration.png';
@@ -48,7 +47,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       if (isOnPhoneScreen &&
           (previous?.otpSent != true && next.otpSent == true) &&
           _phoneNumber != null) {
-        context.push(AppRoutes.otp, extra: _phoneNumber!.completeNumber);
+        final completeNumber = _phoneNumber!.completeNumber;
+        final formattedNumber = completeNumber.startsWith('+')
+            ? completeNumber
+            : '+$completeNumber';
+        context.push(AppRoutes.otp, extra: formattedNumber);
       }
       if (next.error != null) {
         ScaffoldMessenger.of(
@@ -111,36 +114,30 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
               const SizedBox(height: AppSpacing.xl),
               // Phone input
-              IntlPhoneField(
-                decoration: VihiInputDecorations.standard(
-                  context,
-                  labelText: context.l10n.phoneNumber,
-                ),
-                initialCountryCode: 'IN',
+              VihiPhoneField(
                 onChanged: (phone) {
                   _phoneNumber = phone;
                   setState(() {
-                    try {
-                      _isValid = phone.isValidNumber();
-                    } catch (_) {
-                      _isValid = false;
-                    }
+                    _isValid = phone.number.length >= 7; // Simple validation for now
                   });
                 },
-                onCountryChanged: (country) {},
               ),
               const SizedBox(height: AppSpacing.lg),
               // Continue button
               VihiButton(
                 text: context.l10n.continueButton,
                 isLoading: phoneAuthState.isLoading,
-                onPressed: _isValid && _phoneNumber != null
-                    ? () {
-                        ref
-                            .read(phoneAuthProvider.notifier)
-                            .sendOtp(_phoneNumber!.completeNumber);
-                      }
-                    : null,
+                  onPressed: _isValid && _phoneNumber != null
+                      ? () {
+                          final completeNumber = _phoneNumber!.completeNumber;
+                          final formattedNumber = completeNumber.startsWith('+')
+                              ? completeNumber
+                              : '+$completeNumber';
+                          ref
+                              .read(phoneAuthProvider.notifier)
+                              .sendOtp(formattedNumber);
+                        }
+                      : null,
               ),
               const SizedBox(height: AppSpacing.lg),
               // Or divider

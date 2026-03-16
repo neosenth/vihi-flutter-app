@@ -214,6 +214,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorNetwork => 'Connection error. Please check your internet.';
 
   @override
+  String get offlineBannerMessage =>
+      'You\'re offline. Some features may be limited.';
+
+  @override
   String get errorInvalidOtp => 'Invalid OTP. Please try again.';
 
   @override
@@ -548,6 +552,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report => 'Report';
 
   @override
+  String get reportWhyTitle => 'Why are you reporting this account?';
+
+  @override
+  String get reportWhySubtitle =>
+      'Your report is anonymous and in case of danger, call the local emergency services.';
+
+  @override
+  String get reportReasonFake => 'Fake or impersonating someone';
+
+  @override
+  String get reportReasonScam => 'Scam or fraudulent activity';
+
+  @override
+  String get reportReasonMisleading =>
+      'Misleading service provider information';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or abusive behavior';
+
+  @override
+  String get reportReasonSpam => 'Spam account';
+
+  @override
+  String get reportReasonIllegal => 'Offering illegal or unsafe services';
+
+  @override
+  String get reportReasonSuspicious => 'Suspicious activity';
+
+  @override
+  String get reportReasonOther => 'Other';
+
+  @override
+  String get reportOtherPlaceholder => 'Write your reason of report here.';
+
+  @override
+  String get reportThanksTitle => 'Thanks for your feedback';
+
+  @override
+  String get reportThanksMessage =>
+      'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.';
+
+  @override
+  String blockUsername(String username) {
+    return 'Block $username';
+  }
+
+  @override
   String get blockUser => 'Block User';
 
   @override
@@ -681,4 +732,425 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied to clipboard';
+
+  @override
+  String get jobRibbonView => 'View';
+
+  @override
+  String get jobDetailsUrgent => 'Urgent';
+
+  @override
+  String get jobDetailsJobCompleted => 'Job Completed';
+
+  @override
+  String get jobDetailsJobInProgress => 'Job In Progress';
+
+  @override
+  String get jobDetailsEngineerArriving => 'Engineer Arriving';
+
+  @override
+  String get jobDetailsJobStartPending => 'Job Start Pending';
+
+  @override
+  String get jobDetailsCancelJob => 'Cancel Job';
+
+  @override
+  String get jobDetailsReject => 'Reject';
+
+  @override
+  String get jobDetailsStart => 'Start';
+
+  @override
+  String get jobDetailsHire => 'Hire';
+
+  @override
+  String get jobDetailsMarkAsDone => 'Mark as Done';
+
+  @override
+  String get jobDetailsAccept => 'Accept';
+
+  @override
+  String get jobBidUnavailable => 'BID (Unavailable)';
+
+  @override
+  String get jobViewBid => 'VIEW BID';
+
+  @override
+  String get jobBidAction => 'BID';
+
+  @override
+  String get selectedDate => 'Selected Date';
+
+  @override
+  String get myBidsTitle => 'My Bids';
+
+  @override
+  String get bidsFilterAll => 'All';
+
+  @override
+  String get bidsFilterHired => 'Hired';
+
+  @override
+  String get bidsFilterPending => 'Pending';
+
+  @override
+  String get bidsFilterRejected => 'Rejected';
+
+  @override
+  String get bidsNoBids => 'No bids yet.';
+
+  @override
+  String get bidsCancelConfirmTitle => 'Cancel this Bid?';
+
+  @override
+  String get bidsCancelConfirmMessage =>
+      'Are you sure you want to cancel this bid? This action cannot be undone.';
+
+  @override
+  String get bidsKeepBid => 'Keep Bid';
+
+  @override
+  String get bidsConfirmCancel => 'Confirm Cancel';
+
+  @override
+  String get bidsCancelSuccess => 'Bid cancelled successfully';
+
+  @override
+  String get bidsCancelError => 'Failed to cancel bid';
+
+  @override
+  String get bidsViewDetails => 'View Details';
+
+  @override
+  String get bidsCancelling => 'Cancelling...';
+
+  @override
+  String get bidsCancelBid => 'Cancel Bid';
+
+  @override
+  String get bidsStatusPending => 'PENDING';
+
+  @override
+  String get bidsStatusAccepted => 'ACCEPTED';
+
+  @override
+  String get bidsStatusRejected => 'REJECTED';
+
+  @override
+  String get bidsStatusWithdrawn => 'WITHDRAWN';
+
+  @override
+  String get bidsStatusHired => 'HIRED';
+
+  @override
+  String get bidsStatusUnknown => 'UNKNOWN';
+
+  @override
+  String get bidDetailsYourAmount => 'YOUR BID AMOUNT';
+
+  @override
+  String get bidDetailsJobDescription => 'JOB DESCRIPTION';
+
+  @override
+  String bidDetailsSubmittedAt(Object time) {
+    return 'Submitted $time';
+  }
+
+  @override
+  String get bidDetailsEmployer => 'Employer';
+
+  @override
+  String get bidDetailsRejectedMessage =>
+      'This bid was not selected. Explore other jobs and keep applying.';
+
+  @override
+  String get bidDetailsChatWithClient => 'Chat with Client';
+
+  @override
+  String get jobDetailTitle => 'Job';
+
+  @override
+  String get bidsSectionTitle => 'Bids';
+
+  @override
+  String get couldNotLoadBids => 'Could not load bids';
+
+  @override
+  String get bidAcceptedMessage => 'Bid accepted';
+
+  @override
+  String get bidRejectedMessage => 'Bid rejected';
+
+  @override
+  String get failedToAcceptBid => 'Failed to accept bid';
+
+  @override
+  String get failedToRejectBid => 'Failed to reject bid';
+
+  @override
+  String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
+
+  @override
+  String get failedToHire => 'Failed to hire';
+
+  @override
+  String get bidderLabel => 'Bidder';
+
+  @override
+  String get chatAction => 'Chat';
+
+  @override
+  String get jobNotFound => 'Job not found';
+
+  @override
+  String jobBidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bids',
+      one: '1 bid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobPostedByYou =>
+      'You posted this job. View bids from the job detail.';
+
+  @override
+  String get jobBiddingClosed => 'Bidding is closed for this job.';
+
+  @override
+  String bidsLeftToday(int count) {
+    return 'Bids left today: $count';
+  }
+
+  @override
+  String get noBidsLeftToday =>
+      'You have no bids left today. Try again tomorrow.';
+
+  @override
+  String get bidAmountLabel => 'Amount (INR)';
+
+  @override
+  String get bidPitchLabel => 'Pitch (optional)';
+
+  @override
+  String get submitBidAction => 'Submit bid';
+
+  @override
+  String get enterValidAmount => 'Enter a valid amount';
+
+  @override
+  String get pitchTooLong => 'Pitch is too long';
+
+  @override
+  String get bidQueuedOffline => 'Bid will be placed when online';
+
+  @override
+  String get bidPlacedSuccess => 'Bid placed successfully';
+
+  @override
+  String get bidSourceUnavailable =>
+      'Source video is unavailable. This job can no longer accept bids.';
+
+  @override
+  String get bidPlaceError => 'Failed to place bid';
+
+  @override
+  String get bidsQuotaUnavailable => 'Quota unavailable';
+
+  @override
+  String get bidsTimeJustNow => 'Just now';
+
+  @override
+  String bidsTimeMinsAgo(int minutes) {
+    return '$minutes mins ago';
+  }
+
+  @override
+  String bidsTimeHrsAgo(int hours) {
+    return '$hours hrs ago';
+  }
+
+  @override
+  String bidsTimeDaysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String bidsLeft(int left, int total) {
+    return '$left/$total Left';
+  }
+
+  @override
+  String get jobLabel => 'Job';
+
+  @override
+  String bidCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bids',
+      one: '1 bid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreLabel => 'more';
+
+  @override
+  String get lessLabel => 'less';
+
+  @override
+  String get editPostLabel => 'Edit Post';
+
+  @override
+  String get deletePostLabel => 'Delete';
+
+  @override
+  String get deleteVideoTitle => 'Delete Video';
+
+  @override
+  String get deleteVideoConfirmation =>
+      'Are you sure you want to delete this video? This action cannot be undone.';
+
+  @override
+  String get notInterestedInPost => 'Not Interested in this post';
+
+  @override
+  String get reportLabel => 'Report';
+
+  @override
+  String get interestedInPost => 'Interested in this post';
+
+  @override
+  String get notInterestedInVideo => 'I\'m not interested in this video';
+
+  @override
+  String notInterestedInCreator(String username) {
+    return 'I\'m not interested in @$username';
+  }
+
+  @override
+  String get alreadySeenVideo => 'I\'ve already seen this video';
+
+  @override
+  String get otherLabel => 'Other';
+
+  @override
+  String get notInterestedTitle => 'Not Interested';
+
+  @override
+  String get reportReasonHateSpeech => 'Hate Speech';
+
+  @override
+  String get reportReasonViolence => 'Violence';
+
+  @override
+  String get reportReasonNudity => 'Nudity';
+
+  @override
+  String get reportReasonMisinformation => 'Misinformation';
+
+  @override
+  String get reportReasonCopyright => 'Copyright';
+
+  @override
+  String get reportReasonSelfHarm => 'Self-Harm';
+
+  @override
+  String get originalSoundLabel => 'Original Sound';
+
+  @override
+  String get creatorLabel => 'creator';
+
+  @override
+  String get userLabel => 'User';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get copyLinkLabel => 'Copy link';
+
+  @override
+  String get whatsappLabel => 'WhatsApp';
+
+  @override
+  String get smsLabel => 'SMS';
+
+  @override
+  String get facebookLabel => 'Facebook';
+
+  @override
+  String get threadsLabel => 'Threads';
+
+  @override
+  String get moreShareLabel => 'More';
+
+  @override
+  String get linkCopiedMessage => 'Link copied to clipboard';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get noCommentsMessage => 'No comments yet.';
+
+  @override
+  String get writeCommentHint => 'What do you think of this?';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return 'View $_temp0';
+  }
+
+  @override
+  String get hideReplies => 'Hide replies';
+
+  @override
+  String get editCommentAction => 'Edit comment';
+
+  @override
+  String get deleteCommentAction => 'Delete comment';
+
+  @override
+  String get deleteCommentTitle => 'Delete comment?';
+
+  @override
+  String get deleteCommentConfirmation => 'This comment will be removed.';
+
+  @override
+  String get reportCommentTitle => 'Report Comment';
+
+  @override
+  String get commentReportedMessage =>
+      'Comment reported. Thank you for keeping the community safe.';
+
+  @override
+  String get alreadyReportedComment => 'You\'ve already reported this comment.';
+
+  @override
+  String commentTooLongError(int max) {
+    return 'Comment must be $max characters or fewer';
+  }
+
+  @override
+  String replyingToLabel(String username) {
+    return 'Replying to @$username';
+  }
+
+  @override
+  String get editingCommentLabel => 'Editing comment';
 }

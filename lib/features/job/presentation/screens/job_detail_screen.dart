@@ -10,6 +10,7 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/job_repository.dart';
 import '../providers/job_providers.dart';
 import '../widgets/place_bid_bottom_sheet.dart';
+import '../../../../app.dart';
 
 /// Job detail screen: shows job info and allows placing a bid (or viewing bids if poster).
 class JobDetailScreen extends ConsumerStatefulWidget {
@@ -35,14 +36,14 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           icon: const Icon(Iconsax.arrow_left_2_copy),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Job'),
+        title: Text(context.l10n.jobDetailTitle),
       ),
       body: jobAsync.when(
         data: (result) {
           if (result == null || !result.isSuccess || result.data?.job == null) {
             return Center(
               child: Text(
-                result?.error ?? 'Job not found',
+                result?.error ?? context.l10n.jobNotFound,
                 textAlign: TextAlign.center,
               ),
             );
@@ -82,8 +83,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                   runSpacing: 8,
                   children: [
                     _Chip(
-                      label:
-                          '${job.totalBidCount} bid${job.totalBidCount == 1 ? '' : 's'}',
+                      label: context.l10n.jobBidCount(job.totalBidCount),
                     ),
                     if (job.currency.isNotEmpty &&
                         job.estimatedPrice.toInt() > 0)
@@ -114,7 +114,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                 if (!isPoster) ...[
                   if (quotaAsync.hasValue && quotaAsync.value!.isSuccess) ...[
                     Text(
-                      'Bids left today: ${(quotaAsync.value!.data as jobv1.GetMyBidQuotaResponse).quota.remaining}',
+                      context.l10n.bidsLeftToday((quotaAsync.value!.data as jobv1.GetMyBidQuotaResponse).quota.remaining.toInt()),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
@@ -130,13 +130,13 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                             )
                           : null,
                       icon: const Icon(Iconsax.tag_copy, size: 20),
-                      label: Text(isOpen ? 'Place bid' : 'Bidding closed'),
+                      label: Text(isOpen ? context.l10n.jobBidAction : context.l10n.jobBiddingClosed),
                     ),
                   ),
                 ] else ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Bids',
+                    context.l10n.bidsSectionTitle,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -146,7 +146,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                     data: (bidsResult) {
                       if (bidsResult == null || !bidsResult.isSuccess) {
                         return Text(
-                          bidsResult?.error ?? 'Could not load bids',
+                          bidsResult?.error ?? context.l10n.couldNotLoadBids,
                           style: Theme.of(context).textTheme.bodySmall,
                         );
                       }
@@ -154,7 +154,7 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                           (bidsResult.data as jobv1.GetJobBidsResponse).bids;
                       if (bids.isEmpty) {
                         return Text(
-                          'No bids yet.',
+                          context.l10n.bidsNoBids,
                           style: Theme.of(context).textTheme.bodyMedium,
                         );
                       }
@@ -232,10 +232,10 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Bid accepted')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.bidAcceptedMessage)));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Failed to accept bid')),
+        SnackBar(content: Text(result.error ?? context.l10n.failedToAcceptBid)),
       );
     }
   }
@@ -251,10 +251,10 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     if (result.isSuccess) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Bid rejected')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.bidRejectedMessage)));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Failed to reject bid')),
+        SnackBar(content: Text(result.error ?? context.l10n.failedToRejectBid)),
       );
     }
   }
@@ -288,14 +288,14 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         );
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hired! You can chat in the conversation.'),
+        SnackBar(
+          content: Text(context.l10n.hiredSuccessMessage),
         ),
       );
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(result.error ?? 'Failed to hire')));
+      ).showSnackBar(SnackBar(content: Text(result.error ?? context.l10n.failedToHire)));
     }
   }
 
@@ -345,7 +345,7 @@ class _BidTile extends StatelessWidget {
         ? (bid.bidder.displayName.isNotEmpty
               ? bid.bidder.displayName
               : bid.bidder.username)
-        : 'Bidder';
+        : context.l10n.bidderLabel;
 
     final effectiveAmount = (isHired && acceptedPrice > 0)
         ? acceptedPrice
@@ -407,7 +407,7 @@ class _BidTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    _bidStatusLabel(status),
+                    _bidStatusLabel(context, status),
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
@@ -431,20 +431,20 @@ class _BidTile extends StatelessWidget {
                   if (isPending) ...[
                     FilledButton.tonal(
                       onPressed: onAccept,
-                      child: const Text('Accept'),
+                      child: Text(context.l10n.jobDetailsAccept),
                     ),
                     OutlinedButton(
                       onPressed: onReject,
-                      child: const Text('Reject'),
+                      child: Text(context.l10n.jobDetailsReject),
                     ),
                   ],
                   if (isAccepted)
-                    FilledButton(onPressed: onHire, child: const Text('Hire')),
+                    FilledButton(onPressed: onHire, child: Text(context.l10n.jobDetailsHire)),
                   if (isHired && onChat != null)
                     FilledButton.icon(
                       onPressed: onChat,
                       icon: const Icon(Iconsax.message_text_1_copy, size: 18),
-                      label: const Text('Chat'),
+                      label: Text(context.l10n.chatAction),
                     ),
                 ],
               ),
@@ -455,18 +455,18 @@ class _BidTile extends StatelessWidget {
     );
   }
 
-  String _bidStatusLabel(jobv1.BidStatus status) {
+  String _bidStatusLabel(BuildContext context, jobv1.BidStatus status) {
     switch (status) {
       case jobv1.BidStatus.BID_STATUS_PENDING:
-        return 'Pending';
+        return context.l10n.bidsStatusPending;
       case jobv1.BidStatus.BID_STATUS_ACCEPTED:
-        return 'Accepted';
+        return context.l10n.bidsStatusAccepted;
       case jobv1.BidStatus.BID_STATUS_REJECTED:
-        return 'Rejected';
+        return context.l10n.bidsStatusRejected;
       case jobv1.BidStatus.BID_STATUS_HIRED:
-        return 'Hired';
+        return context.l10n.bidsStatusHired;
       case jobv1.BidStatus.BID_STATUS_WITHDRAWN:
-        return 'Withdrawn';
+        return context.l10n.bidsStatusWithdrawn;
       default:
         return '—';
     }
