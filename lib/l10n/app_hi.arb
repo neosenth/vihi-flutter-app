@@ -86,6 +86,7 @@
   
   "errorGeneric": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
   "errorNetwork": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।",
+  "offlineBannerMessage": "आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।",
   "errorInvalidOtp": "अमान्य OTP। कृपया पुनः प्रयास करें।",
   "pageNotFound": "पृष्ठ नहीं मिला",
 
@@ -291,6 +292,175 @@
   "jobDetailsReject": "अस्वीकार",
   "jobDetailsStart": "शुरू करें",
   "jobDetailsHire": "काम पर रखें",
-  "jobDetailsMarkAsDone": "पूर्ण के रूप में चिह्नित करें"
+  "jobDetailsMarkAsDone": "पूर्ण के रूप में चिह्नित करें",
+  "jobDetailsAccept": "स्वीकार करें",
+  "jobBidUnavailable": "बिड (अनुपलब्ध)",
+  "jobViewBid": "बिड देखें",
+  "jobBidAction": "बिड",
+  "selectedDate": "चुनी गई तारीख",
+  "myBidsTitle": "मेरी बोलियां",
+  "bidsFilterAll": "सभी",
+  "bidsFilterHired": "नियुक्त",
+  "bidsFilterPending": "लंबित",
+  "bidsFilterRejected": "अस्वीकृत",
+  "bidsNoBids": "अभी तक कोई बोली नहीं।",
+  "bidsCancelConfirmTitle": "क्या आप यह बोली रद्द करना चाहते हैं?",
+  "bidsCancelConfirmMessage": "क्या आप वाकई इस बोली को रद्द करना चाहते हैं? इस क्रिया को बदला नहीं जा सकता।",
+  "bidsKeepBid": "बोली रखें",
+  "bidsConfirmCancel": "निरस्त करने की पुष्टि करें",
+  "bidsCancelSuccess": "बोली सफलतापूर्वक रद्द कर दी गई",
+  "bidsCancelError": "बोली रद्द करने में विफल",
+  "bidsViewDetails": "विवरण देखें",
+  "bidsCancelling": "रद्द किया जा रहा है...",
+  "bidsCancelBid": "बोली रद्द करें",
+  "bidsStatusPending": "लंबित",
+  "bidsStatusAccepted": "स्वीकृत",
+  "bidsStatusRejected": "अस्वीकृत",
+  "bidsStatusWithdrawn": "वापस ले ली गई",
+  "bidsStatusHired": "नियुक्त",
+  "jobDetailTitle": "सूचना",
+  "bidsSectionTitle": "बोलियां",
+  "couldNotLoadBids": "बोलियां लोड नहीं हो सकीं",
+  "bidAcceptedMessage": "बोली स्वीकार कर ली गई",
+  "bidRejectedMessage": "बोली अस्वीकार कर दी गई",
+  "failedToAcceptBid": "बोली स्वीकार करने में विफल",
+  "failedToRejectBid": "बोली अस्वीकार करने में विफल",
+  "hiredSuccessMessage": "नियुक्त! अब आप बातचीत में चैट कर सकते हैं।",
+  "failedToHire": "नियुक्त करने में विफल",
+  "bidderLabel": "बोली लगाने वाला",
+  "chatAction": "चैट करें",
+  "jobNotFound": "काम नहीं मिला",
+  "jobBidCount": "{count, plural, =1{1 बिड} other{{count} बिड}}",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jobPostedByYou": "आपने यह काम पोस्ट किया है। काम के विवरण से बिड देखें।",
+  "jobBiddingClosed": "इस काम के लिए बोली लगाना बंद है।",
+  "bidsLeftToday": "आज शेष बिड: {count}",
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noBidsLeftToday": "आपके पास आज कोई बिड नहीं बची है। कल फिर प्रयास करें।",
+  "bidAmountLabel": "राशि (INR)",
+  "bidPitchLabel": "पिच (वैकल्पिक)",
+  "submitBidAction": "बिड जमा करें",
+  "enterValidAmount": "एक मान्य राशि दर्ज करें",
+  "pitchTooLong": "पिच बहुत लंबी है",
+  "bidQueuedOffline": "ऑनलाइन होने पर बिड लगाई जाएगी",
+  "bidPlacedSuccess": "बिड सफलतापूर्वक लगाई गई",
+  "bidSourceUnavailable": "स्रोत वीडियो अनुपलब्ध है। यह काम अब बिड स्वीकार नहीं कर सकता।",
+  "bidPlaceError": "बिड लगाने में विफल",
+  "bidsStatusUnknown": "अज्ञात",
+  "bidDetailsYourAmount": "आपकी बोली राशि",
+  "bidDetailsJobDescription": "कार्य का विवरण",
+  "bidDetailsSubmittedAt": "जमा किया गया {time}",
+  "bidDetailsEmployer": "नियोक्ता",
+  "bidDetailsRejectedMessage": "यह बोली नहीं चुनी गई। अन्य कार्यों का पता लगाएं और आवेदन करना जारी रखें।",
+  "bidDetailsChatWithClient": "ग्राहक के साथ चैट करें",
+  "bidsQuotaUnavailable": "कोटा उपलब्ध नहीं है",
+  "bidsTimeJustNow": "अभी-अभी",
+  "bidsTimeMinsAgo": "{minutes} मिनट पहले",
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "bidsTimeHrsAgo": "{hours} घंटे पहले",
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "bidsTimeDaysAgo": "{days} दिन पहले",
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "bidsLeft": "{left}/{total} शेष",
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "jobLabel": "नौकरी",
+  "bidCountLabel": "{count, plural, =1{1 बोली} other{{count} बोलियां}}",
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moreLabel": "ज़्यादा",
+  "lessLabel": "कम",
+  "editPostLabel": "पोस्ट संपादित करें",
+  "deletePostLabel": "हटाएं",
+  "deleteVideoTitle": "वीडियो हटाएं",
+  "deleteVideoConfirmation": "क्या आप वाकई इस वीडियो को हटाना चाहते हैं? यह क्रिया वापस नहीं ली जा सकती।",
+  "notInterestedInPost": "इस पोस्ट में दिलचस्पी नहीं है",
+  "reportLabel": "रिपोर्ट करें",
+  "interestedInPost": "इस पोस्ट में दिलचस्पी है",
+  "notInterestedInVideo": "मेरी इस वीडियो में दिलचस्पी नहीं है",
+  "notInterestedInCreator": "मेरी @{username} में दिलचस्पी नहीं है",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alreadySeenVideo": "मैंने यह वीडियो पहले ही देख लिया है",
+  "otherLabel": "अन्य",
+  "notInterestedTitle": "रुचि نہیں ہے",
+  "reportReasonHateSpeech": "अभद्र भाषा",
+  "reportReasonViolence": "हिंसा",
+  "reportReasonNudity": "नग्नता",
+  "reportReasonMisinformation": "गलत सूचना",
+  "reportReasonCopyright": "कॉपीराइट",
+  "reportReasonSelfHarm": "आत्म-क्षति",
+  "originalSoundLabel": "ओरिजिनल साउंड",
+  "creatorLabel": "निर्माता",
+  "userLabel": "उपयोगकर्ता",
+  "searchHint": "खोजें",
+  "copyLinkLabel": "लिंक कॉपी करें",
+  "whatsappLabel": "व्हाट्सएप",
+  "smsLabel": "एसएमएस",
+  "facebookLabel": "फेसबुक",
+  "threadsLabel": "थ्रेड्स",
+  "moreShareLabel": "अधिक",
+  "linkCopiedMessage": "लिंक क्लिपबोर्ड पर कॉपी किया गया",
+  "commentsTitle": "कमेंट",
+  "noCommentsMessage": "अभी तक कोई कमेंट नहीं है।",
+  "writeCommentHint": "आप इसके बारे में क्या सोचते हैं?",
+  "replyAction": "जवाब दें",
+  "viewReplies": "{count, plural, =1{1 जवाब देखें} other{{count} जवाब देखें}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hideReplies": "जवाब छुपाएं",
+  "editCommentAction": "कमेंट संपादित करें",
+  "deleteCommentAction": "कमेंट हटाएं",
+  "deleteCommentTitle": "कमेंट हटाएं?",
+  "deleteCommentConfirmation": "यह कमेंट हटा दिया जाएगा।",
+  "reportCommentTitle": "कमेंट रिपोर्ट करें",
+  "commentReportedMessage": "कमेंट रिपोर्ट किया गया। समुदाय को सुरक्षित रखने में मदद के लिए धन्यवाद।",
+  "alreadyReportedComment": "आपने पहले ही इस कमेंट की रिपोर्ट कर दी है।",
+  "commentTooLongError": "कमेंट {max} वर्णों या उससे कम का होना चाहिए",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "replyingToLabel": "@{username} को जवाब दे रहे हैं",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "editingCommentLabel": "कमेंट संपादित कर रहे हैं"
 }
 

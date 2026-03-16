@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../app.dart';
+
 
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
@@ -757,9 +759,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     color: Colors.white,
                     size: 20,
                   ),
-                  title: const Text(
-                    'Edit Post',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.editPostLabel,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontFamily: 'Nunito Sans',
                       fontSize: 18,
@@ -791,9 +793,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     color: Colors.red,
                     size: 20,
                   ),
-                  title: const Text(
-                    'Delete',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.deletePostLabel,
+                    style: const TextStyle(
                       color: Colors.red,
                       fontFamily: 'Nunito Sans',
                       fontSize: 18,
@@ -808,24 +810,24 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                       context: context,
                       builder: (dialogCtx) => AlertDialog(
                         backgroundColor: const Color(0xFF1E1E1E),
-                        title: const Text(
-                          'Delete Video',
-                          style: TextStyle(color: Colors.white),
+                        title: Text(
+                          context.l10n.deleteVideoTitle,
+                          style: const TextStyle(color: Colors.white),
                         ),
-                        content: const Text(
-                          'Are you sure you want to delete this video? This action cannot be undone.',
-                          style: TextStyle(color: Colors.white70),
+                        content: Text(
+                          context.l10n.deleteVideoConfirmation,
+                          style: const TextStyle(color: Colors.white70),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.of(dialogCtx).pop(false),
-                            child: const Text('Cancel'),
+                            child: Text(context.l10n.cancel),
                           ),
                           TextButton(
                             onPressed: () => Navigator.of(dialogCtx).pop(true),
-                            child: const Text(
-                              'Delete',
-                              style: TextStyle(color: Colors.red),
+                            child: Text(
+                              context.l10n.deletePostLabel,
+                              style: const TextStyle(color: Colors.red),
                             ),
                           ),
                         ],
@@ -875,9 +877,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     color: Colors.white,
                     size: 20,
                   ),
-                  title: const Text(
-                    'Not Interested in this post',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.notInterestedInPost,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontFamily: 'Nunito Sans',
                       fontSize: 18,
@@ -911,9 +913,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                     color: Colors.red,
                     size: 20,
                   ),
-                  title: const Text(
-                    'Report',
-                    style: TextStyle(
+                  title: Text(
+                    context.l10n.reportLabel,
+                    style: const TextStyle(
                       color: Colors.red,
                       fontFamily: 'Nunito Sans',
                       fontSize: 18,
@@ -949,26 +951,26 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   ) {
     final choices = [
       {
-        'label': "I'm not interested in this video",
+        'label': context.l10n.notInterestedInVideo,
         'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
         'id': video.id,
         'reason': 'dislike_video',
       },
       if (video.username.isNotEmpty)
         {
-          'label': "I'm not interested in @${video.username}",
+          'label': context.l10n.notInterestedInCreator(video.username),
           'type': feedv1.ContentType.CONTENT_TYPE_CREATOR,
           'id': video.creatorId,
           'reason': 'dislike_creator',
         },
       {
-        'label': "I've already seen this video",
+        'label': context.l10n.alreadySeenVideo,
         'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
         'id': video.id,
         'reason': 'already_seen',
       },
       {
-        'label': 'Other',
+        'label': context.l10n.otherLabel,
         'type': feedv1.ContentType.CONTENT_TYPE_VIDEO,
         'id': video.id,
         'reason': 'other',
@@ -998,10 +1000,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   vertical: 20,
                   horizontal: 16,
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'Not Interested',
-                    style: TextStyle(
+                    context.l10n.notInterestedTitle,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -1056,24 +1058,24 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     void Function(BuildContext, FeedVideo, iv1.ReportReason)? onReport,
   ) {
     final reasons = [
-      {'label': 'Spam', 'value': iv1.ReportReason.REPORT_REASON_SPAM},
+      {'label': context.l10n.reportReasonSpam, 'value': iv1.ReportReason.REPORT_REASON_SPAM},
       {
-        'label': 'Harassment',
+        'label': context.l10n.reportReasonHarassment,
         'value': iv1.ReportReason.REPORT_REASON_HARASSMENT,
       },
       {
-        'label': 'Hate Speech',
+        'label': context.l10n.reportReasonHateSpeech,
         'value': iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
       },
-      {'label': 'Violence', 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
-      {'label': 'Nudity', 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
+      {'label': context.l10n.reportReasonViolence, 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
+      {'label': context.l10n.reportReasonNudity, 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
       {
-        'label': 'Misinformation',
+        'label': context.l10n.reportReasonMisinformation,
         'value': iv1.ReportReason.REPORT_REASON_MISINFORMATION,
       },
-      {'label': 'Copyright', 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
-      {'label': 'Self-Harm', 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
-      {'label': 'Other', 'value': iv1.ReportReason.REPORT_REASON_OTHER},
+      {'label': context.l10n.reportReasonCopyright, 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
+      {'label': context.l10n.reportReasonSelfHarm, 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
+      {'label': context.l10n.otherLabel, 'value': iv1.ReportReason.REPORT_REASON_OTHER},
     ];
 
     showModalBottomSheet<void>(
@@ -1100,10 +1102,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   vertical: 20,
                   horizontal: 16,
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'Report Content',
-                    style: TextStyle(
+                    context.l10n.reportLabel,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -1393,7 +1395,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
           final p = c.participants.isNotEmpty ? c.participants.first : null;
           final name = (p?.username.isNotEmpty == true)
               ? p!.username
-              : (p?.userId.isNotEmpty == true ? p!.userId : 'User');
+              : (p?.userId.isNotEmpty == true ? p!.userId : context.l10n.userLabel);
           return <String, dynamic>{
             'name': name,
             'avatarUrl': p?.avatarUrl ?? '',
@@ -1445,7 +1447,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search',
+                  hintText: context.l10n.searchHint,
                   hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.4),
                   ),
@@ -1505,7 +1507,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   itemCount: contacts.length,
                   itemBuilder: (ctx, i) {
                     final contact = contacts[i];
-                    final name = contact['name'] as String? ?? 'User';
+                    final name = contact['name'] as String? ?? context.l10n.userLabel;
                     final avatarUrl = contact['avatarUrl'] as String? ?? '';
                     final otherUserId = contact['otherUserId'] as String? ?? '';
                     return GestureDetector(
@@ -1591,7 +1593,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // Copy link
                   _AppIconButton(
                     icon: Iconsax.link_copy,
-                    label: 'Copy link',
+                    label: context.l10n.copyLinkLabel,
                     color: const Color(0xFF3A3A3A),
                     onTap: () async {
                       HapticFeedback.lightImpact();
@@ -1601,9 +1603,9 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                       if (context.mounted) {
                         Navigator.of(context).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Link copied to clipboard'),
-                            duration: Duration(seconds: 2),
+                          SnackBar(
+                            content: Text(context.l10n.linkCopiedMessage),
+                            duration: const Duration(seconds: 2),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -1614,7 +1616,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // WhatsApp
                   _AppIconButton(
                     icon: Iconsax.whatsapp_copy,
-                    label: 'WhatsApp',
+                    label: context.l10n.whatsappLabel,
                     color: const Color(0xFF25D366),
                     onTap: () async {
                       HapticFeedback.lightImpact();
@@ -1634,7 +1636,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // SMS
                   _AppIconButton(
                     icon: Iconsax.sms_copy,
-                    label: 'SMS',
+                    label: context.l10n.smsLabel,
                     color: const Color(0xFF34B7F1),
                     onTap: () async {
                       HapticFeedback.lightImpact();
@@ -1649,7 +1651,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // Facebook
                   _AppIconButton(
                     icon: Iconsax.facebook_copy,
-                    label: 'Facebook',
+                    label: context.l10n.facebookLabel,
                     color: const Color(0xFF1877F2),
                     onTap: () async {
                       HapticFeedback.lightImpact();
@@ -1664,7 +1666,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // Threads
                   _AppIconButton(
                     icon: Iconsax.instagram_copy,
-                    label: 'Threads',
+                    label: context.l10n.threadsLabel,
                     color: const Color(0xFF101010),
                     onTap: () async {
                       HapticFeedback.lightImpact();
@@ -1682,7 +1684,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   // More (system share)
                   _AppIconButton(
                     icon: Iconsax.more_copy,
-                    label: 'More',
+                    label: context.l10n.moreShareLabel,
                     color: const Color(0xFF3A3A3A),
                     onTap: () async {
                       HapticFeedback.lightImpact();

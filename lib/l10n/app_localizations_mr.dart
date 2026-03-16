@@ -216,7 +216,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get offlineBannerMessage =>
-      'You\'re offline. Some features may be limited.';
+      'तुम्ही ऑफलाइन आहात. काही वैशिष्ट्ये मर्यादित असू शकतात.';
 
   @override
   String get errorInvalidOtp => 'अवैध OTP. कृपया पुन्हा प्रयत्न करा.';
@@ -768,4 +768,394 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get jobDetailsMarkAsDone => 'पूर्ण म्हणून चिन्हांकित करा';
+
+  @override
+  String get jobDetailsAccept => 'स्वीकारा';
+
+  @override
+  String get jobBidUnavailable => 'बोली (अनुलब्ध)';
+
+  @override
+  String get jobViewBid => 'बोली पहा';
+
+  @override
+  String get jobBidAction => 'बोली';
+
+  @override
+  String get selectedDate => 'निवडलेली तारीख';
+
+  @override
+  String get myBidsTitle => 'माझ्या बोली';
+
+  @override
+  String get bidsFilterAll => 'सर्व';
+
+  @override
+  String get bidsFilterHired => 'नियुक्त';
+
+  @override
+  String get bidsFilterPending => 'प्रलंबित';
+
+  @override
+  String get bidsFilterRejected => 'नाकारले';
+
+  @override
+  String get bidsNoBids => 'अद्याप कोणतीही बोली नाही.';
+
+  @override
+  String get bidsCancelConfirmTitle => 'ही बोली रद्द करायची?';
+
+  @override
+  String get bidsCancelConfirmMessage =>
+      'तुम्हाला खात्री आहे की तुम्ही ही बोली रद्द करू इच्छिता? ही कृती पूर्ववत केली जाऊ शकत नाही.';
+
+  @override
+  String get bidsKeepBid => 'बोली ठेवा';
+
+  @override
+  String get bidsConfirmCancel => 'रद्द करण्याची पुष्टी करा';
+
+  @override
+  String get bidsCancelSuccess => 'बोली यशस्वीरित्या रद्द केली';
+
+  @override
+  String get bidsCancelError => 'बोली रद्द करण्यात अयशस्वी';
+
+  @override
+  String get bidsViewDetails => 'तपशील पहा';
+
+  @override
+  String get bidsCancelling => 'रद्द करत आहे...';
+
+  @override
+  String get bidsCancelBid => 'बोली रद्द करा';
+
+  @override
+  String get bidsStatusPending => 'प्रलंबित';
+
+  @override
+  String get bidsStatusAccepted => 'स्वीकारले';
+
+  @override
+  String get bidsStatusRejected => 'नाकारले';
+
+  @override
+  String get bidsStatusWithdrawn => 'परत घेतली';
+
+  @override
+  String get bidsStatusHired => 'नियुक्त';
+
+  @override
+  String get bidsStatusUnknown => 'अज्ञात';
+
+  @override
+  String get bidDetailsYourAmount => 'तुमची बोली रक्कम';
+
+  @override
+  String get bidDetailsJobDescription => 'कामाचे वर्णन';
+
+  @override
+  String bidDetailsSubmittedAt(Object time) {
+    return '$time पूर्वी सादर केले';
+  }
+
+  @override
+  String get bidDetailsEmployer => 'नियोक्ता';
+
+  @override
+  String get bidDetailsRejectedMessage =>
+      'ही बोली निवडली गेली नाही. इतर नोकऱ्या शोधा आणि अर्ज करत राहा.';
+
+  @override
+  String get bidDetailsChatWithClient => 'क्लायंटसह चॅट करा';
+
+  @override
+  String get jobDetailTitle => 'नोकरी';
+
+  @override
+  String get bidsSectionTitle => 'बिड्स';
+
+  @override
+  String get couldNotLoadBids => 'बिड्स लोड होऊ शकल्या नाहीत';
+
+  @override
+  String get bidAcceptedMessage => 'बिड स्वीकारली गेली';
+
+  @override
+  String get bidRejectedMessage => 'बिड नाकारली गेली';
+
+  @override
+  String get failedToAcceptBid => 'बिड स्वीकारण्यात अयशस्वी';
+
+  @override
+  String get failedToRejectBid => 'बिड नाकारण्यात अयशस्वी';
+
+  @override
+  String get hiredSuccessMessage =>
+      'कामावर घेतले! तुम्ही संभाषणात चॅट करू शकता.';
+
+  @override
+  String get failedToHire => 'कामावर घेण्यात अयशस्वी';
+
+  @override
+  String get bidderLabel => 'बोली लावणारा';
+
+  @override
+  String get chatAction => 'चॅट';
+
+  @override
+  String get jobNotFound => 'काम आढळले नाही';
+
+  @override
+  String jobBidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिड',
+      one: '1 बिड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobPostedByYou =>
+      'तुम्ही हे काम पोस्ट केले आहे. कामाच्या तपशीलातून बिड पहा.';
+
+  @override
+  String get jobBiddingClosed => 'या कामासाठी बोली लावणे बंद आहे.';
+
+  @override
+  String bidsLeftToday(int count) {
+    return 'आज उर्वरित बिड: $count';
+  }
+
+  @override
+  String get noBidsLeftToday =>
+      'तुमच्याकडे आज कोणतीही बिड उरलेली नाही. उद्या पुन्हा प्रयत्न करा.';
+
+  @override
+  String get bidAmountLabel => 'रक्कम (INR)';
+
+  @override
+  String get bidPitchLabel => 'पिच (पर्यायी)';
+
+  @override
+  String get submitBidAction => 'बिड सादर करा';
+
+  @override
+  String get enterValidAmount => 'वैध रक्कम प्रविष्ट करा';
+
+  @override
+  String get pitchTooLong => 'पिच खूप लांब आहे';
+
+  @override
+  String get bidQueuedOffline => 'ऑनलाइन आल्यावर बिड लावली जाईल';
+
+  @override
+  String get bidPlacedSuccess => 'बिड यशस्वीरित्या लावली';
+
+  @override
+  String get bidSourceUnavailable =>
+      'स्रोत व्हिडिओ अनुपलब्ध आहे. हे काम आता बिड स्वीकारू शकत नाही.';
+
+  @override
+  String get bidPlaceError => 'बिड लावण्यात अयशस्वी';
+
+  @override
+  String get bidsQuotaUnavailable => 'कोटा उपलब्ध नाही';
+
+  @override
+  String get bidsTimeJustNow => 'आत्ताच';
+
+  @override
+  String bidsTimeMinsAgo(int minutes) {
+    return '$minutes मिनिटांपूर्वी';
+  }
+
+  @override
+  String bidsTimeHrsAgo(int hours) {
+    return '$hours तासांपूर्वी';
+  }
+
+  @override
+  String bidsTimeDaysAgo(int days) {
+    return '$days दिवसांपूर्वी';
+  }
+
+  @override
+  String bidsLeft(int left, int total) {
+    return '$left/$total शिल्लक';
+  }
+
+  @override
+  String get jobLabel => 'काम';
+
+  @override
+  String bidCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बोली',
+      one: '1 बोली',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreLabel => 'अधिक';
+
+  @override
+  String get lessLabel => 'कमी';
+
+  @override
+  String get editPostLabel => 'पोस्ट संपादित करा';
+
+  @override
+  String get deletePostLabel => 'हटवा';
+
+  @override
+  String get deleteVideoTitle => 'व्हिडिओ हटवा';
+
+  @override
+  String get deleteVideoConfirmation =>
+      'तुम्हाला खात्री आहे की तुम्ही हा व्हिडिओ हटवू इच्छिता? ही कृती पूर्ववत केली जाऊ शकत नाही.';
+
+  @override
+  String get notInterestedInPost => 'या पोस्टमध्ये रस नाही';
+
+  @override
+  String get reportLabel => 'तक्रार करा';
+
+  @override
+  String get interestedInPost => 'या पोस्टमध्ये रस आहे';
+
+  @override
+  String get notInterestedInVideo => 'मला या व्हिडिओमध्ये रस नाही';
+
+  @override
+  String notInterestedInCreator(String username) {
+    return 'मला @$username मध्ये रस नाही';
+  }
+
+  @override
+  String get alreadySeenVideo => 'मी आधीच हा व्हिडिओ पाहिला आहे';
+
+  @override
+  String get otherLabel => 'इतर';
+
+  @override
+  String get notInterestedTitle => 'रस नाही';
+
+  @override
+  String get reportReasonHateSpeech => 'द्वेषपूर्ण भाषण';
+
+  @override
+  String get reportReasonViolence => 'हिंसा';
+
+  @override
+  String get reportReasonNudity => 'नग्नता';
+
+  @override
+  String get reportReasonMisinformation => 'चुकीची माहिती';
+
+  @override
+  String get reportReasonCopyright => 'कॉपीराइट';
+
+  @override
+  String get reportReasonSelfHarm => 'स्वत:ची हानी';
+
+  @override
+  String get originalSoundLabel => 'मूळ आवाज';
+
+  @override
+  String get creatorLabel => 'निर्माता';
+
+  @override
+  String get userLabel => 'वापरकर्ता';
+
+  @override
+  String get searchHint => 'शोधा';
+
+  @override
+  String get copyLinkLabel => 'लिंक कॉपी करा';
+
+  @override
+  String get whatsappLabel => 'व्हॉट्सॲप';
+
+  @override
+  String get smsLabel => 'एसएमएस';
+
+  @override
+  String get facebookLabel => 'फेसबुक';
+
+  @override
+  String get threadsLabel => 'थ्रेड्स';
+
+  @override
+  String get moreShareLabel => 'अधिक';
+
+  @override
+  String get linkCopiedMessage => 'लिंक क्लिपबोर्डवर कॉपी केली';
+
+  @override
+  String get commentsTitle => 'कमेंट';
+
+  @override
+  String get noCommentsMessage => 'अद्याप कोणतीही कमेंट नाही.';
+
+  @override
+  String get writeCommentHint => 'तुम्हाला याबद्दल काय वाटते?';
+
+  @override
+  String get replyAction => 'उत्तर द्या';
+
+  @override
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count उत्तरे पहा',
+      one: '1 उत्तर पहा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideReplies => 'उत्तरे लपवा';
+
+  @override
+  String get editCommentAction => 'कमेंट संपादित करा';
+
+  @override
+  String get deleteCommentAction => 'कमेंट हटवा';
+
+  @override
+  String get deleteCommentTitle => 'कमेंट हटवायची?';
+
+  @override
+  String get deleteCommentConfirmation => 'ही कमेंट काढून टाकली जाईल.';
+
+  @override
+  String get reportCommentTitle => 'कमेंटची तक्रार करा';
+
+  @override
+  String get commentReportedMessage =>
+      'कमेंटची तक्रार नोंदवली. समुदायाला सुरक्षित ठेवण्यास मदत केल्याबद्दल धन्यवाद.';
+
+  @override
+  String get alreadyReportedComment =>
+      'तुम्ही आधीच या कमेंटची तक्रार केली आहे.';
+
+  @override
+  String commentTooLongError(int max) {
+    return 'कमेंट $max अक्षरे किंवा त्यापेक्षा कमी असावी';
+  }
+
+  @override
+  String replyingToLabel(String username) {
+    return '@$username ला उत्तर देत आहे';
+  }
+
+  @override
+  String get editingCommentLabel => 'कमेंट संपादित करत आहे';
 }

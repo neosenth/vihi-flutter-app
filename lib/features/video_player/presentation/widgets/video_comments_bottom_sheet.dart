@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -227,7 +228,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
             content: Text(
               userFacingErrorMessage(
                 e,
-                genericMessage: 'Failed to load replies',
+                genericMessage: context.l10n.noCommentsMessage,
               ),
             ),
           ),
@@ -320,22 +321,25 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.grey[900],
-        title: const Text(
-          'Delete comment?',
-          style: TextStyle(color: Colors.white),
+        title: Text(
+          context.l10n.deleteCommentTitle,
+          style: const TextStyle(color: Colors.white),
         ),
-        content: const Text(
-          'This comment will be removed.',
-          style: TextStyle(color: Colors.white70),
+        content: Text(
+          context.l10n.deleteCommentConfirmation,
+          style: const TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(
+              context.l10n.deletePostLabel,
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -516,7 +520,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                   if (isOwn) ...[
                     _DialogOption(
                       icon: Iconsax.edit_2_copy,
-                      label: 'Edit comment',
+                      label: context.l10n.editCommentAction,
                       onTap: () {
                         Navigator.pop(ctx);
                         Future.microtask(() => _editComment(c));
@@ -529,7 +533,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                     ),
                     _DialogOption(
                       icon: Iconsax.trash_copy,
-                      label: 'Delete comment',
+                      label: context.l10n.deleteCommentAction,
                       color: Colors.red,
                       onTap: () {
                         Navigator.pop(ctx);
@@ -539,7 +543,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                   ] else ...[
                     _DialogOption(
                       icon: Iconsax.info_circle_copy,
-                      label: 'Report',
+                      label: context.l10n.reportLabel,
                       color: Colors.red,
                       onTap: () {
                         Navigator.pop(ctx);
@@ -558,24 +562,24 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
 
   void _showReportReasonSheet(VideoComment c) {
     final reasons = [
-      {'label': 'Spam', 'value': iv1.ReportReason.REPORT_REASON_SPAM},
+      {'label': context.l10n.reportReasonSpam, 'value': iv1.ReportReason.REPORT_REASON_SPAM},
       {
-        'label': 'Harassment',
+        'label': context.l10n.reportReasonHarassment,
         'value': iv1.ReportReason.REPORT_REASON_HARASSMENT,
       },
       {
-        'label': 'Hate Speech',
+        'label': context.l10n.reportReasonHateSpeech,
         'value': iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
       },
-      {'label': 'Violence', 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
-      {'label': 'Nudity', 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
+      {'label': context.l10n.reportReasonViolence, 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
+      {'label': context.l10n.reportReasonNudity, 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
       {
-        'label': 'Misinformation',
+        'label': context.l10n.reportReasonMisinformation,
         'value': iv1.ReportReason.REPORT_REASON_MISINFORMATION,
       },
-      {'label': 'Copyright', 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
-      {'label': 'Self-Harm', 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
-      {'label': 'Other', 'value': iv1.ReportReason.REPORT_REASON_OTHER},
+      {'label': context.l10n.reportReasonCopyright, 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
+      {'label': context.l10n.reportReasonSelfHarm, 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
+      {'label': context.l10n.otherLabel, 'value': iv1.ReportReason.REPORT_REASON_OTHER},
     ];
 
     showModalBottomSheet<void>(
@@ -606,9 +610,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Report Comment',
-                style: TextStyle(
+              Text(
+                context.l10n.reportCommentTitle,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -648,11 +652,11 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                               _comments.removeWhere((x) => x.id == c.id);
                             });
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                  '✓ Comment reported. Thank you for keeping the community safe.',
+                                  context.l10n.commentReportedMessage,
                                 ),
-                                duration: Duration(seconds: 3),
+                                duration: const Duration(seconds: 3),
                               ),
                             );
                           }
@@ -669,11 +673,11 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                 _comments.removeWhere((x) => x.id == c.id);
                               });
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'You\'ve already reported this comment.',
+                                    context.l10n.alreadyReportedComment,
                                   ),
-                                  duration: Duration(seconds: 2),
+                                  duration: const Duration(seconds: 2),
                                 ),
                               );
                             } else {
@@ -721,7 +725,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Comment must be $maxVideoCommentLength characters or fewer',
+                context.l10n.commentTooLongError(maxVideoCommentLength),
               ),
             ),
           );
@@ -756,7 +760,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Comment must be $maxVideoCommentLength characters or fewer',
+              context.l10n.commentTooLongError(maxVideoCommentLength),
             ),
           ),
         );
@@ -846,9 +850,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                   ),
                 ),
               ),
-              const Text(
-                'Comments',
-                style: TextStyle(
+              Text(
+                context.l10n.commentsTitle,
+                style: const TextStyle(
                   color: Colors.white,
                   fontFamily: 'Nunito Sans',
                   fontSize: 18,
@@ -871,10 +875,10 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         ),
                       )
                     : _comments.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'No comments yet.',
-                          style: TextStyle(color: Colors.white54),
+                          context.l10n.noCommentsMessage,
+                          style: const TextStyle(color: Colors.white54),
                         ),
                       )
                     : ListView.builder(
@@ -985,7 +989,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                         GestureDetector(
                                           onTap: () => _startReply(c),
                                           child: Text(
-                                            'Reply',
+                                            context.l10n.replyAction,
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodyMedium
@@ -1014,8 +1018,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                                   _expandedCommentIds.contains(
                                                         c.id,
                                                       )
-                                                      ? 'Hide replies'
-                                                      : 'View ${c.replyCount} replies',
+                                                      ? context.l10n.hideReplies
+                                                      : context.l10n.viewReplies(c.replyCount),
                                                   style: Theme.of(context)
                                                       .textTheme
                                                       .bodySmall
@@ -1122,7 +1126,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Editing comment',
+                            context.l10n.editingCommentLabel,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.white70, fontSize: 12),
                           ),
@@ -1143,7 +1147,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         children: [
                           const SizedBox(width: 50),
                           Text(
-                            'Replying to @$_replyingToUsername',
+                            context.l10n.replyingToLabel(_replyingToUsername ?? ''),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.white70, fontSize: 12),
                           ),
@@ -1204,7 +1208,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                     fontWeight: FontWeight.w500,
                                   ),
                               decoration: InputDecoration(
-                                hintText: 'What do you think of this?',
+                                hintText: context.l10n.writeCommentHint,
                                 hintStyle: Theme.of(context)
                                     .textTheme
                                     .bodyMedium

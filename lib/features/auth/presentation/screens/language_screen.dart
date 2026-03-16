@@ -7,7 +7,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
-import '../../../../shared/widgets/vihi_text_field.dart';
+import '../../../../shared/widgets/vihi_search_field.dart';
 
 class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
@@ -35,6 +35,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final localeState = ref.watch(localeProvider).value;
     final selectedCode = localeState?.locale.languageCode ?? 'en';
@@ -56,79 +57,100 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: topPadding),
-              Text(
-                context.l10n.chooseLanguageTitle,
-                style: textTheme.displayLarge,
-                textAlign: TextAlign.center,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.pagePaddingHorizontal,
               ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                context.l10n.chooseLanguageSubtitle,
-                style: textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
-              _SearchLanguageField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _searchQuery = value),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Expanded(
-                child: filteredLanguages.isEmpty
-                    ? Center(
-                        child: Text(
-                          context.l10n.searchLanguage,
-                          style: textTheme.bodyMedium,
-                        ),
-                      )
-                    : LayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = (constraints.maxWidth - 14) / 2;
-                          final minCardHeight = screenHeight < 600
-                              ? 130.0
-                              : 122.0;
-                          final aspectRatio = width / minCardHeight;
-                          return GridView.builder(
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 14,
-                                  mainAxisSpacing: 14,
-                                  childAspectRatio: aspectRatio,
-                                ),
-                            itemCount: filteredLanguages.length,
-                            itemBuilder: (context, index) {
-                              final lang = filteredLanguages[index];
-                              final isSelected = selectedCode == lang.code;
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: topPadding),
+                  Text(
+                    context.l10n.chooseLanguageTitle,
+                    style: textTheme.displayLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    context.l10n.chooseLanguageSubtitle,
+                    style: textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
+                  _SearchLanguageField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _searchQuery = value),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Expanded(
+                    child: filteredLanguages.isEmpty
+                        ? Center(
+                            child: Text(
+                              context.l10n.searchLanguage,
+                              style: textTheme.bodyMedium,
+                            ),
+                          )
+                        : LayoutBuilder(
+                            builder: (context, constraints) {
+                              final width = (constraints.maxWidth - 14) / 2;
+                              final minCardHeight = screenHeight < 600
+                                  ? 130.0
+                                  : 122.0;
+                              final aspectRatio = width / minCardHeight;
+                              return GridView.builder(
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 14,
+                                      mainAxisSpacing: 14,
+                                      childAspectRatio: aspectRatio,
+                                    ),
+                                itemCount: filteredLanguages.length,
+                                itemBuilder: (context, index) {
+                                  final lang = filteredLanguages[index];
+                                  final isSelected = selectedCode == lang.code;
 
-                              return _LanguageCard(
-                                language: lang,
-                                isSelected: isSelected,
-                                onTap: () {
-                                  ref
-                                      .read(localeProvider.notifier)
-                                      .setLocaleByCode(lang.code);
+                                  return _LanguageCard(
+                                    language: lang,
+                                    isSelected: isSelected,
+                                    onTap: () {
+                                      ref
+                                          .read(localeProvider.notifier)
+                                          .setLocaleByCode(lang.code);
+                                    },
+                                  );
                                 },
                               );
                             },
-                          );
-                        },
-                      ),
+                          ),
+                  ),
+                ],
               ),
-              SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
-              VihiButton(
-                text: context.l10n.continueButton,
-                onPressed: () => context.push(AppRoutes.phone),
+            ),
+            Positioned(
+              left: AppSpacing.pagePaddingHorizontal,
+              right: AppSpacing.pagePaddingHorizontal,
+              bottom: 48.0, // Moved it higher from 32.0
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colorScheme.primary.withValues(alpha: 0.35),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: VihiButton(
+                  text: context.l10n.continueButton,
+                  onPressed: () => context.push(AppRoutes.phone),
+                ),
               ),
-              SizedBox(height: isCompact ? AppSpacing.sm : AppSpacing.md),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -62,7 +62,7 @@ class SettingsScreen extends ConsumerWidget {
               const Divider(height: 1, color: Color(0xFFDEE2E6)),
               _SettingsRow(
                 icon: Iconsax.wallet_copy,
-                title: context.l10n.bidHistory,
+                title: context.l10n.myBidsTitle,
                 onTap: () => context.push(AppRoutes.bidHistory),
               ),
               const Divider(height: 1, color: Color(0xFFDEE2E6)),

@@ -74,6 +74,7 @@
   "bid": "বিড",
   "errorGeneric": "কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "errorNetwork": "সংযোগ ত্রুটি। অনুগ্রহ করে আপনার ইন্টারনেট পরীক্ষা করুন।",
+  "offlineBannerMessage": "আপনি অফলাইনে আছেন। কিছু ফিচার সীমিত হতে পারে।",
   "errorInvalidOtp": "অকার্যকর OTP। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "pageNotFound": "পৃষ্ঠা পাওয়া যায়নি",
   "phoneNumber": "ফোন নম্বর",
@@ -273,6 +274,7 @@
   "jobDetailsStart": "শুরু করুন",
   "jobDetailsHire": "নিয়োগ দিন",
   "jobDetailsMarkAsDone": "সম্পন্ন হিসাবে চিহ্নিত করুন",
+  "jobDetailsAccept": "গ্রহণ করুন",
   "updateReadyTitle": "আপডেট প্রস্তুত",
   "updateReadyMessage": "সর্বশেষ পরিবর্তন প্রয়োগ করতে এখনই পুনরায় চালু করুন।",
   "restartNow": "এখনই পুনরায় চালু করুন",
@@ -299,5 +301,173 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  }
+  },
+  "jobBidUnavailable": "বিড (অনুপলব্ধ)",
+  "jobViewBid": "বিড দেখুন",
+  "jobBidAction": "বিড",
+  "selectedDate": "নির্বাচিত তারিখ",
+  "myBidsTitle": "আমার বিডগুলি",
+  "bidsFilterAll": "সব",
+  "bidsFilterHired": "নিযুক্ত",
+  "bidsFilterPending": "বিবেচনাধীন",
+  "bidsFilterRejected": "প্রত্যাখ্যাত",
+  "bidsNoBids": "এখনও কোনো বিড নেই।",
+  "bidsCancelConfirmTitle": "এই বিডটি কি বাতিল করবেন?",
+  "bidsCancelConfirmMessage": "আপনি কি নিশ্চিতভাবে এই বিডটি বাতিল করতে চান? এটি আর পরিবর্তন করা যাবে না।",
+  "bidsKeepBid": "বিড রাখুন",
+  "bidsConfirmCancel": "বাতিল নিশ্চিত করুন",
+  "bidsCancelSuccess": "বিড সফলভাবে বাতিল করা হয়েছে",
+  "bidsCancelError": "বিড বাতিল করা যায়নি",
+  "bidsViewDetails": "বিস্তারিত দেখুন",
+  "bidsCancelling": "বাতিল করা হচ্ছে...",
+  "bidsCancelBid": "বিড বাতিল করুন",
+  "bidsStatusPending": "বিবেচনাধীন",
+  "bidsStatusAccepted": "গৃহীত",
+  "bidsStatusRejected": "প্রত্যাখ্যাত",
+  "bidsStatusWithdrawn": "প্রত্যাহার করা হয়েছে",
+  "bidsStatusHired": "নিযুক্ত",
+  "chatAction": "চ্যাট",
+  "bidsStatusUnknown": "অজানা",
+  "bidDetailsYourAmount": "আপনার বিড পরিমাণ",
+  "bidDetailsJobDescription": "কাজের বিবরণ",
+  "bidDetailsSubmittedAt": "{time} আগে জমা দেওয়া হয়েছে",
+  "bidDetailsEmployer": "নিয়োগকর্তা",
+  "bidDetailsRejectedMessage": "এই বিডটি নির্বাচিত হয়নি। অন্যান্য কাজগুলি অন্বেষণ করুন এবং আবেদন করা চালিয়ে যান।",
+  "bidDetailsChatWithClient": "ক্লায়েন্টের সাথে চ্যাট করুন",
+  "jobDetailTitle": "কাজ",
+  "bidsSectionTitle": "বিড",
+  "couldNotLoadBids": "বিড লোড করা যায়নি",
+  "bidAcceptedMessage": "বিড গৃহীত হয়েছে",
+  "bidRejectedMessage": "বিড প্রত্যাখ্যান করা হয়েছে",
+  "failedToAcceptBid": "বিড গ্রহণ করতে ব্যর্থ হয়েছে",
+  "failedToRejectBid": "বিড প্রত্যাখ্যান করতে ব্যর্থ হয়েছে",
+  "hiredSuccessMessage": "নিযুক্ত করা হয়েছে! আপনি কথোপকথনে চ্যাট করতে পারেন।",
+  "failedToHire": "নিযুক্ত করতে ব্যর্থ হয়েছে",
+  "bidderLabel": "বিডার",
+  "jobNotFound": "কাজটি পাওয়া যায়নি",
+  "jobBidCount": "{count, plural, =1{১টি বিড} other{{count}টি বিড}}",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jobPostedByYou": "আপনি এই কাজটি পোস্ট করেছেন। কাজের বিবরণ থেকে বিড দেখুন।",
+  "jobBiddingClosed": "এই কাজের জন্য বিডিং বন্ধ আছে।",
+  "bidsLeftToday": "আজকের বাকি থাকা বিড: {count}",
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noBidsLeftToday": "আপনার আজকের জন্য আর কোনো বিড বাকি নেই। আগামীকাল আবার চেষ্টা করুন।",
+  "bidAmountLabel": "পরিমাণ (INR)",
+  "bidPitchLabel": "পিচ (ঐচ্ছিক)",
+  "submitBidAction": "বিড জমা দিন",
+  "enterValidAmount": "একটি সঠিক পরিমাণ লিখুন",
+  "pitchTooLong": "পিচটি খুব দীর্ঘ",
+  "bidQueuedOffline": "অনলাইন হলে বিড জমা দেওয়া হবে",
+  "bidPlacedSuccess": "বিড সফলভাবে জমা দেওয়া হয়েছে",
+  "bidSourceUnavailable": "উৎস ভিডিওটি অনুপলব্ধ। এই কাজটিতে আর বিড গ্রহণ করা সম্ভব নয়।",
+  "bidPlaceError": "বিড জমা দিতে ব্যর্থ হয়েছে",
+  "bidsQuotaUnavailable": "কোটা পাওয়া যাচ্ছে না",
+  "bidsTimeJustNow": "এইমাত্র",
+  "bidsTimeMinsAgo": "{minutes} মিনিট আগে",
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "bidsTimeHrsAgo": "{hours} ঘণ্টা আগে",
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "bidsTimeDaysAgo": "{days} দিন আগে",
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "bidsLeft": "{left}/{total} বাকি",
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "jobLabel": "কাজ",
+  "bidCountLabel": "{count, plural, =1{1 বিড} other{{count} বিড}}",
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moreLabel": "আরও",
+  "lessLabel": "কম",
+  "editPostLabel": "পোস্ট সম্পাদনা করুন",
+  "deletePostLabel": "মুছে ফেলুন",
+  "deleteVideoTitle": "ভিডিও মুছুন",
+  "deleteVideoConfirmation": "আপনি কি নিশ্চিত যে আপনি এই ভিডিওটি মুছতে চান? এই কাজটি আর ফেরানো যাবে না।",
+  "notInterestedInPost": "এই পোস্টে আগ্রহী নই",
+  "reportLabel": "রিপোর্ট",
+  "interestedInPost": "এই পোস্টে আগ্রহী",
+  "notInterestedInVideo": "আমি এই ভিডিওতে আগ্রহী নই",
+  "notInterestedInCreator": "আমি @{username}-তে আগ্রহী নই",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alreadySeenVideo": "আমি ইতিমধ্যে এই ভিডিওটি দেখেছি",
+  "otherLabel": "অন্যান্য",
+  "notInterestedTitle": "আগ্রহী নই",
+  "reportReasonHateSpeech": "বিদ্বেষমূলক বক্তব্য",
+  "reportReasonViolence": "সহিংসতা",
+  "reportReasonNudity": "নগ্নতা",
+  "reportReasonMisinformation": "ভুল তথ্য",
+  "reportReasonCopyright": "কপিরাইট",
+  "reportReasonSelfHarm": "আত্ম-ক্ষতি",
+  "originalSoundLabel": "অরিজিনাল সাউন্ড",
+  "creatorLabel": "নির্মাতা",
+  "userLabel": "ব্যবহারকারী",
+  "searchHint": "খুঁজুন",
+  "copyLinkLabel": "লিঙ্ক কপি করুন",
+  "whatsappLabel": "হোয়াটসঅ্যাপ",
+  "smsLabel": "এসএমএস",
+  "facebookLabel": "ফেসবুক",
+  "threadsLabel": "থ্রেডস",
+  "moreShareLabel": "আরও",
+  "linkCopiedMessage": "লিঙ্ক ক্লিপবোর্ডে কপি করা হয়েছে",
+  "commentsTitle": "মন্তব্য",
+  "noCommentsMessage": "এখনো কোনো মন্তব্য নেই।",
+  "writeCommentHint": "আপনি এই সম্পর্কে কি ভাবছেন?",
+  "replyAction": "উত্তর দিন",
+  "viewReplies": "{count, plural, =1{১টি উত্তর দেখুন} other{{count}টি উত্তর দেখুন}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hideReplies": "উত্তর লুকান",
+  "editCommentAction": "মন্তব্য সম্পাদনা করুন",
+  "deleteCommentAction": "মন্তব্য মুছুন",
+  "deleteCommentTitle": "মন্তব্য মুছবেন?",
+  "deleteCommentConfirmation": "এই মন্তব্যটি মুছে ফেলা হবে।",
+  "reportCommentTitle": "মন্তব্য রিপোর্ট করুন",
+  "commentReportedMessage": "মন্তব্য রিপোর্ট করা হয়েছে। সম্প্রদায়কে নিরাপদ রাখতে সাহায্য করার জন্য ধন্যবাদ।",
+  "alreadyReportedComment": "আপনি ইতিমধ্যেই এই মন্তব্যটি রিপোর্ট করেছেন।",
+  "commentTooLongError": "মন্তব্য অবশ্যই {max} অক্ষরের বা তার কম হতে হবে",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "replyingToLabel": "@{username}-কে উত্তর দিচ্ছেন",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "editingCommentLabel": "মন্তব্য সম্পাদনা করছেন"
 }
