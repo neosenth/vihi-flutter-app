@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 
@@ -12,7 +13,7 @@ class _ReportProblemColors {
   static const Color border = Color(0xFFADB5BD);
   static const Color placeholder = Color(0xFF6C757D);
   static const Color supportingText = Color(0xFF494D4F);
-  static const Color uploadCardBg = Color(0xFFF8F9FA);
+  static const Color uploadCardBg = Color(0xFFFFFFFF);
   static const Color uploadIconBg = Color(0xFFFFE7DB);
   static const Color accent = Color(0xFFF16D34);
 }
@@ -38,7 +39,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -75,14 +76,14 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                 ),
                 children: [
                   // ISSUE TITLE
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'ISSUE TITLE',
-                          style: TextStyle(
+                          context.l10n.reportProblemIssueTitleLabel,
+                          style: const TextStyle(
                             color: Color(0xFF212529),
                             fontFamily: 'Nunito Sans',
                             fontSize: 14,
@@ -109,9 +110,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                     child: TextField(
                       controller: _titleController,
                       maxLines: 1,
-                      decoration: const InputDecoration(
-                        hintText: 'eg. Unable to upload job video',
-                        hintStyle: TextStyle(
+                      decoration: InputDecoration(
+                        hintText: context.l10n.reportProblemIssueTitleHint,
+                        hintStyle: const TextStyle(
                           color: Color(0xFF6C757D),
                           fontFamily: 'Nunito Sans',
                           fontSize: 16,
@@ -134,9 +135,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   const SizedBox(height: AppSpacing.xl),
 
                   // DESCRIPTION
-                  const Text(
-                    'DESCRIPTION',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.reportProblemDescriptionLabel,
+                    style: const TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -164,7 +165,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                             maxLines: 5,
                             minLines: 4,
                             decoration: InputDecoration(
-                              hintText: 'Describe your problem here',
+                              hintText: context.l10n.reportProblemDescriptionHint,
                               hintStyle: const TextStyle(
                                 color: _ReportProblemColors.placeholder,
                                 fontSize: 16,
@@ -185,11 +186,11 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                             ),
                           ),
                         ),
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                           child: Text(
-                            'Supporting text',
-                            style: TextStyle(
+                            context.l10n.reportProblemSupportingText,
+                            style: const TextStyle(
                               color: _ReportProblemColors.supportingText,
                               fontSize: 12,
                               height: 1.33,
@@ -204,9 +205,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   const SizedBox(height: 24),
 
                   // UPLOAD PROOF
-                  const Text(
-                    'UPLOAD PROOF',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.reportProblemUploadProofLabel,
+                    style: const TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -246,9 +247,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            const Text(
-                              'Add Images or Videos',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.reportProblemUploadButtonTitle,
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 18,
                                 height: 1.5,
@@ -256,9 +257,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Upto 3 files (Max 100MB each)',
-                              style: TextStyle(
+                            Text(
+                              context.l10n.reportProblemUploadButtonSubtitle,
+                              style: const TextStyle(
                                 color: _ReportProblemColors.sectionLabel,
                                 fontSize: 14,
                                 height: 1.5,
@@ -286,7 +287,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
               child: SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
+                  child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _ReportProblemColors.accent,
@@ -296,9 +297,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                       borderRadius: BorderRadius.circular(100),
                     ),
                   ),
-                  child: const Text(
-                    'Submit',
-                    style: TextStyle(
+                  child: Text(
+                    context.l10n.reportProblemSubmitButton,
+                    style: const TextStyle(
                       fontSize: 16,
                       height: 1.5,
                       fontWeight: FontWeight.w500,

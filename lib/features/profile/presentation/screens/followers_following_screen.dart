@@ -43,6 +43,8 @@ class FollowersFollowingScreen extends ConsumerWidget {
     );
     final listUserId = userId ?? currentUserId;
 
+    final theme = Theme.of(context);
+
     return DefaultTabController(
       length: 2,
       initialIndex: initialTab == FollowersTab.followers ? 0 : 1,
@@ -62,12 +64,12 @@ class FollowersFollowingScreen extends ConsumerWidget {
           centerTitle: true,
           title: Text(
             username,
-            style: const TextStyle(
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 16,
               color: AppColors.textPrimary,
-              fontFamily: 'Nunito Sans',
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         body: SafeArea(
@@ -155,7 +157,7 @@ class _FollowerItem {
   );
 }
 
-enum _FollowStatus { followBack, message, requested }
+enum _FollowStatus { follow, followBack, message, requested }
 
 class _FollowersList extends ConsumerStatefulWidget {
   const _FollowersList({
@@ -181,8 +183,12 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   /// IDs we followed in this session so we show Message without waiting for refetch.
   final Set<String> _justFollowedIds = <String>{};
 
-  /// Builds one row. Message if we already follow them (from API or session).
-  static _FollowerItem _userToItem(PublicUser u, Set<String> justFollowedIds) {
+  /// Builds one row. Three labels: Message (I follow them), Follow back (they follow me, I don't), Follow (not my follower).
+  static _FollowerItem _userToItem(
+    PublicUser u,
+    Set<String> justFollowedIds, {
+    required bool isOwnFollowersList,
+  }) {
     final id = u.id;
     final usernameStr = u.username.isEmpty ? id : u.username;
     final handle = usernameStr.startsWith('@') ? usernameStr : '@$usernameStr';
@@ -191,10 +197,10 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       u.lastName,
     ].where((s) => s.isNotEmpty).join(' ').trim();
     final displayName = name.isEmpty ? usernameStr : name;
-    final alreadyFollow = u.isFollowing || justFollowedIds.contains(id);
-    final status = alreadyFollow
+    final iFollowThem = u.isFollowing || justFollowedIds.contains(id);
+    final status = iFollowThem
         ? _FollowStatus.message
-        : _FollowStatus.followBack;
+        : (isOwnFollowersList ? _FollowStatus.followBack : _FollowStatus.follow);
     return _FollowerItem(
       userId: id,
       username: handle,
@@ -205,8 +211,8 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   }
 
   Future<void> _handleAction(BuildContext context, _FollowerItem item) async {
-    // If already Message / Requested, go to chat
-    if (item.status != _FollowStatus.followBack) {
+    // If Message or Requested, go to chat
+    if (item.status == _FollowStatus.message || item.status == _FollowStatus.requested) {
       context.push(
         AppRoutes.chat,
         extra: {'otherUserId': item.userId, 'userName': item.name},
@@ -214,7 +220,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       return;
     }
 
-    // Follow -> call API, then update state and refresh data
+    // Follow or Follow back -> call follow API, then update state and refresh data
     setState(() => _loadingIds.add(item.userId));
     final repo = ref.read(onboardingRepositoryProvider);
     final result = await repo.followUser(item.userId);
@@ -274,8 +280,14 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
           }
         }
 
+        final isOwnFollowersList = widget.mode == FollowersTab.followers &&
+            widget.listUserId == widget.currentUserId;
         final items = others
-            .map((u) => _userToItem(u, _justFollowedIds))
+            .map((u) => _userToItem(
+                  u,
+                  _justFollowedIds,
+                  isOwnFollowersList: isOwnFollowersList,
+                ))
             .toList();
 
         if (me == null && items.isEmpty) {
@@ -312,8 +324,11 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
               colorScheme: colorScheme,
               isLoading: isLoading,
               onPressed: () => _handleAction(context, item),
-              onRemove: canRemove ? () => _handleRemove(context, item) : null,
-              canRemove: canRemove,
+              // Show remove (cross) only on "Following" list for own profile
+              onRemove: canRemove && widget.mode == FollowersTab.following
+                  ? () => _handleRemove(context, item)
+                  : null,
+              canRemove: canRemove && widget.mode == FollowersTab.following,
             );
           },
         );
@@ -514,13 +529,13 @@ class _FollowerRow extends StatelessWidget {
             isLoading: isLoading,
             onPressed: onPressed,
           ),
-          if (canRemove) ...[
-            const SizedBox(width: 12),
+          if (canRemove && onRemove != null) ...[
+            const SizedBox(width: 8),
             GestureDetector(
               onTap: onRemove,
               child: const Icon(
                 Iconsax.close_circle_copy,
-                size: 16,
+                size: 18,
                 color: AppColors.iconSecondary,
               ),
             ),
@@ -551,12 +566,14 @@ class _FollowerActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (item.status) {
+      _FollowStatus.follow => context.l10n.follow,
       _FollowStatus.followBack => 'Follow back',
       _FollowStatus.message => 'Message',
       _FollowStatus.requested => 'Requested',
     };
 
-    final bool filled = item.status == _FollowStatus.followBack;
+    final bool filled =
+        item.status == _FollowStatus.follow || item.status == _FollowStatus.followBack;
 
     return Material(
       color: Colors.transparent,

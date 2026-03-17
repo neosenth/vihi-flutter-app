@@ -3,40 +3,47 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../core/l10n/locale_provider.dart';
+import '../../../../features/auth/data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../../shared/widgets/dialogs/app_alert_dialog.dart';
-import '../../../auth/data/repositories/auth_repository.dart';
+
+extension _L10nX on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this)!;
+}
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final currentLocale = ref.watch(currentLocaleProvider);
+    final currentLanguage =
+        getLanguageByCode(currentLocale.languageCode).displayName;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.white,
         elevation: 0,
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(
             Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
+            color: AppColors.iconPrimary,
           ),
           onPressed: () => context.go(AppRoutes.profile),
         ),
         centerTitle: true,
         title: Text(
-          context.l10n.settings,
+          l10n.settings, // "Settings"
           style: const TextStyle(
+            fontFamily: 'Nunito Sans',
             fontSize: 18,
-            fontFamily: AppTypography.headingFontFamily,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
@@ -44,135 +51,102 @@ class SettingsScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
+          padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.pagePaddingHorizontal,
-            vertical: AppSpacing.pagePaddingVertical,
+            vertical: AppSpacing.lg,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Account
-              _SettingsSectionTitle(context.l10n.account),
-              const SizedBox(height: AppSpacing.sm),
-              _SettingsRow(
-                icon: Iconsax.clock_copy,
-                title: context.l10n.jobHistory,
-                onTap: () => context.push(AppRoutes.jobHistory, extra: 'settings'),
+              _SectionHeader(title: l10n.account),
+              SizedBox(height: AppSpacing.sm),
+              _SettingsCard(
+                children: [
+                  _SettingsRow(
+                    icon: Iconsax.clock_copy,
+                    label: l10n.jobHistory,
+                    onTap: () => context.push(AppRoutes.jobHistory),
+                  ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Iconsax.money_3_copy,
+                    label: l10n.bidHistory,
+                    onTap: () => context.push(AppRoutes.bidHistory),
+                  ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Iconsax.star_1_copy,
+                    label: l10n.ratingsAndReviews,
+                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                  ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Iconsax.close_circle_copy,
+                    label: l10n.blockedAccounts,
+                    onTap: () => context.push(AppRoutes.blockedAccounts),
+                  ),
+                ],
               ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.wallet_copy,
-                title: context.l10n.myBidsTitle,
-                onTap: () => context.push(AppRoutes.bidHistory),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.preferences),
+              SizedBox(height: AppSpacing.sm),
+              _SettingsCard(
+                children: [
+                  _SettingsRow(
+                    icon: Iconsax.notification_copy,
+                    label: l10n.notificationSettings,
+                    onTap: () => context.push(AppRoutes.notifications),
+                  ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Iconsax.global_copy,
+                    label: l10n.language,
+                    trailingText: currentLanguage,
+                    onTap: () => context.push(AppRoutes.appLanguage),
+                  ),
+                  // NOTE: Location Settings intentionally omitted as requested.
+                ],
               ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.star_copy,
-                title: context.l10n.ratingsAndReviews,
-                onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'settings'),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.support),
+              SizedBox(height: AppSpacing.sm),
+              _SettingsCard(
+                children: [
+                  _SettingsRow(
+                    icon: Iconsax.message_question_copy,
+                    label: l10n.helpSupport,
+                    onTap: () => context.push(AppRoutes.helpAndSupport),
+                  ),
+                  const _RowDivider(),
+                  // Report Problem intentionally omitted.
+                  _SettingsRow(
+                    icon: Iconsax.document_text_copy,
+                    label: l10n.termsAndPrivacyPolicy,
+                    onTap: () => context.push(AppRoutes.termsAndPrivacy),
+                  ),
+                ],
               ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.forbidden_2_copy,
-                title: context.l10n.blockedAccounts,
-                onTap: () => context.push(AppRoutes.blockedAccounts),
-              ),
-
-              const SizedBox(height: AppSpacing.lg),
-
-              // Preferences
-              _SettingsSectionTitle(context.l10n.preferences),
-              const SizedBox(height: AppSpacing.sm),
-              _SettingsRow(
-                icon: Iconsax.notification_copy,
-                title: context.l10n.notificationSettings,
-                onTap: () => context.push(AppRoutes.notifications),
-              ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.language_circle_copy,
-                title: context.l10n.language,
-                subtitle: getLanguageByCode(
-                  ref.watch(currentLocaleProvider).languageCode,
-                ).name,
-                onTap: () => context.push(AppRoutes.appLanguage),
-              ),
-              // const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              // _SettingsRow(
-              //   icon: Iconsax.location_copy,
-              //   title: context.l10n.locationSettings,
-              //   onTap: () => context.push(AppRoutes.location),
-              // ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              Consumer(
-                builder: (context, ref, _) {
-                  final sizeAsync = ref.watch(appMediaCacheSizeProvider);
-                  final subtitle = sizeAsync.when(
-                    data: (bytes) => _formatCacheSize(bytes),
-                    loading: () => null,
-                    error: (_, _) => null,
-                  );
-                  return _SettingsRow(
-                    icon: Iconsax.trash_copy,
-                    title: context.l10n.clearCache,
-                    subtitle: subtitle,
-                    onTap: () async {
-                      await AppMediaCacheManager.instance.emptyCache();
-                      ref.invalidate(appMediaCacheSizeProvider);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(context.l10n.cacheCleared)),
-                        );
-                      }
-                    },
-                  );
-                },
-              ),
-
-              const SizedBox(height: AppSpacing.lg),
-
-              // Support
-              _SettingsSectionTitle(context.l10n.support),
-              const SizedBox(height: AppSpacing.sm),
-              _SettingsRow(
-                icon: Iconsax.info_circle_copy,
-                title: context.l10n.helpSupport,
-                onTap: () => context.push(AppRoutes.helpAndSupport),
-              ),
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              _SettingsRow(
-                icon: Iconsax.shield_tick_copy,
-                title: context.l10n.termsAndPrivacyPolicy,
-                onTap: () => context.push(AppRoutes.termsAndPrivacy),
-              ),
-
-              const SizedBox(height: AppSpacing.lg),
-
-              const Divider(height: 1, color: Color(0xFFDEE2E6)),
-              const SizedBox(height: AppSpacing.sm),
-
-              // Logout
-              _SettingsRow(
-                icon: Iconsax.logout_copy,
-                title: context.l10n.logout,
-                textColor: AppColors.error,
-                showChevron: false,
+              SizedBox(height: AppSpacing.xl),
+              _LogoutCard(
+                label: l10n.logout,
                 onTap: () async {
-                  await AppAlertDialog.show(
-                    context,
-                    title: context.l10n.logoutConfirmTitle,
-                    message: context.l10n.logoutConfirmMessage,
-                    confirmLabel: context.l10n.logout,
-                    cancelLabel: context.l10n.cancel,
-                    isDestructive: true,
-                    onConfirm: () async {
-                      await ref.read(authRepositoryProvider).logout();
-                      ref.read(authStateProvider.notifier).logout();
-                      if (context.mounted) {
-                        context.go(AppRoutes.splash);
-                      }
-                    },
-                  );
+                  final authRepo = ref.read(authRepositoryProvider);
+                  final result = await authRepo.logout();
+                  if (!result.isSuccess) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            result.error ?? l10n.errorGeneric,
+                          ),
+                        ),
+                      );
+                    }
+                  }
+                  await ref.read(authStateProvider.notifier).logout();
+                  if (context.mounted) {
+                    context.go(AppRoutes.phone);
+                  }
                 },
               ),
             ],
@@ -183,93 +157,203 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-String? _formatCacheSize(int bytes) {
-  if (bytes <= 0) return null;
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-}
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
 
-class _SettingsSectionTitle extends StatelessWidget {
-  final String text;
-
-  const _SettingsSectionTitle(this.text);
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        fontSize: 18,
-        fontFamily: AppTypography.headingFontFamily,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
+    return Padding(
+      padding:
+          EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontFamily: 'Nunito Sans',
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          color: Color(0xFF49454F),
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.04),
+            offset: Offset(0, 2),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: children,
+        ),
+      ),
+    );
+  }
+}
+
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Divider(
+        color: Color(0xFFE9ECEF),
+        thickness: 1,
+        height: 1,
       ),
     );
   }
 }
 
 class _SettingsRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  final Color? textColor;
-  final bool showChevron;
-
   const _SettingsRow({
     required this.icon,
-    required this.title,
-    this.subtitle,
+    required this.label,
+    this.trailingText,
     this.onTap,
-    this.textColor,
-    this.showChevron = true,
   });
+
+  final IconData icon;
+  final String label;
+  final String? trailingText;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color effectiveColor = textColor ?? AppColors.textPrimary;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, color: effectiveColor, size: 22),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Row(
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: AppTypography.bodyFontFamily,
-                      color: effectiveColor,
-                    ),
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(width: 10),
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontFamily: AppTypography.bodyFontFamily,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
-                ],
+    return Material(
+      color: Colors.white,
+      child: InkWell(
+        borderRadius: BorderRadius.zero,
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3ED),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
               ),
-            ),
-            if (showChevron)
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF1F2121),
+                  ),
+                ),
+              ),
+              if (trailingText != null) ...[
+                Text(
+                  trailingText!,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.xs),
+              ],
               const Icon(
-                Iconsax.arrow_right_copy,
+                Iconsax.arrow_right_3_copy,
+                size: 18,
                 color: AppColors.iconSecondary,
               ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutCard extends StatelessWidget {
+  const _LogoutCard({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.only(top: AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3ED),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  child: const Icon(
+                    Iconsax.logout_copy,
+                    size: 18,
+                    color: Color(0xFFDC3545),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.md),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFFDC3545),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

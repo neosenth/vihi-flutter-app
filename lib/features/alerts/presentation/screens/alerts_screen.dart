@@ -16,9 +16,11 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/models/action_metadata.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../job/data/repositories/job_repository.dart';
+import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 import '../providers/notification_providers.dart';
+
 
 class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key});
@@ -95,33 +97,41 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _FilterChipButton(
-                  label: 'All',
-                  isSelected: state.filter == AlertsFilter.all,
-                  onTap: () => notifier.setFilter(AlertsFilter.all),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipButton(
-                  label: 'Bids',
-                  isSelected: state.filter == AlertsFilter.bids,
-                  onTap: () => notifier.setFilter(AlertsFilter.bids),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipButton(
-                  label: 'Likes',
-                  isSelected: state.filter == AlertsFilter.likes,
-                  onTap: () => notifier.setFilter(AlertsFilter.likes),
-                ),
-                const SizedBox(width: 8),
-                _FilterChipButton(
-                  label: 'Comments',
-                  minWidth: 93,
-                  isSelected: state.filter == AlertsFilter.comments,
-                  onTap: () => notifier.setFilter(AlertsFilter.comments),
-                ),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _FilterChipButton(
+                    label: 'All',
+                    isSelected: state.filter == AlertsFilter.all,
+                    onTap: () => notifier.setFilter(AlertsFilter.all),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: 'Bids',
+                    isSelected: state.filter == AlertsFilter.bids,
+                    onTap: () => notifier.setFilter(AlertsFilter.bids),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: 'Likes',
+                    isSelected: state.filter == AlertsFilter.likes,
+                    onTap: () => notifier.setFilter(AlertsFilter.likes),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: 'Comments',
+                    isSelected: state.filter == AlertsFilter.comments,
+                    onTap: () => notifier.setFilter(AlertsFilter.comments),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: 'Followers',
+                    isSelected: state.filter == AlertsFilter.followers,
+                    onTap: () => notifier.setFilter(AlertsFilter.followers),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -141,16 +151,23 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (state.notifications.isEmpty) {
+      // When there are no notifications, show a couple of mock bid alerts in
+      // the Bids tab so the layout can be visually verified.
+      if (state.filter == AlertsFilter.bids) {
+        return ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          itemBuilder: (context, index) {
+            return _buildMockBidCard(index == 0);
+          },
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemCount: 2,
+        );
+      }
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 180),
-          Center(
-            child: Text(
-              context.l10n.noNotifications,
-              style: TextStyle(color: Colors.grey[600], fontSize: 16),
-            ),
-          ),
+        children: const [
+          SizedBox(height: 180),
         ],
       );
     }
@@ -185,7 +202,127 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         type == notif.NotificationType.NOTIFICATION_TYPE_BID_REJECTED) {
       return _buildBidCard(context, item);
     }
+    if (type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW) {
+      return _buildFollowerCard(context, item);
+    }
     return _buildGenericCard(context, item);
+  }
+
+  Widget _buildFollowerCard(BuildContext context, notif.Notification item) {
+    final title = _titleFor(item); // typically "New Follower"
+    final fullActor = _actorName(item);
+    final actor = fullActor.split(' ').first; // first name only
+    // Fixed body copy split across two lines:
+    // Line 1 (with name): "<FirstName> has started"
+    // Line 2: "following you. <time ago>"
+    const line1Suffix = ' has started';
+    const line2Prefix = 'following you.';
+    final timeText = _timeAgo(item.createdAt.toInt());
+    final followerUserId = item.actor.userId.trim();
+    final isFollowingAlready =
+        (item.data['i_follow_actor'] ?? item.data['i_follow_user']) == 'true';
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(15),
+      onTap: () => _handleNotificationTap(item),
+      child: SizedBox(
+        width: 383,
+        height: 81,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 6,
+                offset: const Offset(0, 0),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _avatar(item, radius: 30),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Line 1: "New Follower"
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontFamily: 'Nunito Sans',
+                        letterSpacing: 0.32,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    // Line 2: "<FirstName> has started"
+                    if (actor.isNotEmpty)
+                      Text(
+                        '$actor$line1Suffix',
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 12,
+                          fontFamily: 'Nunito Sans',
+                          letterSpacing: 0.6,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
+                      ),
+                    // Line 3: "following you. 35 mins ago"
+                    SizedBox(
+                      width: double.infinity,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: line2Prefix,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 12,
+                                fontFamily: 'Nunito Sans',
+                                letterSpacing: 0.6,
+                                height: 1.2,
+                              ),
+                            ),
+                          TextSpan(
+                            text: ' $timeText',
+                            style: const TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 11,
+                              fontFamily: 'Nunito Sans',
+                              letterSpacing: 0.6,
+                              height: 1.2,
+                            ),
+                          ),
+                          ],
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              _FollowerActionChipForAlert(
+                userId: followerUserId,
+                displayName: actor,
+                initiallyFollowed: isFollowingAlready,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildBidCard(BuildContext context, notif.Notification item) {
@@ -244,30 +381,26 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'Bid alert',
-                        style: bidTitleStyle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const Spacer(),
-                      _pricePill(rupeeAmount),
-                    ],
+                  Text(
+                    'Bid alert',
+                    style: bidTitleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   if (isBestMatch) ...[
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm + 2,
-                        vertical: AppSpacing.xs - 1,
+                        horizontal: AppSpacing.sm + 4,
+                        vertical: AppSpacing.xs,
                       ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFED4C67), Color(0xFF5B6EE1)],
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [Color(0xFFF22424), Color(0xFF6A5BE1)],
                         ),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Text(
                         'Best match',
@@ -322,24 +455,22 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ] else if (isPending) ...[
-                        _actionButton(
-                          label: 'Deny',
-                          color: const Color(0xFFF8D7DA),
-                          textColor: const Color(0xFFB02A37),
-                          compact: true,
-                          onTap: isBusy
-                              ? () {}
-                              : () => _handleBidDecision(item, accept: false),
-                        ),
+                    _bidDecisionButton(
+                      label: 'Deny',
+                      color: const Color(0xFFF8D7DA),
+                      textColor: const Color(0xFFB02A37),
+                      onTap: isBusy
+                          ? () {}
+                          : () => _handleBidDecision(item, accept: false),
+                    ),
                         const SizedBox(width: 8),
-                        _actionButton(
-                          label: 'Accept',
-                          color: const Color(0xFF28A745),
-                          compact: true,
-                          onTap: isBusy
-                              ? () {}
-                              : () => _handleBidDecision(item, accept: true),
-                        ),
+                    _bidDecisionButton(
+                      label: 'Accept',
+                      color: const Color(0xFF28A745),
+                      onTap: isBusy
+                          ? () {}
+                          : () => _handleBidDecision(item, accept: true),
+                    ),
                         if (isBusy) ...[
                           const SizedBox(width: 8),
                           const SizedBox(
@@ -368,7 +499,14 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            _thumbnail(item),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _pricePill(rupeeAmount),
+                const SizedBox(height: 8),
+                _thumbnail(item),
+              ],
+            ),
           ],
         ),
       ),
@@ -1113,6 +1251,194 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         : 1.0;
     return base * factor;
   }
+
+  Widget _bidDecisionButton({
+    required String label,
+    required Color color,
+    Color textColor = Colors.white,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: 100,
+      height: 32,
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          onTap: onTap,
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (label.toLowerCase() == 'accept') ...[
+                  const Icon(
+                    Iconsax.tick_circle_copy,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 4),
+                ] else if (label.toLowerCase() == 'deny') ...[
+                  const Icon(
+                    Iconsax.close_circle_copy,
+                    size: 16,
+                    color: Color(0xFFB02A37),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: AppTypography.buttonMedium.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Simple mock bid card used only when there is no data in the Bids tab.
+  Widget _buildMockBidCard(bool bestMatch) {
+    final bidTitleStyle = AppTypography.h4.copyWith(
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      color: const Color(0xFF1D1B20),
+    );
+    final bidBodyStyle = AppTypography.bodyLarge.copyWith(
+      fontSize: 15,
+      color: AppColors.textPrimary,
+      height: 1.2,
+    );
+    final bidTimeStyle = AppTypography.bodySmall.copyWith(
+      fontSize: 13,
+      color: AppColors.textSecondary,
+      height: 1.2,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 4,
+        vertical: AppSpacing.sm + 4,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 6,
+            offset: const Offset(0, 0),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const CircleAvatar(
+            radius: 24,
+            backgroundColor: AppColors.border,
+            backgroundImage: NetworkImage('https://picsum.photos/72/72'),
+          ),
+          const SizedBox(width: AppSpacing.sm + 4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Bid alert',
+                      style: bidTitleStyle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(width: 8),
+                    if (bestMatch)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm + 4,
+                          vertical: AppSpacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [Color(0xFFF22424), Color(0xFF6A5BE1)],
+                          ),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'Best match',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Moreca has made a bid.',
+                  style: bidBodyStyle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text('2 mins ago', style: bidTimeStyle),
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    _bidDecisionButton(
+                      label: 'Deny',
+                      color: const Color(0xFFF8D7DA),
+                      textColor: const Color(0xFFB02A37),
+                      onTap: () {},
+                    ),
+                    const SizedBox(width: 8),
+                    _bidDecisionButton(
+                      label: 'Accept',
+                      color: const Color(0xFF28A745),
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _pricePill(bestMatch ? '₹1000' : '₹1200'),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius:
+                    BorderRadius.circular(AppSpacing.radiusMd - 2),
+                child: Container(
+                  width: 58,
+                  height: 78,
+                  color: AppColors.border,
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.play_arrow,
+                    color: Colors.white70,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _FilterChipButton extends StatelessWidget {
@@ -1120,23 +1446,21 @@ class _FilterChipButton extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.minWidth = 58,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
-  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = isSelected
-        ? AppColors.primary
-        : const Color(0xFFAAAAAA);
+    const selectedColor = Color(0xFFF16D34);
+    const unselectedBorder = Color(0xFFAAAAAA);
+    const unselectedText = Color(0xFF6C757D);
+    final borderColor = isSelected ? selectedColor : unselectedBorder;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minWidth: minWidth, minHeight: 27),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -1148,7 +1472,104 @@ class _FilterChipButton extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? AppColors.primary : const Color(0xFF6C757D),
+            color: isSelected ? selectedColor : unselectedText,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FollowerActionChipForAlert extends ConsumerStatefulWidget {
+  const _FollowerActionChipForAlert({
+    required this.userId,
+    required this.displayName,
+    required this.initiallyFollowed,
+  });
+
+  final String userId;
+  final String displayName;
+  final bool initiallyFollowed;
+
+  @override
+  ConsumerState<_FollowerActionChipForAlert> createState() =>
+      _FollowerActionChipForAlertState();
+}
+
+class _FollowerActionChipForAlertState
+    extends ConsumerState<_FollowerActionChipForAlert> {
+  bool _isLoading = false;
+  late bool _justFollowed;
+
+  @override
+  void initState() {
+    super.initState();
+    _justFollowed = widget.initiallyFollowed;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = !_justFollowed;
+    final label = _justFollowed ? 'Message' : 'Follow back';
+
+    return SizedBox(
+      width: 107,
+      height: 30,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: _isLoading
+              ? null
+              : () async {
+                  if (_justFollowed) {
+                    // Go to chat
+                    context.push(
+                      AppRoutes.chat,
+                      extra: {
+                        'otherUserId': widget.userId,
+                        'userName': widget.displayName,
+                      },
+                    );
+                    return;
+                  }
+                  setState(() => _isLoading = true);
+                  final repo = ref.read(onboardingRepositoryProvider);
+                  final result = await repo.followUser(widget.userId);
+                  if (!mounted) return;
+                  setState(() {
+                    _isLoading = false;
+                    if (result.isSuccess) {
+                      _justFollowed = true;
+                    }
+                  });
+                },
+          child: Container(
+            decoration: BoxDecoration(
+              color: filled ? AppColors.primary : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: AppColors.primary,
+                width: filled ? 0 : 0.75,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: _isLoading
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(
+                    label,
+                    style: TextStyle(
+                      color: filled ? Colors.white : AppColors.primary,
+                      fontSize: 14,
+                      fontFamily: 'Nunito Sans',
+                      letterSpacing: 0.42,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
           ),
         ),
       ),

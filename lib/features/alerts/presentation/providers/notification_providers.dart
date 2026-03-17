@@ -12,7 +12,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
 
-enum AlertsFilter { all, bids, likes, comments }
+enum AlertsFilter { all, bids, likes, comments, followers }
 
 class AlertsState {
   const AlertsState({
@@ -467,6 +467,8 @@ class AlertsNotifier extends Notifier<AlertsState> {
         return notif.NotificationType.NOTIFICATION_TYPE_LIKE;
       case AlertsFilter.comments:
         return notif.NotificationType.NOTIFICATION_TYPE_COMMENT;
+      case AlertsFilter.followers:
+        return notif.NotificationType.NOTIFICATION_TYPE_FOLLOW;
     }
   }
 
@@ -480,7 +482,11 @@ class AlertsNotifier extends Notifier<AlertsState> {
     if (filter == AlertsFilter.likes) {
       return n.type == notif.NotificationType.NOTIFICATION_TYPE_LIKE;
     }
-    return n.type == notif.NotificationType.NOTIFICATION_TYPE_COMMENT;
+    if (filter == AlertsFilter.comments) {
+      return n.type == notif.NotificationType.NOTIFICATION_TYPE_COMMENT;
+    }
+    // followers
+    return n.type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW;
   }
 
   static Iterable<notif.Notification> _mergeById(

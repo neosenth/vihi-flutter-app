@@ -461,6 +461,60 @@
       "username": { "type": "String" }
     }
   },
-  "editingCommentLabel": "कमेंट संपादित कर रहे हैं"
-}
+  "editingCommentLabel": "कमेंट संपादित कर रहे हैं",
 
+  "jobHistoryAll": "सभी",
+  "jobHistoryThisMonth": "इस महीने",
+  "jobHistoryCompleted": "पूर्ण",
+  "jobHistoryEmpty": "अभी तक कोई नौकरी नहीं।",
+
+  "bidHistoryAll": "सभी",
+  "bidHistoryHired": "नियुक्त",
+  "bidHistoryPending": "लंबित",
+  "bidHistoryRejected": "अस्वीकृत",
+
+  "notificationsTitle": "सूचनाएं",
+  "notificationsPauseAllTitle": "सभी रोकें",
+  "notificationsPauseAllSubtitle": "सभी सूचनाओं को अस्थायी रूप से रोकें",
+  "notificationsSystemAlerts": "सिस्टम अलर्ट",
+  "notificationsNewJobPostings": "नई नौकरी पोस्टिंग्स",
+  "notificationsBidStatusUpdates": "बोली स्थिति अपडेट",
+  "notificationsMessagesSection": "संदेश",
+  "notificationsDirectMessages": "प्रत्यक्ष संदेश",
+  "notificationsComments": "टिप्पणियाँ",
+  "notificationsMentions": "मेंशन",
+  "notificationsPromotionSection": "प्रमोशन",
+  "notificationsPersonalizedOffers": "व्यक्तिगत ऑफ़र",
+  "notificationsNewsletter": "न्यूज़लेटर",
+
+  "contactSupportIntro": "नीचे हमसे संपर्क करें या समस्या की रिपोर्ट करें। हमारी टीम आपसे जल्द से जल्द संपर्क करेगी।",
+  "contactSupportSectionCustomerSupport": "कस्टमर सपोर्ट",
+  "contactSupportEmailLabel": "ईमेल पता",
+  "contactSupportEmailValue": "hello@neosenth.com",
+  "contactSupportReportProblemSubtitle": "यहां कोई समस्या या तकनीकी शिकायत दर्ज करें",
+
+  "helpSupportSectionContactUs": "संपर्क करें",
+  "helpSupportSectionFaq": "अक्सर पूछे जाने वाले सवाल",
+  "helpSupportContactSupportButton": "सपोर्ट से संपर्क करें",
+  "helpSupportFaqQ1": "नौकरी कैसे पोस्ट करें?",
+  "helpSupportFaqA1": "फ़ीड टैब पर जाएं और + बटन टैप करें, या जॉब्स सेक्शन खोलकर \"पोस्ट अ जॉब\" टैप करें। विवरण भरें और प्रकाशित करें।",
+  "helpSupportFaqQ2": "कौन से भुगतान तरीके समर्थित हैं?",
+  "helpSupportFaqA2": "हम कार्ड पेमेंट, UPI और वॉलेट सपोर्ट करते हैं। आप सेटिंग्स में भुगतान तरीके जोड़ या बदल सकते हैं।",
+  "helpSupportFaqQ3": "मैं अपना अकाउंट कैसे वेरिफाई करूं?",
+  "helpSupportFaqA3": "अपनी प्रोफ़ाइल पूरी करें और फ़ोन नंबर जोड़ें। हम आपकी पहचान सत्यापित करने के लिए आपको वेरिफिकेशन कोड या लिंक भेज सकते हैं।",
+  "helpSupportFaqQ4": "क्या मैं हायर की गई सेवा रद्द कर सकता/सकती हूँ?",
+  "helpSupportFaqA4": "हाँ। जॉब या बिड विवरण खोलें और काम शुरू होने से पहले \"कैंसल\" का उपयोग करें। रिफंड हमारी रद्दीकरण नीति के अनुसार होंगे।",
+
+  "reportProblemIssueTitleLabel": "इश्यू टाइटल",
+  "reportProblemIssueTitleHint": "उदाहरण: जॉब वीडियो अपलोड नहीं हो रहा है",
+  "reportProblemDescriptionLabel": "विवरण",
+  "reportProblemDescriptionHint": "अपनी समस्या यहाँ लिखें",
+  "reportProblemSupportingText": "सपोर्टिंग टेक्स्ट",
+  "reportProblemUploadProofLabel": "प्रूफ अपलोड करें",
+  "reportProblemUploadButtonTitle": "इमेज या वीडियो जोड़ें",
+  "reportProblemUploadButtonSubtitle": "अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)",
+  "reportProblemSubmitButton": "सबमिट",
+
+  "customerReviews": "कस्टमर रिव्यू"
+
+}

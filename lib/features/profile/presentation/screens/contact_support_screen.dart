@@ -31,7 +31,7 @@ class ContactSupportScreen extends StatelessWidget {
         ),
         centerTitle: true,
         title: Text(
-          'Contact',
+          context.l10n.helpSupport,
           style: const TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
@@ -51,8 +51,7 @@ class ContactSupportScreen extends StatelessWidget {
             children: [
               const SizedBox(height: AppSpacing.xs),
               Text(
-                // Figma copy
-                'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.',
+                context.l10n.contactSupportIntro,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF1F2121),
                   fontSize: 14,
@@ -82,7 +81,7 @@ class ContactSupportScreen extends StatelessWidget {
                         vertical: 4,
                       ),
                       child: Text(
-                        'Customer Support',
+                        context.l10n.contactSupportSectionCustomerSupport,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               color: const Color(0xFF343A40),
@@ -160,9 +159,9 @@ class ContactSupportScreen extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
-                          children: const [
+                          children: [
                             Text(
-                              'Email address',
+                              context.l10n.contactSupportEmailLabel,
                               style: TextStyle(
                                 color: Color(0xFF6F7680),
                                 fontFamily: 'Nunito Sans',
@@ -170,9 +169,9 @@ class ContactSupportScreen extends StatelessWidget {
                                 height: 1.5,
                               ),
                             ),
-                            SizedBox(height: 0),
+                            const SizedBox(height: 0),
                             Text(
-                              'hello@neosenth.com',
+                              context.l10n.contactSupportEmailValue,
                               style: TextStyle(
                                 color: Color(0xFF212529),
                                 fontFamily: 'Nunito Sans',
@@ -240,8 +239,8 @@ class ContactSupportScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 0),
-                              const Text(
-                                'Submit an issue or a technical complaint here',
+                              Text(
+                                context.l10n.contactSupportReportProblemSubtitle,
                                 style: TextStyle(
                                   color: Color(0xFF6F7680),
                                   fontFamily: 'Nunito Sans',

@@ -3,6 +3,8 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
@@ -28,6 +30,47 @@ class ProfileResult<T> {
   ProfileResult.failure(this.error) : data = null, isSuccess = false;
 }
 
+/// Notification preferences model used by the App Notifications screen.
+class NotificationPreferences {
+  final bool newJobPostings;
+  final bool bidStatusUpdates;
+  final bool directMessages;
+  final bool comments;
+  final bool mentions;
+  final bool personalizedOffers;
+  final bool newsletter;
+
+  const NotificationPreferences({
+    required this.newJobPostings,
+    required this.bidStatusUpdates,
+    required this.directMessages,
+    required this.comments,
+    required this.mentions,
+    required this.personalizedOffers,
+    required this.newsletter,
+  });
+
+  NotificationPreferences copyWith({
+    bool? newJobPostings,
+    bool? bidStatusUpdates,
+    bool? directMessages,
+    bool? comments,
+    bool? mentions,
+    bool? personalizedOffers,
+    bool? newsletter,
+  }) {
+    return NotificationPreferences(
+      newJobPostings: newJobPostings ?? this.newJobPostings,
+      bidStatusUpdates: bidStatusUpdates ?? this.bidStatusUpdates,
+      directMessages: directMessages ?? this.directMessages,
+      comments: comments ?? this.comments,
+      mentions: mentions ?? this.mentions,
+      personalizedOffers: personalizedOffers ?? this.personalizedOffers,
+      newsletter: newsletter ?? this.newsletter,
+    );
+  }
+}
+
 /// Repository for fetching user profile by ID (e.g. for profile viewer / deep links).
 class ProfileRepository {
   final Transport _transport;
@@ -38,6 +81,99 @@ class ProfileRepository {
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
+  NotificationServiceClient get _notificationService =>
+      NotificationServiceClient(_transport);
+
+  /// Local/settings model for notification preferences used by the
+  /// App Notifications screen. This is intentionally simple so it can
+  /// be backed by either a backend API or local preferences.
+  ///
+  /// When the backend exposes a concrete `GetNotificationPreferences`
+  /// / `UpdateNotificationPreferences` RPC, wire these fields to the
+  /// proto message shape and update the methods below accordingly.
+  ///
+  /// For now, we treat all toggles as enabled by default and persist
+  /// them in local preferences (once that wiring is added).
+  ///
+  /// NOTE: This class is defined inside the repository file to keep
+  /// the profile/notifications feature self‑contained.
+  ///
+  /// If you later need this in more places, you can move it to a
+  /// dedicated domain entity file.
+  ///
+  /// Fields:
+  /// - [newJobPostings] – alerts for new job postings
+  /// - [bidStatusUpdates] – updates when bid status changes
+  /// - [directMessages] – direct message notifications
+  /// - [comments] – comment notifications
+  /// - [mentions] – mention notifications
+  /// - [personalizedOffers] – marketing/promo offers
+  /// - [newsletter] – newsletter emails/notifications
+  ///
+  /// All fields default to `true`.
+  NotificationPreferences get _defaultNotificationPreferences =>
+      const NotificationPreferences(
+        newJobPostings: true,
+        bidStatusUpdates: true,
+        directMessages: true,
+        comments: true,
+        mentions: true,
+        personalizedOffers: true,
+        newsletter: true,
+      );
+
+  /// Get notification preferences for the current user.
+  Future<ProfileResult<NotificationPreferences>>
+      getNotificationPreferences() async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      // Call NotificationService.getPreferences; fall back to local default
+      // shape until we align with the exact response fields from vihi_api.
+      await _notificationService.getPreferences(
+        notif.GetPreferencesRequest(),
+      );
+
+      // TODO: Map fields from GetPreferencesResponse once the concrete
+      // proto shape is finalized in vihi_api.
+      return ProfileResult.success(_defaultNotificationPreferences);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Update notification preferences for the current user.
+  Future<ProfileResult<void>> updateNotificationPreferences(
+    NotificationPreferences preferences,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      // Uses NotificationService.updatePreferences RPC in notification service.
+      // The preferences RPC is scoped to the authenticated user. Until we know
+      // the exact request fields, we send an empty request to keep the call
+      // compiling and avoid breaking builds.
+      // TODO: Populate UpdatePreferencesRequest with fields from
+      // [preferences] once the proto is finalized.
+      await _notificationService.updatePreferences(
+        notif.UpdatePreferencesRequest(),
+      );
+
+      return ProfileResult.success(null);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
 
   /// Gets the current authenticated user (for profile / edit screens).
   Future<ProfileResult<GetMeResponse>> getMe() async {

@@ -140,9 +140,9 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
@@ -187,7 +187,7 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
               child: Row(
                 children: [
                   _FilterPill(
-                    label: 'All',
+                    label: context.l10n.jobHistoryAll,
                     isSelected: _selectedFilter == JobHistoryFilter.all,
                     onTap: () {
                       setState(() => _selectedFilter = JobHistoryFilter.all);
@@ -199,7 +199,7 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterPill(
-                    label: 'This Month',
+                    label: context.l10n.jobHistoryThisMonth,
                     isSelected: _selectedFilter == JobHistoryFilter.thisMonth,
                     onTap: () {
                       setState(
@@ -213,7 +213,7 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterPill(
-                    label: 'Completed',
+                    label: context.l10n.jobHistoryCompleted,
                     isSelected: _selectedFilter == JobHistoryFilter.completed,
                     onTap: () {
                       setState(
@@ -256,7 +256,7 @@ class _JobHistoryScreenState extends ConsumerState<JobHistoryScreen> {
                   : _jobs.isEmpty
                   ? Center(
                       child: Text(
-                        'No jobs yet.',
+                        context.l10n.jobHistoryEmpty,
                         style: TextStyle(fontSize: 16, color: _textMuted),
                       ),
                     )

@@ -40,7 +40,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
-  final TextEditingController _countryController = TextEditingController();
 
   User? _user;
   Gender? _selectedGender;
@@ -57,7 +56,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _bioController.dispose();
-    _countryController.dispose();
     super.dispose();
   }
 
@@ -67,7 +65,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _firstNameController.text = user.firstName;
     _lastNameController.text = user.lastName;
     _bioController.text = user.bio;
-    _countryController.text = user.country;
     _selectedGender = user.gender;
     if (user.dateOfBirth.isNotEmpty) {
       try {
@@ -178,9 +175,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           : null,
       dateOfBirth: _dateOfBirth != null
           ? DateFormat('yyyy-MM-dd').format(_dateOfBirth!)
-          : null,
-      country: _countryController.text.trim().isNotEmpty
-          ? _countryController.text.trim()
           : null,
     );
     final repo = ref.read(profileRepositoryProvider);
@@ -439,7 +433,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.md),
                 // Gender dropdown
                 DropdownButtonFormField<Gender>(
-                  initialValue: _selectedGender != Gender.GENDER_UNSPECIFIED
+                  isExpanded: true,
+                  icon: const Icon(
+                    Iconsax.arrow_down_1_copy,
+                    size: 16,
+                    color: AppColors.iconSecondary,
+                  ),
+                  style: const TextStyle(
+                    fontFamily: AppTypography.bodyFontFamily,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textPrimary,
+                  ),
+                  value: _selectedGender != null &&
+                          _selectedGender != Gender.GENDER_UNSPECIFIED
                       ? _selectedGender
                       : null,
                   decoration: VihiInputDecorations.standard(
@@ -447,18 +454,23 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     labelText: context.l10n.gender,
                     prefixIcon: const Icon(Iconsax.user_copy),
                   ),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('—')),
-                    ...Gender.values
-                        .where((g) => g != Gender.GENDER_UNSPECIFIED)
-                        .map(
-                          (g) => DropdownMenuItem(
-                            value: g,
-                            child: Text(_genderLabel(context, g)),
-                          ),
-                        ),
-                  ],
-                  onChanged: (v) => setState(() => _selectedGender = v),
+                  items: const [
+                    Gender.GENDER_MALE,
+                    Gender.GENDER_FEMALE,
+                    Gender.GENDER_OTHER,
+                  ].map(
+                    (g) => DropdownMenuItem<Gender>(
+                      value: g,
+                      child: Text(
+                        _genderLabel(context, g),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ).toList(),
+                  onChanged: (v) {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _selectedGender = v);
+                  },
                 ),
                 const SizedBox(height: AppSpacing.md),
                 // Date of birth
@@ -520,14 +532,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _countryController,
-                  decoration: VihiInputDecorations.standard(
-                    context,
-                    labelText: context.l10n.country,
-                    prefixIcon: const Icon(Iconsax.global_copy),
-                  ),
-                ),
                 const SizedBox(height: AppSpacing.xl * 2),
               ],
             ),
