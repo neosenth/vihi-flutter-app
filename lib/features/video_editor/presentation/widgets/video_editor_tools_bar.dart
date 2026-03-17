@@ -38,15 +38,17 @@ class VideoEditorToolsBar extends StatelessWidget {
     (tool: VideoEditorTool.voice, icon: Icons.mic, label: 'Voiceover'),
     (tool: VideoEditorTool.reorder, icon: Icons.swap_vert, label: 'Reorder'),
     (tool: VideoEditorTool.filters, icon: Icons.filter, label: 'Filters'),
-    (tool: VideoEditorTool.audio, icon: Icons.music_note, label: 'Audio'),
+    // (tool: VideoEditorTool.audio, icon: Icons.music_note, label: 'Audio'),
+    /*
     (
       tool: VideoEditorTool.captions,
       icon: Icons.subtitles_outlined,
       label: 'Captions',
     ),
+    */
     (tool: VideoEditorTool.drawing, icon: Icons.brush, label: 'Draw'),
     (tool: VideoEditorTool.adj, icon: Icons.tune, label: 'Adj'),
-    (tool: VideoEditorTool.links, icon: Icons.link, label: 'Links'),
+    // (tool: VideoEditorTool.links, icon: Icons.link, label: 'Links'),
   ];
 
   static const List<

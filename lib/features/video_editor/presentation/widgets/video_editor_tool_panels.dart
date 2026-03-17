@@ -781,6 +781,7 @@ Future<void> showFiltersSheet(
   BuildContext context, {
   required String? currentFilterId,
   required void Function(String? filterId) onFilterSelected,
+  String? thumbnailPath,
 }) async {
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
@@ -853,14 +854,37 @@ Future<void> showFiltersSheet(
                               ? Border.all(color: Colors.white, width: 2)
                               : null,
                         ),
-                        child: Center(
-                          child: Text(
-                            preset.label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (thumbnailPath != null)
+                              _FilterPreviewThumbnail(
+                                thumbnailPath: thumbnailPath,
+                                filterId: preset.id,
+                              ),
+                            Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  preset.label,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
@@ -880,7 +904,7 @@ Future<void> showExploreAudioSheet(
   BuildContext context, {
   EditorAudioProvider? audioProvider,
   required void Function(String? path) onMusicSelected,
-  required void Function(String? path) onVoiceoverRecorded,
+  required void Function(String? path, Duration? duration) onVoiceoverRecorded,
 }) async {
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
@@ -1642,7 +1666,7 @@ Future<void> pickAudioFile(
 /// Voice tool: record then calls [onVoiceoverRecorded].
 Future<void> showVoiceRecordSheet(
   BuildContext context, {
-  required void Function(String? path) onVoiceoverRecorded,
+  required void Function(String? path, Duration? duration) onVoiceoverRecorded,
 }) async {
   final recorder = AudioRecorder();
   if (!context.mounted) return;
@@ -1656,6 +1680,7 @@ Future<void> showVoiceRecordSheet(
   }
 
   String? recordedPath;
+  Duration? recordedDuration;
   if (!context.mounted) {
     recorder.dispose();
     return;
@@ -1666,20 +1691,21 @@ Future<void> showVoiceRecordSheet(
     builder: (ctx) {
       return _VoiceRecordSheetContent(
         recorder: recorder,
-        onUseRecording: (path) {
+        onUseRecording: (path, duration) {
           recordedPath = path;
+          recordedDuration = duration;
           Navigator.pop(ctx);
         },
       );
     },
   );
   recorder.dispose();
-  if (recordedPath != null) onVoiceoverRecorded(recordedPath);
+  if (recordedPath != null) onVoiceoverRecorded(recordedPath, recordedDuration);
 }
 
 class _VoiceRecordSheetContent extends StatefulWidget {
   final AudioRecorder recorder;
-  final void Function(String? path) onUseRecording;
+  final void Function(String? path, Duration? duration) onUseRecording;
 
   const _VoiceRecordSheetContent({
     required this.recorder,
@@ -1694,10 +1720,15 @@ class _VoiceRecordSheetContent extends StatefulWidget {
 class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
   bool _isRecording = false;
   String? _path;
+  DateTime? _recordStartTime;
+  Duration? _recordDuration;
 
   Future<void> _toggleRecord() async {
     if (_isRecording) {
       _path = await widget.recorder.stop();
+      if (_recordStartTime != null) {
+        _recordDuration = DateTime.now().difference(_recordStartTime!);
+      }
       setState(() => _isRecording = false);
     } else {
       final dir = await getTemporaryDirectory();
@@ -1712,6 +1743,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
         ),
         path: p,
       );
+      _recordStartTime = DateTime.now();
       setState(() => _isRecording = true);
     }
   }
@@ -1741,7 +1773,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
               ),
               const SizedBox(height: 8),
               FilledButton(
-                onPressed: () => widget.onUseRecording(_path),
+                onPressed: () => widget.onUseRecording(_path, _recordDuration),
                 child: const Text('Use recording'),
               ),
             ],
@@ -1836,3 +1868,68 @@ Future<void> showAdjSheet(
     onAdjCancelled(initialBrightness, initialContrast);
   }
 }
+
+class _FilterPreviewThumbnail extends StatelessWidget {
+  final String thumbnailPath;
+  final String filterId;
+
+  const _FilterPreviewThumbnail({
+    required this.thumbnailPath,
+    required this.filterId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ColorFiltered(
+      colorFilter: _getColorFilter(filterId),
+      child: Image.file(
+        File(thumbnailPath),
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+      ),
+    );
+  }
+
+  ColorFilter _getColorFilter(String id) {
+    switch (id) {
+      case 'vintage':
+        return const ColorFilter.matrix([
+          0.9, 0.05, 0.05, 0, 20,
+          0.05, 0.9, 0.05, 0, 20,
+          0.05, 0.05, 0.9, 0, 20,
+          0,     0,     0,     1, 0,
+        ]);
+      case 'bw':
+        return const ColorFilter.matrix([
+          0.2126, 0.7152, 0.0722, 0, 0,
+          0.2126, 0.7152, 0.0722, 0, 0,
+          0.2126, 0.7152, 0.0722, 0, 0,
+          0,      0,      0,      1, 0,
+        ]);
+      case 'vivid':
+        return const ColorFilter.matrix([
+          1.2, 0,   0,   0, 0,
+          0,   1.2, 0,   0, 0,
+          0,   0,   1.2, 0, 0,
+          0,   0,   0,   1, 0,
+        ]);
+      case 'warm':
+        return const ColorFilter.matrix([
+          1.1,  0.05, 0,   0, 0,
+          0.05, 1.0,  0,   0, 0,
+          0,    0,    0.9, 0, 0,
+          0,    0,    0,   1, 0,
+        ]);
+      case 'cool':
+        return const ColorFilter.matrix([
+          0.9,  0,    0.05, 0, 0,
+          0,    1.0,  0.05, 0, 0,
+          0.05, 0.05, 1.1,  0, 0,
+          0,    0,    0,    1, 0,
+        ]);
+      default:
+        return const ColorFilter.mode(Colors.transparent, BlendMode.multiply);
+    }
+  }
+}
+

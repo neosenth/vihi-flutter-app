@@ -177,7 +177,11 @@ class _CreatePostVideoEditorScreenState
         .discardDraftAndCleanupEverything();
     ref.read(aiPostAnalysisProvider.notifier).cancel();
     if (!mounted) return;
-    context.pop();
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.feed);
+    }
   }
 
   @override
@@ -221,9 +225,9 @@ class _CreatePostVideoEditorScreenState
         VideoEditorTool.addClip,
         VideoEditorTool.text,
         VideoEditorTool.sticker,
+        VideoEditorTool.voice,
         VideoEditorTool.reorder,
         VideoEditorTool.filters,
-        VideoEditorTool.audio,
         VideoEditorTool.drawing,
         VideoEditorTool.adj,
       },

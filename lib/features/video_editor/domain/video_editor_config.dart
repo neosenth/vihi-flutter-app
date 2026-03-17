@@ -25,6 +25,7 @@ class VideoEditorConfig {
       VideoEditorTool.reorder,
       VideoEditorTool.filters,
       VideoEditorTool.audio,
+      VideoEditorTool.voice,
       VideoEditorTool.drawing,
       VideoEditorTool.adj,
     },
