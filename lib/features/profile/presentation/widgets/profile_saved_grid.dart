@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_bookmark_videos_list_provider.dart';
 import 'profile_videos_grid.dart';
@@ -76,7 +76,7 @@ class ProfileSavedGrid extends ConsumerWidget {
                   : null;
           if (video.videoId.isNotEmpty) {
             unawaited(
-              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds(
+              ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds(
                     [video.videoId],
                     max: 1,
                   ),

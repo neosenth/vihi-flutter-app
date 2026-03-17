@@ -10,7 +10,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_videos_list_provider.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 
 /// Shared grid of user videos for profile (own and viewer). Tapping a cell
 /// opens the full-screen profile video player at that index.
@@ -107,7 +107,7 @@ class ProfileVideosGrid extends ConsumerWidget {
               : null;
           if (video.videoId.isNotEmpty) {
             unawaited(
-              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+              ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
                 video.videoId,
               ], max: 1),
             );

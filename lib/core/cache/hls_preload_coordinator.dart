@@ -257,6 +257,12 @@ class HlsPreloadCoordinator {
     return isAllowedHlsUri(resolved) ? resolved : null;
   }
 
+  /// Remove queued tasks whose raw URL matches any in [urls].
+  /// Does not cancel in-flight tasks (they're almost done anyway).
+  void removeFromQueue(Set<String> urls) {
+    _queue.removeWhere((task) => urls.contains(task.rawHlsUrl));
+  }
+
   String debugStats() {
     return 'HlsPreloadCoordinator(queue=${_queue.length}, inFlight=${_inFlight.length}, stats=${_stats.toJson()})';
   }

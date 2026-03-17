@@ -7,7 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_feed_list_providers.dart';
 import '../providers/user_feed_videos_provider.dart';
@@ -145,7 +145,7 @@ class ProfileFeedGrid extends ConsumerWidget {
               : null;
           if (video.videoId.isNotEmpty) {
             unawaited(
-              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+              ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
                 video.videoId,
               ], max: 1),
             );

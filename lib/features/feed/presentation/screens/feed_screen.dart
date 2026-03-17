@@ -41,7 +41,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   Timer? _uploadHandoffTimer;
   String? _pendingUploadVideoId;
   String? _preservedUploadLocalPath;
-  final Set<String> _feedPreloadSeen = <String>{};
 
   @override
   void initState() {
@@ -138,11 +137,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 : const <FeedVideo>[]),
           ])
         : videosAsync;
-    final effectiveVideos =
-        effectiveVideosAsync.asData?.value ?? const <FeedVideo>[];
-    if (effectiveVideos.isNotEmpty) {
-      _preloadFeedWindow(effectiveVideos);
-    }
 
     if (_pendingUploadVideoId != null &&
         videosAsync.hasValue &&
@@ -357,20 +351,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     );
   }
 
-  void _preloadFeedWindow(List<FeedVideo> videos) {
-    final urls = <String>[];
-    for (final video in videos.take(6)) {
-      final hls = (video.hlsUrl ?? '').trim();
-      if (hls.isEmpty || !_feedPreloadSeen.add(hls)) continue;
-      urls.add(hls);
-    }
-    if (urls.isEmpty) return;
-    unawaited(
-      ref
-          .read(videoHlsPreloadServiceProvider)
-          .preloadResolvedUrls(urls, max: 4),
-    );
-  }
+
 }
 
 class _UploadBanner extends StatelessWidget {

@@ -6,7 +6,6 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
-import '../../../../core/cache/hls_preload_coordinator.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../data/feed_creator_cache.dart';
@@ -54,52 +53,6 @@ final feedPlaybackResolverProvider = Provider<FeedPlaybackResolver>((ref) {
 
 final feedSnapshotCacheProvider = Provider<FeedSnapshotCache>((ref) {
   return FeedSnapshotCache(ttl: const Duration(minutes: 20));
-});
-
-class VideoHlsPreloadService {
-  VideoHlsPreloadService(this._resolver, this._coordinator);
-
-  final FeedPlaybackResolver _resolver;
-  final HlsPreloadCoordinator _coordinator;
-  final Set<String> _inFlightIds = <String>{};
-
-  Future<void> preloadByVideoIds(
-    Iterable<String> videoIds, {
-    int max = 4,
-  }) async {
-    var count = 0;
-    for (final id in videoIds) {
-      if (id.isEmpty || _inFlightIds.contains(id)) continue;
-      if (count >= max) break;
-      count++;
-      _inFlightIds.add(id);
-      unawaited(
-        _resolver
-            .resolveOne(id)
-            .then((resolved) async {
-              final hls = (resolved.hlsUrl ?? '').trim();
-              if (hls.isNotEmpty) {
-                await _coordinator.enqueueResolvedUrl(hls);
-              }
-            })
-            .whenComplete(() => _inFlightIds.remove(id)),
-      );
-    }
-  }
-
-  Future<void> preloadResolvedUrls(
-    Iterable<String> hlsUrls, {
-    int max = 6,
-  }) async {
-    final subset = hlsUrls.where((url) => url.trim().isNotEmpty).take(max);
-    await _coordinator.enqueueManyResolvedUrls(subset);
-  }
-}
-
-final videoHlsPreloadServiceProvider = Provider<VideoHlsPreloadService>((ref) {
-  final resolver = ref.watch(feedPlaybackResolverProvider);
-  final coordinator = ref.watch(hlsPreloadCoordinatorProvider);
-  return VideoHlsPreloadService(resolver, coordinator);
 });
 
 /// Single-video hydration path for share-link deep links (/v/:videoId).

@@ -26,6 +26,7 @@ import '../../../feed/domain/video_comment.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../controllers/video_player_pool.dart';
+import '../providers/video_playback_preload_provider.dart';
 import 'video_comments_bottom_sheet.dart'
     show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
 import 'video_player_chrome.dart';
@@ -190,6 +191,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       const PlaybackLifecycleCoordinator();
   bool _ownsPool = false;
   int _currentPageIndex = 0;
+  int _lastPreloadedIndex = -1;
   bool _didApplySurfaceOpenStart = false;
   /// Incremented on app resume to force Video widget recreation (workaround for
   /// media_kit_video #1124: ValueNotifier used after disposed on background/resume).
@@ -388,6 +390,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     if (videos.isNotEmpty &&
         (widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!)) {
       _pool.assign(videos, clampedIndex);
+      // Cache-preload beyond the pool window (fires on index change only).
+      if (clampedIndex != _lastPreloadedIndex) {
+        _lastPreloadedIndex = clampedIndex;
+        ref.read(videoPlaybackPreloadServiceProvider).preloadAhead(
+          videos,
+          clampedIndex,
+          poolHalfWindow: 2,
+          count: 4,
+        );
+      }
       if (widget.startFromBeginningOnSurfaceOpen &&
           !_didApplySurfaceOpenStart) {
         _didApplySurfaceOpenStart = true;

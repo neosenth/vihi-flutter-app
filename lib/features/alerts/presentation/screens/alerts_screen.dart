@@ -16,11 +16,9 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/models/action_metadata.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../job/data/repositories/job_repository.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 import '../providers/notification_providers.dart';
-
 
 class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key});
@@ -166,9 +164,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       }
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 180),
-        ],
+        children: const [SizedBox(height: 180)],
       );
     }
     return ListView.separated(
@@ -185,7 +181,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         final videoId = (item.data['video_id'] ?? item.target.id).trim();
         if (videoId.isNotEmpty) {
           unawaited(
-            ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+            ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
               videoId,
             ], max: 1),
           );
@@ -293,16 +289,16 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                                 height: 1.2,
                               ),
                             ),
-                          TextSpan(
-                            text: ' $timeText',
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                              fontFamily: 'Nunito Sans',
-                              letterSpacing: 0.6,
-                              height: 1.2,
+                            TextSpan(
+                              text: ' $timeText',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                                fontFamily: 'Nunito Sans',
+                                letterSpacing: 0.6,
+                                height: 1.2,
+                              ),
                             ),
-                          ),
                           ],
                         ),
                         maxLines: 1,
@@ -455,22 +451,22 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ] else if (isPending) ...[
-                    _bidDecisionButton(
-                      label: 'Deny',
-                      color: const Color(0xFFF8D7DA),
-                      textColor: const Color(0xFFB02A37),
-                      onTap: isBusy
-                          ? () {}
-                          : () => _handleBidDecision(item, accept: false),
-                    ),
+                        _bidDecisionButton(
+                          label: 'Deny',
+                          color: const Color(0xFFF8D7DA),
+                          textColor: const Color(0xFFB02A37),
+                          onTap: isBusy
+                              ? () {}
+                              : () => _handleBidDecision(item, accept: false),
+                        ),
                         const SizedBox(width: 8),
-                    _bidDecisionButton(
-                      label: 'Accept',
-                      color: const Color(0xFF28A745),
-                      onTap: isBusy
-                          ? () {}
-                          : () => _handleBidDecision(item, accept: true),
-                    ),
+                        _bidDecisionButton(
+                          label: 'Accept',
+                          color: const Color(0xFF28A745),
+                          onTap: isBusy
+                              ? () {}
+                              : () => _handleBidDecision(item, accept: true),
+                        ),
                         if (isBusy) ...[
                           const SizedBox(width: 8),
                           const SizedBox(
@@ -764,10 +760,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         );
         context.push(
           AppRoutes.chat,
-          extra: {
-            'conversationId': resourceId,
-            'otherUserId': ?otherUserId,
-          },
+          extra: {'conversationId': resourceId, 'otherUserId': ?otherUserId},
         );
         return true;
       default:
@@ -1143,10 +1136,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         );
         context.push(
           AppRoutes.chat,
-          extra: {
-            'conversationId': resourceId,
-            'otherUserId': ?otherUserId,
-          },
+          extra: {'conversationId': resourceId, 'otherUserId': ?otherUserId},
         );
         return true;
       default:
@@ -1420,17 +1410,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               _pricePill(bestMatch ? '₹1000' : '₹1200'),
               const SizedBox(height: 8),
               ClipRRect(
-                borderRadius:
-                    BorderRadius.circular(AppSpacing.radiusMd - 2),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
                 child: Container(
                   width: 58,
                   height: 78,
                   color: AppColors.border,
                   alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.play_arrow,
-                    color: Colors.white70,
-                  ),
+                  child: const Icon(Icons.play_arrow, color: Colors.white70),
                 ),
               ),
             ],

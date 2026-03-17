@@ -61,9 +61,7 @@ class VideoPlayerPool extends ChangeNotifier {
 
   /// Incremented on each assign(); used to cancel stale delayed opens.
   int _assignGeneration = 0;
-  Timer? _delayedOpenTimer;
   final List<_PendingOpen> _pendingOpens = [];
-  static const Duration _delayedOpenDelay = Duration(milliseconds: 600);
 
   static const int _halfWindow = 2;
   static const int _windowSize = 5; // _halfWindow * 2 + 1
@@ -196,8 +194,6 @@ class VideoPlayerPool extends ChangeNotifier {
   /// Call when the list of videos or the current page index changes.
   void assign(List<FeedVideo> videos, int currentIndex) {
     _assignGeneration++;
-    _delayedOpenTimer?.cancel();
-    _delayedOpenTimer = null;
     _pendingOpens.clear();
 
     _videos = videos;
@@ -345,48 +341,21 @@ class VideoPlayerPool extends ChangeNotifier {
             _failedOpenSource = source;
           });
         } else {
-          // Stagger: open adjacent videos after delay so current gets bandwidth priority.
-          _pendingOpens.add(_PendingOpen(
+          // Stagger: open adjacent videos after per-slot delay so current
+          // gets bandwidth priority. Forward slots open sooner than backward.
+          final pending = _PendingOpen(
             slot: slot,
             playerIndex: playerIndex,
             videoId: videoId,
             playbackKey: playbackKey,
             source: source,
             generation: _assignGeneration,
-          ));
-          _delayedOpenTimer ??= Timer(_delayedOpenDelay, () {
-            _delayedOpenTimer = null;
-            final gen = _assignGeneration;
-            for (final p in _pendingOpens) {
-              if (p.generation != gen) {
-                continue;
-              }
-              if (p.slot == _currentSlot) {
-                continue;
-              }
-              if (p.playerIndex < 0 || p.playerIndex >= _players.length) {
-                continue;
-              }
-              if (_playerToVideoId[p.playerIndex] != p.videoId ||
-                  _playerToPlaybackKey[p.playerIndex] != p.playbackKey) {
-                continue;
-              }
-              final m = mediaForHlsPlayback(p.source);
-              _players[p.playerIndex].open(m).then((_) {
-                _failedOpenSlot = null;
-                _playerToCompletedKey[p.playerIndex] = p.playbackKey;
-              }).catchError((Object e) {
-                if (kDebugMode) {
-                  debugPrint(
-                    '[VideoPool] delayed open failed slot=${p.slot}: $e',
-                  );
-                }
-                _failedOpenSlot = p.slot;
-                _failedOpenSource = p.source;
-              });
-            }
-            _pendingOpens.clear();
-          });
+          );
+          _pendingOpens.add(pending);
+          _scheduleDelayedOpen(
+            pending,
+            Duration(milliseconds: _slotStaggerDelay(slot, _currentSlot)),
+          );
         }
       }
 
@@ -529,10 +498,45 @@ class VideoPlayerPool extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Returns ms delay for a slot relative to current.
+  /// Forward slots get priority over backward slots:
+  /// +1: 200ms, -1: 300ms, +2: 400ms, -2: 500ms.
+  static int _slotStaggerDelay(int slot, int currentSlot) {
+    final delta = slot - currentSlot;
+    if (delta == 0) return 0;
+    if (delta == 1) return 200;
+    if (delta == -1) return 300;
+    if (delta == 2) return 400;
+    if (delta == -2) return 500;
+    return 600; // fallback for any future window size increase
+  }
+
+  void _scheduleDelayedOpen(_PendingOpen p, Duration delay) {
+    final gen = _assignGeneration;
+    Future<void>.delayed(delay, () {
+      if (_assignGeneration != gen) return; // stale
+      if (p.slot == _currentSlot) return; // became current
+      if (p.playerIndex < 0 || p.playerIndex >= _players.length) return;
+      if (_playerToVideoId[p.playerIndex] != p.videoId ||
+          _playerToPlaybackKey[p.playerIndex] != p.playbackKey) {
+        return;
+      }
+      final m = mediaForHlsPlayback(p.source);
+      _players[p.playerIndex].open(m).then((_) {
+        _failedOpenSlot = null;
+        _playerToCompletedKey[p.playerIndex] = p.playbackKey;
+      }).catchError((Object e) {
+        if (kDebugMode) {
+          debugPrint('[VideoPool] staggered open failed slot=${p.slot}: $e');
+        }
+        _failedOpenSlot = p.slot;
+        _failedOpenSource = p.source;
+      });
+    });
+  }
+
   @override
   void dispose() {
-    _delayedOpenTimer?.cancel();
-    _delayedOpenTimer = null;
     _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = null;
     _positionSub?.cancel();

@@ -72,7 +72,7 @@ import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../job/presentation/providers/job_providers.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../profile/presentation/providers/user_job_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
 
@@ -284,7 +284,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final directPath = (msg.data?['path'] as String?)?.trim() ?? '';
     if (directPath.contains('.m3u8')) {
       unawaited(
-        ref.read(videoHlsPreloadServiceProvider).preloadResolvedUrls([
+        ref.read(videoPlaybackPreloadServiceProvider).preloadResolvedUrls([
           directPath,
         ], max: 1),
       );
@@ -293,7 +293,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (sharedId.isEmpty || _preloadedVideoIds.contains(sharedId)) return;
     _preloadedVideoIds.add(sharedId);
     unawaited(
-      ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+      ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
         sharedId,
       ], max: 1),
     );
