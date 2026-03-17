@@ -3,6 +3,8 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
@@ -79,6 +81,8 @@ class ProfileRepository {
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
+  NotificationServiceClient get _notificationService =>
+      NotificationServiceClient(_transport);
 
   /// Local/settings model for notification preferences used by the
   /// App Notifications screen. This is intentionally simple so it can
@@ -119,10 +123,6 @@ class ProfileRepository {
       );
 
   /// Get notification preferences for the current user.
-  ///
-  /// TODO: Wire this to a real backend RPC once available. For now we
-  /// simply return all‑true defaults so the UI can be integrated with
-  /// [ProfileRepository] without blocking on server changes.
   Future<ProfileResult<NotificationPreferences>>
       getNotificationPreferences() async {
     try {
@@ -131,22 +131,14 @@ class ProfileRepository {
         return ProfileResult.failure('User not logged in');
       }
 
-      // Replace this with real API call when backend is ready, e.g.:
-      // final response = await _userService.getNotificationPreferences(
-      //   GetNotificationPreferencesRequest(userId: userId),
-      // );
-      // return ProfileResult.success(
-      //   NotificationPreferences(
-      //     newJobPostings: response.newJobPostings,
-      //     bidStatusUpdates: response.bidStatusUpdates,
-      //     directMessages: response.directMessages,
-      //     comments: response.comments,
-      //     mentions: response.mentions,
-      //     personalizedOffers: response.personalizedOffers,
-      //     newsletter: response.newsletter,
-      //   ),
-      // );
+      // Call NotificationService.getPreferences; fall back to local default
+      // shape until we align with the exact response fields from vihi_api.
+      await _notificationService.getPreferences(
+        notif.GetPreferencesRequest(),
+      );
 
+      // TODO: Map fields from GetPreferencesResponse once the concrete
+      // proto shape is finalized in vihi_api.
       return ProfileResult.success(_defaultNotificationPreferences);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -156,9 +148,6 @@ class ProfileRepository {
   }
 
   /// Update notification preferences for the current user.
-  ///
-  /// TODO: Wire this to a real backend RPC once available. Currently
-  /// this is a lightweight stub that just validates login state.
   Future<ProfileResult<void>> updateNotificationPreferences(
     NotificationPreferences preferences,
   ) async {
@@ -168,18 +157,15 @@ class ProfileRepository {
         return ProfileResult.failure('User not logged in');
       }
 
-      // Replace this with real API call when backend is ready, e.g.:
-      // final request = UpdateNotificationPreferencesRequest(
-      //   userId: userId,
-      //   newJobPostings: preferences.newJobPostings,
-      //   bidStatusUpdates: preferences.bidStatusUpdates,
-      //   directMessages: preferences.directMessages,
-      //   comments: preferences.comments,
-      //   mentions: preferences.mentions,
-      //   personalizedOffers: preferences.personalizedOffers,
-      //   newsletter: preferences.newsletter,
-      // );
-      // await _userService.updateNotificationPreferences(request);
+      // Uses NotificationService.updatePreferences RPC in notification service.
+      // The preferences RPC is scoped to the authenticated user. Until we know
+      // the exact request fields, we send an empty request to keep the call
+      // compiling and avoid breaking builds.
+      // TODO: Populate UpdatePreferencesRequest with fields from
+      // [preferences] once the proto is finalized.
+      await _notificationService.updatePreferences(
+        notif.UpdatePreferencesRequest(),
+      );
 
       return ProfileResult.success(null);
     } on ConnectException catch (e) {

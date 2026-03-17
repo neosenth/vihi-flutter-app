@@ -335,9 +335,8 @@
   "reportProblemUploadProofLabel": "ப்ரூஃஃஃஃஃஃஃஃஃ்அப் ஏற்றவும்",
   "reportProblemUploadButtonTitle": "படங்கள் அல்லது வீடியோக்களைச் சேர்க்கவும்",
   "reportProblemUploadButtonSubtitle": "அதிகபட்சம் 3 கோப்புகள் (ஒவ்வொன்றும் 100MB வரை)",
-  "reportProblemSubmitButton": "சமர்ப்பிக்கவும்"
-
-}
+  "reportProblemSubmitButton": "சமர்ப்பிக்கவும்",
+  
   "jobDetailsAccept": "ஏற்றுக்கொள்",
   "jobBidUnavailable": "ஏலம் (கிடைக்கவில்லை)",
   "jobViewBid": "ஏலத்தைப் பார்க்கவும்",

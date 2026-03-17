@@ -461,8 +461,7 @@
       "username": { "type": "String" }
     }
   },
-  "editingCommentLabel": "कमेंट संपादित कर रहे हैं"
-}
+  "editingCommentLabel": "कमेंट संपादित कर रहे हैं",
 
   "jobHistoryAll": "सभी",
   "jobHistoryThisMonth": "इस महीने",

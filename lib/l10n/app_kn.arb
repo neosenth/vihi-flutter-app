@@ -334,9 +334,7 @@
   "reportProblemUploadProofLabel": "ಪ್ರೂಫ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
   "reportProblemUploadButtonTitle": "ಇಮೇಜ್‌ಗಳು ಅಥವಾ ವಿಡಿಯೋಗಳನ್ನು ಸೇರಿಸಿ",
   "reportProblemUploadButtonSubtitle": "ಗರಿಷ್ಠ 3 ಫೈಲುಗಳು (ಪ್ರತಿ 100MB ವರೆಗೆ)",
-  "reportProblemSubmitButton": "ಸಬ್ಮಿಟ್"
-
- }
+  "reportProblemSubmitButton": "ಸಬ್ಮಿಟ್",
 
   "jobDetailsAccept": "ಸ್ವೀಕರಿಸಿ",
   "jobBidUnavailable": "ಬಿಡ್ (ಲಭ್ಯವಿಲ್ಲ)",

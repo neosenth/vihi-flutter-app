@@ -337,9 +337,8 @@
   "reportProblemUploadProofLabel": "प्रूफ अपलोड करा",
   "reportProblemUploadButtonTitle": "इमेजेस किंवा व्हिडिओ जोडा",
   "reportProblemUploadButtonSubtitle": "जास्तीत जास्त 3 फायली (प्रत्येकी 100MB पर्यंत)",
-  "reportProblemSubmitButton": "सबमिट"
-
-}
+  "reportProblemSubmitButton": "सबमिट",
+  
   "jobDetailsAccept": "स्वीकारा",
   "jobBidUnavailable": "बोली (अनुलब्ध)",
   "jobViewBid": "बोली पहा",
