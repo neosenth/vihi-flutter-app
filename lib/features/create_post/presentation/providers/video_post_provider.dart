@@ -255,6 +255,14 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
+      // Acquire foreground service for final video transcoding BEFORE any await.
+      // If we wait until after _createJobWithReservation, the app may be in
+      // background and ForegroundServiceStartNotAllowedException will prevent
+      // the notification from showing.
+      await BackgroundMediaQueue.instance.acquireServerProcessingHold(
+        phase: 'video_processing',
+      );
+
       // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
       // Ensures is_job is set and CreateJob is sent even if processing is slow.
       if (isJob) {
@@ -273,44 +281,48 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         reservationConsumed = created;
       }
 
-      final playbackResolution = await _waitForReadyPlayback(
-        repository: repository,
-        videoId: videoId,
-      );
-      if (!playbackResolution.isSuccess) {
+      try {
+        final playbackResolution = await _waitForReadyPlayback(
+          repository: repository,
+          videoId: videoId,
+        );
+        if (!playbackResolution.isSuccess) {
+          state = state.copyWith(
+            isProcessing: false,
+            error:
+                playbackResolution.errorMessage ??
+                'Video processing failed on server.',
+          );
+          return false;
+        }
+        if (playbackResolution.hlsUrl != null &&
+            playbackResolution.hlsUrl!.isNotEmpty) {
+          state = state.copyWith(
+            hlsUrl: playbackResolution.hlsUrl,
+            thumbnailUrl:
+                (playbackResolution.thumbnailUrl != null &&
+                    playbackResolution.thumbnailUrl!.isNotEmpty)
+                ? playbackResolution.thumbnailUrl
+                : state.thumbnailUrl,
+          );
+        }
+
+        // Final state: preserve partial-failure message if job creation failed.
+        final bool jobFailed = state.jobCreateFailed;
         state = state.copyWith(
           isProcessing: false,
-          error:
-              playbackResolution.errorMessage ??
-              'Video processing failed on server.',
+          isSuccess: true,
+          processingMessage: jobFailed
+              ? state.jobFailureMessage
+              : (playbackResolution.hlsUrl != null &&
+                    playbackResolution.hlsUrl!.isNotEmpty
+                ? 'Video is live!'
+                : 'Video uploaded and processing...'),
         );
-        return false;
+        return true;
+      } finally {
+        BackgroundMediaQueue.instance.releaseServerProcessingHold();
       }
-      if (playbackResolution.hlsUrl != null &&
-          playbackResolution.hlsUrl!.isNotEmpty) {
-        state = state.copyWith(
-          hlsUrl: playbackResolution.hlsUrl,
-          thumbnailUrl:
-              (playbackResolution.thumbnailUrl != null &&
-                  playbackResolution.thumbnailUrl!.isNotEmpty)
-              ? playbackResolution.thumbnailUrl
-              : state.thumbnailUrl,
-        );
-      }
-
-      // Final state: preserve partial-failure message if job creation failed.
-      final bool jobFailed = state.jobCreateFailed;
-      state = state.copyWith(
-        isProcessing: false,
-        isSuccess: true,
-        processingMessage: jobFailed
-            ? state.jobFailureMessage
-            : (playbackResolution.hlsUrl != null &&
-                  playbackResolution.hlsUrl!.isNotEmpty
-              ? 'Video is live!'
-              : 'Video uploaded and processing...'),
-      );
-      return true;
     } else {
       await releaseReservationIfNeeded();
       state = state.copyWith(
@@ -424,21 +436,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }
 
   Future<_PlaybackReadyResolution> _waitForReadyPlayback({
-    required VideoRepository repository,
-    required String videoId,
-  }) async {
-    await BackgroundMediaQueue.instance.acquireServerProcessingHold();
-    try {
-      return await _waitForReadyPlaybackImpl(
-        repository: repository,
-        videoId: videoId,
-      );
-    } finally {
-      BackgroundMediaQueue.instance.releaseServerProcessingHold();
-    }
-  }
-
-  Future<_PlaybackReadyResolution> _waitForReadyPlaybackImpl({
     required VideoRepository repository,
     required String videoId,
   }) async {

@@ -11,7 +11,6 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/video_search_result.dart';

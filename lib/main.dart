@@ -45,6 +45,11 @@ Future<AuthStatus> _determineInitialAuthStatus() async {
     int.parse(expiresAtStr),
   );
   if (expiresAt.isBefore(DateTime.now())) {
+    // Access token expired - allow auth_state_provider to attempt refresh
+    final refreshToken = await storage.read(key: 'refresh_token');
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      return AuthStatus.initial;
+    }
     return AuthStatus.unauthenticated;
   }
 

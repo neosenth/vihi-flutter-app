@@ -5,6 +5,7 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 import '../../core/cache/app_media_cache.dart';
 import '../../core/cache/sqlite_api_cache_service.dart';
 import '../../core/db/app_database.dart';
+import '../../core/network/api_client.dart';
 import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
 import '../../features/feed/data/feed_snapshot_cache.dart';
@@ -64,6 +65,26 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
 
   @override
   Future<AuthState> build() async {
+    // If access token expired but refresh token exists, attempt refresh first
+    final refreshToken = await _storage.getRefreshToken();
+    final expiresAt = await _storage.getExpiresAt();
+    final accessToken = await _storage.getAccessToken();
+
+    final accessExpired = accessToken == null ||
+        accessToken.isEmpty ||
+        expiresAt == null ||
+        expiresAt.isBefore(DateTime.now());
+
+    if (refreshToken != null &&
+        refreshToken.isNotEmpty &&
+        accessExpired) {
+      final tokenRefreshService = ref.read(tokenRefreshServiceProvider);
+      final refreshed = await tokenRefreshService.refreshToken();
+      if (!refreshed) {
+        return const AuthState(status: AuthStatus.unauthenticated);
+      }
+    }
+
     // Keep logs non-sensitive.
     final isLoggedIn = await _storage.isLoggedIn();
 

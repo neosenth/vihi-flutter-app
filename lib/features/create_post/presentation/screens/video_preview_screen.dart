@@ -38,7 +38,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
     _videoController = VideoController(
       _player,
       configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: false,
+        enableHardwareAcceleration: true,
       ),
     );
     _openAndPlay();

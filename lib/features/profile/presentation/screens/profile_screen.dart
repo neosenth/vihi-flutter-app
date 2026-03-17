@@ -133,7 +133,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               followLoading: _followLoading,
               followersCount: _viewerFollowersCount ?? 0,
               onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
-              onConfirmUnfollow: () => _toggleFollow(data.userId, true), // unfollow API → button "Follow"
+              onConfirmUnfollow: () => _toggleFollow(
+                data.userId,
+                true,
+              ), // unfollow API → button "Follow"
             );
           },
         ),
@@ -340,7 +343,10 @@ class _OwnProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
+                    onTap: () => context.push(
+                      AppRoutes.ratingsReviews,
+                      extra: 'profile',
+                    ),
                     child: _ProfileStat(
                       value: '0',
                       label: context.l10n.profileRatings,
@@ -350,7 +356,8 @@ class _OwnProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    onTap: () =>
+                        context.push(AppRoutes.jobHistory, extra: 'profile'),
                     child: _ProfileStat(
                       value: '0',
                       label: context.l10n.profileJobsDone,
@@ -513,6 +520,7 @@ class _ViewerProfileContent extends StatelessWidget {
   final bool followLoading;
   final int followersCount;
   final VoidCallback onToggleFollow;
+
   /// Called when user confirms unfollow in the bottom sheet. Runs unfollow API and updates state so button shows Follow.
   final Future<void> Function() onConfirmUnfollow;
 
@@ -567,15 +575,11 @@ class _ViewerProfileContent extends StatelessWidget {
                     radius: 40,
                     backgroundColor: const Color(0xFFE0E0E0),
                     backgroundImage: () {
-                      final url = SafeUrl.sanitizeNetworkUrl(
-                        profile.avatarUrl as String?,
-                      );
+                      final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
                       return url != null ? VihiImage.provider(url) : null;
                     }(),
                     child: () {
-                      final url = SafeUrl.sanitizeNetworkUrl(
-                        profile.avatarUrl as String?,
-                      );
+                      final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
                       return url == null
                           ? const Icon(
                               Iconsax.user_copy,
@@ -591,7 +595,7 @@ class _ViewerProfileContent extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          profile.displayName as String,
+                          profile.displayName,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -620,7 +624,7 @@ class _ViewerProfileContent extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _ProfileStat(
-                    value: profile.postsCount as String,
+                    value: profile.postsCount,
                     label: context.l10n.profilePosts,
                     showStar: false,
                   ),
@@ -632,8 +636,8 @@ class _ViewerProfileContent extends StatelessWidget {
                       extra: {
                         'username': profile.username.isNotEmpty
                             ? profile.username
-                            : (profile.displayName as String),
-                        'userId': profile.userId as String,
+                            : profile.displayName,
+                        'userId': profile.userId,
                         'initialTab': 'followers',
                       },
                     ),
@@ -646,7 +650,10 @@ class _ViewerProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.ratingsReviews, extra: 'profile'),
+                    onTap: () => context.push(
+                      AppRoutes.ratingsReviews,
+                      extra: 'profile',
+                    ),
                     child: _ProfileStat(
                       value: profile.rating ?? '0',
                       label: context.l10n.profileRatings,
@@ -656,9 +663,10 @@ class _ViewerProfileContent extends StatelessWidget {
                   SizedBox(width: AppSpacing.xxl),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(AppRoutes.jobHistory, extra: 'profile'),
+                    onTap: () =>
+                        context.push(AppRoutes.jobHistory, extra: 'profile'),
                     child: _ProfileStat(
-                      value: profile.jobsDone as String,
+                      value: profile.jobsDone,
                       label: context.l10n.profileJobsDone,
                       showStar: false,
                     ),
@@ -743,7 +751,7 @@ class _ViewerProfileContent extends StatelessWidget {
                       child: OutlinedButton(
                         onPressed: () {
                           final queryParams = <String, String>{
-                            'userName': profile.displayName as String,
+                            'userName': profile.displayName,
                           };
                           if (profile.avatarUrl != null &&
                               (profile.avatarUrl as String).isNotEmpty) {
@@ -752,9 +760,7 @@ class _ViewerProfileContent extends StatelessWidget {
                           }
                           context.push(
                             Uri(
-                              path: AppRoutes.chatWithUser(
-                                profile.userId as String,
-                              ),
+                              path: AppRoutes.chatWithUser(profile.userId),
                               queryParameters: queryParams,
                             ).toString(),
                           );
@@ -822,16 +828,16 @@ class _ViewerProfileContent extends StatelessWidget {
                   child: TabBarView(
                     children: [
                       ProfileVideosGrid(
-                        userId: profile.userId as String,
-                        username: profile.displayName as String,
+                        userId: profile.userId,
+                        username: profile.displayName,
                       ),
                       ProfileJobsPostedGrid(
-                        creatorId: profile.userId as String,
-                        username: profile.displayName as String,
+                        creatorId: profile.userId,
+                        username: profile.displayName,
                       ),
                       ProfileJobsDoneGrid(
-                        userId: profile.userId as String,
-                        username: profile.displayName as String,
+                        userId: profile.userId,
+                        username: profile.displayName,
                       ),
                       Center(
                         child: Text(
@@ -918,8 +924,7 @@ class _ViewerProfileContent extends StatelessWidget {
                           return true;
                         },
                         onBlock: () async {
-                          final result =
-                              await repo.blockUser(profile.userId);
+                          final result = await repo.blockUser(profile.userId);
                           if (!context.mounted) return;
 
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -928,7 +933,7 @@ class _ViewerProfileContent extends StatelessWidget {
                                 result.isSuccess
                                     ? context.l10n.blockUserMessage
                                     : (result.error ??
-                                        context.l10n.errorGeneric),
+                                          context.l10n.errorGeneric),
                               ),
                             ),
                           );
@@ -1015,8 +1020,7 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
     _Review(
       name: 'Saksham',
       date: '15 Dec 2025',
-      text:
-          '“Arrived on time and fixed the issue quickly. Very professional.”',
+      text: '“Arrived on time and fixed the issue quickly. Very professional.”',
     ),
     _Review(
       name: 'Charu',
@@ -1044,7 +1048,9 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
     final l10n = context.l10n;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pagePaddingHorizontal),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.pagePaddingHorizontal,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1132,11 +1138,7 @@ class _Review {
   final String date;
   final String text;
 
-  const _Review({
-    required this.name,
-    required this.date,
-    required this.text,
-  });
+  const _Review({required this.name, required this.date, required this.text});
 }
 
 class _ReviewCard extends StatelessWidget {

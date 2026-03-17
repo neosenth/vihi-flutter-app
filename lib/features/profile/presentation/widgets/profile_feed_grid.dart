@@ -13,11 +13,7 @@ import '../providers/profile_feed_list_providers.dart';
 import '../providers/user_feed_videos_provider.dart';
 
 /// Type of profile feed tab (Jobs Posted, Jobs Done, Saved).
-enum ProfileFeedGridType {
-  jobPosted,
-  jobDone,
-  bookmark,
-}
+enum ProfileFeedGridType { jobPosted, jobDone, bookmark }
 
 /// Grid of videos for profile Jobs Posted / Jobs Done / Saved tabs. Uses
 /// GetJobPostedFeed, GetJobDoneFeed, or GetBookmarkFeed per [feedType].
@@ -42,10 +38,10 @@ class ProfileFeedGrid extends ConsumerWidget {
   }
 
   ProfileFeedType get _profileFeedType => switch (feedType) {
-        ProfileFeedGridType.jobPosted => ProfileFeedType.jobPosted,
-        ProfileFeedGridType.jobDone => ProfileFeedType.jobDone,
-        ProfileFeedGridType.bookmark => ProfileFeedType.bookmark,
-      };
+    ProfileFeedGridType.jobPosted => ProfileFeedType.jobPosted,
+    ProfileFeedGridType.jobDone => ProfileFeedType.jobDone,
+    ProfileFeedGridType.bookmark => ProfileFeedType.bookmark,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,9 +49,13 @@ class ProfileFeedGrid extends ConsumerWidget {
       return const Center(child: Text('No user'));
     }
     final listState = switch (feedType) {
-      ProfileFeedGridType.jobPosted => ref.watch(jobPostedFeedListProvider(userId)),
+      ProfileFeedGridType.jobPosted => ref.watch(
+        jobPostedFeedListProvider(userId),
+      ),
       ProfileFeedGridType.jobDone => ref.watch(jobDoneFeedListProvider(userId)),
-      ProfileFeedGridType.bookmark => ref.watch(bookmarkFeedListProvider(userId)),
+      ProfileFeedGridType.bookmark => ref.watch(
+        bookmarkFeedListProvider(userId),
+      ),
     };
 
     // While loading first page, show a spinner instead of the empty state text.
@@ -78,13 +78,19 @@ class ProfileFeedGrid extends ConsumerWidget {
               onPressed: () {
                 switch (feedType) {
                   case ProfileFeedGridType.jobPosted:
-                    ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+                    ref
+                        .read(jobPostedFeedListProvider(userId).notifier)
+                        .loadInitial();
                     break;
                   case ProfileFeedGridType.jobDone:
-                    ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+                    ref
+                        .read(jobDoneFeedListProvider(userId).notifier)
+                        .loadInitial();
                     break;
                   case ProfileFeedGridType.bookmark:
-                    ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
+                    ref
+                        .read(bookmarkFeedListProvider(userId).notifier)
+                        .loadInitial();
                     break;
                 }
               },
@@ -96,10 +102,7 @@ class ProfileFeedGrid extends ConsumerWidget {
     }
     if (listState.videos.isEmpty) {
       return Center(
-        child: Text(
-          'No items yet',
-          style: TextStyle(color: Colors.grey[600]),
-        ),
+        child: Text('No items yet', style: TextStyle(color: Colors.grey[600])),
       );
     }
 
@@ -107,13 +110,19 @@ class ProfileFeedGrid extends ConsumerWidget {
       onRefresh: () async {
         switch (feedType) {
           case ProfileFeedGridType.jobPosted:
-            await ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+            await ref
+                .read(jobPostedFeedListProvider(userId).notifier)
+                .loadInitial();
             break;
           case ProfileFeedGridType.jobDone:
-            await ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+            await ref
+                .read(jobDoneFeedListProvider(userId).notifier)
+                .loadInitial();
             break;
           case ProfileFeedGridType.bookmark:
-            await ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
+            await ref
+                .read(bookmarkFeedListProvider(userId).notifier)
+                .loadInitial();
             break;
         }
       },
@@ -132,14 +141,13 @@ class ProfileFeedGrid extends ConsumerWidget {
           final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
           final thumbnailUrl =
               video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
-                  ? video.thumbnailUrl
-                  : null;
+              ? video.thumbnailUrl
+              : null;
           if (video.videoId.isNotEmpty) {
             unawaited(
-              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds(
-                    [video.videoId],
-                    max: 1,
-                  ),
+              ref.read(videoHlsPreloadServiceProvider).preloadByVideoIds([
+                video.videoId,
+              ], max: 1),
             );
           }
           return _VideoGridCell(
@@ -188,7 +196,7 @@ class _VideoGridCell extends StatelessWidget {
               VihiImage(
                 url: thumbnailUrl!,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => Container(
+                placeholder: (_, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,
@@ -196,7 +204,7 @@ class _VideoGridCell extends StatelessWidget {
                     color: Colors.white54,
                   ),
                 ),
-                errorWidget: (_, __, ___) => Container(
+                errorWidget: (_, _, _) => Container(
                   color: Colors.grey[300],
                   child: const Icon(
                     Iconsax.play_circle_copy,
@@ -234,10 +242,7 @@ class _VideoGridCell extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       viewCountLabel,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 11),
                     ),
                   ],
                 ),

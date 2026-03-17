@@ -208,16 +208,17 @@ class BackgroundMediaQueue {
     return Future.error(StateError('Task $taskId not found'));
   }
 
-  /// Acquires foreground service for server-side processing (e.g. waiting for
-  /// video transcoding). Call [releaseServerProcessingHold] when done.
-  Future<void> acquireServerProcessingHold() async {
+  /// Acquires foreground service for server-side processing.
+  /// [phase]: 'ai_processing' = AI analysis, 'video_processing' = final video transcoding.
+  /// Call [releaseServerProcessingHold] when done.
+  Future<void> acquireServerProcessingHold({String phase = 'ai_processing'}) async {
     _serverProcessingHoldCount++;
     try {
       if (!_wakeLockHeld) {
-        await _channel.invokeMethod('acquireWakeLock', {'phase': 'processing'});
+        await _channel.invokeMethod('acquireWakeLock', {'phase': phase});
         _wakeLockHeld = true;
       } else {
-        _channel.invokeMethod('updatePhase', {'phase': 'processing'});
+        _channel.invokeMethod('updatePhase', {'phase': phase});
       }
     } catch (e) {
       debugPrint(
@@ -447,6 +448,16 @@ class BackgroundMediaQueue {
       _wakeLockHeld = true;
     } catch (e) {
       debugPrint('BackgroundMediaQueue: failed to acquire wake lock: $e');
+      // Retry once after short delay (platform may not be ready yet).
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      if (!_wakeLockHeld) {
+        try {
+          await _channel.invokeMethod('acquireWakeLock', {'phase': phase});
+          _wakeLockHeld = true;
+        } catch (e2) {
+          debugPrint('BackgroundMediaQueue: retry failed: $e2');
+        }
+      }
     }
   }
 

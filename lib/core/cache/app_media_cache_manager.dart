@@ -75,6 +75,9 @@ class AuthenticatedFileService extends HttpFileService {
 /// When the URL is for an allowed media CDN and [MediaTokenAccessor.currentToken]
 /// is set, adds `Cookie: vihi_media_token=...` so media_kit can authenticate
 /// without token in the URL (auth via Set-Cookie from GetPlaybackURLs).
+///
+/// Proxy URLs (http://127.0.0.1/...) are passed through without headers;
+/// the proxy adds auth when fetching from the CDN origin.
 Media mediaForHlsPlayback(String url) {
   final uri = Uri.tryParse(url);
   final isCdn = uri != null && isAllowedMediaCdnHost(uri.host);

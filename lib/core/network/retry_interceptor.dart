@@ -4,7 +4,8 @@ import 'package:connectrpc/connect.dart';
 import 'package:flutter/foundation.dart';
 
 import 'retry_interceptor_stub.dart'
-    if (dart.library.io) 'retry_interceptor_io.dart' as _retry;
+    if (dart.library.io) 'retry_interceptor_io.dart'
+    as retry;
 
 /// Retry delays for transient network errors (seconds).
 const List<int> _retryDelays = [1, 2, 4];
@@ -25,7 +26,9 @@ Interceptor createRetryInterceptor() {
       }
 
       final procedure = req.spec.procedure;
-      final methodName = procedure.contains('/') ? procedure.split('/').last : '';
+      final methodName = procedure.contains('/')
+          ? procedure.split('/').last
+          : '';
       if (!_isIdempotent(methodName)) {
         return next(req);
       }
@@ -34,7 +37,7 @@ Interceptor createRetryInterceptor() {
         try {
           return await next(req);
         } catch (e) {
-          if (!_retry.isRetryableError(e) || attempt >= _retryDelays.length) {
+          if (!retry.isRetryableError(e) || attempt >= _retryDelays.length) {
             rethrow;
           }
           final delaySeconds = _retryDelays[attempt];

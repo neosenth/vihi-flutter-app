@@ -191,6 +191,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   bool _ownsPool = false;
   int _currentPageIndex = 0;
   bool _didApplySurfaceOpenStart = false;
+  /// Incremented on app resume to force Video widget recreation (workaround for
+  /// media_kit_video #1124: ValueNotifier used after disposed on background/resume).
+  int _videoResumeKey = 0;
   static const int _loadMoreThreshold = 4;
 
   @override
@@ -215,6 +218,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _videoResumeKey++;
+      setState(() {});
+    }
     _lifecycleCoordinator.onAppLifecycleChanged(
       state: state,
       pool: _pool,
@@ -493,6 +500,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             controller: _pageController,
             scrollDirection: Axis.vertical,
             physics: const SnappyPageScrollPhysics(),
+            // Keep more pages alive to reduce Video dispose/recreate and ValueNotifier crash.
+            allowImplicitScrolling: true,
             itemCount: itemCount,
             itemBuilder: (context, index) {
               if (videos.isEmpty) {
@@ -645,6 +654,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           video: video,
           pool: _pool,
           pageIndex: pageIndex,
+          videoResumeKey: _videoResumeKey,
           uploadHlsUrl: widget.uploadHlsUrl,
           uploadLocalPath: widget.uploadLocalPath,
           onDoubleTap: effectiveOnLike != null

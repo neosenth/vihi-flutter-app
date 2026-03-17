@@ -35,10 +35,8 @@ class ShareProfileBottomSheet extends ConsumerStatefulWidget {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
       useRootNavigator: true,
-      builder: (ctx) => ShareProfileBottomSheet(
-        userId: userId,
-        username: username,
-      ),
+      builder: (ctx) =>
+          ShareProfileBottomSheet(userId: userId, username: username),
     );
   }
 
@@ -71,9 +69,9 @@ class _ShareProfileBottomSheetState
     await Clipboard.setData(ClipboardData(text: profileUrl));
     if (mounted) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.linkCopied)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
     }
   }
 
@@ -81,10 +79,7 @@ class _ShareProfileBottomSheetState
     final profileUrl = _getProfileUrl();
     Navigator.pop(context);
     await SharePlus.instance.share(
-      ShareParams(
-        text: profileUrl,
-        subject: context.l10n.shareProfile,
-      ),
+      ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
     );
   }
 
@@ -108,17 +103,12 @@ class _ShareProfileBottomSheetState
     final profileUrl = _getProfileUrl();
     Navigator.pop(context);
     await SharePlus.instance.share(
-      ShareParams(
-        text: profileUrl,
-        subject: context.l10n.shareProfile,
-      ),
+      ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
     );
   }
 
   void _sendToSelected() {
-    Navigator.pop(context, {
-      'selectedUserIds': _selectedUserIds.toList(),
-    });
+    Navigator.pop(context, {'selectedUserIds': _selectedUserIds.toList()});
   }
 
   @override
@@ -127,7 +117,7 @@ class _ShareProfileBottomSheetState
     final currentUserId = asyncUser.when(
       data: (u) => u?.id ?? '',
       loading: () => '',
-      error: (_, __) => '',
+      error: (_, _) => '',
     );
 
     final asyncFollowers = ref.watch(followersProvider(currentUserId));
@@ -185,12 +175,12 @@ class _ShareProfileBottomSheetState
     final followers = asyncFollowers.when(
       data: (list) => list,
       loading: () => <PublicUser>[],
-      error: (_, __) => <PublicUser>[],
+      error: (_, _) => <PublicUser>[],
     );
     final following = asyncFollowing.when(
       data: (list) => list,
       loading: () => <PublicUser>[],
-      error: (_, __) => <PublicUser>[],
+      error: (_, _) => <PublicUser>[],
     );
 
     final allUsersMap = <String, PublicUser>{};
@@ -224,11 +214,7 @@ class _ShareProfileBottomSheetState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Iconsax.user_search_copy,
-                size: 48,
-                color: Colors.grey[300],
-              ),
+              Icon(Iconsax.user_search_copy, size: 48, color: Colors.grey[300]),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 'No followers or following yet',
@@ -245,10 +231,7 @@ class _ShareProfileBottomSheetState
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 16,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       child: _buildUsersGrid(allUsers),
     );
   }
@@ -276,23 +259,15 @@ class _ShareProfileBottomSheetState
         rows.add(const SizedBox(height: 28));
       }
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: rows,
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
   }
 
   Widget _buildShareOptions() {
     final l10n = context.l10n;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Color(0xFFE9ECEF), width: 1),
-        ),
+        border: Border(top: BorderSide(color: Color(0xFFE9ECEF), width: 1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -307,9 +282,7 @@ class _ShareProfileBottomSheetState
                 color: Color(0xFF25D366),
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: _buildWhatsAppIcon(),
-              ),
+              child: Center(child: _buildWhatsAppIcon()),
             ),
           ),
           _ShareOptionItem(
@@ -322,9 +295,7 @@ class _ShareProfileBottomSheetState
                 color: Color(0xFF00E877),
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: _buildWhatsAppStatusIcon(),
-              ),
+              child: Center(child: _buildWhatsAppStatusIcon()),
             ),
           ),
           _ShareOptionItem(
@@ -337,9 +308,7 @@ class _ShareProfileBottomSheetState
                 color: Color(0xFFFFFC00),
                 shape: BoxShape.circle,
               ),
-              child: Center(
-                child: _buildSnapchatIcon(),
-              ),
+              child: Center(child: _buildSnapchatIcon()),
             ),
           ),
           _ShareOptionItem(
@@ -393,11 +362,7 @@ class _ShareProfileBottomSheetState
   }
 
   Widget _buildWhatsAppStatusIcon() {
-    return const Icon(
-      Icons.add,
-      color: Colors.white,
-      size: 24,
-    );
+    return const Icon(Icons.add, color: Colors.white, size: 24);
   }
 
   Widget _buildSnapchatIcon() {
@@ -418,9 +383,7 @@ class _ShareProfileBottomSheetState
       ),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Color(0xFFE9ECEF), width: 1),
-        ),
+        border: Border(top: BorderSide(color: Color(0xFFE9ECEF), width: 1)),
       ),
       child: Row(
         children: [
@@ -432,8 +395,10 @@ class _ShareProfileBottomSheetState
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(100),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.max,
@@ -478,12 +443,13 @@ class _UserSelectableItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = [user.firstName, user.lastName]
-        .where((s) => s.isNotEmpty)
-        .join(' ')
-        .trim();
-    final displayName =
-        name.isEmpty ? (user.username.isEmpty ? 'User' : user.username) : name;
+    final name = [
+      user.firstName,
+      user.lastName,
+    ].where((s) => s.isNotEmpty).join(' ').trim();
+    final displayName = name.isEmpty
+        ? (user.username.isEmpty ? 'User' : user.username)
+        : name;
 
     return GestureDetector(
       onTap: onTap,

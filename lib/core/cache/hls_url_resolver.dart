@@ -18,6 +18,28 @@ Uri? parseAllowedHlsUri(String rawUrl) {
   return isAllowedHlsUri(parsed) ? parsed : null;
 }
 
+/// Returns true if the URI is a local proxy URL (http, 127.0.0.1 or localhost).
+bool isProxyUri(Uri uri) {
+  if (!uri.hasScheme || !uri.hasAuthority) return false;
+  if (uri.scheme.toLowerCase() != 'http') return false;
+  final host = uri.host.toLowerCase();
+  return host == '127.0.0.1' || host == 'localhost';
+}
+
+/// Returns a URI suitable for fetching a manifest (for preload).
+/// Accepts both proxy URLs (http://127.0.0.1/...) and allowlisted CDN URLs.
+Uri? parseManifestFetchUri(String resolvedUrl) {
+  if (resolvedUrl.isEmpty) return null;
+  final parsed = Uri.tryParse(resolvedUrl);
+  if (parsed == null) return null;
+  if (isProxyUri(parsed)) return parsed;
+  return parseAllowedHlsUri(resolvedUrl);
+}
+
+/// When true, bypass the local proxy and use direct HTTPS URLs.
+/// Set to false for production so HLS cache/proxy is used (faster repeat playback, offline segments).
+bool get useDirectHlsUrl => false;
+
 /// Resolves and validates an HLS playback URL for feed/profile players.
 ///
 /// Returns the URL only if it is HTTPS and its host is allowlisted media CDN.
@@ -27,6 +49,9 @@ Uri? parseAllowedHlsUri(String rawUrl) {
 String? resolveHlsPlaybackUrl(String hlsUrl) {
   final u = parseAllowedHlsUri(hlsUrl);
   if (u == null) return null;
+  if (useDirectHlsUrl) {
+    return hlsUrl;
+  }
   final proxied = HlsProxyCache.instance.proxyUrl(hlsUrl);
   if (kDebugMode && proxied == null) {
     debugPrint(

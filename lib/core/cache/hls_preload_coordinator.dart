@@ -186,7 +186,7 @@ class HlsPreloadCoordinator {
         _stats = _stats.copyWith(skippedInvalid: _stats.skippedInvalid + 1);
         return;
       }
-      final manifestUri = parseAllowedHlsUri(resolved);
+      final manifestUri = parseManifestFetchUri(resolved);
       if (manifestUri == null) {
         _stats = _stats.copyWith(skippedInvalid: _stats.skippedInvalid + 1);
         return;
@@ -249,9 +249,11 @@ class HlsPreloadCoordinator {
     final parsed = Uri.tryParse(value);
     if (parsed == null) return null;
     if (parsed.hasScheme) {
+      if (isProxyUri(parsed)) return parsed;
       return isAllowedHlsUri(parsed) ? parsed : null;
     }
     final resolved = base.resolveUri(parsed);
+    if (isProxyUri(resolved)) return resolved;
     return isAllowedHlsUri(resolved) ? resolved : null;
   }
 

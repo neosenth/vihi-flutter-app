@@ -45,7 +45,12 @@ class VideoExportPlugin(
                 appContext.startService(intent)
             }
         } catch (t: Throwable) {
-            android.util.Log.e("VideoExportPlugin", "Failed to start foreground service", t)
+            // Android 12+: ForegroundServiceStartNotAllowedException if app is in background
+            android.util.Log.e(
+                "VideoExportPlugin",
+                "Failed to start foreground service (app may be in background): ${t.javaClass.simpleName}",
+                t
+            )
         }
     }
 
@@ -86,8 +91,8 @@ class VideoExportPlugin(
         if (current <= 0) {
             activeExportCount.set(0)
             mainHandler.removeCallbacks(stopForegroundServiceRunnable)
-            // Delay stop slightly to avoid start/stop races on rapid retry loops.
-            mainHandler.postDelayed(stopForegroundServiceRunnable, 1500L)
+            // Delay stop to avoid start/stop races and ensure notification is visible for fast tasks.
+            mainHandler.postDelayed(stopForegroundServiceRunnable, 3000L)
         }
     }
 
@@ -147,7 +152,7 @@ class VideoExportPlugin(
         setMethodCallHandler { call, res ->
             when (call.method) {
                 "acquireWakeLock" -> {
-                    val phase = call.argument<String>("phase") ?: "processing"
+                    val phase = call.argument<String>("phase") ?: "ai_processing"
                     val newCount = mediaProcessingWakeLockCount.incrementAndGet()
                     mainHandler.removeCallbacks(stopMediaProcessingServiceRunnable)
                     if (newCount == 1 && activeExportCount.get() == 0) {
@@ -163,13 +168,14 @@ class VideoExportPlugin(
                         mediaProcessingWakeLockCount.set(0)
                         if (activeExportCount.get() == 0) {
                             mainHandler.removeCallbacks(stopMediaProcessingServiceRunnable)
-                            mainHandler.postDelayed(stopMediaProcessingServiceRunnable, 1500L)
+                            // Delay stop so notification stays visible for fast uploads/processing.
+                            mainHandler.postDelayed(stopMediaProcessingServiceRunnable, 3000L)
                         }
                     }
                     res.success(true)
                 }
                 "updatePhase" -> {
-                    val phase = call.argument<String>("phase") ?: "processing"
+                    val phase = call.argument<String>("phase") ?: "ai_processing"
                     if (mediaProcessingWakeLockCount.get() > 0 || activeExportCount.get() > 0) {
                         mainHandler.post { updateForegroundServicePhase(phase) }
                     }

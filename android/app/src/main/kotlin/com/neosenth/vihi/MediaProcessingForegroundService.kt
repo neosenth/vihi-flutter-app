@@ -5,9 +5,11 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 
 class MediaProcessingForegroundService : Service() {
     companion object {
@@ -28,7 +30,14 @@ class MediaProcessingForegroundService : Service() {
         }
 
         ensureChannel()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        val notification = buildNotification()
+        // Android 14+ requires foregroundServiceType; API 30+ supports it for dataSync.
+        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType)
         return START_NOT_STICKY
     }
 
@@ -40,7 +49,7 @@ class MediaProcessingForegroundService : Service() {
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Media Processing",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Keeps media processing active in the background."
             setShowBadge(false)
@@ -51,7 +60,8 @@ class MediaProcessingForegroundService : Service() {
     private fun buildNotification(): Notification {
         val (title, text) = when (currentPhase) {
             "uploading" -> "Uploading" to "Uploading your media. Please keep the app open."
-            "processing" -> "Processing" to "AI analysing at our servers..."
+            "ai_processing" -> "Processing" to "AI is analysing at your video. Please keep the app open"
+            "video_processing" -> "Processing" to "Your posted video is being processed. Please wait."
             "compressing" -> "Compressing" to "Compressing your media..."
             else -> "Exporting" to "Processing your video. Please keep the app open."
         }
@@ -62,7 +72,7 @@ class MediaProcessingForegroundService : Service() {
             .setContentText(text)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
     }
 }

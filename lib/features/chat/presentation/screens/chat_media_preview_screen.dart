@@ -60,7 +60,7 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
     _videoController = VideoController(
       _player,
       configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: false,
+        enableHardwareAcceleration: true,
       ),
     );
   }

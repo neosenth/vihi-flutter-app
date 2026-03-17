@@ -158,56 +158,65 @@ class AiPostAnalysisRepository {
         );
       }
 
-      var lastPollTime = DateTime.now();
-      var deadline = lastPollTime.add(pollTimeout);
-      while (DateTime.now().isBefore(deadline)) {
-        onStageChanged?.call('Analyzing your video');
-        final poll = await _client.getJobPostVideoAnalysisJob(
-          aiv1.GetJobPostVideoAnalysisJobRequest(jobId: job.id),
-        );
-
-        // Extend deadline if app was backgrounded (Future.delayed freezes).
-        final now = DateTime.now();
-        final elapsed = now.difference(lastPollTime);
-        if (elapsed > pollInterval + const Duration(seconds: 5)) {
-          final backgroundDuration = elapsed - pollInterval;
-          deadline = deadline.add(backgroundDuration);
-        }
-        lastPollTime = now;
-
-        final polled = poll.job;
-        switch (polled.status) {
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED:
-            if (!polled.hasResult()) {
-              return AiPostAnalysisResult.failure(
-                'AI analysis completed without usable result.',
-              );
-            }
-            return AiPostAnalysisResult.success(
-              AiAnalysisJobResult(
-                jobId: polled.id,
-                deduplicated: submitResp.deduplicated,
-                analysis: _toAnalysisData(polled.result),
-              ),
-            );
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_FAILED:
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_CANCELLED:
-            return AiPostAnalysisResult.failure(
-              polled.errorMessage.isNotEmpty
-                  ? polled.errorMessage
-                  : 'AI analysis failed.',
-            );
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_QUEUED:
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_PROCESSING:
-          case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED:
-            await Future.delayed(pollInterval);
-            break;
-        }
-      }
-
-      return AiPostAnalysisResult.failure(
-        'AI analysis timed out. You can continue with manual details.',
+      // Acquire foreground service for AI analysis polling (shows notification).
+      await BackgroundMediaQueue.instance.acquireServerProcessingHold(
+        phase: 'ai_processing',
       );
+
+      try {
+        var lastPollTime = DateTime.now();
+        var deadline = lastPollTime.add(pollTimeout);
+        while (DateTime.now().isBefore(deadline)) {
+          onStageChanged?.call('Analyzing your video');
+          final poll = await _client.getJobPostVideoAnalysisJob(
+            aiv1.GetJobPostVideoAnalysisJobRequest(jobId: job.id),
+          );
+
+          // Extend deadline if app was backgrounded (Future.delayed freezes).
+          final now = DateTime.now();
+          final elapsed = now.difference(lastPollTime);
+          if (elapsed > pollInterval + const Duration(seconds: 5)) {
+            final backgroundDuration = elapsed - pollInterval;
+            deadline = deadline.add(backgroundDuration);
+          }
+          lastPollTime = now;
+
+          final polled = poll.job;
+          switch (polled.status) {
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED:
+              if (!polled.hasResult()) {
+                return AiPostAnalysisResult.failure(
+                  'AI analysis completed without usable result.',
+                );
+              }
+              return AiPostAnalysisResult.success(
+                AiAnalysisJobResult(
+                  jobId: polled.id,
+                  deduplicated: submitResp.deduplicated,
+                  analysis: _toAnalysisData(polled.result),
+                ),
+              );
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_FAILED:
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_CANCELLED:
+              return AiPostAnalysisResult.failure(
+                polled.errorMessage.isNotEmpty
+                    ? polled.errorMessage
+                    : 'AI analysis failed.',
+              );
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_QUEUED:
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_PROCESSING:
+            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED:
+              await Future.delayed(pollInterval);
+              break;
+          }
+        }
+
+        return AiPostAnalysisResult.failure(
+          'AI analysis timed out. You can continue with manual details.',
+        );
+      } finally {
+        BackgroundMediaQueue.instance.releaseServerProcessingHold();
+      }
     } on connect.ConnectException catch (e) {
       if (e.code == connect.Code.unauthenticated) {
         return AiPostAnalysisResult.failure(

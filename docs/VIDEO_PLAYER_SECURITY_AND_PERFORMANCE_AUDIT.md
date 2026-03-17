@@ -122,14 +122,10 @@ If the user navigates away before `dispose()` runs (e.g. rare race or custom nav
 ### 3.2 Hardware acceleration (Tunable)
 
 **Location:**  
-- [video_player_pool.dart](lib/features/video_player/presentation/controllers/video_player_pool.dart) – `VideoControllerConfiguration(enableHardwareAcceleration: false)`.
+- [video_player_pool.dart](lib/features/video_player/presentation/controllers/video_player_pool.dart) – `VideoControllerConfiguration(enableHardwareAcceleration: true)`.
 
-**Issue:**  
-Disabling hardware acceleration can reduce battery/GPU load but may increase CPU and frame drops on complex feeds.
-
-**Recommendation:**  
-- Try `enableHardwareAcceleration: true` on a range of devices and measure frame rate and battery.  
-- If you see decoder or rendering issues (e.g. on older Android), make this configurable (e.g. by OS version or device tier) or keep it off only where necessary.
+**Status:**  
+Hardware acceleration is enabled for production. Uses libmpv `hwdec=auto-safe` on Android. If decoder issues occur on specific devices, consider making it configurable by device tier.
 
 ---
 

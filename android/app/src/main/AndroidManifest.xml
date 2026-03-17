@@ -15,7 +15,8 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:extractNativeLibs="true"
-        android:enableOnBackInvokedCallback="false">
+        android:enableOnBackInvokedCallback="false"
+        android:networkSecurityConfig="@xml/network_security_config">
         <!-- android:enableOnBackInvokedCallback="false": back is delivered to Flutter (BackButtonDispatcher/PopScope). With true (predictive back), Activity handles back first and app goes to background before Flutter receives the event. -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"

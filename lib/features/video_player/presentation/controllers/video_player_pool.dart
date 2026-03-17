@@ -9,25 +9,45 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../core/video_source_resolver.dart';
 
-/// Pool of 11 players (current ± 5) for smooth vertical video playback.
+/// HLS startup options: start with lowest quality, minimal stream analysis.
+void _configureHlsStartup(Player p) {
+  final platform = p.platform;
+  if (platform is NativePlayer) {
+    platform.setProperty('hls-bitrate', 'min');
+    platform.setProperty('demuxer-lavf-analyzeduration', '0');
+  }
+}
+
+/// Pool of 5 players (current ± 2) for smooth vertical video playback.
 /// Uses video-id → player reuse so scrolling back to a video does not reopen it
 /// (no loading spinner). Shared by feed, profile, and (future) chat.
+/// Reduced window and staggered preload to avoid bandwidth contention on mobile.
 class VideoPlayerPool extends ChangeNotifier {
+  /// Demuxer buffer size (32MB) for smooth playback from cache or network.
+  static const int _bufferSizeBytes = 32 * 1024 * 1024;
+
   VideoPlayerPool({Stream<void>? onConnectivityRestored}) {
     for (int i = 0; i < _windowSize; i++) {
-      final p = Player();
+      late final Player p;
+      p = Player(
+        configuration: PlayerConfiguration(
+          bufferSize: _bufferSizeBytes,
+          ready: () => _configureHlsStartup(p),
+        ),
+      );
       _players.add(p);
       _controllers.add(
         VideoController(
           p,
           configuration: const VideoControllerConfiguration(
-            enableHardwareAcceleration: false,
+            enableHardwareAcceleration: true,
           ),
         ),
       );
       _playerToVideoId.add(null);
       _playerToPlaybackKey.add(null);
       _playerToSource.add(null);
+      _playerToCompletedKey.add(null);
       _positionToPlayerIndex.add(i);
     }
     _connectivityRestoredSub = onConnectivityRestored?.listen((_) {
@@ -39,8 +59,14 @@ class VideoPlayerPool extends ChangeNotifier {
   int? _failedOpenSlot;
   String? _failedOpenSource;
 
-  static const int _halfWindow = 5;
-  static const int _windowSize = 11; // _halfWindow * 2 + 1
+  /// Incremented on each assign(); used to cancel stale delayed opens.
+  int _assignGeneration = 0;
+  Timer? _delayedOpenTimer;
+  final List<_PendingOpen> _pendingOpens = [];
+  static const Duration _delayedOpenDelay = Duration(milliseconds: 600);
+
+  static const int _halfWindow = 2;
+  static const int _windowSize = 5; // _halfWindow * 2 + 1
 
   final List<Player> _players = [];
   final List<VideoController> _controllers = [];
@@ -50,7 +76,10 @@ class VideoPlayerPool extends ChangeNotifier {
   final List<String?> _playerToPlaybackKey = [];
   final List<String?> _playerToSource = [];
 
-  /// For each logical position (slot 0..10), the player index to show.
+  /// Playback keys for which open() has completed. Reuse only when set.
+  final List<String?> _playerToCompletedKey = [];
+
+  /// For each logical position (slot 0..4), the player index to show.
   final List<int> _positionToPlayerIndex = [];
 
   List<FeedVideo> _videos = [];
@@ -72,7 +101,7 @@ class VideoPlayerPool extends ChangeNotifier {
   List<FeedVideo> get videos => List.unmodifiable(_videos);
   int get currentIndex => _currentIndex;
 
-  /// Slot for the current page index within the window (0..10).
+  /// Slot for the current page index within the window (0..4).
   int get _currentSlot =>
       (_currentIndex - _windowStart).clamp(0, _windowSize - 1);
 
@@ -166,6 +195,11 @@ class VideoPlayerPool extends ChangeNotifier {
 
   /// Call when the list of videos or the current page index changes.
   void assign(List<FeedVideo> videos, int currentIndex) {
+    _assignGeneration++;
+    _delayedOpenTimer?.cancel();
+    _delayedOpenTimer = null;
+    _pendingOpens.clear();
+
     _videos = videos;
     final n = videos.length;
     final previousIndex = _currentIndex;
@@ -177,6 +211,7 @@ class VideoPlayerPool extends ChangeNotifier {
         _playerToVideoId[i] = null;
         _playerToPlaybackKey[i] = null;
         _playerToSource[i] = null;
+        _playerToCompletedKey[i] = null;
         _positionToPlayerIndex[i] = i;
       }
       currentPosition.value = Duration.zero;
@@ -189,6 +224,8 @@ class VideoPlayerPool extends ChangeNotifier {
       0,
       (n - _windowSize).clamp(0, n),
     );
+    final oldPositionToPlayerIndex = List<int>.from(_positionToPlayerIndex);
+    final oldWindowStart = _windowStart;
     _windowStart = newStart;
 
     // Playback keys in current window (for eviction: prefer evicting players outside window).
@@ -227,11 +264,12 @@ class VideoPlayerPool extends ChangeNotifier {
       final playbackKey = _buildPlaybackKey(video, source);
       bool didOpen = false;
 
-      // Reuse a player that already has this video open.
+      // Reuse only when player has actually opened this video (not just assigned).
       int? reusePlayerIndex;
       for (int p = 0; p < _windowSize; p++) {
         if (_playerToVideoId[p] == videoId &&
             _playerToPlaybackKey[p] == playbackKey &&
+            _playerToCompletedKey[p] == playbackKey &&
             !assignedPlayers.contains(p)) {
           reusePlayerIndex = p;
           break;
@@ -277,6 +315,7 @@ class VideoPlayerPool extends ChangeNotifier {
         _playerToVideoId[playerIndex] = videoId;
         _playerToPlaybackKey[playerIndex] = playbackKey;
         _playerToSource[playerIndex] = source;
+        _playerToCompletedKey[playerIndex] = null; // cleared until open completes
         _positionToPlayerIndex[slot] = playerIndex;
         assignedPlayers.add(playerIndex);
         didOpen = true;
@@ -290,9 +329,11 @@ class VideoPlayerPool extends ChangeNotifier {
         _failedOpenSlot = null;
         _failedOpenSource = null;
         if (slot == _currentSlot) {
+          final pi = playerIndex;
           player.open(media).then((_) {
             _failedOpenSlot = null;
             _failedOpenSource = null;
+            _playerToCompletedKey[pi] = playbackKey;
             player.seek(Duration.zero).then((_) {
               player.play();
             });
@@ -304,16 +345,48 @@ class VideoPlayerPool extends ChangeNotifier {
             _failedOpenSource = source;
           });
         } else {
-          player.open(media).then((_) {
-            _failedOpenSlot = null;
-          }).catchError((Object e) {
-            if (kDebugMode) {
-              debugPrint('[VideoPool] open failed slot=$slot: $e');
+          // Stagger: open adjacent videos after delay so current gets bandwidth priority.
+          _pendingOpens.add(_PendingOpen(
+            slot: slot,
+            playerIndex: playerIndex,
+            videoId: videoId,
+            playbackKey: playbackKey,
+            source: source,
+            generation: _assignGeneration,
+          ));
+          _delayedOpenTimer ??= Timer(_delayedOpenDelay, () {
+            _delayedOpenTimer = null;
+            final gen = _assignGeneration;
+            for (final p in _pendingOpens) {
+              if (p.generation != gen) {
+                continue;
+              }
+              if (p.slot == _currentSlot) {
+                continue;
+              }
+              if (p.playerIndex < 0 || p.playerIndex >= _players.length) {
+                continue;
+              }
+              if (_playerToVideoId[p.playerIndex] != p.videoId ||
+                  _playerToPlaybackKey[p.playerIndex] != p.playbackKey) {
+                continue;
+              }
+              final m = mediaForHlsPlayback(p.source);
+              _players[p.playerIndex].open(m).then((_) {
+                _failedOpenSlot = null;
+                _playerToCompletedKey[p.playerIndex] = p.playbackKey;
+              }).catchError((Object e) {
+                if (kDebugMode) {
+                  debugPrint(
+                    '[VideoPool] delayed open failed slot=${p.slot}: $e',
+                  );
+                }
+                _failedOpenSlot = p.slot;
+                _failedOpenSource = p.source;
+              });
             }
-            _failedOpenSlot = slot;
-            _failedOpenSource = source;
+            _pendingOpens.clear();
           });
-          player.pause();
         }
       }
 
@@ -346,6 +419,13 @@ class VideoPlayerPool extends ChangeNotifier {
       currentPosition.value = Duration.zero;
       currentDuration.value = Duration.zero;
     }
+
+    // Skip notifyListeners when assignment unchanged (reduces rebuild storm and ValueNotifier crash in media_kit_video).
+    final assignmentUnchanged = previousIndex == _currentIndex &&
+        oldWindowStart == _windowStart &&
+        _listEquals(oldPositionToPlayerIndex, _positionToPlayerIndex);
+    if (assignmentUnchanged) return;
+
     // Avoid notifyListeners() during build (e.g. after like/bookmark/share) to prevent setState-during-build.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
@@ -353,6 +433,14 @@ class VideoPlayerPool extends ChangeNotifier {
     } else {
       notifyListeners();
     }
+  }
+
+  static bool _listEquals(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   void setCurrentIndex(int index) {
@@ -412,8 +500,10 @@ class VideoPlayerPool extends ChangeNotifier {
     }
     _failedOpenSlot = null;
     _failedOpenSource = null;
+    final playbackKey = _playerToPlaybackKey[pi];
     final media = mediaForHlsPlayback(source);
     player.open(media).then((_) {
+      if (playbackKey != null) _playerToCompletedKey[pi] = playbackKey;
       player.seek(Duration.zero).then((_) {
         player.play();
       });
@@ -441,6 +531,8 @@ class VideoPlayerPool extends ChangeNotifier {
 
   @override
   void dispose() {
+    _delayedOpenTimer?.cancel();
+    _delayedOpenTimer = null;
     _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = null;
     _positionSub?.cancel();
@@ -453,4 +545,21 @@ class VideoPlayerPool extends ChangeNotifier {
     }
     super.dispose();
   }
+}
+
+class _PendingOpen {
+  _PendingOpen({
+    required this.slot,
+    required this.playerIndex,
+    required this.videoId,
+    required this.playbackKey,
+    required this.source,
+    required this.generation,
+  });
+  final int slot;
+  final int playerIndex;
+  final String videoId;
+  final String playbackKey;
+  final String source;
+  final int generation;
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext permitted ONLY for loopback (HLS proxy at 127.0.0.1).
+  All external traffic remains HTTPS. Loopback is not routable from the network.
+  Play Store: Acceptable; loopback-only cleartext is common for local caches/proxies.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

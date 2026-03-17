@@ -17,6 +17,7 @@ class VideoPlayerPage extends StatefulWidget {
     required this.video,
     required this.pool,
     required this.pageIndex,
+    this.videoResumeKey = 0,
     required this.uploadHlsUrl,
     required this.uploadLocalPath,
     required this.child,
@@ -26,6 +27,8 @@ class VideoPlayerPage extends StatefulWidget {
   final FeedVideo video;
   final VideoPlayerPool pool;
   final int pageIndex;
+  /// Changes on app resume to force Video recreation (workaround media_kit_video #1124).
+  final int videoResumeKey;
   final String? uploadHlsUrl;
   final String? uploadLocalPath;
   final Widget child;
@@ -43,6 +46,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   Timer? _indicatorTimer;
   Timer? _heartTimer;
   StreamSubscription<bool>? _bufferingSub;
+  VideoController? _lastController;
 
   @override
   void initState() {
@@ -79,8 +83,14 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   void _onPoolChanged() {
     if (!mounted) return;
+    final controller = widget.pool.getControllerForPageIndex(widget.pageIndex);
+    final controllerChanged = controller != _lastController;
+    _lastController = controller;
     _subscribeBuffering();
-    setState(() {});
+    // Only setState when controller for this page changed (reduces Video rebuilds and ValueNotifier crash in media_kit_video).
+    if (controllerChanged) {
+      setState(() {});
+    }
   }
 
   @override
@@ -139,6 +149,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
         children: [
           if (media != null && controller != null)
             Video(
+              key: ValueKey(
+                '${widget.pageIndex}_${widget.video.id}_${controller.hashCode}_${widget.videoResumeKey}',
+              ),
               controller: controller,
               fit: BoxFit.cover,
               fill: Colors.black,
