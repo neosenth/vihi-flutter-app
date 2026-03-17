@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
+import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../job/presentation/providers/job_providers.dart';
+import '../providers/viewer_profile_provider.dart';
 import '../../../../app.dart';
 
 class BidHistoryScreen extends ConsumerStatefulWidget {
@@ -53,31 +57,122 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
     final shouldCancel = await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text(
-            'Cancel this Bid?',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-          ),
-          content: const Text(
-            'Are you sure you want to cancel this bid? This action cannot be undone.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep Bid'),
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 400),
+            padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(32),
             ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Confirm Cancel'),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFF7A51), // Using a brand-consistent destructive color
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFFF7A51).withValues(alpha: 0.2),
+                            blurRadius: 15,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Iconsax.close_circle_copy,
+                        color: Colors.white,
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      context.l10n.bidsCancelConfirmTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1A1A1A),
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      context.l10n.bidsCancelConfirmMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Color(0xFF424242),
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            style: TextButton.styleFrom(
+                              backgroundColor: const Color(0xFFF8F9FA),
+                              foregroundColor: const Color(0xFF1A1A1A),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              context.l10n.bidsKeepBid,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            style: TextButton.styleFrom(
+                              backgroundColor: const Color(0xFFFFF0ED),
+                              foregroundColor: const Color(0xFFFF5252),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Text(
+                              context.l10n.bidsConfirmCancel,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Positioned(
+                  top: -36,
+                  right: -12,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Iconsax.close_circle, color: Color(0xFF1A1A1A), size: 24),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -88,12 +183,46 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
     final messenger = ScaffoldMessenger.of(context);
     if (result.isSuccess) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Bid cancelled successfully')),
+        SnackBar(content: Text(context.l10n.bidsCancelSuccess)),
       );
       return;
     }
     messenger.showSnackBar(
-      SnackBar(content: Text(result.error ?? 'Failed to cancel bid')),
+      SnackBar(content: Text(result.error ?? context.l10n.bidsCancelError)),
+    );
+  }
+
+  void _showBidDetails(jobv1.Bid bid, jobv1.Job? job) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        child: _BidDetailsDialog(
+          bid: bid,
+          job: job,
+          onChat: bid.conversationId.isNotEmpty ? () => _openChat(bid, job) : null,
+        ),
+      ),
+    );
+  }
+
+  void _openChat(jobv1.Bid bid, jobv1.Job? job) {
+    final posterAsync = ref.read(viewerProfileProvider(job?.posterId ?? ''));
+    final poster = posterAsync.maybeWhen(
+      data: (p) => p,
+      orElse: () => null,
+    );
+
+    context.push(
+      AppRoutes.chat,
+      extra: {
+        'conversationId': bid.conversationId,
+        'otherUserId': job?.posterId,
+        'userName': poster?.displayName ?? (job?.poster.displayName ?? 'Employer'),
+        'userAvatar': poster?.avatarUrl ?? job?.poster.avatarUrl,
+        'jobId': bid.jobId,
+      },
     );
   }
 
@@ -106,11 +235,11 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
     final quotaLabel = quotaAsync.maybeWhen(
       data: (result) {
         if (result != null && !result.isSuccess) {
-          return 'Quota unavailable';
+          return context.l10n.bidsQuotaUnavailable;
         }
         final quota = result?.data?.quota;
         if (quota == null) return '--/-- Left';
-        return '${quota.remaining}/${quota.dailyLimit} Left';
+        return context.l10n.bidsLeft(quota.remaining, quota.dailyLimit);
       },
       loading: () => '.../... Left',
       orElse: () => '--/-- Left',
@@ -120,10 +249,15 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
-          onPressed: () => context.pop(),
+        leadingWidth: 48,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black, size: 22),
+            onPressed: () => context.pop(),
+          ),
         ),
         centerTitle: true,
         title: Text(
@@ -140,19 +274,20 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: 12,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF3ED),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
                 ),
                 child: Text(
                   quotaLabel,
                   style: const TextStyle(
                     color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
                   ),
                 ),
               ),
@@ -212,8 +347,7 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
                   scrollController: _scrollController,
                   onRetry: () => bidNotifier.refresh(),
                   onCancelBid: _confirmCancelBid,
-                  onViewDetails: (jobId) =>
-                      context.push(AppRoutes.jobDetailWith(jobId)),
+                  onViewDetails: _showBidDetails,
                 ),
               ),
             ],
@@ -230,7 +364,7 @@ Widget _buildBody(
   required ScrollController scrollController,
   required Future<void> Function() onRetry,
   required Future<void> Function(jobv1.Bid bid) onCancelBid,
-  required void Function(String jobId) onViewDetails,
+  required void Function(jobv1.Bid bid, jobv1.Job? job) onViewDetails,
 }) {
   if (bidsState.isLoading && bidsState.visibleBids.isEmpty) {
     return const Center(
@@ -251,7 +385,10 @@ Widget _buildBody(
               style: const TextStyle(color: Color(0xFF4F4F4F)),
             ),
             const SizedBox(height: 12),
-            TextButton(onPressed: () => onRetry(), child: const Text('Retry')),
+            TextButton(
+              onPressed: () => onRetry(),
+              child: Text(context.l10n.retry),
+            ),
           ],
         ),
       ),
@@ -259,10 +396,46 @@ Widget _buildBody(
   }
 
   if (bidsState.visibleBids.isEmpty) {
-    return const Center(
-      child: Text(
-        'No bids yet.',
-        style: TextStyle(color: Color(0xFF6C757D), fontSize: 15),
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8F9FA),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Iconsax.note_2_copy,
+              size: 48,
+              color: const Color(0xFFADB5BD),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            context.l10n.bidsNoBids,
+            style: const TextStyle(
+              color: Color(0xFF212529),
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 48),
+            child: Text(
+              "You haven't placed any bids yet. Explore jobs and start bidding!",
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF6C757D),
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -295,7 +468,7 @@ Widget _buildBody(
           onCancel: () => onCancelBid(bid),
           onViewDetails: bid.jobId.isEmpty
               ? null
-              : () => onViewDetails(bid.jobId),
+              : (job) => onViewDetails(bid, job),
         ),
       );
     },
@@ -317,21 +490,32 @@ class _FilterPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          color: isSelected ? AppColors.primary : Colors.white,
+          borderRadius: BorderRadius.circular(100),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : null,
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFAAAAAA),
+            color: isSelected ? AppColors.primary : const Color(0xFFE0E0E0),
+            width: 1,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
-            color: isSelected ? AppColors.primary : const Color(0xFF6C757D),
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            fontSize: 13,
+            color: isSelected ? Colors.white : const Color(0xFF616161),
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
           ),
         ),
       ),
@@ -350,13 +534,13 @@ class _BidCard extends ConsumerWidget {
   final jobv1.Bid bid;
   final bool isCancelling;
   final VoidCallback onCancel;
-  final VoidCallback? onViewDetails;
+  final void Function(jobv1.Job? job)? onViewDetails;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final statusUi = _statusMeta(bid.status);
+    final statusUi = _statusMeta(context, bid.status);
     final createdAt = _createdAtFromBid(bid);
-    final relative = _relativeTime(createdAt);
+    final relative = _relativeTime(context, createdAt);
     final canCancel = ref.read(myBidsProvider.notifier).canWithdraw(bid.status);
     final jobAsync = bid.jobId.isEmpty
         ? null
@@ -400,16 +584,16 @@ class _BidCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(27),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -423,10 +607,14 @@ class _BidCard extends ConsumerWidget {
                         AppRoutes.chatSharedVideoFeedWith(videoId),
                       ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: SizedBox(
-                    height: 64,
-                    width: 56,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    height: 85,
+                    width: 61,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F9FA),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -445,8 +633,8 @@ class _BidCard extends ConsumerWidget {
                               color: Colors.black.withValues(alpha: 0.65),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.play_arrow_rounded,
+                            child: Icon(
+                              Iconsax.play,
                               color: Colors.white,
                               size: 14,
                             ),
@@ -457,13 +645,13 @@ class _BidCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Text(
@@ -471,90 +659,121 @@ class _BidCard extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 31 / 2,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF202124),
+                              fontFamily: AppTypography.headingFontFamily,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF1A1A1A),
+                              height: 1.5,
+                              letterSpacing: 0.18,
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
+                            horizontal: 9.22,
+                            vertical: 2.51,
                           ),
                           decoration: BoxDecoration(
                             color: statusUi.background,
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(10.06),
                           ),
                           child: Text(
-                            statusUi.label,
+                            statusUi.label.toUpperCase(),
                             style: TextStyle(
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w900,
                               color: statusUi.foreground,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      amountText,
-                      style: const TextStyle(
-                        fontSize: 31 / 2,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        relative,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF6C757D),
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          amountText,
+                          style: const TextStyle(
+                            fontFamily: AppTypography.headingFontFamily,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                            height: 1.5,
+                            letterSpacing: 0.2, // 1% of 20px
+                          ),
                         ),
-                      ),
+                        Text(
+                          relative,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            fontFamily: AppTypography.bodyFontFamily,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w300,
+                            color: Color(0xFF9E9E9E),
+                            height: 1.4,
+                            letterSpacing: 0.6, // 5% of 12px
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          const Divider(height: 1, color: Color(0xFFE9ECEF)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 7),
+          Divider(height: 1, color: const Color(0xFFE0E0E0).withValues(alpha: 0.6)),
+          const SizedBox(height: 7),
           Row(
             children: [
               TextButton(
                 style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 24),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: AppColors.primary,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  minimumSize: const Size(0, 32),
+                  textStyle: const TextStyle(
+                    fontFamily: AppTypography.bodyFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                    letterSpacing: 0.42, // 3% of 14px
+                    decoration: TextDecoration.underline,
+                  ),
                 ),
-                onPressed: onViewDetails,
-                child: const Text('View Details'),
+                onPressed: () => onViewDetails?.call(job),
+                child: Text(context.l10n.bidsViewDetails),
               ),
               const Spacer(),
               if (canCancel)
                 TextButton.icon(
                   onPressed: isCancelling ? null : onCancel,
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFCF2E2E),
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 24),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: const Color(0xFFE53935),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    minimumSize: const Size(0, 32),
+                  textStyle: const TextStyle(
+                    fontFamily: AppTypography.bodyFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    height: 1.5,
+                    letterSpacing: 0.42, // 3% of 14px
+                  ),
                   ),
                   icon: isCancelling
                       ? const SizedBox(
-                          height: 13,
-                          width: 13,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          height: 12,
+                          width: 12,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE53935)),
                         )
                       : const Icon(Iconsax.close_circle_copy, size: 14),
-                  label: Text(isCancelling ? 'Cancelling...' : 'Cancel Bid'),
+                  label: Text(
+                    isCancelling
+                        ? context.l10n.bidsCancelling
+                        : context.l10n.bidsCancelBid,
+                  ),
                 ),
             ],
           ),
@@ -570,30 +789,63 @@ DateTime _createdAtFromBid(jobv1.Bid bid) {
   return DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000, isUtc: true);
 }
 
-String _relativeTime(DateTime createdAtUtc) {
+String _relativeTime(BuildContext context, DateTime createdAtUtc) {
   final diff = DateTime.now().toUtc().difference(createdAtUtc);
-  if (diff.inMinutes < 1) return 'Just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes} mins ago';
-  if (diff.inHours < 24) return '${diff.inHours} hrs ago';
-  return '${diff.inDays} days ago';
+  if (diff.inMinutes < 1) return context.l10n.bidsTimeJustNow;
+  if (diff.inMinutes < 60) {
+    return context.l10n.bidsTimeMinsAgo(diff.inMinutes);
+  }
+  if (diff.inHours < 24) {
+    return context.l10n.bidsTimeHrsAgo(diff.inHours);
+  }
+  return context.l10n.bidsTimeDaysAgo(diff.inDays);
 }
 
-_StatusUi _statusMeta(jobv1.BidStatus status) {
+_StatusUi _statusMeta(BuildContext context, jobv1.BidStatus status) {
+  final l10n = context.l10n;
   switch (status) {
     case jobv1.BidStatus.BID_STATUS_PENDING:
-      return const _StatusUi('PENDING', Color(0xFFFFF3ED), Color(0xFFF16D34));
+      return _StatusUi(
+        l10n.bidsStatusPending,
+        const Color(0xFFFFF3ED),
+        const Color(0xFFF16D34),
+      );
     case jobv1.BidStatus.BID_STATUS_ACCEPTED:
-      return const _StatusUi('ACCEPTED', Color(0xFFECFDF3), Color(0xFF027A48));
+      return _StatusUi(
+        l10n.bidsStatusAccepted,
+        const Color(0xFFECFDF3),
+        const Color(0xFF027A48),
+      );
     case jobv1.BidStatus.BID_STATUS_REJECTED:
-      return const _StatusUi('REJECTED', Color(0xFFFEECEC), Color(0xFFCF2E2E));
+      return _StatusUi(
+        l10n.bidsStatusRejected,
+        const Color(0xFFFEECEC),
+        const Color(0xFFCF2E2E),
+      );
     case jobv1.BidStatus.BID_STATUS_WITHDRAWN:
-      return const _StatusUi('WITHDRAWN', Color(0xFFF2F4F7), Color(0xFF667085));
+      return _StatusUi(
+        l10n.bidsStatusWithdrawn,
+        const Color(0xFFF2F4F7),
+        const Color(0xFF667085),
+      );
     case jobv1.BidStatus.BID_STATUS_HIRED:
-      return const _StatusUi('HIRED', Color(0xFFEAF2FF), Color(0xFF155EEF));
+      return _StatusUi(
+        l10n.bidsStatusHired,
+        const Color(0xFFE6F4EA),
+        const Color(0xFF1E8E3E),
+      );
     case jobv1.BidStatus.BID_STATUS_UNSPECIFIED:
-      return const _StatusUi('UNKNOWN', Color(0xFFF2F4F7), Color(0xFF667085));
+      return _StatusUi(
+        l10n.bidsStatusUnknown,
+        const Color(0xFFF2F4F7),
+        const Color(0xFF667085),
+      );
   }
-  return const _StatusUi('UNKNOWN', Color(0xFFF2F4F7), Color(0xFF667085));
+  return _StatusUi(
+    l10n.bidsStatusUnknown,
+    const Color(0xFFF2F4F7),
+    const Color(0xFF667085),
+  );
 }
 
 class _StatusUi {
@@ -602,4 +854,349 @@ class _StatusUi {
   final String label;
   final Color background;
   final Color foreground;
+}
+
+class _BidDetailsDialog extends ConsumerWidget {
+  const _BidDetailsDialog({
+    required this.bid,
+    required this.job,
+    this.onChat,
+  });
+
+  final jobv1.Bid bid;
+  final jobv1.Job? job;
+  final VoidCallback? onChat;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (job == null) {
+      return Container(
+        height: 200,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(32),
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final statusUi = _statusMeta(context, bid.status);
+    final createdAt = _createdAtFromBid(bid);
+    final relative = _relativeTime(context, createdAt);
+    final locale = Localizations.localeOf(context).toString();
+    final dateStr = DateFormat.yMMMd(locale).format(createdAt);
+    
+    final posterAsync = ref.watch(viewerProfileProvider(job!.posterId));
+    final poster = posterAsync.maybeWhen(
+      data: (p) => p,
+      orElse: () => null,
+    );
+
+    final ratingDouble = double.tryParse(poster?.rating ?? '0') ?? 0.0;
+
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 377, maxHeight: 555),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        job!.title,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.headingFontFamily,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF1A1A1A),
+                          height: 1.5,
+                          letterSpacing: 0.18,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusUi.background,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        statusUi.label.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: statusUi.foreground,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                
+                // Poster Profile
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(100),
+                      child: VihiImage(
+                        url: poster?.avatarUrl ?? '',
+                        height: 48,
+                        width: 48,
+                        fit: BoxFit.cover,
+                        errorWidget: (context, url, error) => Container(
+                          color: const Color(0xFFDFE2E8),
+                          child: const Icon(Iconsax.user_copy, color: Color(0xFFADB5BD)),
+                        ),
+                      ),
+                    ),
+                   const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            poster?.displayName ?? 'Employer',
+                            style: const TextStyle(
+                              fontFamily: AppTypography.bodyFontFamily,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF000000),
+                              height: 1.6,
+                              letterSpacing: 0.96, // 6% of 16px
+                            ),
+                          ),
+                          Text(
+                            context.l10n.bidDetailsEmployer,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.bodyFontFamily,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF000000),
+                              height: 1.6,
+                              letterSpacing: 0.32, // 2% of 16px
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (poster != null && ratingDouble > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF9F0),
+                          borderRadius: BorderRadius.circular(100),
+                          border: Border.all(color: const Color(0xFFFDEBB2)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.star_rounded, color: Color(0xFFF2994A), size: 18),
+                            const SizedBox(width: 4),
+                            Text(
+                              ratingDouble.toStringAsFixed(1),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1A1A1A),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                
+                const SizedBox(height: 20),
+                
+                // Bid Amount Highlights
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8F2),
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(color: const Color(0xFFFFEAD9)),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        context.l10n.bidDetailsYourAmount,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.bodyFontFamily,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF616161),
+                          height: 1.4,
+                          letterSpacing: 0.6, // 5% of 12px
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '\u20b9${bid.amount.toInt()}',
+                        style: const TextStyle(
+                          fontFamily: AppTypography.headingFontFamily,
+                          fontSize: 39.33,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                          height: 1.5,
+                          letterSpacing: 0.39, // 1% of 39.33px
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 20),
+                
+                // Date and Relative Time
+                Row(
+                  children: [
+                    const Icon(Iconsax.calendar, size: 20, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Text(
+                      dateStr,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF424242),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    const Icon(Iconsax.clock, size: 20, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.l10n.bidDetailsSubmittedAt(relative),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF6C757D),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 20),
+                
+                // Job Description
+                Text(
+                  context.l10n.bidDetailsJobDescription,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.bodyFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1A1A1A),
+                    height: 1.5,
+                    letterSpacing: 0.42, // 3% of 14px
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  job!.description.isNotEmpty ? job!.description : 'No description provided.',
+                  style: const TextStyle(
+                    fontFamily: AppTypography.bodyFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFF757575),
+                    height: 1.5,
+                    letterSpacing: 0.42, // 3% of 14px
+                  ),
+                ),
+                if (bid.status == jobv1.BidStatus.BID_STATUS_REJECTED) ...[
+                  const SizedBox(height: 32),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8F9FA),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE9ECEF)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFF6C757D)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            context.l10n.bidDetailsRejectedMessage,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF495057),
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (bid.status == jobv1.BidStatus.BID_STATUS_HIRED) ...[
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onChat,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFFFF1EB),
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                          side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+                        ),
+                        elevation: 0,
+                      ),
+                      icon: const Icon(Iconsax.message, size: 22),
+                      label: Text(
+                        context.l10n.bidDetailsChatWithClient,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.18,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Positioned(
+            top: 4,
+            right: 4,
+            child: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Iconsax.close_circle, color: Color(0xFF1A1A1A), size: 24),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

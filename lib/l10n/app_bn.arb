@@ -74,6 +74,7 @@
   "bid": "বিড",
   "errorGeneric": "কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "errorNetwork": "সংযোগ ত্রুটি। অনুগ্রহ করে আপনার ইন্টারনেট পরীক্ষা করুন।",
+  "offlineBannerMessage": "আপনি অফলাইনে আছেন। কিছু ফিচার সীমিত হতে পারে।",
   "errorInvalidOtp": "অকার্যকর OTP। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "pageNotFound": "পৃষ্ঠা পাওয়া যায়নি",
   "phoneNumber": "ফোন নম্বর",
@@ -273,6 +274,7 @@
   "jobDetailsStart": "শুরু করুন",
   "jobDetailsHire": "নিয়োগ দিন",
   "jobDetailsMarkAsDone": "সম্পন্ন হিসাবে চিহ্নিত করুন",
+  "jobDetailsAccept": "গ্রহণ করুন",
   "updateReadyTitle": "আপডেট প্রস্তুত",
   "updateReadyMessage": "সর্বশেষ পরিবর্তন প্রয়োগ করতে এখনই পুনরায় চালু করুন।",
   "restartNow": "এখনই পুনরায় চালু করুন",
@@ -299,57 +301,5 @@
     "placeholders": {
       "date": {"type": "String"}
     }
-  },
-
-  "jobHistoryAll": "সব",
-  "jobHistoryThisMonth": "এই মাস",
-  "jobHistoryCompleted": "সম্পন্ন",
-  "jobHistoryEmpty": "এখনো কোনো কাজ নেই।",
-
-  "bidHistoryAll": "সব",
-  "bidHistoryHired": "নিয়োগপ্রাপ্ত",
-  "bidHistoryPending": "বিচারে",
-  "bidHistoryRejected": "প্রত্যাখ্যাত",
-
-  "notificationsTitle": "বিজ্ঞপ্তি",
-  "notificationsPauseAllTitle": "সব বন্ধ করুন",
-  "notificationsPauseAllSubtitle": "সকল বিজ্ঞপ্তি সাময়িকভাবে বন্ধ করুন",
-  "notificationsSystemAlerts": "সিস্টেম সতর্কতা",
-  "notificationsNewJobPostings": "নতুন চাকরির বিজ্ঞাপন",
-  "notificationsBidStatusUpdates": "বিড স্ট্যাটাস আপডেট",
-  "notificationsMessagesSection": "বার্তা",
-  "notificationsDirectMessages": "ডাইরেক্ট মেসেজ",
-  "notificationsComments": "মন্তব্য",
-  "notificationsMentions": "উল্লেখ",
-  "notificationsPromotionSection": "প্রমোশন",
-  "notificationsPersonalizedOffers": "ব্যক্তিগতকৃত অফার",
-  "notificationsNewsletter": "নিউজলেটার",
-
-  "contactSupportIntro": "নিচে আমাদের সাথে যোগাযোগ করুন বা সমস্যাটি জানান। আমাদের টিম যত তাড়াতাড়ি সম্ভব আপনার সাথে যোগাযোগ করবে।",
-  "contactSupportSectionCustomerSupport": "কাস্টমার সাপোর্ট",
-  "contactSupportEmailLabel": "ইমেল ঠিকানা",
-  "contactSupportEmailValue": "hello@neosenth.com",
-  "contactSupportReportProblemSubtitle": "এখানে কোনো সমস্যা বা প্রযুক্তিগত অভিযোগ জমা দিন",
-
-  "helpSupportSectionContactUs": "যোগাযোগ করুন",
-  "helpSupportSectionFaq": "প্রায়শই জিজ্ঞাসিত প্রশ্ন",
-  "helpSupportContactSupportButton": "সাপোর্টে যোগাযোগ করুন",
-  "helpSupportFaqQ1": "কীভাবে একটি কাজ পোস্ট করব?",
-  "helpSupportFaqA1": "ফিড ট্যাবে গিয়ে + বোতামে ট্যাপ করুন, অথবা জবস সেকশন খুলে \"Post a job\"-এ ট্যাপ করুন। বিস্তারিত পূরণ করে প্রকাশ করুন।",
-  "helpSupportFaqQ2": "কোন কোন পেমেন্ট পদ্ধতি সমর্থিত?",
-  "helpSupportFaqA2": "আমরা কার্ড পেমেন্ট, UPI এবং ওয়ালেট সমর্থন করি। আপনি সেটিংস থেকে পেমেন্ট পদ্ধতি যোগ বা পরিবর্তন করতে পারেন।",
-  "helpSupportFaqQ3": "আমি কীভাবে আমার অ্যাকাউন্ট ভেরিফাই করব?",
-  "helpSupportFaqA3": "আপনার প্রোফাইল সম্পূর্ণ করুন এবং ফোন নম্বর যোগ করুন। আপনার পরিচয় যাচাই করতে আমরা আপনাকে ভেরিফিকেশন কোড বা লিঙ্ক পাঠাতে পারি।",
-  "helpSupportFaqQ4": "আমি কি নিয়োগকৃত সেবা বাতিল করতে পারি?",
-  "helpSupportFaqA4": "হ্যাঁ। কাজ বা বিডের বিস্তারিত পেজ খুলে কাজ শুরু হওয়ার আগে \"Cancel\" ব্যবহার করুন। রিফান্ড আমাদের ক্যানসেলেশন নীতির অনুযায়ী হবে।",
-
-  "reportProblemIssueTitleLabel": "ইস্যুর শিরোনাম",
-  "reportProblemIssueTitleHint": "যেমন: জব ভিডিও আপলোড করতে পারছি না",
-  "reportProblemDescriptionLabel": "বিবরণ",
-  "reportProblemDescriptionHint": "আপনার সমস্যাটি এখানে লিখুন",
-  "reportProblemSupportingText": "সহায়ক টেক্সট",
-  "reportProblemUploadProofLabel": "প্রমাণ আপলোড করুন",
-  "reportProblemUploadButtonTitle": "ছবি বা ভিডিও যোগ করুন",
-  "reportProblemUploadButtonSubtitle": "সর্বোচ্চ ৩টি ফাইল (প্রতি ফাইল সর্বোচ্চ ১০০MB)",
-  "reportProblemSubmitButton": "সাবমিট"
+  }
 }

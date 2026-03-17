@@ -315,16 +315,19 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   children: [
                     DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
+                        isDense: true,
+                        alignment: Alignment.centerLeft,
                         value:
                             _currentFilter.type ==
                                 MediaPickerFilterType.specificAlbum
                             ? 'album'
                             : _currentFilter.type.name,
-                        icon: Padding(
-                          padding: const EdgeInsets.only(left: 12),
-                          child: const Icon(
-                            Iconsax.arrow_down_copy,
+                        icon: const Padding(
+                          padding: EdgeInsets.only(left: 8, top: 2),
+                          child: Icon(
+                            Iconsax.arrow_down_1_copy,
                             color: _darkText,
+                            size: 20,
                           ),
                         ),
                         dropdownColor: _darkSurface,

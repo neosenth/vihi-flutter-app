@@ -918,4 +918,390 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsOfServiceFullText =>
       '1. Acceptance of Terms\nWelcome to ViHi, a video-based gig hiring platform operated by Neosenth India Private Limited (“Company,” “we,” “us,” or “our”).\nBy accessing or using the ViHi platform, website, or mobile application (collectively, the “Service”), you agree to be bound by these Terms of Service (“Terms”).\nIf you do not agree to these Terms, you should not access or use the Service.\nWe may update these Terms from time to time. When we make material changes, we will update the “Last Updated” date and may notify users through the platform or email. Your continued use of the Service after such changes constitutes acceptance of the updated Terms.\nYour use of ViHi is also subject to our Privacy Policy.\n\n2. Description of Service\nViHi is a platform that enables freelancers (“Talent”) and clients (“Hirers”) to connect through video-based profiles and discovery tools.\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Talent discovery and job posting\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between Talent and Hirers.\nNeosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nTalent using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.\n\n3. User Accounts\n3.1 Registration\nTo access certain features of ViHi, you must create an account.\nYou agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Types\nViHi supports different account roles:\n• Talent Account – for freelancers seeking opportunities\n• Hirer Account – for individuals or organizations hiring talent\nUsers may operate as both Talent and Hirer within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.\n\n4. User Content and Video Profiles\n4.1 Ownership of Content\nYou retain ownership of the content you upload to ViHi, including videos, images, and profile information.\nBy uploading content, you grant the Company a non-exclusive, worldwide, royalty-free license to host, display, reproduce, distribute, and promote such content for the purposes of operating and improving the platform.\n\n4.2 Content Guidelines\nYou agree that content you upload will not:\n• Contain false or misleading information\n• Include sexually explicit or pornographic material\n• Promote violence, harassment, discrimination, or hate\n• Infringe intellectual property rights of others\n• Violate privacy rights of individuals\n• Contain malware, viruses, or harmful code\n• Include spam or deceptive promotional content\n• Impersonate another person or organization\n\n4.3 Content Removal\nWe reserve the right to remove or restrict any content that violates these Terms or may harm users or the platform.\nRepeated violations may result in suspension or termination of your account.\n\n5. Platform Intellectual Property\nAll intellectual property related to the ViHi platform, including but not limited to:\n• software\n• product design\n• user interface\n• branding and trademarks\n• algorithms and technology\nis owned by Neosenth India Private Limited.\nUsers are granted a limited, non-exclusive, non-transferable license to access and use the platform in accordance with these Terms.\nYou may not copy, distribute, reverse engineer, or exploit any part of the platform without written permission.\n\n6. Payments and Fees\n6.1 Subscription Model\nViHi may operate on a subscription-based pricing model. Pricing and billing terms will be communicated within the platform.\nUnless otherwise stated, subscription fees are non-refundable, except where required by law.\n\n6.2 Payment Processing\nPayments are processed through secure third-party payment providers.\nFor certain services, the platform may facilitate escrow or payment holding until work is completed and approved.\nViHi does not guarantee payment performance or the successful completion of services between users.\n\n6.3 Payment Disputes\nIf a dispute arises regarding payment for services between users, we encourage users to attempt to resolve the issue directly.\nWhere necessary, ViHi may assist with mediation or temporarily hold funds while a dispute is reviewed.\n\n7. User Conduct\nWhen using ViHi, you agree not to:\n• Violate any applicable laws or regulations\n• Impersonate another person or entity\n• Harass, threaten, or abuse other users\n• Send spam or unsolicited communications\n• Upload malicious software or harmful content\n• Attempt to gain unauthorized access to our systems\n• Interfere with platform functionality\n• Scrape, harvest, or collect data from the platform without permission\n• Use bots, automation, or scripts to manipulate the platform\n• Circumvent platform algorithms or security features\n• Create multiple accounts to abuse promotions or services\n\n8. AI Features and Recommendations\nViHi may use automated systems and algorithms to recommend Talent or opportunities based on profile data and platform activity.\nThese recommendations are provided for convenience and do not guarantee outcomes, accuracy, or hiring decisions.\n\n9. Dispute Resolution\n9.1 Disputes Between Users\nViHi is not responsible for disputes between Talent and Hirers.\nUsers are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations.\nIf unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India).\nThe seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.\n\n10. Disclaimers\nThe Service is provided “as is” and “as available.”\nTo the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\nWe do not guarantee:\n• the quality or accuracy of user content\n• the performance or reliability of Talent or Hirers\n• uninterrupted or error-free platform operation\n• results from AI-powered matching or recommendations\n\n11. Limitation of Liability\nTo the maximum extent permitted by law, Neosenth shall not be liable for any indirect, incidental, special, consequential, or punitive damages.\n\n12. Indemnification\nYou agree to indemnify and hold harmless Neosenth India Private Limited, its directors, employees, and affiliates from any claims, damages, liabilities, or expenses arising from:\n• your use of the platform\n• your violation of these Terms\n• infringement of any third-party rights\n• disputes between you and other users\n\n13. Account Suspension and Termination\nWe may suspend or terminate your account if:\n• you violate these Terms\n• your activity poses risk to other users or the platform\n• required by law or regulatory authorities\nUpon termination:\n• your access to the platform will cease\n• your content may be removed\n• outstanding disputes or payments may be held until resolved\nUsers may also delete their account through account settings.\n\n14. Force Majeure\nWe are not responsible for delays or failures in service caused by events beyond our reasonable control, including natural disasters, internet outages, or government actions.\n\n15. Governing Law\nThese Terms shall be governed by and interpreted in accordance with the laws of India.\n\n16. Survival\nThe following provisions shall survive termination of this Agreement:\n• Intellectual Property\n• Limitation of Liability\n• Indemnification\n• Dispute Resolution\n• Governing Law\n\n17. Contact Us\nIf you have questions about these Terms, please contact us at:\nGeneral Support\nhello@neosenth.com';
+  String get jobDetailsAccept => 'Accept';
+
+  @override
+  String get jobBidUnavailable => 'BID (Unavailable)';
+
+  @override
+  String get jobViewBid => 'VIEW BID';
+
+  @override
+  String get jobBidAction => 'BID';
+
+  @override
+  String get selectedDate => 'Selected Date';
+
+  @override
+  String get myBidsTitle => 'My Bids';
+
+  @override
+  String get bidsFilterAll => 'All';
+
+  @override
+  String get bidsFilterHired => 'Hired';
+
+  @override
+  String get bidsFilterPending => 'Pending';
+
+  @override
+  String get bidsFilterRejected => 'Rejected';
+
+  @override
+  String get bidsNoBids => 'No bids yet.';
+
+  @override
+  String get bidsCancelConfirmTitle => 'Cancel this Bid?';
+
+  @override
+  String get bidsCancelConfirmMessage =>
+      'Are you sure you want to cancel this bid? This action cannot be undone.';
+
+  @override
+  String get bidsKeepBid => 'Keep Bid';
+
+  @override
+  String get bidsConfirmCancel => 'Confirm Cancel';
+
+  @override
+  String get bidsCancelSuccess => 'Bid cancelled successfully';
+
+  @override
+  String get bidsCancelError => 'Failed to cancel bid';
+
+  @override
+  String get bidsViewDetails => 'View Details';
+
+  @override
+  String get bidsCancelling => 'Cancelling...';
+
+  @override
+  String get bidsCancelBid => 'Cancel Bid';
+
+  @override
+  String get bidsStatusPending => 'PENDING';
+
+  @override
+  String get bidsStatusAccepted => 'ACCEPTED';
+
+  @override
+  String get bidsStatusRejected => 'REJECTED';
+
+  @override
+  String get bidsStatusWithdrawn => 'WITHDRAWN';
+
+  @override
+  String get bidsStatusHired => 'HIRED';
+
+  @override
+  String get bidsStatusUnknown => 'UNKNOWN';
+
+  @override
+  String get bidDetailsYourAmount => 'YOUR BID AMOUNT';
+
+  @override
+  String get bidDetailsJobDescription => 'JOB DESCRIPTION';
+
+  @override
+  String bidDetailsSubmittedAt(Object time) {
+    return 'Submitted $time';
+  }
+
+  @override
+  String get bidDetailsEmployer => 'Employer';
+
+  @override
+  String get bidDetailsRejectedMessage =>
+      'This bid was not selected. Explore other jobs and keep applying.';
+
+  @override
+  String get bidDetailsChatWithClient => 'Chat with Client';
+
+  @override
+  String get jobDetailTitle => 'Job';
+
+  @override
+  String get bidsSectionTitle => 'Bids';
+
+  @override
+  String get couldNotLoadBids => 'Could not load bids';
+
+  @override
+  String get bidAcceptedMessage => 'Bid accepted';
+
+  @override
+  String get bidRejectedMessage => 'Bid rejected';
+
+  @override
+  String get failedToAcceptBid => 'Failed to accept bid';
+
+  @override
+  String get failedToRejectBid => 'Failed to reject bid';
+
+  @override
+  String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
+
+  @override
+  String get failedToHire => 'Failed to hire';
+
+  @override
+  String get bidderLabel => 'Bidder';
+
+  @override
+  String get chatAction => 'Chat';
+
+  @override
+  String get jobNotFound => 'Job not found';
+
+  @override
+  String jobBidCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bids',
+      one: '1 bid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jobPostedByYou =>
+      'You posted this job. View bids from the job detail.';
+
+  @override
+  String get jobBiddingClosed => 'Bidding is closed for this job.';
+
+  @override
+  String bidsLeftToday(int count) {
+    return 'Bids left today: $count';
+  }
+
+  @override
+  String get noBidsLeftToday =>
+      'You have no bids left today. Try again tomorrow.';
+
+  @override
+  String get bidAmountLabel => 'Amount (INR)';
+
+  @override
+  String get bidPitchLabel => 'Pitch (optional)';
+
+  @override
+  String get submitBidAction => 'Submit bid';
+
+  @override
+  String get enterValidAmount => 'Enter a valid amount';
+
+  @override
+  String get pitchTooLong => 'Pitch is too long';
+
+  @override
+  String get bidQueuedOffline => 'Bid will be placed when online';
+
+  @override
+  String get bidPlacedSuccess => 'Bid placed successfully';
+
+  @override
+  String get bidSourceUnavailable =>
+      'Source video is unavailable. This job can no longer accept bids.';
+
+  @override
+  String get bidPlaceError => 'Failed to place bid';
+
+  @override
+  String get bidsQuotaUnavailable => 'Quota unavailable';
+
+  @override
+  String get bidsTimeJustNow => 'Just now';
+
+  @override
+  String bidsTimeMinsAgo(int minutes) {
+    return '$minutes mins ago';
+  }
+
+  @override
+  String bidsTimeHrsAgo(int hours) {
+    return '$hours hrs ago';
+  }
+
+  @override
+  String bidsTimeDaysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String bidsLeft(int left, int total) {
+    return '$left/$total Left';
+  }
+
+  @override
+  String get jobLabel => 'Job';
+
+  @override
+  String bidCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bids',
+      one: '1 bid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreLabel => 'more';
+
+  @override
+  String get lessLabel => 'less';
+
+  @override
+  String get editPostLabel => 'Edit Post';
+
+  @override
+  String get deletePostLabel => 'Delete';
+
+  @override
+  String get deleteVideoTitle => 'Delete Video';
+
+  @override
+  String get deleteVideoConfirmation =>
+      'Are you sure you want to delete this video? This action cannot be undone.';
+
+  @override
+  String get notInterestedInPost => 'Not Interested in this post';
+
+  @override
+  String get reportLabel => 'Report';
+
+  @override
+  String get interestedInPost => 'Interested in this post';
+
+  @override
+  String get notInterestedInVideo => 'I\'m not interested in this video';
+
+  @override
+  String notInterestedInCreator(String username) {
+    return 'I\'m not interested in @$username';
+  }
+
+  @override
+  String get alreadySeenVideo => 'I\'ve already seen this video';
+
+  @override
+  String get otherLabel => 'Other';
+
+  @override
+  String get notInterestedTitle => 'Not Interested';
+
+  @override
+  String get reportReasonHateSpeech => 'Hate Speech';
+
+  @override
+  String get reportReasonViolence => 'Violence';
+
+  @override
+  String get reportReasonNudity => 'Nudity';
+
+  @override
+  String get reportReasonMisinformation => 'Misinformation';
+
+  @override
+  String get reportReasonCopyright => 'Copyright';
+
+  @override
+  String get reportReasonSelfHarm => 'Self-Harm';
+
+  @override
+  String get originalSoundLabel => 'Original Sound';
+
+  @override
+  String get creatorLabel => 'creator';
+
+  @override
+  String get userLabel => 'User';
+
+  @override
+  String get searchHint => 'Search';
+
+  @override
+  String get copyLinkLabel => 'Copy link';
+
+  @override
+  String get whatsappLabel => 'WhatsApp';
+
+  @override
+  String get smsLabel => 'SMS';
+
+  @override
+  String get facebookLabel => 'Facebook';
+
+  @override
+  String get threadsLabel => 'Threads';
+
+  @override
+  String get moreShareLabel => 'More';
+
+  @override
+  String get linkCopiedMessage => 'Link copied to clipboard';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get noCommentsMessage => 'No comments yet.';
+
+  @override
+  String get writeCommentHint => 'What do you think of this?';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String viewReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies',
+      one: '1 reply',
+    );
+    return 'View $_temp0';
+  }
+
+  @override
+  String get hideReplies => 'Hide replies';
+
+  @override
+  String get editCommentAction => 'Edit comment';
+
+  @override
+  String get deleteCommentAction => 'Delete comment';
+
+  @override
+  String get deleteCommentTitle => 'Delete comment?';
+
+  @override
+  String get deleteCommentConfirmation => 'This comment will be removed.';
+
+  @override
+  String get reportCommentTitle => 'Report Comment';
+
+  @override
+  String get commentReportedMessage =>
+      'Comment reported. Thank you for keeping the community safe.';
+
+  @override
+  String get alreadyReportedComment => 'You\'ve already reported this comment.';
+
+  @override
+  String commentTooLongError(int max) {
+    return 'Comment must be $max characters or fewer';
+  }
+
+  @override
+  String replyingToLabel(String username) {
+    return 'Replying to @$username';
+  }
+
+  @override
+  String get editingCommentLabel => 'Editing comment';
 }

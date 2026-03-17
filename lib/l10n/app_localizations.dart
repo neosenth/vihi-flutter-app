@@ -1845,6 +1845,683 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1. Acceptance of Terms\nWelcome to ViHi, a video-based gig hiring platform operated by Neosenth India Private Limited (“Company,” “we,” “us,” or “our”).\nBy accessing or using the ViHi platform, website, or mobile application (collectively, the “Service”), you agree to be bound by these Terms of Service (“Terms”).\nIf you do not agree to these Terms, you should not access or use the Service.\nWe may update these Terms from time to time. When we make material changes, we will update the “Last Updated” date and may notify users through the platform or email. Your continued use of the Service after such changes constitutes acceptance of the updated Terms.\nYour use of ViHi is also subject to our Privacy Policy.\n\n2. Description of Service\nViHi is a platform that enables freelancers (“Talent”) and clients (“Hirers”) to connect through video-based profiles and discovery tools.\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Talent discovery and job posting\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between Talent and Hirers.\nNeosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nTalent using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.\n\n3. User Accounts\n3.1 Registration\nTo access certain features of ViHi, you must create an account.\nYou agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Types\nViHi supports different account roles:\n• Talent Account – for freelancers seeking opportunities\n• Hirer Account – for individuals or organizations hiring talent\nUsers may operate as both Talent and Hirer within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.\n\n4. User Content and Video Profiles\n4.1 Ownership of Content\nYou retain ownership of the content you upload to ViHi, including videos, images, and profile information.\nBy uploading content, you grant the Company a non-exclusive, worldwide, royalty-free license to host, display, reproduce, distribute, and promote such content for the purposes of operating and improving the platform.\n\n4.2 Content Guidelines\nYou agree that content you upload will not:\n• Contain false or misleading information\n• Include sexually explicit or pornographic material\n• Promote violence, harassment, discrimination, or hate\n• Infringe intellectual property rights of others\n• Violate privacy rights of individuals\n• Contain malware, viruses, or harmful code\n• Include spam or deceptive promotional content\n• Impersonate another person or organization\n\n4.3 Content Removal\nWe reserve the right to remove or restrict any content that violates these Terms or may harm users or the platform.\nRepeated violations may result in suspension or termination of your account.\n\n5. Platform Intellectual Property\nAll intellectual property related to the ViHi platform, including but not limited to:\n• software\n• product design\n• user interface\n• branding and trademarks\n• algorithms and technology\nis owned by Neosenth India Private Limited.\nUsers are granted a limited, non-exclusive, non-transferable license to access and use the platform in accordance with these Terms.\nYou may not copy, distribute, reverse engineer, or exploit any part of the platform without written permission.\n\n6. Payments and Fees\n6.1 Subscription Model\nViHi may operate on a subscription-based pricing model. Pricing and billing terms will be communicated within the platform.\nUnless otherwise stated, subscription fees are non-refundable, except where required by law.\n\n6.2 Payment Processing\nPayments are processed through secure third-party payment providers.\nFor certain services, the platform may facilitate escrow or payment holding until work is completed and approved.\nViHi does not guarantee payment performance or the successful completion of services between users.\n\n6.3 Payment Disputes\nIf a dispute arises regarding payment for services between users, we encourage users to attempt to resolve the issue directly.\nWhere necessary, ViHi may assist with mediation or temporarily hold funds while a dispute is reviewed.\n\n7. User Conduct\nWhen using ViHi, you agree not to:\n• Violate any applicable laws or regulations\n• Impersonate another person or entity\n• Harass, threaten, or abuse other users\n• Send spam or unsolicited communications\n• Upload malicious software or harmful content\n• Attempt to gain unauthorized access to our systems\n• Interfere with platform functionality\n• Scrape, harvest, or collect data from the platform without permission\n• Use bots, automation, or scripts to manipulate the platform\n• Circumvent platform algorithms or security features\n• Create multiple accounts to abuse promotions or services\n\n8. AI Features and Recommendations\nViHi may use automated systems and algorithms to recommend Talent or opportunities based on profile data and platform activity.\nThese recommendations are provided for convenience and do not guarantee outcomes, accuracy, or hiring decisions.\n\n9. Dispute Resolution\n9.1 Disputes Between Users\nViHi is not responsible for disputes between Talent and Hirers.\nUsers are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations.\nIf unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India).\nThe seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.\n\n10. Disclaimers\nThe Service is provided “as is” and “as available.”\nTo the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\nWe do not guarantee:\n• the quality or accuracy of user content\n• the performance or reliability of Talent or Hirers\n• uninterrupted or error-free platform operation\n• results from AI-powered matching or recommendations\n\n11. Limitation of Liability\nTo the maximum extent permitted by law, Neosenth shall not be liable for any indirect, incidental, special, consequential, or punitive damages.\n\n12. Indemnification\nYou agree to indemnify and hold harmless Neosenth India Private Limited, its directors, employees, and affiliates from any claims, damages, liabilities, or expenses arising from:\n• your use of the platform\n• your violation of these Terms\n• infringement of any third-party rights\n• disputes between you and other users\n\n13. Account Suspension and Termination\nWe may suspend or terminate your account if:\n• you violate these Terms\n• your activity poses risk to other users or the platform\n• required by law or regulatory authorities\nUpon termination:\n• your access to the platform will cease\n• your content may be removed\n• outstanding disputes or payments may be held until resolved\nUsers may also delete their account through account settings.\n\n14. Force Majeure\nWe are not responsible for delays or failures in service caused by events beyond our reasonable control, including natural disasters, internet outages, or government actions.\n\n15. Governing Law\nThese Terms shall be governed by and interpreted in accordance with the laws of India.\n\n16. Survival\nThe following provisions shall survive termination of this Agreement:\n• Intellectual Property\n• Limitation of Liability\n• Indemnification\n• Dispute Resolution\n• Governing Law\n\n17. Contact Us\nIf you have questions about these Terms, please contact us at:\nGeneral Support\nhello@neosenth.com'**
   String get termsOfServiceFullText;
+  /// No description provided for @jobDetailsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get jobDetailsAccept;
+
+  /// No description provided for @jobBidUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'BID (Unavailable)'**
+  String get jobBidUnavailable;
+
+  /// No description provided for @jobViewBid.
+  ///
+  /// In en, this message translates to:
+  /// **'VIEW BID'**
+  String get jobViewBid;
+
+  /// No description provided for @jobBidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'BID'**
+  String get jobBidAction;
+
+  /// No description provided for @selectedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Date'**
+  String get selectedDate;
+
+  /// No description provided for @myBidsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Bids'**
+  String get myBidsTitle;
+
+  /// No description provided for @bidsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get bidsFilterAll;
+
+  /// No description provided for @bidsFilterHired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get bidsFilterHired;
+
+  /// No description provided for @bidsFilterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get bidsFilterPending;
+
+  /// No description provided for @bidsFilterRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get bidsFilterRejected;
+
+  /// No description provided for @bidsNoBids.
+  ///
+  /// In en, this message translates to:
+  /// **'No bids yet.'**
+  String get bidsNoBids;
+
+  /// No description provided for @bidsCancelConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this Bid?'**
+  String get bidsCancelConfirmTitle;
+
+  /// No description provided for @bidsCancelConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this bid? This action cannot be undone.'**
+  String get bidsCancelConfirmMessage;
+
+  /// No description provided for @bidsKeepBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Bid'**
+  String get bidsKeepBid;
+
+  /// No description provided for @bidsConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Cancel'**
+  String get bidsConfirmCancel;
+
+  /// No description provided for @bidsCancelSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid cancelled successfully'**
+  String get bidsCancelSuccess;
+
+  /// No description provided for @bidsCancelError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to cancel bid'**
+  String get bidsCancelError;
+
+  /// No description provided for @bidsViewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get bidsViewDetails;
+
+  /// No description provided for @bidsCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling...'**
+  String get bidsCancelling;
+
+  /// No description provided for @bidsCancelBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Bid'**
+  String get bidsCancelBid;
+
+  /// No description provided for @bidsStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING'**
+  String get bidsStatusPending;
+
+  /// No description provided for @bidsStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCEPTED'**
+  String get bidsStatusAccepted;
+
+  /// No description provided for @bidsStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'REJECTED'**
+  String get bidsStatusRejected;
+
+  /// No description provided for @bidsStatusWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'WITHDRAWN'**
+  String get bidsStatusWithdrawn;
+
+  /// No description provided for @bidsStatusHired.
+  ///
+  /// In en, this message translates to:
+  /// **'HIRED'**
+  String get bidsStatusHired;
+
+  /// No description provided for @bidsStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'UNKNOWN'**
+  String get bidsStatusUnknown;
+
+  /// No description provided for @bidDetailsYourAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR BID AMOUNT'**
+  String get bidDetailsYourAmount;
+
+  /// No description provided for @bidDetailsJobDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'JOB DESCRIPTION'**
+  String get bidDetailsJobDescription;
+
+  /// No description provided for @bidDetailsSubmittedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted {time}'**
+  String bidDetailsSubmittedAt(Object time);
+
+  /// No description provided for @bidDetailsEmployer.
+  ///
+  /// In en, this message translates to:
+  /// **'Employer'**
+  String get bidDetailsEmployer;
+
+  /// No description provided for @bidDetailsRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This bid was not selected. Explore other jobs and keep applying.'**
+  String get bidDetailsRejectedMessage;
+
+  /// No description provided for @bidDetailsChatWithClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with Client'**
+  String get bidDetailsChatWithClient;
+
+  /// No description provided for @jobDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobDetailTitle;
+
+  /// No description provided for @bidsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids'**
+  String get bidsSectionTitle;
+
+  /// No description provided for @couldNotLoadBids.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load bids'**
+  String get couldNotLoadBids;
+
+  /// No description provided for @bidAcceptedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid accepted'**
+  String get bidAcceptedMessage;
+
+  /// No description provided for @bidRejectedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid rejected'**
+  String get bidRejectedMessage;
+
+  /// No description provided for @failedToAcceptBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to accept bid'**
+  String get failedToAcceptBid;
+
+  /// No description provided for @failedToRejectBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reject bid'**
+  String get failedToRejectBid;
+
+  /// No description provided for @hiredSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired! You can chat in the conversation.'**
+  String get hiredSuccessMessage;
+
+  /// No description provided for @failedToHire.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to hire'**
+  String get failedToHire;
+
+  /// No description provided for @bidderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidder'**
+  String get bidderLabel;
+
+  /// No description provided for @chatAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatAction;
+
+  /// No description provided for @jobNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Job not found'**
+  String get jobNotFound;
+
+  /// No description provided for @jobBidCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
+  String jobBidCount(int count);
+
+  /// No description provided for @jobPostedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You posted this job. View bids from the job detail.'**
+  String get jobPostedByYou;
+
+  /// No description provided for @jobBiddingClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding is closed for this job.'**
+  String get jobBiddingClosed;
+
+  /// No description provided for @bidsLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids left today: {count}'**
+  String bidsLeftToday(int count);
+
+  /// No description provided for @noBidsLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no bids left today. Try again tomorrow.'**
+  String get noBidsLeftToday;
+
+  /// No description provided for @bidAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (INR)'**
+  String get bidAmountLabel;
+
+  /// No description provided for @bidPitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch (optional)'**
+  String get bidPitchLabel;
+
+  /// No description provided for @submitBidAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit bid'**
+  String get submitBidAction;
+
+  /// No description provided for @enterValidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get enterValidAmount;
+
+  /// No description provided for @pitchTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch is too long'**
+  String get pitchTooLong;
+
+  /// No description provided for @bidQueuedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid will be placed when online'**
+  String get bidQueuedOffline;
+
+  /// No description provided for @bidPlacedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid placed successfully'**
+  String get bidPlacedSuccess;
+
+  /// No description provided for @bidSourceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Source video is unavailable. This job can no longer accept bids.'**
+  String get bidSourceUnavailable;
+
+  /// No description provided for @bidPlaceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to place bid'**
+  String get bidPlaceError;
+
+  /// No description provided for @bidsQuotaUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Quota unavailable'**
+  String get bidsQuotaUnavailable;
+
+  /// No description provided for @bidsTimeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get bidsTimeJustNow;
+
+  /// No description provided for @bidsTimeMinsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} mins ago'**
+  String bidsTimeMinsAgo(int minutes);
+
+  /// No description provided for @bidsTimeHrsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hrs ago'**
+  String bidsTimeHrsAgo(int hours);
+
+  /// No description provided for @bidsTimeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days ago'**
+  String bidsTimeDaysAgo(int days);
+
+  /// No description provided for @bidsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{left}/{total} Left'**
+  String bidsLeft(int left, int total);
+
+  /// No description provided for @jobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get jobLabel;
+
+  /// No description provided for @bidCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
+  String bidCountLabel(int count);
+
+  /// No description provided for @moreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get moreLabel;
+
+  /// No description provided for @lessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'less'**
+  String get lessLabel;
+
+  /// No description provided for @editPostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Post'**
+  String get editPostLabel;
+
+  /// No description provided for @deletePostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deletePostLabel;
+
+  /// No description provided for @deleteVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Video'**
+  String get deleteVideoTitle;
+
+  /// No description provided for @deleteVideoConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this video? This action cannot be undone.'**
+  String get deleteVideoConfirmation;
+
+  /// No description provided for @notInterestedInPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Interested in this post'**
+  String get notInterestedInPost;
+
+  /// No description provided for @reportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportLabel;
+
+  /// No description provided for @interestedInPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Interested in this post'**
+  String get interestedInPost;
+
+  /// No description provided for @notInterestedInVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m not interested in this video'**
+  String get notInterestedInVideo;
+
+  /// No description provided for @notInterestedInCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m not interested in @{username}'**
+  String notInterestedInCreator(String username);
+
+  /// No description provided for @alreadySeenVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve already seen this video'**
+  String get alreadySeenVideo;
+
+  /// No description provided for @otherLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherLabel;
+
+  /// No description provided for @notInterestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Interested'**
+  String get notInterestedTitle;
+
+  /// No description provided for @reportReasonHateSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Hate Speech'**
+  String get reportReasonHateSpeech;
+
+  /// No description provided for @reportReasonViolence.
+  ///
+  /// In en, this message translates to:
+  /// **'Violence'**
+  String get reportReasonViolence;
+
+  /// No description provided for @reportReasonNudity.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudity'**
+  String get reportReasonNudity;
+
+  /// No description provided for @reportReasonMisinformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Misinformation'**
+  String get reportReasonMisinformation;
+
+  /// No description provided for @reportReasonCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get reportReasonCopyright;
+
+  /// No description provided for @reportReasonSelfHarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-Harm'**
+  String get reportReasonSelfHarm;
+
+  /// No description provided for @originalSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Original Sound'**
+  String get originalSoundLabel;
+
+  /// No description provided for @creatorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'creator'**
+  String get creatorLabel;
+
+  /// No description provided for @userLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get userLabel;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHint;
+
+  /// No description provided for @copyLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLinkLabel;
+
+  /// No description provided for @whatsappLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsappLabel;
+
+  /// No description provided for @smsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS'**
+  String get smsLabel;
+
+  /// No description provided for @facebookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get facebookLabel;
+
+  /// No description provided for @threadsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threadsLabel;
+
+  /// No description provided for @moreShareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreShareLabel;
+
+  /// No description provided for @linkCopiedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard'**
+  String get linkCopiedMessage;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get commentsTitle;
+
+  /// No description provided for @noCommentsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get noCommentsMessage;
+
+  /// No description provided for @writeCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you think of this?'**
+  String get writeCommentHint;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @viewReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'View {count, plural, =1{1 reply} other{{count} replies}}'**
+  String viewReplies(int count);
+
+  /// No description provided for @hideReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get hideReplies;
+
+  /// No description provided for @editCommentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get editCommentAction;
+
+  /// No description provided for @deleteCommentAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get deleteCommentAction;
+
+  /// No description provided for @deleteCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment?'**
+  String get deleteCommentTitle;
+
+  /// No description provided for @deleteCommentConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'This comment will be removed.'**
+  String get deleteCommentConfirmation;
+
+  /// No description provided for @reportCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Comment'**
+  String get reportCommentTitle;
+
+  /// No description provided for @commentReportedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment reported. Thank you for keeping the community safe.'**
+  String get commentReportedMessage;
+
+  /// No description provided for @alreadyReportedComment.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this comment.'**
+  String get alreadyReportedComment;
+
+  /// No description provided for @commentTooLongError.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment must be {max} characters or fewer'**
+  String commentTooLongError(int max);
+
+  /// No description provided for @replyingToLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to @{username}'**
+  String replyingToLabel(String username);
+
+  /// No description provided for @editingCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing comment'**
+  String get editingCommentLabel;
 }
 
 class _AppLocalizationsDelegate

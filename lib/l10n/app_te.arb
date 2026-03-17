@@ -75,6 +75,7 @@
   "bid": "బిడ్",
   "errorGeneric": "ఏదో తప్పు జరిగింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "errorNetwork": "కనెక్షన్ లోపం. దయచేసి మీ ఇంటర్నెట్‌ని తనిఖీ చేయండి.",
+  "offlineBannerMessage": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. కొన్ని ఫీర్లు పరిమితంగా ఉండవచ్చు.",
   "errorInvalidOtp": "చెల్లని OTP. దయచేసి మళ్ళీ ప్రయత్నించండి.",
   "pageNotFound": "పేజీ కనుగొనబడలేదు",
   "phoneNumber": "ఫోన్ నంబర్",
@@ -335,4 +336,173 @@
   "reportProblemUploadButtonTitle": "ఇమేజ్‌లు లేదా వీడియోలు జోడించండి",
   "reportProblemUploadButtonSubtitle": "గరిష్టం 3 ఫైళ్లు (ప్రతి ఒక్కటి 100MB లోపు)",
   "reportProblemSubmitButton": "సబ్మిట్"
+  "jobDetailsAccept": "అంగీకరించు",
+  "jobBidUnavailable": "బిడ్ (అందుబాటులో లేదు)",
+  "jobViewBid": "బిడ్ చూడండి",
+  "jobBidAction": "బిడ్",
+  "selectedDate": "ఎంచుకున్న తేదీ",
+  "myBidsTitle": "నా బిడ్లు",
+  "bidsFilterAll": "అన్నీ",
+  "bidsFilterHired": "నియమించబడ్డారు",
+  "bidsFilterPending": "పెండింగ్",
+  "bidsFilterRejected": "తిరస్కరించబడింది",
+  "bidsNoBids": "ఇంకా బిడ్లు లేవు.",
+  "bidsCancelConfirmTitle": "ఈ బిడ్‌ను రద్దు చేయాలా?",
+  "bidsCancelConfirmMessage": "మీరు ఖచ్చితంగా ఈ బిడ్‌ను రద్దు చేయాలనుకుంటున్నారా? ఈ చర్యను వెనక్కి తీసుకోలేము.",
+  "bidsKeepBid": "బిడ్‌ను ఉంచండి",
+  "bidsConfirmCancel": "రద్దును ధృవీకరించండి",
+  "bidsCancelSuccess": "బిడ్ విజయవంతంగా రద్దు చేయబడింది",
+  "bidsCancelError": "బిడ్ రద్దు చేయడం విఫలమైంది",
+  "bidsViewDetails": "వివరాలను చూడండి",
+  "bidsCancelling": "రద్దు అవుతోంది...",
+  "bidsCancelBid": "బిడ్‌ను రద్దు చేయండి",
+  "bidsStatusPending": "పెండింగ్",
+  "bidsStatusAccepted": "ఆమోదించబడింది",
+  "bidsStatusRejected": "తిరస్కరించబడింది",
+  "bidsStatusWithdrawn": "ఉపసంహరించబడింది",
+  "bidsStatusHired": "నియమించబడ్డారు",
+  "jobDetailTitle": "ఉద్యోగం",
+  "bidsSectionTitle": "బిడ్లు",
+  "couldNotLoadBids": "బిడ్లు లోడ్ కాలేదు",
+  "bidAcceptedMessage": "బిడ్ అంగీకరించబడింది",
+  "bidRejectedMessage": "బిడ్ తిరస్కరించబడింది",
+  "failedToAcceptBid": "బిడ్ అంగీకరించడంలో విఫలం",
+  "failedToRejectBid": "బిడ్ తిరస్కరించడంలో విఫలం",
+  "hiredSuccessMessage": "నియమించబడ్డారు! మీరు సంభాషణలో చాట్ చేయవచ్చు.",
+  "failedToHire": "నియమించడంలో విఫలం",
+  "bidderLabel": "బిడ్డర్",
+  "chatAction": "చాట్",
+  "bidsStatusUnknown": "తెలియదు",
+  "bidDetailsYourAmount": "మీ బిడ్ మొత్తం",
+  "bidDetailsJobDescription": "పని వివరణ",
+  "bidDetailsSubmittedAt": "{time} క్రితం సమర్పించబడింది",
+  "bidDetailsEmployer": "యజమాని",
+  "bidDetailsRejectedMessage": "ఈ బిడ్ ఎంపిక చేయబడలేదు. ఇతర పనులను అన్వేషించండి మరియు దరఖాస్తు చేస్తూ ఉండండి.",
+  "bidDetailsChatWithClient": "క్లయింట్‌తో చాట్ చేయండి",
+  "jobNotFound": "ఉద్యోగం కనుగొనబడలేదు",
+  "jobBidCount": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "jobPostedByYou": "మీరు ఈ ఉద్యోగాన్ని పోస్ట్ చేసారు. ఉద్యోగ వివరాల నుండి బిడ్‌లను చూడండి.",
+  "jobBiddingClosed": "ఈ ఉద్యోగానికి బిడ్డింగ్ ముగిసింది.",
+  "bidsLeftToday": "ఈ రోజు మిగిలి ఉన్న బిడ్‌లు: {count}",
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noBidsLeftToday": "ఈ రోజు మీకు బిడ్‌లేవీ మిగిలి లేవు. రేపు మళ్ళీ ప్రయత్నించండి.",
+  "bidAmountLabel": "మొత్తం (INR)",
+  "bidPitchLabel": "పిచ్ (ఐచ్ఛికం)",
+  "submitBidAction": "బిడ్ సమర్పించండి",
+  "enterValidAmount": "చెల్లుబాటు అయ్యే మొత్తాన్ని నమోదు చేయండి",
+  "pitchTooLong": "పిచ్ చాలా పొడవుగా ఉంది",
+  "bidQueuedOffline": "ఆన్‌లైన్‌లోకి వచ్చినప్పుడు బిడ్ ఉంచబడుతుంది",
+  "bidPlacedSuccess": "బిడ్ విజయవంతంగా ఉంచబడింది",
+  "bidSourceUnavailable": "మూల వీడియో అందుబాటులో లేదు. ఈ ఉద్యోగం ఇకపై బిడ్‌లను అంగీకరించదు.",
+  "bidPlaceError": "బిడ్ ఉంచడంలో విఫలమైంది",
+  "bidsQuotaUnavailable": "కోటా అందుబాటులో లేదు",
+  "bidsTimeJustNow": "ఇప్పుడే",
+  "bidsTimeMinsAgo": "{minutes} నిమిషాల క్రితం",
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "bidsTimeHrsAgo": "{hours} గంటల క్రితం",
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "bidsTimeDaysAgo": "{days} రోజుల క్రิตం",
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "bidsLeft": "{left}/{total} మిగిలి ఉంది",
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "jobLabel": "ఉద్యోగం",
+  "bidCountLabel": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "moreLabel": "మరింత",
+  "lessLabel": "తక్కువ",
+  "editPostLabel": "పోస్ట్‌ను సవరించండి",
+  "deletePostLabel": "తొలగించు",
+  "deleteVideoTitle": "వీడియోను తొలగించండి",
+  "deleteVideoConfirmation": "మీరు ఖచ్చితంగా ఈ వీడియోను తొలగించాలనుకుంటున్నారా? ఈ చర్యను వెనక్కి తీసుకోలేము.",
+  "notInterestedInPost": "ఈ పోస్ట్‌పై ఆసక్తి లేదు",
+  "reportLabel": "నివేదించు",
+  "interestedInPost": "ఈ పోస్ట్‌పై ఆసక్తి ఉంది",
+  "notInterestedInVideo": "నాకు ఈ వీడియోపై ఆసక్తి లేదు",
+  "notInterestedInCreator": "నాకు @{username} పై ఆసక్తి లేదు",
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "alreadySeenVideo": "నేను ఇప్పటికే ఈ వీడియోను చూశాను",
+  "otherLabel": "ఇతర",
+  "notInterestedTitle": "ఆసక్తి లేదు",
+  "reportReasonHateSpeech": "ద్వేషపూరిత ప్రసంగం",
+  "reportReasonViolence": "హింస",
+  "reportReasonNudity": "నగ్నత్వం",
+  "reportReasonMisinformation": "తప్పుడు సమాచారం",
+  "reportReasonCopyright": "కాపీరైట్",
+  "reportReasonSelfHarm": "ఆత్మహత్య లేదా హాని",
+  "originalSoundLabel": "అసలు ధ్వని",
+  "creatorLabel": "సృష్టికర్త",
+  "userLabel": "వినియోగదారు",
+  "searchHint": "వెతకండి",
+  "copyLinkLabel": "లింక్ కాపీ చేయండి",
+  "whatsappLabel": "వాట్సాప్",
+  "smsLabel": "ఎస్ఎంఎస్",
+  "facebookLabel": "ఫేస్‌బుక్",
+  "threadsLabel": "థ్రెడ్స్",
+  "moreShareLabel": "మరింత",
+  "linkCopiedMessage": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
+  "commentsTitle": "కామెంట్లు",
+  "noCommentsMessage": "ఇంకా కామెంట్లు లేవు.",
+  "writeCommentHint": "మీరు దీని గురించి ఏమనుకుంటున్నారు?",
+  "replyAction": "సమాధానం ఇవ్వండి",
+  "viewReplies": "{count, plural, =1{1 సమాధానం చూడండి} other{{count} సమాధానాలు చూడండి}}",
+  "@viewReplies": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hideReplies": "సమాధానాలను దాచు",
+  "editCommentAction": "కామెంట్ సవరించు",
+  "deleteCommentAction": "కామెంట్ తొలగించు",
+  "deleteCommentTitle": "కామెంట్‌ను తొలగించాలా?",
+  "deleteCommentConfirmation": "ఈ కామెంట్ తీసివేయబడుతుంది.",
+  "reportCommentTitle": "కామెంట్‌ను నివేదించండి",
+  "commentReportedMessage": "కామెంట్ నివేదించబడింది. కమ్యూనిటీని సురక్షితంగా ఉంచడంలో సహాయపడినందుకు ధన్యవాదాలు.",
+  "alreadyReportedComment": "మీరు ఇప్పటికే ఈ కామెంట్‌ను నివేదించారు.",
+  "commentTooLongError": "కామెంట్ {max} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి",
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": { "type": "int" }
+    }
+  },
+  "replyingToLabel": "@{username}కు సమాధానం ఇస్తున్నారు",
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": { "type": "String" }
+    }
+  },
+  "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు"
 }

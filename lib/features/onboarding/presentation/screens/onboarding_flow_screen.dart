@@ -391,112 +391,174 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       final pickerBaseStyle = (textTheme.bodyLarge ?? const TextStyle())
           .copyWith(fontFamily: AppTypography.headingFontFamily);
 
-      return SizedBox(
-        height: 230,
-        child: Row(
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: CupertinoPicker(
-                scrollController: _dayController,
-                itemExtent: 40,
-                selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                  background: Colors.transparent,
+            VihiLabeledField(
+              label: context.l10n.selectedDate,
+              labelStyle: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+              field: Container(
+                height: 57,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
                 ),
-                onSelectedItemChanged: (index) {
-                  setState(() => _selectedDay = index + 1);
-                },
-                children: List.generate(
-                  daysInMonth,
-                  (index) => Center(
-                    child: Text(
-                      '${index + 1}',
-                      style: pickerBaseStyle.copyWith(
-                        fontWeight: index + 1 == _selectedDay
-                            ? FontWeight.w800
-                            : FontWeight.w700,
-                        color: index + 1 == _selectedDay
-                            ? colorScheme.onSurface
-                            : colorScheme.onSurface.withValues(alpha: 0.65),
+                decoration: BoxDecoration(
+                  color: colorScheme.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: colorScheme.outline.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Iconsax.calendar_1_copy, size: 22),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(
+                      '${_selectedDay.toString().padLeft(2, '0')}/${_selectedMonth.toString().padLeft(2, '0')}/$_selectedYear',
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
-            Expanded(
-              child: CupertinoPicker(
-                scrollController: _monthController,
-                itemExtent: 40,
-                selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                  background: Colors.transparent,
-                ),
-                onSelectedItemChanged: (index) {
-                  setState(() {
-                    _selectedMonth = index + 1;
-                    final daysInNewMonth = _getDaysInMonth(
-                      _selectedMonth,
-                      _selectedYear,
-                    );
-                    if (_selectedDay > daysInNewMonth) {
-                      _selectedDay = daysInNewMonth;
-                      _dayController.jumpToItem(_selectedDay - 1);
-                    }
-                  });
-                },
-                children: List.generate(
-                  12,
-                  (index) => Center(
-                    child: Text(
-                      _months[index],
-                      style: pickerBaseStyle.copyWith(
-                        fontWeight: index + 1 == _selectedMonth
-                            ? FontWeight.w800
-                            : FontWeight.w700,
-                        color: index + 1 == _selectedMonth
-                            ? colorScheme.onSurface
-                            : colorScheme.onSurface.withValues(alpha: 0.65),
+            const SizedBox(height: AppSpacing.xxxl),
+            SizedBox(
+              height: 250,
+              child: Row(
+                children: [
+                  // Day
+                  Expanded(
+                    flex: 2,
+                    child: CupertinoPicker(
+                      scrollController: _dayController,
+                      itemExtent: 44,
+                      selectionOverlay: Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.08),
+                          borderRadius: const BorderRadius.horizontal(
+                            left: Radius.circular(AppSpacing.radiusFull),
+                          ),
+                        ),
+                      ),
+                      onSelectedItemChanged: (index) {
+                        setState(() => _selectedDay = index + 1);
+                      },
+                      children: List.generate(
+                        daysInMonth,
+                        (index) => Center(
+                          child: Text(
+                            '${index + 1}',
+                            style: pickerBaseStyle.copyWith(
+                              fontSize: 18,
+                              fontWeight: index + 1 == _selectedDay
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: index + 1 == _selectedDay
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: CupertinoPicker(
-                scrollController: _yearController,
-                itemExtent: 40,
-                selectionOverlay: const CupertinoPickerDefaultSelectionOverlay(
-                  background: Colors.transparent,
-                ),
-                onSelectedItemChanged: (index) {
-                  setState(() {
-                    _selectedYear = currentYear - index;
-                    final daysInNewMonth = _getDaysInMonth(
-                      _selectedMonth,
-                      _selectedYear,
-                    );
-                    if (_selectedDay > daysInNewMonth) {
-                      _selectedDay = daysInNewMonth;
-                      _dayController.jumpToItem(_selectedDay - 1);
-                    }
-                  });
-                },
-                children: List.generate(100, (index) {
-                  final year = currentYear - index;
-                  return Center(
-                    child: Text(
-                      '$year',
-                      style: pickerBaseStyle.copyWith(
-                        fontWeight: year == _selectedYear
-                            ? FontWeight.w800
-                            : FontWeight.w700,
-                        color: year == _selectedYear
-                            ? colorScheme.onSurface
-                            : colorScheme.onSurface.withValues(alpha: 0.65),
+                  // Month
+                  Expanded(
+                    flex: 3,
+                    child: CupertinoPicker(
+                      scrollController: _monthController,
+                      itemExtent: 44,
+                      selectionOverlay: Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      onSelectedItemChanged: (index) {
+                        setState(() {
+                          _selectedMonth = index + 1;
+                          final daysInNewMonth = _getDaysInMonth(
+                            _selectedMonth,
+                            _selectedYear,
+                          );
+                          if (_selectedDay > daysInNewMonth) {
+                            _selectedDay = daysInNewMonth;
+                            _dayController.jumpToItem(_selectedDay - 1);
+                          }
+                        });
+                      },
+                      children: List.generate(
+                        12,
+                        (index) => Center(
+                          child: Text(
+                            _months[index],
+                            style: pickerBaseStyle.copyWith(
+                              fontSize: 18,
+                              fontWeight: index + 1 == _selectedMonth
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: index + 1 == _selectedMonth
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  );
-                }),
+                  ),
+                  // Year
+                  Expanded(
+                    flex: 2,
+                    child: CupertinoPicker(
+                      scrollController: _yearController,
+                      itemExtent: 44,
+                      selectionOverlay: Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.08),
+                          borderRadius: const BorderRadius.horizontal(
+                            right: Radius.circular(AppSpacing.radiusFull),
+                          ),
+                        ),
+                      ),
+                      onSelectedItemChanged: (index) {
+                        setState(() {
+                          _selectedYear = currentYear - index;
+                          final daysInNewMonth = _getDaysInMonth(
+                            _selectedMonth,
+                            _selectedYear,
+                          );
+                          if (_selectedDay > daysInNewMonth) {
+                            _selectedDay = daysInNewMonth;
+                            _dayController.jumpToItem(_selectedDay - 1);
+                          }
+                        });
+                      },
+                      children: List.generate(100, (index) {
+                        final year = currentYear - index;
+                        return Center(
+                          child: Text(
+                            '$year',
+                            style: pickerBaseStyle.copyWith(
+                              fontSize: 18,
+                              fontWeight: year == _selectedYear
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: year == _selectedYear
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
