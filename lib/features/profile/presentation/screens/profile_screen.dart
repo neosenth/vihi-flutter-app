@@ -14,7 +14,6 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
@@ -150,7 +149,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _toggleFollow(String userId, bool currentIsFollowing) async {
     if (_followLoading || userId.isEmpty) return;
     setState(() => _followLoading = true);
-    final repo = ref.read(onboardingRepositoryProvider);
+    final repo = ref.read(profileRepositoryProvider);
     final result = currentIsFollowing
         ? await repo.unfollowUser(userId)
         : await repo.followUser(userId);

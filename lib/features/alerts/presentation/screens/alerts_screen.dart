@@ -18,6 +18,7 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../job/presentation/providers/job_providers.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 import '../providers/notification_providers.dart';
 
 class AlertsScreen extends ConsumerStatefulWidget {
@@ -158,7 +159,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           itemBuilder: (context, index) {
             return _buildMockBidCard(index == 0);
           },
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemCount: 2,
         );
       }
@@ -1520,7 +1521,7 @@ class _FollowerActionChipForAlertState
                     return;
                   }
                   setState(() => _isLoading = true);
-                  final repo = ref.read(onboardingRepositoryProvider);
+                  final repo = ref.read(profileRepositoryProvider);
                   final result = await repo.followUser(widget.userId);
                   if (!mounted) return;
                   setState(() {

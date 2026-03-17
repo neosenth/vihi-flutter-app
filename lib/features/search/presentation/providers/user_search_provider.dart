@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -146,7 +146,7 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       error: null,
     );
 
-    final repository = ref.read(onboardingRepositoryProvider);
+    final repository = ref.read(profileRepositoryProvider);
 
     try {
       if (isCurrentlyFollowing) {

@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -543,7 +543,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<void> _searchUsers(String query) async {
     final result =
-        await ref.read(onboardingRepositoryProvider).searchUsers(query);
+        await ref.read(profileRepositoryProvider).searchUsers(query);
     if (result.isSuccess && mounted) {
       setState(() {
         _mentionSuggestions = result.data?.users ?? [];

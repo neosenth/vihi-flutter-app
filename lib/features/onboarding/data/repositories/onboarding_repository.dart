@@ -2,7 +2,7 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
+
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -118,111 +118,6 @@ class OnboardingRepository {
     }
   }
 
-  /// Follow a user
-  Future<OnboardingResult<FollowUserResponse>> followUser(
-    String followingId,
-  ) async {
-    try {
-      final userId = await _storage.getUserId();
-      if (userId == null) {
-        return OnboardingResult.failure('User not logged in');
-      }
-
-      final request = FollowUserRequest(
-        followerId: userId,
-        followingId: followingId,
-      );
-
-      final response = await _userService.followUser(request);
-      return OnboardingResult.success(response);
-    } on ConnectException catch (e) {
-      return OnboardingResult.failure(e.message);
-    } catch (e) {
-      return OnboardingResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Unfollow a user
-  Future<OnboardingResult<UnfollowUserResponse>> unfollowUser(
-    String followingId,
-  ) async {
-    try {
-      final userId = await _storage.getUserId();
-      if (userId == null) {
-        return OnboardingResult.failure('User not logged in');
-      }
-
-      final request = UnfollowUserRequest(
-        followerId: userId,
-        followingId: followingId,
-      );
-
-      final response = await _userService.unfollowUser(request);
-      return OnboardingResult.success(response);
-    } on ConnectException catch (e) {
-      return OnboardingResult.failure(e.message);
-    } catch (e) {
-      return OnboardingResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Search users for follow suggestions
-  Future<OnboardingResult<SearchUsersResponse>> searchUsers(
-    String query,
-  ) async {
-    try {
-      final request = SearchUsersRequest(
-        query: query,
-        pagination: common.PaginationRequest(page: 1, pageSize: 20),
-      );
-      final response = await _userService.searchUsers(request);
-      return OnboardingResult.success(response);
-    } on ConnectException catch (e) {
-      return OnboardingResult.failure(e.message);
-    } catch (e) {
-      return OnboardingResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Get list of users who follow the given user (followers).
-  Future<OnboardingResult<GetFollowersResponse>> getFollowers(
-    String userId, {
-    int page = 1,
-    int pageSize = 50,
-  }) async {
-    try {
-      final request = GetFollowersRequest(
-        userId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-      );
-      final response = await _userService.getFollowers(request);
-      return OnboardingResult.success(response);
-    } on ConnectException catch (e) {
-      return OnboardingResult.failure(e.message);
-    } catch (e) {
-      return OnboardingResult.failure(_extractErrorMessage(e));
-    }
-  }
-
-  /// Get list of users the given user follows (following).
-  Future<OnboardingResult<GetFollowingResponse>> getFollowing(
-    String userId, {
-    int page = 1,
-    int pageSize = 50,
-  }) async {
-    try {
-      final request = GetFollowingRequest(
-        userId: userId,
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-      );
-      final response = await _userService.getFollowing(request);
-      return OnboardingResult.success(response);
-    } on ConnectException catch (e) {
-      return OnboardingResult.failure(e.message);
-    } catch (e) {
-      return OnboardingResult.failure(_extractErrorMessage(e));
-    }
-  }
 
   /// Upload avatar image
   Future<OnboardingResult<ConfirmAvatarUploadResponse>> uploadAvatar(

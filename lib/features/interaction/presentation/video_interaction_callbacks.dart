@@ -15,7 +15,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import '../../feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
-import '../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../profile/data/repositories/profile_repository.dart';
 import '../../profile/presentation/providers/user_bookmark_videos_list_provider.dart';
 
 /// Shared callbacks for like, save, share, and comments used by feed and profile.
@@ -28,7 +28,7 @@ class VideoInteractionCallbacks {
     Connectivity? connectivity,
     ShareLinkRepository? shareLinkRepo,
     FeedRepository? feedRepo,
-    OnboardingRepository? onboardingRepo,
+    ProfileRepository? profileRepo,
     void Function()? onBookmarkChanged,
   }) : _repo = repo,
        _overrides = overrides,
@@ -36,7 +36,7 @@ class VideoInteractionCallbacks {
        _connectivity = connectivity ?? Connectivity(),
        _shareLinkRepo = shareLinkRepo,
        _feedRepo = feedRepo,
-       _onboardingRepo = onboardingRepo,
+       _profileRepo = profileRepo,
        _onBookmarkChanged = onBookmarkChanged;
 
   final InteractionRepository _repo;
@@ -45,7 +45,7 @@ class VideoInteractionCallbacks {
   final Connectivity _connectivity;
   final ShareLinkRepository? _shareLinkRepo;
   final FeedRepository? _feedRepo;
-  final OnboardingRepository? _onboardingRepo;
+  final ProfileRepository? _profileRepo;
   final void Function()? _onBookmarkChanged;
 
   /// Toggle like. Updates overrides with new isLiked and likeCount.
@@ -498,8 +498,8 @@ class VideoInteractionCallbacks {
       (r) => r != ConnectivityResult.none,
     );
 
-    if (isOnline && _onboardingRepo != null) {
-      final result = await _onboardingRepo.followUser(creatorId);
+    if (isOnline && _profileRepo != null) {
+      final result = await _profileRepo.followUser(creatorId);
       if (!result.isSuccess) {
         _overrides.setIsFollowing(creatorId, isFollowing: false);
         if (context.mounted) {
@@ -527,8 +527,8 @@ class VideoInteractionCallbacks {
       (r) => r != ConnectivityResult.none,
     );
 
-    if (isOnline && _onboardingRepo != null) {
-      final result = await _onboardingRepo.unfollowUser(creatorId);
+    if (isOnline && _profileRepo != null) {
+      final result = await _profileRepo.unfollowUser(creatorId);
       if (!result.isSuccess) {
         _overrides.setIsFollowing(creatorId, isFollowing: true);
         if (context.mounted) {
@@ -582,14 +582,14 @@ final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((
   final queueService = ref.watch(actionQueueServiceProvider);
   final shareLinkRepo = ref.watch(shareLinkRepositoryProvider);
   final feedRepo = ref.watch(feedRepositoryProvider);
-  final onboardingRepo = ref.watch(onboardingRepositoryProvider);
+  final profileRepo = ref.watch(profileRepositoryProvider);
   return VideoInteractionCallbacks(
     repo: repo,
     overrides: overrides,
     queueService: queueService,
     shareLinkRepo: shareLinkRepo,
     feedRepo: feedRepo,
-    onboardingRepo: onboardingRepo,
+    profileRepo: profileRepo,
     onBookmarkChanged: () => ref.invalidate(userBookmarkVideosListProvider),
   );
 });

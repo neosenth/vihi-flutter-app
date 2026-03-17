@@ -542,6 +542,112 @@ class ProfileRepository {
     }
   }
 
+  /// Follow a user
+  Future<ProfileResult<FollowUserResponse>> followUser(
+    String followingId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = FollowUserRequest(
+        followerId: userId,
+        followingId: followingId,
+      );
+
+      final response = await _userService.followUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Unfollow a user
+  Future<ProfileResult<UnfollowUserResponse>> unfollowUser(
+    String followingId,
+  ) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final request = UnfollowUserRequest(
+        followerId: userId,
+        followingId: followingId,
+      );
+
+      final response = await _userService.unfollowUser(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Search users
+  Future<ProfileResult<SearchUsersResponse>> searchUsers(
+    String query,
+  ) async {
+    try {
+      final request = SearchUsersRequest(
+        query: query,
+        pagination: common.PaginationRequest(page: 1, pageSize: 20),
+      );
+      final response = await _userService.searchUsers(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get list of users who follow the given user (followers).
+  Future<ProfileResult<GetFollowersResponse>> getFollowers(
+    String userId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final request = GetFollowersRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getFollowers(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Get list of users the given user follows (following).
+  Future<ProfileResult<GetFollowingResponse>> getFollowing(
+    String userId, {
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    try {
+      final request = GetFollowingRequest(
+        userId: userId,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _userService.getFollowing(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
   static String _extractErrorMessage(Object e) {
     final errorStr = e.toString();
     if (errorStr.contains('ConnectException')) {

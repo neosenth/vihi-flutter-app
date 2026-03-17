@@ -7,7 +7,7 @@ import '../db/app_database.dart';
 import '../db/daos/offline_actions_dao.dart';
 import '../../features/interaction/data/repositories/interaction_repository.dart';
 import '../../features/job/data/repositories/job_repository.dart';
-import '../../features/onboarding/data/repositories/onboarding_repository.dart';
+import '../../features/profile/data/repositories/profile_repository.dart';
 import '../../features/feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
@@ -17,13 +17,13 @@ class SyncManager {
     required OfflineActionsDao offlineActionsDao,
     required InteractionRepository interactionRepo,
     required JobRepository jobRepo,
-    required OnboardingRepository onboardingRepo,
+    required ProfileRepository profileRepo,
     required FeedRepository feedRepo,
     Connectivity? connectivity,
   }) : _offlineActionsDao = offlineActionsDao,
        _interactionRepo = interactionRepo,
        _jobRepo = jobRepo,
-       _onboardingRepo = onboardingRepo,
+       _profileRepo = profileRepo,
        _feedRepo = feedRepo,
        _connectivity = connectivity ?? Connectivity() {
     _init();
@@ -32,7 +32,7 @@ class SyncManager {
   final OfflineActionsDao _offlineActionsDao;
   final InteractionRepository _interactionRepo;
   final JobRepository _jobRepo;
-  final OnboardingRepository _onboardingRepo;
+  final ProfileRepository _profileRepo;
   final FeedRepository _feedRepo;
   final Connectivity _connectivity;
   StreamSubscription? _subscription;
@@ -160,12 +160,12 @@ class SyncManager {
           );
           return res.isSuccess;
         case 'follow':
-          final res = await _onboardingRepo.followUser(
+          final res = await _profileRepo.followUser(
             action.videoId,
           ); // videoId is creatorId here
           return res.isSuccess;
         case 'unfollow':
-          final res = await _onboardingRepo.unfollowUser(action.videoId);
+          final res = await _profileRepo.unfollowUser(action.videoId);
           return res.isSuccess;
         case 'like_comment':
           final payload = jsonDecode(action.payload ?? '{}');
@@ -207,13 +207,13 @@ final syncManagerProvider = Provider<SyncManager>((ref) {
   final dao = ref.watch(appDatabaseProvider).offlineActionsDao;
   final interactionRepo = ref.watch(interactionRepositoryProvider);
   final jobRepo = ref.watch(jobRepositoryProvider);
-  final onboardingRepo = ref.watch(onboardingRepositoryProvider);
+  final profileRepo = ref.watch(profileRepositoryProvider);
   final feedRepo = ref.watch(feedRepositoryProvider);
   final manager = SyncManager(
     offlineActionsDao: dao,
     interactionRepo: interactionRepo,
     jobRepo: jobRepo,
-    onboardingRepo: onboardingRepo,
+    profileRepo: profileRepo,
     feedRepo: feedRepo,
   );
   ref.onDispose(() => manager.dispose());

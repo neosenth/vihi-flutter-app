@@ -10,7 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../onboarding/data/repositories/onboarding_repository.dart';
+import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
@@ -222,7 +222,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
 
     // Follow or Follow back -> call follow API, then update state and refresh data
     setState(() => _loadingIds.add(item.userId));
-    final repo = ref.read(onboardingRepositoryProvider);
+    final repo = ref.read(profileRepositoryProvider);
     final result = await repo.followUser(item.userId);
     if (!mounted) return;
     setState(() => _loadingIds.remove(item.userId));
@@ -244,7 +244,7 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
       avatarUrl: item.avatarUrl,
       isFollowing: isFollowing,
       onRemove: () async {
-        final repo = ref.read(onboardingRepositoryProvider);
+        final repo = ref.read(profileRepositoryProvider);
         final result = await repo.unfollowUser(item.userId);
         if (!mounted) return;
         if (result.isSuccess) {
