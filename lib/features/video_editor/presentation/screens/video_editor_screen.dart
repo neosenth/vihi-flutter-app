@@ -8,8 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/util/user_facing_error.dart';
+import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_callbacks.dart';
 import '../../domain/video_editor_composition.dart';
@@ -26,6 +28,7 @@ import '../widgets/video_editor_tools_bar.dart'
     show VideoEditorEditAction, VideoEditorToolsBar;
 import '../../../../core/router/app_router.dart';
 import 'reorder_segments_screen.dart';
+import '../utils/composition_thumbnails.dart';
 
 /// Reusable video editor screen. Takes [config] and [callbacks]; no dependency on create_post or routes.
 class VideoEditorScreen extends ConsumerStatefulWidget {
@@ -63,6 +66,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _hasExpandedOnce = false;
   late final AnimationController _snapController;
   Animation<double>? _snapAnimation;
+  String? _filterPreviewThumbnailPath;
+  List<String> _timelineThumbPaths = [];
 
   /// When true, tools bar shows edit row (Back, Delete, Reorder, Crop, Split, Replace).
   bool _isEditToolsExpanded = false;
@@ -88,6 +93,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   bool _exitFlowActive = false;
   bool _intentionalExitInProgress = false;
   Object? _activeExportSessionToken;
+  bool _isAudioSyncing = false;
+
+  final Map<String, AudioPlayer> _audioPlayers = {};
+  AudioPlayer? _musicPlayer;
+  AudioPlayer? _voiceoverPlayer;
+  DateTime _lastAudioSyncTime = DateTime.now();
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
@@ -154,6 +165,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _activePlaybackSegmentId = segment.id;
       }
       _currentPosition.value = controller.value.position;
+      _syncAudioPositions(ref.read(videoEditorProvider));
       setState(() {});
     } catch (_) {
       if (mounted) setState(() {});
@@ -194,6 +206,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         ? Duration.zero
         : (abs > comp.totalDuration ? comp.totalDuration : abs);
     _currentPosition.value = clampedAbs;
+    _syncAudioPositions(comp);
     final trimEnd = segment.trimEnd;
     if (trimEnd > Duration.zero &&
         local >= trimEnd &&
@@ -216,6 +229,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _timelineDragSeekTimer = null;
     _controller = null;
     _currentPosition.dispose();
+    _disposeAudioPlayers();
+    if (_filterPreviewThumbnailPath != null) {
+      try {
+        File(_filterPreviewThumbnailPath!).deleteSync();
+      } catch (_) {}
+    }
     super.dispose();
   }
 
@@ -285,10 +304,21 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         ref.read(videoEditorProvider.notifier).setMusicPath(path);
         setState(() {});
       },
-      onVoiceoverRecorded: (path) {
+      onVoiceoverRecorded: (path, duration) {
         if (!mounted) return;
         _pendingVoiceoverPath = path;
-        ref.read(videoEditorProvider.notifier).setVoiceoverPath(path);
+        final notifier = ref.read(videoEditorProvider.notifier);
+        notifier.setVoiceoverPath(path);
+        if (path != null && duration != null) {
+          notifier.addAudioTrack(AudioTrack(
+            id: 'vo_${DateTime.now().microsecondsSinceEpoch}',
+            path: path,
+            startTime: _currentPosition.value,
+            endTime: _currentPosition.value + duration,
+            type: AudioTrackType.voiceover,
+            label: 'Voiceover',
+          ));
+        }
         setState(() {});
       },
     );
@@ -634,6 +664,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       if (segment == null) return;
       if (c.value.isPlaying) {
         await c.pause();
+        _pauseAudio();
       } else {
         final timelineEnd = comp.totalDuration;
         if (_currentPosition.value >= timelineEnd &&
@@ -644,7 +675,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           await c.seekTo(segment.trimStart);
           _currentPosition.value = _segmentTimelineStart(comp, segment.id);
         }
+        await _syncAudioPositions(comp);
         await c.play();
+        _playAudio(comp);
       }
       if (mounted) setState(() {});
     } finally {
@@ -667,6 +700,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     final mapped = comp.mapAbsoluteToSegmentTime(clamped);
     if (mapped == null) return;
     _currentPosition.value = clamped;
+    _syncAudioPositions(comp);
     final activeId = _activePlaybackSegmentId;
     final shouldAutoplay = _controller?.value.isPlaying ?? false;
     if (activeId == mapped.segment.id &&
@@ -1068,6 +1102,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   @override
   Widget build(BuildContext context) {
     final composition = ref.watch(videoEditorProvider);
+    ref.listen(videoEditorProvider, (prev, next) {
+      _syncAudioPositions(next);
+    });
 
     // If controller was disposed (e.g. for export) and we are back on this screen, re-init.
     if (_controller == null &&
@@ -1735,6 +1772,15 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                           onUserScrollStart:
                                               _onTimelineScrollStart,
                                           onUserScrollEnd: _onTimelineScrollEnd,
+                                          onThumbnailsGenerated: (paths) {
+                                            _timelineThumbPaths = paths;
+                                            if (_filterPreviewThumbnailPath ==
+                                                    null &&
+                                                paths.isNotEmpty) {
+                                              _filterPreviewThumbnailPath =
+                                                  paths.first;
+                                            }
+                                          },
                                         ),
                                       ),
                                     ],
@@ -1869,7 +1915,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     );
   }
 
-  void _onToolTap(VideoEditorTool tool) {
+  void _onToolTap(VideoEditorTool tool) async {
     final notifier = ref.read(videoEditorProvider.notifier);
     switch (tool) {
       case VideoEditorTool.edit:
@@ -1923,9 +1969,32 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       case VideoEditorTool.filters:
         _collapseToPreviewMode();
         setState(() => _isOverlayActive = true);
+
+        // Try to reuse timeline thumbnails if available
+        if (_filterPreviewThumbnailPath == null &&
+            _timelineThumbPaths.isNotEmpty) {
+          _filterPreviewThumbnailPath = _timelineThumbPaths.first;
+        }
+
+        // Generate a preview thumbnail only if none exist in timeline yet
+        if (_filterPreviewThumbnailPath == null) {
+          try {
+            final comp = ref.read(videoEditorProvider);
+            final thumbs =
+                await getThumbnailsFromComposition(context, comp, count: 1);
+            if (mounted && thumbs.isNotEmpty) {
+              _filterPreviewThumbnailPath = thumbs.first.path;
+            }
+          } catch (_) {
+            // fallback to grey boxes if generation fails
+          }
+        }
+
+        if (!mounted) return;
         showFiltersSheet(
           context,
           currentFilterId: ref.read(videoEditorProvider).filterId,
+          thumbnailPath: _filterPreviewThumbnailPath,
           onFilterSelected: (id) => notifier.setFilterId(id),
         ).then((_) {
           if (mounted) setState(() => _isOverlayActive = false);
@@ -1949,16 +2018,31 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         });
         break;
 
+      /*
       case VideoEditorTool.audio:
         pickAudioFile(
           context,
           onMusicSelected: (path) => notifier.setMusicPath(path),
         );
         break;
+      */
       case VideoEditorTool.voice:
+        final startPos = _currentPosition.value;
         showVoiceRecordSheet(
           context,
-          onVoiceoverRecorded: (path) => notifier.setVoiceoverPath(path),
+          onVoiceoverRecorded: (path, duration) {
+            if (path != null && duration != null) {
+              notifier.setVoiceoverPath(path);
+              notifier.addAudioTrack(AudioTrack(
+                id: 'vo_${DateTime.now().microsecondsSinceEpoch}',
+                path: path,
+                startTime: startPos,
+                endTime: startPos + duration,
+                type: AudioTrackType.voiceover,
+                label: 'Voiceover',
+              ));
+            }
+          },
         );
         break;
       case VideoEditorTool.adj:
@@ -1974,6 +2058,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           onAdjCancelled: (b, c) => notifier.setAdj(brightness: b, contrast: c),
         );
         break;
+      /*
       case VideoEditorTool.links:
       case VideoEditorTool.captions:
         if (mounted) {
@@ -1982,6 +2067,137 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           ).showSnackBar(const SnackBar(content: Text('Coming soon')));
         }
         break;
+      */
+      default:
+        break;
     }
+  }
+
+  Future<void> _syncAudioPositions(VideoEditorComposition comp) async {
+    if (_isAudioSyncing) return;
+
+    final pos = _currentPosition.value;
+    final isPlaying = _controller?.value.isPlaying ?? false;
+
+    // Throttle sync during active playback to 10Hz to save CPU/Disk IO
+    if (isPlaying) {
+      final now = DateTime.now();
+      if (now.difference(_lastAudioSyncTime).inMilliseconds < 100) return;
+      _lastAudioSyncTime = now;
+    }
+
+    _isAudioSyncing = true;
+    try {
+
+      _controller?.setVolume(comp.muteOriginal ? 0.0 : 1.0);
+
+      // 1. Legacy musicPath
+    if (comp.musicPath != null) {
+      if (_musicPlayer == null) {
+        _musicPlayer = AudioPlayer();
+        await _musicPlayer!.setFilePath(comp.musicPath!);
+        await _musicPlayer!.setLoopMode(LoopMode.one);
+      }
+      _musicPlayer!.setVolume(comp.muteMusic ? 0 : 1.0);
+      // Only seek if we are far out of sync (more than 250ms) or if we are not playing
+      final currentAudioPos = _musicPlayer!.position;
+      final diff = (currentAudioPos - pos).inMilliseconds.abs();
+      if (!isPlaying || diff > 250) {
+        await _musicPlayer!.seek(pos);
+      }
+    } else if (_musicPlayer != null) {
+      final p = _musicPlayer!;
+      _musicPlayer = null;
+      await p.stop();
+      await p.dispose();
+    }
+
+    // 2. Legacy voiceoverPath
+    if (comp.voiceoverPath != null) {
+      if (_voiceoverPlayer == null) {
+        _voiceoverPlayer = AudioPlayer();
+        await _voiceoverPlayer!.setFilePath(comp.voiceoverPath!);
+      }
+      _voiceoverPlayer!.setVolume(comp.muteVoiceover ? 0 : 1.0);
+      final currentAudioPos = _voiceoverPlayer!.position;
+      final diff = (currentAudioPos - pos).inMilliseconds.abs();
+      if (!isPlaying || diff > 250) {
+        await _voiceoverPlayer!.seek(pos);
+      }
+    } else if (_voiceoverPlayer != null) {
+      final p = _voiceoverPlayer!;
+      _voiceoverPlayer = null;
+      await p.stop();
+      await p.dispose();
+    }
+
+    // 3. AudioTracks
+    final activeIds = comp.audioTracks.map((t) => t.id).toSet();
+    _audioPlayers.removeWhere((id, player) {
+      if (!activeIds.contains(id)) {
+        player.dispose();
+        return true;
+      }
+      return false;
+    });
+
+    for (final track in comp.audioTracks) {
+      var p = _audioPlayers[track.id];
+      if (p == null) {
+        p = AudioPlayer();
+        await p.setFilePath(track.path);
+        _audioPlayers[track.id] = p;
+      }
+      p.setVolume(track.muted ? 0 : 1.0);
+      if (pos >= track.startTime && pos < track.endTime) {
+        final trackLocalPos = pos - track.startTime;
+        final currentAudioPos = p.position;
+        final diff = (currentAudioPos - trackLocalPos).inMilliseconds.abs();
+        if (!isPlaying || diff > 250) {
+          await p.seek(trackLocalPos);
+        }
+        if (isPlaying && !track.muted && !p.playing) {
+          p.play();
+        }
+      } else {
+        if (p.playing) p.pause();
+        await p.seek(Duration.zero);
+      }
+    }
+    } finally {
+      _isAudioSyncing = false;
+    }
+  }
+
+  void _playAudio(VideoEditorComposition comp) {
+    final pos = _currentPosition.value;
+    if (comp.musicPath != null && !comp.muteMusic) {
+      _musicPlayer?.play();
+    }
+    if (comp.voiceoverPath != null && !comp.muteVoiceover) {
+      _voiceoverPlayer?.play();
+    }
+    for (final track in comp.audioTracks) {
+      if (pos >= track.startTime && pos < track.endTime && !track.muted) {
+        _audioPlayers[track.id]?.play();
+      }
+    }
+  }
+
+  void _pauseAudio() {
+    _musicPlayer?.pause();
+    _voiceoverPlayer?.pause();
+    for (final p in _audioPlayers.values) {
+      p.pause();
+    }
+  }
+
+  void _disposeAudioPlayers() {
+    _musicPlayer?.dispose();
+    _voiceoverPlayer?.dispose();
+    for (final p in _audioPlayers.values) {
+      p.dispose();
+    }
+    _audioPlayers.clear();
   }
 }

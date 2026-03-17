@@ -508,8 +508,11 @@ class _BidTile extends StatelessWidget {
                     ),
                   ],
                   if (isAccepted)
-                    FilledButton(onPressed: onHire, child: Text(context.l10n.jobDetailsHire)),
-                  if (isHired && onChat != null)
+                    FilledButton(
+                      onPressed: onHire,
+                      child: Text(context.l10n.jobDetailsHire),
+                    ),
+                  if ((isAccepted || isHired) && onChat != null)
                     FilledButton.icon(
                       onPressed: onChat,
                       icon: const Icon(Iconsax.message_text_1_copy, size: 18),

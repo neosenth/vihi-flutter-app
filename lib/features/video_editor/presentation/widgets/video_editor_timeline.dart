@@ -65,7 +65,10 @@ class VideoEditorTimeline extends StatefulWidget {
     this.isVideoTrackSelected = false,
     this.onUserScrollStart,
     this.onUserScrollEnd,
+    this.onThumbnailsGenerated,
   });
+
+  final void Function(List<String> thumbPaths)? onThumbnailsGenerated;
 
   @override
   State<VideoEditorTimeline> createState() => _VideoEditorTimelineState();
@@ -297,6 +300,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       if (allCached) {
         if (id != _generationId || !mounted) return;
         setState(() => _thumbLoading = false);
+        widget.onThumbnailsGenerated?.call(_thumbPaths.whereType<String>().toList());
         return;
       }
 
@@ -336,6 +340,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       await Future.wait(futures);
       if (id != _generationId || !mounted) return;
       setState(() => _thumbLoading = false);
+      widget.onThumbnailsGenerated?.call(_thumbPaths.whereType<String>().toList());
     } catch (_) {
       if (id != _generationId || !mounted) return;
       setState(() {
