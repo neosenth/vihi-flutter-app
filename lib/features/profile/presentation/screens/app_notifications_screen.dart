@@ -88,11 +88,7 @@ class _AppNotificationsScreenState
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger != null) {
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            result.error ?? 'Failed to update preferences',
-          ),
-        ),
+        SnackBar(content: Text(result.error ?? 'Failed to update preferences')),
       );
     }
   }
@@ -170,9 +166,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _newJobPostings = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _newJobPostings = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -181,9 +177,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _bidStatusUpdates = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _bidStatusUpdates = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                 ],
               ),
@@ -198,9 +194,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _directMessages = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _directMessages = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -209,9 +205,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _comments = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _comments = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -220,9 +216,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _mentions = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _mentions = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                 ],
               ),
@@ -237,9 +233,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _personalizedOffers = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _personalizedOffers = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
@@ -248,9 +244,9 @@ class _AppNotificationsScreenState
                     onChanged: _pauseAll
                         ? null
                         : (v) => setState(() {
-                              _newsletter = v;
-                              _saveNotificationPreferences();
-                            }),
+                            _newsletter = v;
+                            _saveNotificationPreferences();
+                          }),
                   ),
                 ],
               ),
@@ -317,7 +313,7 @@ class _AppNotificationsScreenState
                 onChanged: (v) {
                   setState(() => _pauseAll = v);
                 },
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
@@ -327,10 +323,7 @@ class _AppNotificationsScreenState
     );
   }
 
-  Widget _buildCard({
-    required List<Widget> children,
-    EdgeInsets? padding,
-  }) {
+  Widget _buildCard({required List<Widget> children, EdgeInsets? padding}) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -344,15 +337,13 @@ class _AppNotificationsScreenState
           ),
         ],
       ),
-      padding: padding ??
+      padding:
+          padding ??
           EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
           ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -365,8 +356,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
       child: Text(
         title,
         style: const TextStyle(
@@ -387,11 +377,7 @@ class _SectionDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 24),
-      child: Divider(
-        color: Color(0xFFCAC4D0),
-        thickness: 1,
-        height: 1,
-      ),
+      child: Divider(color: Color(0xFFCAC4D0), thickness: 1, height: 1),
     );
   }
 }
@@ -450,7 +436,7 @@ class _NotificationRow extends StatelessWidget {
             child: Switch(
               value: value && !disabled,
               onChanged: disabled ? null : onChanged,
-              activeColor: AppColors.primary,
+              activeThumbColor: AppColors.primary,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),

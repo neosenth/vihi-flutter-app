@@ -15,7 +15,6 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 import '../providers/viewer_profile_provider.dart';
-import '../../../../app.dart';
 
 class BidHistoryScreen extends ConsumerStatefulWidget {
   const BidHistoryScreen({super.key});
@@ -80,7 +79,9 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF7A51).withValues(alpha: 0.2),
+                              color: const Color(
+                                0xFFFF7A51,
+                              ).withValues(alpha: 0.2),
                               blurRadius: 15,
                               offset: const Offset(0, 8),
                             ),
@@ -231,7 +232,9 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
         child: _BidDetailsDialog(
           bid: bid,
           job: job,
-          onChat: bid.conversationId.isNotEmpty ? () => _openChat(bid, job) : null,
+          onChat: bid.conversationId.isNotEmpty
+              ? () => _openChat(bid, job)
+              : null,
         ),
       ),
     );
@@ -239,17 +242,15 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
 
   void _openChat(jobv1.Bid bid, jobv1.Job? job) {
     final posterAsync = ref.read(viewerProfileProvider(job?.posterId ?? ''));
-    final poster = posterAsync.maybeWhen(
-      data: (p) => p,
-      orElse: () => null,
-    );
+    final poster = posterAsync.maybeWhen(data: (p) => p, orElse: () => null);
 
     context.push(
       AppRoutes.chat,
       extra: {
         'conversationId': bid.conversationId,
         'otherUserId': job?.posterId,
-        'userName': poster?.displayName ?? (job?.poster.displayName ?? 'Employer'),
+        'userName':
+            poster?.displayName ?? (job?.poster.displayName ?? 'Employer'),
         'userAvatar': poster?.avatarUrl ?? job?.poster.avatarUrl,
         'jobId': bid.jobId,
       },
@@ -285,7 +286,11 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
         leading: Padding(
           padding: const EdgeInsets.only(left: 8),
           child: IconButton(
-            icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black, size: 22),
+            icon: const Icon(
+              Iconsax.arrow_left_2_copy,
+              color: Colors.black,
+              size: 22,
+            ),
             onPressed: () => context.pop(),
           ),
         ),
@@ -310,7 +315,9 @@ class _BidHistoryScreenState extends ConsumerState<BidHistoryScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFF3ED),
                   borderRadius: BorderRadius.circular(100),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                  ),
                 ),
                 child: Text(
                   quotaLabel,
@@ -532,7 +539,7 @@ class _FilterPill extends StatelessWidget {
                     color: AppColors.primary.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
-                  )
+                  ),
                 ]
               : null,
           border: Border.all(
@@ -649,10 +656,7 @@ class _BidCard extends ConsumerWidget {
                       fit: StackFit.expand,
                       children: [
                         if (thumbnailUrl != null)
-                          VihiImage(
-                            url: thumbnailUrl,
-                            fit: BoxFit.cover,
-                          )
+                          VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
                         else
                           Container(color: const Color(0xFFE9ECEF)),
                         Center(
@@ -755,7 +759,10 @@ class _BidCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 7),
-          Divider(height: 1, color: const Color(0xFFE0E0E0).withValues(alpha: 0.6)),
+          Divider(
+            height: 1,
+            color: const Color(0xFFE0E0E0).withValues(alpha: 0.6),
+          ),
           const SizedBox(height: 7),
           Row(
             children: [
@@ -896,11 +903,7 @@ class _StatusUi {
 }
 
 class _BidDetailsDialog extends ConsumerWidget {
-  const _BidDetailsDialog({
-    required this.bid,
-    required this.job,
-    this.onChat,
-  });
+  const _BidDetailsDialog({required this.bid, required this.job, this.onChat});
 
   final jobv1.Bid bid;
   final jobv1.Job? job;
@@ -924,12 +927,9 @@ class _BidDetailsDialog extends ConsumerWidget {
     final relative = _relativeTime(context, createdAt);
     final locale = Localizations.localeOf(context).toString();
     final dateStr = DateFormat.yMMMd(locale).format(createdAt);
-    
+
     final posterAsync = ref.watch(viewerProfileProvider(job!.posterId));
-    final poster = posterAsync.maybeWhen(
-      data: (p) => p,
-      orElse: () => null,
-    );
+    final poster = posterAsync.maybeWhen(data: (p) => p, orElse: () => null);
 
     final ratingDouble = double.tryParse(poster?.rating ?? '0') ?? 0.0;
 
@@ -1008,10 +1008,12 @@ class _BidDetailsDialog extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                
+
                 // Poster Profile
                 GestureDetector(
-                  onTap: () => context.push(AppRoutes.viewProfileWithUser(job!.posterId)),
+                  onTap: () => context.push(
+                    AppRoutes.viewProfileWithUser(job!.posterId),
+                  ),
                   behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
@@ -1024,11 +1026,14 @@ class _BidDetailsDialog extends ConsumerWidget {
                           fit: BoxFit.cover,
                           errorWidget: (context, url, error) => Container(
                             color: const Color(0xFFDFE2E8),
-                            child: const Icon(Iconsax.user_copy, color: Color(0xFFADB5BD)),
+                            child: const Icon(
+                              Iconsax.user_copy,
+                              color: Color(0xFFADB5BD),
+                            ),
                           ),
                         ),
                       ),
-                     const SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1060,7 +1065,10 @@ class _BidDetailsDialog extends ConsumerWidget {
                       ),
                       if (poster != null && ratingDouble > 0)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFEF9F0),
                             borderRadius: BorderRadius.circular(100),
@@ -1069,7 +1077,11 @@ class _BidDetailsDialog extends ConsumerWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded, color: Color(0xFFF2994A), size: 18),
+                              const Icon(
+                                Icons.star_rounded,
+                                color: Color(0xFFF2994A),
+                                size: 18,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 ratingDouble.toStringAsFixed(1),
@@ -1085,13 +1097,16 @@ class _BidDetailsDialog extends ConsumerWidget {
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Bid Amount Highlights
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 13,
+                    horizontal: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF8F2),
                     borderRadius: BorderRadius.circular(25),
@@ -1126,13 +1141,17 @@ class _BidDetailsDialog extends ConsumerWidget {
                     ],
                   ),
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Date and Relative Time
                 Row(
                   children: [
-                    const Icon(Iconsax.calendar_copy, size: 20, color: Color(0xFF6C757D)),
+                    const Icon(
+                      Iconsax.calendar_copy,
+                      size: 20,
+                      color: Color(0xFF6C757D),
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       dateStr,
@@ -1143,7 +1162,11 @@ class _BidDetailsDialog extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 20),
-                    const Icon(Iconsax.clock_copy, size: 20, color: Color(0xFF6C757D)),
+                    const Icon(
+                      Iconsax.clock_copy,
+                      size: 20,
+                      color: Color(0xFF6C757D),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -1157,9 +1180,9 @@ class _BidDetailsDialog extends ConsumerWidget {
                     ),
                   ],
                 ),
-                
+
                 const SizedBox(height: 20),
-                
+
                 // Job Description Container
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1175,8 +1198,8 @@ class _BidDetailsDialog extends ConsumerWidget {
                         onTap: videoId.isEmpty
                             ? null
                             : () => context.push(
-                                  AppRoutes.chatSharedVideoFeedWith(videoId),
-                                ),
+                                AppRoutes.chatSharedVideoFeedWith(videoId),
+                              ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
                           child: Container(
@@ -1195,12 +1218,18 @@ class _BidDetailsDialog extends ConsumerWidget {
                                     fit: BoxFit.cover,
                                   )
                                 else
-                                  const Icon(Icons.video_library_outlined, size: 24, color: Color(0xFFADB5BD)),
+                                  const Icon(
+                                    Icons.video_library_outlined,
+                                    size: 24,
+                                    color: Color(0xFFADB5BD),
+                                  ),
                                 Center(
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.3),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -1222,7 +1251,8 @@ class _BidDetailsDialog extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              context.l10n.bidDetailsJobDescription.toUpperCase(),
+                              context.l10n.bidDetailsJobDescription
+                                  .toUpperCase(),
                               style: const TextStyle(
                                 fontFamily: AppTypography.bodyFontFamily,
                                 fontSize: 13,
@@ -1233,7 +1263,9 @@ class _BidDetailsDialog extends ConsumerWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              job!.description.isNotEmpty ? job!.description : 'No description provided.',
+                              job!.description.isNotEmpty
+                                  ? job!.description
+                                  : 'No description provided.',
                               style: const TextStyle(
                                 fontFamily: AppTypography.bodyFontFamily,
                                 fontSize: 14,
@@ -1262,7 +1294,11 @@ class _BidDetailsDialog extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 20, color: Color(0xFF6C757D)),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 20,
+                          color: Color(0xFF6C757D),
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
@@ -1316,7 +1352,11 @@ class _BidDetailsDialog extends ConsumerWidget {
             right: 4,
             child: IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Iconsax.close_circle, color: Color(0xFF1A1A1A), size: 24),
+              icon: const Icon(
+                Iconsax.close_circle,
+                color: Color(0xFF1A1A1A),
+                size: 24,
+              ),
             ),
           ),
         ],

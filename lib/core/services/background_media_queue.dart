@@ -335,6 +335,7 @@ class BackgroundMediaQueue {
           : file.openRead();
 
       int bytesSent = 0;
+      int lastReportedProgress = -1;
       final progressStream = stream.transform(
         StreamTransformer<List<int>, List<int>>.fromHandlers(
           handleData: (data, sink) {
@@ -342,6 +343,13 @@ class BackgroundMediaQueue {
             bytesSent += data.length;
             final p = length > 0 ? bytesSent / length : 0.0;
             task.progress = p.clamp(0.0, 1.0);
+            
+            final intProgress = (task.progress * 100).toInt();
+            if (intProgress != lastReportedProgress) {
+              lastReportedProgress = intProgress;
+              _updateProgress('uploading', task.progress);
+            }
+            
             _emit(task);
           },
         ),
@@ -394,8 +402,16 @@ class BackgroundMediaQueue {
     _updatePhase('compressing');
 
     try {
+      int lastReportedProgress = -1;
       final result = await task.execute((progress) {
         task.progress = progress.clamp(0.0, 1.0);
+        
+        final intProgress = (task.progress * 100).toInt();
+        if (intProgress != lastReportedProgress && intProgress % 2 == 0) {
+          lastReportedProgress = intProgress;
+          _updateProgress('compressing', task.progress);
+        }
+        
         _emit(task);
       });
 
@@ -487,6 +503,15 @@ class BackgroundMediaQueue {
   void _updatePhase(String phase) {
     try {
       _channel.invokeMethod('updatePhase', {'phase': phase});
+    } catch (_) {}
+  }
+
+  void _updateProgress(String phase, double progress) {
+    try {
+      _channel.invokeMethod('updateProgress', {
+        'phase': phase,
+        'progress': (progress * 100).toInt(),
+      });
     } catch (_) {}
   }
 }

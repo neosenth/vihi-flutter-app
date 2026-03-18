@@ -445,7 +445,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
                   ),
-                  value: _selectedGender != null &&
+                  initialValue:
+                      _selectedGender != null &&
                           _selectedGender != Gender.GENDER_UNSPECIFIED
                       ? _selectedGender
                       : null,
@@ -454,19 +455,22 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     labelText: context.l10n.gender,
                     prefixIcon: const Icon(Iconsax.user_copy),
                   ),
-                  items: const [
-                    Gender.GENDER_MALE,
-                    Gender.GENDER_FEMALE,
-                    Gender.GENDER_OTHER,
-                  ].map(
-                    (g) => DropdownMenuItem<Gender>(
-                      value: g,
-                      child: Text(
-                        _genderLabel(context, g),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ).toList(),
+                  items:
+                      const [
+                            Gender.GENDER_MALE,
+                            Gender.GENDER_FEMALE,
+                            Gender.GENDER_OTHER,
+                          ]
+                          .map(
+                            (g) => DropdownMenuItem<Gender>(
+                              value: g,
+                              child: Text(
+                                _genderLabel(context, g),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
                   onChanged: (v) {
                     FocusScope.of(context).unfocus();
                     setState(() => _selectedGender = v);

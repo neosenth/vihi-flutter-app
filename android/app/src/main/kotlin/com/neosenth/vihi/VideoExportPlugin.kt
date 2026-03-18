@@ -64,15 +64,8 @@ class VideoExportPlugin(
     }
 
     private fun updateForegroundServicePhase(phase: String) {
-        val intent = Intent(appContext, MediaProcessingForegroundService::class.java).apply {
-            putExtra(MediaProcessingForegroundService.EXTRA_PHASE, phase)
-        }
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                appContext.startForegroundService(intent)
-            } else {
-                appContext.startService(intent)
-            }
+            MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, phase)
         } catch (t: Throwable) {
             android.util.Log.e("VideoExportPlugin", "Failed to update foreground service phase", t)
         }
@@ -181,6 +174,14 @@ class VideoExportPlugin(
                     }
                     res.success(true)
                 }
+                "updateProgress" -> {
+                    val phase = call.argument<String>("phase") ?: "ai_processing"
+                    val progress = call.argument<Int>("progress") ?: -1
+                    if (mediaProcessingWakeLockCount.get() > 0 || activeExportCount.get() > 0) {
+                        mainHandler.post { MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, phase, progress) }
+                    }
+                    res.success(true)
+                }
                 else -> res.notImplemented()
             }
         }
@@ -269,7 +270,27 @@ class VideoExportPlugin(
                 val sessionId = java.util.UUID.randomUUID().toString()
                 currentSessionId = sessionId
                 cancelled.set(false)
-                val sink = progressSink
+                val originalSink = progressSink
+                val sink = object : EventChannel.EventSink {
+                    override fun success(event: Any?) {
+                        if (event is Map<*, *>) {
+                            val p = (event["progress"] as? Number)?.toDouble()
+                            if (p != null) {
+                                val intProgress = (p * 100).toInt()
+                                mainHandler.post { 
+                                    MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, "exporting", intProgress)
+                                }
+                            }
+                        }
+                        originalSink?.success(event)
+                    }
+                    override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {
+                        originalSink?.error(errorCode, errorMessage, errorDetails)
+                    }
+                    override fun endOfStream() {
+                        originalSink?.endOfStream()
+                    }
+                }
                 acquireForegroundService()
                 executor.execute {
                     val profile = ExportProfile.fromRaw(exportProfileRaw)

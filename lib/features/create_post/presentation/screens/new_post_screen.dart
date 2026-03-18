@@ -389,7 +389,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       data.estimatedDuration,
       _estimatedDurationController,
     );
-    
+
     if (!_editedFields.contains('urgency')) {
       final normalized = _normalizeUrgency(data.urgency);
       if (normalized.isNotEmpty) {
@@ -520,8 +520,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<void> _searchHashtags(String query) async {
-    final result =
-        await ref.read(searchRepositoryProvider).search(query: query);
+    final result = await ref
+        .read(searchRepositoryProvider)
+        .search(query: query);
     if (result.isSuccess && mounted) {
       final hashtagResults = (result.data ?? [])
           .whereType<DiscoverResultHashtag>()
@@ -542,8 +543,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<void> _searchUsers(String query) async {
-    final result =
-        await ref.read(profileRepositoryProvider).searchUsers(query);
+    final result = await ref.read(profileRepositoryProvider).searchUsers(query);
     if (result.isSuccess && mounted) {
       setState(() {
         _mentionSuggestions = result.data?.users ?? [];
@@ -623,26 +623,32 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           itemCount: _mentionSuggestions.length,
                           itemBuilder: (context, index) {
                             final user = _mentionSuggestions[index];
-                            final name =
-                                [user.firstName, user.lastName].join(' ');
+                            final name = [
+                              user.firstName,
+                              user.lastName,
+                            ].join(' ');
                             return ListTile(
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 24),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
                               leading: CircleAvatar(
-                                backgroundColor:
-                                    AppColors.primary.withValues(alpha: 0.1),
+                                backgroundColor: AppColors.primary.withValues(
+                                  alpha: 0.1,
+                                ),
                                 child: Text(
                                   user.username.isNotEmpty
                                       ? user.username[0].toUpperCase()
                                       : '?',
                                   style: const TextStyle(
-                                      color: AppColors.primary),
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                               ),
                               title: Text(
                                 user.username,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.bold),
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               subtitle: Text(name),
                               onTap: () => _insertMention(user),
@@ -664,7 +670,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _overlayEntry?.remove();
     _overlayEntry = null;
   }
-
 
   void _insertMention(PublicUser user) {
     final text = _descriptionController.text;
@@ -1074,8 +1079,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           fit: BoxFit.cover,
                                         )
                                       else if (isDescriptionFirst &&
-                                          draft.selectedThumbnailFile !=
-                                              null &&
+                                          draft.selectedThumbnailFile != null &&
                                           draft.selectedThumbnailFile!
                                               .existsSync())
                                         Image.file(
@@ -1083,8 +1087,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           fit: BoxFit.cover,
                                         )
                                       else if (isDescriptionFirst &&
-                                          draft.previewThumbnailFile !=
-                                              null &&
+                                          draft.previewThumbnailFile != null &&
                                           draft.previewThumbnailFile!
                                               .existsSync())
                                         Image.file(
@@ -1092,10 +1095,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           fit: BoxFit.cover,
                                         )
                                       else if (widget.video != null &&
-                                          widget
-                                              .video!
-                                              .thumbnailUrl
-                                              .isNotEmpty)
+                                          widget.video!.thumbnailUrl.isNotEmpty)
                                         VihiImage(
                                           url: widget.video!.thumbnailUrl,
                                           fit: BoxFit.cover,
@@ -1115,8 +1115,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                             color: Colors.black54,
                                             child: Center(
                                               child: Column(
-                                                mainAxisSize:
-                                                    MainAxisSize.min,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   const SizedBox(
                                                     width: 40,
@@ -1166,8 +1165,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           ),
                                           decoration: BoxDecoration(
                                             color: Colors.white,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
                                           ),
                                           child: const Row(
                                             mainAxisSize: MainAxisSize.min,
@@ -1198,11 +1198,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                         child: GestureDetector(
                                           onTap: _editVideoWithConfirmation,
                                           child: Container(
-                                            padding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 12,
-                                                  vertical: 4,
-                                                ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 4,
+                                            ),
                                             decoration: BoxDecoration(
                                               color: Colors.white,
                                               borderRadius:
@@ -1239,7 +1238,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         );
                       },
                     ),
-
 
                     // Change cover: enabled when we have pre-export thumbnails or export ready
                     if (isDescriptionFirst)
@@ -1353,11 +1351,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           height: 120, // Give it a fixed height or constraint
                           child: RawScrollbar(
                             controller: _descriptionScrollController,
-                            thumbColor: AppColors.textSecondary.withOpacity(0.3),
+                            thumbColor: AppColors.textSecondary.withValues(
+                              alpha: 0.3,
+                            ),
                             thickness: 4,
                             radius: const Radius.circular(2),
-                            thumbVisibility:
-                                false, // Show only when scrolling
+                            thumbVisibility: false, // Show only when scrolling
                             child: VihiTextField(
                               controller: _descriptionController,
                               focusNode: _descriptionFocusNode,
@@ -1370,8 +1369,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 filled: false,
-                                contentPadding:
-                                    EdgeInsets.symmetric(vertical: 8),
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
                                 alignLabelWithHint: true,
                               ),
                             ),
@@ -1380,7 +1380,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       ),
                     ),
 
-                    if (_tagsController.text.isNotEmpty || _tagsFocusNode.hasFocus) ...[
+                    if (_tagsController.text.isNotEmpty ||
+                        _tagsFocusNode.hasFocus) ...[
                       CompositedTransformTarget(
                         link: _hashtagLayerLink,
                         child: VihiTextField(
@@ -1406,9 +1407,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       const SizedBox(height: 4),
                     ],
 
-                     const SizedBox(height: 8),
-                     const Divider(height: 1, color: Color(0xFFF5F5F5)),
-                     const SizedBox(height: 24),
+                    const SizedBox(height: 8),
+                    const Divider(height: 1, color: Color(0xFFF5F5F5)),
+                    const SizedBox(height: 24),
 
                     // Hashtags / Rewrite AI Suggestion Buttons
                     Row(
@@ -1419,15 +1420,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           onTap: () {
                             if (isUploading) return;
                             final text = _tagsController.text;
-                            final newText = text.isEmpty ||
+                            final newText =
+                                text.isEmpty ||
                                     text.endsWith(' ') ||
                                     text.endsWith('\n') ||
                                     text.endsWith(',')
                                 ? '$text#'
                                 : '$text #';
                             _tagsController.text = newText;
-                            _tagsController.selection =
-                                TextSelection.fromPosition(
+                            _tagsController
+                                .selection = TextSelection.fromPosition(
                               TextPosition(offset: _tagsController.text.length),
                             );
                             _tagsFocusNode.requestFocus();
@@ -1445,8 +1447,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                     if (widget.isTask) ...[
                       Row(
                         children: [
-                          const Icon(Iconsax.empty_wallet_copy,
-                              color: Colors.black87),
+                          const Icon(
+                            Iconsax.empty_wallet_copy,
+                            color: Colors.black87,
+                          ),
                           const SizedBox(width: 12),
                           const Expanded(
                             child: Text(
@@ -1533,29 +1537,33 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           alignment: Alignment.centerRight,
                           child: GestureDetector(
                             onTap: () {
-                                if (aiState.data!.estimatedAmount.isNotEmpty) {
-                                  setState(() {
-                                    _estimatedAmountController.text =
-                                        aiState.data!.estimatedAmount;
-                                    if (aiState.data!.currency.isNotEmpty) {
-                                      _currencyController.text =
-                                          aiState.data!.currency;
-                                    }
-                                  });
-                                  _markEdited('estimatedAmount');
-                                  _markEdited('currency');
-                                }
+                              if (aiState.data!.estimatedAmount.isNotEmpty) {
+                                setState(() {
+                                  _estimatedAmountController.text =
+                                      aiState.data!.estimatedAmount;
+                                  if (aiState.data!.currency.isNotEmpty) {
+                                    _currencyController.text =
+                                        aiState.data!.currency;
+                                  }
+                                });
+                                _markEdited('estimatedAmount');
+                                _markEdited('currency');
+                              }
 
-                              final normalized =
-                                  _normalizeUrgency(aiState.data!.urgency);
+                              final normalized = _normalizeUrgency(
+                                aiState.data!.urgency,
+                              );
                               setState(() => _selectedUrgency = normalized);
                               _markEdited('urgency');
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.auto_awesome,
-                                    size: 14, color: Color(0xFFFF763B)),
+                                const Icon(
+                                  Icons.auto_awesome,
+                                  size: 14,
+                                  color: Color(0xFFFF763B),
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Ai Suggests ${aiState.data!.currency.toUpperCase() == 'USD' ? '\$' : '₹'}${aiState.data!.estimatedAmount}',
@@ -1580,7 +1588,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Row(
                           children: [
-                            const Icon(Iconsax.location_copy, color: Colors.black87),
+                            const Icon(
+                              Iconsax.location_copy,
+                              color: Colors.black87,
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -1740,7 +1751,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       child: SizedBox(
                         height: 56,
                         child: ElevatedButton(
-                          onPressed: isUploading || (isExporting && widget.video == null)
+                          onPressed:
+                              isUploading ||
+                                  (isExporting && widget.video == null)
                               ? null
                               : () => _handlePost(authState?.username ?? ''),
                           style: ElevatedButton.styleFrom(
@@ -1850,7 +1863,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       final repository = ref.read(videoRepositoryProvider);
       final result = await repository.updateVideo(
         widget.video!.id,
-        caption: widget.isTask && title.isNotEmpty ? '$title\n$description' : description,
+        caption: widget.isTask && title.isNotEmpty
+            ? '$title\n$description'
+            : description,
         hashtags: allTags,
         mentions: _selectedMentions,
         locationName: _selectedLocation?.placeName,
@@ -1981,4 +1996,3 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     );
   }
 }
-

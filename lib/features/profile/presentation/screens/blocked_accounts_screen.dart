@@ -176,7 +176,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                       onUnblock: () async {
                         final repo = ref.read(profileRepositoryProvider);
                         final result = await repo.unblockUser(entry.id);
-                        if (!mounted) return;
+                        if (!mounted || !context.mounted) return;
                         if (result.isSuccess) {
                           setState(() {
                             _blocked.removeWhere((e) => e.id == entry.id);

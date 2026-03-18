@@ -60,11 +60,12 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusLg)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusLg),
+        ),
       ),
-      builder: (context) => _CountryPickerSheet(
-        initialCountry: _selectedCountry,
-      ),
+      builder: (context) =>
+          _CountryPickerSheet(initialCountry: _selectedCountry),
     );
 
     if (country != null) {
@@ -93,7 +94,7 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
               color: colorScheme.surface,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               border: Border.all(
-                color: colorScheme.outline.withOpacity(0.5),
+                color: colorScheme.outline.withValues(alpha: 0.5),
               ),
             ),
             child: Row(
@@ -109,7 +110,7 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
                 Icon(
                   Iconsax.arrow_down_1_copy,
                   size: 16,
-                  color: colorScheme.onSurface.withOpacity(0.7),
+                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ],
             ),

@@ -528,7 +528,7 @@ class _ViewerProfileContent extends StatelessWidget {
     final theme = Theme.of(context);
     final headerUsername = profile.username.isNotEmpty
         ? profile.username
-        : (profile.displayName as String);
+        : profile.displayName;
 
     return Column(
       children: [
@@ -654,7 +654,7 @@ class _ViewerProfileContent extends StatelessWidget {
                       extra: 'profile',
                     ),
                     child: _ProfileStat(
-                      value: profile.rating ?? '0',
+                      value: profile.rating,
                       label: context.l10n.profileRatings,
                       showStar: true,
                     ),
