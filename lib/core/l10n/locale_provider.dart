@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../db/app_database.dart';
+import '../../features/profile/data/repositories/profile_repository.dart';
 
 const _localeKey = 'app_locale';
 
@@ -167,6 +168,8 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
         _localeKey,
         locale.languageCode,
       );
+      // Fire and forget RPC sync to Backend
+      ref.read(profileRepositoryProvider).updateNotificationLocale(locale.languageCode);
     } catch (_) {}
   }
 

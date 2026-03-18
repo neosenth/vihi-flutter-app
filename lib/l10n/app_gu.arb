@@ -1,8 +1,6 @@
 {
   "@@locale": "gu",
-  
   "appName": "ViHi",
-  
   "continueButton": "આગળ વધો",
   "cancel": "રદ કરો",
   "skip": "છોડી દો",
@@ -217,7 +215,13 @@
   "reportThanksTitle": "તમારા અભિપ્રાય માટે આભાર",
   "reportThanksMessage": "Vihi ને સુરક્ષિત રાખવામાં મદદ કરવા બદલ આભાર. અમારી ટીમ આ રિપોર્ટની સમીક્ષા કરશે અને જરૂરી હોય તો યોગ્ય કાર્યવાહી કરશે.",
   "blockUsername": "બ્લોક કરો {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "વપરાશકર્તાને બ્લોક કરો",
   "blockUserMessage": "શું તમે ખરેખર આ વપરાશકર્તાને બ્લોક કરવા માંગો છો? તમને હવે પછી તેમના તરફથી કોઈ સંદેશા મળશે નહીં.",
   "block": "બ્લોક",
@@ -234,8 +238,7 @@
   "mediaPickerVideos": "વીડિયો",
   "mediaPickerAllAlbums": "બધા આલ્બમ્સ",
   "mediaPickerSelectAlbum": "આલ્બમ પસંદ કરો",
-
- "profileTabVideos": "વિડિયો",
+  "profileTabVideos": "વિડિયો",
   "updateReadyTitle": "અપડેટ તૈયાર",
   "updateReadyMessage": "નવીનતમ ફેરફારો લાગુ કરવા માટે હમણાં ફરી શરૂ કરો.",
   "restartNow": "હમણાં ફરી શરૂ કરો",
@@ -243,27 +246,24 @@
   "updateAvailableTitle": "અપડેટ ઉપલબ્ધ છે",
   "updateAvailableMessage": "પ્લે સ્ટોર પર નવી આવૃત્તિ ઉપલબ્ધ છે. નવીનતમ ફીચર્સ મેળવવા માટે હમણાં અપડેટ કરો.",
   "update": "અપડેટ કરો",
-
-  "profileTabVideos": "વિડિયો",
   "profileTabJobsPosted": "પોસ્ટ કરેલી નોકરીઓ",
   "profileTabJobsDone": "પૂર્ણ કરેલી નોકરીઓ",
   "profileTabSaved": "સાચવેલી",
-
   "genderMale": "પુરુષ",
   "genderFemale": "સ્ત્રી",
   "genderOther": "અન્ય",
   "genderPreferNotToSay": "કહેવું નથી ઇચ્છતા",
-
   "dateOfBirth": "જન્મ તારીખ",
   "country": "દેશ",
   "change": "ફેરફાર કરો",
   "nextUsernameChange": "આગલો ફેરફાર: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "સાથે શેર કરો",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -272,7 +272,6 @@
   "share": "શેર કરો",
   "send": "મોકલો",
   "linkCopied": "લિંક ક્લિપબોર્ડ પર કૉપિ થયું",
-
   "jobRibbonView": "જુઓ",
   "jobDetailsUrgent": "જરૂરી",
   "jobDetailsJobCompleted": "કામ પૂર્ણ",
@@ -284,17 +283,14 @@
   "jobDetailsStart": "શરૂ કરો",
   "jobDetailsHire": "નોકરી પર રાખો",
   "jobDetailsMarkAsDone": "પૂર્ણ તરીકે ચિહ્નિત કરો",
-
   "jobHistoryAll": "બધું",
   "jobHistoryThisMonth": "આ મહિને",
   "jobHistoryCompleted": "પૂર્ણ થયું",
   "jobHistoryEmpty": "હજુ સુધી કોઈ નોકરી નથી.",
-
   "bidHistoryAll": "બધું",
   "bidHistoryHired": "નિયુક્ત",
   "bidHistoryPending": "બાકી",
   "bidHistoryRejected": "નકારવામાં આવ્યું",
-
   "notificationsTitle": "નોટિફિકેશન્સ",
   "notificationsPauseAllTitle": "બધું રોકો",
   "notificationsPauseAllSubtitle": "બધા નોટિફિકેશનો તાત્કાલિક રોકો",
@@ -308,13 +304,11 @@
   "notificationsPromotionSection": "પ્રમોશન",
   "notificationsPersonalizedOffers": "વ્યક્તિગત ઓફર્સ",
   "notificationsNewsletter": "ન્યૂઝલેટર",
-
   "contactSupportIntro": "નીચે અમારો સંપર્ક કરો અથવા સમસ્યા રિપોર્ટ કરો. અમારી ટીમ શક્ય તેટલી વહેલી તકે તમારી સાથે સંપર્ક કરશે.",
   "contactSupportSectionCustomerSupport": "કસ્ટમર સપોર્ટ",
   "contactSupportEmailLabel": "ઇમેઇલ સરનામું",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "અહીં કોઈ સમસ્યા અથવા ટેકનિકલ ફરિયાદ સબમિટ કરો",
-
   "helpSupportSectionContactUs": "અમારો સંપર્ક કરો",
   "helpSupportSectionFaq": "વારંવાર પૂછાતા પ્રશ્નો",
   "helpSupportContactSupportButton": "સપોર્ટનો સંપર્ક કરો",
@@ -326,7 +320,6 @@
   "helpSupportFaqA3": "તમારી પ્રોફાઇલ પૂર્ણ કરો અને ફોન નંબર ઉમેરો. અમે તમારી ઓળખ વેરિફાય કરવા માટે તમને વેરિફિકેશન કોડ અથવા લિંક મોકલી શકીએ છીએ.",
   "helpSupportFaqQ4": "શું હું હાયર કરેલી સેવા રદ કરી શકું?",
   "helpSupportFaqA4": "હા. Job અથવા Bid વિગતો પેજ ખોલો અને કામ શરૂ થવા પહેલાં \"Cancel\" નો ઉપયોગ કરો. રિફંડ અમારી કૅન્સલેશન નીતિ પ્રમાણે થશે.",
-
   "reportProblemIssueTitleLabel": "ઇશ્યૂ ટાઇટલ",
   "reportProblemIssueTitleHint": "ઉદાહરણ: જૉબ વિડિયો અપલોડ થઈ રહ્યો નથી",
   "reportProblemDescriptionLabel": "વર્ણન",
@@ -383,7 +376,9 @@
   "jobBidCount": "{count, plural, =1{1 બિડ} other{{count} બિડ}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "તમે આ જોબ પોસ્ટ કરી છે. જોબની વિગતોમાંથી બિડ જુઓ.",
@@ -391,7 +386,9 @@
   "bidsLeftToday": "આજે બાકી બિડ: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "તમારી પાસે આજે કોઈ બિડ બાકી નથી. આવતીકાલે ફરી પ્રયાસ કરો.",
@@ -409,33 +406,45 @@
   "bidsTimeMinsAgo": "{minutes} મિનિટ પહેલા",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} કલાક પહેલા",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} દિવસ પહેલા",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} બાકી",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "કામ",
   "bidCountLabel": "{count, plural, =1{1 બોલી} other{{count} બોલીઓ}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "વધુ",
@@ -451,7 +460,9 @@
   "notInterestedInCreator": "મને @{username} માં રસ નથી",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "મેં આ વીડિયો પહેલેથી જોઈ લીધો છે",
@@ -481,7 +492,9 @@
   "viewReplies": "{count, plural, =1{1 જવાબ જુઓ} other{{count} જવાબો જુઓ}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "જવાબો છુપાવો",
@@ -495,16 +508,72 @@
   "commentTooLongError": "ટિપ્પણી {max} અક્ષરો કે તેથી ઓછી હોવી જોઈએ",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username} ને જવાબ આપી રહ્યા છો",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
-  "editingCommentLabel": "ટિપ્પણી સંપાદિત કરી રહ્યા છો"
+  "editingCommentLabel": "ટિપ્પણી સંપાદિત કરી રહ્યા છો",
+  "alertsFilterAll": "બધા",
+  "alertsFilterBids": "બોલી",
+  "alertsFilterLikes": "પસંદ",
+  "alertsFilterComments": "ટિપ્પણીઓ",
+  "alertsFilterFollowers": "ફોલોઅર્સ",
+  "alertTitleNewLike": "નવી પસંદ",
+  "alertTitleNewComment": "નવી ટિપ્પણી",
+  "alertTitleMention": "ઉલ્લેખ",
+  "alertTitleReply": "જવાબ",
+  "alertTitleNewFollower": "નવો ફોલોઅર",
+  "alertTitleNewMessage": "નવો સંદેશ",
+  "alertTitleVideoReady": "વિડિઓ તૈયાર",
+  "alertTitleMilestone": "માઈલસ્ટોન",
+  "alertTitleAlert": "એલર્ટ",
+  "alertTitleBidAlert": "બોલી એલર્ટ",
+  "alertSubtitleNewFollowerNoActor": "તમારો નવો ફોલોઅર છે.",
+  "alertSubtitleNewFollowerActor": "{actor} તમને ફોલો કરવાનું શરૂ કર્યું.",
+  "alertSubtitleDefaultNoActor": "તમારું નવું અપડેટ છે.",
+  "alertSubtitleDefaultActor": "{actor} એ અપડેટ મોકલ્યું છે.",
+  "alertBidBestMatch": "શ્રેષ્ઠ મેળ",
+  "alertBidSubtitle": "{actor} એ બોલી લગાવી છે.",
+  "alertBidAccepted": "સ્વીકૃત",
+  "alertBidDenied": "નકારાયેલ",
+  "alertBidCompleted": "પૂર્ણ",
+  "alertActionAccept": "સ્વીકારો",
+  "alertActionDeny": "નકારો",
+  "alertActionChat": "ચેટ",
+  "alertActionOpen": "ખોલો",
+  "alertActionView": "જુઓ",
+  "alertActionProfile": "પ્રોફાઇલ",
+  "alertActionDefault": "ક્રિયા",
+  "alertActionMessage": "સંદેશ",
+  "alertActionFollowBack": "ફોલો બેક",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  }
 }
-
-

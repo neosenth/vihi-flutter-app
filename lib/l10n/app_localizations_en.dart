@@ -1306,4 +1306,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'Editing comment';
+
+  @override
+  String get alertsFilterAll => 'All';
+
+  @override
+  String get alertsFilterBids => 'Bids';
+
+  @override
+  String get alertsFilterLikes => 'Likes';
+
+  @override
+  String get alertsFilterComments => 'Comments';
+
+  @override
+  String get alertsFilterFollowers => 'Followers';
+
+  @override
+  String get alertTitleNewLike => 'New Like';
+
+  @override
+  String get alertTitleNewComment => 'New Comment';
+
+  @override
+  String get alertTitleMention => 'Mention';
+
+  @override
+  String get alertTitleReply => 'Reply';
+
+  @override
+  String get alertTitleNewFollower => 'New Follower';
+
+  @override
+  String get alertTitleNewMessage => 'New Message';
+
+  @override
+  String get alertTitleVideoReady => 'Video Ready';
+
+  @override
+  String get alertTitleMilestone => 'Milestone';
+
+  @override
+  String get alertTitleAlert => 'Alert';
+
+  @override
+  String get alertTitleBidAlert => 'Bid alert';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor => 'You have a new follower.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor started following you.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'You have a new update.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor sent an update.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'Best match';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor has made a bid.';
+  }
+
+  @override
+  String get alertBidAccepted => 'Accepted';
+
+  @override
+  String get alertBidDenied => 'Denied';
+
+  @override
+  String get alertBidCompleted => 'Completed';
+
+  @override
+  String get alertActionAccept => 'Accept';
+
+  @override
+  String get alertActionDeny => 'Deny';
+
+  @override
+  String get alertActionChat => 'Chat';
+
+  @override
+  String get alertActionOpen => 'Open';
+
+  @override
+  String get alertActionView => 'View';
+
+  @override
+  String get alertActionProfile => 'Profile';
+
+  @override
+  String get alertActionDefault => 'Action';
+
+  @override
+  String get alertActionMessage => 'Message';
+
+  @override
+  String get alertActionFollowBack => 'Follow back';
 }

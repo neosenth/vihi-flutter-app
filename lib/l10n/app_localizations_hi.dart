@@ -1313,4 +1313,109 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'कमेंट संपादित कर रहे हैं';
+
+  @override
+  String get alertsFilterAll => 'सभी';
+
+  @override
+  String get alertsFilterBids => 'बोलियाँ';
+
+  @override
+  String get alertsFilterLikes => 'पसंद';
+
+  @override
+  String get alertsFilterComments => 'टिप्पणियाँ';
+
+  @override
+  String get alertsFilterFollowers => 'फ़ॉलोअर्स';
+
+  @override
+  String get alertTitleNewLike => 'नई पसंद';
+
+  @override
+  String get alertTitleNewComment => 'नई टिप्पणी';
+
+  @override
+  String get alertTitleMention => 'उल्लेख';
+
+  @override
+  String get alertTitleReply => 'जवाब';
+
+  @override
+  String get alertTitleNewFollower => 'नया फ़ॉलोअर';
+
+  @override
+  String get alertTitleNewMessage => 'नया मैसेज';
+
+  @override
+  String get alertTitleVideoReady => 'वीडियो तैयार है';
+
+  @override
+  String get alertTitleMilestone => 'उपलब्धि';
+
+  @override
+  String get alertTitleAlert => 'अलर्ट';
+
+  @override
+  String get alertTitleBidAlert => 'बोली अलर्ट';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor => 'आपका एक नया फ़ॉलोअर है।';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor ने आपको फ़ॉलो करना शुरू किया।';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'आपके लिए एक नया अपडेट है।';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor ने एक अपडेट भेजा है।';
+  }
+
+  @override
+  String get alertBidBestMatch => 'सर्वश्रेष्ठ मिलान';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor ने एक बोली लगाई है।';
+  }
+
+  @override
+  String get alertBidAccepted => 'स्वीकृत';
+
+  @override
+  String get alertBidDenied => 'अस्वीकृत';
+
+  @override
+  String get alertBidCompleted => 'पूर्ण';
+
+  @override
+  String get alertActionAccept => 'स्वीकार करें';
+
+  @override
+  String get alertActionDeny => 'अस्वीकार करें';
+
+  @override
+  String get alertActionChat => 'चैट';
+
+  @override
+  String get alertActionOpen => 'खोलें';
+
+  @override
+  String get alertActionView => 'देखें';
+
+  @override
+  String get alertActionProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get alertActionDefault => 'कार्रवाई';
+
+  @override
+  String get alertActionMessage => 'संदेश';
+
+  @override
+  String get alertActionFollowBack => 'फ़ॉलो बैक';
 }

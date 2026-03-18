@@ -2523,6 +2523,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Editing comment'**
   String get editingCommentLabel;
+
+  /// No description provided for @alertsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get alertsFilterAll;
+
+  /// No description provided for @alertsFilterBids.
+  ///
+  /// In en, this message translates to:
+  /// **'Bids'**
+  String get alertsFilterBids;
+
+  /// No description provided for @alertsFilterLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get alertsFilterLikes;
+
+  /// No description provided for @alertsFilterComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get alertsFilterComments;
+
+  /// No description provided for @alertsFilterFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get alertsFilterFollowers;
+
+  /// No description provided for @alertTitleNewLike.
+  ///
+  /// In en, this message translates to:
+  /// **'New Like'**
+  String get alertTitleNewLike;
+
+  /// No description provided for @alertTitleNewComment.
+  ///
+  /// In en, this message translates to:
+  /// **'New Comment'**
+  String get alertTitleNewComment;
+
+  /// No description provided for @alertTitleMention.
+  ///
+  /// In en, this message translates to:
+  /// **'Mention'**
+  String get alertTitleMention;
+
+  /// No description provided for @alertTitleReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get alertTitleReply;
+
+  /// No description provided for @alertTitleNewFollower.
+  ///
+  /// In en, this message translates to:
+  /// **'New Follower'**
+  String get alertTitleNewFollower;
+
+  /// No description provided for @alertTitleNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New Message'**
+  String get alertTitleNewMessage;
+
+  /// No description provided for @alertTitleVideoReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Ready'**
+  String get alertTitleVideoReady;
+
+  /// No description provided for @alertTitleMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get alertTitleMilestone;
+
+  /// No description provided for @alertTitleAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert'**
+  String get alertTitleAlert;
+
+  /// No description provided for @alertTitleBidAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid alert'**
+  String get alertTitleBidAlert;
+
+  /// No description provided for @alertSubtitleNewFollowerNoActor.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new follower.'**
+  String get alertSubtitleNewFollowerNoActor;
+
+  /// No description provided for @alertSubtitleNewFollowerActor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} started following you.'**
+  String alertSubtitleNewFollowerActor(String actor);
+
+  /// No description provided for @alertSubtitleDefaultNoActor.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new update.'**
+  String get alertSubtitleDefaultNoActor;
+
+  /// No description provided for @alertSubtitleDefaultActor.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} sent an update.'**
+  String alertSubtitleDefaultActor(String actor);
+
+  /// No description provided for @alertBidBestMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Best match'**
+  String get alertBidBestMatch;
+
+  /// No description provided for @alertBidSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} has made a bid.'**
+  String alertBidSubtitle(String actor);
+
+  /// No description provided for @alertBidAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get alertBidAccepted;
+
+  /// No description provided for @alertBidDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get alertBidDenied;
+
+  /// No description provided for @alertBidCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get alertBidCompleted;
+
+  /// No description provided for @alertActionAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get alertActionAccept;
+
+  /// No description provided for @alertActionDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get alertActionDeny;
+
+  /// No description provided for @alertActionChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get alertActionChat;
+
+  /// No description provided for @alertActionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get alertActionOpen;
+
+  /// No description provided for @alertActionView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get alertActionView;
+
+  /// No description provided for @alertActionProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get alertActionProfile;
+
+  /// No description provided for @alertActionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get alertActionDefault;
+
+  /// No description provided for @alertActionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get alertActionMessage;
+
+  /// No description provided for @alertActionFollowBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow back'**
+  String get alertActionFollowBack;
 }
 
 class _AppLocalizationsDelegate

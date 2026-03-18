@@ -1,8 +1,6 @@
 {
   "@@locale": "te",
-  
   "appName": "ViHi",
-  
   "continueButton": "కొనసాగించు",
   "cancel": "రద్దు చేయి",
   "skip": "వదిలేయి",
@@ -217,7 +215,13 @@
   "reportThanksTitle": "మీ అభిప్రాయానికి ధన్యవాదాలు",
   "reportThanksMessage": "Vihiను సురక్షితంగా ఉంచడంలో సహాయం చేసినందుకు ధన్యవాదాలు. మా టీమ్ ఈ నివేదికను సమీక్షించి, అవసరమైతే తగిన చర్య తీసుకుంటుంది.",
   "blockUsername": "బ్లాక్ చేయి {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "యూజర్‌ని బ్లాక్ చేయి",
   "blockUserMessage": "మీరు ఖచ్చితంగా ఈ యూజర్‌ని బ్లాక్ చేయాలనుకుంటున్నారా? ఇకపై మీరు వారి నుండి సందేశాలను అందుకోలేరు.",
   "block": "బ్లాక్ చేయి",
@@ -234,8 +238,7 @@
   "mediaPickerVideos": "వీడియోలు",
   "mediaPickerAllAlbums": "అన్ని ఆల్బమ్‌లు",
   "mediaPickerSelectAlbum": "ఆల్బమ్‌ని ఎంచుకోండి",
-
-"profileTabVideos": "వీడియోలు",
+  "profileTabVideos": "వీడియోలు",
   "updateReadyTitle": "అప్‌డేట్ సిద్ధం",
   "updateReadyMessage": "తాజా మార్పులను వర్తింపజేయడానికి ఇప్పుడే పునఃప్రారంభించండి.",
   "restartNow": "ఇప్పుడే పునఃప్రారంభించండి",
@@ -243,27 +246,24 @@
   "updateAvailableTitle": "అప్‌డేట్ అందుబాటులో ఉంది",
   "updateAvailableMessage": "ప్లే స్టోర్‌లో కొత్త వెర్షన్ అందుబాటులో ఉంది. తాజా ఫీచర్లను పొందడానికి ఇప్పుడే అప్‌డేట్ చేయండి.",
   "update": "అప్‌డేట్ చేయండి",
-
-  "profileTabVideos": "వీడియోలు",
   "profileTabJobsPosted": "ప్రచురించిన పనులు",
   "profileTabJobsDone": "పూర్తి చేసిన పనులు",
   "profileTabSaved": "సేవ్ చేసినవి",
-
   "genderMale": "పురుషుడు",
   "genderFemale": "స్త్రీ",
   "genderOther": "ఇతరులు",
   "genderPreferNotToSay": "చెప్పాలని ఇష్టంలేదు",
-
   "dateOfBirth": "పుట్టిన తేది",
   "country": "దేశం",
   "change": "మార్చు",
   "nextUsernameChange": "తదుపరి మార్పు: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "ఇతరులతో షేర్ చేయండి",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -272,7 +272,6 @@
   "share": "షేర్ చేయండి",
   "send": "పంపండి",
   "linkCopied": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
-
   "jobRibbonView": "చూడండి",
   "jobDetailsUrgent": "అత్యవసరం",
   "jobDetailsJobCompleted": "ఉద్యోగం పూర్తయింది",
@@ -284,17 +283,14 @@
   "jobDetailsStart": "ప్రారంభించండి",
   "jobDetailsHire": "నియమించండి",
   "jobDetailsMarkAsDone": "పూర్తయిందిగా గుర్తించండి",
-
   "jobHistoryAll": "అన్నీ",
   "jobHistoryThisMonth": "ఈ నెల",
   "jobHistoryCompleted": "పూర్తయింది",
   "jobHistoryEmpty": "ఇంకా ఏ పనులు లేవు.",
-
   "bidHistoryAll": "అన్నీ",
   "bidHistoryHired": "ఉద్యోగంలో తీసుకున్నారు",
   "bidHistoryPending": "పెండింగ్‌లో",
   "bidHistoryRejected": "తిరస్కరించారు",
-
   "notificationsTitle": "నోటిఫికేషన్లు",
   "notificationsPauseAllTitle": "అన్నింటినీ నిలిపివేయి",
   "notificationsPauseAllSubtitle": "అన్ని నోటిఫికేషన్లను తాత్కాలికంగా నిలిపివేయి",
@@ -308,13 +304,11 @@
   "notificationsPromotionSection": "ప్రచారం",
   "notificationsPersonalizedOffers": "వ్యక్తిగత ఆఫర్లు",
   "notificationsNewsletter": "న్యూస్లెటర్",
-
   "contactSupportIntro": "క్రింద మమ్మల్ని సంప్రదించండి లేదా సమస్యను రిపోర్ట్ చేయండి. మా బృందం వీలైనంత త్వరగా మిమ్మల్ని సంప్రదిస్తుంది.",
   "contactSupportSectionCustomerSupport": "కస్టమర్ సపోర్ట్",
   "contactSupportEmailLabel": "ఈమెయిల్ చిరునామా",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "ఇక్కడ ఏదైనా సమస్య లేదా సాంకేతిక ఫిర్యాదును సమర్పించండి",
-
   "helpSupportSectionContactUs": "మాతో సంప్రదించండి",
   "helpSupportSectionFaq": "తరచుగా అడిగే ప్రశ్నలు",
   "helpSupportContactSupportButton": "సపోర్ట్‌ను సంప్రదించండి",
@@ -326,7 +320,6 @@
   "helpSupportFaqA3": "మీ ప్రొఫైల్‌ను పూర్తిచేసి ఫోన్ నంబర్ జోడించండి. మీ గుర్తింపును నిర్ధారించడానికి మేము మీకు వెరిఫికేషన్ కోడ్ లేదా లింక్ పంపవచ్చు.",
   "helpSupportFaqQ4": "నేను హైర్ చేసిన సేవను రద్దు చేయవచ్చా?",
   "helpSupportFaqA4": "అవును. Job లేదా Bid వివరాల పేజీని తెరిచి పని ప్రారంభం కావడానికి ముందు \"Cancel\" ను ఉపయోగించండి. రిఫండ్‌లు మా క్యాన్సిలేషన్ పాలసీ ప్రకారం ఉంటాయి.",
-
   "reportProblemIssueTitleLabel": "ఇష్యూ టైటిల్",
   "reportProblemIssueTitleHint": "ఉదా: జాబ్ వీడియో అప్‌లోడ్ కావడం లేదు",
   "reportProblemDescriptionLabel": "వివరణ",
@@ -383,7 +376,9 @@
   "jobBidCount": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "మీరు ఈ ఉద్యోగాన్ని పోస్ట్ చేసారు. ఉద్యోగ వివరాల నుండి బిడ్‌లను చూడండి.",
@@ -391,7 +386,9 @@
   "bidsLeftToday": "ఈ రోజు మిగిలి ఉన్న బిడ్‌లు: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "ఈ రోజు మీకు బిడ్‌లేవీ మిగిలి లేవు. రేపు మళ్ళీ ప్రయత్నించండి.",
@@ -409,33 +406,45 @@
   "bidsTimeMinsAgo": "{minutes} నిమిషాల క్రితం",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} గంటల క్రితం",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} రోజుల క్రิตం",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} మిగిలి ఉంది",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "ఉద్యోగం",
   "bidCountLabel": "{count, plural, =1{1 బిడ్} other{{count} బిడ్లు}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "మరింత",
@@ -451,7 +460,9 @@
   "notInterestedInCreator": "నాకు @{username} పై ఆసక్తి లేదు",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "నేను ఇప్పటికే ఈ వీడియోను చూశాను",
@@ -481,7 +492,9 @@
   "viewReplies": "{count, plural, =1{1 సమాధానం చూడండి} other{{count} సమాధానాలు చూడండి}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "సమాధానాలను దాచు",
@@ -495,14 +508,72 @@
   "commentTooLongError": "కామెంట్ {max} అక్షరాలు లేదా అంతకంటే తక్కువ ఉండాలి",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username}కు సమాధానం ఇస్తున్నారు",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
-  "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు"
+  "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు",
+  "alertsFilterAll": "అన్నీ",
+  "alertsFilterBids": "బిడ్లు",
+  "alertsFilterLikes": "ఇష్టాలు",
+  "alertsFilterComments": "వ్యాఖ్యలు",
+  "alertsFilterFollowers": "అనుచరులు",
+  "alertTitleNewLike": "కొత్త ఇష్టం",
+  "alertTitleNewComment": "కొత్త వ్యాఖ్య",
+  "alertTitleMention": "ప్రస్తావన",
+  "alertTitleReply": "సమాధానం",
+  "alertTitleNewFollower": "కొత్త అనుచరుడు",
+  "alertTitleNewMessage": "కొత్త సందేశం",
+  "alertTitleVideoReady": "వీడియో సిద్ధం",
+  "alertTitleMilestone": "మైలురాయి",
+  "alertTitleAlert": "హెచ్చరిక",
+  "alertTitleBidAlert": "బిడ్ హెచ్చరిక",
+  "alertSubtitleNewFollowerNoActor": "మీకు కొత్త అనుచరుడు ఉన్నారు.",
+  "alertSubtitleNewFollowerActor": "{actor} మిమ్మల్ని అనుసరించడం ప్రారంభించారు.",
+  "alertSubtitleDefaultNoActor": "మీకు కొత్త అప్‌డేట్ ఉంది.",
+  "alertSubtitleDefaultActor": "{actor} అప్‌డేట్ పంపారు.",
+  "alertBidBestMatch": "ఉత్తమ సరిపోలిక",
+  "alertBidSubtitle": "{actor} బిడ్ వేసారు.",
+  "alertBidAccepted": "అంగీకరించబడింది",
+  "alertBidDenied": "తిరస్కరించబడింది",
+  "alertBidCompleted": "పూర్తయింది",
+  "alertActionAccept": "అంగీకరించు",
+  "alertActionDeny": "తిరస్కరించు",
+  "alertActionChat": "చాట్",
+  "alertActionOpen": "తెరువు",
+  "alertActionView": "చూడు",
+  "alertActionProfile": "ప్రొఫైల్",
+  "alertActionDefault": "చర్య",
+  "alertActionMessage": "సందేశం",
+  "alertActionFollowBack": "తిరిగి అనుసరించు",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  }
 }

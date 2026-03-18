@@ -1327,4 +1327,110 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'கருத்தைத் தொகுக்கிறீர்கள்';
+
+  @override
+  String get alertsFilterAll => 'அனைத்தும்';
+
+  @override
+  String get alertsFilterBids => 'ஏலங்கள்';
+
+  @override
+  String get alertsFilterLikes => 'விருப்பங்கள்';
+
+  @override
+  String get alertsFilterComments => 'கருத்துகள்';
+
+  @override
+  String get alertsFilterFollowers => 'பின்தொடர்பவர்கள்';
+
+  @override
+  String get alertTitleNewLike => 'புதிய விருப்பம்';
+
+  @override
+  String get alertTitleNewComment => 'புதிய கருத்து';
+
+  @override
+  String get alertTitleMention => 'குறிப்பிடுதல்';
+
+  @override
+  String get alertTitleReply => 'பதில்';
+
+  @override
+  String get alertTitleNewFollower => 'புதிய பின்தொடர்பவர்';
+
+  @override
+  String get alertTitleNewMessage => 'புதிய செய்தி';
+
+  @override
+  String get alertTitleVideoReady => 'வீடியோ தயார்';
+
+  @override
+  String get alertTitleMilestone => 'மைல்கல்';
+
+  @override
+  String get alertTitleAlert => 'எச்சரிக்கை';
+
+  @override
+  String get alertTitleBidAlert => 'ஏல எச்சரிக்கை';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor =>
+      'உங்களுக்கு புதிய பின்தொடர்பவர் உள்ளார்.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor உங்களை பின்தொடர தொடங்கினார்.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'உங்களுக்கு புதிய அப்டேட் உள்ளது.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor அப்டேட் அனுப்பியுள்ளார்.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'சிறந்த பொருத்தம்';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor ஏலம் கேட்டுள்ளார்.';
+  }
+
+  @override
+  String get alertBidAccepted => 'ஏற்கப்பட்டது';
+
+  @override
+  String get alertBidDenied => 'மறுக்கப்பட்டது';
+
+  @override
+  String get alertBidCompleted => 'முடிந்தது';
+
+  @override
+  String get alertActionAccept => 'ஏற்க';
+
+  @override
+  String get alertActionDeny => 'மறுக்க';
+
+  @override
+  String get alertActionChat => 'அரட்டை';
+
+  @override
+  String get alertActionOpen => 'திறக்க';
+
+  @override
+  String get alertActionView => 'பார்க்க';
+
+  @override
+  String get alertActionProfile => 'சுயவிவரம்';
+
+  @override
+  String get alertActionDefault => 'செயல்';
+
+  @override
+  String get alertActionMessage => 'செய்தி';
+
+  @override
+  String get alertActionFollowBack => 'பின்தொடரவும்';
 }

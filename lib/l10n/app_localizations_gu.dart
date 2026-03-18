@@ -1311,4 +1311,109 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'ટિપ્પણી સંપાદિત કરી રહ્યા છો';
+
+  @override
+  String get alertsFilterAll => 'બધા';
+
+  @override
+  String get alertsFilterBids => 'બોલી';
+
+  @override
+  String get alertsFilterLikes => 'પસંદ';
+
+  @override
+  String get alertsFilterComments => 'ટિપ્પણીઓ';
+
+  @override
+  String get alertsFilterFollowers => 'ફોલોઅર્સ';
+
+  @override
+  String get alertTitleNewLike => 'નવી પસંદ';
+
+  @override
+  String get alertTitleNewComment => 'નવી ટિપ્પણી';
+
+  @override
+  String get alertTitleMention => 'ઉલ્લેખ';
+
+  @override
+  String get alertTitleReply => 'જવાબ';
+
+  @override
+  String get alertTitleNewFollower => 'નવો ફોલોઅર';
+
+  @override
+  String get alertTitleNewMessage => 'નવો સંદેશ';
+
+  @override
+  String get alertTitleVideoReady => 'વિડિઓ તૈયાર';
+
+  @override
+  String get alertTitleMilestone => 'માઈલસ્ટોન';
+
+  @override
+  String get alertTitleAlert => 'એલર્ટ';
+
+  @override
+  String get alertTitleBidAlert => 'બોલી એલર્ટ';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor => 'તમારો નવો ફોલોઅર છે.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor તમને ફોલો કરવાનું શરૂ કર્યું.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'તમારું નવું અપડેટ છે.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor એ અપડેટ મોકલ્યું છે.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'શ્રેષ્ઠ મેળ';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor એ બોલી લગાવી છે.';
+  }
+
+  @override
+  String get alertBidAccepted => 'સ્વીકૃત';
+
+  @override
+  String get alertBidDenied => 'નકારાયેલ';
+
+  @override
+  String get alertBidCompleted => 'પૂર્ણ';
+
+  @override
+  String get alertActionAccept => 'સ્વીકારો';
+
+  @override
+  String get alertActionDeny => 'નકારો';
+
+  @override
+  String get alertActionChat => 'ચેટ';
+
+  @override
+  String get alertActionOpen => 'ખોલો';
+
+  @override
+  String get alertActionView => 'જુઓ';
+
+  @override
+  String get alertActionProfile => 'પ્રોફાઇલ';
+
+  @override
+  String get alertActionDefault => 'ક્રિયા';
+
+  @override
+  String get alertActionMessage => 'સંદેશ';
+
+  @override
+  String get alertActionFollowBack => 'ફોલો બેક';
 }

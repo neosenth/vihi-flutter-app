@@ -1,6 +1,5 @@
 {
   "@@locale": "kn",
-  
   "appName": "ViHi",
   "continueButton": "ಮುಂದುವರಿಸಿ",
   "cancel": "ರದ್ದುಮಾಡಿ",
@@ -216,7 +215,13 @@
   "reportThanksTitle": "ನಿಮ್ಮ ಅಭಿಪ್ರಾಯಕ್ಕೆ ಧನ್ಯವಾದಗಳು",
   "reportThanksMessage": "Vihi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಲು ಸಹಾಯ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ತಂಡ ಈ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅಗತ್ಯವಿದ್ದರೆ ಸೂಕ್ತ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ.",
   "blockUsername": "ಬ್ಲಾಕ್ ಮಾಡಿ {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿ",
   "blockUserMessage": "ನೀವು ಖಚಿತವಾಗಿ ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಬಯಸುವಿರಾ? ಇನ್ನು ಮುಂದೆ ನೀವು ಅವರಿಂದ ಸಂದೇಶಗಳನ್ನು ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ.",
   "block": "ಬ್ಲಾಕ್",
@@ -233,8 +238,7 @@
   "mediaPickerVideos": "ವೀಡಿಯೊಗಳು",
   "mediaPickerAllAlbums": "ಎಲ್ಲಾ ಆಲ್ಬಮ್‌ಗಳು",
   "mediaPickerSelectAlbum": "ಆಲ್ಬಮ್ ಆಯ್ಕೆಮಾಡಿ",
-
-"profileTabVideos": "ವೀಡಿಯೊಗಳು",
+  "profileTabVideos": "ವೀಡಿಯೊಗಳು",
   "updateReadyTitle": "ಅಪ್‌ಡೇಟ್ ಸಿದ್ಧವಾಗಿದೆ",
   "updateReadyMessage": "ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಅನ್ವಯಿಸಲು ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ.",
   "restartNow": "ಈಗ ಪುನಃ ಪ್ರಾರಂಭಿಸಿ",
@@ -242,27 +246,24 @@
   "updateAvailableTitle": "ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ",
   "updateAvailableMessage": "ಪ್ಲೇ ಸ್ಟೋರ್‌ನಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ. ಇತ್ತೀಚಿನ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಲು ಈಗ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.",
   "update": "ಅಪ್‌ಡೇಟ್ ಮಾಡಿ",
-
-  "profileTabVideos": "ವೀಡಿಯೊಗಳು",
   "profileTabJobsPosted": "ಪ್ರಕಟಿಸಿದ ಕೆಲಸಗಳು",
   "profileTabJobsDone": "ಮುಗಿಸಿದ ಕೆಲಸಗಳು",
   "profileTabSaved": "ಉಳಿಸಿದವು",
-
   "genderMale": "ಪುರುಷ",
   "genderFemale": "ಮಹಿಳೆ",
   "genderOther": "ಇತರೆ",
   "genderPreferNotToSay": "ಹೇಳಲು ಇಷ್ಟವಿಲ್ಲ",
-
   "dateOfBirth": "ಜನ್ಮ ದಿನಾಂಕ",
   "country": "ದೇಶ",
   "change": "ಬದಲಿಸಿ",
   "nextUsernameChange": "ಮುಂದಿನ ಬದಲಾವಣೆ: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಿ",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -271,7 +272,6 @@
   "share": "ಹಂಚಿಕೊಳ್ಳಿ",
   "send": "ಕಳುಹಿಸಿ",
   "linkCopied": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲು ಮಾಡಲಾಗಿದೆ",
-
   "jobRibbonView": "ನೋಡಿ",
   "jobDetailsUrgent": "ತುರ್ತು",
   "jobDetailsJobCompleted": "ಕೆಲಸ ಪೂರ್ಣ",
@@ -283,17 +283,14 @@
   "jobDetailsStart": "ಪ್ರಾರಂಭಿಸಿ",
   "jobDetailsHire": "ನೇಮಿಸಿ",
   "jobDetailsMarkAsDone": "ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
-
   "jobHistoryAll": "ಎಲ್ಲಾ",
   "jobHistoryThisMonth": "ಈ ತಿಂಗಳು",
   "jobHistoryCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
   "jobHistoryEmpty": "ಇನ್ನೂ ಯಾವುದೇ ಕೆಲಸಗಳಿಲ್ಲ.",
-
   "bidHistoryAll": "ಎಲ್ಲಾ",
   "bidHistoryHired": "ನೇಮಿಸಲಾಗಿದೆ",
   "bidHistoryPending": "ಬಾಕಿ",
   "bidHistoryRejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
-
   "notificationsTitle": "ಅಧಿಸೂಚನೆಗಳು",
   "notificationsPauseAllTitle": "ಎಲ್ಲವನ್ನೂ ವಿರಾಮಗೊಳಿಸಿ",
   "notificationsPauseAllSubtitle": "ಎಲ್ಲ ಅಧಿಸೂಚನೆಗಳನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ವಿರಾಮಗೊಳಿಸಿ",
@@ -307,13 +304,11 @@
   "notificationsPromotionSection": "ಪ್ರಮೋಶನ್",
   "notificationsPersonalizedOffers": "ವೈಯಕ್ತಿಕ ಆಫರ್‌ಗಳು",
   "notificationsNewsletter": "ನವೀನ ಪತ್ರಿಕೆ",
-
   "contactSupportIntro": "ಕೆಳಗೆ ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ ಅಥವಾ ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ. ಸಾಧ್ಯವಾದಷ್ಟು ಬೇಗ ನಮ್ಮ ತಂಡ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತದೆ.",
   "contactSupportSectionCustomerSupport": "ಕಸ್ಟಮರ್ ಸಪೋರ್ಟ್",
   "contactSupportEmailLabel": "ಇಮೇಲ್ ವಿಳಾಸ",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "ಇಲ್ಲಿ ಯಾವುದೇ ಸಮಸ್ಯೆ ಅಥವಾ ತಾಂತ್ರಿಕ ದೂರು ಸಲ್ಲಿಸಿ",
-
   "helpSupportSectionContactUs": "ಸಂಪರ್ಕಿಸಿ",
   "helpSupportSectionFaq": "ಅವಕಾಶವಿರುವ ಪ್ರಶ್ನೆಗಳು",
   "helpSupportContactSupportButton": "ಸಪೋರ್ಟ್ ಅನ್ನು ಸಂಪರ್ಕಿಸಿ",
@@ -325,7 +320,6 @@
   "helpSupportFaqA3": "ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿ ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಸೇರಿಸಿ. ನಿಮ್ಮ ಒಡಹುಟ್ಟಿದೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ನಾವು ನಿಮಗೆ ಪರಿಶೀಲನಾ ಕೋಡ್ ಅಥವಾ ಲಿಂಕ್ ಕಳುಹಿಸಬಹುದು.",
   "helpSupportFaqQ4": "ನಾನು ನೇಮಿಸಿದ ಸೇವೆಯನ್ನು ರದ್ದುಮಾಡಬಹುದೇ?",
   "helpSupportFaqA4": "ಹೌದು. Job ಅಥವಾ Bid ವಿವರ ಪುಟವನ್ನು ತೆರೆಯಿ ಮತ್ತು ಕೆಲಸ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು \"Cancel\" ಬಳಸಿ. ರಿಫಂಡ್‌ಗಳು ನಮ್ಮ ರದ್ದುಪಡಿಸುವ ನೀತಿ ಅನುಸರಿಸುತ್ತವೆ.",
-
   "reportProblemIssueTitleLabel": "ಇಶ್ಯೂ ಶೀರ್ಷಿಕೆ",
   "reportProblemIssueTitleHint": "ಉದಾ: ಜಾಬ್ ವಿಡಿಯೋ ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತಿಲ್ಲ",
   "reportProblemDescriptionLabel": "ವಿವರಣೆ",
@@ -335,7 +329,6 @@
   "reportProblemUploadButtonTitle": "ಇಮೇಜ್‌ಗಳು ಅಥವಾ ವಿಡಿಯೋಗಳನ್ನು ಸೇರಿಸಿ",
   "reportProblemUploadButtonSubtitle": "ಗರಿಷ್ಠ 3 ಫೈಲುಗಳು (ಪ್ರತಿ 100MB ವರೆಗೆ)",
   "reportProblemSubmitButton": "ಸಬ್ಮಿಟ್",
-
   "jobDetailsAccept": "ಸ್ವೀಕರಿಸಿ",
   "jobBidUnavailable": "ಬಿಡ್ (ಲಭ್ಯವಿಲ್ಲ)",
   "jobViewBid": "ಬಿಡ್ ನೋಡಿ",
@@ -383,7 +376,9 @@
   "jobBidCount": "{count, plural, =1{1 ಬಿಡ್} other{{count} ಬಿಡ್‌ಗಳು}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "ನೀವು ಈ ಕೆಲಸವನ್ನು ಪೋಸ್ಟ್ ಮಾಡಿದ್ದೀರಿ. ಕೆಲಸದ ವಿವರಗಳಿಂದ ಬಿಡ್‌ಗಳನ್ನು ನೋಡಿ.",
@@ -391,7 +386,9 @@
   "bidsLeftToday": "ಇಂದು ಬಾಕಿ ಇರುವ ಬಿಡ್‌ಗಳು: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "ನಿಮಗೆ ಇಂದು ಯಾವುದೇ ಬಿಡ್‌ಗಳು ಬಾಕಿ ಇಲ್ಲ. ನಾಳೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -409,33 +406,45 @@
   "bidsTimeMinsAgo": "{minutes} ನಿಮಿಷಗಳ ಹಿಂದೆ",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} ಗಂಟೆಗಳ ಹಿಂದೆ",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} ದಿನಗಳ ಹಿಂದೆ",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} ಬಾಕಿ ಇದೆ",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "ಕೆಲಸ",
   "bidCountLabel": "{count, plural, =1{1 ಬಿಡ್} other{{count} ಬಿಡ್‌ಗಳು}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "ಹೆಚ್ಚು",
@@ -451,7 +460,9 @@
   "notInterestedInCreator": "ನನಗೆ @{username} ಅವರಲ್ಲಿ ಆಸಕ್ತಿ ಇಲ್ಲ",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "ನಾನು ಈಗಾಗಲೇ ಈ ವీಡಿಯೊವನ್ನು ನೋಡಿದ್ದೇನೆ",
@@ -481,7 +492,9 @@
   "viewReplies": "{count, plural, =1{1 ಪ್ರತಿಕ್ರಿಯೆ ನೋಡಿ} other{{count} ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ನೋಡಿ}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಮರೆಮಾಡಿ",
@@ -495,14 +508,72 @@
   "commentTooLongError": "ಕಾಮೆಂಟ್ {max} ಅಕ್ಷರಗಳಿಗಿಂತ ಕಡಿಮೆ ಇರಬೇಕು",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username} ಅವರಿಗೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿದ್ದೀರಿ",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
-  "editingCommentLabel": "ಕಾಮೆಂಟ್ ತಿದ್ದುಪಡಿ ಮಾಡುತ್ತಿದ್ದೀರಿ"
+  "editingCommentLabel": "ಕಾಮೆಂಟ್ ತಿದ್ದುಪಡಿ ಮಾಡುತ್ತಿದ್ದೀರಿ",
+  "alertsFilterAll": "ಎಲ್ಲಾ",
+  "alertsFilterBids": "ಬಿಡ್‌ಗಳು",
+  "alertsFilterLikes": "ಇಷ್ಟಗಳು",
+  "alertsFilterComments": "ಕಾಮೆಂಟ್‌ಗಳು",
+  "alertsFilterFollowers": "ಅನುಯಾಯಿಗಳು",
+  "alertTitleNewLike": "ಹೊಸ ಇಷ್ಟ",
+  "alertTitleNewComment": "ಹೊಸ ಕಾಮೆಂಟ್",
+  "alertTitleMention": "ಪ್ರಸ್ತಾಪ",
+  "alertTitleReply": "ಪ್ರತ್ಯುತ್ತರ",
+  "alertTitleNewFollower": "ಹೊಸ ಅನುಯಾಯಿ",
+  "alertTitleNewMessage": "ಹೊಸ ಸಂದೇಶ",
+  "alertTitleVideoReady": "ವೀಡಿಯೊ ಸಿದ್ಧವಾಗಿದೆ",
+  "alertTitleMilestone": "ಮೈಲಿಗಲ್ಲು",
+  "alertTitleAlert": "ಎಚ್ಚರಿಕೆ",
+  "alertTitleBidAlert": "ಬಿಡ್ ಎಚ್ಚರಿಕೆ",
+  "alertSubtitleNewFollowerNoActor": "ನೀವು ಹೊಸ ಅನುಯಾಯಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ.",
+  "alertSubtitleNewFollowerActor": "{actor} ನಿಮ್ಮನ್ನು ಹಿಂಬಾಲಿಸಲು ಪ್ರಾರಂಭಿಸಿದ್ದಾರೆ.",
+  "alertSubtitleDefaultNoActor": "ನೀವು ಹೊಸ ಅಪ್‌ಡೇಟ್ ಹೊಂದಿದ್ದೀರಿ.",
+  "alertSubtitleDefaultActor": "{actor} ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertBidBestMatch": "ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ",
+  "alertBidSubtitle": "{actor} ಬಿಡ್ করেছেন.",
+  "alertBidAccepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
+  "alertBidDenied": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+  "alertBidCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+  "alertActionAccept": "ಅಂಗೀಕರಿಸಿ",
+  "alertActionDeny": "ನಿರಾಕರಿಸಿ",
+  "alertActionChat": "ಚಾಟ್",
+  "alertActionOpen": "ತೆರೆಯಿರಿ",
+  "alertActionView": "ವೀಕ್ಷಿಸಿ",
+  "alertActionProfile": "ಪ್ರೊಫೈಲ್",
+  "alertActionDefault": "ಕ್ರಿಯೆ",
+  "alertActionMessage": "ಸಂದೇಶ",
+  "alertActionFollowBack": "ಮರಳಿ ಅನುಸರಿಸಿ",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1,8 +1,6 @@
 {
   "@@locale": "ml",
-  
   "appName": "ViHi",
-  
   "continueButton": "തുടരുക",
   "cancel": "റദ്ദാക്കുക",
   "skip": "ഒഴിവാക്കുക",
@@ -217,7 +215,13 @@
   "reportThanksTitle": "നിങ്ങളുടെ ഫീഡ്‌ബാക്കിന് നന്ദി",
   "reportThanksMessage": "Vihi സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിച്ചതിന് നന്ദി. ഞങ്ങളുടെ ടീം ഈ റിപ്പോർട്ട് സമീകരിച്ച് ആവശ്യമെങ്കിൽ ഉചിതമായ നടപടി എടുക്കും.",
   "blockUsername": "ബ്ലോക്ക് ചെയ്യുക {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്യുക",
   "blockUserMessage": "ഈ ഉപയോಕ್താവിനെ ബ്ലോക്ക് ചെയ്യണമെന്ന് ഉറപ്പാണೋ? നിങ്ങൾക്ക് ഇനി അവർ അയക്കുന്ന സന്ദേശങ്ങൾ ലഭിക്കില്ല.",
   "block": "ബ്ലോക്ക്",
@@ -234,7 +238,6 @@
   "mediaPickerVideos": "വീഡിയോകൾ",
   "mediaPickerAllAlbums": "എല്ലാ ആൽബങ്ങളും",
   "mediaPickerSelectAlbum": "ആൽബം തിരഞ്ഞെടുക്കുക",
-
   "updateReadyTitle": "അപ്ഡേറ്റ് തയ്യാറാണ്",
   "updateReadyMessage": "ഏറ്റവും പുതിയ മാറ്റങ്ങൾ പ്രയോഗിക്കാൻ ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക.",
   "restartNow": "ഇപ്പോൾ വീണ്ടും ആരംഭിക്കുക",
@@ -242,27 +245,25 @@
   "updateAvailableTitle": "അപ്ഡേറ്റ് ലഭ്യമാണ്",
   "updateAvailableMessage": "പ്ലേ സ്റ്റോറിൽ പുതിയ പതിപ്പ് ലഭ്യമാണ്. ഏറ്റവും പുതിയ ഫീച്ചറുകൾ നേടാൻ ഇപ്പോൾ അപ്ഡേറ്റ് ചെയ്യുക.",
   "update": "അപ്ഡേറ്റ് ചെയ്യുക",
-
   "profileTabVideos": "വീഡിയോകൾ",
   "profileTabJobsPosted": "പ്രസിദ്ധീകരിച്ച ജോലികൾ",
   "profileTabJobsDone": "പൂർത്തിയാക്കിയ ജോലികൾ",
   "profileTabSaved": "സംരക്ഷിച്ചതുകൾ",
-
   "genderMale": "ആൺ",
   "genderFemale": "പെൺ",
   "genderOther": "മറ്റുള്ളത്",
   "genderPreferNotToSay": "പറയാൻ ആഗ്രഹിക്കുന്നില്ല",
-
   "dateOfBirth": "ജനനത്തീയതി",
   "country": "രാജ്യം",
   "change": "മാറ്റുക",
   "nextUsernameChange": "അടുത്ത മാറ്റം: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "ഇതുമായി പങ്കിടുക",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -271,7 +272,6 @@
   "share": "പങ്കിടുക",
   "send": "അയയ്ക്കുക",
   "linkCopied": "ലിങ്ക് ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്തി",
-
   "jobRibbonView": "കാണുക",
   "jobDetailsUrgent": "അടിയന്തിരം",
   "jobDetailsJobCompleted": "ജോലി പൂർത്തിയായി",
@@ -283,17 +283,14 @@
   "jobDetailsStart": "ആരംഭിക്കുക",
   "jobDetailsHire": "നിയമിക്കുക",
   "jobDetailsMarkAsDone": "പൂർത്തിയായി അടയാളപ്പെടുത്തുക",
-
   "jobHistoryAll": "എല്ലാം",
   "jobHistoryThisMonth": "ഈ മാസം",
   "jobHistoryCompleted": "പൂർത്തിയായി",
   "jobHistoryEmpty": "ഇനിയും ജോലികളൊന്നുമില്ല.",
-
   "bidHistoryAll": "എല്ലാം",
   "bidHistoryHired": "ജോലിയില്‍ എടുത്തു",
   "bidHistoryPending": "പെന്‍ഡിംഗ്",
   "bidHistoryRejected": "നിരസിച്ചു",
-
   "notificationsTitle": "അറിയിപ്പുകൾ",
   "notificationsPauseAllTitle": "എല്ലാം നിർത്തുക",
   "notificationsPauseAllSubtitle": "എല്ലാ അറിയിപ്പുകളും താൽക്കാലികമായി നിർത്തുക",
@@ -307,13 +304,11 @@
   "notificationsPromotionSection": "പ്രമോഷൻ",
   "notificationsPersonalizedOffers": "വ്യക്തിഗത ഓഫറുകൾ",
   "notificationsNewsletter": "ന്യൂസ്‌ലെറ്റർ",
-
   "contactSupportIntro": "താഴെ ഞങ്ങളെ ബന്ധപ്പെടുകയോ പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുകയോ ചെയ്യൂ. ഞങ്ങളുടെ ടീം കഴിയുന്നത്ര വേഗം നിങ്ങളെ ബന്ധപ്പെടും.",
   "contactSupportSectionCustomerSupport": "കസ്റ്റമർ സപ്പോർട്ട്",
   "contactSupportEmailLabel": "ഇമെയിൽ വിലാസം",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "ഇവിടെ ഒരു പ്രശ്നമോ സാങ്കേതിക പരാതിയോ സമർപ്പിക്കുക",
-
   "helpSupportSectionContactUs": "ഞങ്ങളുമായി ബന്ധപ്പെടുക",
   "helpSupportSectionFaq": "പതിവായി ചോദിക്കുന്ന ചോദ്യങ്ങൾ",
   "helpSupportContactSupportButton": "സപ്പോർട്ടുമായി ബന്ധപ്പെടുക",
@@ -325,7 +320,6 @@
   "helpSupportFaqA3": "നിങ്ങളുടെ പ്രൊഫൈൽ പൂരിപ്പിച്ച് ഒരു ഫോൺ നമ്പർ ചേർക്കുക. നിങ്ങളുടെ ഐഡന്റിറ്റി സ്ഥിരീകരിക്കാൻ ഞങ്ങൾ നിങ്ങളിലേക്ക് വെരിഫിക്കേഷൻ കോഡ് അല്ലെങ്കിൽ ലിങ്ക് അയയ്ക്കാം.",
   "helpSupportFaqQ4": "ഞാൻ ഹയർ ചെയ്ത സേവനം റദ്ദാക്കാനാകുമോ?",
   "helpSupportFaqA4": "അതെ. ജോബ് അല്ലെങ്കിൽ ബിഡ് വിശദാംശ പേജ് തുറന്ന് ജോലി തുടങ്ങുന്നതിന് മുമ്പ് \"Cancel\" ഉപയോഗിക്കുക. റിഫണ്ട് ഞങ്ങളുടെ റദ്ദാക്കൽ നയത്തിന് അനുസരിച്ചായിരിക്കും.",
-
   "reportProblemIssueTitleLabel": "ഇഷ്യു ടൈറ്റിൽ",
   "reportProblemIssueTitleHint": "ഉദാ: ജോബ് വീഡിയോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയുന്നില്ല",
   "reportProblemDescriptionLabel": "വിവരണം",
@@ -382,7 +376,9 @@
   "jobBidCount": "{count, plural, =1{1 ബിഡ്} other{{count} ബിഡുകൾ}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "നിങ്ങൾ ഈ ജോലി പോസ്റ്റ് ചെയ്തിട്ടുണ്ട്. ജോലി വിശദാംശങ്ങളിൽ നിന്ന് ബിഡുകൾ കാണുക.",
@@ -390,7 +386,9 @@
   "bidsLeftToday": "ഇന്ന് ബാക്കിയുള്ള ബിഡുകൾ: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "നിങ്ങൾക്ക് ഇന്ന് ബിഡുകളൊന്നും ബാക്കിയില്ല. നാളെ വീണ്ടും ശ്രമിക്കുക.",
@@ -408,33 +406,45 @@
   "bidsTimeMinsAgo": "{minutes} മിനിറ്റ് മുമ്പ്",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} മണിക്കൂർ മുമ്പ്",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} ദിവസം മുമ്പ്",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} ബാക്കിയുണ്ട്",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "ജോലി",
   "bidCountLabel": "{count, plural, =1{1 ബിഡ്} other{{count} ബിഡുകൾ}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "കൂടുതൽ",
@@ -450,7 +460,9 @@
   "notInterestedInCreator": "എനിക്ക് @{username}-ൽ താൽപ്പര്യമില്ല",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "ഞാൻ ഈ വീഡിയോ മുമ്പ് കണ്ടിട്ടുണ്ട്",
@@ -480,7 +492,9 @@
   "viewReplies": "{count, plural, =1{1 മറുപടി കാണുക} other{{count} മറുപടികൾ കാണുക}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "മറുപടികൾ മറയ്ക്കുക",
@@ -494,14 +508,72 @@
   "commentTooLongError": "കമന്റ് {max} അക്ഷരങ്ങളിൽ കൂടാൻ പാടില്ല",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username}-ന് മറുപടി നൽകുന്നു",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
-  "editingCommentLabel": "കമന്റ് എഡിറ്റ് ചെയ്യുന്നു"
+  "editingCommentLabel": "കമന്റ് എഡിറ്റ് ചെയ്യുന്നു",
+  "alertsFilterAll": "എല്ലാം",
+  "alertsFilterBids": "ബിഡുകൾ",
+  "alertsFilterLikes": "ലൈക്കുകൾ",
+  "alertsFilterComments": "കമന്റുകൾ",
+  "alertsFilterFollowers": "ഫോളോവേഴ്സ്",
+  "alertTitleNewLike": "പുതിയ ലൈക്ക്",
+  "alertTitleNewComment": "പുതിയ കമന്റ്",
+  "alertTitleMention": "പരാമർശം",
+  "alertTitleReply": "മറുപടി",
+  "alertTitleNewFollower": "പുതിയ ഫോളോവർ",
+  "alertTitleNewMessage": "പുതിയ സന്ദേശം",
+  "alertTitleVideoReady": "വീഡിയോ തയ്യാറാണ്",
+  "alertTitleMilestone": "നാഴികക്കല്ല്",
+  "alertTitleAlert": "അലെർട്",
+  "alertTitleBidAlert": "ബിഡ് അലെർട്",
+  "alertSubtitleNewFollowerNoActor": "നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്.",
+  "alertSubtitleNewFollowerActor": "{actor} നിങ്ങളെ പിന്തുടരാൻ തുടങ്ങി.",
+  "alertSubtitleDefaultNoActor": "നിങ്ങൾക്ക് പുതിയ അപ്‌ഡേറ്റ് ഉണ്ട്.",
+  "alertSubtitleDefaultActor": "{actor} ഒരു അപ്‌ഡേറ്റ് അയച്ചു.",
+  "alertBidBestMatch": "ഏറ്റവും അനുയോജ്യമായത്",
+  "alertBidSubtitle": "{actor} ബിഡ് ചെയ്തു.",
+  "alertBidAccepted": "സ്വീകരിച്ചു",
+  "alertBidDenied": "നിരസിച്ചു",
+  "alertBidCompleted": "പൂർത്തിയായി",
+  "alertActionAccept": "സ്വീകരിക്കുക",
+  "alertActionDeny": "നിരസിക്കുക",
+  "alertActionChat": "ചാറ്റ്",
+  "alertActionOpen": "തുറക്കുക",
+  "alertActionView": "കാണുക",
+  "alertActionProfile": "പ്രൊഫൈൽ",
+  "alertActionDefault": "പ്രവർത്തനം",
+  "alertActionMessage": "സന്ദേശം",
+  "alertActionFollowBack": "തിരികെ പിന്തുടരുക",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  }
 }

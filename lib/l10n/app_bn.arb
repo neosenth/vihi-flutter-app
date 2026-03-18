@@ -1,6 +1,5 @@
 {
   "@@locale": "bn",
-  
   "appName": "ViHi",
   "continueButton": "এগিয়ে যান",
   "cancel": "বাতিল করুন",
@@ -216,7 +215,13 @@
   "reportThanksTitle": "আপনার মতামতের জন্য ধন্যবাদ",
   "reportThanksMessage": "Vihi কে নিরাপদ রাখতে সাহায্য করার জন্য ধন্যবাদ। আমাদের দল এই রিপোর্ট পরীক্ষা করবে এবং প্রয়োজনে উপযুক্ত ব্যবস্থা নেবে।",
   "blockUsername": "ব্লক করুন {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "ব্যবহারকারী ব্লক করুন",
   "blockUserMessage": "আপনি কি নিশ্চিত যে আপনি এই ব্যবহারকারীকে ব্লক করতে চান? আপনি আর তাদের কাছ থেকে বার্তা পাবেন না।",
   "block": "ব্লক",
@@ -233,27 +238,25 @@
   "mediaPickerVideos": "ভিডিও",
   "mediaPickerAllAlbums": "সব অ্যালবাম",
   "mediaPickerSelectAlbum": "অ্যালবাম নির্বাচন করুন",
-
-"profileTabVideos": "ভিডিও",
-  "profileTabJobsPosted": "প্রকাশিত কাজগুলো",
-  "profileTabJobsDone": "সমাপ্ত কাজগুলো",
+  "profileTabVideos": "ভিডিও",
+  "profileTabJobsPosted": "পোস্ট করা কাজ",
+  "profileTabJobsDone": "সম্পন্ন কাজ",
   "profileTabSaved": "সংরক্ষিত",
-
   "genderMale": "পুরুষ",
   "genderFemale": "মহিলা",
   "genderOther": "অন্যান্য",
-  "genderPreferNotToSay": "বলতে ইচ্ছুক নই",
-
-  "dateOfBirth": "জন্মতারিখ",
+  "genderPreferNotToSay": "বলতে অনিচ্ছুক",
+  "dateOfBirth": "জন্ম তারিখ",
   "country": "দেশ",
-  "change": "পরিবর্তন",
+  "change": "পরিবর্তন করুন",
   "nextUsernameChange": "পরবর্তী পরিবর্তন: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "সাথে শেয়ার করুন",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -262,7 +265,6 @@
   "share": "শেয়ার",
   "send": "পাঠান",
   "linkCopied": "লিংক ক্লিপবোর্ডে কপি হয়েছে",
-
   "jobRibbonView": "দেখুন",
   "jobDetailsUrgent": "জরুরি",
   "jobDetailsJobCompleted": "কাজ সম্পন্ন",
@@ -282,24 +284,58 @@
   "updateAvailableTitle": "আপডেট উপলব্ধ",
   "updateAvailableMessage": "প্লে স্টোরে নতুন সংস্করণ উপলব্ধ। সর্বশেষ বৈশিষ্ট্য পেতে এখনই আপডেট করুন।",
   "update": "আপডেট করুন",
-
-  "profileTabVideos": "ভিডিও",
-  "profileTabJobsPosted": "পোস্ট করা কাজ",
-  "profileTabJobsDone": "সম্পন্ন কাজ",
-  "profileTabSaved": "সংরক্ষিত",
-
-  "genderMale": "পুরুষ",
-  "genderFemale": "মহিলা",
-  "genderOther": "অন্যান্য",
-  "genderPreferNotToSay": "বলতে অনিচ্ছুক",
-
-  "dateOfBirth": "জন্ম তারিখ",
-  "country": "দেশ",
-  "change": "পরিবর্তন করুন",
-  "nextUsernameChange": "পরবর্তী পরিবর্তন: {date}",
-  "@nextUsernameChange": {
+  "alertsFilterAll": "সব",
+  "alertsFilterBids": "বিড",
+  "alertsFilterLikes": "পছন্দ",
+  "alertsFilterComments": "মন্তব্য",
+  "alertsFilterFollowers": "অনুসারী",
+  "alertTitleNewLike": "নতুন পছন্দ",
+  "alertTitleNewComment": "নতুন মন্তব্য",
+  "alertTitleMention": "উল্লেখ",
+  "alertTitleReply": "উত্তর",
+  "alertTitleNewFollower": "নতুন অনুসারী",
+  "alertTitleNewMessage": "নতুন বার্তা",
+  "alertTitleVideoReady": "ভিডিও প্রস্তুত",
+  "alertTitleMilestone": "মাইলফলক",
+  "alertTitleAlert": "সতর্কতা",
+  "alertTitleBidAlert": "বিড সতর্কতা",
+  "alertSubtitleNewFollowerNoActor": "আপনার নতুন অনুসারী আছে।",
+  "alertSubtitleNewFollowerActor": "{actor} আপনাকে অনুসরণ করা শুরু করেছে।",
+  "alertSubtitleDefaultNoActor": "আপনার নতুন আপডেট আছে।",
+  "alertSubtitleDefaultActor": "{actor} একটি আপডেট পাঠিয়েছে।",
+  "alertBidBestMatch": "সেরা মিল",
+  "alertBidSubtitle": "{actor} একটি বিড করেছে।",
+  "alertBidAccepted": "গৃহীত",
+  "alertBidDenied": "প্রত্যাখ্যাত",
+  "alertBidCompleted": "সম্পন্ন",
+  "alertActionAccept": "গ্রহণ করুন",
+  "alertActionDeny": "প্রত্যাখ্যান করুন",
+  "alertActionChat": "চ্যাট",
+  "alertActionOpen": "খুলুন",
+  "alertActionView": "দেখুন",
+  "alertActionProfile": "প্রোফাইল",
+  "alertActionDefault": "অ্যাকশন",
+  "alertActionMessage": "বার্তা",
+  "alertActionFollowBack": "ফলো ব্যাক",
+  "@alertSubtitleNewFollowerActor": {
     "placeholders": {
-      "date": {"type": "String"}
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
     }
   }
 }

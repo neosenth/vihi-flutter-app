@@ -1318,4 +1318,110 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'ಕಾಮೆಂಟ್ ತಿದ್ದುಪಡಿ ಮಾಡುತ್ತಿದ್ದೀರಿ';
+
+  @override
+  String get alertsFilterAll => 'ಎಲ್ಲಾ';
+
+  @override
+  String get alertsFilterBids => 'ಬಿಡ್‌ಗಳು';
+
+  @override
+  String get alertsFilterLikes => 'ಇಷ್ಟಗಳು';
+
+  @override
+  String get alertsFilterComments => 'ಕಾಮೆಂಟ್‌ಗಳು';
+
+  @override
+  String get alertsFilterFollowers => 'ಅನುಯಾಯಿಗಳು';
+
+  @override
+  String get alertTitleNewLike => 'ಹೊಸ ಇಷ್ಟ';
+
+  @override
+  String get alertTitleNewComment => 'ಹೊಸ ಕಾಮೆಂಟ್';
+
+  @override
+  String get alertTitleMention => 'ಪ್ರಸ್ತಾಪ';
+
+  @override
+  String get alertTitleReply => 'ಪ್ರತ್ಯುತ್ತರ';
+
+  @override
+  String get alertTitleNewFollower => 'ಹೊಸ ಅನುಯಾಯಿ';
+
+  @override
+  String get alertTitleNewMessage => 'ಹೊಸ ಸಂದೇಶ';
+
+  @override
+  String get alertTitleVideoReady => 'ವೀಡಿಯೊ ಸಿದ್ಧವಾಗಿದೆ';
+
+  @override
+  String get alertTitleMilestone => 'ಮೈಲಿಗಲ್ಲು';
+
+  @override
+  String get alertTitleAlert => 'ಎಚ್ಚರಿಕೆ';
+
+  @override
+  String get alertTitleBidAlert => 'ಬಿಡ್ ಎಚ್ಚರಿಕೆ';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor =>
+      'ನೀವು ಹೊಸ ಅನುಯಾಯಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor ನಿಮ್ಮನ್ನು ಹಿಂಬಾಲಿಸಲು ಪ್ರಾರಂಭಿಸಿದ್ದಾರೆ.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'ನೀವು ಹೊಸ ಅಪ್‌ಡೇಟ್ ಹೊಂದಿದ್ದೀರಿ.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor ಬಿಡ್ করেছেন.';
+  }
+
+  @override
+  String get alertBidAccepted => 'ಅಂಗೀಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get alertBidDenied => 'ನಿರಾಕರಿಸಲಾಗಿದೆ';
+
+  @override
+  String get alertBidCompleted => 'ಪೂರ್ಣಗೊಂಡಿದೆ';
+
+  @override
+  String get alertActionAccept => 'ಅಂಗೀಕರಿಸಿ';
+
+  @override
+  String get alertActionDeny => 'ನಿರಾಕರಿಸಿ';
+
+  @override
+  String get alertActionChat => 'ಚಾಟ್';
+
+  @override
+  String get alertActionOpen => 'ತೆರೆಯಿರಿ';
+
+  @override
+  String get alertActionView => 'ವೀಕ್ಷಿಸಿ';
+
+  @override
+  String get alertActionProfile => 'ಪ್ರೊಫೈಲ್';
+
+  @override
+  String get alertActionDefault => 'ಕ್ರಿಯೆ';
+
+  @override
+  String get alertActionMessage => 'ಸಂದೇಶ';
+
+  @override
+  String get alertActionFollowBack => 'ಮರಳಿ ಅನುಸರಿಸಿ';
 }

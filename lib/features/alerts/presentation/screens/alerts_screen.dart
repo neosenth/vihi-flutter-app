@@ -101,31 +101,31 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               child: Row(
                 children: [
                   _FilterChipButton(
-                    label: 'All',
+                    label: context.l10n.alertsFilterAll,
                     isSelected: state.filter == AlertsFilter.all,
                     onTap: () => notifier.setFilter(AlertsFilter.all),
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
-                    label: 'Bids',
+                    label: context.l10n.alertsFilterBids,
                     isSelected: state.filter == AlertsFilter.bids,
                     onTap: () => notifier.setFilter(AlertsFilter.bids),
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
-                    label: 'Likes',
+                    label: context.l10n.alertsFilterLikes,
                     isSelected: state.filter == AlertsFilter.likes,
                     onTap: () => notifier.setFilter(AlertsFilter.likes),
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
-                    label: 'Comments',
+                    label: context.l10n.alertsFilterComments,
                     isSelected: state.filter == AlertsFilter.comments,
                     onTap: () => notifier.setFilter(AlertsFilter.comments),
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
-                    label: 'Followers',
+                    label: context.l10n.alertsFilterFollowers,
                     isSelected: state.filter == AlertsFilter.followers,
                     onTap: () => notifier.setFilter(AlertsFilter.followers),
                   ),
@@ -193,14 +193,14 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   }
 
   Widget _buildFollowerCard(BuildContext context, notif.Notification item) {
-    final title = _titleFor(item); // typically "New Follower"
+    final title = _titleFor(context, item);
     final fullActor = _actorName(item);
-    final actor = fullActor.split(' ').first; // first name only
-    // Fixed body copy split across two lines:
-    // Line 1 (with name): "<FirstName> has started"
-    // Line 2: "following you. <time ago>"
-    const line1Suffix = ' has started';
-    const line2Prefix = 'following you.';
+    final actor = fullActor.split(' ').first;
+    
+    final subtitleText = actor.isEmpty 
+        ? context.l10n.alertSubtitleNewFollowerNoActor
+        : context.l10n.alertSubtitleNewFollowerActor(actor);
+        
     final timeText = _timeAgo(item.createdAt.toInt());
     final followerUserId = item.actor.userId.trim();
     final isFollowingAlready =
@@ -216,7 +216,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Line 1: "New Follower"
                   Text(
                     title,
                     style: TextStyle(
@@ -228,38 +227,25 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                       height: 1.0,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  // Line 2: "<FirstName> has started"
-                  if (actor.isNotEmpty)
-                    Text(
-                      '$actor$line1Suffix',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: _scaled(context, 12),
-                        fontFamily: 'Nunito Sans',
-                        letterSpacing: 0.6,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                      ),
-                    ),
-                  // Line 3: "following you. 35 mins ago"
+                  const SizedBox(height: 4),
                   SizedBox(
                     width: double.infinity,
                     child: Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: line2Prefix,
+                            text: subtitleText,
                             style: TextStyle(
                               color: AppColors.textPrimary,
-                              fontSize: _scaled(context, 12),
+                              fontSize: _scaled(context, 13),
                               fontFamily: 'Nunito Sans',
-                              letterSpacing: 0.6,
+                              letterSpacing: 0.5,
+                              fontWeight: FontWeight.w600,
                               height: 1.2,
                             ),
                           ),
                           TextSpan(
-                            text: ' $timeText',
+                            text: ' • $timeText',
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: _scaled(context, 11),
@@ -270,7 +256,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                           ),
                         ],
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -374,15 +360,15 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                       alignment: Alignment.centerLeft,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(
+                        children: [
+                          const Icon(
                             Iconsax.tick_circle_copy,
                             color: Colors.green,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
-                            'Accepted',
-                            style: TextStyle(
+                            context.l10n.alertBidAccepted,
+                            style: const TextStyle(
                               color: Colors.black87,
                               fontWeight: FontWeight.w700,
                             ),
@@ -394,7 +380,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                   const SizedBox(width: 8),
                   _fixedSizeActionButton(
                     context: context,
-                    label: 'Chat',
+                    label: context.l10n.alertActionChat,
                     color: const Color(0xFFF16D34),
                     onTap: () => _openChat(item),
                   ),
@@ -404,14 +390,14 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     color: Color(0xFFDC3545),
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Denied',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                  Text(
+                    context.l10n.alertBidDenied,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ] else if (isPending) ...[
                   _bidDecisionButton(
                     context: context,
-                    label: 'Deny',
+                    label: context.l10n.alertActionDeny,
                     color: const Color(0xFFF8D7DA),
                     textColor: const Color(0xFFB02A37),
                     onTap: isBusy
@@ -421,7 +407,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                   const SizedBox(width: 8),
                   _bidDecisionButton(
                     context: context,
-                    label: 'Accept',
+                    label: context.l10n.alertActionAccept,
                     color: const Color(0xFF28A745),
                     onTap: isBusy
                         ? () {}
@@ -441,9 +427,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     color: Colors.green,
                   ),
                   const SizedBox(width: 6),
-                  const Text(
-                    'Completed',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.alertBidCompleted,
+                    style: const TextStyle(
                       color: Colors.black87,
                       fontWeight: FontWeight.w700,
                     ),
@@ -473,7 +459,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Bid alert',
+                          context.l10n.alertTitleBidAlert,
                           style: bidTitleStyle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -494,9 +480,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                             ),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Text(
-                            'Best match',
-                            style: TextStyle(
+                          child: Text(
+                            context.l10n.alertBidBestMatch,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 11,
@@ -507,7 +493,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${_actorName(item)} has made a bid.',
+                    context.l10n.alertBidSubtitle(_actorName(item)),
                     style: bidBodyStyle,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
@@ -557,9 +543,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   }
 
   Widget _buildGenericCard(BuildContext context, notif.Notification item) {
-    final title = _titleFor(item);
-    final subtitle = _subtitleFor(item);
-    final actionWidgets = _buildActionWidgets(item);
+    final title = _titleFor(context, item);
+    final subtitle = _subtitleFor(context, item);
+    final actionWidgets = _buildActionWidgets(context, item);
     return InkWell(
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
       onTap: () => _handleNotificationTap(item),
@@ -973,7 +959,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     return ActionMetadata.fromNotificationData(item.data).availableActions;
   }
 
-  List<Widget> _buildActionWidgets(notif.Notification item) {
+  List<Widget> _buildActionWidgets(BuildContext context, notif.Notification item) {
     final metadata = ActionMetadata.fromNotificationData(item.data);
     final state = _effectiveActionState(item);
     final available = _availableActions(item);
@@ -1007,7 +993,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       if (actionId.isEmpty) return;
       final label = customLabel?.trim().isNotEmpty == true
           ? customLabel!.trim()
-          : _labelForAction(actionId);
+          : _labelForAction(context, actionId);
       final isPositive = actionId == 'ACCEPT_BID' || actionId == 'OPEN_CHAT';
       final color = isPositive
           ? const Color(0xFF28A745)
@@ -1045,22 +1031,22 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     return actions;
   }
 
-  String _labelForAction(String actionId) {
+  String _labelForAction(BuildContext context, String actionId) {
     switch (actionId) {
       case 'ACCEPT_BID':
-        return 'Accept';
+        return context.l10n.alertActionAccept;
       case 'DENY_BID':
-        return 'Deny';
+        return context.l10n.alertActionDeny;
       case 'OPEN_CHAT':
-        return 'Chat';
+        return context.l10n.alertActionChat;
       case 'OPEN_JOB':
-        return 'Open';
+        return context.l10n.alertActionOpen;
       case 'OPEN_VIDEO':
-        return 'View';
+        return context.l10n.alertActionView;
       case 'OPEN_PROFILE':
-        return 'Profile';
+        return context.l10n.alertActionProfile;
       default:
-        return 'Action';
+        return context.l10n.alertActionDefault;
     }
   }
 
@@ -1241,23 +1227,23 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     return '';
   }
 
-  String _titleFor(notif.Notification item) {
+  String _titleFor(BuildContext context, notif.Notification item) {
     final serverTitle = item.title.trim();
     if (serverTitle.isNotEmpty) return serverTitle;
     final type = item.type;
     switch (type) {
       case notif.NotificationType.NOTIFICATION_TYPE_LIKE:
-        return 'New Like';
+        return context.l10n.alertTitleNewLike;
       case notif.NotificationType.NOTIFICATION_TYPE_COMMENT:
-        return 'New Comment';
+        return context.l10n.alertTitleNewComment;
       case notif.NotificationType.NOTIFICATION_TYPE_MENTION:
-        return 'Mention';
+        return context.l10n.alertTitleMention;
       case notif.NotificationType.NOTIFICATION_TYPE_REPLY:
-        return 'Reply';
+        return context.l10n.alertTitleReply;
       case notif.NotificationType.NOTIFICATION_TYPE_FOLLOW:
-        return 'New Follower';
+        return context.l10n.alertTitleNewFollower;
       case notif.NotificationType.NOTIFICATION_TYPE_MESSAGE:
-        return 'New Message';
+        return context.l10n.alertTitleNewMessage;
       case notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE:
         final smartType = (item.data['smart_message_type'] ?? '').trim();
         if (smartType.isNotEmpty) {
@@ -1268,17 +1254,17 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
               .join(' ');
         }
-        return 'Smart Message';
+        return context.l10n.alertTitleNewMessage;
       case notif.NotificationType.NOTIFICATION_TYPE_VIDEO_READY:
-        return 'Video Ready';
+        return context.l10n.alertTitleVideoReady;
       case notif.NotificationType.NOTIFICATION_TYPE_MILESTONE:
-        return 'Milestone';
+        return context.l10n.alertTitleMilestone;
       default:
-        return 'Alert';
+        return context.l10n.alertTitleAlert;
     }
   }
 
-  String _subtitleFor(notif.Notification item) {
+  String _subtitleFor(BuildContext context, notif.Notification item) {
     final actor = _actorName(item);
     final body = item.body.trim();
     if (body.isNotEmpty) {
@@ -1291,10 +1277,12 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     }
     if (item.type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW) {
       return actor.isEmpty
-          ? 'You have a new follower.'
-          : '$actor started following you.';
+          ? context.l10n.alertSubtitleNewFollowerNoActor
+          : context.l10n.alertSubtitleNewFollowerActor(actor);
     }
-    return actor.isEmpty ? 'You have a new update.' : '$actor sent an update.';
+    return actor.isEmpty 
+        ? context.l10n.alertSubtitleDefaultNoActor 
+        : context.l10n.alertSubtitleDefaultActor(actor);
   }
 
   String _timeAgo(int unixSeconds) {
@@ -1444,7 +1432,7 @@ class _FollowerActionChipForAlertState
   @override
   Widget build(BuildContext context) {
     final filled = !_justFollowed;
-    final label = _justFollowed ? 'Message' : 'Follow back';
+    final label = _justFollowed ? context.l10n.alertActionMessage : context.l10n.alertActionFollowBack;
 
     return SizedBox(
       width: 107,

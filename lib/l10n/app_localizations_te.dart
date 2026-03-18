@@ -1318,4 +1318,109 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'కామెంట్‌ను సవరిస్తున్నారు';
+
+  @override
+  String get alertsFilterAll => 'అన్నీ';
+
+  @override
+  String get alertsFilterBids => 'బిడ్లు';
+
+  @override
+  String get alertsFilterLikes => 'ఇష్టాలు';
+
+  @override
+  String get alertsFilterComments => 'వ్యాఖ్యలు';
+
+  @override
+  String get alertsFilterFollowers => 'అనుచరులు';
+
+  @override
+  String get alertTitleNewLike => 'కొత్త ఇష్టం';
+
+  @override
+  String get alertTitleNewComment => 'కొత్త వ్యాఖ్య';
+
+  @override
+  String get alertTitleMention => 'ప్రస్తావన';
+
+  @override
+  String get alertTitleReply => 'సమాధానం';
+
+  @override
+  String get alertTitleNewFollower => 'కొత్త అనుచరుడు';
+
+  @override
+  String get alertTitleNewMessage => 'కొత్త సందేశం';
+
+  @override
+  String get alertTitleVideoReady => 'వీడియో సిద్ధం';
+
+  @override
+  String get alertTitleMilestone => 'మైలురాయి';
+
+  @override
+  String get alertTitleAlert => 'హెచ్చరిక';
+
+  @override
+  String get alertTitleBidAlert => 'బిడ్ హెచ్చరిక';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor => 'మీకు కొత్త అనుచరుడు ఉన్నారు.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor మిమ్మల్ని అనుసరించడం ప్రారంభించారు.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor => 'మీకు కొత్త అప్‌డేట్ ఉంది.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor అప్‌డేట్ పంపారు.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'ఉత్తమ సరిపోలిక';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor బిడ్ వేసారు.';
+  }
+
+  @override
+  String get alertBidAccepted => 'అంగీకరించబడింది';
+
+  @override
+  String get alertBidDenied => 'తిరస్కరించబడింది';
+
+  @override
+  String get alertBidCompleted => 'పూర్తయింది';
+
+  @override
+  String get alertActionAccept => 'అంగీకరించు';
+
+  @override
+  String get alertActionDeny => 'తిరస్కరించు';
+
+  @override
+  String get alertActionChat => 'చాట్';
+
+  @override
+  String get alertActionOpen => 'తెరువు';
+
+  @override
+  String get alertActionView => 'చూడు';
+
+  @override
+  String get alertActionProfile => 'ప్రొఫైల్';
+
+  @override
+  String get alertActionDefault => 'చర్య';
+
+  @override
+  String get alertActionMessage => 'సందేశం';
+
+  @override
+  String get alertActionFollowBack => 'తిరిగి అనుసరించు';
 }

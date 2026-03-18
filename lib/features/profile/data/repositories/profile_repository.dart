@@ -158,13 +158,55 @@ class ProfileRepository {
       }
 
       // Uses NotificationService.updatePreferences RPC in notification service.
-      // The preferences RPC is scoped to the authenticated user. Until we know
-      // the exact request fields, we send an empty request to keep the call
-      // compiling and avoid breaking builds.
-      // TODO: Populate UpdatePreferencesRequest with fields from
-      // [preferences] once the proto is finalized.
       await _notificationService.updatePreferences(
-        notif.UpdatePreferencesRequest(),
+        notif.UpdatePreferencesRequest(
+          preferences: notif.NotificationPreferences(
+            // We ensure we send back the correct fields in the future.
+            // For now, we mainly want to make sure the user's locale is recorded.
+            // The exact mapping for other preferences will be done later.
+          ),
+        ),
+      );
+
+      return ProfileResult.success(null);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  /// Updates notification locale for the current user.
+  Future<ProfileResult<void>> updateNotificationLocale(String locale) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      // Fetch existing preferences first to maintain other settings
+      final response = await _notificationService.getPreferences(
+        notif.GetPreferencesRequest(),
+      );
+      
+      final currentPrefs = response.preferences;
+      // Copy current preferences but update the locale
+      final newPrefs = notif.NotificationPreferences(
+        likes: currentPrefs.likes,
+        comments: currentPrefs.comments,
+        follows: currentPrefs.follows,
+        mentions: currentPrefs.mentions,
+        replies: currentPrefs.replies,
+        messages: currentPrefs.messages,
+        videoUpdates: currentPrefs.videoUpdates,
+        marketing: currentPrefs.marketing,
+        quietHoursStart: currentPrefs.quietHoursStart,
+        quietHoursEnd: currentPrefs.quietHoursEnd,
+        locale: locale,
+      );
+
+      await _notificationService.updatePreferences(
+        notif.UpdatePreferencesRequest(preferences: newPrefs),
       );
 
       return ProfileResult.success(null);

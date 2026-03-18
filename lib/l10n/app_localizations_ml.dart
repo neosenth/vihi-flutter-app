@@ -1324,4 +1324,111 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get editingCommentLabel => 'കമന്റ് എഡിറ്റ് ചെയ്യുന്നു';
+
+  @override
+  String get alertsFilterAll => 'എല്ലാം';
+
+  @override
+  String get alertsFilterBids => 'ബിഡുകൾ';
+
+  @override
+  String get alertsFilterLikes => 'ലൈക്കുകൾ';
+
+  @override
+  String get alertsFilterComments => 'കമന്റുകൾ';
+
+  @override
+  String get alertsFilterFollowers => 'ഫോളോവേഴ്സ്';
+
+  @override
+  String get alertTitleNewLike => 'പുതിയ ലൈക്ക്';
+
+  @override
+  String get alertTitleNewComment => 'പുതിയ കമന്റ്';
+
+  @override
+  String get alertTitleMention => 'പരാമർശം';
+
+  @override
+  String get alertTitleReply => 'മറുപടി';
+
+  @override
+  String get alertTitleNewFollower => 'പുതിയ ഫോളോവർ';
+
+  @override
+  String get alertTitleNewMessage => 'പുതിയ സന്ദേശം';
+
+  @override
+  String get alertTitleVideoReady => 'വീഡിയോ തയ്യാറാണ്';
+
+  @override
+  String get alertTitleMilestone => 'നാഴികക്കല്ല്';
+
+  @override
+  String get alertTitleAlert => 'അലെർട്';
+
+  @override
+  String get alertTitleBidAlert => 'ബിഡ് അലെർട്';
+
+  @override
+  String get alertSubtitleNewFollowerNoActor =>
+      'നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്.';
+
+  @override
+  String alertSubtitleNewFollowerActor(String actor) {
+    return '$actor നിങ്ങളെ പിന്തുടരാൻ തുടങ്ങി.';
+  }
+
+  @override
+  String get alertSubtitleDefaultNoActor =>
+      'നിങ്ങൾക്ക് പുതിയ അപ്‌ഡേറ്റ് ഉണ്ട്.';
+
+  @override
+  String alertSubtitleDefaultActor(String actor) {
+    return '$actor ഒരു അപ്‌ഡേറ്റ് അയച്ചു.';
+  }
+
+  @override
+  String get alertBidBestMatch => 'ഏറ്റവും അനുയോജ്യമായത്';
+
+  @override
+  String alertBidSubtitle(String actor) {
+    return '$actor ബിഡ് ചെയ്തു.';
+  }
+
+  @override
+  String get alertBidAccepted => 'സ്വീകരിച്ചു';
+
+  @override
+  String get alertBidDenied => 'നിരസിച്ചു';
+
+  @override
+  String get alertBidCompleted => 'പൂർത്തിയായി';
+
+  @override
+  String get alertActionAccept => 'സ്വീകരിക്കുക';
+
+  @override
+  String get alertActionDeny => 'നിരസിക്കുക';
+
+  @override
+  String get alertActionChat => 'ചാറ്റ്';
+
+  @override
+  String get alertActionOpen => 'തുറക്കുക';
+
+  @override
+  String get alertActionView => 'കാണുക';
+
+  @override
+  String get alertActionProfile => 'പ്രൊഫൈൽ';
+
+  @override
+  String get alertActionDefault => 'പ്രവർത്തനം';
+
+  @override
+  String get alertActionMessage => 'സന്ദേശം';
+
+  @override
+  String get alertActionFollowBack => 'തിരികെ പിന്തുടരുക';
 }

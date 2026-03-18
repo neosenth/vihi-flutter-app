@@ -1,8 +1,6 @@
 {
   "@@locale": "mr",
-  
   "appName": "ViHi",
-  
   "continueButton": "पुढे जा",
   "cancel": "रद्द करा",
   "skip": "वगळा",
@@ -217,7 +215,13 @@
   "reportThanksTitle": "तुमच्या अभिप्रायाबद्दल धन्यवाद",
   "reportThanksMessage": "Vihi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.",
   "blockUsername": "ब्लॉक करा {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "वापरकर्त्याला ब्लॉक करा",
   "blockUserMessage": "तुम्ही खात्रीने या वापरकर्त्याला ब्लॉक करू इच्छिता? तुम्हाला आता त्यांच्याकडून संदेश मिळणार नाहीत.",
   "block": "ब्लॉक करा",
@@ -234,10 +238,9 @@
   "mediaPickerVideos": "व्हिडिओ",
   "mediaPickerAllAlbums": "सर्व अल्बम",
   "mediaPickerSelectAlbum": "अल्बम निवडा",
-
-"profileTabVideos": "व्हिडिओ",
+  "profileTabVideos": "व्हिडिओ",
   "profileTabJobsPosted": "प्रकाशित नोकऱ्या",
-  "profileTabJobsDone": "पूर्ण केलेल्या नोकऱ्या",
+  "profileTabJobsDone": "केलेल्या नोकऱ्या",
   "updateReadyTitle": "अपडेट तयार",
   "updateReadyMessage": "नवीनतम बदल लागू करण्यासाठी आता पुन्हा सुरू करा.",
   "restartNow": "आता पुन्हा सुरू करा",
@@ -245,27 +248,22 @@
   "updateAvailableTitle": "अपडेट उपलब्ध",
   "updateAvailableMessage": "प्ले स्टोरवर नवीन आवृत्ती उपलब्ध आहे. नवीनतम वैशिष्ट्ये मिळवण्यासाठी आता अपडेट करा.",
   "update": "अपडेट करा",
-
-  "profileTabVideos": "व्हिडिओ",
-  "profileTabJobsPosted": "प्रकाशित नोकऱ्या",
-  "profileTabJobsDone": "केलेल्या नोकऱ्या",
   "profileTabSaved": "जतन केलेले",
-
   "genderMale": "पुरुष",
   "genderFemale": "स्त्री",
   "genderOther": "इतर",
   "genderPreferNotToSay": "सांगू इच्छित नाही",
-
   "dateOfBirth": "जन्मतारीख",
   "country": "देश",
   "change": "बदला",
   "nextUsernameChange": "पुढील बदल: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "shareWith": "सह शेअर करा",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -274,7 +272,6 @@
   "share": "शेअर करा",
   "send": "पाठवा",
   "linkCopied": "लिंक क्लिपबोर्डवर कॉपी झाला",
-
   "jobRibbonView": "पहा",
   "jobDetailsUrgent": "तातडीचे",
   "jobDetailsJobCompleted": "काम पूर्ण",
@@ -286,17 +283,14 @@
   "jobDetailsStart": "सुरू करा",
   "jobDetailsHire": "नियुक्त करा",
   "jobDetailsMarkAsDone": "पूर्ण म्हणून चिन्हांकित करा",
-
   "jobHistoryAll": "सर्व",
   "jobHistoryThisMonth": "या महिन्यात",
   "jobHistoryCompleted": "पूर्ण झाले",
   "jobHistoryEmpty": "अजून कोणत्याही नोकऱ्या नाहीत.",
-
   "bidHistoryAll": "सर्व",
   "bidHistoryHired": "नियुक्त",
   "bidHistoryPending": "प्रलंबित",
   "bidHistoryRejected": "नाकारले",
-
   "notificationsTitle": "सूचना",
   "notificationsPauseAllTitle": "सर्व थांबवा",
   "notificationsPauseAllSubtitle": "सर्व सूचना तात्पुरत्या थांबवा",
@@ -310,13 +304,11 @@
   "notificationsPromotionSection": "प्रमोशन",
   "notificationsPersonalizedOffers": "व्यक्तिगत ऑफर्स",
   "notificationsNewsletter": "न्यूजलेटर",
-
   "contactSupportIntro": "खाली आम्हाला संपर्क करा किंवा समस्या नोंदवा. आमची टीम शक्य तितक्या लवकर तुमच्याशी संपर्क करेल.",
   "contactSupportSectionCustomerSupport": "कस्टमर सपोर्ट",
   "contactSupportEmailLabel": "ईमेल पत्ता",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "येथे कोणतीही समस्या किंवा तांत्रिक तक्रार सबमिट करा",
-
   "helpSupportSectionContactUs": "आमच्याशी संपर्क करा",
   "helpSupportSectionFaq": "वारंवार विचारले जाणारे प्रश्न",
   "helpSupportContactSupportButton": "सपोर्टशी संपर्क करा",
@@ -328,7 +320,6 @@
   "helpSupportFaqA3": "तुमचे प्रोफाइल पूर्ण करा आणि फोन नंबर जोडा. तुमची ओळख तपासण्यासाठी आम्ही तुम्हाला व्हेरिफिकेशन कोड किंवा लिंक पाठवू शकतो.",
   "helpSupportFaqQ4": "मी हायर केलेली सेवा रद्द करू शकतो/शकते का?",
   "helpSupportFaqA4": "होय. जॉब किंवा बिडचा तपशील पेज उघडा आणि काम सुरू होण्यापूर्वी \"Cancel\" वापरा. रिफंड आमच्या कॅन्सलेशन धोरणानुसार असतील.",
-
   "reportProblemIssueTitleLabel": "इश्यू टायटल",
   "reportProblemIssueTitleHint": "उदा.: जॉब व्हिडिओ अपलोड होत नाही",
   "reportProblemDescriptionLabel": "वर्णन",
@@ -338,7 +329,6 @@
   "reportProblemUploadButtonTitle": "इमेजेस किंवा व्हिडिओ जोडा",
   "reportProblemUploadButtonSubtitle": "जास्तीत जास्त 3 फायली (प्रत्येकी 100MB पर्यंत)",
   "reportProblemSubmitButton": "सबमिट",
-  
   "jobDetailsAccept": "स्वीकारा",
   "jobBidUnavailable": "बोली (अनुलब्ध)",
   "jobViewBid": "बोली पहा",
@@ -386,7 +376,9 @@
   "jobBidCount": "{count, plural, =1{1 बिड} other{{count} बिड}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "तुम्ही हे काम पोस्ट केले आहे. कामाच्या तपशीलातून बिड पहा.",
@@ -394,7 +386,9 @@
   "bidsLeftToday": "आज उर्वरित बिड: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "तुमच्याकडे आज कोणतीही बिड उरलेली नाही. उद्या पुन्हा प्रयत्न करा.",
@@ -412,33 +406,45 @@
   "bidsTimeMinsAgo": "{minutes} मिनिटांपूर्वी",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} तासांपूर्वी",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} दिवसांपूर्वी",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} शिल्लक",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "काम",
   "bidCountLabel": "{count, plural, =1{1 बोली} other{{count} बोली}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "अधिक",
@@ -454,7 +460,9 @@
   "notInterestedInCreator": "मला @{username} मध्ये रस नाही",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "मी आधीच हा व्हिडिओ पाहिला आहे",
@@ -484,7 +492,9 @@
   "viewReplies": "{count, plural, =1{1 उत्तर पहा} other{{count} उत्तरे पहा}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "उत्तरे लपवा",
@@ -498,14 +508,72 @@
   "commentTooLongError": "कमेंट {max} अक्षरे किंवा त्यापेक्षा कमी असावी",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username} ला उत्तर देत आहे",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
-  "editingCommentLabel": "कमेंट संपादित करत आहे"
+  "editingCommentLabel": "कमेंट संपादित करत आहे",
+  "alertsFilterAll": "सर्व",
+  "alertsFilterBids": "बोली",
+  "alertsFilterLikes": "आवडले",
+  "alertsFilterComments": "टिप्पण्या",
+  "alertsFilterFollowers": "फॉलोअर्स",
+  "alertTitleNewLike": "नवीन लाईक",
+  "alertTitleNewComment": "नवीन टिप्पणी",
+  "alertTitleMention": "उल्लेख",
+  "alertTitleReply": "उत्तर",
+  "alertTitleNewFollower": "नवीन फॉलोअर",
+  "alertTitleNewMessage": "नवीन संदेश",
+  "alertTitleVideoReady": "व्हिडिओ तयार",
+  "alertTitleMilestone": "टप्पा",
+  "alertTitleAlert": "अलर्ट",
+  "alertTitleBidAlert": "बोली अलर्ट",
+  "alertSubtitleNewFollowerNoActor": "तुमचा नवीन फॉलोअर आहे.",
+  "alertSubtitleNewFollowerActor": "{actor} ने तुम्हाला फॉलो करणे सुरू केले.",
+  "alertSubtitleDefaultNoActor": "तुमच्यासाठी नवीन अपडेट आहे.",
+  "alertSubtitleDefaultActor": "{actor} ने अपडेट पाठवले आहे.",
+  "alertBidBestMatch": "सर्वोत्तम जुळणी",
+  "alertBidSubtitle": "{actor} ने बोली लावली आहे.",
+  "alertBidAccepted": "स्वीकारले",
+  "alertBidDenied": "नाकारले",
+  "alertBidCompleted": "पूर्ण झाले",
+  "alertActionAccept": "स्वीकारा",
+  "alertActionDeny": "नाकारा",
+  "alertActionChat": "चॅट",
+  "alertActionOpen": "उघडा",
+  "alertActionView": "पहा",
+  "alertActionProfile": "प्रोफाईल",
+  "alertActionDefault": "कृती",
+  "alertActionMessage": "संदेश",
+  "alertActionFollowBack": "फॉलो बॅक",
+  "@alertSubtitleNewFollowerActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertSubtitleDefaultActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertBidSubtitle": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  }
 }
