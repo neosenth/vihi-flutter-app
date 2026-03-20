@@ -1,3 +1,5 @@
+import '../network/media_cdn_config.dart';
+
 /// Utilities for validating URLs before using them in Image.network, CachedNetworkImage, etc.
 /// Only allows https URLs whose host is in the allowlist (prevents javascript:, data:, open redirects).
 class SafeUrl {
@@ -16,6 +18,9 @@ class SafeUrl {
 
   /// Returns [url] if it is safe for network image/link, otherwise null.
   /// Use the result in Image.network / CachedNetworkImage; if null, show placeholder.
+  ///
+  /// Hosts in [getAllowedMediaCdnHosts] (e.g. from `MEDIA_CDN_ALLOWED_HOSTS`) are allowed so
+  /// thumbnails and avatars resolve the same way as [VihiImage] / [AuthenticatedFileService].
   static String? sanitizeNetworkUrl(String? url) {
     if (url == null || url.trim().isEmpty) return null;
     final trimmed = url.trim();
@@ -28,6 +33,7 @@ class SafeUrl {
     if (!uri.hasScheme || uri.scheme.toLowerCase() != 'https') return null;
     final host = uri.host.toLowerCase();
     if (host.isEmpty) return null;
+    if (isAllowedMediaCdnHost(host)) return trimmed;
     for (final suffix in _allowedHostSuffixes) {
       if (host == suffix || host.endsWith('.$suffix')) return trimmed;
     }

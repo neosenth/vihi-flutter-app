@@ -255,13 +255,17 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
-      // Acquire foreground service for final video transcoding BEFORE any await.
-      // If we wait until after _createJobWithReservation, the app may be in
-      // background and ForegroundServiceStartNotAllowedException will prevent
-      // the notification from showing.
-      await BackgroundMediaQueue.instance.acquireServerProcessingHold(
-        phase: 'video_processing',
-      );
+      try {
+        await BackgroundMediaQueue.instance.acquireServerProcessingHold(
+          phase: 'video_processing',
+        );
+      } catch (e) {
+        state = state.copyWith(
+          isProcessing: false,
+          error: 'Could not show processing notification. Please keep the app open.',
+        );
+        return false;
+      }
 
       // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
       // Ensures is_job is set and CreateJob is sent even if processing is slow.

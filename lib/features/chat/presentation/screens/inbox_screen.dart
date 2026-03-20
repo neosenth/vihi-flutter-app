@@ -11,6 +11,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../providers/inbox_state_notifier.dart';
+import '../providers/presence_store.dart';
+import '../../domain/presence_state.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key});
@@ -211,9 +214,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ),
         'message': messageContent,
         'time': _formatMessageTime(ms),
-        'avatarUrl':
-            SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ??
-            'https://avatar.iran.liara.run/public',
+        'avatarUrl': SafeUrl.sanitizeNetworkUrl(other?.avatarUrl) ?? '',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
       };
@@ -355,21 +356,20 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                               final msg = list[index];
                               final conversationId =
                                   msg['conversationId'] as String?;
-                              final otherUserId = msg['otherUserId'] as String?;
+                              final otherUserId =
+                                  msg['otherUserId'] as String? ?? '';
                               final unreadCount = conversationId != null
                                   ? (unreadCounts[conversationId] ?? 0)
                                   : 0;
-                              return _buildMessageItem(
-                                context,
+                              return _InboxMessageItem(
                                 name: msg['name'] as String,
                                 message: msg['message'] as String,
                                 time: msg['time'] as String,
                                 avatarUrl: msg['avatarUrl'] as String,
-                                isOnline: msg['isOnline'] as bool? ?? false,
-                                isActive: msg['isActive'] as bool? ?? false,
-                                conversationId: conversationId,
                                 otherUserId: otherUserId,
+                                conversationId: conversationId,
                                 unreadCount: unreadCount,
+                                shareVideoId: shareVideoId,
                                 onTap: () async {
                                   await context.push(
                                     AppRoutes.chat,
@@ -377,7 +377,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                       'userName': msg['name'],
                                       'userAvatar': msg['avatarUrl'],
                                       'conversationId': ?conversationId,
-                                      'otherUserId': ?otherUserId,
+                                      'otherUserId':
+                                          otherUserId.isNotEmpty
+                                              ? otherUserId
+                                              : null,
                                       if (shareVideoId != null &&
                                           shareVideoId.isNotEmpty)
                                         'shareVideoId': shareVideoId,
@@ -401,19 +404,24 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     );
   }
 
-  Widget _buildMessageItem(
-    BuildContext context, {
-    required String name,
-    required String message,
-    required String time,
-    required String avatarUrl,
-    bool isOnline = false,
-    bool isActive = false,
-    String? conversationId,
-    String? otherUserId,
-    int unreadCount = 0,
-    VoidCallback? onTap,
-  }) {
+}
+
+/// Top-level helper so both [_InboxScreenState] and [_InboxMessageItem] can call
+/// the same item rendering without a shared static method.
+Widget _buildInboxMessageItem(
+  BuildContext context, {
+  required String name,
+  required String message,
+  required String time,
+  required String avatarUrl,
+  bool isOnline = false,
+  bool isActive = false,
+  String? conversationId,
+  String? otherUserId,
+  int unreadCount = 0,
+  String? shareVideoId,
+  VoidCallback? onTap,
+}) {
     final hasUnread = unreadCount > 0;
     return GestureDetector(
       onTap:
@@ -460,18 +468,23 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                       // Avatar with Online Status
                       Stack(
                         children: [
-                          CircleAvatar(
-                            radius: 28,
-                            backgroundColor: AppColors.divider,
-                            child: Text(
-                              name.isNotEmpty ? name[0].toUpperCase() : '?',
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ),
+                          avatarUrl.isNotEmpty
+                              ? CircleAvatar(
+                                  radius: 28,
+                                  backgroundImage: VihiImage.provider(avatarUrl),
+                                )
+                              : CircleAvatar(
+                                  radius: 28,
+                                  backgroundColor: AppColors.divider,
+                                  child: Text(
+                                    name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                    style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
                           if (isOnline)
                             Positioned(
                               right: 2,
@@ -593,6 +606,53 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           ),
         ),
       ),
+    );
+  }
+
+/// A single inbox row that reactively shows/hides the online presence dot
+/// by watching [presenceForUserProvider] for the peer's userId.
+class _InboxMessageItem extends ConsumerWidget {
+  final String name;
+  final String message;
+  final String time;
+  final String avatarUrl;
+  final String otherUserId;
+  final String? conversationId;
+  final int unreadCount;
+  final String? shareVideoId;
+  final VoidCallback? onTap;
+
+  const _InboxMessageItem({
+    required this.name,
+    required this.message,
+    required this.time,
+    required this.avatarUrl,
+    required this.otherUserId,
+    this.conversationId,
+    this.unreadCount = 0,
+    this.shareVideoId,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final presence = otherUserId.isNotEmpty
+        ? ref.watch(presenceForUserProvider(otherUserId))
+        : const PresenceUnknown();
+    final isOnline = presence is PresenceOnline;
+
+    return _buildInboxMessageItem(
+      context,
+      name: name,
+      message: message,
+      time: time,
+      avatarUrl: avatarUrl,
+      isOnline: isOnline,
+      conversationId: conversationId,
+      otherUserId: otherUserId.isNotEmpty ? otherUserId : null,
+      unreadCount: unreadCount,
+      shareVideoId: shareVideoId,
+      onTap: onTap,
     );
   }
 }

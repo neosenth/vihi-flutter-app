@@ -62,9 +62,9 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
 
     ref.listen<GoogleAuthState>(googleAuthProvider, (previous, next) {
       if (next.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
       }
     });
 
@@ -118,7 +118,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 onChanged: (phone) {
                   _phoneNumber = phone;
                   setState(() {
-                    _isValid = phone.number.length >= 7; // Simple validation for now
+                    _isValid =
+                        phone.number.length >= 7; // Simple validation for now
                   });
                 },
               ),
@@ -127,17 +128,17 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               VihiButton(
                 text: context.l10n.continueButton,
                 isLoading: phoneAuthState.isLoading,
-                  onPressed: _isValid && _phoneNumber != null
-                      ? () {
-                          final completeNumber = _phoneNumber!.completeNumber;
-                          final formattedNumber = completeNumber.startsWith('+')
-                              ? completeNumber
-                              : '+$completeNumber';
-                          ref
-                              .read(phoneAuthProvider.notifier)
-                              .sendOtp(formattedNumber);
-                        }
-                      : null,
+                onPressed: _isValid && _phoneNumber != null
+                    ? () {
+                        final completeNumber = _phoneNumber!.completeNumber;
+                        final formattedNumber = completeNumber.startsWith('+')
+                            ? completeNumber
+                            : '+$completeNumber';
+                        ref
+                            .read(phoneAuthProvider.notifier)
+                            .sendOtp(formattedNumber);
+                      }
+                    : null,
               ),
               const SizedBox(height: AppSpacing.lg),
               // Or divider

@@ -198,9 +198,14 @@ class JobCompletedBubble extends StatelessWidget {
 
 /// Smart message from job service (HIRE_CONFIRMATION, BID_ACCEPTED, JOB_COMPLETED, etc.)
 class SmartMessageBubble extends StatelessWidget {
-  const SmartMessageBubble({super.key, required this.message});
+  const SmartMessageBubble({
+    super.key,
+    required this.message,
+    this.onActionPressed,
+  });
 
   final ChatMessage message;
+  final ValueChanged<String>? onActionPressed;
 
   @override
   Widget build(BuildContext context) {

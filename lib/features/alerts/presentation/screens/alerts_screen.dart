@@ -58,7 +58,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(alertsNotifierProvider);
     final notifier = ref.read(alertsNotifierProvider.notifier);
-    final theme = Theme.of(context);
     final currentKeys = state.notifications.map(_actionKeyFor).toSet();
     _optimisticActionStateByKey.removeWhere(
       (key, _) => !currentKeys.contains(key),
@@ -73,26 +72,22 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.backgroundSecondary,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy, color: Colors.black),
-          onPressed: () => context.go(AppRoutes.feed),
-        ),
+        shadowColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        toolbarHeight: kToolbarHeight,
         title: Text(
           context.l10n.alerts,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Colors.black,
-          ),
+          style: AppTypography.h6.copyWith(fontWeight: FontWeight.w600),
         ),
-        centerTitle: true,
       ),
       body: Column(
         children: [
-          const Divider(height: 1, thickness: 1, color: Color(0xFFCED4DA)),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

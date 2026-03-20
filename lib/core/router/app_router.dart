@@ -33,6 +33,7 @@ import '../../features/chat/presentation/screens/chat_location_picker_screen.dar
 import '../../features/chat/presentation/screens/camera_screen.dart';
 import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
+import 'chat_route_args.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
@@ -909,43 +910,6 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.chatPath,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final pathParams = state.pathParameters;
-          final q = state.uri.queryParameters;
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ChatScreen(
-              otherUserId: pathParams['userId'],
-              userName: q['userName'],
-              userAvatar: q['userAvatar'],
-            ),
-          );
-        },
-      ),
-      // In-app: /chat with extra (userName, userAvatar, conversationId, otherUserId)
-      GoRoute(
-        path: AppRoutes.chat,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>?;
-          return buildSlideTransition(
-            context: context,
-            state: state,
-            child: ChatScreen(
-              userName: extra?['userName'],
-              userAvatar: extra?['userAvatar'],
-              conversationId: extra?['conversationId'],
-              otherUserId: extra?['otherUserId'],
-              shareVideoId: extra?['shareVideoId'],
-              jobId: extra?['jobId'],
-            ),
-          );
-        },
-      ),
-      GoRoute(
         path: AppRoutes.confirmHiring,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
@@ -962,6 +926,70 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.chatPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final userId = state.pathParameters['userId'];
+          final q = state.uri.queryParameters;
+          // Deep links only have a userId in the path; build a minimal ChatRouteArgs.
+          final args = ChatRouteArgs(
+            otherUserId: userId,
+            hintDisplayName: q['userName'],
+            hintAvatarUrl: q['userAvatar'],
+          );
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatScreen(args: args),
+          );
+        },
+      ),
+      // In-app: /chat with ChatRouteArgs extra
+      GoRoute(
+        path: AppRoutes.chat,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          // Support both typed ChatRouteArgs and legacy Map extra for call sites
+          // not yet migrated. All new code should pass ChatRouteArgs.
+          final extra = state.extra;
+          final ChatRouteArgs args;
+          if (extra is ChatRouteArgs) {
+            args = extra;
+          } else if (extra is Map<String, dynamic>) {
+            final cid = extra['conversationId'] as String?;
+            final uid = extra['otherUserId'] as String?;
+            // Require at least one valid identifier.
+            if ((cid == null || cid.isEmpty) && (uid == null || uid.isEmpty)) {
+              return buildSlideTransition(
+                context: context,
+                state: state,
+                child: const SizedBox.shrink(), // invalid nav; should not happen
+              );
+            }
+            args = ChatRouteArgs(
+              conversationId: cid?.isNotEmpty == true ? cid : null,
+              otherUserId: uid?.isNotEmpty == true ? uid : null,
+              hintDisplayName: extra['userName'] as String?,
+              hintAvatarUrl: extra['userAvatar'] as String?,
+              shareVideoId: extra['shareVideoId'] as String?,
+              jobId: extra['jobId'] as String?,
+            );
+          } else {
+            return buildSlideTransition(
+              context: context,
+              state: state,
+              child: const SizedBox.shrink(),
+            );
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatScreen(args: args),
+          );
+        },
+      ),
+
       GoRoute(
         path: AppRoutes.addPost,
         parentNavigatorKey: rootNavigatorKey,

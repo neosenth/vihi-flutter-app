@@ -166,6 +166,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       composition,
       config: config,
       overlayPngPath: overlayPngPath,
+      foregroundPhase: 'exporting',
       onSessionStarted: (sessionId) {
         if (generation != _exportGeneration) return;
         state = state.copyWith(exportSessionToken: sessionId);
@@ -239,6 +240,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       composition,
       config: const NativeExportConfig.aiPreview(),
       overlayPngPath: overlayPngPath,
+      foregroundPhase: 'ai_preview_export',
       onSessionStarted: (sessionId) {
         if (generation != _aiPreviewGeneration) return;
         state = state.copyWith(aiPreviewSessionToken: sessionId);

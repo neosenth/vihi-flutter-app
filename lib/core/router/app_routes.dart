@@ -59,14 +59,15 @@ class AppRoutes {
     return '$base?conversationId=$encoded';
   }
 
+  static const String inbox = '/inbox';
+  static const String confirmHiring = '/chat/confirm-hiring';
+  static const String chatMediaPreview = '/chat/media-preview';
+  static const String chatLocationPicker = '/chat/location-picker';
+
   /// Path pattern for deep link: open chat with user. Use [chatWithUser] to build.
   /// [userId] must be the stable user ID (UUID); do not use username.
   static const String chatPath = '/chat/:userId';
   static String chatWithUser(String userId) => '/chat/$userId';
-  static const String inbox = '/inbox';
-  static const String confirmHiring = '/chat/confirmHiring';
-  static const String chatMediaPreview = '/chat/media-preview';
-  static const String chatLocationPicker = '/chat/location-picker';
   static const String camera = '/camera';
   static const String mediaPreview = '/media-preview';
 
@@ -96,7 +97,8 @@ class AppRoutes {
 
   /// Jobs posted full-screen player. Extra: {'initialIndex': int, 'username': String}.
   static const String jobsPostedVideosPath = '/user/:userId/jobsPosted';
-  static String jobsPostedVideosWith(String userId) => '/user/$userId/jobsPosted';
+  static String jobsPostedVideosWith(String userId) =>
+      '/user/$userId/jobsPosted';
 
   /// Jobs done full-screen player. Extra: {'initialIndex': int, 'username': String}.
   static const String jobsDoneVideosPath = '/user/:userId/jobsDone';

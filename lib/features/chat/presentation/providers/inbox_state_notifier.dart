@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
 import '../../../../core/storage/inbox_cache_preferences.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
+import '../../domain/chat_participant_helpers.dart';
+import '../../domain/chat_user_display.dart';
 
 /// Last-message override from a stream event (no API refetch).
 class LastMessageDelta {
@@ -88,8 +91,15 @@ const int _kMaxDeltaKeys = 100;
 class InboxStateNotifier extends AsyncNotifier<InboxState> {
   final List<String> _deltaKeyOrder = [];
 
+  /// Cached current user ID, set in [build] from [authStateProvider].
+  /// Available to all helpers without needing async access to [ref].
+  String _currentUserId = '';
+
   @override
   Future<InboxState> build() async {
+    // Cache the current user ID so helpers have access without async ref reads.
+    _currentUserId =
+        ref.read(authStateProvider).whenOrNull(data: (s) => s.user?.id) ?? '';
     // Show empty state immediately; load in background (no full-screen loader).
     state = const AsyncValue.data(InboxState());
     final restored = await InboxCachePreferences.load();
@@ -172,7 +182,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
   }
 
-  static List<Map<String, dynamic>> _stateToListItems(InboxState s) {
+  List<Map<String, dynamic>> _stateToListItems(InboxState s) {
     final base = s.baseConversations!;
     final baseUnread = s.baseUnreadCounts ?? {};
     final overrides = s.lastMessageDeltas;
@@ -186,13 +196,19 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     final sorted = List<Conversation>.from(base)
       ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
     return sorted.map((c) {
-      final other = c.participants.isNotEmpty ? c.participants.first : null;
+      // Safe: returns null instead of crashing on empty or self-only lists.
+      final other = otherParticipantForDirectChat(
+        _currentUserId,
+        c.participants,
+      );
       final delta = overrides[c.id];
       final content = delta?.content ?? c.lastMessage.content;
       final ms = delta != null
           ? delta.createdAt
           : c.lastMessage.createdAt.toInt();
-      final name = _participantName(other);
+      final name = other != null
+          ? chatUserDisplayNameFromParticipant(other)
+          : '';
       final unread = (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
       return <String, dynamic>{
         'name': name,
@@ -200,29 +216,12 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         'time': _formatTime(ms),
         'avatarUrl': (other != null && other.avatarUrl.isNotEmpty)
             ? other.avatarUrl
-            : 'https://avatar.iran.liara.run/public',
+            : '',
         'conversationId': c.id,
         'otherUserId': other?.userId ?? '',
         'unreadCount': unread,
       };
     }).toList();
-  }
-
-  static String _participantName(dynamic p) {
-    if (p == null) return '';
-    final first = p.firstName ?? '';
-    final last = p.lastName ?? '';
-    final full = [
-      first,
-      last,
-    ].where((s) => s.toString().isNotEmpty).join(' ').trim();
-    if (full.isNotEmpty) return full;
-    final username = p.username?.toString() ?? '';
-    if (username.isNotEmpty) return username;
-    final userId = p.userId?.toString() ?? '';
-    return userId.isEmpty
-        ? 'User'
-        : (userId.length > 12 ? '${userId.substring(0, 8)}…' : userId);
   }
 
   static String _formatTime(int ms) {
@@ -369,21 +368,25 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       }
     }
     if (conv != null) {
+      // Prefer exact sender match.
       for (final p in conv.participants) {
-        if (p.userId == senderId) return _participantName(p);
+        if (p.userId == senderId) return chatUserDisplayNameFromParticipant(p);
       }
-      if (conv.participants.isNotEmpty) {
-        return _participantName(conv.participants.first);
-      }
+      // Fall back to the other participant (non-self).
+      final other =
+          otherParticipantForDirectChat(_currentUserId, conv.participants);
+      if (other != null) return chatUserDisplayNameFromParticipant(other);
     }
+    // Search all base conversations for sender.
     for (final c in s.baseConversations ?? <Conversation>[]) {
       for (final p in c.participants) {
-        if (p.userId == senderId) return _participantName(p);
+        if (p.userId == senderId) return chatUserDisplayNameFromParticipant(p);
       }
     }
+    // Search stream-discovered conversations.
     for (final c in s.streamDiscoveredConversations.values) {
       for (final p in c.participants) {
-        if (p.userId == senderId) return _participantName(p);
+        if (p.userId == senderId) return chatUserDisplayNameFromParticipant(p);
       }
     }
     return 'New message';

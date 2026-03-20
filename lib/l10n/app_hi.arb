@@ -1,8 +1,6 @@
 {
   "@@locale": "hi",
-  
   "appName": "ViHi",
-  
   "continueButton": "जारी रखें",
   "cancel": "रद्द करें",
   "skip": "छोड़ें",
@@ -14,38 +12,33 @@
   "home": "होम",
   "discover": "अन्वेषण",
   "retry": "पुनः प्रयास करें",
-  
   "chooseLanguageTitle": "अपनी भाषा\nचुनें",
   "chooseLanguageSubtitle": "कृपया जारी रखने के लिए अपनी पसंदीदा भाषा चुनें। इससे ऐप की सामग्री अपडेट होगी।",
   "searchLanguage": "भाषा खोजें",
-  
   "phoneScreenTitle": "अपना फ़ोन नंबर\nदर्ज करें",
   "phoneScreenSubtitle": "हम आपको एक सत्यापन कोड भेजेंगे",
-  
   "otpTitle": "OTP दर्ज करें",
   "otpSubtitle": "आपके फ़ोन पर 6 अंकों का कोड आया होगा",
   "resendCode": "कोड पुनः भेजें",
   "resendCodeIn": "{seconds} सेकंड में पुनः भेजें",
   "@resendCodeIn": {
     "placeholders": {
-      "seconds": {"type": "int"}
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "didNotReceiveCode": "कोड नहीं मिला?",
-  
   "splashTitle": "ViHi में आपका स्वागत है",
   "splashSubtitle": "जुड़ें, साझा करें, प्रेरित करें",
   "getStarted": "शुरू करें",
-  
   "onboardingNameTitle": "आपका नाम क्या है?",
   "onboardingNameSubtitle": "अपना नाम जोड़ें ताकि अन्य लोग आपको ढूंढ सकें",
   "firstName": "पहला नाम",
   "lastName": "उपनाम",
-  
   "onboardingDobTitle": "आपका जन्मदिन कब है?",
   "onboardingDobSubtitle": "आपका जन्मदिन आपके अनुभव को अनुकूलित करने में मदद करता है",
   "selectDate": "तारीख चुनें",
-  
   "onboardingProfileTitle": "अपनी प्रोफाइल सेट करें",
   "onboardingProfileSubtitle": "अपनी प्रोफाइल पूरी करने के लिए फोटो और यूज़रनेम जोड़ें",
   "username": "यूज़रनेम",
@@ -53,7 +46,6 @@
   "usernameTaken": "यूज़रनेम पहले से लिया गया है",
   "addPhoto": "फोटो जोड़ें",
   "changePhoto": "फोटो बदलें",
-  
   "onboardingPermissionsTitle": "अनुमतियाँ सक्षम करें",
   "onboardingPermissionsSubtitle": "ये अनुमतियाँ हमें बेहतर अनुभव प्रदान करने में मदद करती हैं",
   "cameraPermission": "कैमरा",
@@ -63,40 +55,33 @@
   "notificationPermission": "सूचनाएं",
   "notificationPermissionDesc": "नवीनतम गतिविधि से अपडेट रहें",
   "allowAll": "सभी को अनुमति दें",
-  
   "onboardingFollowTitle": "जिन्हें आप जानते हों",
   "onboardingFollowSubtitle": "शुरू करने के लिए कुछ खातों को फॉलो करें",
   "follow": "फॉलो करें",
   "following": "फॉलो कर रहे हैं",
-  
   "profileTitle": "प्रोफाइल",
   "settings": "सेटिंग्स",
   "helpSupport": "मदद और सहायता",
   "about": "जानकारी",
   "welcomeToVihi": "ViHi में आपका स्वागत है!",
-  
   "logout": "लॉग आउट",
   "logoutConfirmTitle": "लॉग आउट",
   "logoutConfirmMessage": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
-  
   "feedForYou": "आपके लिए",
   "feedFollowing": "फॉलोइंग",
   "feedJobs": "नौकरियां",
   "bid": "बोली लगाएं",
-  
   "errorGeneric": "कुछ गलत हो गया। कृपया पुनः प्रयास करें।",
   "errorNetwork": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें।",
   "offlineBannerMessage": "आप ऑफलाइन हैं। कुछ सुविधाएं सीमित हो सकती हैं।",
   "errorInvalidOtp": "अमान्य OTP। कृपया पुनः प्रयास करें।",
   "pageNotFound": "पृष्ठ नहीं मिला",
-
   "phoneNumber": "फ़ोन नंबर",
   "or": "या",
   "signWithGoogle": "Google से साइन इन करें",
   "wrongCodeTryAgain": "गलत कोड, कृपया पुनः प्रयास करें",
   "failedToGetIdToken": "ID टोकन प्राप्त करने में विफल",
   "phoneNumberNotSet": "फ़ोन नंबर सेट नहीं है",
-
   "blockedAccounts": "ब्लॉक किए गए खाते",
   "unblock": "अनब्लॉक करें",
   "editProfile": "प्रोफाइल संपादित करें",
@@ -110,11 +95,9 @@
   "profileFollowers": "फॉलोअर",
   "profileRatings": "रेटिंग",
   "profileJobsDone": "नौकरियां पूरी",
-
   "postUploadedSuccess": "पोस्ट सफलतापूर्वक अपलोड हो गई!",
   "videoFeedComingSoon": "वीडियो फ़ीड जल्द आ रहा है",
   "connectBackendToLoadVideos": "वीडियो लोड करने के लिए बैकएंड से कनेक्ट करें",
-
   "addAudio": "ऑडियो जोड़ें",
   "royaltyFreeMusic": "रॉयल्टी फ्री म्यूज़िक",
   "browseBuiltInLibrary": "हमारी लाइब्रेरी ब्राउज़ करें",
@@ -150,7 +133,6 @@
   "allowOnlyWhileUsing": "ऐप इस्तेमाल करते समय ही अनुमति दें",
   "deny": "अस्वीकार करें",
   "ok": "ठीक है",
-
   "inbox": "इनबॉक्स",
   "searchInbox": "इनबॉक्स खोजें...",
   "typeAMessage": "संदेश लिखें...",
@@ -164,17 +146,14 @@
   "hired": "नियुक्त",
   "confirmHiring": "नियुक्ति की पुष्टि करें",
   "confirmHiringTitle": "आप नियुक्त करने जा रहे हैं",
-
   "addPost": "पोस्ट जोड़ें",
   "newPost": "नई पोस्ट",
   "createJobPost": "नौकरी पोस्ट बनाएं",
   "selectMedia": "मीडिया चुनें",
   "nextStep": "अगला",
-
   "alerts": "अलर्ट",
   "noNotifications": "अभी तक कोई सूचना नहीं",
   "noNotificationsDescription": "जब आपको सूचनाएं मिलेंगी, वे यहां दिखेंगी।",
-
   "ratingsAndReviews": "रेटिंग और समीक्षाएं",
   "notificationSettings": "सूचना सेटिंग्स",
   "language": "भाषा",
@@ -182,7 +161,6 @@
   "clearCache": "कैश साफ़ करें",
   "cacheCleared": "कैश साफ़ हो गया",
   "reportProblem": "समस्या रिपोर्ट करें",
-  "termsAndPrivacyPolicy": "नियम और गोपनीयता नीति",
   "account": "खाता",
   "preferences": "प्राथमिकताएं",
   "support": "सहायता",
@@ -190,19 +168,35 @@
   "youAreHired": "आप नियुक्त हैं!",
   "hiredExclamation": "नियुक्त!",
   "youHaveBeenHiredBy": "आपको {name} ने नियुक्त किया!\nकाम शुरू करने का समय।",
-  "@youHaveBeenHiredBy": {"placeholders": {"name": {"type": "String"}}},
+  "@youHaveBeenHiredBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "hiringOfConfirmed": "{name} की नियुक्ति की पुष्टि!\nमदद रास्ते में है।",
-  "@hiringOfConfirmed": {"placeholders": {"name": {"type": "String"}}},
+  "@hiringOfConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "yesHire": "हां, नियुक्त करें",
   "confirmHiringQuestion": "नियुक्ति की पुष्टि करें?",
   "areYouSureWantToHire": "क्या आप वाकई नियुक्त करना चाहते हैं\n{name}?",
-  "@areYouSureWantToHire": {"placeholders": {"name": {"type": "String"}}},
-
+  "@areYouSureWantToHire": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notificationsDisabled": "सूचनाएं अक्षम",
   "notificationsDisabledMessage": "सूचनाएं अक्षम हैं। अपडेट प्राप्त करने के लिए सेटिंग्स में सक्षम करें।",
   "locationDisabled": "लोकेशन अक्षम",
   "locationDisabledMessage": "लोकेशन एक्सेस अक्षम है। इस सुविधा का उपयोग करने के लिए सेटिंग्स में सक्षम करें।",
-
   "reportUser": "उपयोगकर्ता रिपोर्ट करें",
   "reportUserMessage": "कृपया इस उपयोगकर्ता को रिपोर्ट करने का कारण चुनें।",
   "report": "रिपोर्ट",
@@ -220,51 +214,52 @@
   "reportThanksTitle": "आपकी प्रतिक्रिया के लिए धन्यवाद",
   "reportThanksMessage": "Vihi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।",
   "blockUsername": "ब्लॉक करें {username}",
-  "@blockUsername": {"placeholders": {"username": {"type": "String"}}},
+  "@blockUsername": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "blockUser": "उपयोगकर्ता ब्लॉक करें",
   "blockUserMessage": "क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।",
   "block": "ब्लॉक",
   "shareProfile": "प्रोफाइल साझा करें",
-
   "profileTabVideos": "वीडियो",
   "profileTabJobsPosted": "पोस्ट की गई नौकरियां",
   "profileTabJobsDone": "पूरी की गई नौकरियां",
   "profileTabSaved": "सहेजे गए",
-
   "genderMale": "पुरुष",
   "genderFemale": "महिला",
   "genderOther": "अन्य",
   "genderPreferNotToSay": "कहना नहीं चाहते",
-
   "dateOfBirth": "जन्म तिथि",
   "country": "देश",
   "change": "बदलें",
   "nextUsernameChange": "अगला परिवर्तन: {date}",
   "@nextUsernameChange": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
-
   "tapAgainToExit": "बाहर निकलने के लिए फिर से टैप करें",
-
   "stopExportTitle": "एक्सपोर्ट रोकें?",
   "backToEditorExportMessage": "यदि आप एडिटर पर वापस जाते हैं, तो वर्तमान एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। वापस जाएं?",
   "backExportGoBackMessage": "यदि आप वापस जाते हैं, तो एक्सपोर्ट रुक जाएगा और आपको फिर से एक्सपोर्ट करना होगा। जारी रखें?",
   "goBack": "वापस जाएं",
   "stay": "रुकें",
-
   "select": "चुनें",
   "mediaPickerRecents": "हाल के",
   "mediaPickerPhotos": "फ़ोटो",
   "mediaPickerVideos": "वीडियो",
   "mediaPickerAllAlbums": "सभी एल्बम",
   "mediaPickerSelectAlbum": "एल्बम चुनें",
-
   "shareWith": "साझा करें",
-  "whatsapp": "व्हाट्सएप",
-  "whatsappStatus": "व्हाट्सएप स्टेटस",
-  "snapchat": "स्नैपचैट",
+  "whatsapp": "Whatsapp",
+  "whatsappStatus": "Whatsapp Status",
+  "snapchat": "Snapchat",
   "updateReadyTitle": "अपडेट तैयार",
   "updateReadyMessage": "नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।",
   "restartNow": "अभी पुनः प्रारंभ करें",
@@ -272,16 +267,10 @@
   "updateAvailableTitle": "अपडेट उपलब्ध",
   "updateAvailableMessage": "प्ले स्टोर पर नया संस्करण उपलब्ध है। नवीनतम सुविधाएं पाने के लिए अभी अपडेट करें।",
   "update": "अपडेट करें",
-
-  "shareWith": "साझा करें",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
-  "snapchat": "Snapchat",
   "copyLink": "लिंक कॉपी करें",
   "share": "शेयर",
   "send": "भेजें",
   "linkCopied": "लिंक क्लिपबोर्ड पर कॉपी हो गया",
-
   "jobRibbonView": "देखें",
   "jobDetailsUrgent": "जरूरी",
   "jobDetailsJobCompleted": "काम पूरा",
@@ -333,7 +322,9 @@
   "jobBidCount": "{count, plural, =1{1 बिड} other{{count} बिड}}",
   "@jobBidCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "jobPostedByYou": "आपने यह काम पोस्ट किया है। काम के विवरण से बिड देखें।",
@@ -341,7 +332,9 @@
   "bidsLeftToday": "आज शेष बिड: {count}",
   "@bidsLeftToday": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "noBidsLeftToday": "आपके पास आज कोई बिड नहीं बची है। कल फिर प्रयास करें।",
@@ -366,33 +359,45 @@
   "bidsTimeMinsAgo": "{minutes} मिनट पहले",
   "@bidsTimeMinsAgo": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeHrsAgo": "{hours} घंटे पहले",
   "@bidsTimeHrsAgo": {
     "placeholders": {
-      "hours": {"type": "int"}
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bidsTimeDaysAgo": "{days} दिन पहले",
   "@bidsTimeDaysAgo": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "bidsLeft": "{left}/{total} शेष",
   "@bidsLeft": {
     "placeholders": {
-      "left": {"type": "int"},
-      "total": {"type": "int"}
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "jobLabel": "नौकरी",
   "bidCountLabel": "{count, plural, =1{1 बोली} other{{count} बोलियां}}",
   "@bidCountLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "moreLabel": "ज़्यादा",
@@ -408,7 +413,9 @@
   "notInterestedInCreator": "मेरी @{username} में दिलचस्पी नहीं है",
   "@notInterestedInCreator": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "alreadySeenVideo": "मैंने यह वीडियो पहले ही देख लिया है",
@@ -438,7 +445,9 @@
   "viewReplies": "{count, plural, =1{1 जवाब देखें} other{{count} जवाब देखें}}",
   "@viewReplies": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "hideReplies": "जवाब छुपाएं",
@@ -452,17 +461,20 @@
   "commentTooLongError": "कमेंट {max} वर्णों या उससे कम का होना चाहिए",
   "@commentTooLongError": {
     "placeholders": {
-      "max": { "type": "int" }
+      "max": {
+        "type": "int"
+      }
     }
   },
   "replyingToLabel": "@{username} को जवाब दे रहे हैं",
   "@replyingToLabel": {
     "placeholders": {
-      "username": { "type": "String" }
+      "username": {
+        "type": "String"
+      }
     }
   },
   "editingCommentLabel": "कमेंट संपादित कर रहे हैं",
-  
   "alertsFilterAll": "सभी",
   "alertsFilterBids": "बोलियाँ",
   "alertsFilterLikes": "पसंद",
@@ -496,17 +508,14 @@
   "alertActionDefault": "कार्रवाई",
   "alertActionMessage": "संदेश",
   "alertActionFollowBack": "फ़ॉलो बैक",
-
   "jobHistoryAll": "सभी",
   "jobHistoryThisMonth": "इस महीने",
   "jobHistoryCompleted": "पूर्ण",
   "jobHistoryEmpty": "अभी तक कोई नौकरी नहीं।",
-
   "bidHistoryAll": "सभी",
   "bidHistoryHired": "नियुक्त",
   "bidHistoryPending": "लंबित",
   "bidHistoryRejected": "अस्वीकृत",
-
   "notificationsTitle": "सूचनाएं",
   "notificationsPauseAllTitle": "सभी रोकें",
   "notificationsPauseAllSubtitle": "सभी सूचनाओं को अस्थायी रूप से रोकें",
@@ -520,25 +529,22 @@
   "notificationsPromotionSection": "प्रमोशन",
   "notificationsPersonalizedOffers": "व्यक्तिगत ऑफ़र",
   "notificationsNewsletter": "न्यूज़लेटर",
-
   "contactSupportIntro": "नीचे हमसे संपर्क करें या समस्या की रिपोर्ट करें। हमारी टीम आपसे जल्द से जल्द संपर्क करेगी।",
   "contactSupportSectionCustomerSupport": "कस्टमर सपोर्ट",
   "contactSupportEmailLabel": "ईमेल पता",
   "contactSupportEmailValue": "hello@neosenth.com",
   "contactSupportReportProblemSubtitle": "यहां कोई समस्या या तकनीकी शिकायत दर्ज करें",
-
   "helpSupportSectionContactUs": "संपर्क करें",
   "helpSupportSectionFaq": "अक्सर पूछे जाने वाले सवाल",
   "helpSupportContactSupportButton": "सपोर्ट से संपर्क करें",
   "helpSupportFaqQ1": "नौकरी कैसे पोस्ट करें?",
   "helpSupportFaqA1": "फ़ीड टैब पर जाएं और + बटन टैप करें, या जॉब्स सेक्शन खोलकर \"पोस्ट अ जॉब\" टैप करें। विवरण भरें और प्रकाशित करें।",
   "helpSupportFaqQ2": "कौन से भुगतान तरीके समर्थित हैं?",
-  "helpSupportFaqA2": "हम कार्ड पेमेंट, UPI और वॉलेट सपोर्ट करते हैं। आप सेटिंग्स में भुगतान तरीके जोड़ या बदल सकते हैं।",
+  "helpSupportFaqA2": "हम कार्ड, UPI और वॉलेट के ज़रिए भुगतान स्वीकार करते हैं। सेटिंग्स में जाकर भुगतान के तरीके जोड़े या बदल सकते हैं।",
   "helpSupportFaqQ3": "मैं अपना अकाउंट कैसे वेरिफाई करूं?",
-  "helpSupportFaqA3": "अपनी प्रोफ़ाइल पूरी करें और फ़ोन नंबर जोड़ें। हम आपकी पहचान सत्यापित करने के लिए आपको वेरिफिकेशन कोड या लिंक भेज सकते हैं।",
-  "helpSupportFaqQ4": "क्या मैं हायर की गई सेवा रद्द कर सकता/सकती हूँ?",
-  "helpSupportFaqA4": "हाँ। जॉब या बिड विवरण खोलें और काम शुरू होने से पहले \"कैंसल\" का उपयोग करें। रिफंड हमारी रद्दीकरण नीति के अनुसार होंगे।",
-
+  "helpSupportFaqA3": "अपनी प्रोफ़ाइल पूरी करें और मोबाइल नंबर जोड़ें। पहचਾਨ सत्यापित करने के लिए हम आपको ओटीपी या लिंक भेज सकते हैं।",
+  "helpSupportFaqQ4": "क्या मैं नियुक्त की गई सेवा रद्द कर सकता/सकती हूँ?",
+  "helpSupportFaqA4": "हाँ। काम शुरू होने से पहले संबंधित जॉब या बिड विवरण खोलें और \"कैंसल\" पर टैप करें। रिफंड हमारी रद्दीकरण नीति के अनुसार दिए जाएँगे।",
   "reportProblemIssueTitleLabel": "इश्यू टाइटल",
   "reportProblemIssueTitleHint": "उदाहरण: जॉब वीडियो अपलोड नहीं हो रहा है",
   "reportProblemDescriptionLabel": "विवरण",
@@ -548,7 +554,17 @@
   "reportProblemUploadButtonTitle": "इमेज या वीडियो जोड़ें",
   "reportProblemUploadButtonSubtitle": "अधिकतम 3 फ़ाइलें (प्रत्येक 100MB तक)",
   "reportProblemSubmitButton": "सबमिट",
-
-  "customerReviews": "कस्टमर रिव्यू"
-
+  "customerReviews": "कस्टमर रिव्यू",
+  "chatUnknownUser": "अज्ञात",
+  "chatPeerUnknown": "चैट",
+  "chatPeerLoadFailed": "प्रोफ़ाइल लोड नहीं हो सकी",
+  "chatPeerOnline": "ऑनलाइन",
+  "chatPeerLastSeen": "अंतिम बार देखा {time}",
+  "@chatPeerLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

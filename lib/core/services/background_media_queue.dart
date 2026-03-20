@@ -108,6 +108,7 @@ class BackgroundMediaQueue {
   int _activeProcessing = 0;
   bool _wakeLockHeld = false;
   int _serverProcessingHoldCount = 0;
+  String? _serverProcessingHoldPhase;
 
   final _statusController = StreamController<MediaTask>.broadcast();
   Stream<MediaTask> get statusStream => _statusController.stream;
@@ -213,23 +214,28 @@ class BackgroundMediaQueue {
   /// Call [releaseServerProcessingHold] when done.
   Future<void> acquireServerProcessingHold({String phase = 'ai_processing'}) async {
     _serverProcessingHoldCount++;
+    _serverProcessingHoldPhase = phase;
     try {
       if (!_wakeLockHeld) {
         await _channel.invokeMethod('acquireWakeLock', {'phase': phase});
         _wakeLockHeld = true;
       } else {
-        _channel.invokeMethod('updatePhase', {'phase': phase});
+        await _channel.invokeMethod('updatePhase', {'phase': phase});
       }
     } catch (e) {
+      _serverProcessingHoldCount = (_serverProcessingHoldCount - 1).clamp(0, 999);
+      if (_serverProcessingHoldCount <= 0) _serverProcessingHoldPhase = null;
       debugPrint(
         'BackgroundMediaQueue: failed to acquire server processing hold: $e',
       );
+      rethrow;
     }
   }
 
   /// Releases the server processing hold. Call after [acquireServerProcessingHold].
   void releaseServerProcessingHold() {
     _serverProcessingHoldCount = (_serverProcessingHoldCount - 1).clamp(0, 999);
+    if (_serverProcessingHoldCount <= 0) _serverProcessingHoldPhase = null;
     _releaseWakeLockIfIdle();
   }
 
@@ -486,31 +492,38 @@ class BackgroundMediaQueue {
     );
     final hasServerProcessingHold = _serverProcessingHoldCount > 0;
     if (!hasActiveTasks && !hasServerProcessingHold) {
+      _wakeLockHeld = false;
       try {
         await _channel.invokeMethod('releaseWakeLock');
-        _wakeLockHeld = false;
       } catch (e) {
+        _wakeLockHeld = true;
         debugPrint('BackgroundMediaQueue: failed to release wake lock: $e');
       }
-      // Prune completed/failed/cancelled tasks to avoid memory leak
-      _tasks.removeWhere((_, t) =>
-          t.status == MediaTaskStatus.completed ||
-          t.status == MediaTaskStatus.failed ||
-          t.status == MediaTaskStatus.cancelled);
+      if (!_wakeLockHeld) {
+        _tasks.removeWhere((_, t) =>
+            t.status == MediaTaskStatus.completed ||
+            t.status == MediaTaskStatus.failed ||
+            t.status == MediaTaskStatus.cancelled);
+      }
     }
   }
 
   void _updatePhase(String phase) {
+    // Don't overwrite when caller holds with a combined phase (e.g. processing_with_ai).
+    if (_serverProcessingHoldCount > 0) return;
     try {
       _channel.invokeMethod('updatePhase', {'phase': phase});
     } catch (_) {}
   }
 
   void _updateProgress(String phase, double progress) {
+    final effectivePhase =
+        _serverProcessingHoldCount > 0 ? _serverProcessingHoldPhase ?? phase : phase;
+    final clamped = (progress.clamp(0.0, 1.0) * 100).round().clamp(0, 100);
     try {
       _channel.invokeMethod('updateProgress', {
-        'phase': phase,
-        'progress': (progress * 100).toInt(),
+        'phase': effectivePhase,
+        'progress': clamped,
       });
     } catch (_) {}
   }
