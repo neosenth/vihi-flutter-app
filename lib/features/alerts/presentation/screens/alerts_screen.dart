@@ -377,7 +377,12 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     context: context,
                     label: context.l10n.alertActionChat,
                     color: const Color(0xFFF16D34),
-                    onTap: () => _openChat(item),
+                    onTap: () {
+                      final chatUserId = sanitizeRouteId(item.actor.userId.trim());
+                      if (chatUserId != null) {
+                        context.push(AppRoutes.chatWithUser(chatUserId));
+                      }
+                    },
                   ),
                 ] else if (isRejected) ...[
                   const Icon(
@@ -521,10 +526,16 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               ),
             );
 
+            final actorUserId = sanitizeRouteId(item.actor.userId.trim());
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _avatar(item, radius: _scaled(context, 24)),
+                GestureDetector(
+                  onTap: actorUserId != null
+                      ? () => context.push(AppRoutes.viewProfileWithUser(actorUserId))
+                      : null,
+                  child: _avatar(item, radius: 30),
+                ),
                 const SizedBox(width: AppSpacing.sm + 4),
                 leftContent,
                 const SizedBox(width: AppSpacing.sm),

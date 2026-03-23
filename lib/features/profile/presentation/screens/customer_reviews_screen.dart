@@ -28,7 +28,7 @@ class CustomerReviewsScreen extends StatelessWidget {
         date: '15 Dec 2025',
         rating: 4,
         text:
-            '“Great experience with Rahul! Explained the problem well and gave some tips related to maintenance”',
+            '“Great experience with Rahul!! Explained the problem well and gave some tips related to maintenance”',
         hasMedia: false,
       ),
       const _CustomerReview(
