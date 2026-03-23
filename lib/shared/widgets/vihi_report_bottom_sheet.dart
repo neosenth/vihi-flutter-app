@@ -110,33 +110,38 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           topRight: Radius.circular(28),
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildDragHandle(),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 12),
-                    _buildHeader(),
-                    const SizedBox(height: 32),
-                    ...widget.options.map((opt) => _buildOptionRow(opt)),
-                    const SizedBox(height: 8),
-                    if (widget.otherValue != null)
-                      _buildOtherSection(),
-                    const SizedBox(height: 32),
-                    _buildSubmitButton(),
-                    const SizedBox(height: 16),
-                  ],
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildDragHandle(),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 12),
+                      _buildHeader(),
+                      const SizedBox(height: 32),
+                      ...widget.options.map((opt) => _buildOptionRow(opt)),
+                      const SizedBox(height: 8),
+                      if (widget.otherValue != null)
+                        _buildOtherSection(),
+                      const SizedBox(height: 32),
+                      _buildSubmitButton(),
+                      const SizedBox(height: 16),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
