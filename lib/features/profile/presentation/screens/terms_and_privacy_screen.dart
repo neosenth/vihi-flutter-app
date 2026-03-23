@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/legal_strings.dart';
 import '../../../../core/router/app_router.dart';
@@ -42,7 +43,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -109,9 +110,36 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
           ),
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [_TermsOfServiceContent(), _PrivacyPolicyContent()],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
+            vertical: AppSpacing.lg,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color.fromRGBO(0, 0, 0, 0.04),
+                  offset: Offset(0, 2),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _TermsOfServiceContent(),
+                  _PrivacyPolicyContent(),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -122,8 +150,8 @@ class _TermsOfServiceContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingHorizontal,
-        vertical: 20,
+        horizontal: AppSpacing.cardPadding,
+        vertical: 16,
       ),
       children: const [
         _Section(
@@ -222,8 +250,8 @@ class _PrivacyPolicyContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingHorizontal,
-        vertical: 20,
+        horizontal: AppSpacing.cardPadding,
+        vertical: 16,
       ),
       children: [
         _Section(

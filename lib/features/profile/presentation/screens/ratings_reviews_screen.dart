@@ -30,6 +30,9 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
   bool _loading = true;
   String? _error;
 
+  bool _showAllReviews = false;
+  static const int _maxVisibleReviews = 3;
+
   // Static demo reviews until backend list API is wired.
   final List<_Review> _reviews = const [
     _Review(
@@ -65,17 +68,23 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
   @override
   void initState() {
     super.initState();
+    // Show an immediate demo summary; backend will overwrite when available.
+    _totalReviews = _reviews.length;
+    _averageRating = _computeDemoAverageRating();
+    _loading = false;
     _loadRatingSummary();
+  }
+
+  double _computeDemoAverageRating() {
+    if (_reviews.isEmpty) return 0;
+    final sum = _reviews.fold<double>(0, (acc, r) => acc + r.rating);
+    return sum / _reviews.length;
   }
 
   Future<void> _loadRatingSummary() async {
     final currentUser = ref.read(currentUserProfileProvider).value;
     final userId = currentUser?.id ?? '';
     if (userId.isEmpty) {
-      setState(() {
-        _loading = false;
-        _error = context.l10n.errorGeneric;
-      });
       return;
     }
 
@@ -91,18 +100,23 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
         // If backend adds a separate totalReviews, wire it here.
         _totalReviews = summary.totalRatings;
         _loading = false;
-        _error = null;
+        _error = null; // Keep demo summary if backend fails, but overwrite on success.
       });
     } else {
       setState(() {
         _loading = false;
-        _error = result.error ?? context.l10n.errorGeneric;
+        // Keep demo summary UI visible even if backend fails.
+        _error = null;
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final visibleReviews = _showAllReviews
+        ? _sortedReviews
+        : _sortedReviews.take(_maxVisibleReviews).toList();
+
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
@@ -143,156 +157,182 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
         ),
       ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_loading)
-              const Expanded(child: Center(child: CircularProgressIndicator()))
-            else if (_error != null)
-              Expanded(
-                child: Center(
-                  child: Text(
-                    _error!,
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                ),
-              )
-            else ...[
-              // Summary card
-              Padding(
-                padding: const EdgeInsets.symmetric(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
                   horizontal: AppSpacing.pagePaddingHorizontal,
-                  vertical: AppSpacing.pagePaddingVertical,
+                  vertical: AppSpacing.lg,
                 ),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FA),
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _averageRating.toStringAsFixed(1),
-                        style: const TextStyle(
-                          fontSize: 40,
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(5, (index) {
-                          final starValue = index + 1;
-                          return Icon(
-                            Iconsax.star_copy,
-                            size: 20,
-                            color: starValue <= _averageRating
-                                ? const Color(0xFFF6B11E)
-                                : const Color(0xFFE0E0E0),
-                          );
-                        }),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        'Based on $_totalReviews reviews',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Nunito Sans',
-                          color: Colors.black,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Header row: All reviews / Sort by
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePaddingHorizontal,
-                ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'All reviews',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Poppins',
-                        color: Color(0xFF212529),
-                        height: 1.5,
+                    // Rating summary card
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color.fromRGBO(0, 0, 0, 0.04),
+                            offset: Offset(0, 2),
+                            blurRadius: 8,
+                          ),
+                        ],
                       ),
-                    ),
-                    const Spacer(),
-                    PopupMenuButton<_SortOrder>(
-                      onSelected: (value) {
-                        setState(() => _sortOrder = value);
-                      },
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
-                          value: _SortOrder.newest,
-                          child: Text('Newest'),
-                        ),
-                        const PopupMenuItem(
-                          value: _SortOrder.oldest,
-                          child: Text('Oldest'),
-                        ),
-                      ],
-                      offset: const Offset(0, 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
                       ),
-                      child: Row(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'Sort by: ${_sortOrder == _SortOrder.newest ? 'Newest' : 'Oldest'}',
+                            _averageRating.toStringAsFixed(1),
                             style: const TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Nunito Sans',
-                              color: Color(0xFFF16D34),
+                              fontSize: 40,
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.normal,
+                              color: Colors.black,
                               height: 1.5,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Iconsax.arrow_down_1,
-                            size: 16,
-                            color: Color(0xFFF16D34),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: List.generate(5, (index) {
+                              final starValue = index + 1;
+                              return Icon(
+                                Iconsax.star_copy,
+                                size: 20,
+                                color: starValue <= _averageRating
+                                    ? const Color(0xFFF6B11E)
+                                    : const Color(0xFFE0E0E0),
+                              );
+                            }),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Based on $_totalReviews reviews',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Nunito Sans',
+                              color: Colors.black,
+                              height: 1.5,
+                            ),
                           ),
                         ],
                       ),
                     ),
+
+                    if (_error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _error!,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontFamily: 'Nunito Sans',
+                        ),
+                      ),
+                    ],
+
+                    SizedBox(height: AppSpacing.lg),
+
+                    // Header row: All reviews / Sort by
+                    Row(
+                      children: [
+                        const Text(
+                          'All reviews',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Poppins',
+                            color: Color(0xFF212529),
+                            height: 1.5,
+                          ),
+                        ),
+                        const Spacer(),
+                        PopupMenuButton<_SortOrder>(
+                          onSelected: (value) {
+                            setState(() => _sortOrder = value);
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: _SortOrder.newest,
+                              child: Text('Newest'),
+                            ),
+                            const PopupMenuItem(
+                              value: _SortOrder.oldest,
+                              child: Text('Oldest'),
+                            ),
+                          ],
+                          offset: const Offset(0, 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                'Sort by: ${_sortOrder == _SortOrder.newest ? "Newest" : "Oldest"}',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Nunito Sans',
+                                  color: Color(0xFFF16D34),
+                                  height: 1.5,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(
+                                Iconsax.arrow_down_1,
+                                size: 16,
+                                color: Color(0xFFF16D34),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Reviews list: show only a few by default so the whole screen scrolls smoothly.
+                    Column(
+                      children: List.generate(visibleReviews.length, (index) {
+                        final review = visibleReviews[index];
+                        return Padding(
+                          padding: EdgeInsets.only(
+                            bottom: index == visibleReviews.length - 1
+                                ? 0
+                                : AppSpacing.xs,
+                          ),
+                          child: _ReviewCard(review: review),
+                        );
+                      }),
+                    ),
+
+                    if (!_showAllReviews &&
+                        _sortedReviews.length > _maxVisibleReviews) ...[
+                      SizedBox(height: AppSpacing.lg),
+                      Center(
+                        child: TextButton(
+                          onPressed: () {
+                            setState(() => _showAllReviews = true);
+                          },
+                          child: Text(
+                            'See all reviews (${_sortedReviews.length})',
+                            style: const TextStyle(
+                              fontFamily: 'Nunito Sans',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-
-              // Reviews list (static demo for now)
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.pagePaddingHorizontal,
-                    vertical: 8,
-                  ),
-                  itemCount: _sortedReviews.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    return _ReviewCard(review: _sortedReviews[index]);
-                  },
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

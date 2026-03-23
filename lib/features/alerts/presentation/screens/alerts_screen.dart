@@ -10,6 +10,8 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/route_id_sanitizer.dart';
 import '../../../../core/util/safe_url.dart';
@@ -19,7 +21,11 @@ import '../../../job/data/repositories/job_repository.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../job/presentation/providers/job_providers.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/presentation/providers/current_user_profile_provider.dart';
+import '../../../profile/presentation/providers/followers_following_provider.dart';
+import '../../../profile/presentation/providers/viewer_profile_provider.dart';
 import '../providers/notification_providers.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 
 class AlertsScreen extends ConsumerStatefulWidget {
   const AlertsScreen({super.key});
@@ -1471,6 +1477,26 @@ class _FollowerActionChipForAlertState
                       _justFollowed = true;
                     }
                   });
+                  if (result.isSuccess) {
+                    final currentUserId =
+                        ref.read(authStateProvider).value?.user?.id ?? '';
+                    if (currentUserId.isNotEmpty) {
+                      final cache = ref.read(sqliteApiCacheServiceProvider);
+                      await cache.invalidate(
+                        namespace: ApiCachePolicies.viewerProfile.namespace,
+                        userScope: '$currentUserId::${widget.userId}',
+                      );
+                      await cache.invalidate(
+                        namespace:
+                            ApiCachePolicies.currentUserProfile.namespace,
+                        userScope: currentUserId,
+                      );
+                      ref.invalidate(followingProvider(currentUserId));
+                    }
+                    ref.invalidate(currentUserProfileProvider);
+                    ref.invalidate(viewerProfileProvider(widget.userId));
+                    ref.invalidate(followersProvider(widget.userId));
+                  }
                 },
           child: Container(
             decoration: BoxDecoration(
