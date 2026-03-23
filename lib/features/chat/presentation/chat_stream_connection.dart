@@ -29,6 +29,25 @@ class ChatStreamMessageEvent {
   });
 }
 
+/// Event emitted when a UserPresence proto event arrives on the chat stream.
+class ChatStreamPresenceEvent {
+  /// User whose presence changed.
+  final String userId;
+
+  /// True if the user is currently connected.
+  final bool isOnline;
+
+  /// Milliseconds-since-epoch when the user was last seen online.
+  /// Only meaningful when [isOnline] is false.
+  final int lastSeenAtMs;
+
+  const ChatStreamPresenceEvent({
+    required this.userId,
+    required this.isOnline,
+    required this.lastSeenAtMs,
+  });
+}
+
 /// Converts a stream Message to a domain ChatMessage.
 String? _normalizeMediaUrl(String? url) {
   if (url == null || url.isEmpty) return url;
@@ -135,6 +154,11 @@ typedef OnMessageReceived =
       String senderId,
     );
 
+/// Callback when a UserPresence event is received: (userId, isOnline, lastSeenAtMs).
+/// Used to update [PresenceStoreNotifier] in real time.
+typedef OnPresenceReceived =
+    void Function(String userId, bool isOnline, int lastSeenAtMs);
+
 /// Holds the real-time message stream connection and broadcasts incoming
 /// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
 ///
@@ -144,11 +168,16 @@ class ChatStreamConnection {
   ChatStreamConnection({
     required this.currentUserId,
     required this.onMessageReceived,
+    this.onPresenceReceived,
     this.onConnectivityRestored,
   });
 
   final String currentUserId;
   final OnMessageReceived onMessageReceived;
+
+  /// Optional callback invoked whenever a UserPresence event arrives.
+  /// Connect this to [PresenceStoreNotifier] to update UI in real time.
+  final OnPresenceReceived? onPresenceReceived;
 
   /// When provided, emits when connectivity is restored. Used to break out of
   /// reconnection delay early instead of waiting for full backoff.
@@ -157,6 +186,8 @@ class ChatStreamConnection {
       StreamController<ChatStreamMessageEvent>.broadcast();
   final StreamController<void> _reconnectedController =
       StreamController<void>.broadcast();
+  final StreamController<ChatStreamPresenceEvent> _presenceController =
+      StreamController<ChatStreamPresenceEvent>.broadcast();
 
   StreamSubscription<chatv1.ChatEvent>? _subscription;
   StreamController<chatv1.ChatEvent>? _requestController;
@@ -173,6 +204,10 @@ class ChatStreamConnection {
 
   /// Stream of incoming message events (for the chat screen to subscribe by conversation).
   Stream<ChatStreamMessageEvent> get events => _eventController.stream;
+
+  /// Stream of incoming presence events (consumed by [PresenceStoreNotifier]).
+  Stream<ChatStreamPresenceEvent> get presenceEvents =>
+      _presenceController.stream;
 
   /// Fires once each time the stream reconnects (e.g. after error/done). Chat screen can refetch messages.
   Stream<void> get reconnected => _reconnectedController.stream;
@@ -336,6 +371,26 @@ class ChatStreamConnection {
 
   void _handleEvent(chatv1.ChatEvent event) {
     try {
+      // ── Presence ─────────────────────────────────────────────────────────
+      if (event.hasPresence()) {
+        final p = event.presence;
+        if (p.userId.isNotEmpty) {
+          _backoffMs = 1000;
+          _setState(ChatStreamConnectionState.connected);
+          final presenceEvent = ChatStreamPresenceEvent(
+            userId: p.userId,
+            isOnline: p.isOnline,
+            lastSeenAtMs: p.lastSeenAt.toInt(),
+          );
+          if (!_presenceController.isClosed) {
+            _presenceController.add(presenceEvent);
+          }
+          onPresenceReceived?.call(p.userId, p.isOnline, p.lastSeenAt.toInt());
+        }
+        return;
+      }
+
+      // ── Message sent ────────────────────────────────────────────────────
       if (!event.hasMessageSent()) return;
       final message = event.messageSent.message;
       final conversationId = message.conversationId;
@@ -381,6 +436,7 @@ class ChatStreamConnection {
     _requestController = null;
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
     _eventController.close();
+    _presenceController.close();
     _reconnectedController.close();
   }
 }

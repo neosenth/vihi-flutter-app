@@ -52,11 +52,15 @@ class AiPostAnalysisRepository {
     void Function(double progress, String stage)? onUploadProgress,
     void Function(String stage)? onStageChanged,
   }) async {
-    try {
-      if (!file.existsSync()) {
-        return AiPostAnalysisResult.failure('AI export file not found.');
-      }
+    if (!file.existsSync()) {
+      return AiPostAnalysisResult.failure('AI export file not found.');
+    }
 
+    // Caller (Export & Analysis screen) holds the foreground service with phase
+    // 'processing_with_ai' for the whole flow. No acquire/release here.
+    final queue = BackgroundMediaQueue.instance;
+
+    try {
       final filename = file.path.split('/').last;
       final fileSize = await file.length();
       final init = await _client.initiateJobPostVideoAnalysisUpload(
@@ -69,7 +73,6 @@ class AiPostAnalysisRepository {
 
       final uploadedParts = <aiv1.UploadPartResult>[];
       var etag = '';
-      final queue = BackgroundMediaQueue.instance;
 
       if (init.isMultipart) {
         var uploadedBytes = 0;
@@ -158,12 +161,7 @@ class AiPostAnalysisRepository {
         );
       }
 
-      // Acquire foreground service for AI analysis polling (shows notification).
-      await BackgroundMediaQueue.instance.acquireServerProcessingHold(
-        phase: 'ai_processing',
-      );
-
-      try {
+      {
         var lastPollTime = DateTime.now();
         var deadline = lastPollTime.add(pollTimeout);
         while (DateTime.now().isBefore(deadline)) {
@@ -214,8 +212,6 @@ class AiPostAnalysisRepository {
         return AiPostAnalysisResult.failure(
           'AI analysis timed out. You can continue with manual details.',
         );
-      } finally {
-        BackgroundMediaQueue.instance.releaseServerProcessingHold();
       }
     } on connect.ConnectException catch (e) {
       if (e.code == connect.Code.unauthenticated) {

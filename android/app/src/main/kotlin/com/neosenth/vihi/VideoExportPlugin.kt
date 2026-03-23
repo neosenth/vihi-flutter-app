@@ -71,11 +71,17 @@ class VideoExportPlugin(
         }
     }
 
-    private fun acquireForegroundService() {
+    private fun acquireForegroundService(phase: String = "exporting") {
         val newCount = activeExportCount.incrementAndGet()
         mainHandler.removeCallbacks(stopForegroundServiceRunnable)
         if (newCount == 1) {
-            mainHandler.post { startExportForegroundService() }
+            // Don't overwrite AI analysis notification when user is waiting for AI.
+            if (mediaProcessingWakeLockCount.get() > 0) return
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                startExportForegroundService(phase)
+            } else {
+                mainHandler.post { startExportForegroundService(phase) }
+            }
         }
     }
 
@@ -149,8 +155,13 @@ class VideoExportPlugin(
                     val newCount = mediaProcessingWakeLockCount.incrementAndGet()
                     mainHandler.removeCallbacks(stopMediaProcessingServiceRunnable)
                     if (newCount == 1 && activeExportCount.get() == 0) {
-                        mainHandler.post { startExportForegroundService(phase) }
+                        if (Looper.myLooper() == Looper.getMainLooper()) {
+                            startExportForegroundService(phase)
+                        } else {
+                            mainHandler.post { startExportForegroundService(phase) }
+                        }
                     } else {
+                        // Always update when media processing acquires; it takes precedence over export.
                         mainHandler.post { updateForegroundServicePhase(phase) }
                     }
                     res.success(true)
@@ -170,7 +181,11 @@ class VideoExportPlugin(
                 "updatePhase" -> {
                     val phase = call.argument<String>("phase") ?: "ai_processing"
                     if (mediaProcessingWakeLockCount.get() > 0 || activeExportCount.get() > 0) {
-                        mainHandler.post { updateForegroundServicePhase(phase) }
+                        if (Looper.myLooper() == Looper.getMainLooper()) {
+                            updateForegroundServicePhase(phase)
+                        } else {
+                            mainHandler.post { updateForegroundServicePhase(phase) }
+                        }
                     }
                     res.success(true)
                 }
@@ -248,6 +263,7 @@ class VideoExportPlugin(
                 val filterId = call.argument<String>("filterId")
                 val filterMatrix = call.argument<List<Number>>("filterMatrix")
                     ?.map { it.toFloat() }
+                val foregroundPhase = call.argument<String>("foregroundPhase") ?: "exporting"
                 val musicPath = call.argument<String>("musicPath")
                 val voicePath = call.argument<String>("voicePath")
                 val muteOriginal = call.argument<Boolean>("muteOriginal") ?: false
@@ -277,8 +293,11 @@ class VideoExportPlugin(
                             val p = (event["progress"] as? Number)?.toDouble()
                             if (p != null) {
                                 val intProgress = (p * 100).toInt()
-                                mainHandler.post { 
-                                    MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, "exporting", intProgress)
+                                mainHandler.post {
+                                    // Don't overwrite AI analysis notification when user is waiting for AI.
+                                    if (mediaProcessingWakeLockCount.get() == 0) {
+                                        MediaProcessingForegroundService.updateNotificationPhaseAndProgress(appContext, foregroundPhase, intProgress)
+                                    }
                                 }
                             }
                         }
@@ -291,7 +310,7 @@ class VideoExportPlugin(
                         originalSink?.endOfStream()
                     }
                 }
-                acquireForegroundService()
+                acquireForegroundService(foregroundPhase)
                 executor.execute {
                     val profile = ExportProfile.fromRaw(exportProfileRaw)
                     @Suppress("UNCHECKED_CAST")

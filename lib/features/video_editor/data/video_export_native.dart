@@ -46,6 +46,7 @@ const String _kFilterId = 'filterId';
 const String _kFilterMatrix = 'filterMatrix';
 const String _kClientExportId = 'clientExportId';
 const String _kClientAttemptIndex = 'clientAttemptIndex';
+const String _kForegroundPhase = 'foregroundPhase';
 
 /// Native-only video export. No FFmpeg. Uses platform channel to Android/iOS.
 /// On Web or when channel is unavailable, returns null.
@@ -371,10 +372,13 @@ class VideoExportNative {
   /// full control over resolution, bitrate, fps, speed multiplier, and audio.
   ///
   /// Returns `(File?, String?)` — file on success, native error string on failure.
+  /// [foregroundPhase] controls the Android notification text: 'ai_preview_export' for
+  /// AI analysis prep, 'exporting' for final post video.
   static Future<(File?, String?)> exportWithConfig(
     VideoEditorComposition composition, {
     required NativeExportConfig config,
     String? overlayPngPath,
+    String foregroundPhase = 'exporting',
     void Function(Object sessionId)? onSessionStarted,
     void Function(double progress)? onProgress,
   }) async {
@@ -417,6 +421,7 @@ class VideoExportNative {
         serializedSegments: serializedSegments,
         config: config,
         overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
         trimStartMs: trimStartMs,
         trimEndMs: trimEndMs,
         totalDurationMs: totalDurationMs,
@@ -455,6 +460,7 @@ class VideoExportNative {
     required List<Map<String, dynamic>> serializedSegments,
     required NativeExportConfig config,
     String? overlayPngPath,
+    String foregroundPhase = 'exporting',
     required int trimStartMs,
     required int trimEndMs,
     required int totalDurationMs,
@@ -532,6 +538,7 @@ class VideoExportNative {
       _kTrimStartMs: trimStartMs,
       _kTrimEndMs: trimEndMs,
       _kOutputPath: outputPath,
+      _kForegroundPhase: foregroundPhase,
       _kBrightness: clampBrightness(composition.brightness),
       _kContrast: clampContrast(composition.contrast),
       _kFilterId: composition.filterId,

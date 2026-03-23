@@ -17,7 +17,27 @@ class MediaProcessingForegroundService : Service() {
         const val CHANNEL_ID = "video_export_channel"
         const val NOTIFICATION_ID = 70921
         const val EXTRA_PHASE = "phase"
-        const val ACTION_UPDATE_PHASE = "com.neosenth.vihi.UPDATE_PHASE"
+
+        /**
+         * Ensures the notification channel exists. Call before notify() so notifications
+         * display even if the service has not started yet (e.g. early progress updates).
+         */
+        @JvmStatic
+        fun ensureChannel(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val nm = context.getSystemService(NotificationManager::class.java)
+            val existing = nm?.getNotificationChannel(CHANNEL_ID)
+            if (existing != null) return
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Media Processing",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Keeps media processing active in the background."
+                setShowBadge(false)
+            }
+            nm?.createNotificationChannel(channel)
+        }
 
         /**
          * Update the ongoing notification dynamically without requiring `startForegroundService`, 
@@ -25,6 +45,7 @@ class MediaProcessingForegroundService : Service() {
          */
         @JvmStatic
         fun updateNotificationPhaseAndProgress(context: Context, phase: String, progress: Int = -1) {
+            ensureChannel(context)
             val nm = context.getSystemService(NotificationManager::class.java)
             if (nm != null) {
                 val notification = buildNotification(context, phase, progress)
@@ -35,9 +56,12 @@ class MediaProcessingForegroundService : Service() {
         private fun buildNotification(context: Context, phase: String, progress: Int): Notification {
             val (title, text) = when (phase) {
                 "uploading" -> "Uploading" to "Uploading your media. Please keep the app open."
-                "ai_processing" -> "Processing" to "AI is analysing at your video. Please keep the app open"
+                "processing_with_ai" -> "Processing" to "Processing your video with AI. Please keep the app open."
+                "chat_media" -> "Uploading..." to "Uploading your media. Please keep the app open."
                 "video_processing" -> "Processing" to "Your posted video is being processed. Please wait."
                 "compressing" -> "Compressing" to "Compressing your media..."
+                "ai_preview_export" -> "Preparing" to "Preparing video for AI analysis. Please keep the app open."
+                "exporting" -> "Exporting" to "Processing your video. Please keep the app open."
                 else -> "Exporting" to "Processing your video. Please keep the app open."
             }
 
@@ -69,7 +93,7 @@ class MediaProcessingForegroundService : Service() {
             currentPhase = phase
         }
 
-        ensureChannel()
+        ensureChannel(this)
         val notification = buildNotification(this, currentPhase, -1)
         
         // Determine the correct Foreground Service Type based on API level and task type
@@ -89,19 +113,4 @@ class MediaProcessingForegroundService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val nm = getSystemService(NotificationManager::class.java)
-        val existing = nm.getNotificationChannel(CHANNEL_ID)
-        if (existing != null) return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Media Processing",
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            description = "Keeps media processing active in the background."
-            setShowBadge(false)
-        }
-        nm.createNotificationChannel(channel)
-    }
 }

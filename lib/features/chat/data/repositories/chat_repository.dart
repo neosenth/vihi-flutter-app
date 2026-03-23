@@ -44,6 +44,21 @@ class ChatRepository {
     }
   }
 
+  /// Get a single conversation by its ID.
+  Future<ChatResult<GetConversationResponse>> getConversation(
+    String conversationId,
+  ) async {
+    try {
+      final req = GetConversationRequest(conversationId: conversationId);
+      final response = await _client.getConversation(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
   /// Get or create a direct conversation with [otherUserId].
   Future<ChatResult<GetOrCreateConversationResponse>> getOrCreateConversation(
     String otherUserId,

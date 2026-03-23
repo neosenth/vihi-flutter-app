@@ -161,7 +161,6 @@
   "clearCache": "ক্যাশ পরিষ্কার করুন",
   "cacheCleared": "ক্যাশ পরিষ্কার করা হয়েছে",
   "reportProblem": "সমস্যা রিপোর্ট করুন",
-  "termsAndPrivacyPolicy": "শर्तাবলী এবং গোপনীয়তা নীতি",
   "account": "অ্যাকাউন্ট",
   "preferences": "পছন্দসমূহ",
   "support": "সহযোগিতা",
@@ -334,6 +333,257 @@
   "@alertBidSubtitle": {
     "placeholders": {
       "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnknownUser": "অজ্ঞাত",
+  "chatPeerUnknown": "চ্যাট",
+  "chatPeerLoadFailed": "প্রোফাইল লোড করা সম্ভব হয়নি",
+  "chatPeerOnline": "অনলাইন",
+  "chatPeerLastSeen": "সর্বশেষ দেখা গেছে {time}",
+  "@chatPeerLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyReportedComment": "আপনি ইতিমধ্যে এই মন্তব্যটি রিপোর্ট করেছেন।",
+  "alreadySeenVideo": "আমি ইতিমধ্যে এই ভিডিওটি দেখেছি",
+  "bidAcceptedMessage": "বিড গৃহীত হয়েছে",
+  "bidAmountLabel": "পরিমাণ (INR)",
+  "bidCountLabel": "{count, plural, =1{১টি বিড} other{{count}টি বিড}}",
+  "bidDetailsChatWithClient": "ক্লায়েন্টের সাথে চ্যাট করুন",
+  "bidDetailsEmployer": "নিয়োগকারী",
+  "bidDetailsJobDescription": "কাজের বিবরণ",
+  "bidDetailsRejectedMessage": "এই বিড নির্বাচিত হয়নি। অন্যান্য কাজ খুঁজুন এবং আবেদন চালিয়ে যান।",
+  "bidDetailsSubmittedAt": "জমা: {time}",
+  "bidDetailsYourAmount": "আপনার বিডের পরিমাণ",
+  "bidHistoryAll": "সব",
+  "bidHistoryHired": "নিয়োগপ্রাপ্ত",
+  "bidHistoryPending": "অপেক্ষমাণ",
+  "bidHistoryRejected": "প্রত্যাখ্যাত",
+  "bidPitchLabel": "পিচ (ঐচ্ছিক)",
+  "bidPlaceError": "বিড দেওয়া যায়নি",
+  "bidPlacedSuccess": "বিড সফলভাবে দেওয়া হয়েছে",
+  "bidQueuedOffline": "অনলাইনে এলে বিড দেওয়া হবে",
+  "bidRejectedMessage": "বিড প্রত্যাখ্যাত",
+  "bidSourceUnavailable": "সোর্স ভিডিও অনুপলব্ধ। এই কাজে আর বিড নেওয়া যাবে না।",
+  "bidderLabel": "বিডকারী",
+  "bidsCancelBid": "বিড বাতিল করুন",
+  "bidsCancelConfirmMessage": "আপনি কি নিশ্চিত যে এই বিড বাতিল করতে চান? পূর্বাবস্থায় ফেরানো যাবে না।",
+  "bidsCancelConfirmTitle": "এই বিড বাতিল করবেন?",
+  "bidsCancelError": "বিড বাতিল করা যায়নি",
+  "bidsCancelSuccess": "বিড সফলভাবে বাতিল হয়েছে",
+  "bidsCancelling": "বাতিল করা হচ্ছে...",
+  "bidsConfirmCancel": "বাতিল নিশ্চিত করুন",
+  "bidsFilterAll": "সব",
+  "bidsFilterHired": "নিয়োগপ্রাপ্ত",
+  "bidsFilterPending": "অপেক্ষমাণ",
+  "bidsFilterRejected": "প্রত্যাখ্যাত",
+  "bidsKeepBid": "বিড রাখুন",
+  "bidsLeft": "{left}/{total} বাকি",
+  "bidsLeftToday": "আজ বাকি বিড: {count}",
+  "bidsNoBids": "এখনও কোনো বিড নেই।",
+  "bidsQuotaUnavailable": "কোটা অনুপলব্ধ",
+  "bidsSectionTitle": "বিড",
+  "bidsStatusAccepted": "গৃহীত",
+  "bidsStatusHired": "নিয়োগপ্রাপ্ত",
+  "bidsStatusPending": "অপেক্ষমাণ",
+  "bidsStatusRejected": "প্রত্যাখ্যাত",
+  "bidsStatusUnknown": "অজানা",
+  "bidsStatusWithdrawn": "প্রত্যাহৃত",
+  "bidsTimeDaysAgo": "{days} দিন আগে",
+  "bidsTimeHrsAgo": "{hours} ঘণ্টা আগে",
+  "bidsTimeJustNow": "এখনই",
+  "bidsTimeMinsAgo": "{minutes} মিনিট আগে",
+  "bidsViewDetails": "বিবরণ দেখুন",
+  "chatAction": "চ্যাট",
+  "commentReportedMessage": "মন্তব্য রিপোর্ট করা হয়েছে। সম্প্রদায় নিরাপদ রাখার জন্য ধন্যবাদ।",
+  "commentTooLongError": "মন্তব্য সর্বোচ্চ {max} অক্ষরের মধ্যে হতে হবে",
+  "commentsTitle": "মন্তব্য",
+  "contactSupportEmailLabel": "ইমেল ঠিকানা",
+  "contactSupportEmailValue": "hello@neosenth.com",
+  "contactSupportIntro": "নীচে আমাদের সাথে যোগাযোগ করুন বা সমস্যা জানান। সম্ভব হলে আমাদের দল শীঘ্রই আপনার সাথে যোগাযোগ করবে।",
+  "contactSupportReportProblemSubtitle": "এখানে কোনো সমস্যা বা প্রযুক্তিগত অভিযোগ জমা দিন",
+  "contactSupportSectionCustomerSupport": "কাস্টমার সাপোর্ট",
+  "copyLinkLabel": "লিংক কপি করুন",
+  "couldNotLoadBids": "বিড লোড করা যায়নি",
+  "creatorLabel": "নির্মাতা",
+  "customerReviews": "গ্রাহক পর্যালোচনা",
+  "deleteCommentAction": "মন্তব্য মুছুন",
+  "deleteCommentConfirmation": "এই মন্তব্যটি সরানো হবে।",
+  "deleteCommentTitle": "মন্তব্য মুছবেন?",
+  "deletePostLabel": "মুছুন",
+  "deleteVideoConfirmation": "আপনি কি নিশ্চিত যে এই ভিডিওটি মুছতে চান? পূর্বাবস্থায় ফেরানো যাবে না।",
+  "deleteVideoTitle": "ভিডিও মুছুন",
+  "editCommentAction": "মন্তব্য সম্পাদনা",
+  "editPostLabel": "পোস্ট সম্পাদনা",
+  "editingCommentLabel": "মন্তব্য সম্পাদনা করছেন",
+  "enterValidAmount": "সঠিক পরিমাণ লিখুন",
+  "facebookLabel": "Facebook",
+  "failedToAcceptBid": "বিড গ্রহণ করা যায়নি",
+  "failedToHire": "নিয়োগ করা যায়নি",
+  "failedToRejectBid": "বিড প্রত্যাখ্যান করা যায়নি",
+  "helpSupportContactSupportButton": "সাপোর্টে যোগাযোগ",
+  "helpSupportFaqA1": "ফিড ট্যাবে যান এবং + বোতামে ট্যাপ করুন, অথবা কাজের বিভাগ খুলে \"কাজ পোস্ট করুন\" অপশনে ট্যাপ করুন। প্রয়োজনীয় তথ্য দিয়ে পোস্ট সম্পন্ন করুন।",
+  "helpSupportFaqA2": "আমরা কার্ড পেমেন্ট, UPI ও ডিজিটাল ওয়ালেট গ্রহণ করি। সেটিংস থেকে পেমেন্ট পদ্ধতি যোগ বা পরিবর্তন করতে পারবেন।",
+  "helpSupportFaqA3": "প্রোফাইল সম্পূর্ণ করুন এবং মোবাইল নম্বর যোগ করুন। আপনার পরিচয় নিশ্চিত করতে আমরা OTP বা লিংক পাঠাতে পারি।",
+  "helpSupportFaqA4": "হ্যাঁ। কাজ শুরু হওয়ার আগে সংশ্লিষ্ট কাজ বা বিড-এর বিস্তারিত স্ক্রিন খুলে \"বাতিল\" বিকল্পটি ব্যবহার করুন। ফেরতের বিষয়ে আমাদের বাতিলকরণ নীতি প্রযোজ্য হবে।",
+  "helpSupportFaqQ1": "কাজ কীভাবে পোস্ট করব?",
+  "helpSupportFaqQ2": "কোন পেমেন্ট পদ্ধতি ব্যবহার করা যায়?",
+  "helpSupportFaqQ3": "আমার অ্যাকাউন্ট কীভাবে যাচাই করব?",
+  "helpSupportFaqQ4": "নিয়োগকৃত সেবা কি বাতিল করা যায়?",
+  "helpSupportSectionContactUs": "যোগাযোগ",
+  "helpSupportSectionFaq": "সচরাচর জিজ্ঞাসা",
+  "hideReplies": "উত্তর লুকান",
+  "hiredSuccessMessage": "নিয়োগ সম্পন্ন! কথোপকথনে চ্যাট করতে পারবেন।",
+  "interestedInPost": "এই পোস্টে আগ্রহী",
+  "jobBidAction": "বিড",
+  "jobBidCount": "{count, plural, =1{১টি বিড} other{{count}টি বিড}}",
+  "jobBidUnavailable": "বিড (অনুপলব্ধ)",
+  "jobBiddingClosed": "এই কাজের জন্য বিড বন্ধ।",
+  "jobDetailTitle": "কাজ",
+  "jobHistoryAll": "সব",
+  "jobHistoryCompleted": "সম্পন্ন",
+  "jobHistoryEmpty": "এখনও কোনো কাজ নেই।",
+  "jobHistoryThisMonth": "এই মাস",
+  "jobLabel": "কাজ",
+  "jobNotFound": "কাজ পাওয়া যায়নি",
+  "jobPostedByYou": "আপনি এই কাজ পোস্ট করেছেন। কাজের বিস্তারিত পৃষ্ঠায় বিড দেখুন।",
+  "jobViewBid": "বিড দেখুন",
+  "lessLabel": "কম",
+  "linkCopiedMessage": "লিংক ক্লিপবোর্ডে কপি হয়েছে",
+  "moreLabel": "আরও",
+  "moreShareLabel": "আরও",
+  "myBidsTitle": "আমার বিড",
+  "noBidsLeftToday": "আজ আর বিড অবশিষ নেই। আগামীকাল চেষ্টা করুন।",
+  "noCommentsMessage": "এখনও কোনো মন্তব্য নেই।",
+  "notInterestedInCreator": "@{username} এ আগ্রহী নই",
+  "notInterestedInPost": "এই পোস্টে আগ্রহী নই",
+  "notInterestedInVideo": "এই ভিডিওতে আগ্রহী নই",
+  "notInterestedTitle": "আগ্রহী নই",
+  "notificationsBidStatusUpdates": "বিড স্ট্যাটাস আপডেট",
+  "notificationsComments": "মন্তব্য",
+  "notificationsDirectMessages": "সরাসরি বার্তা",
+  "notificationsMentions": "উল্লেখ",
+  "notificationsMessagesSection": "বার্তা",
+  "notificationsNewJobPostings": "নতুন জব পোস্ট",
+  "notificationsNewsletter": "নিউজলেটার",
+  "notificationsPauseAllSubtitle": "সমস্ত বিজ্ঞপ্তি সাময়িক বিরতি",
+  "notificationsPauseAllTitle": "সব বিরতি",
+  "notificationsPersonalizedOffers": "ব্যক্তিগত অফার",
+  "notificationsPromotionSection": "প্রচার",
+  "notificationsSystemAlerts": "সিস্টেম সতর্কতা",
+  "notificationsTitle": "বিজ্ঞপ্তি",
+  "originalSoundLabel": "অরিজিনাল সাউন্ড",
+  "otherLabel": "অন্যান্য",
+  "pitchTooLong": "পিচ অনেক দীর্ঘ",
+  "replyAction": "উত্তর",
+  "replyingToLabel": "@{username} কে উত্তর দিচ্ছেন",
+  "reportCommentTitle": "মন্তব্য রিপোর্ট",
+  "reportLabel": "রিপোর্ট",
+  "reportProblemDescriptionHint": "আপনার সমস্যা এখানে লিখুন",
+  "reportProblemDescriptionLabel": "বিবরণ",
+  "reportProblemIssueTitleHint": "যেমন: জব ভিডিও আপলোড হয় না",
+  "reportProblemIssueTitleLabel": "সমস্যার শিরোনাম",
+  "reportProblemSubmitButton": "জমা দিন",
+  "reportProblemSupportingText": "সহায়ক লেখা",
+  "reportProblemUploadButtonSubtitle": "সর্বোচ্চ ৩টি ফাইল (প্রতিটি ১০০MB পর্যন্ত)",
+  "reportProblemUploadButtonTitle": "ছবি বা ভিডিও যোগ করুন",
+  "reportProblemUploadProofLabel": "প্রমাণ আপলোড",
+  "reportReasonCopyright": "কপিরাইট",
+  "reportReasonHateSpeech": "ঘৃণামূলক বক্তব্য",
+  "reportReasonMisinformation": "ভুল তথ্য",
+  "reportReasonNudity": "নগ্নতা",
+  "reportReasonSelfHarm": "আত্মহানি",
+  "reportReasonViolence": "সহিংসতা",
+  "searchHint": "খুঁজুন",
+  "selectedDate": "নির্বাচিত তারিখ",
+  "smsLabel": "SMS",
+  "submitBidAction": "বিড জমা দিন",
+  "threadsLabel": "Threads",
+  "userLabel": "ব্যবহারকারী",
+  "viewReplies": "{count, plural, =1{১টি উত্তর দেখুন} other{{count}টি উত্তর দেখুন}}",
+  "whatsappLabel": "WhatsApp",
+  "writeCommentHint": "আপনার মতামত?",
+  "@jobBidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidsLeftToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidsTimeMinsAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidsTimeHrsAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidsTimeDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@bidCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@notInterestedInCreator": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "@viewReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@commentTooLongError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "@replyingToLabel": {
+    "placeholders": {
+      "username": {
         "type": "String"
       }
     }

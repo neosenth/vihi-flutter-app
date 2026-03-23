@@ -4,8 +4,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/legal_strings.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../l10n/app_localizations.dart';
 
 /// Design colors for Terms and Privacy screen
 class _TermsPrivacyColors {
@@ -42,8 +42,6 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
@@ -65,7 +63,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
         ),
         centerTitle: true,
         title: Text(
-          l10n.termsAndPrivacyPolicy,
+          LegalStrings.termsAndPrivacyTitle,
           style: const TextStyle(
             color: _TermsPrivacyColors.title,
             fontSize: 18,
@@ -99,8 +97,8 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
                   fontWeight: FontWeight.normal,
                 ),
                 tabs: const [
-                  Tab(text: 'Terms of Service'),
-                  Tab(text: 'Privacy Policy'),
+                  Tab(text: LegalStrings.termsOfServiceTab),
+                  Tab(text: LegalStrings.privacyPolicyTab),
                 ],
               ),
               const Divider(

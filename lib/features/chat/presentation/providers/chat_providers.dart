@@ -12,6 +12,7 @@ import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
 import 'in_app_chat_notification_provider.dart';
 import 'inbox_state_notifier.dart';
+import 'presence_store.dart';
 
 /// Max conversation keys to keep in memory (evict oldest when over).
 const int _kMaxCachedConversations = 20;
@@ -170,6 +171,14 @@ final _chatStreamConnectionForUserProvider = Provider.autoDispose
       final connection = ChatStreamConnection(
         currentUserId: userId,
         onConnectivityRestored: networkRecovery.onConnectivityRestored,
+        onPresenceReceived: (uid, isOnline, lastSeenAtMs) {
+          final store = ref.read(presenceStoreProvider.notifier);
+          if (isOnline) {
+            store.setOnline(uid);
+          } else {
+            store.setOffline(uid, lastSeenAtMs);
+          }
+        },
         onMessageReceived:
             (conversationId, content, createdAtMs, isFromMe, senderId) {
               ref
@@ -208,7 +217,14 @@ final _chatStreamConnectionForUserProvider = Provider.autoDispose
             },
       );
       connection.start(repo);
-      ref.onDispose(connection.dispose);
+      // Reset all presence to Unknown on stream reconnect to avoid stale 'Online' badges.
+      final reconnectSub = connection.reconnected.listen((_) {
+        ref.read(presenceStoreProvider.notifier).resetAll();
+      });
+      ref.onDispose(() {
+        reconnectSub.cancel();
+        connection.dispose();
+      });
       return connection;
     });
 

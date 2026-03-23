@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../../core/router/chat_route_args.dart';
+import '../../../../l10n/app_localizations.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
@@ -58,9 +61,12 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_job_ribbon_provider.dart';
+import '../providers/chat_peer_resolver.dart';
 import '../providers/chat_providers.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
+import '../providers/presence_store.dart';
+import '../../domain/presence_state.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/misc_message_bubbles.dart';
@@ -75,28 +81,12 @@ import '../../../job/presentation/providers/job_providers.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../profile/presentation/providers/user_job_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  final String? userName;
-  final String? userAvatar;
-  final String? conversationId;
-  final String? otherUserId;
+  final ChatRouteArgs args;
 
-  /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE message on load.
-  final String? shareVideoId;
-
-  /// When set (from job flow), enables job actions: Cancel hiring, Complete job.
-  final String? jobId;
-
-  const ChatScreen({
-    super.key,
-    this.userName,
-    this.userAvatar,
-    this.conversationId,
-    this.otherUserId,
-    this.shareVideoId,
-    this.jobId,
-  });
+  const ChatScreen({super.key, required this.args});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -250,7 +240,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE once conversation is ready.
   String? _pendingShareVideoId;
 
-  late String _engineerName;
+  /// Display name, userId, and avatar of the other participant — set in build() via ref.watch.
+  /// All methods that need the peer details access these instead of calling ref.read.
+  String _peerDisplayName = '';
+  String _peerUserId = '';
+  String? _peerAvatarUrl;
+
   bool _showAttributes = false;
   bool _isTyping = false;
   bool _isHired = false;
@@ -299,15 +294,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  /// Effective conversation id: from widget (inbox) or resolved (profile/deep link).
+  /// Effective conversation id: from widget args (inbox) or resolved (profile/deep link).
   String? get _effectiveConversationId =>
-      widget.conversationId ?? _resolvedConversationId;
+      widget.args.conversationId ?? _resolvedConversationId;
 
   /// Cache key for messages: conversationId or "user:$otherUserId" before resolve.
   String? get _effectiveCacheKey {
     final cid = _effectiveConversationId;
     if (cid != null) return cid;
-    final uid = widget.otherUserId?.trim();
+    final uid = widget.args.otherUserId?.trim();
     if (uid != null && uid.isNotEmpty) return 'user:$uid';
     return null;
   }
@@ -315,15 +310,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    final shareId = widget.shareVideoId?.trim();
-    _pendingShareVideoId = shareId != null && shareId.isNotEmpty
-        ? shareId
-        : null;
-    _engineerName = widget.userName?.isNotEmpty == true
-        ? widget.userName!
-        : (widget.otherUserId?.isNotEmpty == true ? 'User' : 'Moreca');
-    // When opened from job flow (Accept/Hire/Chat), show job as hired so Cancel/Complete are available.
-    if (widget.jobId != null && widget.jobId!.trim().isNotEmpty) {
+    final shareId = widget.args.shareVideoId?.trim();
+    _pendingShareVideoId = shareId != null && shareId.isNotEmpty ? shareId : null;
+    // Job flow: when jobId is present, job ribbons are shown.
+    if (widget.args.jobId != null && widget.args.jobId!.trim().isNotEmpty) {
       _isHired = true;
     }
 
@@ -336,32 +326,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ref
           .read(currentOpenChatNotifierProvider.notifier)
           .setOpenChat(
-            conversationId: widget.conversationId,
-            otherUserId: widget.otherUserId?.trim().isNotEmpty == true
-                ? widget.otherUserId!.trim()
+            conversationId: widget.args.conversationId,
+            otherUserId: widget.args.otherUserId?.trim().isNotEmpty == true
+                ? widget.args.otherUserId!.trim()
                 : null,
           );
       final pending = ref.read(inAppChatNotificationNotifierProvider);
       if (pending != null) {
         final sameConv =
-            widget.conversationId != null &&
-            widget.conversationId == pending.conversationId;
+            widget.args.conversationId != null &&
+            widget.args.conversationId == pending.conversationId;
         final sameUser =
-            widget.otherUserId?.trim().isNotEmpty == true &&
-            widget.otherUserId!.trim() == pending.senderId;
+            widget.args.otherUserId?.trim().isNotEmpty == true &&
+            widget.args.otherUserId!.trim() == pending.senderId;
         if (sameConv || sameUser) {
           ref.read(inAppChatNotificationNotifierProvider.notifier).clear();
         }
       }
     });
 
-    if (widget.conversationId != null) {
+    if (widget.args.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _hydrateFromCacheThenLoad();
         _flushPendingShareVideo();
       });
-    } else if (widget.otherUserId != null &&
-        widget.otherUserId!.trim().isNotEmpty) {
+    } else if (widget.args.otherUserId != null &&
+        widget.args.otherUserId!.trim().isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _resolveConversationAndLoadMessages();
       });
@@ -392,21 +382,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _loadMessagesFromApi();
   }
 
-  /// Display name from participant: prefer firstName + lastName, else username, else short userId or "User".
-  static String _participantDisplayName(chatpb.Participant p) {
-    final first = p.firstName.trim();
-    final last = p.lastName.trim();
-    final full = [first, last].where((s) => s.isNotEmpty).join(' ').trim();
-    if (full.isNotEmpty) return full;
-    final username = p.username;
-    if (username.isNotEmpty) return username;
-    final userId = p.userId;
-    if (userId.isEmpty) return 'User';
-    return userId.length > 12 ? '${userId.substring(0, 8)}…' : userId;
-  }
-
   Future<void> _resolveConversationAndLoadMessages() async {
-    final otherUserId = widget.otherUserId!.trim();
+    final otherUserId = widget.args.otherUserId!.trim();
     if (_resolveConversationInProgress || otherUserId.isEmpty) return;
     // Hydrate from cache for "user:$otherUserId" so we show previous state immediately.
     final userKey = 'user:$otherUserId';
@@ -431,32 +408,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final conv = result.data!.conversation;
       final cid = conv.id;
       ref.read(chatMessagesCacheProvider.notifier).copyKey(userKey, cid);
-      final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
-      chatpb.Participant? otherParticipant;
-      for (final p in conv.participants) {
-        if (p.userId != currentUserId) {
-          otherParticipant = p;
-          break;
-        }
-      }
-      final resolvedName = otherParticipant != null
-          ? _participantDisplayName(otherParticipant)
-          : null;
       setState(() {
         _resolvedConversationId = cid;
         _resolveConversationInProgress = false;
         _resolveConversationError = null;
-        if (_engineerName == 'User' &&
-            resolvedName != null &&
-            resolvedName.isNotEmpty) {
-          _engineerName = resolvedName;
-        }
+        // Note: display name is now handled by ChatPeerResolverNotifier — no update here.
       });
       ref
           .read(currentOpenChatNotifierProvider.notifier)
           .setOpenChat(
             conversationId: cid,
-            otherUserId: widget.otherUserId?.trim(),
+            otherUserId: widget.args.otherUserId?.trim(),
           );
       _loadMessagesFromApi();
       _flushPendingShareVideo();
@@ -1351,15 +1313,69 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       );
     }
 
-    // Wait for any background export to finish
-    await MediaExportTracker.waitFor(filePath);
+    try {
+      await BackgroundMediaQueue.instance
+          .acquireServerProcessingHold(phase: 'chat_media');
+    } catch (e) {
+      debugPrint('[ChatScreen] Failed to acquire hold: $e');
+      if (!mounted) return;
+      final idx = _messages.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
+      if (idx >= 0) {
+        final existing = _messages[idx];
+        final existingData = existing.data;
+        setState(() {
+          _messages[idx] = ChatMessage(
+            id: existing.id,
+            text: existing.text,
+            isMe: true,
+            time: existing.time,
+            type: messageType,
+            data: {
+              'path': filePath,
+              'thumbnail': null,
+              'uploadKey': uploadKey,
+              'uploadFailed': true,
+              'uploadError': 'Could not start upload. Please keep the app open and retry.',
+              'uploadFilename': filename,
+              'uploadContentType': contentType,
+              if (messageType == MessageType.file) ...{
+                'name': (existingData?['name'] as String?) ?? filename,
+                if (existingData?['size'] != null) 'size': existingData?['size'],
+              },
+            },
+          );
+        });
+        final cacheKey = _effectiveCacheKey;
+        if (cacheKey != null) {
+          ref
+              .read(chatMessagesCacheProvider.notifier)
+              .setMessages(cacheKey, List<ChatMessage>.from(_messages));
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              'Could not start upload. Please keep the app open and retry.',
+            ),
+            action: SnackBarAction(
+              label: 'Retry',
+              onPressed: () => _retryUploadMediaMessage(uploadKey),
+            ),
+          ),
+        );
+      }
+      return;
+    }
 
-    // Compress before upload if applicable
-    String uploadPath = filePath;
-    String uploadContentType = contentType;
-    final queue = BackgroundMediaQueue.instance;
+    try {
+      // Wait for any background export to finish
+      await MediaExportTracker.waitFor(filePath);
 
-    if (messageType == MessageType.image) {
+      // Compress before upload if applicable
+      String uploadPath = filePath;
+      String uploadContentType = contentType;
+      final queue = BackgroundMediaQueue.instance;
+
+      if (messageType == MessageType.image) {
       try {
         String? compressedPath;
         final task = await queue.enqueueProcessing(
@@ -1627,6 +1643,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     }
     _scrollToBottom();
+    } finally {
+      BackgroundMediaQueue.instance.releaseServerProcessingHold();
+    }
   }
 
   void _retryUploadMediaMessage(String uploadKey) {
@@ -2095,7 +2114,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             item.statusLabel.contains('progress')
         : _isHired;
     final isJobSeeker = item != null ? !item.isPoster : _isJobSeeker;
-    final jobId = item?.jobId ?? widget.jobId;
+    final jobId = item?.jobId ?? widget.args.jobId;
 
     final hasValidJobContext =
         jobId != null && jobId.trim().isNotEmpty;
@@ -2148,6 +2167,43 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  void _handleSmartMessageAction(ChatMessage msg, String actionId) async {
+    final payloadStr = msg.data?['smart_message_payload'] as String? ?? '';
+    // Basic decode logic if parseSmartMessagePayload isn't in scope
+    Map<String, dynamic> payload = {};
+    if (payloadStr.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(payloadStr);
+        if (decoded is Map<String, dynamic>) payload = decoded;
+      } catch (_) {}
+    }
+    
+    final bidId = payload['bid_id']?.toString() ?? msg.data?['bid_id']?.toString() ?? '';
+
+    switch (actionId) {
+      case 'ACCEPT_BID':
+        if (bidId.isEmpty) return;
+        final result = await ref.read(jobRepositoryProvider).acceptBid(bidId: bidId);
+        if (!mounted) return;
+        if (result.isSuccess) {
+          AppSnackbar.show(context, message: 'Bid accepted');
+          ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
+        } else {
+          AppSnackbar.show(context, message: result.error ?? 'Failed to accept bid');
+        }
+        break;
+      case 'DENY_BID':
+      case 'REJECT_BID':
+        if (bidId.isEmpty) return;
+        _rejectBid(bidId);
+        break;
+      case 'HIRE_BIDDER':
+      case 'HIRE':
+        _showHireDialog(bidId.isNotEmpty ? bidId : null);
+        break;
+    }
+  }
+
   void _showVerificationDialog() {
     showDialog(
       context: context,
@@ -2185,7 +2241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showDialog(
       context: context,
       builder: (context) => HireDialog(
-        engineerName: _engineerName,
+        engineerName: _peerDisplayName,
         onHiringConfirmed: (confirmed) async {
           if (confirmed && bidId != null && bidId.isNotEmpty) {
             final result = await ref
@@ -2201,14 +2257,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ref.invalidate(bidQuotaProvider);
               setState(() {
                 _isHired = true;
-                _messages.add(
-                  ChatMessage(
-                    text: 'Hired 🎉',
-                    isMe: false,
-                    time: DateTime.now(),
-                    type: MessageType.hired,
-                  ),
-                );
+                // Remove local message insertion
               });
               _scrollToBottom();
             } else {
@@ -2218,18 +2267,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               );
             }
           } else if (confirmed) {
-            setState(() {
-              _isHired = true;
-              _messages.add(
-                ChatMessage(
-                  text: 'Hired 🎉',
-                  isMe: false,
-                  time: DateTime.now(),
-                  type: MessageType.hired,
-                ),
-              );
-            });
-            _scrollToBottom();
+            // Remove local message insertion to rely on SmartMessage
           }
         },
       ),
@@ -2238,7 +2276,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _showHappyCodeDialog([String? jobId]) {
     final rootContext = context;
-    final effectiveJobId = jobId ?? widget.jobId;
+    final effectiveJobId = jobId ?? widget.args.jobId;
     showDialog(
       context: context,
       builder: (_) => HappyCodeDialog(
@@ -2297,10 +2335,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showDialog(
       context: context,
       builder: (context) => RatingDialog(
-        engineerName: _engineerName,
+        engineerName: _peerDisplayName,
         onSubmit: (rating, review, attachments) async {
           await _submitJobRating(
-            jobId: jobId ?? widget.jobId,
+            jobId: jobId ?? widget.args.jobId,
             rating: rating,
             review: review,
             attachments: attachments,
@@ -2316,7 +2354,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     required String review,
     required List<XFile> attachments,
   }) async {
-    final jid = jobId ?? widget.jobId;
+    final jid = jobId ?? widget.args.jobId;
     if (jid == null || jid.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No job context found for rating')),
@@ -2411,7 +2449,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           final confirmed = await context.push<bool>(
             AppRoutes.confirmHiring,
-            extra: {'engineerName': _engineerName, 'isJobSeeker': true},
+            extra: {'engineerName': _peerDisplayName, 'isJobSeeker': true},
           );
 
           if (confirmed == true && mounted) {
@@ -2439,7 +2477,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _showCancelJobBottomSheet([String? jobId]) {
     final rootContext = context;
-    final effectiveJobId = jobId ?? widget.jobId;
+    final effectiveJobId = jobId ?? widget.args.jobId;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2507,7 +2545,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     BlockDialog.show(
       blockContext,
       onBlock: () {
-        final otherId = widget.otherUserId?.trim();
+        final otherId = widget.args.otherUserId?.trim();
         if (otherId == null || otherId.isEmpty) {
           AppSnackbar.show(blockContext, message: 'Unable to block user');
           return;
@@ -2664,6 +2702,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Resolve peer identity — FutureProvider emits AsyncLoading then AsyncData.
+    final resolverKey = ChatPeerResolverKey.fromArgs(widget.args);
+    final peerAsync = ref.watch(chatPeerResolverProvider(resolverKey));
+    // Update instance vars so methods (_showHireDialog etc.) can access them.
+    _peerDisplayName = peerAsync.whenOrNull(data: (p) => p.displayName) ??
+        widget.args.hintDisplayName ??
+        '';
+    _peerUserId = peerAsync.whenOrNull(data: (p) => p.userId) ??
+        widget.args.otherUserId ??
+        '';
+    _peerAvatarUrl = peerAsync.whenOrNull(data: (p) => p.avatarUrl) ??
+        widget.args.hintAvatarUrl;
+
+    // Reactive presence state — rebuilds as presence events arrive.
+    final presence = _peerUserId.isNotEmpty
+        ? ref.watch(presenceForUserProvider(_peerUserId))
+        : const PresenceUnknown();
     // Cache notifiers and userId for stream callback and dispose (ref is unsafe after unmount).
     _cacheNotifier ??= ref.read(chatMessagesCacheProvider.notifier);
     _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
@@ -2723,34 +2778,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: InkWell(
             borderRadius: BorderRadius.circular(32),
             onTap: () {
-              final otherId = widget.otherUserId?.trim();
-              if (otherId != null && otherId.isNotEmpty) {
-                context.push(AppRoutes.viewProfileWithUser(otherId));
+              if (_peerUserId.isNotEmpty) {
+                context.push(AppRoutes.viewProfileWithUser(_peerUserId));
               }
             },
             child: Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppColors.divider,
-                  radius: 24,
-                  child: Text(
-                    _engineerName.isNotEmpty
-                        ? _engineerName[0].toUpperCase()
-                        : '?',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ),
+                _peerAvatarUrl != null && _peerAvatarUrl!.isNotEmpty
+                    ? CircleAvatar(
+                        radius: 24,
+                        backgroundImage: VihiImage.provider(_peerAvatarUrl!),
+                      )
+                    : CircleAvatar(
+                        backgroundColor: AppColors.divider,
+                        radius: 24,
+                        child: Text(
+                          _peerDisplayName.isNotEmpty
+                              ? _peerDisplayName[0].toUpperCase()
+                              : '?',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
                 const SizedBox(width: 8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      _engineerName,
+                      _peerDisplayName,
                       style: const TextStyle(
                         fontFamily: AppTypography.headingFontFamily,
                         color: AppColors.textPrimary,
@@ -2760,19 +2819,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         letterSpacing: 16 * 0.02,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Online',
-                      style: TextStyle(
-                        fontFamily: AppTypography.bodyFontFamily,
-                        color: AppColors.success,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w300,
-                        height: 1.4,
-                        letterSpacing: 12 * 0.05,
-                      ),
-                    ),
-                  ],
+                    _buildPresenceSubtitle(context, presence),
+                  ].whereType<Widget>().toList(),
                 ),
               ],
             ),
@@ -3048,24 +3096,29 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                 children: [
                                                   if (!msg.isMe &&
                                                       !isSystemMessage) ...[
-                                                    CircleAvatar(
-                                                      backgroundColor:
-                                                          AppColors.divider,
-                                                      radius: 16,
-                                                      child: Text(
-                                                        _engineerName.isNotEmpty
-                                                            ? _engineerName[0]
-                                                                  .toUpperCase()
-                                                            : '?',
-                                                        style: const TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          color: AppColors
-                                                              .textPrimary,
-                                                        ),
-                                                      ),
-                                                    ),
+                                                    _peerAvatarUrl != null && _peerAvatarUrl!.isNotEmpty
+                                                        ? CircleAvatar(
+                                                            radius: 16,
+                                                            backgroundImage: VihiImage.provider(_peerAvatarUrl!),
+                                                          )
+                                                        : CircleAvatar(
+                                                            backgroundColor:
+                                                                AppColors.divider,
+                                                            radius: 16,
+                                                            child: Text(
+                                                              _peerDisplayName.isNotEmpty
+                                                                  ? _peerDisplayName[0]
+                                                                        .toUpperCase()
+                                                                  : '?',
+                                                              style: const TextStyle(
+                                                                fontSize: 10,
+                                                                fontWeight:
+                                                                    FontWeight.bold,
+                                                                color: AppColors
+                                                                    .textPrimary,
+                                                              ),
+                                                            ),
+                                                          ),
                                                     const SizedBox(width: 8),
                                                   ],
                                                   Flexible(
@@ -3260,6 +3313,55 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         type == MessageType.jobCompleted ||
         type == MessageType.smart;
   }
+  /// Returns a presence subtitle widget, or null when presence is unknown
+  /// (so the caller can omit the row entirely via whereType[Widget]).  
+  Widget? _buildPresenceSubtitle(BuildContext context, PresenceState presence) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (presence) {
+      case PresenceOnline():
+        return Text(
+          l10n.chatPeerOnline,
+          style: TextStyle(
+            fontFamily: AppTypography.bodyFontFamily,
+            color: AppColors.success,
+            fontSize: 12,
+            fontWeight: FontWeight.w300,
+            height: 1.4,
+            letterSpacing: 12 * 0.05,
+          ),
+        );
+      case PresenceLastSeen(:final at):
+        final now = DateTime.now();
+        final diff = now.difference(at);
+        final String timeStr;
+        if (diff.inMinutes < 1) {
+          timeStr = 'just now';
+        } else if (diff.inHours < 1) {
+          final m = diff.inMinutes;
+          timeStr = '$m min ago';
+        } else if (diff.inHours < 24) {
+          final h = diff.inHours;
+          timeStr = '$h hr ago';
+        } else {
+          final d = diff.inDays;
+          timeStr = '$d day${d == 1 ? '' : 's'} ago';
+        }
+        return Text(
+          l10n.chatPeerLastSeen(timeStr),
+          style: TextStyle(
+            fontFamily: AppTypography.bodyFontFamily,
+            color: AppColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w300,
+            height: 1.4,
+            letterSpacing: 12 * 0.05,
+          ),
+        );
+      case PresenceUnknown():
+        // Show nothing — do not hardcode "Offline" or "Online".
+        return null;
+    }
+  }
 
   Widget _buildMessageBubble(ChatMessage msg) {
     final mediaToken = ref.watch(mediaTokenProvider);
@@ -3375,15 +3477,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           onChangeTime: _showScheduleDialog,
         );
       case MessageType.hired:
-        return HiredBubble(employerName: _engineerName);
+        return HiredBubble(employerName: _peerDisplayName);
       case MessageType.verificationSuccess:
-        return VerificationSuccessBubble(engineerName: _engineerName);
+        return VerificationSuccessBubble(engineerName: _peerDisplayName);
       case MessageType.happyCode:
         return HappyCodeBubble(message: msg);
       case MessageType.jobCompleted:
         return const JobCompletedBubble();
       case MessageType.smart:
-        return SmartMessageBubble(message: msg);
+        return SmartMessageBubble(
+           message: msg,
+           onActionPressed: (actionId) => _handleSmartMessageAction(msg, actionId),
+        );
       default:
         return const SizedBox.shrink();
     }

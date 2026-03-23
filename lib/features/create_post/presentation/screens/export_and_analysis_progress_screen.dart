@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/background_media_queue.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
 import '../providers/create_post_draft_provider.dart';
@@ -45,6 +46,8 @@ class _ExportAndAnalysisProgressScreenState
   bool _navigatedToDescription = false;
   bool _startedAiAnalysis = false;
   bool _startedExports = false;
+  bool _holdAcquired = false;
+  String? _acquireError;
 
   @override
   void initState() {
@@ -54,6 +57,12 @@ class _ExportAndAnalysisProgressScreenState
       if (!mounted) return;
       _kickOffExports();
     });
+  }
+
+  void _releaseHold() {
+    if (!_holdAcquired) return;
+    _holdAcquired = false;
+    BackgroundMediaQueue.instance.releaseServerProcessingHold();
   }
 
   void _startThumbCycle() {
@@ -71,6 +80,7 @@ class _ExportAndAnalysisProgressScreenState
 
   @override
   void dispose() {
+    _releaseHold();
     _thumbTimer?.cancel();
     super.dispose();
   }
@@ -96,6 +106,19 @@ class _ExportAndAnalysisProgressScreenState
     final exportNotifier = ref.read(videoExportProvider.notifier);
 
     unawaited(() async {
+      try {
+        await BackgroundMediaQueue.instance
+            .acquireServerProcessingHold(phase: 'processing_with_ai');
+      } catch (e) {
+        debugPrint(
+          'ExportAndAnalysisProgressScreen: failed to acquire hold: $e',
+        );
+        if (mounted) setState(() => _acquireError = 'Could not start. Please keep the app open and try again.');
+        return;
+      }
+      if (!mounted) return;
+      _holdAcquired = true;
+
       // 1. AI preview export (480p@2x, no audio) — must finish before 1080p
       await exportNotifier.startAiPreviewExport(
         composition: composition,
@@ -115,6 +138,7 @@ class _ExportAndAnalysisProgressScreenState
   }
 
   void _onClose() {
+    _releaseHold();
     ref.read(aiPostAnalysisProvider.notifier).cancel();
     // Clean up AI preview file before resetting export state.
     unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
@@ -155,6 +179,7 @@ class _ExportAndAnalysisProgressScreenState
   void _continueManually() {
     if (_navigatedToDescription || !mounted) return;
     _navigatedToDescription = true;
+    _releaseHold();
     _cleanupAiPreview();
     context.pushReplacement(
       AppRoutes.newJobPost,
@@ -223,6 +248,7 @@ class _ExportAndAnalysisProgressScreenState
       if (_navigatedToDescription) return;
       if (next.phase == AiAnalysisPhase.succeeded) {
         _navigatedToDescription = true;
+        _releaseHold();
         _cleanupAiPreview();
         if (!mounted) return;
         context.pushReplacement(
@@ -243,8 +269,9 @@ class _ExportAndAnalysisProgressScreenState
         : ai.uploadProgress.clamp(0.0, 1.0);
     final progressPercent = (progress * 100).toStringAsFixed(1);
 
-    final hasError = export.aiPreviewError != null || ai.error != null;
-    final errorText = export.aiPreviewError ?? ai.error ?? '';
+    final hasError =
+        _acquireError != null || export.aiPreviewError != null || ai.error != null;
+    final errorText = _acquireError ?? export.aiPreviewError ?? ai.error ?? '';
 
     return PopScope(
       canPop: false,
@@ -329,29 +356,36 @@ class _ExportAndAnalysisProgressScreenState
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                if (ai.error != null || export.aiPreviewError != null) ...[
+                if (_acquireError != null ||
+                    ai.error != null ||
+                    export.aiPreviewError != null) ...[
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _retryAiAnalysis,
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.white70),
-                            foregroundColor: Colors.white,
+                      if (_acquireError == null) ...[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _retryAiAnalysis,
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.white70),
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Retry AI'),
                           ),
-                          child: const Text('Retry AI'),
                         ),
-                      ),
-                      const SizedBox(width: 12),
+                        const SizedBox(width: 12),
+                      ],
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: _continueManually,
+                          onPressed:
+                              _acquireError != null ? _onClose : _continueManually,
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Colors.white38),
                             foregroundColor: Colors.white70,
                           ),
-                          child: const Text('Continue Manual'),
+                          child: Text(
+                            _acquireError != null ? 'Go back' : 'Continue Manual',
+                          ),
                         ),
                       ),
                     ],

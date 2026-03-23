@@ -30,6 +30,7 @@ class VideoExportService {
     VideoEditorComposition composition, {
     required NativeExportConfig config,
     String? overlayPngPath,
+    String foregroundPhase = 'exporting',
     void Function(Object sessionId)? onSessionStarted,
     void Function(double progress)? onProgress,
   }) async {
@@ -40,6 +41,7 @@ class VideoExportService {
       composition,
       config: config,
       overlayPngPath: overlayPngPath,
+      foregroundPhase: foregroundPhase,
       onSessionStarted: onSessionStarted,
       onProgress: onProgress,
     );
@@ -62,6 +64,7 @@ class VideoExportService {
         composition,
         config: fallback,
         overlayPngPath: overlayPngPath,
+        foregroundPhase: foregroundPhase,
         onSessionStarted: onSessionStarted,
         onProgress: onProgress,
       );

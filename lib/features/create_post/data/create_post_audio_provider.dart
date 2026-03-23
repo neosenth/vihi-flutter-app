@@ -16,37 +16,37 @@ class CreatePostEditorAudioProvider implements EditorAudioProvider {
     RoyaltyFreeMusic(
       title: 'Upbeat Corporate',
       artist: 'Pve Studio',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+      url: '',
       duration: '03:45',
     ),
     RoyaltyFreeMusic(
       title: 'Lo-Fi Hip Hop',
       artist: 'Chill Vibes',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+      url: '',
       duration: '02:15',
     ),
     RoyaltyFreeMusic(
       title: 'Energetic Vlog',
       artist: 'Vlog Music',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+      url: '',
       duration: '01:58',
     ),
     RoyaltyFreeMusic(
       title: 'Acoustic Soft',
       artist: 'Guitar Solo',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
+      url: '',
       duration: '04:12',
     ),
     RoyaltyFreeMusic(
       title: 'Cinematic Epic',
       artist: 'Composer X',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3',
+      url: '',
       duration: '05:30',
     ),
     RoyaltyFreeMusic(
       title: 'Mellow Piano',
       artist: 'Serene Keys',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-16.mp3',
+      url: '',
       duration: '04:45',
     ),
   ];

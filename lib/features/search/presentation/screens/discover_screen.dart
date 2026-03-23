@@ -81,71 +81,59 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.backgroundSecondary,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Iconsax.arrow_left_2_copy,
-            color: AppColors.textPrimary,
-          ),
-          onPressed: () => context.go(AppRoutes.feed),
-        ),
-        title: Text(
-          context.l10n.discover,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+        shadowColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        centerTitle: false,
+        titleSpacing: AppSpacing.pagePaddingHorizontal,
+        toolbarHeight: 64,
+        title: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+            ),
+            child: TextField(
+              controller: _searchController,
+              focusNode: _focusNode,
+              autofocus: false,
+              textAlignVertical: TextAlignVertical.center,
+              onChanged: _onQueryChanged,
+              decoration: InputDecoration(
+                hintText: context.l10n.search,
+                hintStyle: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontFamily: 'Nunito Sans',
+                  fontSize: 16,
+                  fontWeight: FontWeight.normal,
+                ),
+                suffixIcon: const Padding(
+                  padding: EdgeInsets.only(right: AppSpacing.lg),
+                  child: Icon(
+                    Iconsax.search_normal_copy,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                ),
+                counterText: '',
+              ),
+            ),
           ),
         ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pagePaddingHorizontal,
-              vertical: AppSpacing.sm,
-            ),
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-              ),
-              child: TextField(
-                controller: _searchController,
-                focusNode: _focusNode,
-                autofocus: false,
-                textAlignVertical: TextAlignVertical.center,
-                onChanged: _onQueryChanged,
-                decoration: InputDecoration(
-                  hintText: context.l10n.search,
-                  hintStyle: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontFamily: 'Nunito Sans',
-                    fontSize: 16,
-                    fontWeight: FontWeight.normal,
-                  ),
-                  suffixIcon: const Padding(
-                    padding: EdgeInsets.only(right: AppSpacing.lg),
-                    child: Icon(
-                      Iconsax.search_normal_copy,
-                      color: AppColors.textSecondary,
-                      size: 18,
-                    ),
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  counterText: '',
-                ),
-              ),
-            ),
-          ),
           if (searchState.autocompleteSuggestions.isNotEmpty)
             _buildSuggestionsList(searchState.autocompleteSuggestions),
           if (searchState.autocompleteLoading &&

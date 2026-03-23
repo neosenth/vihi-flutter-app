@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/legal_strings.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -121,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
                   // Report Problem intentionally omitted.
                   _SettingsRow(
                     icon: Iconsax.document_text_copy,
-                    label: l10n.termsAndPrivacyPolicy,
+                    label: LegalStrings.termsAndPrivacyTitle,
                     onTap: () => context.push(AppRoutes.termsAndPrivacy),
                   ),
                 ],

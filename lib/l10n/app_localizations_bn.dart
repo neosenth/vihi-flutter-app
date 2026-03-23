@@ -491,9 +491,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get reportProblem => 'সমস্যা রিপোর্ট করুন';
 
   @override
-  String get termsAndPrivacyPolicy => 'শर्तাবলী এবং গোপনীয়তা নীতি';
-
-  @override
   String get account => 'অ্যাকাউন্ট';
 
   @override
@@ -772,466 +769,461 @@ class AppLocalizationsBn extends AppLocalizations {
   String get jobDetailsMarkAsDone => 'সম্পন্ন হিসাবে চিহ্নিত করুন';
 
   @override
-  String get jobHistoryAll => 'All';
+  String get jobHistoryAll => 'সব';
 
   @override
-  String get jobHistoryThisMonth => 'This month';
+  String get jobHistoryThisMonth => 'এই মাস';
 
   @override
-  String get jobHistoryCompleted => 'Completed';
+  String get jobHistoryCompleted => 'সম্পন্ন';
 
   @override
-  String get jobHistoryEmpty => 'No jobs yet.';
+  String get jobHistoryEmpty => 'এখনও কোনো কাজ নেই।';
 
   @override
-  String get bidHistoryAll => 'All';
+  String get bidHistoryAll => 'সব';
 
   @override
-  String get bidHistoryHired => 'Hired';
+  String get bidHistoryHired => 'নিয়োগপ্রাপ্ত';
 
   @override
-  String get bidHistoryPending => 'Pending';
+  String get bidHistoryPending => 'অপেক্ষমাণ';
 
   @override
-  String get bidHistoryRejected => 'Rejected';
+  String get bidHistoryRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get notificationsTitle => 'Notifications';
+  String get notificationsTitle => 'বিজ্ঞপ্তি';
 
   @override
-  String get notificationsPauseAllTitle => 'Pause all';
+  String get notificationsPauseAllTitle => 'সব বিরতি';
 
   @override
-  String get notificationsPauseAllSubtitle =>
-      'Temporarily pause all notifications';
+  String get notificationsPauseAllSubtitle => 'সমস্ত বিজ্ঞপ্তি সাময়িক বিরতি';
 
   @override
-  String get notificationsSystemAlerts => 'System Alerts';
+  String get notificationsSystemAlerts => 'সিস্টেম সতর্কতা';
 
   @override
-  String get notificationsNewJobPostings => 'New Job Postings';
+  String get notificationsNewJobPostings => 'নতুন জব পোস্ট';
 
   @override
-  String get notificationsBidStatusUpdates => 'Bid Status Updates';
+  String get notificationsBidStatusUpdates => 'বিড স্ট্যাটাস আপডেট';
 
   @override
-  String get notificationsMessagesSection => 'Messages';
+  String get notificationsMessagesSection => 'বার্তা';
 
   @override
-  String get notificationsDirectMessages => 'Direct Messages';
+  String get notificationsDirectMessages => 'সরাসরি বার্তা';
 
   @override
-  String get notificationsComments => 'Comments';
+  String get notificationsComments => 'মন্তব্য';
 
   @override
-  String get notificationsMentions => 'Mentions';
+  String get notificationsMentions => 'উল্লেখ';
 
   @override
-  String get notificationsPromotionSection => 'Promotion';
+  String get notificationsPromotionSection => 'প্রচার';
 
   @override
-  String get notificationsPersonalizedOffers => 'Personalized offers';
+  String get notificationsPersonalizedOffers => 'ব্যক্তিগত অফার';
 
   @override
-  String get notificationsNewsletter => 'Newsletter';
+  String get notificationsNewsletter => 'নিউজলেটার';
 
   @override
   String get contactSupportIntro =>
-      'Contact us or report the issue below. Our team will reach out to you as soon as it would be possible.';
+      'নীচে আমাদের সাথে যোগাযোগ করুন বা সমস্যা জানান। সম্ভব হলে আমাদের দল শীঘ্রই আপনার সাথে যোগাযোগ করবে।';
 
   @override
-  String get contactSupportSectionCustomerSupport => 'Customer Support';
+  String get contactSupportSectionCustomerSupport => 'কাস্টমার সাপোর্ট';
 
   @override
-  String get contactSupportEmailLabel => 'Email address';
+  String get contactSupportEmailLabel => 'ইমেল ঠিকানা';
 
   @override
   String get contactSupportEmailValue => 'hello@neosenth.com';
 
   @override
   String get contactSupportReportProblemSubtitle =>
-      'Submit an issue or a technical complaint here';
+      'এখানে কোনো সমস্যা বা প্রযুক্তিগত অভিযোগ জমা দিন';
 
   @override
-  String get helpSupportSectionContactUs => 'Contact Us';
+  String get helpSupportSectionContactUs => 'যোগাযোগ';
 
   @override
-  String get helpSupportSectionFaq => 'Frequently Asked Questions';
+  String get helpSupportSectionFaq => 'সচরাচর জিজ্ঞাসা';
 
   @override
-  String get helpSupportContactSupportButton => 'Contact Support';
+  String get helpSupportContactSupportButton => 'সাপোর্টে যোগাযোগ';
 
   @override
-  String get helpSupportFaqQ1 => 'How to post a job?';
+  String get helpSupportFaqQ1 => 'কাজ কীভাবে পোস্ট করব?';
 
   @override
   String get helpSupportFaqA1 =>
-      'Go to the Feed tab and tap the + button, or open the Jobs section and tap \"Post a job\". Fill in the details and publish.';
+      'ফিড ট্যাবে যান এবং + বোতামে ট্যাপ করুন, অথবা কাজের বিভাগ খুলে \"কাজ পোস্ট করুন\" অপশনে ট্যাপ করুন। প্রয়োজনীয় তথ্য দিয়ে পোস্ট সম্পন্ন করুন।';
 
   @override
-  String get helpSupportFaqQ2 => 'What payment methods are supported?';
+  String get helpSupportFaqQ2 => 'কোন পেমেন্ট পদ্ধতি ব্যবহার করা যায়?';
 
   @override
   String get helpSupportFaqA2 =>
-      'We support card payments, UPI, and wallet. You can add or change payment methods in Settings.';
+      'আমরা কার্ড পেমেন্ট, UPI ও ডিজিটাল ওয়ালেট গ্রহণ করি। সেটিংস থেকে পেমেন্ট পদ্ধতি যোগ বা পরিবর্তন করতে পারবেন।';
 
   @override
-  String get helpSupportFaqQ3 => 'How do I verify my account?';
+  String get helpSupportFaqQ3 => 'আমার অ্যাকাউন্ট কীভাবে যাচাই করব?';
 
   @override
   String get helpSupportFaqA3 =>
-      'Complete your profile and add a phone number. We may send a verification code or link to verify your identity.';
+      'প্রোফাইল সম্পূর্ণ করুন এবং মোবাইল নম্বর যোগ করুন। আপনার পরিচয় নিশ্চিত করতে আমরা OTP বা লিংক পাঠাতে পারি।';
 
   @override
-  String get helpSupportFaqQ4 => 'Can I cancel a hired service?';
+  String get helpSupportFaqQ4 => 'নিয়োগকৃত সেবা কি বাতিল করা যায়?';
 
   @override
   String get helpSupportFaqA4 =>
-      'Yes. Open the job or bid details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.';
+      'হ্যাঁ। কাজ শুরু হওয়ার আগে সংশ্লিষ্ট কাজ বা বিড-এর বিস্তারিত স্ক্রিন খুলে \"বাতিল\" বিকল্পটি ব্যবহার করুন। ফেরতের বিষয়ে আমাদের বাতিলকরণ নীতি প্রযোজ্য হবে।';
 
   @override
-  String get reportProblemIssueTitleLabel => 'Issue Title';
+  String get reportProblemIssueTitleLabel => 'সমস্যার শিরোনাম';
 
   @override
-  String get reportProblemIssueTitleHint => 'eg. Unable to upload job video';
+  String get reportProblemIssueTitleHint => 'যেমন: জব ভিডিও আপলোড হয় না';
 
   @override
-  String get reportProblemDescriptionLabel => 'Description';
+  String get reportProblemDescriptionLabel => 'বিবরণ';
 
   @override
-  String get reportProblemDescriptionHint => 'Describe your problem here';
+  String get reportProblemDescriptionHint => 'আপনার সমস্যা এখানে লিখুন';
 
   @override
-  String get reportProblemSupportingText => 'Supporting text';
+  String get reportProblemSupportingText => 'সহায়ক লেখা';
 
   @override
-  String get reportProblemUploadProofLabel => 'Upload Proof';
+  String get reportProblemUploadProofLabel => 'প্রমাণ আপলোড';
 
   @override
-  String get reportProblemUploadButtonTitle => 'Add Images or Videos';
+  String get reportProblemUploadButtonTitle => 'ছবি বা ভিডিও যোগ করুন';
 
   @override
   String get reportProblemUploadButtonSubtitle =>
-      'Upto 3 files (Max 100MB each)';
+      'সর্বোচ্চ ৩টি ফাইল (প্রতিটি ১০০MB পর্যন্ত)';
 
   @override
-  String get reportProblemSubmitButton => 'Submit';
+  String get reportProblemSubmitButton => 'জমা দিন';
 
   @override
-  String get customerReviews => 'Customer reviews';
-
-  @override
-  String get termsOfServiceFullText =>
-      '1. Acceptance of Terms\nWelcome to ViHi, a video-based gig hiring platform operated by Neosenth India Private Limited (“Company,” “we,” “us,” or “our”).\nBy accessing or using the ViHi platform, website, or mobile application (collectively, the “Service”), you agree to be bound by these Terms of Service (“Terms”).\nIf you do not agree to these Terms, you should not access or use the Service.\nWe may update these Terms from time to time. When we make material changes, we will update the “Last Updated” date and may notify users through the platform or email. Your continued use of the Service after such changes constitutes acceptance of the updated Terms.\nYour use of ViHi is also subject to our Privacy Policy.\n\n2. Description of Service\nViHi is a platform that enables freelancers (“Talent”) and clients (“Hirers”) to connect through video-based profiles and discovery tools.\nThe platform may provide features such as:\n• Video profile creation and hosting\n• Talent discovery and job posting\n• AI-powered recommendations and matching\n• In-platform messaging and communication\n• Payment facilitation through third-party providers\n\nPlatform Role\nViHi acts solely as a technology platform that facilitates connections between Talent and Hirers.\nNeosenth is not a party to any agreement between users, and we do not guarantee the quality, legality, or completion of services offered through the platform.\n\nIndependent Contractors\nTalent using the platform operate as independent contractors. Nothing in these Terms creates an employment, partnership, or agency relationship between Neosenth and any user.\n\n3. User Accounts\n3.1 Registration\nTo access certain features of ViHi, you must create an account.\nYou agree to:\n• Provide accurate and complete information\n• Maintain and update your information as necessary\n• Keep your login credentials secure\n• Notify us immediately of any unauthorized use of your account\n• Be responsible for activities that occur under your account\n\n3.2 Account Types\nViHi supports different account roles:\n• Talent Account – for freelancers seeking opportunities\n• Hirer Account – for individuals or organizations hiring talent\nUsers may operate as both Talent and Hirer within the same account.\n\n3.3 Age Requirement\nYou must be at least 18 years old to create an account or use the Service.\n\n4. User Content and Video Profiles\n4.1 Ownership of Content\nYou retain ownership of the content you upload to ViHi, including videos, images, and profile information.\nBy uploading content, you grant the Company a non-exclusive, worldwide, royalty-free license to host, display, reproduce, distribute, and promote such content for the purposes of operating and improving the platform.\n\n4.2 Content Guidelines\nYou agree that content you upload will not:\n• Contain false or misleading information\n• Include sexually explicit or pornographic material\n• Promote violence, harassment, discrimination, or hate\n• Infringe intellectual property rights of others\n• Violate privacy rights of individuals\n• Contain malware, viruses, or harmful code\n• Include spam or deceptive promotional content\n• Impersonate another person or organization\n\n4.3 Content Removal\nWe reserve the right to remove or restrict any content that violates these Terms or may harm users or the platform.\nRepeated violations may result in suspension or termination of your account.\n\n5. Platform Intellectual Property\nAll intellectual property related to the ViHi platform, including but not limited to:\n• software\n• product design\n• user interface\n• branding and trademarks\n• algorithms and technology\nis owned by Neosenth India Private Limited.\nUsers are granted a limited, non-exclusive, non-transferable license to access and use the platform in accordance with these Terms.\nYou may not copy, distribute, reverse engineer, or exploit any part of the platform without written permission.\n\n6. Payments and Fees\n6.1 Subscription Model\nViHi may operate on a subscription-based pricing model. Pricing and billing terms will be communicated within the platform.\nUnless otherwise stated, subscription fees are non-refundable, except where required by law.\n\n6.2 Payment Processing\nPayments are processed through secure third-party payment providers.\nFor certain services, the platform may facilitate escrow or payment holding until work is completed and approved.\nViHi does not guarantee payment performance or the successful completion of services between users.\n\n6.3 Payment Disputes\nIf a dispute arises regarding payment for services between users, we encourage users to attempt to resolve the issue directly.\nWhere necessary, ViHi may assist with mediation or temporarily hold funds while a dispute is reviewed.\n\n7. User Conduct\nWhen using ViHi, you agree not to:\n• Violate any applicable laws or regulations\n• Impersonate another person or entity\n• Harass, threaten, or abuse other users\n• Send spam or unsolicited communications\n• Upload malicious software or harmful content\n• Attempt to gain unauthorized access to our systems\n• Interfere with platform functionality\n• Scrape, harvest, or collect data from the platform without permission\n• Use bots, automation, or scripts to manipulate the platform\n• Circumvent platform algorithms or security features\n• Create multiple accounts to abuse promotions or services\n\n8. AI Features and Recommendations\nViHi may use automated systems and algorithms to recommend Talent or opportunities based on profile data and platform activity.\nThese recommendations are provided for convenience and do not guarantee outcomes, accuracy, or hiring decisions.\n\n9. Dispute Resolution\n9.1 Disputes Between Users\nViHi is not responsible for disputes between Talent and Hirers.\nUsers are encouraged to resolve disputes directly. In certain cases, our support team may assist in mediation.\n\n9.2 Disputes With the Company\nAny dispute arising out of these Terms shall first be attempted to be resolved through good faith negotiations.\nIf unresolved, the dispute shall be settled through arbitration in accordance with the Arbitration and Conciliation Act, 1996 (India).\nThe seat of arbitration shall be Bangalore, India and proceedings shall be conducted in English.\n\n10. Disclaimers\nThe Service is provided “as is” and “as available.”\nTo the maximum extent permitted by law, the Company disclaims all warranties, express or implied.\nWe do not guarantee:\n• the quality or accuracy of user content\n• the performance or reliability of Talent or Hirers\n• uninterrupted or error-free platform operation\n• results from AI-powered matching or recommendations\n\n11. Limitation of Liability\nTo the maximum extent permitted by law, Neosenth shall not be liable for any indirect, incidental, special, consequential, or punitive damages.\n\n12. Indemnification\nYou agree to indemnify and hold harmless Neosenth India Private Limited, its directors, employees, and affiliates from any claims, damages, liabilities, or expenses arising from:\n• your use of the platform\n• your violation of these Terms\n• infringement of any third-party rights\n• disputes between you and other users\n\n13. Account Suspension and Termination\nWe may suspend or terminate your account if:\n• you violate these Terms\n• your activity poses risk to other users or the platform\n• required by law or regulatory authorities\nUpon termination:\n• your access to the platform will cease\n• your content may be removed\n• outstanding disputes or payments may be held until resolved\nUsers may also delete their account through account settings.\n\n14. Force Majeure\nWe are not responsible for delays or failures in service caused by events beyond our reasonable control, including natural disasters, internet outages, or government actions.\n\n15. Governing Law\nThese Terms shall be governed by and interpreted in accordance with the laws of India.\n\n16. Survival\nThe following provisions shall survive termination of this Agreement:\n• Intellectual Property\n• Limitation of Liability\n• Indemnification\n• Dispute Resolution\n• Governing Law\n\n17. Contact Us\nIf you have questions about these Terms, please contact us at:\nGeneral Support\nhello@neosenth.com';
+  String get customerReviews => 'গ্রাহক পর্যালোচনা';
 
   @override
   String get jobDetailsAccept => 'গ্রহণ করুন';
 
   @override
-  String get jobBidUnavailable => 'BID (Unavailable)';
+  String get jobBidUnavailable => 'বিড (অনুপলব্ধ)';
 
   @override
-  String get jobViewBid => 'VIEW BID';
+  String get jobViewBid => 'বিড দেখুন';
 
   @override
-  String get jobBidAction => 'BID';
+  String get jobBidAction => 'বিড';
 
   @override
-  String get selectedDate => 'Selected Date';
+  String get selectedDate => 'নির্বাচিত তারিখ';
 
   @override
-  String get myBidsTitle => 'My Bids';
+  String get myBidsTitle => 'আমার বিড';
 
   @override
-  String get bidsFilterAll => 'All';
+  String get bidsFilterAll => 'সব';
 
   @override
-  String get bidsFilterHired => 'Hired';
+  String get bidsFilterHired => 'নিয়োগপ্রাপ্ত';
 
   @override
-  String get bidsFilterPending => 'Pending';
+  String get bidsFilterPending => 'অপেক্ষমাণ';
 
   @override
-  String get bidsFilterRejected => 'Rejected';
+  String get bidsFilterRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get bidsNoBids => 'No bids yet.';
+  String get bidsNoBids => 'এখনও কোনো বিড নেই।';
 
   @override
-  String get bidsCancelConfirmTitle => 'Cancel this Bid?';
+  String get bidsCancelConfirmTitle => 'এই বিড বাতিল করবেন?';
 
   @override
   String get bidsCancelConfirmMessage =>
-      'Are you sure you want to cancel this bid? This action cannot be undone.';
+      'আপনি কি নিশ্চিত যে এই বিড বাতিল করতে চান? পূর্বাবস্থায় ফেরানো যাবে না।';
 
   @override
-  String get bidsKeepBid => 'Keep Bid';
+  String get bidsKeepBid => 'বিড রাখুন';
 
   @override
-  String get bidsConfirmCancel => 'Confirm Cancel';
+  String get bidsConfirmCancel => 'বাতিল নিশ্চিত করুন';
 
   @override
-  String get bidsCancelSuccess => 'Bid cancelled successfully';
+  String get bidsCancelSuccess => 'বিড সফলভাবে বাতিল হয়েছে';
 
   @override
-  String get bidsCancelError => 'Failed to cancel bid';
+  String get bidsCancelError => 'বিড বাতিল করা যায়নি';
 
   @override
-  String get bidsViewDetails => 'View Details';
+  String get bidsViewDetails => 'বিবরণ দেখুন';
 
   @override
-  String get bidsCancelling => 'Cancelling...';
+  String get bidsCancelling => 'বাতিল করা হচ্ছে...';
 
   @override
-  String get bidsCancelBid => 'Cancel Bid';
+  String get bidsCancelBid => 'বিড বাতিল করুন';
 
   @override
-  String get bidsStatusPending => 'PENDING';
+  String get bidsStatusPending => 'অপেক্ষমাণ';
 
   @override
-  String get bidsStatusAccepted => 'ACCEPTED';
+  String get bidsStatusAccepted => 'গৃহীত';
 
   @override
-  String get bidsStatusRejected => 'REJECTED';
+  String get bidsStatusRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get bidsStatusWithdrawn => 'WITHDRAWN';
+  String get bidsStatusWithdrawn => 'প্রত্যাহৃত';
 
   @override
-  String get bidsStatusHired => 'HIRED';
+  String get bidsStatusHired => 'নিয়োগপ্রাপ্ত';
 
   @override
-  String get bidsStatusUnknown => 'UNKNOWN';
+  String get bidsStatusUnknown => 'অজানা';
 
   @override
-  String get bidDetailsYourAmount => 'YOUR BID AMOUNT';
+  String get bidDetailsYourAmount => 'আপনার বিডের পরিমাণ';
 
   @override
-  String get bidDetailsJobDescription => 'JOB DESCRIPTION';
+  String get bidDetailsJobDescription => 'কাজের বিবরণ';
 
   @override
   String bidDetailsSubmittedAt(Object time) {
-    return 'Submitted $time';
+    return 'জমা: $time';
   }
 
   @override
-  String get bidDetailsEmployer => 'Employer';
+  String get bidDetailsEmployer => 'নিয়োগকারী';
 
   @override
   String get bidDetailsRejectedMessage =>
-      'This bid was not selected. Explore other jobs and keep applying.';
+      'এই বিড নির্বাচিত হয়নি। অন্যান্য কাজ খুঁজুন এবং আবেদন চালিয়ে যান।';
 
   @override
-  String get bidDetailsChatWithClient => 'Chat with Client';
+  String get bidDetailsChatWithClient => 'ক্লায়েন্টের সাথে চ্যাট করুন';
 
   @override
-  String get jobDetailTitle => 'Job';
+  String get jobDetailTitle => 'কাজ';
 
   @override
-  String get bidsSectionTitle => 'Bids';
+  String get bidsSectionTitle => 'বিড';
 
   @override
-  String get couldNotLoadBids => 'Could not load bids';
+  String get couldNotLoadBids => 'বিড লোড করা যায়নি';
 
   @override
-  String get bidAcceptedMessage => 'Bid accepted';
+  String get bidAcceptedMessage => 'বিড গৃহীত হয়েছে';
 
   @override
-  String get bidRejectedMessage => 'Bid rejected';
+  String get bidRejectedMessage => 'বিড প্রত্যাখ্যাত';
 
   @override
-  String get failedToAcceptBid => 'Failed to accept bid';
+  String get failedToAcceptBid => 'বিড গ্রহণ করা যায়নি';
 
   @override
-  String get failedToRejectBid => 'Failed to reject bid';
+  String get failedToRejectBid => 'বিড প্রত্যাখ্যান করা যায়নি';
 
   @override
-  String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
+  String get hiredSuccessMessage =>
+      'নিয়োগ সম্পন্ন! কথোপকথনে চ্যাট করতে পারবেন।';
 
   @override
-  String get failedToHire => 'Failed to hire';
+  String get failedToHire => 'নিয়োগ করা যায়নি';
 
   @override
-  String get bidderLabel => 'Bidder';
+  String get bidderLabel => 'বিডকারী';
 
   @override
-  String get chatAction => 'Chat';
+  String get chatAction => 'চ্যাট';
 
   @override
-  String get jobNotFound => 'Job not found';
+  String get jobNotFound => 'কাজ পাওয়া যায়নি';
 
   @override
   String jobBidCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bids',
-      one: '1 bid',
+      other: '$countটি বিড',
+      one: '১টি বিড',
     );
     return '$_temp0';
   }
 
   @override
   String get jobPostedByYou =>
-      'You posted this job. View bids from the job detail.';
+      'আপনি এই কাজ পোস্ট করেছেন। কাজের বিস্তারিত পৃষ্ঠায় বিড দেখুন।';
 
   @override
-  String get jobBiddingClosed => 'Bidding is closed for this job.';
+  String get jobBiddingClosed => 'এই কাজের জন্য বিড বন্ধ।';
 
   @override
   String bidsLeftToday(int count) {
-    return 'Bids left today: $count';
+    return 'আজ বাকি বিড: $count';
   }
 
   @override
-  String get noBidsLeftToday =>
-      'You have no bids left today. Try again tomorrow.';
+  String get noBidsLeftToday => 'আজ আর বিড অবশিষ নেই। আগামীকাল চেষ্টা করুন।';
 
   @override
-  String get bidAmountLabel => 'Amount (INR)';
+  String get bidAmountLabel => 'পরিমাণ (INR)';
 
   @override
-  String get bidPitchLabel => 'Pitch (optional)';
+  String get bidPitchLabel => 'পিচ (ঐচ্ছিক)';
 
   @override
-  String get submitBidAction => 'Submit bid';
+  String get submitBidAction => 'বিড জমা দিন';
 
   @override
-  String get enterValidAmount => 'Enter a valid amount';
+  String get enterValidAmount => 'সঠিক পরিমাণ লিখুন';
 
   @override
-  String get pitchTooLong => 'Pitch is too long';
+  String get pitchTooLong => 'পিচ অনেক দীর্ঘ';
 
   @override
-  String get bidQueuedOffline => 'Bid will be placed when online';
+  String get bidQueuedOffline => 'অনলাইনে এলে বিড দেওয়া হবে';
 
   @override
-  String get bidPlacedSuccess => 'Bid placed successfully';
+  String get bidPlacedSuccess => 'বিড সফলভাবে দেওয়া হয়েছে';
 
   @override
   String get bidSourceUnavailable =>
-      'Source video is unavailable. This job can no longer accept bids.';
+      'সোর্স ভিডিও অনুপলব্ধ। এই কাজে আর বিড নেওয়া যাবে না।';
 
   @override
-  String get bidPlaceError => 'Failed to place bid';
+  String get bidPlaceError => 'বিড দেওয়া যায়নি';
 
   @override
-  String get bidsQuotaUnavailable => 'Quota unavailable';
+  String get bidsQuotaUnavailable => 'কোটা অনুপলব্ধ';
 
   @override
-  String get bidsTimeJustNow => 'Just now';
+  String get bidsTimeJustNow => 'এখনই';
 
   @override
   String bidsTimeMinsAgo(int minutes) {
-    return '$minutes mins ago';
+    return '$minutes মিনিট আগে';
   }
 
   @override
   String bidsTimeHrsAgo(int hours) {
-    return '$hours hrs ago';
+    return '$hours ঘণ্টা আগে';
   }
 
   @override
   String bidsTimeDaysAgo(int days) {
-    return '$days days ago';
+    return '$days দিন আগে';
   }
 
   @override
   String bidsLeft(int left, int total) {
-    return '$left/$total Left';
+    return '$left/$total বাকি';
   }
 
   @override
-  String get jobLabel => 'Job';
+  String get jobLabel => 'কাজ';
 
   @override
   String bidCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bids',
-      one: '1 bid',
+      other: '$countটি বিড',
+      one: '১টি বিড',
     );
     return '$_temp0';
   }
 
   @override
-  String get moreLabel => 'more';
+  String get moreLabel => 'আরও';
 
   @override
-  String get lessLabel => 'less';
+  String get lessLabel => 'কম';
 
   @override
-  String get editPostLabel => 'Edit Post';
+  String get editPostLabel => 'পোস্ট সম্পাদনা';
 
   @override
-  String get deletePostLabel => 'Delete';
+  String get deletePostLabel => 'মুছুন';
 
   @override
-  String get deleteVideoTitle => 'Delete Video';
+  String get deleteVideoTitle => 'ভিডিও মুছুন';
 
   @override
   String get deleteVideoConfirmation =>
-      'Are you sure you want to delete this video? This action cannot be undone.';
+      'আপনি কি নিশ্চিত যে এই ভিডিওটি মুছতে চান? পূর্বাবস্থায় ফেরানো যাবে না।';
 
   @override
-  String get notInterestedInPost => 'Not Interested in this post';
+  String get notInterestedInPost => 'এই পোস্টে আগ্রহী নই';
 
   @override
-  String get reportLabel => 'Report';
+  String get reportLabel => 'রিপোর্ট';
 
   @override
-  String get interestedInPost => 'Interested in this post';
+  String get interestedInPost => 'এই পোস্টে আগ্রহী';
 
   @override
-  String get notInterestedInVideo => 'I\'m not interested in this video';
+  String get notInterestedInVideo => 'এই ভিডিওতে আগ্রহী নই';
 
   @override
   String notInterestedInCreator(String username) {
-    return 'I\'m not interested in @$username';
+    return '@$username এ আগ্রহী নই';
   }
 
   @override
-  String get alreadySeenVideo => 'I\'ve already seen this video';
+  String get alreadySeenVideo => 'আমি ইতিমধ্যে এই ভিডিওটি দেখেছি';
 
   @override
-  String get otherLabel => 'Other';
+  String get otherLabel => 'অন্যান্য';
 
   @override
-  String get notInterestedTitle => 'Not Interested';
+  String get notInterestedTitle => 'আগ্রহী নই';
 
   @override
-  String get reportReasonHateSpeech => 'Hate Speech';
+  String get reportReasonHateSpeech => 'ঘৃণামূলক বক্তব্য';
 
   @override
-  String get reportReasonViolence => 'Violence';
+  String get reportReasonViolence => 'সহিংসতা';
 
   @override
-  String get reportReasonNudity => 'Nudity';
+  String get reportReasonNudity => 'নগ্নতা';
 
   @override
-  String get reportReasonMisinformation => 'Misinformation';
+  String get reportReasonMisinformation => 'ভুল তথ্য';
 
   @override
-  String get reportReasonCopyright => 'Copyright';
+  String get reportReasonCopyright => 'কপিরাইট';
 
   @override
-  String get reportReasonSelfHarm => 'Self-Harm';
+  String get reportReasonSelfHarm => 'আত্মহানি';
 
   @override
-  String get originalSoundLabel => 'Original Sound';
+  String get originalSoundLabel => 'অরিজিনাল সাউন্ড';
 
   @override
-  String get creatorLabel => 'creator';
+  String get creatorLabel => 'নির্মাতা';
 
   @override
-  String get userLabel => 'User';
+  String get userLabel => 'ব্যবহারকারী';
 
   @override
-  String get searchHint => 'Search';
+  String get searchHint => 'খুঁজুন';
 
   @override
-  String get copyLinkLabel => 'Copy link';
+  String get copyLinkLabel => 'লিংক কপি করুন';
 
   @override
   String get whatsappLabel => 'WhatsApp';
@@ -1246,71 +1238,72 @@ class AppLocalizationsBn extends AppLocalizations {
   String get threadsLabel => 'Threads';
 
   @override
-  String get moreShareLabel => 'More';
+  String get moreShareLabel => 'আরও';
 
   @override
-  String get linkCopiedMessage => 'Link copied to clipboard';
+  String get linkCopiedMessage => 'লিংক ক্লিপবোর্ডে কপি হয়েছে';
 
   @override
-  String get commentsTitle => 'Comments';
+  String get commentsTitle => 'মন্তব্য';
 
   @override
-  String get noCommentsMessage => 'No comments yet.';
+  String get noCommentsMessage => 'এখনও কোনো মন্তব্য নেই।';
 
   @override
-  String get writeCommentHint => 'What do you think of this?';
+  String get writeCommentHint => 'আপনার মতামত?';
 
   @override
-  String get replyAction => 'Reply';
+  String get replyAction => 'উত্তর';
 
   @override
   String viewReplies(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count replies',
-      one: '1 reply',
+      other: '$countটি উত্তর দেখুন',
+      one: '১টি উত্তর দেখুন',
     );
-    return 'View $_temp0';
+    return '$_temp0';
   }
 
   @override
-  String get hideReplies => 'Hide replies';
+  String get hideReplies => 'উত্তর লুকান';
 
   @override
-  String get editCommentAction => 'Edit comment';
+  String get editCommentAction => 'মন্তব্য সম্পাদনা';
 
   @override
-  String get deleteCommentAction => 'Delete comment';
+  String get deleteCommentAction => 'মন্তব্য মুছুন';
 
   @override
-  String get deleteCommentTitle => 'Delete comment?';
+  String get deleteCommentTitle => 'মন্তব্য মুছবেন?';
 
   @override
-  String get deleteCommentConfirmation => 'This comment will be removed.';
+  String get deleteCommentConfirmation => 'এই মন্তব্যটি সরানো হবে।';
 
   @override
-  String get reportCommentTitle => 'Report Comment';
+  String get reportCommentTitle => 'মন্তব্য রিপোর্ট';
 
   @override
   String get commentReportedMessage =>
-      'Comment reported. Thank you for keeping the community safe.';
+      'মন্তব্য রিপোর্ট করা হয়েছে। সম্প্রদায় নিরাপদ রাখার জন্য ধন্যবাদ।';
 
   @override
-  String get alreadyReportedComment => 'You\'ve already reported this comment.';
+  String get alreadyReportedComment =>
+      'আপনি ইতিমধ্যে এই মন্তব্যটি রিপোর্ট করেছেন।';
 
   @override
   String commentTooLongError(int max) {
-    return 'Comment must be $max characters or fewer';
+    return 'মন্তব্য সর্বোচ্চ $max অক্ষরের মধ্যে হতে হবে';
   }
 
   @override
   String replyingToLabel(String username) {
-    return 'Replying to @$username';
+    return '@$username কে উত্তর দিচ্ছেন';
   }
 
   @override
-  String get editingCommentLabel => 'Editing comment';
+  String get editingCommentLabel => 'মন্তব্য সম্পাদনা করছেন';
 
   @override
   String get alertsFilterAll => 'সব';
@@ -1416,4 +1409,21 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'ফলো ব্যাক';
+
+  @override
+  String get chatUnknownUser => 'অজ্ঞাত';
+
+  @override
+  String get chatPeerUnknown => 'চ্যাট';
+
+  @override
+  String get chatPeerLoadFailed => 'প্রোফাইল লোড করা সম্ভব হয়নি';
+
+  @override
+  String get chatPeerOnline => 'অনলাইন';
+
+  @override
+  String chatPeerLastSeen(String time) {
+    return 'সর্বশেষ দেখা গেছে $time';
+  }
 }
