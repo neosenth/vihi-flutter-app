@@ -503,10 +503,21 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                       color: const Color(0xFF4A4A4A),
                       child: Stack(
                         children: [
+                          Center(
+                            child: Icon(
+                              Iconsax.camera_copy,
+                              color: Colors.white,
+                              size: 32,
+                            ),
+                          ),
                           Positioned(
                             top: 10,
                             right: 10,
-                            child: Icon(Iconsax.record_circle_copy, color: Colors.white, size: 24),
+                            child: Icon(
+                              Iconsax.record_circle_copy,
+                              color: Colors.white,
+                              size: 24,
+                            ),
                           ),
                         ],
                       ),
@@ -548,8 +559,8 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       padding: EdgeInsets.only(
         left: AppSpacing.md,
         right: AppSpacing.md,
-        top: AppSpacing.sm,
-        bottom: MediaQuery.of(context).padding.bottom + AppSpacing.md,
+        top: AppSpacing.md,
+        bottom: AppSpacing.md,
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -577,25 +588,21 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   ),
                 ),
                 if (_config.showPreviewButton)
-                  Positioned(
-                    bottom: 2,
-                    right: 6,
-                    child: GestureDetector(
-                      onTap: _onEditTapped,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
+                  Positioned.fill(
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: _onEditTapped,
+                        child: const Icon(
+                          Iconsax.edit_2_copy,
+                          size: 20,
                           color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
+                          shadows: [
+                            Shadow(
+                              color: Colors.black54,
                               blurRadius: 4,
-                              offset: const Offset(0, 1),
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.edit, size: 14, color: AppColors.primary),
                       ),
                     ),
                   ),

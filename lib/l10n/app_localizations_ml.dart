@@ -567,6 +567,14 @@ class AppLocalizationsMl extends AppLocalizations {
       'നിങ്ങളുടെ റിപ്പോർട്ട് അജ്ഞാതമാണ്; അപകടസാധ്യതയുണ്ടെങ്കിൽ പ്രാദേശിക എമർജൻസി സേവനങ്ങളെ ബന്ധപ്പെടുക.';
 
   @override
+  String get reportWhyPostTitle =>
+      'നിങ്ങൾ എന്തിനാണ് ഈ പോസ്റ്റ് റിപ്പോർട്ട് ചെയ്യുന്നത്?';
+
+  @override
+  String get reportWhyPostSubtitle =>
+      'നിങ്ങളുടെ റിപ്പോർട്ട് അജ്ഞാതമാണ്, മാത്രമല്ല Vihi സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിക്കുകയും ചെയ്യുന്നു.';
+
+  @override
   String get reportReasonFake => 'വ്യാജ അല്ലെങ്കിൽ മറ്റൊരാളെ അനുകരിക്കുന്നു';
 
   @override
@@ -603,6 +611,9 @@ class AppLocalizationsMl extends AppLocalizations {
   @override
   String get reportThanksMessage =>
       'Vihi സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിച്ചതിന് നന്ദി. ഞങ്ങളുടെ ടീം ഈ റിപ്പോർട്ട് സമീകരിച്ച് ആവശ്യമെങ്കിൽ ഉചിതമായ നടപടി എടുക്കും.';
+
+  @override
+  String get reportAndBlock => 'റിപ്പോർട്ട് ചെയ്യുക, ബ്ലോക്ക് ചെയ്യുക';
 
   @override
   String blockUsername(String username) {
@@ -1224,6 +1235,31 @@ class AppLocalizationsMl extends AppLocalizations {
   String get reportReasonSelfHarm => 'സ്വയം ഉപദ്രവിക്കൽ';
 
   @override
+  String get reportVideoReasonFake =>
+      'വ്യാജമായത് അല്ലെങ്കിൽ തെറ്റിദ്ധരിപ്പിക്കുന്നത്';
+
+  @override
+  String get reportVideoReasonScam => 'വഞ്ചന അല്ലെങ്കിൽ സ്കാം';
+
+  @override
+  String get reportVideoReasonInappropriate =>
+      'അനുയോജ്യമല്ലാത്തതോ ആക്ഷേപകരമായതോ ആയ ഉള്ളടക്കം';
+
+  @override
+  String get reportVideoReasonDangerous =>
+      'അപകടകരമായ അല്ലെങ്കിൽ നിയമവിരുദ്ധമായ പ്രവർത്തനം';
+
+  @override
+  String get reportVideoReasonHarassment =>
+      'ഉപദ്രവം അല്ലെങ്കിൽ അധിക്ഷേപകരമായ ഭാഷ';
+
+  @override
+  String get reportVideoReasonNudity => 'നഗ്നത അല്ലെങ്കിൽ ലൈംഗിക പ്രവർത്തനം';
+
+  @override
+  String get reportVideoReasonPrivacy => 'സ്വകാര്യതയുടെ ലംഘനം';
+
+  @override
   String get originalSoundLabel => 'ഒറിജിനൽ സൗണ്ട്';
 
   @override
@@ -1441,4 +1477,8 @@ class AppLocalizationsMl extends AppLocalizations {
   String chatPeerLastSeen(String time) {
     return 'അവസാനം കണ്ടത് $time';
   }
+
+  @override
+  String get searchJobsPeopleOrServices =>
+      'ജോലികൾ, ആളുകൾ അല്ലെങ്കിൽ സേവനങ്ങൾ തിരയുക...';
 }

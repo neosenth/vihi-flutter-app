@@ -201,7 +201,9 @@
   "reportUserMessage": "Please select the reason for reporting this user.",
   "report": "Report",
   "reportWhyTitle": "Why are you reporting this account?",
-  "reportWhySubtitle": "Your report is anonymous and in case of danger, call the local emergency services.",
+  "reportWhySubtitle": "Your report is anonymous and helps keep Vihi safe.",
+  "reportWhyPostTitle": "Why are you reporting this post?",
+  "reportWhyPostSubtitle": "Your report is anonymous and helps keep Vihi safe.",
   "reportReasonFake": "Fake or impersonating someone",
   "reportReasonScam": "Scam or fraudulent activity",
   "reportReasonMisleading": "Misleading service provider information",
@@ -213,7 +215,8 @@
   "reportOtherPlaceholder": "Write your reason of report here.",
   "reportThanksTitle": "Thanks for your feedback",
   "reportThanksMessage": "Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.",
-  "blockUsername": "Block {username}",
+  "reportAndBlock": "Report and Block",
+  "blockUsername": "Report & Block {username}",
   "@blockUsername": {
     "placeholders": {
       "username": {
@@ -474,6 +477,13 @@
   "reportReasonMisinformation": "Misinformation",
   "reportReasonCopyright": "Copyright",
   "reportReasonSelfHarm": "Self-Harm",
+  "reportVideoReasonFake": "Fake or misleading",
+  "reportVideoReasonScam": "Scam or fraud attempt",
+  "reportVideoReasonInappropriate": "Inappropriate or offensive content",
+  "reportVideoReasonDangerous": "Dangerous or illegal activity",
+  "reportVideoReasonHarassment": "Harassment or abusive language",
+  "reportVideoReasonNudity": "Nudity or sexual activity",
+  "reportVideoReasonPrivacy": "Privacy violation",
   "originalSoundLabel": "Original Sound",
   "creatorLabel": "creator",
   "userLabel": "User",
@@ -587,5 +597,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "searchJobsPeopleOrServices": "Search jobs, people, or services..."
 }

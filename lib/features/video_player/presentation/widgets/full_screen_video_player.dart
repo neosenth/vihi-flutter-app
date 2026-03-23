@@ -20,6 +20,7 @@ import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../feed/domain/video_comment.dart';
@@ -94,14 +95,16 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final Future<void> Function(
     BuildContext context,
     FeedVideo video,
-    iv1.ReportReason reason,
-  )?
+    iv1.ReportReason reason, {
+    String? details,
+  })?
   onReport;
   final Future<void> Function(
     BuildContext context,
     String commentId,
-    iv1.ReportReason reason,
-  )?
+    iv1.ReportReason reason, {
+    String? details,
+  })?
   onReportComment;
 
   /// When set, comment sheet loads comments from API.
@@ -292,8 +295,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Future<void> Function(
       BuildContext context,
       String commentId,
-      iv1.ReportReason reason,
-    )?
+      iv1.ReportReason reason, {
+      String? details,
+    })?
     onReportComment,
     Future<void> Function(VideoComment)? onLikeComment,
     String? currentUsername,
@@ -339,13 +343,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               amount: amount,
             )
           : null,
-      onReportComment: (onReportComment ?? widget.onReportComment) != null
-          ? (cid, reason) => (onReportComment ?? widget.onReportComment)!(
-              context,
-              cid,
-              reason,
-            )
-          : null,
+  onReportComment: (onReportComment ?? widget.onReportComment) != null
+      ? (cid, reason, {String? details}) => (onReportComment ?? widget.onReportComment)!(
+          context,
+          cid,
+          reason,
+          details: details,
+        )
+      : null,
       onLikeComment: (onLikeComment ?? widget.onLikeComment) != null
           ? (c) async => (onLikeComment ?? widget.onLikeComment)!(c)
           : null,
@@ -458,11 +463,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           )
         : null;
     final effectiveOnReport = interactionCallbacks != null
-        ? (BuildContext context, FeedVideo video, iv1.ReportReason reason) =>
+        ? (BuildContext context, FeedVideo video, iv1.ReportReason reason, {String? details}) =>
               interactionCallbacks.onReportVideo(
                 context,
                 video.id,
                 reason: reason,
+                details: details,
               )
         : widget.onReport;
     final effectiveUpdateComment = interactionCallbacks != null
@@ -481,8 +487,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnLikeComment =
         widget.onLikeComment ?? interactionCallbacks?.onLikeComment;
     final effectiveOnReportComment = interactionCallbacks != null
-        ? (BuildContext context, String cid, iv1.ReportReason reason) =>
-              interactionCallbacks.onReportComment(context, cid, reason: reason)
+        ? (BuildContext context, String cid, iv1.ReportReason reason, {String? details}) =>
+              interactionCallbacks.onReportComment(context, cid, reason: reason, details: details)
         : widget.onReportComment;
     final effectiveOnNotInterested = interactionCallbacks != null
         ? (
@@ -632,12 +638,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required Future<void> Function(
       BuildContext context,
       String commentId,
-      iv1.ReportReason reason,
-    )?
+      iv1.ReportReason reason, {
+      String? details,
+    })?
     effectiveOnReportComment,
     required Future<void> Function(VideoComment)? effectiveOnLikeComment,
     required String? effectiveCurrentUsername,
-    required Future<void> Function(BuildContext, FeedVideo, iv1.ReportReason)?
+    required Future<void> Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
     effectiveOnReport,
     required Future<void> Function(
       FeedVideo, {
@@ -718,7 +725,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     BuildContext context,
     FeedVideo video,
     void Function(FeedVideo)? onMore, {
-    void Function(BuildContext, FeedVideo, iv1.ReportReason)? onReport,
+    void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
+        onReport,
     void Function(
       FeedVideo, {
       feedv1.ContentType? contentType,
@@ -1077,109 +1085,52 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void _showReportReasonSheet(
     BuildContext context,
     FeedVideo video,
-    void Function(BuildContext, FeedVideo, iv1.ReportReason)? onReport,
+    void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
+        onReport,
   ) {
+    final l10n = context.l10n;
     final reasons = [
-      {'label': context.l10n.reportReasonSpam, 'value': iv1.ReportReason.REPORT_REASON_SPAM},
-      {
-        'label': context.l10n.reportReasonHarassment,
-        'value': iv1.ReportReason.REPORT_REASON_HARASSMENT,
-      },
-      {
-        'label': context.l10n.reportReasonHateSpeech,
-        'value': iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
-      },
-      {'label': context.l10n.reportReasonViolence, 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
-      {'label': context.l10n.reportReasonNudity, 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
-      {
-        'label': context.l10n.reportReasonMisinformation,
-        'value': iv1.ReportReason.REPORT_REASON_MISINFORMATION,
-      },
-      {'label': context.l10n.reportReasonCopyright, 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
-      {'label': context.l10n.reportReasonSelfHarm, 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
-      {'label': context.l10n.otherLabel, 'value': iv1.ReportReason.REPORT_REASON_OTHER},
+      ReportOption(
+        label: l10n.reportVideoReasonFake,
+        value: iv1.ReportReason.REPORT_REASON_MISINFORMATION,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonScam,
+        value: iv1.ReportReason.REPORT_REASON_SPAM,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonInappropriate,
+        value: iv1.ReportReason.REPORT_REASON_HARASSMENT,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonDangerous,
+        value: iv1.ReportReason.REPORT_REASON_VIOLENCE,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonHarassment,
+        value: iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonNudity,
+        value: iv1.ReportReason.REPORT_REASON_NUDITY,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonPrivacy,
+        value: iv1.ReportReason.REPORT_REASON_COPYRIGHT,
+      ),
     ];
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(28),
-            topRight: Radius.circular(28),
-          ),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 20,
-                  horizontal: 16,
-                ),
-                child: Center(
-                  child: Text(
-                    context.l10n.reportLabel,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: Colors.white.withValues(alpha: 0.1),
-              ),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: reasons.length,
-                  separatorBuilder: (context, index) => Divider(
-                    height: 1,
-                    thickness: 1,
-                    indent: 20,
-                    endIndent: 20,
-                    color: Colors.white.withValues(alpha: 0.1),
-                  ),
-                  itemBuilder: (ctx, index) {
-                    final item = reasons[index];
-                    final label = item['label'] as String;
-                    final reasonValue = item['value'] as iv1.ReportReason;
-
-                    return ListTile(
-                      title: Text(
-                        label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.of(ctx).pop();
-                        if (onReport != null) {
-                          onReport(context, video, reasonValue);
-                        }
-                      },
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
-      ),
+    VihiReportBottomSheet.show<iv1.ReportReason>(
+      context,
+      title: l10n.reportWhyPostTitle,
+      subtitle: l10n.reportWhyPostSubtitle,
+      options: reasons,
+      otherValue: iv1.ReportReason.REPORT_REASON_OTHER,
+      onReport: (reason, otherText) async {
+        if (onReport != null) {
+          onReport(context, video, reason, details: otherText);
+        }
+      },
     );
   }
 

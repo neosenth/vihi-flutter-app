@@ -234,12 +234,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     contentId: contentId,
                     reason: reason,
                   ),
-              onReport: (context, video, reason) => ref
+              onReport: (context, video, reason, {details}) => ref
                   .read(videoInteractionCallbacksProvider)
-                  .onReportVideo(context, video.id, reason: reason),
-              onReportComment: (context, commentId, reason) => ref
+                  .onReportVideo(context, video.id, reason: reason, details: details),
+              onReportComment: (context, commentId, reason, {details}) => ref
                   .read(videoInteractionCallbacksProvider)
-                  .onReportComment(context, commentId, reason: reason),
+                  .onReportComment(context, commentId, reason: reason, details: details),
               onRetry: () => feedNotifier.refresh(),
               onDelete: (video) async {
                 final result = await ref

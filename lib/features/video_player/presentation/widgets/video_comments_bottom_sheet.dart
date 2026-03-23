@@ -7,6 +7,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../../feed/domain/video_comment.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
@@ -41,7 +42,11 @@ void showVideoCommentsBottomSheet(
   Future<void> Function(String commentId, String text)? updateComment,
   Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment,
-  Future<void> Function(String commentId, iv1.ReportReason reason)?
+  Future<void> Function(
+    String commentId,
+    iv1.ReportReason reason, {
+    String? details,
+  })?
   onReportComment,
   Future<void> Function(VideoComment comment)? onLikeComment,
 }) {
@@ -107,7 +112,11 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   final Future<void> Function(String commentId, String text)? updateComment;
   final Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment;
-  final Future<void> Function(String commentId, iv1.ReportReason reason)?
+  final Future<void> Function(
+    String commentId,
+    iv1.ReportReason reason, {
+    String? details,
+  })?
   onReportComment;
   final Future<void> Function(VideoComment comment)? onLikeComment;
 
@@ -561,150 +570,92 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
   }
 
   void _showReportReasonSheet(VideoComment c) {
+    final l10n = context.l10n;
     final reasons = [
-      {'label': context.l10n.reportReasonSpam, 'value': iv1.ReportReason.REPORT_REASON_SPAM},
-      {
-        'label': context.l10n.reportReasonHarassment,
-        'value': iv1.ReportReason.REPORT_REASON_HARASSMENT,
-      },
-      {
-        'label': context.l10n.reportReasonHateSpeech,
-        'value': iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
-      },
-      {'label': context.l10n.reportReasonViolence, 'value': iv1.ReportReason.REPORT_REASON_VIOLENCE},
-      {'label': context.l10n.reportReasonNudity, 'value': iv1.ReportReason.REPORT_REASON_NUDITY},
-      {
-        'label': context.l10n.reportReasonMisinformation,
-        'value': iv1.ReportReason.REPORT_REASON_MISINFORMATION,
-      },
-      {'label': context.l10n.reportReasonCopyright, 'value': iv1.ReportReason.REPORT_REASON_COPYRIGHT},
-      {'label': context.l10n.reportReasonSelfHarm, 'value': iv1.ReportReason.REPORT_REASON_SELF_HARM},
-      {'label': context.l10n.otherLabel, 'value': iv1.ReportReason.REPORT_REASON_OTHER},
+      ReportOption(
+        label: l10n.reportVideoReasonFake,
+        value: iv1.ReportReason.REPORT_REASON_MISINFORMATION,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonScam,
+        value: iv1.ReportReason.REPORT_REASON_SPAM,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonInappropriate,
+        value: iv1.ReportReason.REPORT_REASON_HARASSMENT,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonDangerous,
+        value: iv1.ReportReason.REPORT_REASON_VIOLENCE,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonHarassment,
+        value: iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonNudity,
+        value: iv1.ReportReason.REPORT_REASON_NUDITY,
+      ),
+      ReportOption(
+        label: l10n.reportVideoReasonPrivacy,
+        value: iv1.ReportReason.REPORT_REASON_COPYRIGHT,
+      ),
     ];
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(28),
-            topRight: Radius.circular(28),
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    VihiReportBottomSheet.show<iv1.ReportReason>(
+      context,
+      title: l10n.reportCommentTitle,
+      subtitle: l10n.reportWhySubtitle,
+      options: reasons,
+      otherValue: iv1.ReportReason.REPORT_REASON_OTHER,
+      onReport: (reason, otherText) async {
+        try {
+          if (widget.onReportComment != null) {
+            await widget.onReportComment!(c.id, reason, details: otherText);
+          }
+          if (mounted) {
+            // Remove reported comment from local list
+            setState(() {
+              _comments.removeWhere((x) => x.id == c.id);
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.commentReportedMessage),
+                duration: const Duration(seconds: 3),
               ),
-              const SizedBox(height: 16),
-              Text(
-                context.l10n.reportCommentTitle,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+            );
+          }
+        } catch (e) {
+          if (mounted) {
+            final msg = e.toString().toLowerCase();
+            final alreadyReported = msg.contains('already reported') ||
+                msg.contains('failed_precondition');
+            if (alreadyReported) {
+              setState(() {
+                _comments.removeWhere((x) => x.id == c.id);
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(context.l10n.alreadyReportedComment),
+                  duration: const Duration(seconds: 2),
                 ),
-              ),
-              const SizedBox(height: 16),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.6,
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: reasons.length,
-                  separatorBuilder: (sepCtx, index) => Divider(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    height: 1,
+              );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    userFacingErrorMessage(
+                      e,
+                      genericMessage:
+                          'Failed to report comment. Please try again.',
+                    ),
                   ),
-                  itemBuilder: (listCtx, i) {
-                    final item = reasons[i];
-                    return ListTile(
-                      title: Text(
-                        item['label'] as String,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      onTap: () async {
-                        Navigator.pop(ctx);
-                        try {
-                          if (widget.onReportComment != null) {
-                            await widget.onReportComment!(
-                              c.id,
-                              item['value'] as iv1.ReportReason,
-                            );
-                          }
-                          if (mounted) {
-                            // Remove reported comment from local list
-                            setState(() {
-                              _comments.removeWhere((x) => x.id == c.id);
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  context.l10n.commentReportedMessage,
-                                ),
-                                duration: const Duration(seconds: 3),
-                              ),
-                            );
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            final msg = e.toString().toLowerCase();
-                            final alreadyReported =
-                                msg.contains('already reported') ||
-                                msg.contains('failed_precondition');
-                            if (alreadyReported) {
-                              // Already reported — still remove from local list
-                              // and show a friendly message.
-                              setState(() {
-                                _comments.removeWhere((x) => x.id == c.id);
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    context.l10n.alreadyReportedComment,
-                                  ),
-                                  duration: const Duration(seconds: 2),
-                                ),
-                              );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    userFacingErrorMessage(
-                                      e,
-                                      genericMessage:
-                                          'Failed to report comment. Please try again.',
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        }
-                      },
-                    );
-                  },
                 ),
-              ),
-              const SizedBox(height: 32),
-            ],
-          ),
-        ),
-      ),
+              );
+            }
+          }
+        }
+      },
     );
   }
 

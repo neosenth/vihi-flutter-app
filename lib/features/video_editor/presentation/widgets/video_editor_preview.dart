@@ -106,13 +106,16 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
             ),
             if (widget.selectedLayerId != null && widget.onLayerDelete != null)
               Positioned(
-                right: 12,
-                top: 12,
-                child: Material(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(24),
+                top: 24,
+                left: 0,
+                right: 0,
+                child: Center(
                   child: IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Colors.white),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.white,
+                      size: 28,
+                    ),
                     onPressed: () {
                       widget.onLayerDelete!(widget.selectedLayerId!);
                     },

@@ -170,7 +170,7 @@ class _SearchLanguageField extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 56,
-      child: VihiSearchField(
+      child: VihiSearchBar(
         controller: controller,
         onChanged: onChanged,
         hintText: context.l10n.searchLanguage,

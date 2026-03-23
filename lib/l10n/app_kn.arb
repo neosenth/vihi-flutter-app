@@ -587,5 +587,16 @@
       }
     }
   },
-  "customerReviews": "ಗ್ರಾಹಕ ವಿಮರ್ಶೆಗಳು"
+  "customerReviews": "ಗ್ರಾಹಕ ವಿಮರ್ಶೆಗಳು",
+  "reportAndBlock": "ರಿಪೋರ್ಟ್ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ",
+  "reportVideoReasonFake": "ನಕಲಿ ಅಥವಾ ದಾರಿತಪ್ಪಿಸುವ",
+  "reportVideoReasonScam": "ವಂಚನೆ ಅಥವಾ ಸ್ಕ್ಯಾಮ್",
+  "reportVideoReasonInappropriate": "ಅನುಚಿತ ಅಥವಾ ಆಕ್ಷೇಪಾರ್ಹ ವಿಷಯ",
+  "reportVideoReasonDangerous": "ಅಪಾಯಕಾರಿ ಅಥವಾ ಕಾನೂನುಬಾಹಿರ ಚಟುವಟಿಕೆ",
+  "reportVideoReasonHarassment": "ಕಿರುಕುಳ ಅಥವಾ ನಿಂದನೀಯ ಭಾಷೆ",
+  "reportVideoReasonNudity": "ನಗ್ನತೆ ಅಥವಾ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆ",
+  "reportVideoReasonPrivacy": "ಗೌಪ್ಯತೆಯ ಉಲ್ಲಂಘನೆ",
+  "reportWhyPostTitle": "ನೀವು ಈ ಪೋಸ್ಟ್ ಅನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
+  "reportWhyPostSubtitle": "ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು Vihi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+  "searchJobsPeopleOrServices": "ಉದ್ಯೋಗಗಳು, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ..."
 }

@@ -11,6 +11,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/video_search_result.dart';
@@ -81,7 +82,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundSecondary,
+        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shadowColor: Colors.transparent,
@@ -91,42 +92,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         toolbarHeight: 64,
         title: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: Container(
+          child: SizedBox(
             height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-            ),
-            child: TextField(
+            child: VihiSearchBar(
               controller: _searchController,
               focusNode: _focusNode,
-              autofocus: false,
-              textAlignVertical: TextAlignVertical.center,
+              hintText: context.l10n.searchJobsPeopleOrServices,
               onChanged: _onQueryChanged,
-              decoration: InputDecoration(
-                hintText: context.l10n.search,
-                hintStyle: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontFamily: 'Nunito Sans',
-                  fontSize: 16,
-                  fontWeight: FontWeight.normal,
-                ),
-                suffixIcon: const Padding(
-                  padding: EdgeInsets.only(right: AppSpacing.lg),
-                  child: Icon(
-                    Iconsax.search_normal_copy,
-                    color: AppColors.textSecondary,
-                    size: 18,
-                  ),
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                ),
-                counterText: '',
-              ),
+              textInputAction: TextInputAction.search,
             ),
           ),
         ),
@@ -200,9 +173,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     }
 
     if (!searchState.hasSearched && searchState.results.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
-          'Search for people, videos, and hashtags',
+          context.l10n.searchJobsPeopleOrServices,
           style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
         ),
       );

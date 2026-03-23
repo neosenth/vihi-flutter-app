@@ -587,5 +587,16 @@
       }
     }
   },
-  "customerReviews": "కస్టమర్ సమీక్షలు"
+  "customerReviews": "కస్టమర్ సమీక్షలు",
+  "reportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
+  "reportVideoReasonFake": "నకిలీ లేదా తప్పుదోవ పట్టించేది",
+  "reportVideoReasonScam": "స్కామ్ లేదా మోసం",
+  "reportVideoReasonInappropriate": "సరిపోని లేదా అభ్యంతరకరమైన కంటెంట్",
+  "reportVideoReasonDangerous": "ప్రమాదకరమైన లేదా చట్టవిరుద్ధమైన చర్య",
+  "reportVideoReasonHarassment": "వేధింపు లేదా అసభ్య కంటెంట్",
+  "reportVideoReasonNudity": "నగ్నత్వం లేదా లైంగిక చర్య",
+  "reportVideoReasonPrivacy": "గోప్యత ఉల్లంఘన",
+  "reportWhyPostTitle": "మీరు ఈ పోస్ట్‌ను ఎందుకు రిపోర్ట్ చేస్తున్నారు?",
+  "reportWhyPostSubtitle": "మీ రిపోర్టు గోప్యంగా ఉంటుంది, మరియు Vihiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.",
+  "searchJobsPeopleOrServices": "ఉద్యోగాలు, వ్యక్తులు లేదా సేవలను శోధించండి..."
 }

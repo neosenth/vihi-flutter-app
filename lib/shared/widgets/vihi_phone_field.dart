@@ -192,7 +192,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: VihiSearchField(
+              child: VihiSearchBar(
                 controller: _searchController,
                 hintText: 'Search country...',
               ),

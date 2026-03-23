@@ -39,12 +39,12 @@ class ProfileJobsDoneVideoPlayerScreen extends ConsumerWidget {
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>
               ref.read(userJobDoneVideosListProvider(userId).notifier).loadMore(),
-          onReport: (context, video, reason) => ref
+          onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason),
-          onReportComment: (context, commentId, reason) => ref
+              .onReportVideo(context, video.id, reason: reason, details: details),
+          onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason),
+              .onReportComment(context, commentId, reason: reason, details: details),
           topBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(top: 12, left: 8),

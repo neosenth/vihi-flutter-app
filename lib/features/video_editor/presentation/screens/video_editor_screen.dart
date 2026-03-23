@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
@@ -294,6 +295,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _snapController.forward(from: 0);
   }
 
+  /*
   void _onExploreAudio() {
     showExploreAudioSheet(
       context,
@@ -323,6 +325,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       },
     );
   }
+  */
 
   /// Expands to edit mode (used when Next is tapped in preview mode).
   void _expandToEditMode() {
@@ -1458,8 +1461,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                       // ── Preview-mode overlays (fade out as expansion increases) ──
                       if (previewOverlayOpacity > 0) ...[
                         Positioned(
-                          top: 8,
-                          left: 8,
+                          top: 24,
+                          left: 16,
                           child: IgnorePointer(
                             ignoring: _expansion >= 0.2,
                             child: Opacity(
@@ -1476,6 +1479,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             ),
                           ),
                         ),
+                        /*
                         Positioned(
                           top: 56,
                           left: 24,
@@ -1551,6 +1555,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             ),
                           ),
                         ),
+                        */
                         if (!_hasExpandedOnce)
                           Positioned(
                             left: 0,
@@ -1587,8 +1592,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
 
                       // ── Edit-mode overlays (fade in as expansion increases) ──
                       Positioned(
-                        top: 8,
-                        left: 8,
+                        top: 24,
+                        left: 16,
                         child: IgnorePointer(
                           ignoring: _expansion < 0.2,
                           child: Opacity(
@@ -1608,8 +1613,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                         ),
                       ),
                       Positioned(
-                        top: 8,
-                        right: 8,
+                        top: 24,
+                        right: 16,
                         child: IgnorePointer(
                           ignoring: _expansion < 0.2,
                           child: Opacity(
@@ -1620,7 +1625,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                 radius: 18,
                                 backgroundColor: _isExportFlowBusy
                                     ? const Color(0xFF5B5B5F)
-                                    : const Color(0xFF0A84FF),
+                                    : AppColors.primary,
                                 child: _isExportFlowBusy
                                     ? const SizedBox(
                                         width: 16,
@@ -1844,10 +1849,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                             child: FilledButton(
                                               onPressed: _expandToEditMode,
                                               style: FilledButton.styleFrom(
-                                                backgroundColor: const Color(
-                                                  0xFF0A84FF,
-                                                ),
+                                                backgroundColor: AppColors.primary,
                                                 foregroundColor: Colors.white,
+                                                elevation: 0,
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                       vertical: 12,
@@ -1855,6 +1859,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(24),
+                                                  side: BorderSide.none,
                                                 ),
                                               ),
                                               child: const Row(
