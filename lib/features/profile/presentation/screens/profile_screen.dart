@@ -123,10 +123,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             final isFollowing =
                 _followStateCache[viewingUserId] ?? data.isFollowing;
             // Always use this profile's follower count so switching profiles shows correct count.
-            _viewerFollowersCount =
-                _followersCountCache[viewingUserId] ??
-                int.tryParse(data.followersCount) ??
-                0;
+            // Important: initialize the cache from API count so unfollow decrements correctly.
+            final apiFollowersCount =
+                int.tryParse(data.followersCount) ?? 0;
+            _followersCountCache[viewingUserId] ??= apiFollowersCount;
+            _viewerFollowersCount = _followersCountCache[viewingUserId] ?? 0;
             return _ViewerProfileContent(
               profile: data,
               isFollowing: isFollowing,
@@ -174,12 +175,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       });
       final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
       if (currentUserId.isNotEmpty) {
-        await ref
-            .read(sqliteApiCacheServiceProvider)
-            .invalidate(
-              namespace: ApiCachePolicies.viewerProfile.namespace,
-              userScope: '$currentUserId::$userId',
-            );
+        final cache = ref.read(sqliteApiCacheServiceProvider);
+        await cache.invalidate(
+          namespace: ApiCachePolicies.viewerProfile.namespace,
+          userScope: '$currentUserId::$userId',
+        );
+        await cache.invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: currentUserId,
+        );
 
         // Refresh followers/following lists and current user profile counts.
 
@@ -387,14 +391,17 @@ class _OwnProfileContent extends StatelessWidget {
                               child: SizedBox(
                                 height: 34,
                                 child: OutlinedButton(
-                                  onPressed: () => context.push(AppRoutes.editProfile),
+                                  onPressed: () =>
+                                      context.push(AppRoutes.editProfile),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: const Color(0xFFE9ECEF),
                                     side: BorderSide.none,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -437,7 +444,9 @@ class _OwnProfileContent extends StatelessWidget {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -590,11 +599,15 @@ class _ViewerProfileContent extends StatelessWidget {
                       radius: 40,
                       backgroundColor: const Color(0xFFE0E0E0),
                       backgroundImage: () {
-                        final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
+                        final url = SafeUrl.sanitizeNetworkUrl(
+                          profile.avatarUrl,
+                        );
                         return url != null ? VihiImage.provider(url) : null;
                       }(),
                       child: () {
-                        final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
+                        final url = SafeUrl.sanitizeNetworkUrl(
+                          profile.avatarUrl,
+                        );
                         return url == null
                             ? const Icon(
                                 Iconsax.user_copy,
@@ -729,7 +742,9 @@ class _ViewerProfileContent extends StatelessWidget {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
                                   ),
                                   child: followLoading
                                       ? const SizedBox(
@@ -780,13 +795,16 @@ class _ViewerProfileContent extends StatelessWidget {
                                       'userName': profile.displayName,
                                     };
                                     if (profile.avatarUrl != null &&
-                                        (profile.avatarUrl as String).isNotEmpty) {
+                                        (profile.avatarUrl as String)
+                                            .isNotEmpty) {
                                       queryParams['userAvatar'] =
                                           profile.avatarUrl as String;
                                     }
                                     context.push(
                                       Uri(
-                                        path: AppRoutes.chatWithUser(profile.userId),
+                                        path: AppRoutes.chatWithUser(
+                                          profile.userId,
+                                        ),
                                         queryParameters: queryParams,
                                       ).toString(),
                                     );
@@ -797,7 +815,9 @@ class _ViewerProfileContent extends StatelessWidget {
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1044,7 +1064,9 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
 }
 
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
-  final PageController _pageController = PageController(viewportFraction: 0.9);
+  // Controls how much of the previous/next card peeks in.
+  // Lower value => more side cards visible, higher value => less peek.
+  final PageController _pageController = PageController(viewportFraction: 0.98);
   int _currentPage = 0;
 
   final List<_Review> _mockReviews = const [
@@ -1091,89 +1113,132 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingHorizontal,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final parentHorizontalPadding = AppSpacing.lg; // matches parent padding in profile header
+
+    return SizedBox(
+      width: double.infinity,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Row(
+          // Full-bleed secondary background behind the whole section.
+          Positioned(
+            left: -parentHorizontalPadding,
+            top: 0,
+            bottom: 0,
+            child: SizedBox(
+              width: screenWidth,
+              child: Container(color: AppColors.backgroundSecondary),
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.customerReviews,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: 'Nunito Sans',
-                  fontSize: 18,
-                  color: Colors.black,
-                  height: 1.5,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.customerReviews,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 18,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                        height: 1.6,
+                        letterSpacing: 0.36,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {
+                        context.push(
+                          AppRoutes.ratingsReviews,
+                          extra: 'profile',
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'See all',
+                        style: TextStyle(
+                          color: Color(0xFFF16D34),
+                          fontFamily: 'Nunito Sans',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          height: 1.6,
+                          letterSpacing: 0.32,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () {
-                  context.push(AppRoutes.ratingsReviews, extra: 'profile');
-                },
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                height: 136,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: SizedBox.expand(
+                        child: PageView.builder(
+                          controller: _pageController,
+                          padEnds: false,
+                          itemCount: _mockReviews.length,
+                          onPageChanged: (index) {
+                            setState(() => _currentPage = index);
+                          },
+                          itemBuilder: (context, index) {
+                            final review = _mockReviews[index];
+                            return GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () =>
+                                  _showCustomerReviewsOverlay(review),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
+                                child: _ReviewCard(review: review),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  'See all',
-                  style: const TextStyle(
-                    color: Color(0xFFF16D34),
-                    fontFamily: 'Nunito Sans',
-                    fontSize: 16,
-                    height: 1.5,
-                  ),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(_mockReviews.length, (index) {
+                    final isActive = index == _currentPage;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? const Color(0xFFF16D34)
+                            : const Color(0xFFDEE2E6),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 120,
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: _mockReviews.length,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentPage = index;
-                });
-              },
-              itemBuilder: (context, index) {
-                final review = _mockReviews[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _showCustomerReviewsOverlay(review),
-                    child: _ReviewCard(review: review),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(_mockReviews.length, (index) {
-              final isActive = index == _currentPage;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? const Color(0xFFF16D34)
-                      : const Color(0xFFDEE2E6),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              );
-            }),
           ),
         ],
       ),
@@ -1240,7 +1305,12 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
     return SizedBox(
       width: 359,
       child: Container(
-        padding: const EdgeInsets.only(top: 11, left: 10, right: 10, bottom: 20),
+        padding: const EdgeInsets.only(
+          top: 11,
+          left: 10,
+          right: 10,
+          bottom: 20,
+        ),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
@@ -1307,7 +1377,10 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                 IconButton(
                   onPressed: onClose,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
                   icon: const Icon(
                     Icons.close,
                     size: 26,
@@ -1324,7 +1397,9 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                 return Icon(
                   Icons.star_rounded,
                   size: 42,
-                  color: filled ? const Color(0xFFF6B11E) : const Color(0xFFD0D5DB),
+                  color: filled
+                      ? const Color(0xFFF6B11E)
+                      : const Color(0xFFD0D5DB),
                 );
               }),
             ),
@@ -1447,111 +1522,106 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.12),
-            offset: Offset(0, 2),
-            blurRadius: 8,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFE9ECEF),
-                ),
-                child: Center(
-                  child: Text(
-                    review.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF212529),
-                    ),
+    return SizedBox(
+      width: double.infinity,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF9DBBE8),
+                  ),
+                  child: const Icon(
+                    Iconsax.profile_circle_copy,
+                    size: 24,
+                    color: Colors.white,
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            review.name,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Poppins',
-                              color: Color(0xFF212529),
-                              height: 1.5,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(5, (index) {
-                            return const Padding(
-                              padding: EdgeInsets.only(left: 2),
-                              child: Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: Color(0xFFF6B11E),
+                const SizedBox(width: 17),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              review.name,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Poppins',
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textPrimary,
+                                height: 1.5,
+                                letterSpacing: 0.18,
                               ),
-                            );
-                          }),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      review.date,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontFamily: 'Nunito Sans',
-                        color: Color(0xFF6C757D),
-                        height: 1.5,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: List.generate(5, (index) {
+                              return const Padding(
+                                padding: EdgeInsets.only(left: 2),
+                                child: Icon(
+                                  Icons.star_rounded,
+                                  size: 14,
+                                  color: Color(0xFFF6B11E),
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        review.date,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontFamily: 'Nunito Sans',
+                          fontWeight: FontWeight.w300,
+                          color: AppColors.textSecondary,
+                          height: 1.4,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            review.text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              fontFamily: 'Nunito Sans',
-              color: Color(0xFF343A40),
-              height: 1.5,
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              review.text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontFamily: 'Nunito Sans',
+                fontWeight: FontWeight.w300,
+                color: Color(0xFF343A40),
+                height: 1.4,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

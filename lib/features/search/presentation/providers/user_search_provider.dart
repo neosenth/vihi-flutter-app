@@ -3,8 +3,13 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/presentation/providers/current_user_profile_provider.dart';
+import '../../../profile/presentation/providers/followers_following_provider.dart';
+import '../../../profile/presentation/providers/viewer_profile_provider.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -140,6 +145,7 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
   Future<void> toggleFollow(UserSearchResult user) async {
     final userId = user.id;
     final isCurrentlyFollowing = state.followingIds.contains(userId);
+    var didToggle = false;
 
     state = state.copyWith(
       followLoadingIds: {...state.followLoadingIds, userId},
@@ -147,11 +153,13 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
     );
 
     final repository = ref.read(profileRepositoryProvider);
+    final authUserId = ref.read(authStateProvider).value?.user?.id ?? '';
 
     try {
       if (isCurrentlyFollowing) {
         final result = await repository.unfollowUser(userId);
         if (result.isSuccess) {
+          didToggle = true;
           final updated = Set<String>.from(state.followingIds)..remove(userId);
           state = state.copyWith(followingIds: updated);
         } else {
@@ -160,6 +168,7 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       } else {
         final result = await repository.followUser(userId);
         if (result.isSuccess) {
+          didToggle = true;
           final updated = Set<String>.from(state.followingIds)..add(userId);
           state = state.copyWith(followingIds: updated);
         } else {
@@ -167,6 +176,30 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         }
       }
     } finally {
+      // Ensure any opened profile screen for this user (or current user)
+      // reflects updated follower/following counts + button state.
+      if (didToggle && userId.isNotEmpty) {
+        // Invalidate SQLite cached API responses so the next provider
+        // fetch uses fresh follower counts/isFollowing.
+        if (authUserId.isNotEmpty) {
+          final cache = ref.read(sqliteApiCacheServiceProvider);
+          await cache.invalidate(
+            namespace: ApiCachePolicies.viewerProfile.namespace,
+            userScope: '$authUserId::$userId',
+          );
+        }
+        ref.invalidate(viewerProfileProvider(userId));
+        ref.invalidate(followersProvider(userId));
+      }
+      if (didToggle && authUserId.isNotEmpty) {
+        final cache = ref.read(sqliteApiCacheServiceProvider);
+        await cache.invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: authUserId,
+        );
+        ref.invalidate(currentUserProfileProvider);
+        ref.invalidate(followingProvider(authUserId));
+      }
       final updatedLoading = Set<String>.from(state.followLoadingIds)
         ..remove(userId);
       state = state.copyWith(followLoadingIds: updatedLoading);
