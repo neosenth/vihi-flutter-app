@@ -164,6 +164,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       ],
       otherValue: ReportReason.other,
       isLightMode: true,
+      autoClose: false,
       primaryButtonLabel: l10n.reportAndBlock,
       onReport: (reason, otherText) async {
         final success = await widget.onReport?.call(reason, otherText) ?? true;

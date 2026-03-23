@@ -23,6 +23,7 @@ class VihiReportBottomSheet<T> extends StatefulWidget {
     this.primaryButtonLabel,
     this.otherValue,
     this.isLightMode = false,
+    this.autoClose = true,
   });
 
   final String title;
@@ -31,6 +32,11 @@ class VihiReportBottomSheet<T> extends StatefulWidget {
   final String? primaryButtonLabel;
   final T? otherValue;
   final bool isLightMode;
+
+  /// If true (default), the sheet automatically pops after [onReport] completes.
+  /// Set to false when the caller manages the sheet's lifecycle itself (e.g.,
+  /// to show an in-sheet confirmation view).
+  final bool autoClose;
 
   /// Called when user taps the primary button.
   /// Passes the selected option and the text from the 'Other' field (if selected).
@@ -45,6 +51,7 @@ class VihiReportBottomSheet<T> extends StatefulWidget {
     String? primaryButtonLabel,
     T? otherValue,
     bool isLightMode = false,
+    bool autoClose = true,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -59,6 +66,7 @@ class VihiReportBottomSheet<T> extends StatefulWidget {
         primaryButtonLabel: primaryButtonLabel,
         otherValue: otherValue,
         isLightMode: isLightMode,
+        autoClose: autoClose,
       ),
     );
   }
@@ -89,7 +97,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
       final isOther = _selectedOption == widget.otherValue;
       final otherText = isOther ? _otherController.text.trim() : null;
       await widget.onReport(_selectedOption as T, otherText);
-      if (mounted) Navigator.of(context).pop();
+      if (mounted && widget.autoClose) Navigator.of(context).pop();
     } catch (e) {
       // Error handling is handled by the caller or show a snackbar here if needed
     } finally {
