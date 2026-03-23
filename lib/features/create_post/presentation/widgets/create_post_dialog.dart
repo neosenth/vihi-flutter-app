@@ -161,7 +161,7 @@ class CreatePostDialog extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _buildOption(
-                icon: Iconsax.bag_copy,
+                icon: Iconsax.bag_2,
                 iconColor: AppColors.primary,
                 iconBgColor: AppColors.primary.withValues(alpha: 0.2),
                 title: 'Job Post',
