@@ -902,7 +902,7 @@ class _StatusUi {
   final Color foreground;
 }
 
-class _BidDetailsDialog extends ConsumerWidget {
+class _BidDetailsDialog extends ConsumerStatefulWidget {
   const _BidDetailsDialog({required this.bid, required this.job, this.onChat});
 
   final jobv1.Bid bid;
@@ -910,7 +910,23 @@ class _BidDetailsDialog extends ConsumerWidget {
   final VoidCallback? onChat;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_BidDetailsDialog> createState() => _BidDetailsDialogState();
+}
+
+class _BidDetailsDialogState extends ConsumerState<_BidDetailsDialog> {
+  final ScrollController _descriptionController = ScrollController();
+
+  @override
+  void dispose() {
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bid = widget.bid;
+    final job = widget.job;
+    final onChat = widget.onChat;
     if (job == null) {
       return Container(
         height: 200,
@@ -928,12 +944,12 @@ class _BidDetailsDialog extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
     final dateStr = DateFormat.yMMMd(locale).format(createdAt);
 
-    final posterAsync = ref.watch(viewerProfileProvider(job!.posterId));
+    final posterAsync = ref.watch(viewerProfileProvider(job.posterId));
     final poster = posterAsync.maybeWhen(data: (p) => p, orElse: () => null);
 
     final ratingDouble = double.tryParse(poster?.rating ?? '0') ?? 0.0;
 
-    final videoId = (job?.videoId ?? '').trim();
+    final videoId = (job.videoId).trim();
     final thumbAsync = videoId.isEmpty
         ? null
         : ref.watch(singleVideoForShareProvider(videoId));
@@ -949,7 +965,10 @@ class _BidDetailsDialog extends ConsumerWidget {
     );
 
     return Container(
-      constraints: const BoxConstraints(maxWidth: 377, maxHeight: 555),
+      constraints: BoxConstraints(
+        maxWidth: 377,
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -963,7 +982,7 @@ class _BidDetailsDialog extends ConsumerWidget {
       ),
       child: Stack(
         children: [
-          SingleChildScrollView(
+          Padding(
             padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -974,7 +993,7 @@ class _BidDetailsDialog extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        job!.title,
+                        job.title,
                         style: const TextStyle(
                           fontFamily: AppTypography.headingFontFamily,
                           fontSize: 18,
@@ -1011,9 +1030,8 @@ class _BidDetailsDialog extends ConsumerWidget {
 
                 // Poster Profile
                 GestureDetector(
-                  onTap: () => context.push(
-                    AppRoutes.viewProfileWithUser(job!.posterId),
-                  ),
+                  onTap: () =>
+                      context.push(AppRoutes.viewProfileWithUser(job.posterId)),
                   behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
@@ -1185,7 +1203,14 @@ class _BidDetailsDialog extends ConsumerWidget {
 
                 // Job Description Container
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  constraints: const BoxConstraints(
+                    minHeight: 100,
+                    maxHeight: 150,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8F9FA),
                     borderRadius: BorderRadius.circular(16),
@@ -1245,38 +1270,54 @@ class _BidDetailsDialog extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 16),
-                      // Text Contents
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.bidDetailsJobDescription
-                                  .toUpperCase(),
-                              style: const TextStyle(
-                                fontFamily: AppTypography.bodyFontFamily,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF1A1A1A),
-                                letterSpacing: 0.5,
-                              ),
+                        child: Scrollbar(
+                          controller: _descriptionController,
+                          child: SingleChildScrollView(
+                            controller: _descriptionController,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.l10n.bidDetailsJobDescription
+                                      .toUpperCase(),
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.bodyFontFamily,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF1A1A1A),
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  () {
+                                    final desc = job.description.trim();
+                                    final title = job.title.trim();
+                                    if (desc.startsWith(title) &&
+                                        desc.length > title.length) {
+                                      final cleaned = desc
+                                          .substring(title.length)
+                                          .trim();
+                                      if (cleaned.isNotEmpty) return cleaned;
+                                    }
+                                    return job.description.isNotEmpty
+                                        ? job.description
+                                        : 'No description provided.';
+                                  }(),
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.bodyFontFamily,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    fontStyle: FontStyle.italic,
+                                    color: Color(0xFF424242),
+                                    height: 1.5,
+                                    letterSpacing: 0.42, // 3% of 14px
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              job!.description.isNotEmpty
-                                  ? job!.description
-                                  : 'No description provided.',
-                              style: const TextStyle(
-                                fontFamily: AppTypography.bodyFontFamily,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                fontStyle: FontStyle.italic,
-                                color: Color(0xFF424242),
-                                height: 1.5,
-                                letterSpacing: 0.42, // 3% of 14px
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ],

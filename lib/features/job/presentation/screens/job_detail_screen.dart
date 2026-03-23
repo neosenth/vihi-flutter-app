@@ -5,21 +5,36 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 
 import '../../../../core/router/app_routes.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../feed/domain/feed_video.dart';
-import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../data/repositories/job_repository.dart';
 import '../providers/job_providers.dart';
-import '../widgets/place_bid_bottom_sheet.dart';
 import '../../../../app.dart';
 
 /// Job detail screen: shows job info and allows placing a bid (or viewing bids if poster).
 class JobDetailScreen extends ConsumerStatefulWidget {
-  const JobDetailScreen({super.key, required this.jobId});
+  const JobDetailScreen({
+    super.key,
+    required this.jobId,
+    this.isBottomSheet = false,
+    this.forceDarkMode = false,
+  });
 
   final String jobId;
+  final bool isBottomSheet;
+  final bool forceDarkMode;
+
+  static void showSheet(BuildContext context, String jobId, {bool forceDarkMode = false}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      useRootNavigator: true,
+      builder: (context) => _JobDetailSheet(jobId: jobId, forceDarkMode: forceDarkMode),
+    );
+  }
 
   @override
   ConsumerState<JobDetailScreen> createState() => _JobDetailScreenState();
@@ -31,16 +46,21 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
     final jobAsync = ref.watch(jobDetailProvider(widget.jobId));
     final bidsAsync = ref.watch(jobBidsProvider(widget.jobId));
     final auth = ref.watch(authStateProvider).value;
-    final quotaAsync = ref.watch(bidQuotaProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Iconsax.arrow_left_2_copy),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(context.l10n.jobDetailTitle),
-      ),
+    final isDark =
+        widget.forceDarkMode || Theme.of(context).brightness == Brightness.dark;
+
+    Widget content = Scaffold(
+      backgroundColor: widget.isBottomSheet ? Colors.transparent : null,
+      appBar: widget.isBottomSheet
+          ? null
+          : AppBar(
+              leading: IconButton(
+                icon: const Icon(Iconsax.arrow_left_2_copy),
+                onPressed: () => context.pop(),
+              ),
+              title: Text(context.l10n.jobDetailTitle),
+            ),
       body: jobAsync.when(
         data: (result) {
           if (result == null || !result.isSuccess || result.data?.job == null) {
@@ -54,154 +74,107 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
           final response = result.data as jobv1.GetJobResponse;
           final job = response.job;
           final isPoster = auth?.user?.id == job.posterId;
-          final isOpen = job.status == jobv1.JobStatus.JOB_STATUS_OPEN;
-
-          final videoId = (job.videoId).trim();
-          final thumbAsync = videoId.isNotEmpty
-              ? ref.watch(singleVideoForShareProvider(videoId))
-              : const AsyncValue.data(<FeedVideo>[]);
-          final thumbnailUrl = thumbAsync.maybeWhen(
-            data: (List<FeedVideo> videos) {
-              if (videos.isEmpty) return null;
-              final u = videos.first.thumbnailUrl;
-              return (u != null && u.isNotEmpty)
-                  ? SafeUrl.sanitizeNetworkUrl(u)
-                  : null;
-            },
-            orElse: () => null,
-          );
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (videoId.isNotEmpty) ...[
-                  GestureDetector(
-                    onTap: () => context.push(
-                      AppRoutes.chatSharedVideoFeedWith(videoId),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: SizedBox(
-                        height: 200,
-                        width: double.infinity,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            if (thumbnailUrl != null)
-                              VihiImage(
-                                url: thumbnailUrl,
-                                fit: BoxFit.cover,
-                                errorWidget: (context, url, error) => _videoPlaceholder(),
-                              )
-                            else
-                              _videoPlaceholder(),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.5),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Iconsax.play,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
-                              ),
-                            ),
-                          ],
+                // Title and Urgency Badge
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        job.title,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : const Color(0xFF1F2937),
+                          height: 1.4,
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                    if (job.urgency != jobv1.JobUrgency.JOB_URGENCY_UNSPECIFIED) ...[
+                      const SizedBox(width: 12),
+                      _UrgentBadge(),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 32),
+
+                // Job Description Header
                 Text(
-                  job.title,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  context.l10n.bidDetailsJobDescription.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? Colors.white : const Color(0xFF374151),
+                    letterSpacing: 0.5,
                   ),
                 ),
-                if (job.description.isNotEmpty &&
-                    job.description.trim() != job.title.trim()) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    job.description.trim().startsWith(job.title.trim())
-                        ? job.description
-                            .trim()
-                            .substring(job.title.trim().length)
-                            .trim()
-                        : job.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                const SizedBox(height: 12),
+                Text(
+                  job.description.trim().startsWith(job.title.trim())
+                      ? job.description
+                          .trim()
+                          .substring(job.title.trim().length)
+                          .trim()
+                      : job.description,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: isDark ? Colors.white : const Color(0xFF4B5563),
+                    height: 1.6,
+                    fontStyle: FontStyle.italic,
                   ),
-                ],
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                ),
+                const SizedBox(height: 32),
+
+                // Location and Time
+                Row(
                   children: [
-                    _Chip(
-                      label: context.l10n.jobBidCount(job.totalBidCount),
-                    ),
-                    if (job.currency.isNotEmpty &&
-                        job.estimatedPrice.toInt() > 0)
-                      _Chip(
-                        label: '${job.currency} ${job.estimatedPrice.toInt()}',
+                    Expanded(
+                      child: _InfoTag(
+                        icon: Iconsax.location_copy,
+                        label: job.locationName.isNotEmpty
+                            ? job.locationName
+                            : 'N/A',
                       ),
-                    if (job.status != jobv1.JobStatus.JOB_STATUS_UNSPECIFIED)
-                      _Chip(label: _formatStatus(job.status.name)),
+                    ),
+                    const SizedBox(width: 12),
+                    _InfoTag(
+                      icon: Iconsax.clock_copy,
+                      label: _relativeTime(job.createdAt.toInt()),
+                    ),
                   ],
                 ),
-                if (job.tags.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: job.tags
-                        .map(
-                          (t) => Chip(
-                            label: Text(t),
-                            materialTapTargetSize:
-                                MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-                const SizedBox(height: 24),
+                const SizedBox(height: 40),
+
+                // Bids Summary Box (for professionals) or Bids List (for posters)
                 if (!isPoster) ...[
-                  if (quotaAsync.hasValue && quotaAsync.value!.isSuccess) ...[
-                    Text(
-                      context.l10n.bidsLeftToday((quotaAsync.value!.data as jobv1.GetMyBidQuotaResponse).quota.remaining.toInt()),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: isOpen
-                          ? () => showPlaceBidBottomSheet(
-                              context,
-                              ref,
-                              widget.jobId,
-                            )
-                          : null,
-                      icon: const Icon(Iconsax.tag_copy, size: 20),
-                      label: Text(isOpen ? context.l10n.jobBidAction : context.l10n.jobBiddingClosed),
+                  _BidsSummaryBox(
+                    bidCount: job.totalBidCount,
+                    bidders: bidsAsync.maybeWhen(
+                      data: (r) =>
+                          r?.data?.bids
+                              .map((b) => b.bidder)
+                              .take(3)
+                              .toList() ??
+                          [],
+                      orElse: () => [],
                     ),
                   ),
                 ] else ...[
-                  const SizedBox(height: 8),
                   Text(
                     context.l10n.bidsSectionTitle,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: isDark ? Colors.white : const Color(0xFF1F2937),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   bidsAsync.when(
                     data: (bidsResult) {
                       if (bidsResult == null || !bidsResult.isSuccess) {
@@ -235,22 +208,12 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
                             .toList(),
                       );
                     },
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      ),
-                    ),
-                    error: (e, _) => Text(
-                      e.toString(),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    loading:
+                        () => const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => Text(e.toString()),
                   ),
                 ],
+                const SizedBox(height: 48),
               ],
             ),
           );
@@ -259,20 +222,27 @@ class _JobDetailScreenState extends ConsumerState<JobDetailScreen> {
         error: (err, _) => Center(child: Text(err.toString())),
       ),
     );
+
+    if (widget.forceDarkMode) {
+      return Theme(
+        data: ThemeData.dark(),
+        child: content,
+      );
+    }
+    return content;
   }
 
-  String _formatStatus(String name) {
-    if (name.isEmpty) return '';
-    return name.replaceFirst('JOB_STATUS_', '').toLowerCase();
-  }
+  String _relativeTime(int timestampMs) {
+    if (timestampMs == 0) return 'Just now';
+    final now = DateTime.now();
+    final date = DateTime.fromMillisecondsSinceEpoch(timestampMs);
+    final diff = now.difference(date);
 
-  Widget _videoPlaceholder() {
-    return Container(
-      color: const Color(0xFFE9ECEF),
-      child: const Center(
-        child: Icon(Iconsax.video, color: Colors.white54, size: 48),
-      ),
-    );
+    if (diff.inMinutes < 1) return 'Just now';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+    if (diff.inHours < 24) return '${diff.inHours} hours ago';
+    if (diff.inDays < 7) return '${diff.inDays}d ago';
+    return DateFormat('MMM d').format(date);
   }
 
   Future<void> _acceptBid(String bidId) async {
@@ -435,14 +405,13 @@ class _BidTile extends StatelessWidget {
                   ).colorScheme.surfaceContainerHighest,
                   backgroundImage:
                       bid.hasBidder() && bid.bidder.avatarUrl.isNotEmpty
-                      ? VihiImage.provider(bid.bidder.avatarUrl)
+                      ? VihiImage.provider(SafeUrl.sanitizeNetworkUrl(bid.bidder.avatarUrl) ?? '')
                       : null,
-                  child: bid.hasBidder() && bid.bidder.avatarUrl.isEmpty
-                      ? Text(
-                          bidderName.isNotEmpty
-                              ? bidderName[0].toUpperCase()
-                              : '?',
-                          style: Theme.of(context).textTheme.titleMedium,
+                  child: !(bid.hasBidder() && bid.bidder.avatarUrl.isNotEmpty)
+                      ? const Icon(
+                          Iconsax.user_copy,
+                          color: Color(0xFF9CA3AF),
+                          size: 20,
                         )
                       : null,
                 ),
@@ -545,20 +514,251 @@ class _BidTile extends StatelessWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label});
 
+class _UrgentBadge extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE53935),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline_rounded, color: Colors.white, size: 14),
+          const SizedBox(width: 6),
+          const Text(
+            'Urgent',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoTag extends StatelessWidget {
+  const _InfoTag({required this.icon, required this.label});
+  final IconData icon;
   final String label;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? Colors.white12 : const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(100),
       ),
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: isDark ? Colors.white70 : const Color(0xFF4B5563)),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isDark ? Colors.white : const Color(0xFF1F2937),
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BidsSummaryBox extends StatelessWidget {
+  const _BidsSummaryBox({required this.bidCount, required this.bidders});
+  final int bidCount;
+  final List<dynamic> bidders;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D2D2D) : const Color(0xFFFFF7F2),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isDark ? Colors.white38 : const Color(0xFFFFEAD9)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (bidders.isNotEmpty) ...[
+                _AvatarsStack(bidders: bidders, totalCount: bidCount),
+                const SizedBox(width: 12),
+              ],
+              if (bidders.isEmpty && bidCount > 0)
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFF7A51),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Iconsax.tag, color: Colors.white, size: 16),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            bidCount > 0
+                ? '$bidCount professionals have placed bids'
+                : 'No bids placed yet',
+            style: TextStyle(
+              color: isDark ? Colors.white : const Color(0xFF111827),
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AvatarsStack extends StatelessWidget {
+  const _AvatarsStack({required this.bidders, required this.totalCount});
+  final List<dynamic> bidders;
+  final int totalCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final displayBidders = bidders.take(3).toList();
+    final extra = totalCount - displayBidders.length;
+    final double stackWidth = displayBidders.isEmpty
+        ? 0
+        : displayBidders.length * 28.0 + (extra > 0 ? 40.0 : 12.0);
+
+    return SizedBox(
+      height: 40,
+      width: stackWidth,
+      child: Stack(
+        children: [
+          for (int i = 0; i < displayBidders.length; i++)
+            Positioned(
+              left: i * 28.0,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isDark ? const Color(0xFF2D2D2D) : Colors.white,
+                    width: 2,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: (displayBidders[i].avatarUrl != null && displayBidders[i].avatarUrl.isNotEmpty)
+                      ? VihiImage(
+                          url: SafeUrl.sanitizeNetworkUrl(displayBidders[i].avatarUrl) ?? '',
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.cover,
+                        )
+                      : Container(
+                          width: 36,
+                          height: 36,
+                          color: isDark ? Colors.white24 : const Color(0xFFF3F4F6),
+                          child: Center(
+                            child: Icon(
+                              Iconsax.user_copy,
+                              color: isDark ? Colors.white : const Color(0xFF9CA3AF),
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          if (extra > 0)
+            Positioned(
+              left: displayBidders.length * 28.0,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white10 : Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isDark ? const Color(0xFF2D2D2D) : Colors.white,
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    '+$extra',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? Colors.white70 : const Color(0xFF6B7280),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _JobDetailSheet extends ConsumerWidget {
+  const _JobDetailSheet({required this.jobId, this.forceDarkMode = false});
+  final String jobId;
+  final bool forceDarkMode;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = forceDarkMode || Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.75,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(28),
+          topRight: Radius.circular(28),
+        ),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 12),
+          Container(
+            width: 32,
+            height: 4,
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white24 : Colors.black12,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: JobDetailScreen(
+              jobId: jobId, 
+              isBottomSheet: true,
+              forceDarkMode: forceDarkMode,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

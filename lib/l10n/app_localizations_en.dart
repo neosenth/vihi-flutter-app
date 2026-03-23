@@ -553,7 +553,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportWhySubtitle =>
-      'Your report is anonymous and in case of danger, call the local emergency services.';
+      'Your report is anonymous and helps keep Vihi safe.';
+
+  @override
+  String get reportWhyPostTitle => 'Why are you reporting this post?';
+
+  @override
+  String get reportWhyPostSubtitle =>
+      'Your report is anonymous and helps keep Vihi safe.';
 
   @override
   String get reportReasonFake => 'Fake or impersonating someone';
@@ -591,8 +598,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.';
 
   @override
+  String get reportAndBlock => 'Report and Block';
+
+  @override
   String blockUsername(String username) {
-    return 'Block $username';
+    return 'Report & Block $username';
   }
 
   @override
@@ -1207,6 +1217,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportReasonSelfHarm => 'Self-Harm';
 
   @override
+  String get reportVideoReasonFake => 'Fake or misleading';
+
+  @override
+  String get reportVideoReasonScam => 'Scam or fraud attempt';
+
+  @override
+  String get reportVideoReasonInappropriate =>
+      'Inappropriate or offensive content';
+
+  @override
+  String get reportVideoReasonDangerous => 'Dangerous or illegal activity';
+
+  @override
+  String get reportVideoReasonHarassment => 'Harassment or abusive language';
+
+  @override
+  String get reportVideoReasonNudity => 'Nudity or sexual activity';
+
+  @override
+  String get reportVideoReasonPrivacy => 'Privacy violation';
+
+  @override
   String get originalSoundLabel => 'Original Sound';
 
   @override
@@ -1421,4 +1453,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatPeerLastSeen(String time) {
     return 'Last seen $time';
   }
+
+  @override
+  String get searchJobsPeopleOrServices =>
+      'Search jobs, people, or services...';
 }

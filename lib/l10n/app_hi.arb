@@ -566,5 +566,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportAndBlock": "रिपोर्ट और ब्लॉक करें",
+  "reportVideoReasonFake": "फर्जी या भ्रामक",
+  "reportVideoReasonScam": "घोटाला या धोखाधड़ी",
+  "reportVideoReasonInappropriate": "अनुचित या आपत्तिजनक सामग्री",
+  "reportVideoReasonDangerous": "खतरनाक या अवैध गतिविधि",
+  "reportVideoReasonHarassment": "उत्पीड़न या अपमानजनक भाषा",
+  "reportVideoReasonNudity": "नग्नता या यौन गतिविधि",
+  "reportVideoReasonPrivacy": "गोपनीयता का उल्लंघन",
+  "reportWhyPostTitle": "आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं?",
+  "reportWhyPostSubtitle": "आपकी रिपोर्ट अनाम है और Vihi को सुरक्षित रखने में मदद करती है।",
+  "searchJobsPeopleOrServices": "नौकरियां, लोग, या सेवाएं खोजें..."
 }

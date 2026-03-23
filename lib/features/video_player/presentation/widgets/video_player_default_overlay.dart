@@ -6,9 +6,9 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../job/presentation/screens/job_detail_screen.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../../../../app.dart';
-
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
 /// Caption is expandable: initially 2 lines with bold "more"; tap to expand, then bold "less" to shrink.
@@ -45,28 +45,62 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         if (video.isJob) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Material(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                onTap: video.jobSummary?.jobId != null
-                    ? () => context.push(
-                        AppRoutes.jobDetailWith(video.jobSummary!.jobId),
-                      )
-                    : null,
+            child: Container(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.45),
+                    Colors.white.withValues(alpha: 0.18),
+                  ],
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    offset: const Offset(0, 2),
+                    blurRadius: 6,
                   ),
-                  child: Text(
-                    video.jobSummary != null && video.jobSummary!.bidCount > 0
-                        ? '${context.l10n.jobLabel} · ${context.l10n.bidCountLabel(video.jobSummary!.bidCount)}'
-                        : context.l10n.jobLabel,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelMedium?.copyWith(color: Colors.white),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  onTap: video.jobSummary?.jobId != null
+                      ? () => JobDetailScreen.showSheet(
+                          context,
+                          video.jobSummary!.jobId,
+                          forceDarkMode: true,
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      video.jobSummary != null && video.jobSummary!.bidCount > 0
+                          ? '${context.l10n.jobLabel} · ${context.l10n.bidCountLabel(video.jobSummary!.bidCount)}'
+                          : context.l10n.jobLabel,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.8),
+                            offset: const Offset(0, 1),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -218,7 +252,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             child: Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                _captionExpanded ? context.l10n.lessLabel : context.l10n.moreLabel,
+                _captionExpanded
+                    ? context.l10n.lessLabel
+                    : context.l10n.moreLabel,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,

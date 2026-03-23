@@ -78,12 +78,12 @@ class _ChatSharedVideoFeedScreenState
                 contentId: contentId,
                 reason: reason,
               ),
-          onReport: (context, video, reason) => ref
+          onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason),
-          onReportComment: (context, commentId, reason) => ref
+              .onReportVideo(context, video.id, reason: reason, details: details),
+          onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason),
+              .onReportComment(context, commentId, reason: reason, details: details),
           onRetry: timelineNotifier.refresh,
           reusePool: pool,
           topBar: _ChatSharedTopBar(

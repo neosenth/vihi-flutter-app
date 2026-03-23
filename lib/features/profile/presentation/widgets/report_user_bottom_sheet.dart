@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 
 /// Predefined report reasons. Only one can be selected (radio behavior).
 enum ReportReason {
@@ -83,10 +84,6 @@ class ReportUserBottomSheet extends StatefulWidget {
 }
 
 class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
-  ReportReason? _selectedReason;
-  final TextEditingController _otherController = TextEditingController();
-  final FocusNode _otherFocusNode = FocusNode();
-  bool _submitting = false;
   bool _submitted = false;
 
   static const List<ReportReason> _reasons = [
@@ -98,13 +95,6 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
     ReportReason.illegalOrUnsafeServices,
     ReportReason.suspiciousActivity,
   ];
-
-  @override
-  void dispose() {
-    _otherController.dispose();
-    _otherFocusNode.dispose();
-    super.dispose();
-  }
 
   String _reasonLabel(BuildContext context, ReportReason reason) {
     final l10n = context.l10n;
@@ -128,26 +118,6 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
     }
   }
 
-  Future<void> _onReportTap() async {
-    if (_submitting) return;
-    final reason = _selectedReason;
-    if (reason == null) return;
-    setState(() => _submitting = true);
-    final String? otherText = reason == ReportReason.other
-        ? _otherController.text.trim()
-        : null;
-    final success = await widget.onReport?.call(
-          reason,
-          otherText != null && otherText.isNotEmpty ? otherText : null,
-        ) ??
-        true;
-    if (!mounted) return;
-    setState(() {
-      _submitting = false;
-      _submitted = success;
-    });
-  }
-
   Future<void> _onBlockTap() async {
     await widget.onBlock?.call();
     // Callback typically pops the sheet and profile on success; no pop here to avoid double-pop.
@@ -155,69 +125,67 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
+    if (_submitted) {
+      return Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.9,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x4D000000),
-            offset: Offset(0, 1),
-            blurRadius: 3,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(32),
+            topRight: Radius.circular(32),
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildDragHandle(),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: _submitted
-                  ? _buildConfirmationContent(context)
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(height: AppSpacing.md),
-                        _buildHeader(context),
-                        SizedBox(height: AppSpacing.xl),
-                        ..._reasons.map((r) => _buildReasonRow(context, r)),
-                        SizedBox(height: AppSpacing.md),
-                        _buildOtherSection(context),
-                        SizedBox(height: AppSpacing.xl),
-                        _buildReportButton(context),
-                        SizedBox(
-                            height:
-                                MediaQuery.of(context).padding.bottom +
-                                AppSpacing.lg),
-                      ],
-                    ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildDragHandle(),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: _buildConfirmationContent(context),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      );
+    }
+
+    final l10n = context.l10n;
+    return VihiReportBottomSheet<ReportReason>(
+      title: l10n.reportWhyTitle,
+      subtitle: l10n.reportWhySubtitle,
+      options: [
+        ..._reasons.map((r) => ReportOption(
+              label: _reasonLabel(context, r),
+              value: r,
+            )),
+      ],
+      otherValue: ReportReason.other,
+      isLightMode: true,
+      autoClose: false,
+      primaryButtonLabel: l10n.reportAndBlock,
+      onReport: (reason, otherText) async {
+        final success = await widget.onReport?.call(reason, otherText) ?? true;
+        if (mounted) {
+          setState(() {
+            _submitted = success;
+          });
+        }
+      },
     );
   }
 
   Widget _buildDragHandle() {
     return Padding(
-      padding: EdgeInsets.only(
-        top: AppSpacing.lg,
-        bottom: AppSpacing.sm,
-      ),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Container(
-        width: 32,
+        width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: const Color(0xFF495057),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          color: const Color(0xFFE9ECEF),
+          borderRadius: BorderRadius.circular(2),
         ),
       ),
     );
@@ -232,7 +200,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        SizedBox(height: AppSpacing.sm),
+        SizedBox(height: AppSpacing.md),
         // Icon container: 60x60, radius 20, peach bg
         Container(
           width: 60,
@@ -244,7 +212,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           ),
           child: Icon(
             Iconsax.tick_circle_copy,
-            size: AppSpacing.iconMd,
+            size: 32,
             color: AppColors.primary,
           ),
         ),
@@ -253,10 +221,10 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           l10n.reportThanksTitle,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: AppColors.textPrimary,
+            color: Color(0xFF212529),
             fontFamily: 'Nunito Sans',
             fontSize: 16,
-            fontWeight: FontWeight.normal,
+            fontWeight: FontWeight.w700,
             height: 1.5,
           ),
         ),
@@ -267,10 +235,10 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
             l10n.reportThanksMessage,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.textPrimary,
+              color: Color(0xFF6C757D),
               fontFamily: 'Nunito Sans',
-              fontSize: 12,
-              fontWeight: FontWeight.normal,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
               height: 1.5,
             ),
           ),
@@ -297,7 +265,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       color: Colors.transparent,
       child: InkWell(
         onTap: _onBlockTap,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
           width: double.infinity,
           padding: EdgeInsets.symmetric(
@@ -306,236 +274,28 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           ),
           decoration: BoxDecoration(
             color: const Color(0xFFFFF3ED),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
-              Icon(
+              const Icon(
                 Iconsax.forbidden_2_copy,
-                size: AppSpacing.iconMd,
-                color: AppColors.error,
+                size: 24,
+                color: Color(0xFFDC3545),
               ),
               SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   l10n.blockUsername(username),
                   style: const TextStyle(
-                    color: AppColors.error,
+                    color: Color(0xFFDC3545),
                     fontFamily: 'Nunito Sans',
                     fontSize: 16,
-                    fontWeight: FontWeight.normal,
-                    height: 1.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        Text(
-          l10n.reportUser,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Color(0xFF000000),
-            fontFamily: 'Nunito Sans',
-            fontSize: 18,
-            fontWeight: FontWeight.normal,
-            height: 1.5,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.reportUserMessage,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Color(0xFF6C757D),
-            fontFamily: 'Nunito Sans',
-            fontSize: 12,
-            fontWeight: FontWeight.normal,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildReasonRow(BuildContext context, ReportReason reason) {
-    final selected = _selectedReason == reason;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InkWell(
-          onTap: () {
-            setState(() {
-              _selectedReason = reason;
-            });
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                _buildRadio(selected: selected),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _reasonLabel(context, reason),
-                    style: const TextStyle(
-                      color: Color(0xFF000000),
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 16,
-                      fontWeight: FontWeight.normal,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const Divider(color: Color(0xFFE9ECEF), thickness: 1, height: 12),
-        const SizedBox(height: 12),
-      ],
-    );
-  }
-
-  Widget _buildRadio({required bool selected}) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white,
-        border: Border.all(
-          color: selected ? AppColors.primary : const Color(0xFF000000),
-          width: 2,
-        ),
-      ),
-      child: selected
-          ? Center(
-              child: Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary,
-                ),
-              ),
-            )
-          : null,
-    );
-  }
-
-  Widget _buildOtherSection(BuildContext context) {
-    final l10n = context.l10n;
-    final selected = _selectedReason == ReportReason.other;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InkWell(
-          onTap: () {
-            setState(() => _selectedReason = ReportReason.other);
-            _otherFocusNode.requestFocus();
-          },
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                _buildRadio(selected: selected),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.reportReasonOther,
-                  style: const TextStyle(
-                    color: Color(0xFF000000),
-                    fontFamily: 'Nunito Sans',
-                    fontSize: 16,
-                    fontWeight: FontWeight.normal,
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
-          ),
-          child: TextField(
-            controller: _otherController,
-            focusNode: _otherFocusNode,
-            onTap: () => setState(() => _selectedReason = ReportReason.other),
-            maxLines: 3,
-            decoration: InputDecoration(
-              hintText: l10n.reportOtherPlaceholder,
-              hintStyle: const TextStyle(
-                color: Color(0xFF6C757D),
-                fontFamily: 'Nunito Sans',
-                fontSize: 16,
-                fontWeight: FontWeight.normal,
-                height: 1.5,
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 15,
-              ),
-            ),
-            style: const TextStyle(
-              color: Color(0xFF000000),
-              fontFamily: 'Nunito Sans',
-              fontSize: 16,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildReportButton(BuildContext context) {
-    final l10n = context.l10n;
-    final canSubmit = _selectedReason != null;
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: Material(
-        color: canSubmit ? AppColors.primary : AppColors.buttonDisabled,
-        borderRadius: BorderRadius.circular(100),
-        child: InkWell(
-          onTap: canSubmit && !_submitting ? _onReportTap : null,
-          borderRadius: BorderRadius.circular(100),
-          child: Center(
-            child: _submitting
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : Text(
-                    l10n.report,
-                    style: TextStyle(
-                      color: canSubmit
-                          ? Colors.white
-                          : AppColors.buttonTextDisabled,
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      height: 1.5,
-                    ),
-                  ),
           ),
         ),
       ),

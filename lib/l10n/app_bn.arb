@@ -587,5 +587,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportAndBlock": "রিপোর্ট ও ব্লক করুন",
+  "reportVideoReasonFake": "ভুল বা বিভ্রান্তিকর",
+  "reportVideoReasonScam": "প্রতারণা বা স্ক্যাম",
+  "reportVideoReasonInappropriate": "অনুপযুক্ত বা আপত্তিকর কন্টেন্ট",
+  "reportVideoReasonDangerous": "বিপজ্জনক বা বেআইনি কার্যকলাপ",
+  "reportVideoReasonHarassment": "হয়রানি বা গালিগালাজ",
+  "reportVideoReasonNudity": "নগ্নতা বা যৌন কার্যকলাপ",
+  "reportVideoReasonPrivacy": "গোপনীয়তার লঙ্ঘন",
+  "reportWhyPostTitle": "আপনি কেন এই পোস্টের রিপোর্ট করছেন?",
+  "reportWhyPostSubtitle": "আপনার রিপোর্ট বেনামী এবং Vihi কে নিরাপদ রাখতে সাহায্য করে।",
+  "searchJobsPeopleOrServices": "চাকরি, ব্যক্তি বা পরিষেবা অনুসন্ধান করুন..."
 }

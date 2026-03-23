@@ -1707,8 +1707,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               padding: EdgeInsets.only(
                 left: 24,
                 right: 24,
-                top: 12,
-                bottom: 12 + MediaQuery.of(context).padding.bottom,
+                top: 4,
+                bottom: 4,
               ),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -1726,7 +1726,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                   children: [
                     Expanded(
                       child: SizedBox(
-                        height: 56,
+                        height: 48,
                         child: TextButton(
                           onPressed: isUploading ? null : () => context.pop(),
                           style: TextButton.styleFrom(
@@ -1749,7 +1749,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                     const SizedBox(width: 16),
                     Expanded(
                       child: SizedBox(
-                        height: 56,
+                        height: 48,
                         child: ElevatedButton(
                           onPressed:
                               isUploading ||

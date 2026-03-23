@@ -587,5 +587,16 @@
       }
     }
   },
-  "customerReviews": "ग्राहक पुनरावलोकने"
+  "customerReviews": "ग्राहक पुनरावलोकने",
+  "reportAndBlock": "रिपोर्ट आणि ब्लॉक करा",
+  "reportVideoReasonFake": "खोटे किंवा दिशाभूल करणारे",
+  "reportVideoReasonScam": "फसवणूक किंवा घोटाळा",
+  "reportVideoReasonInappropriate": "अयोग्य किंवा आक्षेपार्ह सामग्री",
+  "reportVideoReasonDangerous": "धोकादायक किंवा बेकायदेशीर कृत्य",
+  "reportVideoReasonHarassment": "त्रास देणे किंवा अपमानास्पद भाषा",
+  "reportVideoReasonNudity": "नग्नता किंवा लैंगिक क्रियाकलाप",
+  "reportVideoReasonPrivacy": "गोपनीयतेचे उल्लंघन",
+  "reportWhyPostTitle": "तुम्ही या पोस्टची तक्रार का करत आहात?",
+  "reportWhyPostSubtitle": "तुमची तक्रार निनावी राहील आणि Vihi सुरक्षित ठेवण्यास मदत करेल.",
+  "searchJobsPeopleOrServices": "नोकऱ्या, लोक किंवा सेवा शोधा..."
 }

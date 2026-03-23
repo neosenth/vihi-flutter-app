@@ -1153,8 +1153,20 @@ abstract class AppLocalizations {
   /// No description provided for @reportWhySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your report is anonymous and in case of danger, call the local emergency services.'**
+  /// **'Your report is anonymous and helps keep Vihi safe.'**
   String get reportWhySubtitle;
+
+  /// No description provided for @reportWhyPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this post?'**
+  String get reportWhyPostTitle;
+
+  /// No description provided for @reportWhyPostSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report is anonymous and helps keep Vihi safe.'**
+  String get reportWhyPostSubtitle;
 
   /// No description provided for @reportReasonFake.
   ///
@@ -1222,10 +1234,16 @@ abstract class AppLocalizations {
   /// **'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.'**
   String get reportThanksMessage;
 
+  /// No description provided for @reportAndBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Report and Block'**
+  String get reportAndBlock;
+
   /// No description provided for @blockUsername.
   ///
   /// In en, this message translates to:
-  /// **'Block {username}'**
+  /// **'Report & Block {username}'**
   String blockUsername(String username);
 
   /// No description provided for @blockUser.
@@ -2350,6 +2368,48 @@ abstract class AppLocalizations {
   /// **'Self-Harm'**
   String get reportReasonSelfHarm;
 
+  /// No description provided for @reportVideoReasonFake.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake or misleading'**
+  String get reportVideoReasonFake;
+
+  /// No description provided for @reportVideoReasonScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Scam or fraud attempt'**
+  String get reportVideoReasonScam;
+
+  /// No description provided for @reportVideoReasonInappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate or offensive content'**
+  String get reportVideoReasonInappropriate;
+
+  /// No description provided for @reportVideoReasonDangerous.
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous or illegal activity'**
+  String get reportVideoReasonDangerous;
+
+  /// No description provided for @reportVideoReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or abusive language'**
+  String get reportVideoReasonHarassment;
+
+  /// No description provided for @reportVideoReasonNudity.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudity or sexual activity'**
+  String get reportVideoReasonNudity;
+
+  /// No description provided for @reportVideoReasonPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy violation'**
+  String get reportVideoReasonPrivacy;
+
   /// No description provided for @originalSoundLabel.
   ///
   /// In en, this message translates to:
@@ -2739,6 +2799,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last seen {time}'**
   String chatPeerLastSeen(String time);
+
+  /// No description provided for @searchJobsPeopleOrServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Search jobs, people, or services...'**
+  String get searchJobsPeopleOrServices;
 }
 
 class _AppLocalizationsDelegate

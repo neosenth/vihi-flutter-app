@@ -563,6 +563,14 @@ class AppLocalizationsKn extends AppLocalizations {
       'ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ; ಅಪಾಯದ ಸಂದರ್ಭದಲ್ಲಿ ಸ್ಥಳೀಯ ತುರ್ತು ಸೇವೆಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ.';
 
   @override
+  String get reportWhyPostTitle =>
+      'ನೀವು ಈ ಪೋಸ್ಟ್ ಅನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?';
+
+  @override
+  String get reportWhyPostSubtitle =>
+      'ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು Vihi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.';
+
+  @override
   String get reportReasonFake => 'ನಕಲಿ ಅಥವಾ ಯಾರನ್ನಾದರೂ ಅನುಕರಿಸುವುದು';
 
   @override
@@ -596,6 +604,9 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get reportThanksMessage =>
       'Vihi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಲು ಸಹಾಯ ಮಾಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ತಂಡ ಈ ವರದಿಯನ್ನು ಪರಿಶೀಲಿಸಿ ಅಗತ್ಯವಿದ್ದರೆ ಸೂಕ್ತ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ.';
+
+  @override
+  String get reportAndBlock => 'ರಿಪೋರ್ಟ್ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ';
 
   @override
   String blockUsername(String username) {
@@ -1218,6 +1229,27 @@ class AppLocalizationsKn extends AppLocalizations {
   String get reportReasonSelfHarm => 'ಸ್ವಯಂ ಹಾನಿ';
 
   @override
+  String get reportVideoReasonFake => 'ನಕಲಿ ಅಥವಾ ದಾರಿತಪ್ಪಿಸುವ';
+
+  @override
+  String get reportVideoReasonScam => 'ವಂಚನೆ ಅಥವಾ ಸ್ಕ್ಯಾಮ್';
+
+  @override
+  String get reportVideoReasonInappropriate => 'ಅನುಚಿತ ಅಥವಾ ಆಕ್ಷೇಪಾರ್ಹ ವಿಷಯ';
+
+  @override
+  String get reportVideoReasonDangerous => 'ಅಪಾಯಕಾರಿ ಅಥವಾ ಕಾನೂನುಬಾಹಿರ ಚಟುವಟಿಕೆ';
+
+  @override
+  String get reportVideoReasonHarassment => 'ಕಿರುಕುಳ ಅಥವಾ ನಿಂದನೀಯ ಭಾಷೆ';
+
+  @override
+  String get reportVideoReasonNudity => 'ನಗ್ನತೆ ಅಥವಾ ಲೈಂಗಿಕ ಚಟುವಟಿಕೆ';
+
+  @override
+  String get reportVideoReasonPrivacy => 'ಗೌಪ್ಯತೆಯ ಉಲ್ಲಂಘನೆ';
+
+  @override
   String get originalSoundLabel => 'ಮೂಲ ಧ್ವನಿ';
 
   @override
@@ -1434,4 +1466,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String chatPeerLastSeen(String time) {
     return 'ಕೊನೆಯ ಬಾರಿ ಕಂಡಿದ್ದು $time';
   }
+
+  @override
+  String get searchJobsPeopleOrServices =>
+      'ಉದ್ಯೋಗಗಳು, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...';
 }

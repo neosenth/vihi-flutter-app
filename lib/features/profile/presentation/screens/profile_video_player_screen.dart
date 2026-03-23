@@ -84,12 +84,12 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           initialIndex: initialIndex.clamp(0, 999999),
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: loadMore,
-          onReport: (context, video, reason) => ref
+          onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason),
-          onReportComment: (context, commentId, reason) => ref
+              .onReportVideo(context, video.id, reason: reason, details: details),
+          onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason),
+              .onReportComment(context, commentId, reason: reason, details: details),
           onDelete: (video) async {
             final result = await ref
                 .read(videoRepositoryProvider)

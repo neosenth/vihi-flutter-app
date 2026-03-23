@@ -700,7 +700,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                     alignment: Alignment.bottomCenter,
                     child: SafeArea(
                       child: Padding(
-                        padding: const EdgeInsets.all(16.0),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
