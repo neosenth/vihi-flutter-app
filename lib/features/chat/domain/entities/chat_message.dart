@@ -17,6 +17,7 @@ class ChatMessage {
   final DateTime time;
   final MessageType type;
   final Map<String, dynamic>? data;
+  final Map<String, String>? mediaMetadata;
   final bool readByMe;
 
   ChatMessage({
@@ -26,10 +27,12 @@ class ChatMessage {
     required this.time,
     this.type = MessageType.text,
     this.data,
+    this.mediaMetadata,
     this.readByMe = false,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) {
+    final rawMediaMetadata = map['mediaMetadata'];
     return ChatMessage(
       id: map['id'] as String?,
       text: map['text'] as String?,
@@ -37,7 +40,38 @@ class ChatMessage {
       time: map['time'] as DateTime? ?? DateTime.now(),
       type: _typeFromString(map['type'] as String?),
       data: map['data'] as Map<String, dynamic>?,
+      mediaMetadata: rawMediaMetadata is Map
+          ? rawMediaMetadata.map(
+              (key, value) => MapEntry(key.toString(), value.toString()),
+            )
+          : null,
       readByMe: map['readByMe'] as bool? ?? false,
+    );
+  }
+
+  ChatMessage copyWith({
+    String? id,
+    String? text,
+    bool? isMe,
+    DateTime? time,
+    MessageType? type,
+    Map<String, dynamic>? data,
+    bool clearData = false,
+    Map<String, String>? mediaMetadata,
+    bool clearMediaMetadata = false,
+    bool? readByMe,
+  }) {
+    return ChatMessage(
+      id: id ?? this.id,
+      text: text ?? this.text,
+      isMe: isMe ?? this.isMe,
+      time: time ?? this.time,
+      type: type ?? this.type,
+      data: clearData ? null : (data ?? this.data),
+      mediaMetadata: clearMediaMetadata
+          ? null
+          : (mediaMetadata ?? this.mediaMetadata),
+      readByMe: readByMe ?? this.readByMe,
     );
   }
 

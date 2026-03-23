@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 class ChatInputField extends StatelessWidget {
   final TextEditingController controller;
@@ -24,44 +26,49 @@ class ChatInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: const BoxDecoration(color: Color(0xFFF4F4F4)),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Attachment Icon
-          GestureDetector(
+          _ComposerFlatIconButton(
             onTap: onToggleAttachments,
-            child: Container(
-              width: 48,
-              height: 48,
-              padding: const EdgeInsets.all(8),
-              child: Transform.rotate(
-                angle: -0.7854, // -45 degrees in radians
-                child: Icon(
-                  Iconsax.paperclip_2_copy,
-                  color: showAttachments
-                      ? AppColors.primary
-                      : const Color(0xFF292D32),
-                  size: 32,
-                ),
-              ),
-            ),
+            icon: Iconsax.paperclip_2_copy,
+            iconColor: showAttachments
+                ? AppColors.primary
+                : const Color(0xFF292D32),
+            turns: showAttachments ? -0.05 : -0.125,
           ),
-          const SizedBox(width: 4),
-
-          // Text Input
+          const SizedBox(width: 12),
           Expanded(
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              constraints: const BoxConstraints(minHeight: 52),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFE0E0E0)),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: showAttachments
+                      ? AppColors.primary.withValues(alpha: 0.22)
+                      : const Color(0xFFE7E2D9),
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x0F000000),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ],
               ),
               child: TextField(
                 controller: controller,
+                minLines: 1,
+                maxLines: 4,
                 maxLength: 4000,
+                textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   counterText: '',
                   hintText: 'Type a message...',
@@ -72,66 +79,68 @@ class ChatInputField extends StatelessWidget {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
+                  isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: 16,
+                    vertical: 15,
                   ),
-                  suffixIcon: !isTyping
-                      ? const Icon(
-                          Iconsax.send_2_copy,
-                          color: AppColors.textTertiary,
-                          size: 20,
-                        )
-                      : null,
+                  suffixIconConstraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
+                  suffixIcon: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 160),
+                    opacity: isTyping ? 0 : 1,
+                    child: const Icon(
+                      Iconsax.send_2_copy,
+                      color: AppColors.textTertiary,
+                      size: 18,
+                    ),
+                  ),
                 ),
                 onSubmitted: onSendMessage,
                 onTap: onTap,
               ),
             ),
           ),
-
-          const SizedBox(width: 4),
-
-          if (isTyping) ...[
-            // Orange Send Button when typing
-            GestureDetector(
-              onTap: () => onSendMessage(controller.text),
-              child: Container(
-                width: 48,
-                height: 48,
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Transform.rotate(
-                  angle: 0.7854,
-                  child: const Icon(
-                    Iconsax.send_2_copy,
-                    color: Colors.white,
-                    size: 32,
+          const SizedBox(width: 10),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              );
+              return ScaleTransition(
+                scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
+                child: FadeTransition(opacity: curved, child: child),
+              );
+            },
+            child: isTyping
+                ? _ComposerActionButton(
+                    key: const ValueKey('send_button'),
+                    onTap: () => onSendMessage(controller.text),
+                    backgroundColor: AppColors.primary,
+                    borderColor: AppColors.primary,
+                    size: 46,
+                    child: Transform.rotate(
+                      angle: 0.7854,
+                      child: const Icon(
+                        Iconsax.send_2_copy,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  )
+                : _ComposerFlatIconButton(
+                    key: const ValueKey('camera_button'),
+                    onTap: onCameraTap,
+                    icon: Iconsax.camera_copy,
+                    iconColor: const Color(0xFF292D32),
                   ),
-                ),
-              ),
-            ),
-          ] else ...[
-            // Camera Icon
-            GestureDetector(
-              onTap: onCameraTap,
-              child: Container(
-                width: 48,
-                height: 48,
-                padding: const EdgeInsets.all(6),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Iconsax.camera_copy,
-                  color: Color(0xFF292D32),
-                  size: 32,
-                ),
-              ),
-            ),
-          ],
+          ),
         ],
       ),
     );
@@ -155,94 +164,163 @@ class AttachmentMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 0),
-      padding: const EdgeInsets.symmetric(horizontal: 37, vertical: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
       decoration: BoxDecoration(
-        color: const Color(
-          0xFFF4F4F4,
-        ), // Updated background color to match Figma
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
+        color: const Color(0xFFF7F4EE),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: const Color(0xFFE6DED2)),
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 15,
-            offset: const Offset(0, -4),
+            color: Color(0x12000000),
+            blurRadius: 22,
+            offset: Offset(0, 10),
           ),
         ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _buildAttachmentOption(
-            icon: Iconsax.gallery,
-            color: AppColors.success,
-            label: 'Gallery',
-            onTap: () {
-              debugPrint('[AttachmentMenu] Gallery item tapped');
-              onGalleryTap();
-            },
+          Expanded(
+            child: _AttachmentOptionButton(
+              icon: Iconsax.gallery,
+              color: AppColors.success,
+              label: 'Gallery',
+              onTap: onGalleryTap,
+            ),
           ),
-          _buildAttachmentOption(
-            icon: Iconsax.camera,
-            color: AppColors.iconSecondary,
-            label: 'Camera',
-            onTap: onCameraTap,
+          Expanded(
+            child: _AttachmentOptionButton(
+              icon: Iconsax.camera,
+              color: AppColors.iconSecondary,
+              label: 'Camera',
+              onTap: onCameraTap,
+            ),
           ),
-          _buildAttachmentOption(
-            icon: Iconsax.location,
-            color: const Color(0xFF09CE9C),
-            label: 'Location',
-            onTap: onLocationTap,
+          Expanded(
+            child: _AttachmentOptionButton(
+              icon: Iconsax.location,
+              color: const Color(0xFF09CE9C),
+              label: 'Location',
+              onTap: onLocationTap,
+            ),
           ),
-          _buildAttachmentOption(
-            icon: Iconsax.document,
-            color: AppColors.info,
-            label: 'File',
-            onTap: onFileTap,
+          Expanded(
+            child: _AttachmentOptionButton(
+              icon: Iconsax.document,
+              color: AppColors.info,
+              label: 'File',
+              onTap: onFileTap,
+            ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildAttachmentOption({
-    required IconData icon,
-    required Color color,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
+class _ComposerActionButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final double size;
+
+  const _ComposerActionButton({
+    super.key,
+    required this.onTap,
+    required this.child,
+    required this.backgroundColor,
+    required this.borderColor,
+    this.size = 48,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiIconPressable(
       onTap: onTap,
+      size: size,
+      color: backgroundColor,
+      customBorder: CircleBorder(side: BorderSide(color: borderColor)),
+      child: child,
+    );
+  }
+}
+
+class _ComposerFlatIconButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final IconData icon;
+  final Color iconColor;
+  final double turns;
+
+  const _ComposerFlatIconButton({
+    super.key,
+    required this.onTap,
+    required this.icon,
+    required this.iconColor,
+    this.turns = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiIconPressable(
+      onTap: onTap,
+      size: 40,
+      child: AnimatedRotation(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        turns: turns,
+        child: Icon(icon, color: iconColor, size: 28),
+      ),
+    );
+  }
+}
+
+class _AttachmentOptionButton extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  const _AttachmentOptionButton({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(100),
-              // border: Border.all(color: AppColors.border), // Removed to match screenshot which shows no border
-              boxShadow: [
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: color.withValues(alpha: 0.14)),
+              boxShadow: const [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: Color(0x0E000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 6),
                 ),
               ],
             ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 36,
-            ), // Updated icon size to 36
+            child: Icon(icon, color: color, size: 26),
           ),
           const SizedBox(height: 10),
           Text(
             label,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),

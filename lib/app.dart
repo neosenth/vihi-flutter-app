@@ -27,9 +27,9 @@ import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/chat_providers.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
-import 'shared/providers/auth_state_provider.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
+import 'shared/providers/session_teardown_provider.dart';
 
 class VihiApp extends ConsumerStatefulWidget {
   const VihiApp({super.key});
@@ -51,8 +51,11 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Set root context getter for app update service (used when showing dialogs after navigation)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      AppUpdateService.rootContextGetter = () =>
-          ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
+      AppUpdateService.rootContextGetter = () => ref
+          .read(appRouterProvider)
+          .routerDelegate
+          .navigatorKey
+          .currentContext;
     });
 
     // Initialize custom back button dispatcher
@@ -63,7 +66,12 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Set the global logout callback for token refresh service
     setGlobalLogoutCallback(() async {
-      ref.read(authStateProvider.notifier).logout();
+      await ref
+          .read(sessionTeardownProvider.notifier)
+          .logout(
+            reason: LogoutReason.refreshFailure,
+            attemptRemoteRevoke: false,
+          );
     });
 
     // Wire up the media token refresh callback so AuthenticatedFileService
@@ -155,7 +163,11 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   }
 
   void _runUpdateChecks() {
-    final ctx = ref.read(appRouterProvider).routerDelegate.navigatorKey.currentContext;
+    final ctx = ref
+        .read(appRouterProvider)
+        .routerDelegate
+        .navigatorKey
+        .currentContext;
     if (ctx != null && ctx.mounted) {
       AppUpdateService.checkAndPromptPlayStoreUpdate(ctx);
       AppUpdateService.checkShorebirdRestartRequired(ctx);
@@ -182,6 +194,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
+    final isSessionTeardownInProgress = ref.watch(sessionTeardownProvider);
     // Keep chat stream connection alive when logged in so MessageStream is registered
     // and the user receives real-time messages (inbox + chat screen).
     ref.watch(chatStreamConnectionProvider);
@@ -239,6 +252,27 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
             ),
           ),
         ),
+        if (isSessionTeardownInProgress)
+          const Positioned.fill(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Stack(
+                children: [
+                  ModalBarrier(
+                    dismissible: false,
+                    color: Color.fromRGBO(0, 0, 0, 0.26),
+                  ),
+                  Center(
+                    child: SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(strokeWidth: 3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

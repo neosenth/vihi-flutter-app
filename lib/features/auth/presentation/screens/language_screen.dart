@@ -7,7 +7,9 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
+import '../widgets/auth_step_scaffold.dart';
 
 class LanguageScreen extends ConsumerStatefulWidget {
   const LanguageScreen({super.key});
@@ -17,9 +19,6 @@ class LanguageScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageScreenState extends ConsumerState<LanguageScreen> {
-  /// Distance from safe-area bottom to the continue CTA; must match [Positioned.bottom].
-  static const double _continueButtonBottomInset = 48.0;
-
   late final TextEditingController _searchController;
   String _searchQuery = '';
 
@@ -44,7 +43,6 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
     final selectedCode = localeState?.locale.languageCode ?? 'en';
     final screenHeight = MediaQuery.sizeOf(context).height;
     final isCompact = screenHeight < 600;
-    final topPadding = isCompact ? AppSpacing.md : AppSpacing.xl;
     final query = _searchQuery.trim().toLowerCase();
     final filteredLanguages = supportedLanguages
         .where((lang) {
@@ -57,111 +55,81 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         })
         .toList(growable: false);
 
-    final scrollBottomPadding = _continueButtonBottomInset +
-        AppSpacing.buttonHeight +
-        AppSpacing.sm;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.pagePaddingHorizontal,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: topPadding),
-                  Text(
-                    context.l10n.chooseLanguageTitle,
-                    style: textTheme.displayLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    context.l10n.chooseLanguageSubtitle,
-                    style: textTheme.bodySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
-                  _SearchLanguageField(
-                    controller: _searchController,
-                    onChanged: (value) => setState(() => _searchQuery = value),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: scrollBottomPadding),
-                      child: filteredLanguages.isEmpty
-                          ? Center(
-                              child: Text(
-                                context.l10n.searchLanguage,
-                                style: textTheme.bodyMedium,
-                              ),
-                            )
-                          : LayoutBuilder(
-                              builder: (context, constraints) {
-                                final width = (constraints.maxWidth - 14) / 2;
-                                final minCardHeight = screenHeight < 600
-                                    ? 130.0
-                                    : 122.0;
-                                final aspectRatio = width / minCardHeight;
-                                return GridView.builder(
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 2,
-                                        crossAxisSpacing: 14,
-                                        mainAxisSpacing: 14,
-                                        childAspectRatio: aspectRatio,
-                                      ),
-                                  itemCount: filteredLanguages.length,
-                                  itemBuilder: (context, index) {
-                                    final lang = filteredLanguages[index];
-                                    final isSelected = selectedCode == lang.code;
-
-                                    return _LanguageCard(
-                                      language: lang,
-                                      isSelected: isSelected,
-                                      onTap: () {
-                                        ref
-                                            .read(localeProvider.notifier)
-                                            .setLocaleByCode(lang.code);
-                                      },
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              left: AppSpacing.pagePaddingHorizontal,
-              right: AppSpacing.pagePaddingHorizontal,
-              bottom: _continueButtonBottomInset,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colorScheme.primary.withValues(alpha: 0.35),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: VihiButton(
-                  text: context.l10n.continueButton,
-                  onPressed: () => context.push(AppRoutes.phone),
-                ),
-              ),
+    return AuthStepScaffold(
+      title: context.l10n.chooseLanguageTitle,
+      subtitle: context.l10n.chooseLanguageSubtitle,
+      bottomAction: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          boxShadow: [
+            BoxShadow(
+              color: colorScheme.primary.withValues(alpha: 0.35),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
+        child: VihiButton(
+          text: context.l10n.continueButton,
+          onPressed: () => context.push(AppRoutes.phone),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(height: isCompact ? AppSpacing.xs : AppSpacing.sm),
+          _SearchLanguageField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _searchQuery = value),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Expanded(
+            child: filteredLanguages.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xxxl,
+                      ),
+                      child: Text(
+                        context.l10n.searchLanguage,
+                        style: textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  )
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = (constraints.maxWidth - 14) / 2;
+                      final minCardHeight = screenHeight < 600 ? 130.0 : 122.0;
+                      final aspectRatio = width / minCardHeight;
+                      return GridView.builder(
+                        physics: const ClampingScrollPhysics(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: aspectRatio,
+                        ),
+                        itemCount: filteredLanguages.length,
+                        itemBuilder: (context, index) {
+                          final lang = filteredLanguages[index];
+                          final isSelected = selectedCode == lang.code;
+
+                          return _LanguageCard(
+                            language: lang,
+                            isSelected: isSelected,
+                            onTap: () {
+                              ref
+                                  .read(localeProvider.notifier)
+                                  .setLocaleByCode(lang.code);
+                            },
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
@@ -210,27 +178,28 @@ class _LanguageCard extends StatelessWidget {
         inputTheme.enabledBorder?.borderSide.color ??
         inputTheme.border?.borderSide.color ??
         colorScheme.outline;
-    return GestureDetector(
+    return VihiPressable(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        border: Border.all(
+          color: isSelected ? colorScheme.primary : unselectedBorderColor,
+          width: isSelected ? 1.6 : 1.0,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withValues(alpha: 0.12),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          border: Border.all(
-            color: isSelected ? colorScheme.primary : unselectedBorderColor,
-            width: isSelected ? 1.6 : 1.0,
-          ),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: theme.shadowColor.withValues(alpha: 0.12),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

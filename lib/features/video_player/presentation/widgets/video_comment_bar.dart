@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../feed/domain/feed_video.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Bottom comment bar for profile video playback. Tappable row that opens the comment sheet.
 /// Caption and user info are shown on the video overlay only, not here.
@@ -26,20 +27,17 @@ class VideoCommentBar extends StatelessWidget {
     return Container(
       color: Colors.black,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: GestureDetector(
+      child: VihiPressable(
         onTap: () {
           HapticFeedback.lightImpact();
           onTap();
         },
-        behavior: HitTestBehavior.opaque,
-        child: Container(
+        tone: VihiPressableTone.inverse,
+        borderRadius: BorderRadius.circular(22),
+        color: const Color(0xFF2C2C2E),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
           height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFF2C2C2E),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          alignment: Alignment.centerLeft,
           child: Row(
             children: [
               Expanded(

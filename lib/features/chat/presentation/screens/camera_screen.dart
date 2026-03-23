@@ -16,8 +16,11 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 class CameraScreen extends StatefulWidget {
   final bool isAddingMore;
   final List<String> initialSelectedPaths;
+
   /// When false, the in-camera gallery shortcut is hidden (e.g. opened from [MediaPickerBottomSheet]).
   final bool showGalleryShortcut;
+  final MediaFlow mediaFlow;
+
   /// When non-null, recents strip and capture modes follow this [RequestType] (from media picker).
   /// When null (e.g. chat FAB), recents use [RequestType.common] and both photo/video are available.
   final RequestType? pickerRequestType;
@@ -27,6 +30,7 @@ class CameraScreen extends StatefulWidget {
     this.isAddingMore = false,
     this.initialSelectedPaths = const [],
     this.showGalleryShortcut = true,
+    this.mediaFlow = MediaFlow.chat,
     this.pickerRequestType,
   });
 
@@ -236,15 +240,19 @@ class _CameraScreenState extends State<CameraScreen>
     return '${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _navigateToPreview(List<XFile> files) async {
+  Future<void> _completeSelection(List<XFile> files) async {
     if (files.isEmpty) return;
-    if (widget.isAddingMore) {
+    if (widget.isAddingMore || widget.mediaFlow != MediaFlow.chat) {
       context.pop(files);
       return;
     }
     final result = await context.push(
       AppRoutes.mediaPreview,
-      extra: {'files': files, 'source': MediaPreviewSource.camera},
+      extra: {
+        'files': files,
+        'source': MediaPreviewSource.camera,
+        'mediaFlow': widget.mediaFlow,
+      },
     );
     if (result != null && mounted) {
       context.pop(result);
@@ -265,7 +273,7 @@ class _CameraScreenState extends State<CameraScreen>
       }
 
       if (mounted && files.isNotEmpty) {
-        await _navigateToPreview(files);
+        await _completeSelection(files);
         setState(() {
           _selectedMedia.clear();
         });
@@ -293,7 +301,7 @@ class _CameraScreenState extends State<CameraScreen>
           if (file != null) allFiles.add(XFile(file.path));
         }
 
-        if (mounted) _navigateToPreview(allFiles);
+        if (mounted) _completeSelection(allFiles);
       } catch (e) {
         debugPrint('Error taking photo: $e');
       } finally {
@@ -315,7 +323,7 @@ class _CameraScreenState extends State<CameraScreen>
             if (file != null) allFiles.add(XFile(file.path));
           }
 
-          if (mounted) _navigateToPreview(allFiles);
+          if (mounted) _completeSelection(allFiles);
         } catch (e) {
           debugPrint('Error stopping video recording: $e');
         } finally {
@@ -348,7 +356,7 @@ class _CameraScreenState extends State<CameraScreen>
       // Single preview immediately (standard start)
       final file = await asset.file;
       if (file != null && mounted) {
-        _navigateToPreview([XFile(file.path)]);
+        _completeSelection([XFile(file.path)]);
       }
     }
   }
@@ -544,17 +552,36 @@ class _CameraScreenState extends State<CameraScreen>
                           onTap: () async {
                             final result = await MediaPickerBottomSheet.show(
                               context,
-                              config: MediaPickerConfig(
-                                mode: MediaPickerMode.attachments,
-                                maxSelection: 30,
-                                showCameraTile: false,
-                                skipPreview: true,
-                              ),
+                              config: widget.mediaFlow == MediaFlow.chat
+                                  ? const MediaPickerConfig(
+                                      flow: MediaFlow.chat,
+                                      maxSelection: 30,
+                                      requestType: RequestType.common,
+                                      showCameraTile: false,
+                                      showHdToggle: false,
+                                      showPreviewButton: false,
+                                      skipPreview: true,
+                                    )
+                                  : MediaPickerConfig(
+                                      flow: widget.mediaFlow,
+                                      maxSelection:
+                                          widget.mediaFlow == MediaFlow.avatar
+                                          ? 1
+                                          : 30,
+                                      requestType:
+                                          widget.mediaFlow == MediaFlow.avatar
+                                          ? RequestType.image
+                                          : RequestType.common,
+                                      showCameraTile: false,
+                                      showHdToggle: false,
+                                      showPreviewButton: false,
+                                      skipPreview: true,
+                                    ),
                             );
                             if (result != null &&
                                 result.files.isNotEmpty &&
                                 mounted) {
-                              _navigateToPreview(result.files);
+                              _completeSelection(result.files);
                             }
                           },
                           icon: Iconsax.gallery_copy,

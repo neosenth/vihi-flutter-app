@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../feed/domain/feed_video.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../../domain/entities/chat_message.dart';
@@ -37,7 +38,7 @@ class VideoShareMessageBubble extends ConsumerWidget {
         ? SafeUrl.sanitizeNetworkUrl(previewList.first.thumbnailUrl)
         : null;
 
-    return GestureDetector(
+    return VihiPressable(
       onTap: hasValidId
           ? () {
               if (onTap != null) {
@@ -52,12 +53,11 @@ class VideoShareMessageBubble extends ConsumerWidget {
               }
             }
           : null,
-      child: Container(
+      borderRadius: BorderRadius.circular(16),
+      color: Colors.black87,
+      overlayAboveChild: true,
+      child: SizedBox(
         width: 190,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: Colors.black87,
-        ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: AspectRatio(

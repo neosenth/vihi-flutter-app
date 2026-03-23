@@ -9,8 +9,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
-import '../../../../features/auth/data/repositories/auth_repository.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
 import '../providers/app_version_provider.dart';
 
 extension _L10nX on BuildContext {
@@ -136,25 +135,13 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () async {
                   await showDialog<void>(
                     context: context,
-                    barrierDismissible: true,
+                    barrierDismissible: false,
                     builder: (dialogContext) {
                       return _LogoutConfirmationDialog(
                         onConfirm: () async {
-                          final authRepo = ref.read(authRepositoryProvider);
-                          final result = await authRepo.logout();
-                          if (!result.isSuccess && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  result.error ?? l10n.errorGeneric,
-                                ),
-                              ),
-                            );
-                          }
-                          await ref.read(authStateProvider.notifier).logout();
-                          if (context.mounted) {
-                            context.go(AppRoutes.phone);
-                          }
+                          await ref
+                              .read(sessionTeardownProvider.notifier)
+                              .logout(reason: LogoutReason.userInitiated);
                         },
                       );
                     },
@@ -401,95 +388,100 @@ class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
   Future<void> _handleConfirm() async {
     if (_loading) return;
     setState(() => _loading = true);
-    await widget.onConfirm();
+    var didComplete = false;
+    try {
+      await widget.onConfirm();
+      didComplete = true;
+    } finally {
+      if (mounted && !didComplete) {
+        setState(() => _loading = false);
+      }
+    }
     if (!mounted) return;
-    Navigator.of(context).pop();
+    if (didComplete) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.25),
-              offset: Offset(0, 0),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+    return PopScope(
+      canPop: false,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color.fromRGBO(0, 0, 0, 0.25),
+                offset: Offset(0, 0),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.logoutConfirmTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontFamily: 'Poppins',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.logoutConfirmMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    l10n.logoutConfirmTitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontFamily: 'Poppins',
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      height: 1.5,
-                    ),
+                  _DialogPillButton(
+                    label: l10n.cancel,
+                    textColor: const Color(0xFF495057),
+                    bgColor: AppColors.backgroundSecondary,
+                    icon: Iconsax.close_circle_copy,
+                    onTap: _loading ? null : () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.logoutConfirmMessage,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.black,
-                      fontFamily: 'Nunito Sans',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w400,
-                      height: 1.5,
-                    ),
+                  const SizedBox(width: 13),
+                  _DialogPillButton(
+                    label: l10n.logout,
+                    textColor: const Color(0xFFDC3545),
+                    bgColor: const Color(0xFFFFE5E5),
+                    icon: Iconsax.logout_copy,
+                    onTap: _loading ? null : _handleConfirm,
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _DialogPillButton(
-                  label: l10n.cancel,
-                  textColor: const Color(0xFF495057),
-                  bgColor: AppColors.backgroundSecondary,
-                  icon: Iconsax.close_circle_copy,
-                  onTap: _loading ? null : () => Navigator.of(context).pop(),
-                ),
-                const SizedBox(width: 13),
-                _DialogPillButton(
-                  label: l10n.logout,
-                  textColor: const Color(0xFFDC3545),
-                  bgColor: const Color(0xFFFFE5E5),
-                  icon: Iconsax.logout_copy,
-                  onTap: _loading ? null : _handleConfirm,
-                ),
-              ],
-            ),
-            if (_loading) ...[
-              const SizedBox(height: 16),
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );

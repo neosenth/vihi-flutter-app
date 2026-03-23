@@ -64,6 +64,26 @@ String? _normalizeMediaUrl(String? url) {
   return url;
 }
 
+String chatMessagePreviewFromProto(chatv1.Message m) {
+  final content = m.content.trim();
+  if (content.isNotEmpty) return content;
+  switch (m.messageType) {
+    case chatv1.MessageType.MESSAGE_TYPE_IMAGE:
+      return 'sent a photo';
+    case chatv1.MessageType.MESSAGE_TYPE_VIDEO:
+    case chatv1.MessageType.MESSAGE_TYPE_VIDEO_SHARE:
+      return 'sent a video';
+    case chatv1.MessageType.MESSAGE_TYPE_DOCUMENT:
+      return 'sent a document';
+    case chatv1.MessageType.MESSAGE_TYPE_LOCATION:
+      return 'shared a location';
+    case chatv1.MessageType.MESSAGE_TYPE_SMART:
+      return 'sent an update';
+    default:
+      return 'sent a message';
+  }
+}
+
 ChatMessage chatMessageFromProto(
   chatv1.Message m,
   bool isMe, {
@@ -134,6 +154,9 @@ ChatMessage chatMessageFromProto(
     time: DateTime.fromMillisecondsSinceEpoch(ms),
     type: type,
     data: data,
+    mediaMetadata: m.mediaMetadata.isNotEmpty
+        ? Map<String, String>.from(m.mediaMetadata)
+        : null,
     readByMe: m.readBy.contains(currentUserId),
   );
 }
@@ -421,7 +444,7 @@ class ChatStreamConnection {
         final senderId = message.senderId;
         onMessageReceived(
           conversationId,
-          message.content,
+          chatMessagePreviewFromProto(message),
           message.createdAt.toInt(),
           isFromMe,
           senderId.isNotEmpty ? senderId : '',

@@ -102,32 +102,101 @@ const int _kMaxDeltaKeys = 100;
 class InboxStateNotifier extends AsyncNotifier<InboxState> {
   final List<String> _deltaKeyOrder = [];
 
-  /// Cached current user ID, set in [build] from [authStateProvider].
-  /// Available to all helpers without needing async access to [ref].
   String _currentUserId = '';
+  int _generation = 0;
+
+  bool _isCurrentSession(String userId, int generation) {
+    return userId.isNotEmpty &&
+        _currentUserId == userId &&
+        _generation == generation;
+  }
 
   @override
   Future<InboxState> build() async {
-    // Cache the current user ID so helpers have access without async ref reads.
-    _currentUserId =
-        ref.read(authStateProvider).whenOrNull(data: (s) => s.user?.id) ?? '';
-    // Show empty state immediately; load in background (no full-screen loader).
+    ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
+      final nextAuth = next.whenOrNull(data: (value) => value);
+      if (nextAuth == null) return;
+
+      final previousAuth = previous?.whenOrNull(data: (value) => value);
+      var previousUserId = '';
+      if (previousAuth != null &&
+          previousAuth.status == AuthStatus.authenticated) {
+        previousUserId = previousAuth.user?.id.trim() ?? '';
+      }
+      final nextUserId = nextAuth.status == AuthStatus.authenticated
+          ? nextAuth.user?.id.trim() ?? ''
+          : '';
+
+      if (nextUserId.isEmpty) {
+        reset();
+        return;
+      }
+
+      if (previousUserId != nextUserId ||
+          previousAuth == null ||
+          previousAuth.status != AuthStatus.authenticated) {
+        unawaited(_bootstrapForUser(nextUserId));
+      }
+    });
+
     state = const AsyncValue.data(InboxState());
-    final restored = await InboxCachePreferences.load();
-    if (restored != null && restored.isNotEmpty) {
-      state = AsyncValue.data(InboxState(restoredSnapshot: restored));
+
+    final initialAuth = await ref.read(authStateProvider.future);
+    final initialUserId = initialAuth.status == AuthStatus.authenticated
+        ? initialAuth.user?.id.trim() ?? ''
+        : '';
+    if (initialUserId.isEmpty) {
+      return const InboxState();
     }
-    await _loadBase();
+
+    await _bootstrapForUser(initialUserId);
     return state.whenOrNull(data: (v) => v) ?? const InboxState();
   }
 
+  void reset() {
+    _generation++;
+    _deltaKeyOrder.clear();
+    _currentUserId = '';
+    state = const AsyncValue.data(InboxState());
+  }
+
+  Future<void> _bootstrapForUser(String userId) async {
+    final normalizedUserId = userId.trim();
+    if (normalizedUserId.isEmpty) {
+      reset();
+      return;
+    }
+
+    final generation = ++_generation;
+    _deltaKeyOrder.clear();
+    _currentUserId = normalizedUserId;
+    state = const AsyncValue.data(InboxState());
+
+    final restored = await InboxCachePreferences.load(userId: normalizedUserId);
+    if (!_isCurrentSession(normalizedUserId, generation)) {
+      return;
+    }
+    if (restored != null && restored.isNotEmpty) {
+      state = AsyncValue.data(InboxState(restoredSnapshot: restored));
+    }
+
+    await _loadBase(userId: normalizedUserId, generation: generation);
+  }
+
   /// Loads base data from API. Does not set loading() so list stays visible (stale-while-revalidate).
-  Future<void> _loadBase() async {
+  Future<void> _loadBase({String? userId, int? generation}) async {
+    final normalizedUserId = (userId ?? _currentUserId).trim();
+    final currentGeneration = generation ?? _generation;
+    if (normalizedUserId.isEmpty) return;
+
     final repo = ref.read(chatRepositoryProvider);
     final results = await Future.wait<Object>([
       repo.getConversations(page: 1, pageSize: 50),
       repo.getUnreadCounts(),
     ]);
+    if (!_isCurrentSession(normalizedUserId, currentGeneration)) {
+      return;
+    }
     final convResult = results[0] as ChatResult<GetConversationsResponse>;
     final unreadResult = results[1] as ChatResult<GetUnreadCountsResponse>;
     if (!convResult.isSuccess || convResult.data == null) {
@@ -151,11 +220,22 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         optimisticClearedUnreadIds: const {},
       ),
     );
-    _persistInbox(state.whenOrNull(data: (v) => v));
+    if (_isCurrentSession(normalizedUserId, currentGeneration)) {
+      _persistInbox(
+        state.whenOrNull(data: (value) => value),
+        userId: normalizedUserId,
+      );
+    }
   }
 
   /// Refreshes base data from API. Keeps current list visible (no loading() clear); sets isRefreshing for subtle indicator.
   Future<void> refresh() async {
+    final normalizedUserId = _currentUserId.trim();
+    if (normalizedUserId.isEmpty) {
+      reset();
+      return;
+    }
+    final currentGeneration = _generation;
     final current = state.whenOrNull(data: (v) => v);
     if (current == null) return;
     state = AsyncValue.data(current.copyWith(isRefreshing: true));
@@ -164,6 +244,9 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       repo.getConversations(page: 1, pageSize: 50),
       repo.getUnreadCounts(),
     ]);
+    if (!_isCurrentSession(normalizedUserId, currentGeneration)) {
+      return;
+    }
     final convResult = results[0] as ChatResult<GetConversationsResponse>;
     final unreadResult = results[1] as ChatResult<GetUnreadCountsResponse>;
     if (!convResult.isSuccess || convResult.data == null) {
@@ -188,18 +271,27 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         optimisticClearedUnreadIds: const {},
       ),
     );
-    _persistInbox(state.whenOrNull(data: (v) => v));
+    if (_isCurrentSession(normalizedUserId, currentGeneration)) {
+      _persistInbox(
+        state.whenOrNull(data: (value) => value),
+        userId: normalizedUserId,
+      );
+    }
   }
 
-  void _persistInbox(InboxState? s) {
+  void _persistInbox(InboxState? s, {String? userId}) {
+    final normalizedUserId = (userId ?? _currentUserId).trim();
     if (s == null ||
+        normalizedUserId.isEmpty ||
         s.baseConversations == null ||
         s.baseConversations!.isEmpty) {
       return;
     }
     final items = _stateToListItems(s);
     if (items.isNotEmpty) {
-      InboxCachePreferences.save(items);
+      unawaited(
+        InboxCachePreferences.save(userId: normalizedUserId, items: items),
+      );
     }
   }
 
@@ -273,6 +365,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     required bool isFromMe,
     String senderId = '',
   }) {
+    if (_currentUserId.trim().isEmpty) return;
     final current = state.whenOrNull(data: (v) => v);
     if (current == null) return;
 
@@ -283,12 +376,13 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     );
 
     if (!inBase && !inStream && !isFromMe && senderId.isNotEmpty) {
-      _fetchAndAddStreamConversation(
-        current: current,
-        conversationId: conversationId,
-        senderId: senderId,
-        content: content,
-        createdAt: createdAt,
+      unawaited(
+        _fetchAndAddStreamConversation(
+          conversationId: conversationId,
+          senderId: senderId,
+          content: content,
+          createdAt: createdAt,
+        ),
       );
       return;
     }
@@ -308,14 +402,25 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   }
 
   Future<void> _fetchAndAddStreamConversation({
-    required InboxState current,
     required String conversationId,
     required String senderId,
     required String content,
     required int createdAt,
   }) async {
+    final normalizedUserId = _currentUserId.trim();
+    final currentGeneration = _generation;
+    if (!_isCurrentSession(normalizedUserId, currentGeneration)) {
+      return;
+    }
+
     final repo = ref.read(chatRepositoryProvider);
     final result = await repo.getConversation(conversationId);
+    if (!_isCurrentSession(normalizedUserId, currentGeneration)) {
+      return;
+    }
+
+    final current = state.whenOrNull(data: (value) => value);
+    if (current == null) return;
     final conv = result.data?.conversation;
     if (!result.isSuccess || conv == null) {
       _applyDeltasOnly(
@@ -427,8 +532,10 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         if (p.userId == senderId) return chatUserDisplayNameFromParticipant(p);
       }
       // Fall back to the other participant (non-self).
-      final other =
-          otherParticipantForDirectChat(_currentUserId, conv.participants);
+      final other = otherParticipantForDirectChat(
+        _currentUserId,
+        conv.participants,
+      );
       if (other != null) return chatUserDisplayNameFromParticipant(other);
     }
     // Search all base conversations for sender.

@@ -486,15 +486,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       final id = m.id;
       if (id == null || id.isEmpty) continue;
       if (m.readByMe) continue;
-      next[i] = ChatMessage(
-        id: m.id,
-        text: m.text,
-        isMe: m.isMe,
-        time: m.time,
-        type: m.type,
-        data: m.data,
-        readByMe: true,
-      );
+      next[i] = m.copyWith(readByMe: true);
       changed = true;
     }
     if (!changed) return false;

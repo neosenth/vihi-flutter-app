@@ -72,6 +72,7 @@ dependencies:
   iconsax_flutter: 1.0.1
   file_picker: ^10.3.10
   geolocator: ^14.0.2
+  geocoding: ^4.0.0
   connectivity_plus: ^7.0.0
   google_maps_flutter: ^2.14.0
   http: ^1.6.0

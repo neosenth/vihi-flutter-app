@@ -25,12 +25,14 @@ class MediaPreviewScreen extends StatefulWidget {
   final List<XFile> files;
   final bool isDocument;
   final MediaPreviewSource source;
+  final MediaFlow mediaFlow;
 
   const MediaPreviewScreen({
     super.key,
     required this.files,
     this.isDocument = false,
     this.source = MediaPreviewSource.gallery,
+    this.mediaFlow = MediaFlow.chat,
   });
 
   @override
@@ -1024,40 +1026,38 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                                             ),
                                           ),
                                         ),
-                                        Expanded(
-                                          child: TextField(
-                                            controller: _captionControllers
-                                                .putIfAbsent(
-                                                  _currentIndex,
-                                                  () => TextEditingController(),
-                                                ),
-                                            onChanged: (value) {
-                                              // Force rebuild to keep text in sync if needed,
-                                              // mostly handled by controller but good for safety
-                                            },
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 16,
-                                            ),
-                                            decoration: const InputDecoration(
-                                              hintText: 'Add a caption...',
-                                              hintStyle: TextStyle(
-                                                color: Colors.white54,
-                                                fontSize: 15,
+                                        if (widget.mediaFlow == MediaFlow.chat)
+                                          Expanded(
+                                            child: TextField(
+                                              controller: _captionControllers
+                                                  .putIfAbsent(
+                                                    _currentIndex,
+                                                    () =>
+                                                        TextEditingController(),
+                                                  ),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16,
                                               ),
-                                              border: InputBorder.none,
-                                              enabledBorder: InputBorder.none,
-                                              focusedBorder: InputBorder.none,
-                                              errorBorder: InputBorder.none,
-                                              focusedErrorBorder:
-                                                  InputBorder.none,
-                                              isDense: true,
-                                              contentPadding: EdgeInsets.only(
-                                                right: 16,
+                                              decoration: const InputDecoration(
+                                                hintText: 'Add a caption...',
+                                                hintStyle: TextStyle(
+                                                  color: Colors.white54,
+                                                  fontSize: 15,
+                                                ),
+                                                border: InputBorder.none,
+                                                enabledBorder: InputBorder.none,
+                                                focusedBorder: InputBorder.none,
+                                                errorBorder: InputBorder.none,
+                                                focusedErrorBorder:
+                                                    InputBorder.none,
+                                                isDense: true,
+                                                contentPadding: EdgeInsets.only(
+                                                  right: 16,
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -1374,10 +1374,17 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       case MediaPreviewSource.gallery:
         final result = await MediaPickerBottomSheet.show(
           context,
-          config: MediaPickerConfig.chat(
-            skipPreview: true,
-            initialSelectedPaths: _files.map((f) => f.path).toList(),
-          ),
+          config: widget.mediaFlow == MediaFlow.chat
+              ? MediaPickerConfig.chat(
+                  skipPreview: true,
+                  initialSelectedPaths: _files.map((f) => f.path).toList(),
+                )
+              : MediaPickerConfig(
+                  flow: widget.mediaFlow,
+                  maxSelection: 30,
+                  skipPreview: true,
+                  initialSelectedPaths: _files.map((f) => f.path).toList(),
+                ),
         );
         if (result != null && result.files.isNotEmpty) {
           newPicked = result.files;
@@ -1390,6 +1397,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           extra: {
             'isAddingMore': true,
             'initialSelectedPaths': _files.map((f) => f.path).toList(),
+            'mediaFlow': widget.mediaFlow,
           },
         );
         if (result != null && result is List) {
@@ -1556,11 +1564,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       final task = await queue.enqueueProcessing(
         tag: 'chat_export',
         execute: (onProgress) async {
-          final renderedPath =
-              await pve.ProVideoEditor.instance.renderVideoToFile(
-            newPath,
-            exportModel,
-          );
+          final renderedPath = await pve.ProVideoEditor.instance
+              .renderVideoToFile(newPath, exportModel);
           final resultFile = File(renderedPath);
           if (!resultFile.existsSync() || await resultFile.length() == 0) {
             return ProcessingResult(error: 'Rendered file is missing or empty');

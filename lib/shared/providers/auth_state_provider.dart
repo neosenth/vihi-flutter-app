@@ -1,15 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
-import '../../core/cache/app_media_cache.dart';
-import '../../core/cache/sqlite_api_cache_service.dart';
-import '../../core/db/app_database.dart';
 import '../../core/network/api_client.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/storage/auth_storage.dart';
-import '../../core/storage/inbox_cache_preferences.dart';
-import '../../features/feed/data/feed_snapshot_cache.dart';
-import '../../features/video_player/core/platform_video_snapshot_cache.dart';
 
 /// Authentication state
 enum AuthStatus { initial, unauthenticated, authenticated, onboarding }
@@ -70,14 +67,13 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     final expiresAt = await _storage.getExpiresAt();
     final accessToken = await _storage.getAccessToken();
 
-    final accessExpired = accessToken == null ||
+    final accessExpired =
+        accessToken == null ||
         accessToken.isEmpty ||
         expiresAt == null ||
         expiresAt.isBefore(DateTime.now());
 
-    if (refreshToken != null &&
-        refreshToken.isNotEmpty &&
-        accessExpired) {
+    if (refreshToken != null && refreshToken.isNotEmpty && accessExpired) {
       final tokenRefreshService = ref.read(tokenRefreshServiceProvider);
       final refreshed = await tokenRefreshService.refreshToken();
       if (!refreshed) {
@@ -174,6 +170,8 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
         ),
       );
     }
+
+    unawaited(NotificationService().requestPermissionAndRefreshToken());
   }
 
   Future<void> updateUserProfile({
@@ -207,21 +205,8 @@ class AuthStateNotifier extends AsyncNotifier<AuthState> {
     );
   }
 
-  Future<void> logout() async {
-    debugPrint('DEBUG: AuthStateNotifier.logout called');
-    final userId = state.value?.user?.id;
-    if (userId != null && userId.isNotEmpty) {
-      await ref.read(sqliteApiCacheServiceProvider).clearForUser(userId);
-    } else {
-      await ref.read(sqliteApiCacheServiceProvider).clearAll();
-    }
-    await _storage.clearAll();
-    await appDatabaseSingleton.featureCacheDao.clearAll();
-    await InboxCachePreferences.clear();
-    await AppMediaCacheManager.instance.emptyCache();
-    await clearHlsCache();
-    await FeedSnapshotCache.clearPersisted();
-    await PlatformVideoSnapshotCache.clearPersisted();
+  void setUnauthenticated() {
+    debugPrint('DEBUG: AuthStateNotifier.setUnauthenticated called');
     state = const AsyncValue.data(
       AuthState(status: AuthStatus.unauthenticated),
     );

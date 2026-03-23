@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../l10n/app_localizations.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
+import '../providers/post_location_capture_provider.dart';
 import '../widgets/select_album_bottom_sheet.dart';
 
 class AddPostScreen extends StatefulWidget {
@@ -70,6 +73,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
     _scrollController.addListener(_onScroll);
     _loadInitialSelected();
     _fetchPathsAndInitialAssets();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(postLocationCaptureProvider.notifier).ensureSession(),
+      );
+    });
   }
 
   Future<void> _loadInitialSelected() async {
@@ -654,10 +666,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
         await context.push(
           AppRoutes.editPost,
-          extra: PostEditorRouteArgs(
-            asset: asset,
-            flowKind: widget.flowKind,
-          ),
+          extra: PostEditorRouteArgs(asset: asset, flowKind: widget.flowKind),
         );
       },
       child: Container(

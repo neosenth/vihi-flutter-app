@@ -15,4 +15,13 @@ class AppConfigChannel {
       return false;
     }
   }
+
+  static Future<String> getMapsApiKey() async {
+    try {
+      final value = await _channel.invokeMethod<String>('getMapsApiKey');
+      return value?.trim() ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 }

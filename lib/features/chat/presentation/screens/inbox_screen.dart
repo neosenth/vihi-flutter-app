@@ -10,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
@@ -258,14 +259,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           ),
           onPressed: () => context.pop(),
         ),
-        bottom: isRefreshing
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(3),
-                child: LinearProgressIndicator(
-                  backgroundColor: Colors.transparent,
-                ),
-              )
-            : null,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -377,10 +370,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                       'userName': msg['name'],
                                       'userAvatar': msg['avatarUrl'],
                                       'conversationId': ?conversationId,
-                                      'otherUserId':
-                                          otherUserId.isNotEmpty
-                                              ? otherUserId
-                                              : null,
+                                      'otherUserId': otherUserId.isNotEmpty
+                                          ? otherUserId
+                                          : null,
                                       if (shareVideoId != null &&
                                           shareVideoId.isNotEmpty)
                                         'shareVideoId': shareVideoId,
@@ -403,7 +395,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       ),
     );
   }
-
 }
 
 /// Top-level helper so both [_InboxScreenState] and [_InboxMessageItem] can call
@@ -422,192 +413,190 @@ Widget _buildInboxMessageItem(
   String? shareVideoId,
   VoidCallback? onTap,
 }) {
-    final hasUnread = unreadCount > 0;
-    return GestureDetector(
-      onTap:
-          onTap ??
-          () {
-            final shareVideoId = GoRouterState.of(
-              context,
-            ).uri.queryParameters['shareVideoId'];
-            context.push(
-              AppRoutes.chat,
-              extra: {
-                'userName': name,
-                'userAvatar': avatarUrl,
-                'conversationId': ?conversationId,
-                'otherUserId': ?otherUserId,
-                if (shareVideoId != null && shareVideoId.isNotEmpty)
-                  'shareVideoId': shareVideoId,
-              },
-            );
-          },
-      child: Container(
-        color: hasUnread
-            ? AppColors.primary.withValues(alpha: 0.06)
-            : (isActive
-                  ? AppColors.primary.withValues(alpha: 0.08)
-                  : Colors.transparent),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              // Active Indicator Bar
-              if (isActive)
-                Container(width: 4, color: AppColors.primary)
-              else
-                const SizedBox(width: 4),
+  final hasUnread = unreadCount > 0;
+  return VihiPressable(
+    onTap:
+        onTap ??
+        () {
+          final shareVideoId = GoRouterState.of(
+            context,
+          ).uri.queryParameters['shareVideoId'];
+          context.push(
+            AppRoutes.chat,
+            extra: {
+              'userName': name,
+              'userAvatar': avatarUrl,
+              'conversationId': ?conversationId,
+              'otherUserId': ?otherUserId,
+              if (shareVideoId != null && shareVideoId.isNotEmpty)
+                'shareVideoId': shareVideoId,
+            },
+          );
+        },
+    decoration: BoxDecoration(
+      color: hasUnread
+          ? AppColors.primary.withValues(alpha: 0.06)
+          : (isActive
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : Colors.transparent),
+    ),
+    child: IntrinsicHeight(
+      child: Row(
+        children: [
+          // Active Indicator Bar
+          if (isActive)
+            Container(width: 4, color: AppColors.primary)
+          else
+            const SizedBox(width: 4),
 
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: Row(
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md,
+              ),
+              child: Row(
+                children: [
+                  // Avatar with Online Status
+                  Stack(
                     children: [
-                      // Avatar with Online Status
-                      Stack(
-                        children: [
-                          avatarUrl.isNotEmpty
-                              ? CircleAvatar(
-                                  radius: 28,
-                                  backgroundImage: VihiImage.provider(avatarUrl),
-                                )
-                              : CircleAvatar(
-                                  radius: 28,
-                                  backgroundColor: AppColors.divider,
-                                  child: Text(
-                                    name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                          if (isOnline)
-                            Positioned(
-                              right: 2,
-                              bottom: 2,
-                              child: Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: AppColors.success,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.surface,
-                                    width: 2,
-                                  ),
+                      avatarUrl.isNotEmpty
+                          ? CircleAvatar(
+                              radius: 28,
+                              backgroundImage: VihiImage.provider(avatarUrl),
+                            )
+                          : CircleAvatar(
+                              radius: 28,
+                              backgroundColor: AppColors.divider,
+                              child: Text(
+                                name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                style: const TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      // Text Content
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      if (isOnline)
+                        Positioned(
+                          right: 2,
+                          bottom: 2,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: AppColors.success,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.surface,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  // Text Content
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                  time,
+                                  style: TextStyle(
+                                    color: (isActive || hasUnread)
+                                        ? AppColors.primary
+                                        : AppColors.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: (isActive || hasUnread)
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                                   ),
                                 ),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      time,
-                                      style: TextStyle(
-                                        color: (isActive || hasUnread)
-                                            ? AppColors.primary
-                                            : AppColors.textSecondary,
-                                        fontSize: 12,
-                                        fontWeight: (isActive || hasUnread)
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
+                                if (hasUnread) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 20,
+                                      minHeight: 20,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      unreadCount > 99
+                                          ? '99+'
+                                          : unreadCount.toString(),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    if (hasUnread) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 2,
-                                        ),
-                                        constraints: const BoxConstraints(
-                                          minWidth: 20,
-                                          minHeight: 20,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary,
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          unreadCount > 99
-                                              ? '99+'
-                                              : unreadCount.toString(),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ] else if (isActive) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.primary,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
+                                  ),
+                                ] else if (isActive) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              message,
-                              style: TextStyle(
-                                color: (isActive || hasUnread)
-                                    ? AppColors.textPrimary
-                                    : AppColors.textSecondary,
-                                fontWeight: (isActive || hasUnread)
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
-                                fontSize: 14,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          message,
+                          style: TextStyle(
+                            color: (isActive || hasUnread)
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                            fontWeight: (isActive || hasUnread)
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
 /// A single inbox row that reactively shows/hides the online presence dot
 /// by watching [presenceForUserProvider] for the peer's userId.

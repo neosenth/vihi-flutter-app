@@ -72,6 +72,8 @@ import '../../features/create_post/presentation/screens/post_location_picker_scr
 import '../../features/create_post/presentation/screens/video_preview_screen.dart';
 import '../../features/create_post/domain/entities/create_post_flow.dart';
 import '../../features/create_post/domain/entities/post_metadata.dart';
+import '../../shared/widgets/location/shared_location_picker_types.dart';
+import '../../shared/widgets/media_picker/media_picker_config.dart';
 
 import '../../l10n/app_localizations.dart';
 
@@ -826,11 +828,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.chatLocationPicker,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const ChatLocationPickerScreen(),
-        ),
+        pageBuilder: (context, state) {
+          final args = state.extra is SharedLocationPickerArgs
+              ? (state.extra as SharedLocationPickerArgs).forMode(
+                  SharedLocationPickerMode.chat,
+                )
+              : const SharedLocationPickerArgs.chat();
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ChatLocationPickerScreen(args: args),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.camera,
@@ -843,6 +852,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               const [];
           final fromMediaPicker = extra?['fromMediaPicker'] as bool? ?? false;
           final pickerRequestType = extra?['pickerRequestType'] as RequestType?;
+          final mediaFlow = extra?['mediaFlow'] as MediaFlow? ?? MediaFlow.chat;
           return buildSlideTransition(
             context: context,
             state: state,
@@ -850,6 +860,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               isAddingMore: isAddingMore,
               initialSelectedPaths: initialSelectedPaths,
               showGalleryShortcut: !fromMediaPicker,
+              mediaFlow: mediaFlow,
               pickerRequestType: pickerRequestType,
             ),
           );
@@ -865,6 +876,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final source =
               extra?['source'] as MediaPreviewSource? ??
               MediaPreviewSource.gallery;
+          final mediaFlow = extra?['mediaFlow'] as MediaFlow? ?? MediaFlow.chat;
           return buildSlideTransition(
             context: context,
             state: state,
@@ -872,6 +884,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               files: files,
               isDocument: isDocument,
               source: source,
+              mediaFlow: mediaFlow,
             ),
           );
         },
@@ -1141,11 +1154,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.postLocationPicker,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const PostLocationPickerScreen(),
-        ),
+        pageBuilder: (context, state) {
+          final args = state.extra is SharedLocationPickerArgs
+              ? (state.extra as SharedLocationPickerArgs).forMode(
+                  SharedLocationPickerMode.post,
+                )
+              : const SharedLocationPickerArgs.post();
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: PostLocationPickerScreen(args: args),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.newJobPost,

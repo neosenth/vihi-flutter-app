@@ -14,11 +14,11 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/services/openstreetmap_service.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../providers/video_post_provider.dart';
@@ -29,8 +29,10 @@ import '../../domain/entities/create_post_flow.dart';
 import '../../domain/entities/post_location.dart';
 import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
+import '../providers/post_location_capture_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
 import '../widgets/post_input_widgets.dart';
+import '../widgets/post_location_confirmation_sheet.dart';
 import '../widgets/urgency_selection_widgets.dart';
 import '../../../search/data/repositories/search_repository.dart';
 import '../../../search/domain/entities/hashtag_search_result.dart';
@@ -112,8 +114,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   // Job post fields
   String _selectedUrgency = ''; // 'urgent', 'high_priority', or 'custom'
   bool _allowPop = false;
-  bool _autoLocationAttempted = false;
-  bool _locationPromptShown = false;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
   final Set<String> _editedFields = <String>{};
@@ -254,7 +254,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             longitude: v.location.longitude,
             placeId: v.location.placeId,
           );
-          _locationController.text = v.location.placeName;
+          _locationController.text = _selectedLocation!.displayLabel;
         }
         if (_tagsController.text.isEmpty && v.hashtags.isNotEmpty) {
           _tagsController.text = v.hashtags.join(', ');
@@ -268,12 +268,26 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       }
       if (draft.location != null) {
         _selectedLocation = draft.location;
-        _locationController.text = draft.location!.placeName;
+        _locationController.text = draft.location!.displayLabel;
       } else if (_locationController.text.isEmpty &&
           draft.locationText.isNotEmpty) {
         _locationController.text = draft.locationText;
       }
-      unawaited(_autoSelectCurrentLocationIfNeeded());
+      if (widget.video == null) {
+        final captureState = ref.read(postLocationCaptureProvider);
+        if (draft.location?.source == PostLocationSource.manualPick &&
+            !captureState.hasManualOverride) {
+          ref
+              .read(postLocationCaptureProvider.notifier)
+              .setManualLocation(draft.location!);
+        } else if (captureState.location != null) {
+          _applyLocationFromCaptureState(captureState.location!);
+        } else {
+          unawaited(
+            ref.read(postLocationCaptureProvider.notifier).ensureSession(),
+          );
+        }
+      }
       _startFinalExportIfNeeded(draft);
     });
   }
@@ -702,116 +716,153 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   Future<void> _pickLocation() async {
     if (ref.read(videoPostProvider).isUploading) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    final picked = await context.push<PostLocation>(
+    final captureState = ref.read(postLocationCaptureProvider);
+    final picked = await context.push<SharedLocationPickerResult>(
       AppRoutes.postLocationPicker,
+      extra: SharedLocationPickerArgs.post(
+        initialSelection: _toPickerSeed(_selectedLocation),
+        initialCameraLocation: _toPickerSeed(captureState.location),
+      ),
     );
     if (picked == null) return;
+    ref
+        .read(postLocationCaptureProvider.notifier)
+        .setManualLocation(_toPostLocation(picked));
+  }
+
+  void _applyLocationFromCaptureState(PostLocation location) {
+    final displayName = location.displayLabel.trim();
     if (!mounted) return;
     setState(() {
-      _selectedLocation = picked;
-      _locationController.text = picked.placeName;
+      _selectedLocation = location;
+      _locationController.text = displayName;
     });
-    ref.read(createPostDraftProvider.notifier).setLocation(picked);
   }
 
-  Future<void> _autoSelectCurrentLocationIfNeeded() async {
-    if (_autoLocationAttempted || _selectedLocation != null) return;
-    _autoLocationAttempted = true;
-    try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        _showLocationPromptBanner(
-          'Turn on location to auto-fill your current address.',
-          openLocationSettings: true,
-        );
-        return;
-      }
-
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _showLocationPromptBanner(
-          'Enable location permission to auto-fill your current address.',
-        );
-        return;
-      }
-
-      final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-        ),
-      );
-      final reverse = await _reverseGeocode(pos.latitude, pos.longitude);
-      if (!mounted || _selectedLocation != null) return;
-
-      final address =
-          (reverse?['formatted_address'] ?? reverse?['display_name'])
-              ?.toString()
-              .trim();
-      final placeId = reverse?['place_id']?.trim();
-      final fallbackName =
-          '${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)}';
-      final autoLocation = PostLocation(
-        placeName: (address != null && address.isNotEmpty)
-            ? address
-            : fallbackName,
-        latitude: pos.latitude,
-        longitude: pos.longitude,
-        placeId: (placeId != null && placeId.isNotEmpty) ? placeId : null,
-      );
-
-      setState(() {
-        _selectedLocation = autoLocation;
-        _locationController.text = autoLocation.placeName;
-      });
-      ref.read(createPostDraftProvider.notifier).setLocation(autoLocation);
-      if (_locationPromptShown) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      }
-    } catch (_) {
-      _showLocationPromptBanner(
-        'Could not fetch your location automatically. You can still add it manually.',
-      );
+  String _displayLocationText(PostLocationCaptureState captureState) {
+    if (widget.video != null && _selectedLocation != null) {
+      return _selectedLocation!.displayLabel;
     }
+    if (_locationController.text.trim().isNotEmpty) {
+      return _locationController.text.trim();
+    }
+    final autoLabel = captureState.location?.displayLabel.trim() ?? '';
+    if (autoLabel.isNotEmpty) {
+      return autoLabel;
+    }
+    if (captureState.started || captureState.isCapturing) {
+      return 'Locating your area…';
+    }
+    return 'Add Location';
   }
 
-  Future<Map<String, String>?> _reverseGeocode(double lat, double lng) async {
-    final result = await OpenStreetMapService.reverseGeocode(lat, lng);
-    if (result == null) return null;
-    return {
-      'formatted_address':
-          (result['formatted_address'] ?? result['display_name'] ?? '')
-              .toString(),
-      'place_id': (result['place_id'] ?? '').toString(),
-    };
+  String? _locationHelperText(PostLocationCaptureState captureState) {
+    if (widget.video != null) return null;
+    if (captureState.error != null && !captureState.hasLocation) {
+      return captureState.error;
+    }
+    if (captureState.isCapturing && !captureState.hasLocation) {
+      return 'Locating your area…';
+    }
+    if (captureState.location != null && captureState.needsConfirmation) {
+      if (captureState.location!.quality == PostLocationQuality.stale) {
+        return 'Detected area is a little old. You can keep it or refine it on the map.';
+      }
+      return 'Location may be broad. You can keep this area or refine it on the map.';
+    }
+    if (captureState.location != null && captureState.isReadyForAutomaticUse) {
+      return 'Using ${captureState.location!.displayLabel}';
+    }
+    return null;
   }
 
-  void _showLocationPromptBanner(
-    String message, {
-    bool openLocationSettings = false,
-  }) {
-    if (!mounted || _locationPromptShown) return;
-    _locationPromptShown = true;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
-          label: 'Settings',
-          onPressed: () async {
-            if (openLocationSettings) {
-              await Geolocator.openLocationSettings();
-            } else {
-              await Geolocator.openAppSettings();
-            }
-          },
+  bool _isApproximatePermission(PostLocationCaptureState captureState) {
+    return captureState.permissionAccuracyStatus ==
+        LocationAccuracyStatus.reduced;
+  }
+
+  Future<bool> _ensureLocationReadyForSubmission({
+    required String contextLabel,
+  }) async {
+    if (widget.video != null) {
+      return _selectedLocation != null;
+    }
+
+    final notifier = ref.read(postLocationCaptureProvider.notifier);
+    await notifier.refreshIfNeeded();
+    if (!mounted) return false;
+
+    final captureState = ref.read(postLocationCaptureProvider);
+    final location = captureState.location;
+    if (captureState.isReadyForAutomaticUse) {
+      _applyLocationFromCaptureState(location!);
+      return true;
+    }
+
+    if (location == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'We could not detect your area for $contextLabel. Please adjust it on the map.',
+          ),
         ),
-      ),
+      );
+      await _pickLocation();
+      final refreshedState = ref.read(postLocationCaptureProvider);
+      return refreshedState.location != null;
+    }
+
+    final decision = await PostLocationConfirmationSheet.show(
+      context,
+      locationLabel: location.displayLabel.isNotEmpty
+          ? location.displayLabel
+          : 'Detected area',
+      accuracyMeters: location.accuracyMeters,
+      isApproximatePermission: _isApproximatePermission(captureState),
+      title: location.quality == PostLocationQuality.stale
+          ? 'Detected area is a little old'
+          : 'Location may be broad',
+      message: location.quality == PostLocationQuality.stale
+          ? 'We found ${location.displayLabel}, but the location fix is a little old. You can keep it or refine it on the map.'
+          : null,
+    );
+    if (!mounted) return false;
+    if (decision == PostLocationConfirmationDecision.useDetectedArea) {
+      notifier.confirmCurrentLocation();
+      _applyLocationFromCaptureState(location);
+      return true;
+    }
+    if (decision == PostLocationConfirmationDecision.adjustOnMap) {
+      await _pickLocation();
+      final refreshedState = ref.read(postLocationCaptureProvider);
+      return refreshedState.location != null;
+    }
+    return false;
+  }
+
+  SharedLocationPickerSeed? _toPickerSeed(PostLocation? location) {
+    if (location == null) return null;
+    return SharedLocationPickerSeed(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      placeId: location.placeId,
+      localityLabel: location.localityLabel,
+      fullAddress: location.fullAddress,
+      displayLabel: location.displayLabel,
+    );
+  }
+
+  PostLocation _toPostLocation(SharedLocationPickerResult result) {
+    return PostLocation(
+      placeName: result.displayLabel,
+      latitude: result.latitude,
+      longitude: result.longitude,
+      placeId: result.placeId,
+      fullAddress: result.fullAddress,
+      localityLabel: result.localityLabel,
+      capturedAt: DateTime.now(),
+      source: PostLocationSource.manualPick,
+      quality: PostLocationQuality.goodEnough,
     );
   }
 
@@ -847,6 +898,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final isExporting = ref.watch(videoExportProvider).isExporting;
     final isDescriptionFirst = widget.isDescriptionFirstMode;
     final aiState = ref.watch(aiPostAnalysisProvider);
+    final captureState = widget.video == null
+        ? ref.watch(postLocationCaptureProvider)
+        : const PostLocationCaptureState();
 
     // When export completes in description-first step, show a frame from the
     // exported video so the thumbnail reflects the user's edits (trim, crop, filters).
@@ -887,6 +941,22 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         });
       }
     }
+
+    ref.listen<PostLocationCaptureState>(postLocationCaptureProvider, (
+      previous,
+      next,
+    ) {
+      if (!mounted || widget.video != null) return;
+      final location = next.location;
+      if (location == null) return;
+      final prevLocation = previous?.location;
+      final hasChanged =
+          prevLocation?.capturedAt != location.capturedAt ||
+          prevLocation?.source != location.source ||
+          prevLocation?.displayLabel != location.displayLabel;
+      if (!hasChanged && _selectedLocation != null) return;
+      _applyLocationFromCaptureState(location);
+    });
 
     return PopScope(
       canPop: _allowPop,
@@ -1571,22 +1641,56 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                _locationController.text.isEmpty
-                                    ? 'Add Location'
-                                    : _locationController.text,
+                                _displayLocationText(captureState),
                                 style: TextStyle(
                                   fontSize: 16,
-                                  color: _locationController.text.isEmpty
+                                  color:
+                                      _displayLocationText(captureState) ==
+                                          'Add Location'
                                       ? Colors.black54
                                       : Colors.black87,
                                 ),
                               ),
                             ),
-                            const Icon(Icons.chevron_right, color: Colors.grey),
+                            if (captureState.isCapturing &&
+                                !captureState.hasLocation)
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            else
+                              const Icon(
+                                Icons.chevron_right,
+                                color: Colors.grey,
+                              ),
                           ],
                         ),
                       ),
                     ),
+                    if (_locationHelperText(captureState) != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 8),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _locationHelperText(captureState)!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color:
+                                  captureState.error != null &&
+                                      !captureState.hasLocation
+                                  ? AppColors.error
+                                  : captureState.needsConfirmation
+                                  ? const Color(0xFF8A5A00)
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
 
                     if (widget.isTask) ...[
                       const SizedBox(height: 24),
@@ -1845,6 +1949,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     // IF EDITING EXISTING VIDEO: Skip export/file checks and call updateVideo
     if (widget.video != null) {
+      final ready = await _ensureLocationReadyForSubmission(
+        contextLabel: 'this post update',
+      );
+      if (!ready || !mounted) return;
       final repository = ref.read(videoRepositoryProvider);
       final result = await repository.updateVideo(
         widget.video!.id,
@@ -1853,7 +1961,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             : description,
         hashtags: allTags,
         mentions: _selectedMentions,
-        locationName: _selectedLocation?.placeName,
+        locationName: _selectedLocation?.displayLabel,
         latitude: _selectedLocation?.latitude,
         longitude: _selectedLocation?.longitude,
         placeId: _selectedLocation?.placeId,
@@ -1902,9 +2010,14 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
 
+    final ready = await _ensureLocationReadyForSubmission(
+      contextLabel: 'this post',
+    );
+    if (!ready || !mounted) return;
+
     final latitude = _selectedLocation?.latitude;
     final longitude = _selectedLocation?.longitude;
-    final locationName = _selectedLocation?.placeName;
+    final locationName = _selectedLocation?.displayLabel;
     final placeId = _selectedLocation?.placeId;
     if (latitude == null || longitude == null) {
       ScaffoldMessenger.of(context).showSnackBar(

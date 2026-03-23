@@ -6,10 +6,7 @@ class SafeUrl {
   SafeUrl._();
 
   /// Allowed host suffixes (host must equal or end with one of these, e.g. "neosenth.com" allows api.vihi.neosenth.com).
-  static const List<String> _allowedHostSuffixes = [
-    'neosenth.com',
-    'openstreetmap.org',
-  ];
+  static const List<String> _allowedHostSuffixes = ['neosenth.com'];
 
   /// Returns true if [url] is safe to use for network image/link: https and host in allowlist.
   static bool isSafeNetworkUrl(String? url) {

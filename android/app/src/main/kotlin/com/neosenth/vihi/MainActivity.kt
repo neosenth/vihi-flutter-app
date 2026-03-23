@@ -26,9 +26,17 @@ class MainActivity : FlutterActivity() {
               result.success(false)
             }
           }
+          "getMapsApiKey" -> {
+            try {
+              val ai = packageManager.getApplicationInfo(packageName, android.content.pm.PackageManager.GET_META_DATA)
+              val apiKey = ai.metaData?.getString("com.google.android.geo.API_KEY")?.trim().orEmpty()
+              result.success(apiKey)
+            } catch (e: Exception) {
+              result.success("")
+            }
+          }
           else -> result.notImplemented()
         }
       }
   }
 }
-

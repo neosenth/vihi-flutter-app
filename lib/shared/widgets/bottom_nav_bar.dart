@@ -11,6 +11,7 @@ import '../../features/alerts/presentation/providers/notification_providers.dart
 import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 import '../../l10n/app_localizations.dart';
+import 'vihi_pressable.dart';
 
 /// Per-tab icon pair: unselected uses _copy variant, selected uses non-copy.
 const List<({IconData unselected, IconData selected})> _navIconConfig = [
@@ -83,38 +84,36 @@ class BottomNavBar extends ConsumerWidget {
                 onTap: () =>
                     onTabTap != null ? _onTap(1) : context.go(AppRoutes.search),
               ),
-              Semantics(
-                label: l10n.addPost,
-                button: true,
-                child: GestureDetector(
-                  onTap: () {
-                    if (isPostInProgress) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Please wait for current post to finish.',
-                          ),
+              VihiPressable(
+                semanticLabel: l10n.addPost,
+                onTap: () {
+                  if (isPostInProgress) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Please wait for current post to finish.',
                         ),
-                      );
-                      return;
-                    }
-                    HapticFeedback.lightImpact();
-                    CreatePostDialog.show(context);
-                  },
-                  child: Container(
-                    width: 54,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.primary, width: 1.5),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Iconsax.add_copy,
-                        color: AppColors.primary,
-                        size: 24,
                       ),
+                    );
+                    return;
+                  }
+                  HapticFeedback.lightImpact();
+                  CreatePostDialog.show(context);
+                },
+                borderRadius: BorderRadius.circular(16),
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.primary, width: 1.5),
+                ),
+                child: const SizedBox(
+                  width: 54,
+                  height: 40,
+                  child: Center(
+                    child: Icon(
+                      Iconsax.add_copy,
+                      color: AppColors.primary,
+                      size: 24,
                     ),
                   ),
                 ),
@@ -176,75 +175,71 @@ class _BottomNavItem extends StatelessWidget {
         : AppColors.iconOnPrimary;
     final icon = isSelected ? iconSelected : iconUnselected;
     final targetColor = isSelected ? selectedColor : unselectedColor;
-    return Semantics(
-      label: label,
-      button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-          child: AnimatedScale(
-            scale: isSelected ? 1.1 : 1.0,
-            duration: AppAnimations.microInteraction,
-            curve: AppAnimations.dialogCurve,
-            child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(begin: unselectedColor, end: targetColor),
-              duration: AppAnimations.microInteraction,
-              curve: AppAnimations.dialogCurve,
-              builder: (context, color, child) {
-                final c = color ?? unselectedColor;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
+    return VihiPressable(
+      semanticLabel: label,
+      onTap: onTap,
+      tone: useLightStyle
+          ? VihiPressableTone.surface
+          : VihiPressableTone.inverse,
+      borderRadius: BorderRadius.circular(24),
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+      child: AnimatedScale(
+        scale: isSelected ? 1.1 : 1.0,
+        duration: AppAnimations.microInteraction,
+        curve: AppAnimations.dialogCurve,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(begin: unselectedColor, end: targetColor),
+          duration: AppAnimations.microInteraction,
+          curve: AppAnimations.dialogCurve,
+          builder: (context, color, child) {
+            final c = color ?? unselectedColor;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(icon, color: c, size: 26),
-                        if (badgeCount > 0)
-                          Positioned(
-                            top: -6,
-                            right: -10,
-                            child: Container(
-                              constraints: const BoxConstraints(
-                                minWidth: 16,
-                                minHeight: 16,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.error,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                badgeCount > 99 ? '99+' : '$badgeCount',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.caption.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                    Icon(icon, color: c, size: 26),
+                    if (badgeCount > 0)
+                      Positioned(
+                        top: -6,
+                        right: -10,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badgeCount > 99 ? '99+' : '$badgeCount',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.caption.copyWith(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      style: AppTypography.caption.copyWith(
-                        color: c,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
                   ],
-                );
-              },
-            ),
-          ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: AppTypography.caption.copyWith(
+                    color: c,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

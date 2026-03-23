@@ -3,17 +3,22 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
+import '../../domain/entities/post_location.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../providers/create_post_draft_provider.dart';
+import '../providers/post_location_capture_provider.dart';
 import '../providers/video_export_provider.dart';
+import '../widgets/post_location_confirmation_sheet.dart';
 
 /// Job-post only: shows export + AI analysis progress.
 ///
@@ -26,10 +31,7 @@ import '../providers/video_export_provider.dart';
 /// When AI analysis succeeds (or fails after retries), we navigate to the
 /// description screen. The 1080p export continues in background.
 class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
-  const ExportAndAnalysisProgressScreen({
-    super.key,
-    required this.args,
-  });
+  const ExportAndAnalysisProgressScreen({super.key, required this.args});
 
   final PostExportAndAnalysisRouteArgs args;
 
@@ -121,13 +123,19 @@ class _ExportAndAnalysisProgressScreenState
 
     unawaited(() async {
       try {
-        await BackgroundMediaQueue.instance
-            .acquireServerProcessingHold(phase: 'processing_with_ai');
+        await BackgroundMediaQueue.instance.acquireServerProcessingHold(
+          phase: 'processing_with_ai',
+        );
       } catch (e) {
         debugPrint(
           'ExportAndAnalysisProgressScreen: failed to acquire hold: $e',
         );
-        if (mounted) setState(() => _acquireError = 'Could not start. Please keep the app open and try again.');
+        if (mounted) {
+          setState(
+            () => _acquireError =
+                'Could not start. Please keep the app open and try again.',
+          );
+        }
         return;
       }
       if (!mounted) return;
@@ -181,15 +189,15 @@ class _ExportAndAnalysisProgressScreenState
       );
       return;
     }
-    final draft = ref.read(createPostDraftProvider);
-    final location = draft.location;
+    final location = await _ensureLocationReadyForAi();
+    if (location == null) return;
     _startedAiAnalysis = false;
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .retry(
           file: aiPreview,
-          latitude: location?.latitude,
-          longitude: location?.longitude,
+          latitude: location.latitude,
+          longitude: location.longitude,
         );
   }
 
@@ -214,16 +222,115 @@ class _ExportAndAnalysisProgressScreenState
     if (aiPreview == null || !aiPreview.existsSync()) return;
 
     _startedAiAnalysis = true;
-    final draft = ref.read(createPostDraftProvider);
-    final location = draft.location;
+    final location = await _ensureLocationReadyForAi();
+    if (location == null) {
+      _startedAiAnalysis = false;
+      return;
+    }
 
     await ref
         .read(aiPostAnalysisProvider.notifier)
         .startAnalysis(
           file: aiPreview,
-          latitude: location?.latitude,
-          longitude: location?.longitude,
+          latitude: location.latitude,
+          longitude: location.longitude,
         );
+  }
+
+  bool _isApproximatePermission(PostLocationCaptureState captureState) {
+    return captureState.permissionAccuracyStatus ==
+        LocationAccuracyStatus.reduced;
+  }
+
+  Future<PostLocation?> _ensureLocationReadyForAi() async {
+    final notifier = ref.read(postLocationCaptureProvider.notifier);
+    await notifier.refreshIfNeeded();
+    if (!mounted) return null;
+
+    final captureState = ref.read(postLocationCaptureProvider);
+    final location = captureState.location;
+    if (captureState.isReadyForAutomaticUse) {
+      return location;
+    }
+    if (location == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'We could not detect your area for AI analysis. Please adjust it on the map.',
+          ),
+        ),
+      );
+      final picked = await context.push<SharedLocationPickerResult>(
+        AppRoutes.postLocationPicker,
+        extra: SharedLocationPickerArgs.post(
+          initialSelection: _toPickerSeed(location),
+          initialCameraLocation: _toPickerSeed(captureState.location),
+        ),
+      );
+      if (picked == null) return null;
+      notifier.setManualLocation(_toPostLocation(picked));
+      return ref.read(postLocationCaptureProvider).location;
+    }
+
+    final decision = await PostLocationConfirmationSheet.show(
+      context,
+      isDismissible: false,
+      locationLabel: location.displayLabel.isNotEmpty
+          ? location.displayLabel
+          : 'Detected area',
+      accuracyMeters: location.accuracyMeters,
+      isApproximatePermission: _isApproximatePermission(captureState),
+      title: location.quality == PostLocationQuality.stale
+          ? 'Detected area is a little old'
+          : 'Location may be broad',
+      message: location.quality == PostLocationQuality.stale
+          ? 'We found ${location.displayLabel}, but the fix is a little old. You can keep it or refine it on the map before AI analysis.'
+          : 'We detected ${location.displayLabel}, but the location is still a little broad. You can keep this area or refine it on the map before AI analysis.',
+    );
+    if (!mounted) return null;
+    if (decision == PostLocationConfirmationDecision.useDetectedArea) {
+      notifier.confirmCurrentLocation();
+      return ref.read(postLocationCaptureProvider).location;
+    }
+    if (decision == PostLocationConfirmationDecision.adjustOnMap) {
+      final picked = await context.push<SharedLocationPickerResult>(
+        AppRoutes.postLocationPicker,
+        extra: SharedLocationPickerArgs.post(
+          initialSelection: _toPickerSeed(location),
+          initialCameraLocation: _toPickerSeed(location),
+        ),
+      );
+      if (picked == null) return null;
+      notifier.setManualLocation(_toPostLocation(picked));
+      return ref.read(postLocationCaptureProvider).location;
+    }
+    return null;
+  }
+
+  SharedLocationPickerSeed? _toPickerSeed(PostLocation? location) {
+    if (location == null) return null;
+    return SharedLocationPickerSeed(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      placeId: location.placeId,
+      localityLabel: location.localityLabel,
+      fullAddress: location.fullAddress,
+      displayLabel: location.displayLabel,
+    );
+  }
+
+  PostLocation _toPostLocation(SharedLocationPickerResult result) {
+    return PostLocation(
+      placeName: result.displayLabel,
+      latitude: result.latitude,
+      longitude: result.longitude,
+      placeId: result.placeId,
+      fullAddress: result.fullAddress,
+      localityLabel: result.localityLabel,
+      capturedAt: DateTime.now(),
+      source: PostLocationSource.manualPick,
+      quality: PostLocationQuality.goodEnough,
+    );
   }
 
   /// Best-effort cleanup of the AI preview file after upload.
@@ -258,7 +365,9 @@ class _ExportAndAnalysisProgressScreenState
     // Watch AI preview export completion -> kick off AI analysis.
     ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
       final wasExporting = prev?.aiPreviewExporting ?? true;
-      if (wasExporting && !next.aiPreviewExporting && next.aiPreviewFile != null) {
+      if (wasExporting &&
+          !next.aiPreviewExporting &&
+          next.aiPreviewFile != null) {
         unawaited(_startAiIfReady(next));
       }
     });
@@ -293,7 +402,9 @@ class _ExportAndAnalysisProgressScreenState
     final progressPercent = (progress * 100).toStringAsFixed(1);
 
     final hasError =
-        _acquireError != null || export.aiPreviewError != null || ai.error != null;
+        _acquireError != null ||
+        export.aiPreviewError != null ||
+        ai.error != null;
     final errorText = _acquireError ?? export.aiPreviewError ?? ai.error ?? '';
 
     return PopScope(
@@ -400,14 +511,17 @@ class _ExportAndAnalysisProgressScreenState
                       ],
                       Expanded(
                         child: OutlinedButton(
-                          onPressed:
-                              _acquireError != null ? _onClose : _continueManually,
+                          onPressed: _acquireError != null
+                              ? _onClose
+                              : _continueManually,
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Colors.white38),
                             foregroundColor: Colors.white70,
                           ),
                           child: Text(
-                            _acquireError != null ? 'Go back' : 'Continue Manual',
+                            _acquireError != null
+                                ? 'Go back'
+                                : 'Continue Manual',
                           ),
                         ),
                       ),
@@ -483,10 +597,7 @@ class _PhoneFrameWithArc extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.black,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white24,
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: Colors.white24, width: 1.5),
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(14.5),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class FileMessageBubble extends StatelessWidget {
@@ -19,8 +20,10 @@ class FileMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = message.data;
-    final String name = (data?['name'] as String?) ?? message.text ?? 'File';
-    final String size = (data?['size'] as String?) ?? '';
+    final metadata = message.mediaMetadata;
+    final String name = metadata?['original_filename'] ?? 'File';
+    final String size = _formatFileSize(metadata?['file_size']);
+    final caption = message.text?.trim() ?? '';
 
     final uploading = data?['uploading'] == true;
     final uploadProgress = data?['uploadProgress'] as double?;
@@ -28,16 +31,17 @@ class FileMessageBubble extends StatelessWidget {
     final uploadFailed = data?['uploadFailed'] == true;
     final showRetry = sendFailed || uploadFailed;
 
-    return GestureDetector(
+    return VihiPressable(
       onTap: showRetry ? null : onTap,
-      child: Container(
+      borderRadius: BorderRadius.circular(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: SizedBox(
         width: 250,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
         child: Stack(
           children: [
             Row(
@@ -75,6 +79,17 @@ class FileMessageBubble extends StatelessWidget {
                             fontSize: 12,
                           ),
                         ),
+                      if (caption.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          caption,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -100,10 +115,11 @@ class FileMessageBubble extends StatelessWidget {
                                   strokeWidth: 2.5,
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                    AppColors.primary,
+                                        AppColors.primary,
+                                      ),
+                                  backgroundColor: AppColors.primary.withValues(
+                                    alpha: 0.2,
                                   ),
-                                  backgroundColor:
-                                      AppColors.primary.withValues(alpha: 0.2),
                                 ),
                                 Text(
                                   '${(uploadProgress * 100).toInt()}',
@@ -147,5 +163,19 @@ class FileMessageBubble extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _formatFileSize(String? rawBytes) {
+    final bytes = int.tryParse(rawBytes ?? '');
+    if (bytes == null || bytes <= 0) return '';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    double value = bytes.toDouble();
+    var unitIndex = 0;
+    while (value >= 1024 && unitIndex < units.length - 1) {
+      value /= 1024;
+      unitIndex++;
+    }
+    final decimals = value >= 10 || unitIndex == 0 ? 0 : 1;
+    return '${value.toStringAsFixed(decimals)} ${units[unitIndex]}';
   }
 }

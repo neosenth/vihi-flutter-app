@@ -54,6 +54,7 @@ import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
@@ -157,7 +158,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   double _initialAlignment = 1.0;
 
   static const int _kHeaderItems = 1; // top loading/spacer row
-  static const int _kFooterItems = 1; // trailing anchor so auto-scroll targets list end, not message top
+  static const int _kFooterItems =
+      1; // trailing anchor so auto-scroll targets list end, not message top
 
   int? _firstUnreadIndex() {
     for (int i = 0; i < _msg.length; i++) {
@@ -360,9 +362,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void dispose() {
     _openChatNotifier?.clear();
-    _itemPositionsListener.itemPositions.removeListener(
-      _handleViewportChange,
-    );
+    _itemPositionsListener.itemPositions.removeListener(_handleViewportChange);
     _markReadDebounce?.cancel();
     _textController.dispose();
     super.dispose();
@@ -633,17 +633,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           messageType: _toProtoMessageType(msg.type),
           mediaUrl: path,
           mediaThumbnailUrl: msg.data?['thumbnail'] as String?,
+          mediaMetadata: msg.mediaMetadata,
         )
         .then((result) {
           if (!mounted || idx >= _msg.length) return;
           if (result.isSuccess) {
             final existing = _msg[idx];
-            final updated = ChatMessage(
-              id: existing.id,
-              text: existing.text,
-              isMe: true,
-              time: existing.time,
-              type: existing.type,
+            final updated = existing.copyWith(
               data:
                   (existing.data != null
                         ? Map<String, dynamic>.from(existing.data!)
@@ -967,6 +963,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return '$base$ext';
   }
 
+  static Map<String, String> _buildChatMediaMetadata({
+    required String originalFilename,
+    required String contentType,
+    required int fileSize,
+  }) {
+    return {
+      'original_filename': originalFilename,
+      'content_type': contentType,
+      'file_size': fileSize.toString(),
+    };
+  }
+
   /// Gallery: open gallery only for photos and videos; add optimistic bubble with loader, then upload.
   Future<void> _handleGallery() async {
     debugPrint('[ChatScreen] _handleGallery called');
@@ -976,9 +984,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     List<XFile> assets = [];
-    String caption = '';
     List<String>? captions;
     Map<int, String>? videoThumbnails;
+    var isHd = false;
 
     try {
       setState(() {
@@ -992,7 +1000,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           onNavigateToPreview: (files) async {
             final r = await context.push(
               AppRoutes.mediaPreview,
-              extra: {'files': files, 'source': MediaPreviewSource.gallery},
+              extra: {
+                'files': files,
+                'source': MediaPreviewSource.gallery,
+                'mediaFlow': MediaFlow.chat,
+              },
             );
             if (r == null || r is! Map) return null;
             final resultFiles = (r['files'] as List?)?.cast<XFile>() ?? [];
@@ -1000,7 +1012,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             final resultThumbs = r['videoThumbnails'] as Map<int, String>?;
             return MediaPickerPreviewResult(
               files: resultFiles,
-              caption: r['caption'] as String? ?? '',
               captions: resultCaptions,
               videoThumbnails: resultThumbs,
             );
@@ -1015,9 +1026,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
 
       assets = result.files;
-      caption = result.caption;
       captions = result.captions;
       videoThumbnails = result.videoThumbnails;
+      isHd = result.isHd;
     } catch (e, stack) {
       debugPrint('[ChatScreen] Error showing gallery picker: $e\n$stack');
       if (mounted) {
@@ -1028,31 +1039,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
 
-    // If we have distinct captions for items, stick to item-based sending.
-    final usePerItemCaptions =
-        captions != null && captions.length == assets.length;
-
-    // Send global caption only if NOT using per-item captions and it's not empty
-    if (!usePerItemCaptions && caption.trim().isNotEmpty) {
-      _sendMessage(caption.trim());
-    }
-
     for (int i = 0; i < assets.length; i++) {
       if (!mounted) break;
       final xFile = assets[i];
       final path = xFile.path;
       if (path.isEmpty) continue;
       final file = File(path);
-      final pathExt = path.toLowerCase();
-      final isVideo =
-          pathExt.endsWith('.mp4') ||
-          pathExt.endsWith('.mov') ||
-          pathExt.endsWith('.avi');
-
-      final mimeType = isVideo ? 'video/mp4' : 'image/jpeg';
-      final ext = isVideo ? '.mp4' : '.jpg';
-      final name =
-          '${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}_$i$ext';
+      final sniffed = await ChatFileSniffer.sniff(
+        filePath: path,
+        filename: xFile.name,
+      );
+      if (sniffed.kind != SniffedFileKind.image &&
+          sniffed.kind != SniffedFileKind.video) {
+        continue;
+      }
+      final isVideo = sniffed.kind == SniffedFileKind.video;
+      final mimeType = sniffed.contentType;
+      final fallbackName =
+          '${isVideo ? 'media_video' : 'media_image'}_${DateTime.now().millisecondsSinceEpoch}_$i';
+      final uploadFilename = _normalizeFilenameExtension(
+        xFile.name.isNotEmpty ? xFile.name : fallbackName,
+        mimeType,
+      );
+      final mediaMetadata = _buildChatMediaMetadata(
+        originalFilename: uploadFilename,
+        contentType: mimeType,
+        fileSize: await file.length(),
+      );
 
       final uploadKey =
           'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
@@ -1071,16 +1084,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
       }
 
-      String itemCaption = '';
-      if (usePerItemCaptions) {
-        itemCaption = captions[i];
-      }
+      final itemCaption = captions != null && captions.length > i
+          ? captions[i].trim()
+          : '';
 
       _addOptimisticMediaMessage(
         type: isVideo ? MessageType.video : MessageType.image,
         localPath: file.path,
-        text: itemCaption.isNotEmpty ? itemCaption : name,
+        text: itemCaption,
         uploadKey: uploadKey,
+        mediaMetadata: mediaMetadata,
         extraData: {
           ...?(localThumb == null ? null : {'thumbnail': localThumb}),
         },
@@ -1088,10 +1101,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _scheduleScrollToBottom();
       _uploadAndUpdateMediaMessage(
         filePath: file.path,
-        filename: name,
+        uploadFilename: uploadFilename,
+        caption: itemCaption,
         contentType: mimeType,
         messageType: isVideo ? MessageType.video : MessageType.image,
         uploadKey: uploadKey,
+        mediaMetadata: mediaMetadata,
+        isHd: isHd,
       );
     }
   }
@@ -1101,6 +1117,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     required String localPath,
     required String text,
     required String uploadKey,
+    Map<String, String>? mediaMetadata,
     Map<String, dynamic>? extraData,
   }) {
     final sentMessage = ChatMessage(
@@ -1108,6 +1125,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       isMe: true,
       time: DateTime.now(),
       type: type,
+      mediaMetadata: mediaMetadata,
       data: {
         'path': localPath,
         'thumbnail': null,
@@ -1121,17 +1139,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _uploadAndUpdateMediaMessage({
     required String filePath,
-    required String filename,
+    required String uploadFilename,
+    required String caption,
     required String contentType,
     required MessageType messageType,
     required String uploadKey,
+    required Map<String, String> mediaMetadata,
     bool isHd = false,
   }) async {
+    var effectiveMessageType = messageType;
+    var effectiveContentType = contentType;
+
     // Safety: if something looks like a video, force correct type/contentType.
-    if (messageType == MessageType.image && _looksLikeVideoPath(filePath)) {
-      messageType = MessageType.video;
-      contentType = _contentTypeFromPath(
-        filename.isNotEmpty ? filename : filePath,
+    if (effectiveMessageType == MessageType.image &&
+        _looksLikeVideoPath(filePath)) {
+      effectiveMessageType = MessageType.video;
+      effectiveContentType = _contentTypeFromPath(
+        uploadFilename.isNotEmpty ? uploadFilename : filePath,
         isVideo: true,
       );
     }
@@ -1146,15 +1170,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
       if (idx >= 0) {
         final existing = _msg[idx];
-        final existingData = existing.data;
         _chatSn.updateMessageAt(
           idx,
-          ChatMessage(
-            id: existing.id,
-            text: existing.text,
-            isMe: true,
-            time: existing.time,
-            type: messageType,
+          existing.copyWith(
+            type: effectiveMessageType,
+            mediaMetadata: mediaMetadata,
             data: {
               'path': filePath,
               'thumbnail': null,
@@ -1162,13 +1182,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               'uploadFailed': true,
               'uploadError':
                   'Could not start upload. Please keep the app open and retry.',
-              'uploadFilename': filename,
-              'uploadContentType': contentType,
-              if (messageType == MessageType.file) ...{
-                'name': (existingData?['name'] as String?) ?? filename,
-                if (existingData?['size'] != null)
-                  'size': existingData?['size'],
-              },
+              'uploadFilename': uploadFilename,
+              'uploadContentType': effectiveContentType,
             },
           ),
         );
@@ -1193,10 +1208,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
       // Compress before upload if applicable
       String uploadPath = filePath;
-      String uploadContentType = contentType;
+      String uploadContentType = effectiveContentType;
       final queue = BackgroundMediaQueue.instance;
 
-      if (messageType == MessageType.image) {
+      if (effectiveMessageType == MessageType.image) {
         try {
           String? compressedPath;
           final task = await queue.enqueueProcessing(
@@ -1224,7 +1239,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             '[ChatScreen] Image compression failed, using original: $e',
           );
         }
-      } else if (messageType == MessageType.video &&
+      } else if (effectiveMessageType == MessageType.video &&
           !MediaExportTracker.wasProcessed(filePath)) {
         final videoFile = File(filePath);
         final videoSize = await videoFile.length();
@@ -1271,8 +1286,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
       // Generate/upload thumbnails client-side for images & videos.
       String? localThumbPath;
-      if (messageType == MessageType.video ||
-          messageType == MessageType.image) {
+      if (effectiveMessageType == MessageType.video ||
+          effectiveMessageType == MessageType.image) {
         final idx0 = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
         String? existingThumb;
         if (idx0 >= 0) {
@@ -1285,10 +1300,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             !existingThumb.startsWith('http')) {
           localThumbPath = existingThumb;
         } else {
-          if (messageType == MessageType.video) {
+          if (effectiveMessageType == MessageType.video) {
             await MediaExportTracker.waitFor(filePath);
           }
-          localThumbPath = messageType == MessageType.video
+          localThumbPath = effectiveMessageType == MessageType.video
               ? await _generateVideoThumbnailJpeg(filePath)
               : await _generateImageThumbnailJpeg(filePath);
         }
@@ -1296,9 +1311,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
       final result = await _uploadMediaFile(
         filePath: uploadPath,
-        filename: filename,
+        filename: uploadFilename,
         contentType: uploadContentType,
-        messageType: messageType,
+        messageType: effectiveMessageType,
         onProgress: (progress) {
           if (!mounted) return;
           final i = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
@@ -1308,17 +1323,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ...?msg.data,
             'uploadProgress': progress,
           };
-          _chatSn.updateMessageAt(
-            i,
-            ChatMessage(
-              id: msg.id,
-              text: msg.text,
-              isMe: msg.isMe,
-              time: msg.time,
-              type: msg.type,
-              data: updatedData,
-            ),
-          );
+          _chatSn.updateMessageAt(i, msg.copyWith(data: updatedData));
         },
       );
       if (!mounted) return;
@@ -1347,28 +1352,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         // Prefer separately uploaded thumbnail; fall back safely.
         String? normalizedThumbUrl = _normalizeMediaUrl(uploadedThumbUrl);
         if (normalizedThumbUrl == null || normalizedThumbUrl.isEmpty) {
-          if (messageType == MessageType.image) {
+          if (effectiveMessageType == MessageType.image) {
             normalizedThumbUrl = normalizedMediaUrl; // image is safe fallback
           } else {
             normalizedThumbUrl = null; // never use mp4 as thumbnail
           }
         }
-        final existingData = _msg[idx].data;
         final nextData = <String, dynamic>{
           'path': normalizedMediaUrl,
           'thumbnail': normalizedThumbUrl,
-          if (messageType == MessageType.file) ...{
-            'name': (existingData?['name'] as String?) ?? filename,
-            if (existingData?['size'] != null) 'size': existingData?['size'],
-          },
         };
-        final updated = ChatMessage(
-          id: _msg[idx].id,
-          text: _msg[idx].text,
-          isMe: true,
-          time: _msg[idx].time,
-          type: messageType,
+        final existing = _msg[idx];
+        final updated = existing.copyWith(
+          type: effectiveMessageType,
           data: nextData,
+          mediaMetadata: mediaMetadata,
         );
         _chatSn.updateMessageAt(idx, updated);
         final cid = _effectiveConversationId;
@@ -1377,27 +1375,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               .read(chatRepositoryProvider)
               .sendMessage(
                 conversationId: cid,
-                content: filename,
-                messageType: _toProtoMessageType(messageType),
+                content: caption.trim(),
+                messageType: _toProtoMessageType(effectiveMessageType),
                 mediaUrl: normalizedMediaUrl,
                 mediaThumbnailUrl: normalizedThumbUrl,
+                mediaMetadata: mediaMetadata,
               )
               .then((sendResult) {
                 if (!mounted) return;
                 if (!sendResult.isSuccess && idx < _msg.length) {
                   final existing = _msg[idx];
-                  final updated = ChatMessage(
-                    id: existing.id,
-                    text: existing.text,
-                    isMe: true,
-                    time: existing.time,
-                    type: messageType,
+                  final updated = existing.copyWith(
                     data: {
                       ...?existing.data,
                       'path': normalizedMediaUrl,
                       'thumbnail': normalizedThumbUrl,
                       'sendFailed': true,
                     },
+                    mediaMetadata: mediaMetadata,
                   );
                   _chatSn.updateMessageAt(idx, updated);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1413,25 +1408,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       } else {
         // Phase 3: Keep message, mark upload failed, show reason + Retry.
         final existing = _msg[idx];
-        final existingData = existing.data;
-        final updated = ChatMessage(
-          id: existing.id,
-          text: existing.text,
-          isMe: true,
-          time: existing.time,
-          type: messageType,
+        final updated = existing.copyWith(
+          type: effectiveMessageType,
+          mediaMetadata: mediaMetadata,
           data: {
             'path': filePath,
             'thumbnail': null,
             'uploadKey': uploadKey,
             'uploadFailed': true,
             'uploadError': result.error ?? 'Upload failed',
-            'uploadFilename': filename,
-            'uploadContentType': contentType,
-            if (messageType == MessageType.file) ...{
-              'name': (existingData?['name'] as String?) ?? filename,
-              if (existingData?['size'] != null) 'size': existingData?['size'],
-            },
+            'uploadFilename': uploadFilename,
+            'uploadContentType': effectiveContentType,
           },
         );
         _chatSn.updateMessageAt(idx, updated);
@@ -1458,42 +1445,48 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
     if (idx < 0) return;
     final msg = _msg[idx];
-    final existingData = msg.data;
     final filePath = msg.data?['path'] as String?;
-    final filename = msg.data?['uploadFilename'] as String?;
+    final uploadFilename = msg.data?['uploadFilename'] as String?;
     final contentType = msg.data?['uploadContentType'] as String?;
-    if (filePath == null || filename == null || contentType == null) return;
-    final updated = ChatMessage(
-      id: msg.id,
-      text: msg.text,
-      isMe: true,
-      time: msg.time,
-      type: msg.type,
+    if (filePath == null || uploadFilename == null || contentType == null) {
+      return;
+    }
+    final fallbackMetadata =
+        msg.mediaMetadata ??
+        _buildChatMediaMetadata(
+          originalFilename: uploadFilename,
+          contentType: contentType,
+          fileSize: File(filePath).existsSync()
+              ? File(filePath).lengthSync()
+              : 0,
+        );
+    final updated = msg.copyWith(
       data: {
         'path': filePath,
         'thumbnail': null,
         'uploading': true,
         'uploadKey': uploadKey,
-        if (msg.type == MessageType.file) ...{
-          'name': (existingData?['name'] as String?) ?? filename,
-          if (existingData?['size'] != null) 'size': existingData?['size'],
-        },
       },
     );
     _chatSn.updateMessageAt(idx, updated);
     _uploadAndUpdateMediaMessage(
       filePath: filePath,
-      filename: filename,
+      uploadFilename: uploadFilename,
+      caption: msg.text?.trim() ?? '',
       contentType: contentType,
       messageType: msg.type,
       uploadKey: uploadKey,
+      mediaMetadata: fallbackMetadata,
     );
   }
 
   Future<void> _handleCamera() async {
     if (_effectiveConversationId == null) return;
     final Map<String, dynamic>? result = await context
-        .push<Map<String, dynamic>>(AppRoutes.camera);
+        .push<Map<String, dynamic>>(
+          AppRoutes.camera,
+          extra: {'mediaFlow': MediaFlow.chat},
+        );
     if (result == null || !mounted) return;
 
     final List<XFile> files = [];
@@ -1505,7 +1498,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     if (files.isEmpty) return;
 
-    final String caption = result['caption'] as String? ?? '';
+    final captions = (result['captions'] as List?)?.cast<String>();
     final videoThumbnails = result['videoThumbnails'] as Map<int, String>?;
 
     for (int i = 0; i < files.length; i++) {
@@ -1534,9 +1527,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final rawName = file.name.isNotEmpty
           ? file.name
           : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
-      final name = _normalizeFilenameExtension(rawName, mimeType);
+      final uploadFilename = _normalizeFilenameExtension(rawName, mimeType);
       final uploadKey =
           'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}';
+      final caption = captions != null && captions.length > i
+          ? captions[i].trim()
+          : '';
+      final mediaMetadata = _buildChatMediaMetadata(
+        originalFilename: uploadFilename,
+        contentType: mimeType,
+        fileSize: await File(file.path).length(),
+      );
       String? localThumb;
       if (actualIsVideo) {
         await MediaExportTracker.waitFor(file.path);
@@ -1550,8 +1551,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _addOptimisticMediaMessage(
         type: actualIsVideo ? MessageType.video : MessageType.image,
         localPath: file.path,
-        text: caption.isNotEmpty ? caption : name,
+        text: caption,
         uploadKey: uploadKey,
+        mediaMetadata: mediaMetadata,
         extraData: {
           ...?(localThumb == null ? null : {'thumbnail': localThumb}),
         },
@@ -1559,10 +1561,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       _scheduleScrollToBottom();
       _uploadAndUpdateMediaMessage(
         filePath: file.path,
-        filename: caption.isNotEmpty ? caption : name,
+        uploadFilename: uploadFilename,
+        caption: caption,
         contentType: mimeType,
         messageType: actualIsVideo ? MessageType.video : MessageType.image,
         uploadKey: uploadKey,
+        mediaMetadata: mediaMetadata,
       );
     }
   }
@@ -1591,14 +1595,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return (lat: lat, lng: lng, label: label);
   }
 
-  Future<void> _sendPickedLocation(Map<String, dynamic> picked) async {
-    final lat = (picked['lat'] as num?)?.toDouble();
-    final lng = (picked['lng'] as num?)?.toDouble();
-    if (lat == null || lng == null) return;
-    final name = picked['name'] as String?;
-    final address = picked['address'] as String?;
-    final placeId = picked['placeId'] as String?;
-    final thumbPath = picked['thumbPath'] as String?;
+  Future<void> _sendPickedLocation(SharedLocationPickerResult picked) async {
+    final lat = picked.latitude;
+    final lng = picked.longitude;
+    final address = picked.preciseDisplayLabel.trim();
+    final name = address.isNotEmpty ? address : picked.displayLabel.trim();
+    final placeId = picked.placeId;
+    final thumbPath = picked.snapshotPath;
 
     String? thumbUrl;
     if (thumbPath != null &&
@@ -1615,19 +1618,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     }
 
-    final label = (name != null && name.trim().isNotEmpty)
-        ? name
-        : (address ?? 'Location');
+    final label = address.isNotEmpty ? address : name;
     final geo = _geoUrl(lat, lng, label: label);
 
     _sendMessage(
-      address?.isNotEmpty == true ? address! : label,
+      address.isNotEmpty ? address : label,
       type: MessageType.location,
       data: {
         'lat': lat,
         'lon': lng,
         'name': name,
-        'address': address ?? label,
+        'address': address.isNotEmpty ? address : label,
         'placeId': placeId,
         'geo': geo,
         'thumbnail': thumbUrl,
@@ -1639,7 +1640,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _handleLocation() async {
     if (!mounted) return;
-    final picked = await context.push<Map<String, dynamic>>(
+    final picked = await context.push<SharedLocationPickerResult>(
       AppRoutes.chatLocationPicker,
     );
     if (!mounted || picked == null) return;
@@ -1781,6 +1782,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           'files': previewableMedia,
           'isDocument': true,
           'source': MediaPreviewSource.document,
+          'mediaFlow': MediaFlow.chat,
         },
       );
 
@@ -1799,7 +1801,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         for (int i = 0; i < files.length; i++) {
           final file = files[i];
           final caption = captions != null && captions.length > i
-              ? captions[i]
+              ? captions[i].trim()
               : '';
 
           final sniffed = await ChatFileSniffer.sniff(
@@ -1808,6 +1810,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           );
 
           final isVideo = sniffed.kind == SniffedFileKind.video;
+          final uploadFilename = _normalizeFilenameExtension(
+            file.name,
+            sniffed.contentType,
+          );
+          final mediaMetadata = _buildChatMediaMetadata(
+            originalFilename: uploadFilename,
+            contentType: sniffed.contentType,
+            fileSize: await File(file.path).length(),
+          );
           final uploadKey =
               'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
 
@@ -1827,19 +1838,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ? MessageType.file
                 : (isVideo ? MessageType.video : MessageType.image),
             localPath: file.path,
-            text: caption.isNotEmpty ? caption : file.name,
+            text: caption,
             uploadKey: uploadKey,
-            extraData: {'thumbnail': ?localThumb},
+            mediaMetadata: mediaMetadata,
+            extraData: {
+              ...?(localThumb == null ? null : {'thumbnail': localThumb}),
+            },
           );
 
           _uploadAndUpdateMediaMessage(
             filePath: file.path,
-            filename: caption.isNotEmpty ? caption : file.name,
+            uploadFilename: uploadFilename,
+            caption: caption,
             contentType: sniffed.contentType,
             messageType: isDocSource
                 ? MessageType.file
                 : (isVideo ? MessageType.video : MessageType.image),
             uploadKey: uploadKey,
+            mediaMetadata: mediaMetadata,
           );
         }
       }
@@ -1875,26 +1891,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
         final uploadKey =
             'upload_doc_${path}_${DateTime.now().millisecondsSinceEpoch}_$i';
-        final sizeLabel = '${(file.size / 1024).toStringAsFixed(1)} KB';
+        final mediaMetadata = _buildChatMediaMetadata(
+          originalFilename: file.name,
+          contentType: contentType,
+          fileSize: file.size,
+        );
         _addOptimisticMediaMessage(
           type: MessageType.file,
           localPath: path,
-          text: file.name,
+          text: '',
           uploadKey: uploadKey,
-          extraData: {
-            'name': file.name,
-            'size': sizeLabel,
-            'uploadFilename': file.name,
-            'uploadContentType': contentType,
-          },
+          mediaMetadata: mediaMetadata,
         );
         _scheduleScrollToBottom();
         _uploadAndUpdateMediaMessage(
           filePath: path,
-          filename: file.name,
+          uploadFilename: file.name,
+          caption: '',
           contentType: contentType,
           messageType: MessageType.file,
           uploadKey: uploadKey,
+          mediaMetadata: mediaMetadata,
         );
       }
       if (mounted) setState(() => _isSendingMedia = false);
@@ -2372,6 +2389,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  String _messageAnimationKey(ChatMessage msg) {
+    final dataKey = [
+      msg.data?['uploadKey'],
+      msg.data?['video_share_id'],
+      msg.data?['path'],
+      msg.data?['geo'],
+      msg.mediaMetadata?['original_filename'],
+    ].whereType<String>().join('|');
+    return '${msg.time.microsecondsSinceEpoch}_${msg.isMe ? 'me' : 'peer'}_${msg.type.name}_${msg.text ?? ''}_$dataKey';
+  }
+
+  bool _shouldAnimateMessageEntrance(ChatMessage msg) {
+    return DateTime.now().difference(msg.time).abs() <=
+        const Duration(seconds: 4);
+  }
+
   @override
   Widget build(BuildContext context) {
     // Resolve peer identity — FutureProvider emits AsyncLoading then AsyncData.
@@ -2459,6 +2492,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final int listItemCount = hasMessages ? _totalListItemCount() : 0;
     final showResolveError = session.resolveConversationError != null;
     final showResolveLoading = session.resolveConversationInProgress;
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -2479,7 +2513,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         leading: GestureDetector(
           onTap: () {
             ref.read(currentOpenChatNotifierProvider.notifier).clear();
-            ref.read(inboxStateNotifierProvider.notifier).refresh();
             context.pop();
           },
           child: Container(
@@ -2886,12 +2919,54 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                           ),
                                         );
 
+                                        final shouldAnimateEntrance =
+                                            _shouldAnimateMessageEntrance(msg);
+                                        final animatedBubble =
+                                            shouldAnimateEntrance
+                                            ? TweenAnimationBuilder<double>(
+                                                key: ValueKey<String>(
+                                                  'bubble_${_messageAnimationKey(msg)}',
+                                                ),
+                                                tween: Tween(begin: 0, end: 1),
+                                                duration: const Duration(
+                                                  milliseconds: 240,
+                                                ),
+                                                curve: Curves.easeOutCubic,
+                                                child: bubble,
+                                                builder: (context, value, child) {
+                                                  final slideFrom = msg.isMe
+                                                      ? 14 * (1 - value)
+                                                      : 10 * (1 - value);
+                                                  final scale =
+                                                      0.985 + (0.015 * value);
+                                                  return Opacity(
+                                                    opacity: value,
+                                                    child: Transform.translate(
+                                                      offset: Offset(
+                                                        0,
+                                                        slideFrom,
+                                                      ),
+                                                      child: Transform.scale(
+                                                        scale: scale,
+                                                        alignment: msg.isMe
+                                                            ? Alignment
+                                                                  .bottomRight
+                                                            : Alignment
+                                                                  .bottomLeft,
+                                                        child: child,
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              )
+                                            : bubble;
+
                                         final shouldTrack =
                                             !msg.isMe &&
                                             msg.id != null &&
                                             msg.id!.isNotEmpty &&
                                             !msg.readByMe;
-                                        if (!shouldTrack) return bubble;
+                                        if (!shouldTrack) return animatedBubble;
 
                                         return VisibilityDetector(
                                           key: ValueKey<String>(
@@ -2907,7 +2982,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                               _preloadHlsForMessage(msg);
                                             }
                                           },
-                                          child: bubble,
+                                          child: animatedBubble,
                                         );
                                       },
                                     ),
@@ -2918,26 +2993,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     // Overlapping Attachment Menu
                     Positioned(
-                      bottom: 0,
+                      bottom: 10,
                       left: 0,
                       right: 0,
                       child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
+                        duration: const Duration(milliseconds: 240),
+                        layoutBuilder: (currentChild, previousChildren) {
+                          return Stack(
+                            alignment: Alignment.bottomCenter,
+                            children: [
+                              ...previousChildren,
+                              ...?currentChild == null ? null : [currentChild],
+                            ],
+                          );
+                        },
                         transitionBuilder: (child, animation) {
+                          final curved = CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          );
                           return SlideTransition(
-                            position:
-                                Tween<Offset>(
-                                  begin: const Offset(0, 0.2),
-                                  end: Offset.zero,
-                                ).animate(
-                                  CurvedAnimation(
-                                    parent: animation,
-                                    curve: Curves.easeOutCubic,
-                                  ),
-                                ),
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.16),
+                              end: Offset.zero,
+                            ).animate(curved),
                             child: FadeTransition(
-                              opacity: animation,
-                              child: child,
+                              opacity: curved,
+                              child: ScaleTransition(
+                                scale: Tween<double>(
+                                  begin: 0.97,
+                                  end: 1,
+                                ).animate(curved),
+                                child: child,
+                              ),
                             ),
                           );
                         },
@@ -3018,55 +3106,71 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       setState(() => _showAttributes = false);
                     }
                   },
-                  child: Container(
-                    color: const Color(0xFFF4F4F4),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (!_isJobCompleted) ...[
-                          // Ribbon & Quick Chat temporarily disabled:
-                          // if (_isHired && !_isTyping) ...[
-                          //   ActionChipsSection(
-                          //     isJobSeeker: _isJobSeeker,
-                          //     onSendMessage: (text) => _sendMessage(text),
-                          //     onSendLocation: _handleLocation,
-                          //     onScheduleTiming: _showScheduleDialog,
-                          //   ),
-                          //   const SizedBox(height: AppSpacing.md),
-                          // ] else if (!hasMessages && !_isHired) ...[
-                          //   QuickChatSection(
-                          //     isJobSeeker: _isJobSeeker,
-                          //     onSendMessage: (text) => _sendMessage(text),
-                          //   ),
-                          //   const SizedBox(height: AppSpacing.md),
-                          // ],
-                        ],
-
-                        ChatInputField(
-                          controller: _textController,
-                          onSendMessage: (text) => _sendMessage(text),
-                          onToggleAttachments: () => setState(
-                            () => _showAttributes = !_showAttributes,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      keyboardOpen ? 8 : 10,
+                      12,
+                      keyboardOpen ? 6 : 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F4F4),
+                      border: const Border(
+                        top: BorderSide(color: Color(0xFFE7E2D9)),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: keyboardOpen ? 0.04 : 0.06,
                           ),
-                          onCameraTap: _handleCamera,
-                          isTyping: _isTyping,
-                          showAttachments: _showAttributes,
-                          onTap: () {
-                            if (_showAttributes) {
-                              setState(() => _showAttributes = false);
-                            }
-                          },
-                        ),
-
-                        SafeArea(
-                          top: false,
-                          child: SizedBox(
-                            height: MediaQuery.of(context).viewInsets.bottom > 0
-                                ? 0
-                                : 10,
-                          ),
+                          blurRadius: keyboardOpen ? 12 : 18,
+                          offset: const Offset(0, -6),
                         ),
                       ],
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      minimum: EdgeInsets.only(bottom: keyboardOpen ? 0 : 4),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (!_isJobCompleted) ...[
+                            // Ribbon & Quick Chat temporarily disabled:
+                            // if (_isHired && !_isTyping) ...[
+                            //   ActionChipsSection(
+                            //     isJobSeeker: _isJobSeeker,
+                            //     onSendMessage: (text) => _sendMessage(text),
+                            //     onSendLocation: _handleLocation,
+                            //     onScheduleTiming: _showScheduleDialog,
+                            //   ),
+                            //   const SizedBox(height: AppSpacing.md),
+                            // ] else if (!hasMessages && !_isHired) ...[
+                            //   QuickChatSection(
+                            //     isJobSeeker: _isJobSeeker,
+                            //     onSendMessage: (text) => _sendMessage(text),
+                            //   ),
+                            //   const SizedBox(height: AppSpacing.md),
+                            // ],
+                          ],
+                          ChatInputField(
+                            controller: _textController,
+                            onSendMessage: (text) => _sendMessage(text),
+                            onToggleAttachments: () => setState(
+                              () => _showAttributes = !_showAttributes,
+                            ),
+                            onCameraTap: _handleCamera,
+                            isTyping: _isTyping,
+                            showAttachments: _showAttributes,
+                            onTap: () {
+                              if (_showAttributes) {
+                                setState(() => _showAttributes = false);
+                              }
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -3160,9 +3264,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           decoration: BoxDecoration(
             color: msg.isMe ? AppColors.primary : Colors.white,
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(16),
+              topLeft: Radius.circular(msg.isMe ? 16 : 4),
               topRight: const Radius.circular(16),
-              bottomLeft: Radius.circular(msg.isMe ? 16 : 4),
+              bottomLeft: const Radius.circular(16),
               bottomRight: Radius.circular(msg.isMe ? 4 : 16),
             ),
             boxShadow: [

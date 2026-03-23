@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import '../../../../shared/widgets/vihi_phone_field.dart';
 
 import '../../../../app.dart';
@@ -12,6 +11,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../providers/auth_provider.dart';
+import '../providers/auth_phone_country_provider.dart';
+import '../widgets/auth_step_scaffold.dart';
 
 const _phoneIllustrationAsset = 'assets/images/auth/phone_illustration.png';
 
@@ -23,15 +24,21 @@ class PhoneScreen extends ConsumerStatefulWidget {
 }
 
 class _PhoneScreenState extends ConsumerState<PhoneScreen> {
-  PhoneNumber? _phoneNumber;
-  bool _isValid = false;
+  VihiPhoneFieldValue? _phoneFieldValue;
+
+  void _sendOtp() {
+    if (_phoneFieldValue?.isValid != true) return;
+    ref.read(phoneAuthProvider.notifier).sendOtp(_phoneFieldValue!.e164);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
+    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
     final phoneAuthState = ref.watch(phoneAuthProvider);
+    final initialCountryCode = ref.watch(authInitialCountryCodeProvider);
 
     ref.listen<PhoneAuthState>(phoneAuthProvider, (previous, next) {
       // Only push to OTP when we're on the phone screen and otpSent just became true (after sendOtp success).
@@ -46,12 +53,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           topPath == AppRoutes.phone || topPath == '${AppRoutes.phone}/';
       if (isOnPhoneScreen &&
           (previous?.otpSent != true && next.otpSent == true) &&
-          _phoneNumber != null) {
-        final completeNumber = _phoneNumber!.completeNumber;
-        final formattedNumber = completeNumber.startsWith('+')
-            ? completeNumber
-            : '+$completeNumber';
-        context.push(AppRoutes.otp, extra: formattedNumber);
+          _phoneFieldValue?.isValid == true) {
+        context.push(AppRoutes.otp, extra: _phoneFieldValue!.e164);
       }
       if (next.error != null) {
         ScaffoldMessenger.of(
@@ -68,11 +71,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       }
     });
 
-    final isKeyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      resizeToAvoidBottomInset: true,
+    return AuthStepScaffold(
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
         leading: IconButton(
@@ -80,68 +79,41 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
+      title: context.l10n.phoneScreenTitle,
+      subtitle: context.l10n.phoneScreenSubtitle,
+      resizeToAvoidBottomInset: false,
+      illustrationAsset: isKeyboardVisible ? null : _phoneIllustrationAsset,
+      illustrationHeightCompact: 80,
+      illustrationHeightRegular: 152,
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: isKeyboardVisible
+                ? MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg
+                : 0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Illustration placeholder - hidden when keyboard is visible
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                child: isKeyboardVisible
-                    ? const SizedBox.shrink()
-                    : SizedBox(
-                        height: 200,
-                        child: Image.asset(
-                          _phoneIllustrationAsset,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              // Title
-              Text(
-                context.l10n.phoneScreenTitle,
-                style: textTheme.displayLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                context.l10n.phoneScreenSubtitle,
-                style: textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              // Phone input
               VihiPhoneField(
-                onChanged: (phone) {
-                  _phoneNumber = phone;
+                key: ValueKey(initialCountryCode),
+                initialCountryCode: initialCountryCode,
+                showLengthHint: false,
+                onChanged: (value) {
                   setState(() {
-                    _isValid =
-                        phone.number.length >= 7; // Simple validation for now
+                    _phoneFieldValue = value;
                   });
                 },
               ),
               const SizedBox(height: AppSpacing.lg),
-              // Continue button
               VihiButton(
                 text: context.l10n.continueButton,
                 isLoading: phoneAuthState.isLoading,
-                onPressed: _isValid && _phoneNumber != null
-                    ? () {
-                        final completeNumber = _phoneNumber!.completeNumber;
-                        final formattedNumber = completeNumber.startsWith('+')
-                            ? completeNumber
-                            : '+$completeNumber';
-                        ref
-                            .read(phoneAuthProvider.notifier)
-                            .sendOtp(formattedNumber);
-                      }
-                    : null,
+                onPressed: _phoneFieldValue?.isValid == true ? _sendOtp : null,
               ),
-              const SizedBox(height: AppSpacing.lg),
-              // Or divider
+              const SizedBox(height: AppSpacing.xl),
               Row(
                 children: [
                   const Expanded(child: Divider()),
@@ -153,7 +125,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              // Google Sign In
               VihiSocialButton(
                 text: context.l10n.signWithGoogle,
                 icon: CachedNetworkImage(
@@ -173,7 +144,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   ref.read(googleAuthProvider.notifier).signIn();
                 },
               ),
-              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),

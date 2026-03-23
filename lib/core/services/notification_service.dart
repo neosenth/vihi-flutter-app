@@ -241,4 +241,21 @@ class NotificationService {
       debugPrint('Error getting FCM token after grant: $e');
     }
   }
+
+  Future<void> resetForLogout() async {
+    _pendingToken = null;
+    _pendingInitialMessage = null;
+
+    try {
+      await _flutterLocalNotificationsPlugin.cancelAll();
+    } catch (e) {
+      debugPrint('Error clearing local notifications on logout: $e');
+    }
+
+    try {
+      await _messaging.deleteToken();
+    } catch (e) {
+      debugPrint('Error deleting FCM token on logout: $e');
+    }
+  }
 }

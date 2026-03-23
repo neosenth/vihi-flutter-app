@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/feed_providers.dart';
 
 /// For You / Following toggle at top center. No pill/bar; text only with underline for active.
@@ -46,9 +47,11 @@ class _ToggleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return VihiPressable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      tone: VihiPressableTone.inverse,
+      borderRadius: BorderRadius.circular(12),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

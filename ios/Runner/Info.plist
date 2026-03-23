@@ -63,7 +63,12 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Vihi needs access to your microphone to record audio for videos.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Vihi needs access to your location to share it in chat.</string>
+	<string>Vihi uses your location to tag posts, suggest nearby services, improve job analysis, and share location in chat.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>create_post_location</key>
+		<string>Vihi uses a more precise location briefly so we can tag your post and suggest nearby services more accurately.</string>
+	</dict>
 	<key>GMSApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
 </dict>
