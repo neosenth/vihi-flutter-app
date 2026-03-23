@@ -131,23 +131,29 @@ class SettingsScreen extends ConsumerWidget {
               _LogoutCard(
                 label: l10n.logout,
                 onTap: () async {
-                  final authRepo = ref.read(authRepositoryProvider);
-                  final result = await authRepo.logout();
-                  if (!result.isSuccess) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            result.error ?? l10n.errorGeneric,
-                          ),
-                        ),
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: true,
+                    builder: (dialogContext) {
+                      return _LogoutConfirmationDialog(
+                        onConfirm: () async {
+                          final authRepo = ref.read(authRepositoryProvider);
+                          final result = await authRepo.logout();
+                          if (!result.isSuccess && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(result.error ?? l10n.errorGeneric),
+                              ),
+                            );
+                          }
+                          await ref.read(authStateProvider.notifier).logout();
+                          if (context.mounted) {
+                            context.go(AppRoutes.phone);
+                          }
+                        },
                       );
-                    }
-                  }
-                  await ref.read(authStateProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go(AppRoutes.phone);
-                  }
+                    },
+                  );
                 },
               ),
             ],
@@ -354,6 +360,170 @@ class _LogoutCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutConfirmationDialog extends StatefulWidget {
+  const _LogoutConfirmationDialog({
+    required this.onConfirm,
+  });
+
+  final Future<void> Function() onConfirm;
+
+  @override
+  State<_LogoutConfirmationDialog> createState() =>
+      _LogoutConfirmationDialogState();
+}
+
+class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
+  bool _loading = false;
+
+  Future<void> _handleConfirm() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    await widget.onConfirm();
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: const [
+            BoxShadow(
+              color: Color.fromRGBO(0, 0, 0, 0.25),
+              offset: Offset(0, 0),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.logoutConfirmTitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontFamily: 'Poppins',
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.logoutConfirmMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w400,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _DialogPillButton(
+                  label: l10n.cancel,
+                  textColor: const Color(0xFF495057),
+                  bgColor: AppColors.backgroundSecondary,
+                  icon: Iconsax.close_circle_copy,
+                  onTap: _loading ? null : () => Navigator.of(context).pop(),
+                ),
+                const SizedBox(width: 13),
+                _DialogPillButton(
+                  label: l10n.logout,
+                  textColor: const Color(0xFFDC3545),
+                  bgColor: const Color(0xFFFFE5E5),
+                  icon: Iconsax.logout_copy,
+                  onTap: _loading ? null : _handleConfirm,
+                ),
+              ],
+            ),
+            if (_loading) ...[
+              const SizedBox(height: 16),
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DialogPillButton extends StatelessWidget {
+  const _DialogPillButton({
+    required this.label,
+    required this.textColor,
+    required this.bgColor,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color textColor;
+  final Color bgColor;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(28),
+        child: Container(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: textColor),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: textColor,
+                  fontFamily: 'Nunito Sans',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
         ),
       ),
