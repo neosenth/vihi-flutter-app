@@ -91,8 +91,9 @@ void main() {
           type: notif.NotificationType.NOTIFICATION_TYPE_NEW_BID,
           data: {
             'bid_id': 'bid-1',
-            'action_state': 'accepted',
-            'primary_action_id': 'OPEN_CHAT',
+            'interaction_state': 'accepted',
+            'client_actions':
+                '[{"key":"OPEN_CHAT","label":"Chat","style":"primary"}]',
           },
         ),
       ],
@@ -116,7 +117,7 @@ void main() {
         _notification(
           id: 'bid-2',
           type: notif.NotificationType.NOTIFICATION_TYPE_NEW_BID,
-          data: {'bid_id': 'bid-2', 'action_state': 'denied'},
+          data: {'bid_id': 'bid-2', 'interaction_state': 'denied'},
         ),
       ],
       unreadCount: 0,
@@ -140,12 +141,9 @@ void main() {
           id: 'smart-1',
           type: notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE,
           data: {
-            'action_state': 'pending',
-            'available_actions': 'ACCEPT_BID,DENY_BID',
-            'primary_action_id': 'ACCEPT_BID',
-            'secondary_action_id': 'DENY_BID',
-            'primary_action_label': 'Approve',
-            'secondary_action_label': 'Decline',
+            'interaction_state': 'pending',
+            'client_actions':
+                '[{"key":"ACCEPT_BID","label":"Approve","style":"primary"},{"key":"DENY_BID","label":"Decline","style":"destructive"}]',
           },
         ),
       ],
@@ -160,6 +158,66 @@ void main() {
     expect(find.text('Approve'), findsOneWidget);
     expect(find.text('Decline'), findsOneWidget);
     expect(find.byType(Wrap), findsWidgets);
+  });
+
+  testWidgets('smart rating action opens rating dialog from alerts', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'smart-rate',
+          type: notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE,
+          data: const {
+            'interaction_state': 'pending',
+            'job_id': 'job-1',
+            'client_actions':
+                '[{"key":"OPEN_RATING_SHEET","label":"Rate now","style":"primary"}]',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rate now'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rate your experience !'), findsOneWidget);
+  });
+
+  testWidgets('smart complete-with-code action opens happy code dialog', (
+    tester,
+  ) async {
+    final state = AlertsState(
+      notifications: [
+        _notification(
+          id: 'smart-code',
+          type: notif.NotificationType.NOTIFICATION_TYPE_SMART_MESSAGE,
+          data: const {
+            'interaction_state': 'pending',
+            'job_id': 'job-2',
+            'client_actions':
+                '[{"key":"OPEN_COMPLETE_JOB_WITH_CODE_SHEET","label":"Enter code","style":"primary"}]',
+          },
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_buildHarness(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enter code'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter Happy Code'), findsOneWidget);
   });
 
   testWidgets('smart message title uses smart_message_type formatting', (

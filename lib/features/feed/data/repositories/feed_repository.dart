@@ -163,6 +163,24 @@ class FeedRepository {
     }
   }
 
+  Future<FeedResult<feedv1.GetFeedVideoResponse>> getFeedVideo(
+    String videoId,
+  ) async {
+    if (videoId.isEmpty) {
+      return FeedResult.failure('video_id is required');
+    }
+    try {
+      final response = await _client.getFeedVideo(
+        feedv1.GetFeedVideoRequest(videoId: videoId),
+      );
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
   /// Mark content as "not interested".
   Future<FeedResult<feedv1.NotInterestedResponse>> notInterested({
     required feedv1.ContentType contentType,

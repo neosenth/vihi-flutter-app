@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
@@ -5,6 +7,8 @@ import '../../../../core/storage/inbox_cache_preferences.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/chat_participant_helpers.dart';
+import '../../domain/inbox_unread_logic.dart';
+import 'in_app_chat_notification_provider.dart';
 import '../../domain/chat_user_display.dart';
 
 /// Last-message override from a stream event (no API refetch).
@@ -31,6 +35,9 @@ class InboxState {
   /// Cold-start: list items from disk (name, message, time, avatarUrl, conversationId, otherUserId, unreadCount).
   final List<Map<String, dynamic>>? restoredSnapshot;
 
+  /// After successful mark-as-read in chat: show 0 unread until next successful refresh (server is source of truth).
+  final Set<String> optimisticClearedUnreadIds;
+
   const InboxState({
     this.baseConversations,
     this.baseUnreadCounts,
@@ -39,6 +46,7 @@ class InboxState {
     this.streamDiscoveredConversations = const {},
     this.isRefreshing = false,
     this.restoredSnapshot,
+    this.optimisticClearedUnreadIds = const {},
   });
 
   InboxState copyWith({
@@ -49,6 +57,7 @@ class InboxState {
     Map<String, Conversation>? streamDiscoveredConversations,
     bool? isRefreshing,
     List<Map<String, dynamic>>? restoredSnapshot,
+    Set<String>? optimisticClearedUnreadIds,
   }) {
     return InboxState(
       baseConversations: baseConversations ?? this.baseConversations,
@@ -59,6 +68,8 @@ class InboxState {
           streamDiscoveredConversations ?? this.streamDiscoveredConversations,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       restoredSnapshot: restoredSnapshot ?? this.restoredSnapshot,
+      optimisticClearedUnreadIds:
+          optimisticClearedUnreadIds ?? this.optimisticClearedUnreadIds,
     );
   }
 }
@@ -113,8 +124,12 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   /// Loads base data from API. Does not set loading() so list stays visible (stale-while-revalidate).
   Future<void> _loadBase() async {
     final repo = ref.read(chatRepositoryProvider);
-    final convResult = await repo.getConversations(page: 1, pageSize: 50);
-    final unreadResult = await repo.getUnreadCounts();
+    final results = await Future.wait<Object>([
+      repo.getConversations(page: 1, pageSize: 50),
+      repo.getUnreadCounts(),
+    ]);
+    final convResult = results[0] as ChatResult<GetConversationsResponse>;
+    final unreadResult = results[1] as ChatResult<GetUnreadCountsResponse>;
     if (!convResult.isSuccess || convResult.data == null) {
       state = AsyncValue.error(
         Exception(convResult.error ?? 'Failed to load conversations'),
@@ -133,6 +148,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         unreadDeltas: {},
         streamDiscoveredConversations: {},
         restoredSnapshot: null,
+        optimisticClearedUnreadIds: const {},
       ),
     );
     _persistInbox(state.whenOrNull(data: (v) => v));
@@ -144,8 +160,12 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     if (current == null) return;
     state = AsyncValue.data(current.copyWith(isRefreshing: true));
     final repo = ref.read(chatRepositoryProvider);
-    final convResult = await repo.getConversations(page: 1, pageSize: 50);
-    final unreadResult = await repo.getUnreadCounts();
+    final results = await Future.wait<Object>([
+      repo.getConversations(page: 1, pageSize: 50),
+      repo.getUnreadCounts(),
+    ]);
+    final convResult = results[0] as ChatResult<GetConversationsResponse>;
+    final unreadResult = results[1] as ChatResult<GetUnreadCountsResponse>;
     if (!convResult.isSuccess || convResult.data == null) {
       state = AsyncValue.data(current.copyWith(isRefreshing: false));
       return;
@@ -162,9 +182,10 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         baseConversations: convResult.data!.conversations,
         baseUnreadCounts: unreadCounts,
         lastMessageDeltas: current.lastMessageDeltas,
-        unreadDeltas: current.unreadDeltas,
+        unreadDeltas: const {},
         streamDiscoveredConversations: prunedStream,
         isRefreshing: false,
+        optimisticClearedUnreadIds: const {},
       ),
     );
     _persistInbox(state.whenOrNull(data: (v) => v));
@@ -209,7 +230,13 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       final name = other != null
           ? chatUserDisplayNameFromParticipant(other)
           : '';
-      final unread = (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
+      final unread = inboxMergedUnreadCount(
+        conversationId: c.id,
+        isStreamOnlyConversation: false,
+        baseUnread: baseUnread[c.id] ?? 0,
+        unreadDelta: unreadDeltas[c.id] ?? 0,
+        optimisticClearedUnreadIds: s.optimisticClearedUnreadIds,
+      );
       return <String, dynamic>{
         'name': name,
         'message': content,
@@ -236,8 +263,8 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   }
 
   /// Applies a message_sent from the stream: update last message for the conversation
-  /// and increment unread if we are the recipient. For unknown conversations (new user),
-  /// fetches full conversation via getOrCreateConversation(senderId) so the inbox shows name/avatar.
+  /// and increment unread if we are the recipient. For unknown conversations,
+  /// fetches the exact conversation by ID so the inbox doesn't attach the event to the wrong thread.
   /// Evicts oldest delta keys when over [_kMaxDeltaKeys] to avoid unbounded growth.
   void applyMessageSent({
     required String conversationId,
@@ -272,6 +299,11 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       content: content,
       createdAt: createdAt,
       isFromMe: isFromMe,
+      suppressUnreadIncrement: _suppressUnreadIncrementForOpenChat(
+        conversationId,
+        senderId,
+        isFromMe,
+      ),
     );
   }
 
@@ -283,25 +315,20 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     required int createdAt,
   }) async {
     final repo = ref.read(chatRepositoryProvider);
-    final result = await repo.getOrCreateConversation(senderId);
-    if (!result.isSuccess || result.data?.conversation == null) {
+    final result = await repo.getConversation(conversationId);
+    final conv = result.data?.conversation;
+    if (!result.isSuccess || conv == null) {
       _applyDeltasOnly(
         current: current,
         conversationId: conversationId,
         content: content,
         createdAt: createdAt,
         isFromMe: false,
-      );
-      return;
-    }
-    final conv = result.data!.conversation;
-    if (conv.id != conversationId) {
-      _applyDeltasOnly(
-        current: current,
-        conversationId: conversationId,
-        content: content,
-        createdAt: createdAt,
-        isFromMe: false,
+        suppressUnreadIncrement: _suppressUnreadIncrementForOpenChat(
+          conversationId,
+          senderId,
+          false,
+        ),
       );
       return;
     }
@@ -315,6 +342,27 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       content: content,
       createdAt: createdAt,
       isFromMe: false,
+      suppressUnreadIncrement: _suppressUnreadIncrementForOpenChat(
+        conversationId,
+        senderId,
+        false,
+      ),
+    );
+  }
+
+  /// Inbound unread should not tick up while the user is viewing that chat (inbox or profile entry).
+  bool _suppressUnreadIncrementForOpenChat(
+    String conversationId,
+    String senderId,
+    bool isFromMe,
+  ) {
+    final open = ref.read(currentOpenChatNotifierProvider);
+    return shouldSuppressUnreadIncrementForOpenChat(
+      conversationId: conversationId,
+      senderId: senderId,
+      isFromMe: isFromMe,
+      openConversationId: open.conversationId,
+      openOtherUserId: open.otherUserId,
     );
   }
 
@@ -324,6 +372,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     required String content,
     required int createdAt,
     required bool isFromMe,
+    bool suppressUnreadIncrement = false,
   }) {
     final newDeltas =
         Map<String, LastMessageDelta>.from(current.lastMessageDeltas)
@@ -332,9 +381,13 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
             createdAt: createdAt,
           );
     final newUnreadDeltas = Map<String, int>.from(current.unreadDeltas);
-    if (!isFromMe) {
+    var newOptimistic = current.optimisticClearedUnreadIds;
+    if (!isFromMe && !suppressUnreadIncrement) {
       newUnreadDeltas[conversationId] =
           (newUnreadDeltas[conversationId] ?? 0) + 1;
+      if (newOptimistic.contains(conversationId)) {
+        newOptimistic = Set<String>.from(newOptimistic)..remove(conversationId);
+      }
     }
     _deltaKeyOrder.remove(conversationId);
     _deltaKeyOrder.add(conversationId);
@@ -347,6 +400,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       current.copyWith(
         lastMessageDeltas: newDeltas,
         unreadDeltas: newUnreadDeltas,
+        optimisticClearedUnreadIds: newOptimistic,
       ),
     );
   }
@@ -391,6 +445,23 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
     return 'New message';
   }
+
+  /// Call after a successful [ChatRepository.markAsRead] so inbox/badge match the chat screen.
+  void reconcileUnreadAfterMarkRead(String conversationId) {
+    final id = conversationId.trim();
+    if (id.isEmpty) return;
+    final current = state.whenOrNull(data: (v) => v);
+    if (current == null) return;
+    final newUnread = Map<String, int>.from(current.unreadDeltas)..remove(id);
+    final optimistic = Set<String>.from(current.optimisticClearedUnreadIds)
+      ..add(id);
+    state = AsyncValue.data(
+      current.copyWith(
+        unreadDeltas: newUnread,
+        optimisticClearedUnreadIds: optimistic,
+      ),
+    );
+  }
 }
 
 /// Kept without autoDispose so list survives navigation (instant UI when returning to inbox).
@@ -429,6 +500,7 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
       final baseUnread = s.baseUnreadCounts ?? {};
       final overrides = s.lastMessageDeltas;
       final unreadDeltas = s.unreadDeltas;
+      final optimisticClear = s.optimisticClearedUnreadIds;
       final streamDiscovered = s.streamDiscoveredConversations;
       final baseIds = base.map((c) => c.id).toSet();
       final streamOnly = streamDiscovered.values
@@ -438,11 +510,22 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
 
       final unreadCounts = <String, int>{};
       for (final c in base) {
-        unreadCounts[c.id] =
-            (baseUnread[c.id] ?? 0) + (unreadDeltas[c.id] ?? 0);
+        unreadCounts[c.id] = inboxMergedUnreadCount(
+          conversationId: c.id,
+          isStreamOnlyConversation: false,
+          baseUnread: baseUnread[c.id] ?? 0,
+          unreadDelta: unreadDeltas[c.id] ?? 0,
+          optimisticClearedUnreadIds: optimisticClear,
+        );
       }
       for (final c in streamOnly) {
-        unreadCounts[c.id] = unreadDeltas[c.id] ?? 0;
+        unreadCounts[c.id] = inboxMergedUnreadCount(
+          conversationId: c.id,
+          isStreamOnlyConversation: true,
+          baseUnread: 0,
+          unreadDelta: unreadDeltas[c.id] ?? 0,
+          optimisticClearedUnreadIds: optimisticClear,
+        );
       }
 
       int lastCreatedAt(Conversation c) {

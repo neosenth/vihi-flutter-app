@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../../../core/constants/app_colors.dart';
 
 class HappyCodeDialog extends StatefulWidget {
-  final VoidCallback onSuccess;
+  final ValueChanged<String> onSubmit;
 
-  const HappyCodeDialog({super.key, required this.onSuccess});
+  const HappyCodeDialog({super.key, required this.onSubmit});
 
   @override
   State<HappyCodeDialog> createState() => _HappyCodeDialogState();
@@ -141,8 +141,9 @@ class _HappyCodeDialogState extends State<HappyCodeDialog> {
             child: ElevatedButton(
               onPressed: _currentCode.length == 4
                   ? () {
+                      final code = _currentCode;
                       Navigator.pop(context);
-                      widget.onSuccess();
+                      widget.onSubmit(code);
                     }
                   : null,
               style: ElevatedButton.styleFrom(

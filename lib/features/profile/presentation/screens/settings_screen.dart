@@ -11,6 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../features/auth/data/repositories/auth_repository.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../providers/app_version_provider.dart';
 
 extension _L10nX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
@@ -23,8 +24,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final currentLocale = ref.watch(currentLocaleProvider);
-    final currentLanguage =
-        getLanguageByCode(currentLocale.languageCode).displayName;
+    final currentLanguage = getLanguageByCode(
+      currentLocale.languageCode,
+    ).displayName;
+    final appVersion = ref.watch(appVersionProvider).asData?.value;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -142,7 +145,9 @@ class SettingsScreen extends ConsumerWidget {
                           if (!result.isSuccess && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(result.error ?? l10n.errorGeneric),
+                                content: Text(
+                                  result.error ?? l10n.errorGeneric,
+                                ),
                               ),
                             );
                           }
@@ -156,6 +161,10 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
+              if (appVersion != null && appVersion.isNotEmpty) ...[
+                SizedBox(height: AppSpacing.lg),
+                _AppVersionText(text: appVersion),
+              ],
             ],
           ),
         ),
@@ -172,8 +181,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
       child: Text(
         title,
         style: const TextStyle(
@@ -209,10 +217,7 @@ class _SettingsCard extends StatelessWidget {
       margin: EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: children,
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
@@ -225,11 +230,7 @@ class _RowDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Divider(
-        color: Color(0xFFE9ECEF),
-        thickness: 1,
-        height: 1,
-      ),
+      child: Divider(color: Color(0xFFE9ECEF), thickness: 1, height: 1),
     );
   }
 }
@@ -267,11 +268,7 @@ class _SettingsRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 padding: const EdgeInsets.all(2),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
+                child: Icon(icon, size: 18, color: AppColors.primary),
               ),
               SizedBox(width: AppSpacing.md),
               Expanded(
@@ -367,10 +364,29 @@ class _LogoutCard extends StatelessWidget {
   }
 }
 
+class _AppVersionText extends StatelessWidget {
+  const _AppVersionText({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontFamily: 'Nunito Sans',
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
 class _LogoutConfirmationDialog extends StatefulWidget {
-  const _LogoutConfirmationDialog({
-    required this.onConfirm,
-  });
+  const _LogoutConfirmationDialog({required this.onConfirm});
 
   final Future<void> Function() onConfirm;
 

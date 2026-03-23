@@ -599,6 +599,20 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     await _loadInitial(showBlocking: state.videos.isEmpty);
   }
 
+  Future<void> upsertVideo(FeedVideo video) async {
+    if (video.id.isEmpty) return;
+    final index = state.videos.indexWhere((existing) => existing.id == video.id);
+    final nextVideos = [...state.videos];
+    if (index >= 0) {
+      nextVideos[index] = _preferRicherVideo(nextVideos[index], video);
+    } else {
+      nextVideos.add(video);
+    }
+    state = state.copyWith(videos: nextVideos, error: null);
+    await _snapshotCache.put(mode.name, nextVideos);
+    await _persistSqlite(nextVideos);
+  }
+
   Future<void> _loadInitial({bool showBlocking = true}) async {
     if (kDebugMode) {
       debugPrint('[Feed] _loadInitial started (mode=${mode.name})');

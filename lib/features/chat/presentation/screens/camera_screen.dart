@@ -16,10 +16,18 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 class CameraScreen extends StatefulWidget {
   final bool isAddingMore;
   final List<String> initialSelectedPaths;
+  /// When false, the in-camera gallery shortcut is hidden (e.g. opened from [MediaPickerBottomSheet]).
+  final bool showGalleryShortcut;
+  /// When non-null, recents strip and capture modes follow this [RequestType] (from media picker).
+  /// When null (e.g. chat FAB), recents use [RequestType.common] and both photo/video are available.
+  final RequestType? pickerRequestType;
+
   const CameraScreen({
     super.key,
     this.isAddingMore = false,
     this.initialSelectedPaths = const [],
+    this.showGalleryShortcut = true,
+    this.pickerRequestType,
   });
 
   @override
@@ -35,16 +43,30 @@ class _CameraScreenState extends State<CameraScreen>
   bool _isProcessing = false;
   int _selectedCameraIndex = 0;
   FlashMode _flashMode = FlashMode.off;
-  bool _isPhotoMode = false; // Start in VIDEO mode as per screenshot
+  late bool _isPhotoMode;
 
   List<AssetEntity> _recentMedia = [];
   final Set<AssetEntity> _selectedMedia = {};
   Timer? _timer;
   int _recordSeconds = 0;
 
+  bool get _imageOnlyCapture => widget.pickerRequestType == RequestType.image;
+
+  bool get _videoOnlyCapture => widget.pickerRequestType == RequestType.video;
+
+  bool get _bothCaptureModes {
+    final t = widget.pickerRequestType;
+    if (t == null) return true;
+    return t != RequestType.image && t != RequestType.video;
+  }
+
+  RequestType get _recentsRequestType =>
+      widget.pickerRequestType ?? RequestType.common;
+
   @override
   void initState() {
     super.initState();
+    _isPhotoMode = widget.pickerRequestType == RequestType.image;
     WidgetsBinding.instance.addObserver(this);
     _initializeCamera();
     _fetchRecentMedia();
@@ -82,7 +104,7 @@ class _CameraScreenState extends State<CameraScreen>
       _controller = CameraController(
         _cameras[_selectedCameraIndex],
         ResolutionPreset.high,
-        enableAudio: true,
+        enableAudio: !_imageOnlyCapture,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
 
@@ -101,7 +123,7 @@ class _CameraScreenState extends State<CameraScreen>
     final PermissionState ps = await PhotoManager.requestPermissionExtend();
     if (ps.isAuth || ps.hasAccess) {
       final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
-        type: RequestType.common,
+        type: _recentsRequestType,
       );
       if (albums.isNotEmpty) {
         final List<AssetEntity> media = await albums.first.getAssetListPaged(
@@ -255,6 +277,8 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _onCapturePressed() async {
     if (!_isInitialized || _controller == null || _isProcessing) return;
+    if (_imageOnlyCapture && !_isPhotoMode) return;
+    if (_videoOnlyCapture && _isPhotoMode) return;
 
     if (_isPhotoMode) {
       // Photo capture
@@ -515,7 +539,7 @@ class _CameraScreenState extends State<CameraScreen>
                             ),
                           ),
                         )
-                      else
+                      else if (widget.showGalleryShortcut)
                         _circleButton(
                           onTap: () async {
                             final result = await MediaPickerBottomSheet.show(
@@ -536,7 +560,9 @@ class _CameraScreenState extends State<CameraScreen>
                           icon: Iconsax.gallery_copy,
                           size: 26,
                           backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        ),
+                        )
+                      else
+                        const SizedBox(width: 50, height: 50),
 
                       // Capture button
                       GestureDetector(
@@ -588,22 +614,25 @@ class _CameraScreenState extends State<CameraScreen>
                 ),
                 const SizedBox(height: 28),
 
-                // Mode Selectors
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 34),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _modeButton('VIDEO', !_isPhotoMode, () {
-                        if (mounted) setState(() => _isPhotoMode = false);
-                      }),
-                      const SizedBox(width: 40),
-                      _modeButton('PHOTO', _isPhotoMode, () {
-                        if (mounted) setState(() => _isPhotoMode = true);
-                      }),
-                    ],
-                  ),
-                ),
+                // Mode Selectors (hidden when picker constrained to image or video only)
+                if (_bothCaptureModes)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 34),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _modeButton('VIDEO', !_isPhotoMode, () {
+                          if (mounted) setState(() => _isPhotoMode = false);
+                        }),
+                        const SizedBox(width: 40),
+                        _modeButton('PHOTO', _isPhotoMode, () {
+                          if (mounted) setState(() => _isPhotoMode = true);
+                        }),
+                      ],
+                    ),
+                  )
+                else
+                  const SizedBox(height: 34),
               ],
             ),
           ),

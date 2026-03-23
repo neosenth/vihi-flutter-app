@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../data/create_post_audio_provider.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../../../video_editor/domain/video_editor_callbacks.dart';
 import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../../video_editor/domain/video_editor_config.dart';
@@ -29,14 +30,16 @@ import '../providers/video_export_provider.dart';
 /// internal export from running (the editor checks `mounted` after
 /// `onExportRequested` returns).
 class CreatePostVideoEditorScreen extends ConsumerStatefulWidget {
-  final AssetEntity asset;
-  final bool isTask;
-
   const CreatePostVideoEditorScreen({
     super.key,
-    required this.asset,
-    this.isTask = false,
+    required this.args,
   });
+
+  final PostEditorRouteArgs args;
+
+  AssetEntity get asset => args.asset;
+  PostFlowKind get flowKind => args.flowKind;
+  bool get isTask => flowKind.isJob;
 
   @override
   ConsumerState<CreatePostVideoEditorScreen> createState() =>
@@ -69,7 +72,7 @@ class _CreatePostVideoEditorScreenState
     ref.read(aiPostAnalysisProvider.notifier).reset();
     ref
         .read(createPostDraftProvider.notifier)
-        .ensureDraft(asset: widget.asset, isTask: widget.isTask);
+        .ensureDraft(asset: widget.asset, flowKind: widget.flowKind);
 
     final file = await widget.asset.file;
     if (!mounted) return;
@@ -134,12 +137,18 @@ class _CreatePostVideoEditorScreenState
         ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
         context.go(
           AppRoutes.exportAndAnalysisProgress,
-          extra: {'asset': widget.asset, 'isTask': true},
+          extra: PostExportAndAnalysisRouteArgs(
+            asset: widget.asset,
+            flowKind: widget.flowKind,
+          ),
         );
       } else {
         context.go(
           AppRoutes.newJobPost,
-          extra: {'asset': widget.asset, 'isTask': false},
+          extra: PostDescriptionRouteArgs.descriptionFirst(
+            asset: widget.asset,
+            flowKind: widget.flowKind,
+          ),
         );
       }
     } catch (_) {
@@ -159,12 +168,18 @@ class _CreatePostVideoEditorScreenState
       ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
       context.go(
         AppRoutes.exportAndAnalysisProgress,
-        extra: {'asset': widget.asset, 'isTask': true},
+        extra: PostExportAndAnalysisRouteArgs(
+          asset: widget.asset,
+          flowKind: widget.flowKind,
+        ),
       );
     } else {
       context.go(
         AppRoutes.newJobPost,
-        extra: {'asset': widget.asset, 'isTask': false},
+        extra: PostDescriptionRouteArgs.descriptionFirst(
+          asset: widget.asset,
+          flowKind: widget.flowKind,
+        ),
       );
     }
   }

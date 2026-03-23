@@ -3,9 +3,11 @@ import 'dart:io' as io;
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/core/services/server_processing_hold.dart';
 import 'package:vihi/features/create_post/data/repositories/video_repository.dart';
 import 'package:vihi/features/create_post/presentation/providers/video_post_provider.dart';
 import 'package:vihi/features/job/data/repositories/job_repository.dart';
+import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 class _NoopTransport implements connect.Transport {
@@ -15,6 +17,73 @@ class _NoopTransport implements connect.Transport {
 
 class _FakeJobRepository extends JobRepository {
   _FakeJobRepository() : super(_NoopTransport());
+}
+
+class _TrackingJobRepository extends JobRepository {
+  _TrackingJobRepository({this.createJobShouldSucceed = true})
+    : super(_NoopTransport());
+
+  final bool createJobShouldSucceed;
+  int releaseCount = 0;
+  final List<String> releasedReservationIds = [];
+
+  @override
+  Future<JobResult<jobv1.ReserveJobPostSlotResponse>>
+  reserveJobPostSlot() async {
+    return JobResult.success(
+      jobv1.ReserveJobPostSlotResponse(
+        allowed: true,
+        reservationId: 'reservation-1',
+      ),
+    );
+  }
+
+  @override
+  Future<JobResult<jobv1.ReleaseJobPostSlotResponse>> releaseJobPostSlot(
+    String reservationId,
+  ) async {
+    releaseCount += 1;
+    releasedReservationIds.add(reservationId);
+    return JobResult.success(jobv1.ReleaseJobPostSlotResponse());
+  }
+
+  @override
+  Future<JobResult<jobv1.CreateJobResponse>> createJob({
+    required String videoId,
+    required String title,
+    String? description,
+    List<String>? tags,
+    String? jobType,
+    String? urgency,
+    int? estimatedPrice,
+    String? currency,
+    required double locationLat,
+    required double locationLng,
+    String? locationName,
+    double? serviceRadiusKm,
+    int? deadline,
+    int? jobStartBy,
+    int? jobEndBy,
+    String? estimatedDuration,
+    String? reservationId,
+  }) async {
+    if (!createJobShouldSucceed) {
+      return JobResult.failure('createJob failed');
+    }
+    return JobResult.success(jobv1.CreateJobResponse());
+  }
+}
+
+class _FakeHoldCoordinator implements ServerProcessingHoldCoordinator {
+  const _FakeHoldCoordinator({this.returnLease = true});
+
+  final bool returnLease;
+
+  @override
+  Future<ServerProcessingHoldLease?> acquire({required String phase}) async {
+    if (!returnLease) return null;
+    return ServerProcessingHoldLease(() {});
+  }
 }
 
 class _ReadyPlaybackVideoRepository extends VideoRepository {
@@ -123,16 +192,21 @@ void main() {
         jobRepositoryProvider.overrideWith((ref) {
           return _FakeJobRepository();
         }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
       ],
     );
     addTearDown(container.dispose);
 
-    final ok = await container.read(videoPostProvider.notifier).createPost(
-      file: io.File('/tmp/fake.mp4'),
-      description: 'Test post',
-      latitude: 12.9,
-      longitude: 77.6,
-    );
+    final ok = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          description: 'Test post',
+          latitude: 12.9,
+          longitude: 77.6,
+        );
 
     expect(ok, isTrue);
     final state = container.read(videoPostProvider);
@@ -151,20 +225,104 @@ void main() {
         jobRepositoryProvider.overrideWith((ref) {
           return _FakeJobRepository();
         }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
       ],
     );
     addTearDown(container.dispose);
 
-    final ok = await container.read(videoPostProvider.notifier).createPost(
-      file: io.File('/tmp/fake.mp4'),
-      description: 'Failure post',
-      latitude: 12.9,
-      longitude: 77.6,
-    );
+    final ok = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          description: 'Failure post',
+          latitude: 12.9,
+          longitude: 77.6,
+        );
 
     expect(ok, isFalse);
     final state = container.read(videoPostProvider);
     expect(state.isSuccess, isFalse);
     expect(state.error, contains('failed'));
   });
+
+  test(
+    'createPost succeeds even when processing hold is unavailable',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          videoRepositoryProvider.overrideWith((ref) {
+            return _ReadyPlaybackVideoRepository();
+          }),
+          jobRepositoryProvider.overrideWith((ref) {
+            return _FakeJobRepository();
+          }),
+          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+            return const _FakeHoldCoordinator(returnLease: false);
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ok = await container
+          .read(videoPostProvider.notifier)
+          .createPost(
+            file: io.File('/tmp/fake.mp4'),
+            description: 'Test post',
+            latitude: 12.9,
+            longitude: 77.6,
+          );
+
+      expect(ok, isTrue);
+      final state = container.read(videoPostProvider);
+      expect(state.isSuccess, isTrue);
+      expect(state.error, isNull);
+      expect(state.hlsUrl, contains('/master.m3u8'));
+    },
+  );
+
+  test(
+    'job post releases reservation when estimated amount is invalid',
+    () async {
+      final jobRepository = _TrackingJobRepository();
+      final container = ProviderContainer(
+        overrides: [
+          videoRepositoryProvider.overrideWith((ref) {
+            return _ReadyPlaybackVideoRepository();
+          }),
+          jobRepositoryProvider.overrideWith((ref) {
+            return jobRepository;
+          }),
+          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+            return const _FakeHoldCoordinator();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ok = await container
+          .read(videoPostProvider.notifier)
+          .createPost(
+            file: io.File('/tmp/fake.mp4'),
+            description: 'Need help with sink repair',
+            latitude: 12.9,
+            longitude: 77.6,
+            estimatedAmount: '0',
+            currency: 'USD',
+            isJob: true,
+          );
+
+      expect(ok, isTrue);
+      expect(jobRepository.releaseCount, 1);
+      expect(jobRepository.releasedReservationIds, ['reservation-1']);
+      final state = container.read(videoPostProvider);
+      expect(state.isSuccess, isTrue);
+      expect(state.jobCreateFailed, isTrue);
+      expect(
+        state.jobFailureMessage,
+        contains('Estimated amount is required and must be greater than 0'),
+      );
+    },
+  );
 }

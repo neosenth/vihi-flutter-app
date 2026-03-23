@@ -1,15 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:http/http.dart' as http;
-import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/native/app_config_channel.dart';
+import '../../../../core/services/openstreetmap_service.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../domain/entities/post_location.dart';
@@ -18,20 +15,18 @@ class _Prediction {
   final String placeId;
   final String primaryText;
   final String secondaryText;
+  final String displayName;
+  final double latitude;
+  final double longitude;
 
   const _Prediction({
     required this.placeId,
     required this.primaryText,
     required this.secondaryText,
+    required this.displayName,
+    required this.latitude,
+    required this.longitude,
   });
-}
-
-class _PlaceDetails {
-  final LatLng latLng;
-  final String? name;
-  final String? address;
-
-  const _PlaceDetails({required this.latLng, this.name, this.address});
 }
 
 class PostLocationPickerScreen extends StatefulWidget {
@@ -49,12 +44,11 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
 
   bool _mapsKeyOk = true;
 
-  late final String _mapsApiKey;
-  late final String _sessionToken;
   List<_Prediction> _predictions = const [];
   bool _loadingPredictions = false;
   bool _resolvingAddress = false;
   int _reverseGeocodeGeneration = 0;
+  int _predictionGeneration = 0;
 
   LatLng? _selected;
   String? _selectedName;
@@ -67,8 +61,6 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
   void initState() {
     super.initState();
     _searchController = TextEditingController();
-    _mapsApiKey = (dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '').trim();
-    _sessionToken = const Uuid().v4();
     _probeNativeMapsKey();
     _initWithCurrentLocationBestEffort();
   }
@@ -106,17 +98,18 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
 
   void _onSearchChanged(String q) {
     _debounce?.cancel();
-    if (_mapsApiKey.isEmpty) return;
     final query = q.trim();
     if (query.isEmpty) {
       setState(() => _predictions = const []);
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 300), () async {
+      final int generation = ++_predictionGeneration;
       setState(() => _loadingPredictions = true);
       try {
         final preds = await _placesAutocomplete(query);
         if (!mounted) return;
+        if (generation != _predictionGeneration) return;
         setState(() => _predictions = preds);
       } catch (_) {
         if (!mounted) return;
@@ -128,92 +121,32 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
   }
 
   Future<List<_Prediction>> _placesAutocomplete(String input) async {
-    final uri =
-        Uri.https('maps.googleapis.com', '/maps/api/place/autocomplete/json', {
-          'input': input,
-          'key': _mapsApiKey,
-          'sessiontoken': _sessionToken,
-          'types': 'geocode',
-        });
-    final resp = await http.get(uri);
-    if (resp.statusCode != 200) throw Exception('places autocomplete failed');
-    final Map<String, dynamic> json =
-        jsonDecode(resp.body) as Map<String, dynamic>;
-    final status = (json['status'] as String?) ?? 'UNKNOWN';
-    if (status != 'OK' && status != 'ZERO_RESULTS') {
-      throw Exception('places autocomplete: $status');
-    }
-    final results = (json['predictions'] as List?) ?? const [];
+    final results = await OpenStreetMapService.getLocationSuggestions(
+      input,
+      limit: 10,
+    );
     return results
-        .whereType<Map<String, dynamic>>()
-        .map((p) {
-          final placeId = (p['place_id'] as String?) ?? '';
-          final fmt =
-              p['structured_formatting'] as Map<String, dynamic>? ?? const {};
-          final primary =
-              (fmt['main_text'] as String?) ??
-              (p['description'] as String?) ??
-              '';
-          final secondary = (fmt['secondary_text'] as String?) ?? '';
-          return _Prediction(
-            placeId: placeId,
-            primaryText: primary,
-            secondaryText: secondary,
-          );
-        })
-        .where((p) => p.placeId.isNotEmpty)
-        .take(10)
+        .map(
+          (result) => _Prediction(
+            placeId: (result['place_id'] ?? '').toString(),
+            primaryText:
+                (result['primary_text'] ?? result['display_name'] ?? '')
+                    .toString(),
+            secondaryText: (result['secondary_text'] ?? '').toString(),
+            displayName: (result['display_name'] ?? '').toString(),
+            latitude: (result['latitude'] as num?)?.toDouble() ?? 0,
+            longitude: (result['longitude'] as num?)?.toDouble() ?? 0,
+          ),
+        )
+        .where((prediction) => prediction.displayName.isNotEmpty)
         .toList(growable: false);
   }
 
-  Future<_PlaceDetails> _placesDetails(String placeId) async {
-    final uri =
-        Uri.https('maps.googleapis.com', '/maps/api/place/details/json', {
-          'place_id': placeId,
-          'key': _mapsApiKey,
-          'sessiontoken': _sessionToken,
-          'fields': 'geometry/location,name,formatted_address',
-        });
-    final resp = await http.get(uri);
-    if (resp.statusCode != 200) throw Exception('places details failed');
-    final Map<String, dynamic> json =
-        jsonDecode(resp.body) as Map<String, dynamic>;
-    final status = (json['status'] as String?) ?? 'UNKNOWN';
-    if (status != 'OK') throw Exception('places details: $status');
-    final result = json['result'] as Map<String, dynamic>? ?? const {};
-    final geom = result['geometry'] as Map<String, dynamic>? ?? const {};
-    final loc = geom['location'] as Map<String, dynamic>? ?? const {};
-    final lat = (loc['lat'] as num?)?.toDouble();
-    final lng = (loc['lng'] as num?)?.toDouble();
-    if (lat == null || lng == null) {
-      throw Exception('places details missing location');
-    }
-    return _PlaceDetails(
-      latLng: LatLng(lat, lng),
-      name: result['name'] as String?,
-      address: result['formatted_address'] as String?,
-    );
-  }
-
   Future<Map<String, dynamic>?> _reverseGeocode(LatLng latLng) async {
-    if (_mapsApiKey.isEmpty) return null;
-    final uri = Uri.https('maps.googleapis.com', '/maps/api/geocode/json', {
-      'latlng': '${latLng.latitude},${latLng.longitude}',
-      'key': _mapsApiKey,
-    });
-    final resp = await http.get(uri);
-    if (resp.statusCode != 200) return null;
-    final Map<String, dynamic> json =
-        jsonDecode(resp.body) as Map<String, dynamic>;
-    final status = (json['status'] as String?) ?? 'UNKNOWN';
-    if (status != 'OK' && status != 'ZERO_RESULTS') return null;
-    final results = (json['results'] as List?) ?? const [];
-    if (results.isEmpty) return null;
-    final top = results.first as Map<String, dynamic>;
-    return {
-      'formatted_address': (top['formatted_address'] as String?) ?? '',
-      'place_id': (top['place_id'] as String?) ?? '',
-    };
+    return OpenStreetMapService.reverseGeocode(
+      latLng.latitude,
+      latLng.longitude,
+    );
   }
 
   Future<void> _resolveAddressForSelection(LatLng latLng) async {
@@ -224,8 +157,10 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
       final r = await _reverseGeocode(latLng);
       if (!mounted) return;
       if (gen != _reverseGeocodeGeneration) return;
-      final addr = (r?['formatted_address'] as String?)?.trim();
-      final pid = (r?['place_id'] as String?)?.trim();
+      final addr = (r?['formatted_address'] ?? r?['display_name'])
+          ?.toString()
+          .trim();
+      final pid = r?['place_id']?.toString().trim();
       if (addr != null && addr.isNotEmpty) {
         setState(() {
           _selectedAddress = addr;
@@ -242,25 +177,23 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
   }
 
   Future<void> _selectPrediction(_Prediction p) async {
-    if (_mapsApiKey.isEmpty) return;
-    final pid = p.placeId;
-    if (pid.isEmpty) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _predictions = const [];
       _loadingPredictions = true;
     });
     try {
-      final details = await _placesDetails(pid);
-      final latLng = details.latLng;
+      final latLng = LatLng(p.latitude, p.longitude);
       setState(() {
         _selected = latLng;
-        _selectedName = details.name ?? p.primaryText;
-        _selectedAddress = details.address;
-        _selectedPlaceId = pid;
-        _searchController.text = details.name ?? _searchController.text;
+        _selectedName = p.primaryText;
+        _selectedAddress = p.displayName;
+        _selectedPlaceId = p.placeId.isEmpty ? null : p.placeId;
+        _searchController.text = p.primaryText;
       });
-      await _map?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
+      if (_mapsKeyOk) {
+        await _map?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
+      }
     } finally {
       if (mounted) setState(() => _loadingPredictions = false);
     }
@@ -273,11 +206,15 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
       markerId: const MarkerId('picked'),
       position: s,
       draggable: true,
-      onDragEnd: (p) => setState(() {
-        _selected = p;
-        _selectedName = _selectedName; // keep
-        _selectedAddress = _selectedAddress;
-      }),
+      onDragEnd: (p) async {
+        setState(() {
+          _selected = p;
+          _selectedName = null;
+          _selectedAddress = null;
+          _selectedPlaceId = null;
+        });
+        await _resolveAddressForSelection(p);
+      },
       infoWindow: InfoWindow(title: _selectedName ?? 'Selected location'),
     );
   }
@@ -337,8 +274,6 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
     final markers = <Marker>{
       ...?(marker == null ? null : {marker}),
     };
-    final hasPlacesKey = _mapsApiKey.isNotEmpty;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Select location')),
       body: Column(
@@ -348,10 +283,8 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
             child: VihiSearchBar(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              hintText: hasPlacesKey
-                  ? 'Search for a place'
-                  : 'Set GOOGLE_MAPS_API_KEY to enable search',
-              enabled: hasPlacesKey,
+              hintText: 'Search for a place',
+              enabled: true,
               suffixIcon: _loadingPredictions
                   ? const Padding(
                       padding: EdgeInsets.all(12),
@@ -429,7 +362,7 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
                         const Icon(Icons.map_outlined, size: 44),
                         const SizedBox(height: 12),
                         const Text(
-                          'Google Maps is not configured.',
+                          'Map preview unavailable.',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -438,8 +371,8 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Add a Google Maps API key and rebuild the app.\n\n'
-                          'Set `GOOGLE_MAPS_API_KEY` in `.env`.',
+                          'You can still search and select a location. '
+                          'Only the map preview is unavailable on this build.',
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -490,9 +423,8 @@ class _PostLocationPickerScreenState extends State<PostLocationPickerScreen> {
                     child: VihiButton(
                       text: 'Select',
                       isLoading: _selecting,
-                      onPressed: (_selected == null ||
-                              _selecting ||
-                              _resolvingAddress)
+                      onPressed:
+                          (_selected == null || _selecting || _resolvingAddress)
                           ? null
                           : _select,
                     ),

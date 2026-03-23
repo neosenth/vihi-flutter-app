@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
 import '../providers/video_post_provider.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../../../../shared/widgets/permission/permission_flow.dart';
 
 class CreatePostDialog extends StatelessWidget {
@@ -85,10 +86,11 @@ class CreatePostDialog extends StatelessWidget {
         return;
       }
       final isTask = result['isTask'] ?? false;
+      final flowKind = PostFlowKind.fromIsJob(isTask);
       if (result['granted'] == true) {
         context.push(
           AppRoutes.addPost,
-          extra: {'isTask': isTask, 'isPicker': true},
+          extra: AddPostRouteArgs(isPicker: true, flowKind: flowKind),
         );
       } else if (result['check_permission'] == true) {
         await PermissionService.requestPermission(
@@ -98,7 +100,7 @@ class CreatePostDialog extends StatelessWidget {
             if (context.mounted) {
               context.push(
                 AppRoutes.addPost,
-                extra: {'isTask': isTask, 'isPicker': true},
+                extra: AddPostRouteArgs(isPicker: true, flowKind: flowKind),
               );
             }
           },

@@ -9,11 +9,12 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../domain/media_picker_filter.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../widgets/select_album_bottom_sheet.dart';
 
 class AddPostScreen extends StatefulWidget {
   final bool isPicker;
-  final bool isTask;
+  final PostFlowKind flowKind;
   final bool allowMultiSelect;
   final String? title;
   final List<String> initialSelectedIds;
@@ -21,11 +22,13 @@ class AddPostScreen extends StatefulWidget {
   const AddPostScreen({
     super.key,
     this.isPicker = false,
-    this.isTask = false,
+    this.flowKind = PostFlowKind.normal,
     this.allowMultiSelect = false,
     this.title,
     this.initialSelectedIds = const [],
   });
+
+  bool get isTask => flowKind.isJob;
 
   @override
   State<AddPostScreen> createState() => _AddPostScreenState();
@@ -595,10 +598,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                     } else {
                                       await context.push(
                                         AppRoutes.editPost,
-                                        extra: {
-                                          'asset': _selectedMediaList.first,
-                                          'isTask': widget.isTask,
-                                        },
+                                        extra: PostEditorRouteArgs(
+                                          asset: _selectedMediaList.first,
+                                          flowKind: widget.flowKind,
+                                        ),
                                       );
                                     }
                                   }
@@ -651,7 +654,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
         await context.push(
           AppRoutes.editPost,
-          extra: {'asset': asset, 'isTask': widget.isTask},
+          extra: PostEditorRouteArgs(
+            asset: asset,
+            flowKind: widget.flowKind,
+          ),
         );
       },
       child: Container(

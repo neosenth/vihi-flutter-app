@@ -9,8 +9,7 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
   final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty
       ? p.thumbnailUrl
       : null;
-  final isResolved =
-      hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
+  final isResolved = hlsUrl != null;
   final isJob = p.hasIsJob() && p.isJob;
   final jobSummary = p.hasJob() ? jobSummaryFromProto(p.job) : null;
 

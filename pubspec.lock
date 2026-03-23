@@ -50,7 +50,7 @@ packages:
     source: hosted
     version: "2.13.0"
   audio_session:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: audio_session
       sha256: "8f96a7fecbb718cb093070f868b4cdcb8a9b1053dce342ff8ab2fde10eb9afb7"
@@ -482,7 +482,7 @@ packages:
     source: hosted
     version: "4.4.0"
   firebase_core_platform_interface:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       name: firebase_core_platform_interface
       sha256: cccb4f572325dc14904c02fcc7db6323ad62ba02536833dddb5c02cac7341c64
@@ -845,14 +845,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "17.1.0"
-  google_fonts:
-    dependency: "direct main"
-    description:
-      name: google_fonts
-      sha256: db9df7a5898d894eeda4c78143f35c30a243558be439518972366880b80bf88e
-      url: "https://pub.dev"
-    source: hosted
-    version: "8.0.2"
   google_identity_services_web:
     dependency: transitive
     description:
@@ -1197,14 +1189,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.0"
-  map_launcher:
-    dependency: "direct main"
-    description:
-      name: map_launcher
-      sha256: "85ae218777b79c830477ed59d97f5ee9d6025b00c47b05d0b901f4dd7d2297cc"
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.4.3"
   matcher:
     dependency: transitive
     description:
@@ -1366,7 +1350,7 @@ packages:
     source: hosted
     version: "2.2.0"
   package_info_plus:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: package_info_plus
       sha256: f69da0d3189a4b4ceaeb1a3defb0f329b3b352517f52bed4290f83d4f06bc08d
@@ -2150,11 +2134,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.90"
-      resolved-ref: "32959f2b6356038335995c59810ae3148de8e53f"
+      ref: "v0.0.91"
+      resolved-ref: "34a9fe79de7eae9d813ef9864f9fdf0f82cc215a"
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.90"
+    version: "0.0.91"
   visibility_detector:
     dependency: "direct main"
     description:

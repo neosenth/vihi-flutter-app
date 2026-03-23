@@ -6,11 +6,7 @@ enum MessageType {
   location,
   file,
   schedule,
-  happyCode,
-  verificationSuccess,
   connectionRequest,
-  hired,
-  jobCompleted,
   smart, // Job smart message (server-sent: hire confirmation, bid accepted, etc.)
 }
 
@@ -59,16 +55,8 @@ class ChatMessage {
         return MessageType.file;
       case 'schedule':
         return MessageType.schedule;
-      case 'happy_code':
-        return MessageType.happyCode;
-      case 'verification_success':
-        return MessageType.verificationSuccess;
       case 'connection_request':
         return MessageType.connectionRequest;
-      case 'hired':
-        return MessageType.hired;
-      case 'job_completed':
-        return MessageType.jobCompleted;
       case 'smart':
         return MessageType.smart;
       default:

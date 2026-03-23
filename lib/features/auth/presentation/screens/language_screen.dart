@@ -17,6 +17,9 @@ class LanguageScreen extends ConsumerStatefulWidget {
 }
 
 class _LanguageScreenState extends ConsumerState<LanguageScreen> {
+  /// Distance from safe-area bottom to the continue CTA; must match [Positioned.bottom].
+  static const double _continueButtonBottomInset = 48.0;
+
   late final TextEditingController _searchController;
   String _searchQuery = '';
 
@@ -54,6 +57,10 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         })
         .toList(growable: false);
 
+    final scrollBottomPadding = _continueButtonBottomInset +
+        AppSpacing.buttonHeight +
+        AppSpacing.sm;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -85,46 +92,49 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Expanded(
-                    child: filteredLanguages.isEmpty
-                        ? Center(
-                            child: Text(
-                              context.l10n.searchLanguage,
-                              style: textTheme.bodyMedium,
-                            ),
-                          )
-                        : LayoutBuilder(
-                            builder: (context, constraints) {
-                              final width = (constraints.maxWidth - 14) / 2;
-                              final minCardHeight = screenHeight < 600
-                                  ? 130.0
-                                  : 122.0;
-                              final aspectRatio = width / minCardHeight;
-                              return GridView.builder(
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      crossAxisSpacing: 14,
-                                      mainAxisSpacing: 14,
-                                      childAspectRatio: aspectRatio,
-                                    ),
-                                itemCount: filteredLanguages.length,
-                                itemBuilder: (context, index) {
-                                  final lang = filteredLanguages[index];
-                                  final isSelected = selectedCode == lang.code;
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: scrollBottomPadding),
+                      child: filteredLanguages.isEmpty
+                          ? Center(
+                              child: Text(
+                                context.l10n.searchLanguage,
+                                style: textTheme.bodyMedium,
+                              ),
+                            )
+                          : LayoutBuilder(
+                              builder: (context, constraints) {
+                                final width = (constraints.maxWidth - 14) / 2;
+                                final minCardHeight = screenHeight < 600
+                                    ? 130.0
+                                    : 122.0;
+                                final aspectRatio = width / minCardHeight;
+                                return GridView.builder(
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 14,
+                                        mainAxisSpacing: 14,
+                                        childAspectRatio: aspectRatio,
+                                      ),
+                                  itemCount: filteredLanguages.length,
+                                  itemBuilder: (context, index) {
+                                    final lang = filteredLanguages[index];
+                                    final isSelected = selectedCode == lang.code;
 
-                                  return _LanguageCard(
-                                    language: lang,
-                                    isSelected: isSelected,
-                                    onTap: () {
-                                      ref
-                                          .read(localeProvider.notifier)
-                                          .setLocaleByCode(lang.code);
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                          ),
+                                    return _LanguageCard(
+                                      language: lang,
+                                      isSelected: isSelected,
+                                      onTap: () {
+                                        ref
+                                            .read(localeProvider.notifier)
+                                            .setLocaleByCode(lang.code);
+                                      },
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                    ),
                   ),
                 ],
               ),
@@ -132,7 +142,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
             Positioned(
               left: AppSpacing.pagePaddingHorizontal,
               right: AppSpacing.pagePaddingHorizontal,
-              bottom: 48.0, // Moved it higher from 32.0
+              bottom: _continueButtonBottomInset,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),

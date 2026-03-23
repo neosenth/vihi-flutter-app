@@ -109,10 +109,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       _albums = paths;
       _selectedAlbum ??= paths[0];
 
-      final assets = await _selectedAlbum!.getAssetListPaged(
-        page: 0,
-        size: 80,
-      );
+      final assets = await _selectedAlbum!.getAssetListPaged(page: 0, size: 80);
       if (mounted) {
         setState(() {
           _assets = assets;
@@ -184,23 +181,32 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return;
     }
 
-    final result = await context.push(AppRoutes.camera);
+    final result = await context.push(
+      AppRoutes.camera,
+      extra: {
+        'fromMediaPicker': true,
+        'pickerRequestType': _config.effectiveRequestType,
+      },
+    );
     if (!mounted) return;
     if (result is Map) {
       final list = result['files'] as List?;
       if (list != null) {
         final files = list.cast<XFile>();
-        final caption = result['caption'] as String? ??
+        final caption =
+            result['caption'] as String? ??
             (result['captions'] as List?)?.cast<String>().firstOrNull ??
             '';
         final vThumbs = result['videoThumbnails'] as Map<int, String>?;
         if (files.isNotEmpty) {
-          widget.onResult(MediaPickerResult(
-            files: files,
-            caption: caption,
-            isHd: _isHd,
-            videoThumbnails: vThumbs,
-          ));
+          widget.onResult(
+            MediaPickerResult(
+              files: files,
+              caption: caption,
+              isHd: _isHd,
+              videoThumbnails: vThumbs,
+            ),
+          );
         }
       }
     } else if (result is List<XFile> && result.isNotEmpty) {
@@ -213,20 +219,20 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
 
   Future<void> _onEditTapped() async {
     final xFiles = <XFile>[];
-    final files = await Future.wait(
-      _selectedAssets.map((a) => a.file),
-    );
+    final files = await Future.wait(_selectedAssets.map((a) => a.file));
     for (final f in files) {
       if (f != null) xFiles.add(XFile(f.path));
     }
     if (xFiles.isEmpty || !context.mounted) return;
 
     if (_config.skipPreview) {
-      widget.onResult(MediaPickerResult(
-        files: xFiles,
-        caption: _captionController.text,
-        isHd: _isHd,
-      ));
+      widget.onResult(
+        MediaPickerResult(
+          files: xFiles,
+          caption: _captionController.text,
+          isHd: _isHd,
+        ),
+      );
       return;
     }
 
@@ -234,20 +240,24 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     if (onPreview != null) {
       final r = await onPreview(xFiles);
       if (r != null && mounted) {
-        widget.onResult(MediaPickerResult(
-          files: r.files,
-          caption: r.caption,
-          isHd: _isHd,
-          captions: r.captions,
-          videoThumbnails: r.videoThumbnails,
-        ));
+        widget.onResult(
+          MediaPickerResult(
+            files: r.files,
+            caption: r.caption,
+            isHd: _isHd,
+            captions: r.captions,
+            videoThumbnails: r.videoThumbnails,
+          ),
+        );
       }
     } else {
-      widget.onResult(MediaPickerResult(
-        files: xFiles,
-        caption: _captionController.text,
-        isHd: _isHd,
-      ));
+      widget.onResult(
+        MediaPickerResult(
+          files: xFiles,
+          caption: _captionController.text,
+          isHd: _isHd,
+        ),
+      );
     }
   }
 
@@ -255,19 +265,16 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     if (_isConverting) return;
     setState(() => _isConverting = true);
     try {
-      final files = await Future.wait(
-        _selectedAssets.map((a) => a.file),
-      );
-      final xFiles = files
-          .whereType<File>()
-          .map((f) => XFile(f.path))
-          .toList();
+      final files = await Future.wait(_selectedAssets.map((a) => a.file));
+      final xFiles = files.whereType<File>().map((f) => XFile(f.path)).toList();
       if (mounted && xFiles.isNotEmpty) {
-        widget.onResult(MediaPickerResult(
-          files: xFiles,
-          caption: _captionController.text,
-          isHd: _isHd,
-        ));
+        widget.onResult(
+          MediaPickerResult(
+            files: xFiles,
+            caption: _captionController.text,
+            isHd: _isHd,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isConverting = false);
@@ -312,11 +319,29 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
               child: _isViewingAlbumContent
                   ? const Row(
                       children: [
-                        Icon(Icons.arrow_back_ios, size: 16, color: AppColors.textPrimary),
-                        Text('Back', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                        Icon(
+                          Icons.arrow_back_ios,
+                          size: 16,
+                          color: AppColors.textPrimary,
+                        ),
+                        Text(
+                          'Back',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                       ],
                     )
-                  : const Text('Cancel', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                  : const Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
             ),
           ),
           const Spacer(),
@@ -354,10 +379,15 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                     child: GestureDetector(
                       onTap: () => setState(() => _isHd = !_isHd),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: _isHd ? AppColors.primary : AppColors.textPrimary,
+                            color: _isHd
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
                             width: 1.5,
                           ),
                           borderRadius: BorderRadius.circular(4),
@@ -367,7 +397,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
-                            color: _isHd ? AppColors.primary : AppColors.textPrimary,
+                            color: _isHd
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -422,7 +454,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return const Center(child: Text('No albums found'));
     }
     return Container(
-      margin: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.md, bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.md,
+        bottom: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -452,16 +488,25 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: FutureBuilder<Uint8List?>(
-                      future: album.getAssetListPaged(page: 0, size: 1).then(
+                      future: album
+                          .getAssetListPaged(page: 0, size: 1)
+                          .then(
                             (a) => a.isNotEmpty
-                                ? a.first.thumbnailDataWithSize(const ThumbnailSize.square(120))
+                                ? a.first.thumbnailDataWithSize(
+                                    const ThumbnailSize.square(120),
+                                  )
                                 : null,
                           ),
                       builder: (context, snap) {
-                        if (snap.connectionState == ConnectionState.done && snap.data != null) {
+                        if (snap.connectionState == ConnectionState.done &&
+                            snap.data != null) {
                           return Image.memory(snap.data!, fit: BoxFit.cover);
                         }
-                        return const Icon(Icons.image_outlined, color: Colors.grey, size: 28);
+                        return const Icon(
+                          Icons.image_outlined,
+                          color: Colors.grey,
+                          size: 28,
+                        );
                       },
                     ),
                   ),
@@ -469,7 +514,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   Expanded(
                     child: Text(
                       album.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
@@ -527,10 +576,18 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   Column(
                     children: [
                       if (_assets.isNotEmpty)
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[0])),
+                        SizedBox(
+                          width: tileWidth,
+                          height: tileHeight,
+                          child: _buildPhotoTile(_assets[0]),
+                        ),
                       if (_assets.length > 2) ...[
                         const SizedBox(height: 2),
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[2])),
+                        SizedBox(
+                          width: tileWidth,
+                          height: tileHeight,
+                          child: _buildPhotoTile(_assets[2]),
+                        ),
                       ],
                     ],
                   ),
@@ -538,10 +595,18 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   Column(
                     children: [
                       if (_assets.length > 1)
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[1])),
+                        SizedBox(
+                          width: tileWidth,
+                          height: tileHeight,
+                          child: _buildPhotoTile(_assets[1]),
+                        ),
                       if (_assets.length > 3) ...[
                         const SizedBox(height: 2),
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[3])),
+                        SizedBox(
+                          width: tileWidth,
+                          height: tileHeight,
+                          child: _buildPhotoTile(_assets[3]),
+                        ),
                       ],
                     ],
                   ),
@@ -597,10 +662,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                           size: 20,
                           color: Colors.white,
                           shadows: [
-                            Shadow(
-                              color: Colors.black54,
-                              blurRadius: 4,
-                            ),
+                            Shadow(color: Colors.black54, blurRadius: 4),
                           ],
                         ),
                       ),
@@ -620,11 +682,17 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                     controller: _captionController,
                     decoration: const InputDecoration(
                       hintText: 'Add a caption...',
-                      hintStyle: TextStyle(color: AppColors.textTertiary, fontSize: 14),
+                      hintStyle: TextStyle(
+                        color: AppColors.textTertiary,
+                        fontSize: 14,
+                      ),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -632,8 +700,13 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             else
               Expanded(
                 child: Text(
-                  _config.effectiveMaxSelection == 1 ? '1 selected' : '${_selectedAssets.length} selected',
-                  style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                  _config.effectiveMaxSelection == 1
+                      ? '1 selected'
+                      : '${_selectedAssets.length} selected',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
             const SizedBox(width: AppSpacing.md),
@@ -642,14 +715,22 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
               child: Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary,
+                ),
                 child: _isConverting
                     ? const Padding(
                         padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
                     : Icon(
-                        _config.effectiveMaxSelection == 1 ? Icons.check : Iconsax.send_1_copy,
+                        _config.effectiveMaxSelection == 1
+                            ? Icons.check
+                            : Iconsax.send_1_copy,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -670,7 +751,13 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
           color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           boxShadow: isSelected
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 2))]
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -694,7 +781,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _AssetThumbnail(asset, thumbnailSize: const ThumbnailSize.square(200), fit: BoxFit.cover),
+          _AssetThumbnail(
+            asset,
+            thumbnailSize: const ThumbnailSize.square(200),
+            fit: BoxFit.cover,
+          ),
           Positioned(
             top: 8,
             right: 8,
@@ -710,7 +801,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   ? Center(
                       child: Text(
                         '${idx + 1}',
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     )
                   : null,
@@ -741,7 +836,11 @@ class _AssetThumbnail extends StatefulWidget {
   final ThumbnailSize? thumbnailSize;
   final BoxFit fit;
 
-  const _AssetThumbnail(this.asset, {this.thumbnailSize, this.fit = BoxFit.cover});
+  const _AssetThumbnail(
+    this.asset, {
+    this.thumbnailSize,
+    this.fit = BoxFit.cover,
+  });
 
   @override
   State<_AssetThumbnail> createState() => _AssetThumbnailState();
@@ -771,7 +870,9 @@ class _AssetThumbnailState extends State<_AssetThumbnail> {
 
   @override
   Widget build(BuildContext context) {
-    if (_data != null) return Image.memory(_data!, fit: widget.fit, gaplessPlayback: true);
+    if (_data != null) {
+      return Image.memory(_data!, fit: widget.fit, gaplessPlayback: true);
+    }
     return Container(color: Colors.grey[200]);
   }
 }

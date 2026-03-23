@@ -5,12 +5,13 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../domain/entities/post_location.dart';
+import '../../domain/entities/create_post_flow.dart';
 import 'video_export_provider.dart';
 
 class CreatePostDraftState {
   final String draftId;
   final AssetEntity? asset;
-  final bool isTask;
+  final PostFlowKind flowKind;
 
   // Details (persist across screens + edit again)
   final String descriptionText;
@@ -41,7 +42,7 @@ class CreatePostDraftState {
   const CreatePostDraftState({
     required this.draftId,
     this.asset,
-    this.isTask = false,
+    this.flowKind = PostFlowKind.normal,
     this.descriptionText = '',
     this.locationText = '',
     this.location,
@@ -53,10 +54,12 @@ class CreatePostDraftState {
     this.tempFilePaths = const [],
   });
 
+  bool get isTask => flowKind.isJob;
+
   CreatePostDraftState copyWith({
     String? draftId,
     AssetEntity? asset,
-    bool? isTask,
+    PostFlowKind? flowKind,
     String? descriptionText,
     String? locationText,
     PostLocation? location,
@@ -76,7 +79,7 @@ class CreatePostDraftState {
     return CreatePostDraftState(
       draftId: draftId ?? this.draftId,
       asset: asset ?? this.asset,
-      isTask: isTask ?? this.isTask,
+      flowKind: flowKind ?? this.flowKind,
       descriptionText: descriptionText ?? this.descriptionText,
       locationText: locationText ?? this.locationText,
       location: clearLocation ? null : (location ?? this.location),
@@ -89,10 +92,10 @@ class CreatePostDraftState {
       compositionThumbnails: clearCompositionThumbnails
           ? null
           : (compositionThumbnails ?? this.compositionThumbnails),
-      composition:
-          clearComposition ? null : (composition ?? this.composition),
-      overlayPngPath:
-          clearOverlayPngPath ? null : (overlayPngPath ?? this.overlayPngPath),
+      composition: clearComposition ? null : (composition ?? this.composition),
+      overlayPngPath: clearOverlayPngPath
+          ? null
+          : (overlayPngPath ?? this.overlayPngPath),
       tempFilePaths: tempFilePaths ?? this.tempFilePaths,
     );
   }
@@ -106,17 +109,26 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     return CreatePostDraftState(draftId: id);
   }
 
-  void ensureDraft({required AssetEntity asset, required bool isTask}) {
+  void ensureDraft({
+    required AssetEntity asset,
+    required PostFlowKind flowKind,
+  }) {
     final current = state.asset;
-    if (current == null || current.id != asset.id || state.isTask != isTask) {
+    if (current == null ||
+        current.id != asset.id ||
+        state.flowKind != flowKind) {
       // Starting a new draft or switching to a different asset: reset everything.
       final id = DateTime.now().microsecondsSinceEpoch.toString();
-      state = CreatePostDraftState(draftId: id, asset: asset, isTask: isTask);
+      state = CreatePostDraftState(
+        draftId: id,
+        asset: asset,
+        flowKind: flowKind,
+      );
       return;
     }
 
-    // Same draft: just ensure asset/isTask are populated.
-    state = state.copyWith(asset: asset, isTask: isTask);
+    // Same draft: just ensure asset/flow are populated.
+    state = state.copyWith(asset: asset, flowKind: flowKind);
   }
 
   void updateDetails({String? descriptionText, String? locationText}) {
@@ -272,11 +284,7 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
   }
 
   /// Clears draft session after a successful upload so next post starts fresh.
-  ///
-  /// Keeps [preserveLocalVideoPath] alive for local-first playback in feed.
-  Future<void> softClearAfterUploadSuccess({
-    String? preserveLocalVideoPath,
-  }) async {
+  Future<void> softClearAfterUploadSuccess() async {
     // Delete current selected thumbnail file (if any).
     final thumbPath = state.selectedThumbnailFile?.path ?? '';
     if (thumbPath.isNotEmpty) {
@@ -317,36 +325,19 @@ class CreatePostDraftNotifier extends Notifier<CreatePostDraftState> {
     // Reset export state so next flow starts clean.
     ref.read(videoExportProvider.notifier).reset();
 
-    final keepPath = preserveLocalVideoPath ?? '';
-    final preserved = <String>[];
-    if (keepPath.isNotEmpty) {
-      preserved.add(keepPath);
-    }
-
-    // Delete processed file if it's not the one being preserved for local-first playback.
-    if (processedPath.isNotEmpty && processedPath != keepPath) {
+    if (processedPath.isNotEmpty) {
       await _deleteFileIfExists(processedPath);
     }
 
-    // Delete remaining tracked temp files (excluding the preserved path).
+    // Delete remaining tracked temp files.
     for (final p in state.tempFilePaths) {
-      if (p.isEmpty || p == keepPath) continue;
+      if (p.isEmpty) continue;
       await _deleteFileIfExists(p);
     }
 
-    // Start a new empty draft session while preserving only the active local playback file path.
+    // Start a new empty draft session.
     final id = DateTime.now().microsecondsSinceEpoch.toString();
-    state = CreatePostDraftState(draftId: id, tempFilePaths: preserved);
-  }
-
-  /// Best-effort cleanup for a preserved upload file after handoff/reset.
-  Future<void> cleanupPreservedUploadFile(String? localVideoPath) async {
-    final p = localVideoPath ?? '';
-    if (p.isEmpty) return;
-    await _deleteFileIfExists(p);
-    state = state.copyWith(
-      tempFilePaths: state.tempFilePaths.where((x) => x != p).toList(),
-    );
+    state = CreatePostDraftState(draftId: id);
   }
 
   Future<void> discardDraftAndCleanupEverything() async {

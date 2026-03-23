@@ -78,6 +78,7 @@ class AppRoutes {
   static const String exportAndAnalysisProgress = '/exportAndAnalysisProgress';
   static const String postLocationPicker = '/postLocationPicker';
   static const String newJobPost = '/newJobPost';
+  static const String postReadyOverlay = '/postReadyOverlay';
 
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
   static const String videoPreview = '/videoPreview';

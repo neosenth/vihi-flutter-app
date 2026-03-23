@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -17,6 +14,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/openstreetmap_service.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -27,6 +25,7 @@ import '../providers/video_post_provider.dart';
 import '../../data/repositories/video_repository.dart';
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 import '../../domain/entities/post_metadata.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../../domain/entities/post_location.dart';
 import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
@@ -38,44 +37,22 @@ import '../../../search/domain/entities/hashtag_search_result.dart';
 import '../../../search/domain/entities/discover_result_item.dart';
 
 class NewPostScreen extends ConsumerStatefulWidget {
-  final Object extra;
-  final bool isTask;
+  const NewPostScreen({super.key, required this.args});
 
-  const NewPostScreen({super.key, required this.extra, this.isTask = false});
+  final PostDescriptionRouteArgs args;
 
-  VideoEditMetadata? get metadata {
-    if (extra is VideoEditMetadata) {
-      return extra as VideoEditMetadata;
-    }
-    return null;
-  }
+  VideoEditMetadata? get metadata => args.metadata;
 
-  videov1.Video? get video {
-    if (extra is videov1.Video) {
-      return extra as videov1.Video;
-    }
-    if (extra is Map) {
-      final e = (extra as Map)['extra'];
-      if (e is videov1.Video) return e;
-    }
-    return null;
-  }
+  videov1.Video? get video => args.video;
 
-  AssetEntity? get asset {
-    if (extra is VideoEditMetadata) {
-      return (extra as VideoEditMetadata).asset;
-    }
-    if (extra is Map) {
-      return (extra as Map)['asset'] as AssetEntity?;
-    }
-    if (extra is AssetEntity) {
-      return extra as AssetEntity;
-    }
-    return null;
-  }
+  AssetEntity? get asset => args.asset ?? args.metadata?.asset;
+
+  PostFlowKind get flowKind => args.flowKind;
+  bool get isTask => flowKind.isJob;
 
   /// True when this screen is the description step (Edit → Description → Cover → Submit).
-  bool get isDescriptionFirstMode => metadata == null && asset != null;
+  bool get isDescriptionFirstMode =>
+      args.entryMode == CreatePostEntryMode.descriptionFirst && asset != null;
 
   @override
   ConsumerState<NewPostScreen> createState() => _NewPostScreenState();
@@ -163,7 +140,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       // go_router stack and crash when coming from pushReplacement.
       context.go(
         AppRoutes.editPost,
-        extra: {'asset': widget.asset!, 'isTask': widget.isTask},
+        extra: PostEditorRouteArgs(
+          asset: widget.asset!,
+          flowKind: widget.flowKind,
+        ),
       );
       return;
     }
@@ -232,7 +212,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (!mounted) return;
     context.go(
       AppRoutes.editPost,
-      extra: {'asset': widget.asset!, 'isTask': widget.isTask},
+      extra: PostEditorRouteArgs(
+        asset: widget.asset!,
+        flowKind: widget.flowKind,
+      ),
     );
   }
 
@@ -764,7 +747,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       final reverse = await _reverseGeocode(pos.latitude, pos.longitude);
       if (!mounted || _selectedLocation != null) return;
 
-      final address = reverse?['formatted_address']?.trim();
+      final address =
+          (reverse?['formatted_address'] ?? reverse?['display_name'])
+              ?.toString()
+              .trim();
       final placeId = reverse?['place_id']?.trim();
       final fallbackName =
           '${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)}';
@@ -793,23 +779,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<Map<String, String>?> _reverseGeocode(double lat, double lng) async {
-    final mapsApiKey = (dotenv.env['GOOGLE_MAPS_API_KEY'] ?? '').trim();
-    if (mapsApiKey.isEmpty) return null;
-    final uri = Uri.https('maps.googleapis.com', '/maps/api/geocode/json', {
-      'latlng': '$lat,$lng',
-      'key': mapsApiKey,
-    });
-    final resp = await http.get(uri);
-    if (resp.statusCode != 200) return null;
-    final body = jsonDecode(resp.body) as Map<String, dynamic>;
-    final status = (body['status'] as String?) ?? 'UNKNOWN';
-    if (status != 'OK' && status != 'ZERO_RESULTS') return null;
-    final results = (body['results'] as List?) ?? const [];
-    if (results.isEmpty) return null;
-    final top = results.first as Map<String, dynamic>;
+    final result = await OpenStreetMapService.reverseGeocode(lat, lng);
+    if (result == null) return null;
     return {
-      'formatted_address': ((top['formatted_address'] as String?) ?? ''),
-      'place_id': ((top['place_id'] as String?) ?? ''),
+      'formatted_address':
+          (result['formatted_address'] ?? result['display_name'] ?? '')
+              .toString(),
+      'place_id': (result['place_id'] ?? '').toString(),
     };
   }
 
@@ -1155,41 +1131,41 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                         ),
 
                                       // "AI analysed" Badge (top-left)
-                                      Positioned(
-                                        top: 8,
-                                        left: 8,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(
-                                              16,
+                                      if (widget.isTask)
+                                        Positioned(
+                                          top: 8,
+                                          left: 8,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            child: const Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.auto_awesome,
+                                                  size: 14,
+                                                  color: Color(0xFFF16D34),
+                                                ),
+                                                SizedBox(width: 4),
+                                                Text(
+                                                  'AI analysed',
+                                                  style: TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 11,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          child: const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.auto_awesome,
-                                                size: 14,
-                                                color: Color(0xFFF16D34),
-                                              ),
-                                              SizedBox(width: 4),
-                                              Text(
-                                                'AI analysed',
-                                                style: TextStyle(
-                                                  color: Colors.black,
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
                                         ),
-                                      ),
 
                                       // "Edit" Button
                                       Positioned(
@@ -1704,12 +1680,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             ),
             // Sticky bottom bar: Cancel + Post
             Container(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 4,
-                bottom: 4,
-              ),
+              padding: EdgeInsets.only(left: 24, right: 24, top: 4, bottom: 4),
               decoration: BoxDecoration(
                 color: Colors.white,
                 boxShadow: [
@@ -1815,11 +1786,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (widget.asset == null) return;
     context.push(
       AppRoutes.chooseThumbnail,
-      extra: {
-        'asset': widget.asset!,
-        'isTask': widget.isTask,
-        'fromDescription': true,
-      },
+      extra: PostThumbnailRouteArgs(
+        asset: widget.asset!,
+        flowKind: widget.flowKind,
+        fromDescription: true,
+      ),
     );
   }
 
@@ -1837,6 +1808,20 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         context,
       ).showSnackBar(const SnackBar(content: Text('Please add a job title.')));
       return;
+    }
+    if (widget.isTask) {
+      final estimatedAmount = _estimatedAmountController.text.trim();
+      final estimatedAmountValue = int.tryParse(
+        estimatedAmount.replaceAll(RegExp(r'[^\d]'), ''),
+      );
+      if (estimatedAmountValue == null || estimatedAmountValue <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please enter a valid estimated amount for the job.'),
+          ),
+        );
+        return;
+      }
     }
 
     // Extract hashtags locally and sanitize for API (alphanumeric, underscore, hyphen only)
@@ -1948,6 +1933,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           estimatedAmount: widget.isTask
               ? _estimatedAmountController.text.trim()
               : null,
+          currency: widget.isTask ? _currencyController.text.trim() : null,
           urgency: widget.isTask ? _selectedUrgency : null,
           estimatedDuration: widget.isTask
               ? _estimatedDurationController.text.trim()

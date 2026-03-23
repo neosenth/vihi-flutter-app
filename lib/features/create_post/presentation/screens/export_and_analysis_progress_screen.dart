@@ -11,6 +11,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../providers/create_post_draft_provider.dart';
 import '../providers/video_export_provider.dart';
 
@@ -25,14 +26,16 @@ import '../providers/video_export_provider.dart';
 /// When AI analysis succeeds (or fails after retries), we navigate to the
 /// description screen. The 1080p export continues in background.
 class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
-  final AssetEntity asset;
-  final bool isTask;
-
   const ExportAndAnalysisProgressScreen({
     super.key,
-    required this.asset,
-    this.isTask = false,
+    required this.args,
   });
+
+  final PostExportAndAnalysisRouteArgs args;
+
+  AssetEntity get asset => args.asset;
+  PostFlowKind get flowKind => args.flowKind;
+  bool get isTask => flowKind.isJob;
 
   @override
   ConsumerState<ExportAndAnalysisProgressScreen> createState() =>
@@ -55,6 +58,17 @@ class _ExportAndAnalysisProgressScreenState
     _startThumbCycle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (!widget.isTask) {
+        ref.read(aiPostAnalysisProvider.notifier).reset();
+        context.go(
+          AppRoutes.newJobPost,
+          extra: PostDescriptionRouteArgs.descriptionFirst(
+            asset: widget.asset,
+            flowKind: PostFlowKind.normal,
+          ),
+        );
+        return;
+      }
       _kickOffExports();
     });
   }
@@ -148,7 +162,10 @@ class _ExportAndAnalysisProgressScreenState
     // when we arrived via context.go(exportAndAnalysisProgress).
     context.go(
       AppRoutes.editPost,
-      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+      extra: PostEditorRouteArgs(
+        asset: widget.asset,
+        flowKind: widget.flowKind,
+      ),
     );
   }
 
@@ -183,7 +200,10 @@ class _ExportAndAnalysisProgressScreenState
     _cleanupAiPreview();
     context.pushReplacement(
       AppRoutes.newJobPost,
-      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+      extra: PostDescriptionRouteArgs.descriptionFirst(
+        asset: widget.asset,
+        flowKind: widget.flowKind,
+      ),
     );
   }
 
@@ -253,7 +273,10 @@ class _ExportAndAnalysisProgressScreenState
         if (!mounted) return;
         context.pushReplacement(
           AppRoutes.newJobPost,
-          extra: {'asset': widget.asset, 'isTask': widget.isTask},
+          extra: PostDescriptionRouteArgs.descriptionFirst(
+            asset: widget.asset,
+            flowKind: widget.flowKind,
+          ),
         );
       }
     });

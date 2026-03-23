@@ -281,7 +281,7 @@ class JobRepository {
   }
 
   Future<JobResult<jobv1.ListActiveJobsForConversationResponse>>
-      listActiveJobsForConversation(String conversationId) async {
+  listActiveJobsForConversation(String conversationId) async {
     try {
       final response = await _client.listActiveJobsForConversation(
         jobv1.ListActiveJobsForConversationRequest(
@@ -346,6 +346,103 @@ class JobRepository {
     }
   }
 
+  Future<JobResult<jobv1.AcknowledgeHireResponse>> acknowledgeHire(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.acknowledgeHire(
+        jobv1.AcknowledgeHireRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.IssueHappyCodeResponse>> issueHappyCode(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.issueHappyCode(
+        jobv1.IssueHappyCodeRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.GetHappyCodeForPosterResponse>> getHappyCodeForPoster(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.getHappyCodeForPoster(
+        jobv1.GetHappyCodeForPosterRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.ResendHappyCodeResponse>> resendHappyCode(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.resendHappyCode(
+        jobv1.ResendHappyCodeRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.RegenerateHappyCodeResponse>> regenerateHappyCode(
+    String jobId,
+  ) async {
+    try {
+      final response = await _client.regenerateHappyCode(
+        jobv1.RegenerateHappyCodeRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.CompleteJobWithHappyCodeResponse>>
+  completeJobWithHappyCode(
+    String jobId, {
+    required String happyCode,
+    String? summary,
+  }) async {
+    try {
+      final response = await _client.completeJobWithHappyCode(
+        jobv1.CompleteJobWithHappyCodeRequest(
+          jobId: jobId,
+          happyCode: happyCode,
+          summary: summary ?? '',
+        ),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
   Future<JobResult<jobv1.CancelHiringResponse>> cancelHiring(
     String jobId, {
     String? reason,
@@ -358,6 +455,22 @@ class JobRepository {
           reason: reason ?? '',
           reopenJob: reopenJob,
         ),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.WorkerCancelAfterHireResponse>> workerCancelAfterHire(
+    String jobId, {
+    String? reason,
+  }) async {
+    try {
+      final response = await _client.workerCancelAfterHire(
+        jobv1.WorkerCancelAfterHireRequest(jobId: jobId, reason: reason ?? ''),
       );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {
@@ -412,6 +525,21 @@ class JobRepository {
     try {
       final response = await _client.getJobRatings(
         jobv1.GetJobRatingsRequest(jobId: jobId),
+      );
+      return JobResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return JobResult.failure(e.message);
+    } catch (e) {
+      return JobResult.failure(e.toString());
+    }
+  }
+
+  Future<JobResult<jobv1.GetRatingByIdResponse>> getRatingById(
+    String ratingId,
+  ) async {
+    try {
+      final response = await _client.getRatingById(
+        jobv1.GetRatingByIdRequest(ratingId: ratingId),
       );
       return JobResult.success(response);
     } on connect.ConnectException catch (e) {

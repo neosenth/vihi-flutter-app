@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:camera/camera.dart';
+import 'package:photo_manager/photo_manager.dart';
+import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
@@ -25,6 +27,7 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
+import '../../features/feed/presentation/screens/post_ready_video_overlay_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/chat_media_preview_screen.dart';
@@ -67,7 +70,8 @@ import '../../features/create_post/presentation/screens/export_and_analysis_prog
 import '../../features/create_post/presentation/screens/new_post_screen.dart';
 import '../../features/create_post/presentation/screens/post_location_picker_screen.dart';
 import '../../features/create_post/presentation/screens/video_preview_screen.dart';
-import 'package:photo_manager/photo_manager.dart';
+import '../../features/create_post/domain/entities/create_post_flow.dart';
+import '../../features/create_post/domain/entities/post_metadata.dart';
 
 import '../../l10n/app_localizations.dart';
 
@@ -570,9 +574,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: JobHistoryScreen(
-            returnTo: state.extra as String?,
-          ),
+          child: JobHistoryScreen(returnTo: state.extra as String?),
         ),
       ),
       GoRoute(
@@ -697,9 +699,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: RatingsReviewsScreen(
-            returnTo: state.extra as String?,
-          ),
+          child: RatingsReviewsScreen(returnTo: state.extra as String?),
         ),
       ),
       GoRoute(
@@ -841,12 +841,16 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final initialSelectedPaths =
               (extra?['initialSelectedPaths'] as List?)?.cast<String>() ??
               const [];
+          final fromMediaPicker = extra?['fromMediaPicker'] as bool? ?? false;
+          final pickerRequestType = extra?['pickerRequestType'] as RequestType?;
           return buildSlideTransition(
             context: context,
             state: state,
             child: CameraScreen(
               isAddingMore: isAddingMore,
               initialSelectedPaths: initialSelectedPaths,
+              showGalleryShortcut: !fromMediaPicker,
+              pickerRequestType: pickerRequestType,
             ),
           );
         },
@@ -927,6 +931,25 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.postReadyOverlay,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final extra = state.extra;
+          if (extra is! PostReadyVideoOverlayArgs) {
+            return buildSlideTransition(
+              context: context,
+              state: state,
+              child: const SizedBox.shrink(),
+            );
+          }
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: PostReadyVideoOverlayScreen(args: extra),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.chatPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
@@ -964,7 +987,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               return buildSlideTransition(
                 context: context,
                 state: state,
-                child: const SizedBox.shrink(), // invalid nav; should not happen
+                child:
+                    const SizedBox.shrink(), // invalid nav; should not happen
               );
             }
             args = ChatRouteArgs(
@@ -994,34 +1018,34 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.addPost,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          bool isPicker = false;
-          bool isTask = false;
-          bool allowMultiSelect = false;
-          String? title;
-          List<String> initialSelectedIds = [];
-          if (state.extra is Map) {
+          AddPostRouteArgs args = const AddPostRouteArgs();
+          if (state.extra is AddPostRouteArgs) {
+            args = state.extra as AddPostRouteArgs;
+          } else if (state.extra is Map) {
             final map = state.extra as Map;
-            isPicker = map['isPicker'] ?? false;
-            isTask = map['isTask'] ?? false;
-            allowMultiSelect = map['allowMultiSelect'] ?? false;
-            title = map['title'] as String?;
-            initialSelectedIds =
-                (map['initialSelectedIds'] as List<dynamic>?)
-                    ?.map((e) => e.toString())
-                    .toList() ??
-                [];
+            args = AddPostRouteArgs(
+              isPicker: map['isPicker'] ?? false,
+              flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+              allowMultiSelect: map['allowMultiSelect'] ?? false,
+              title: map['title'] as String?,
+              initialSelectedIds:
+                  (map['initialSelectedIds'] as List<dynamic>?)
+                      ?.map((e) => e.toString())
+                      .toList() ??
+                  const [],
+            );
           } else if (state.extra is bool) {
-            isPicker = state.extra as bool;
+            args = AddPostRouteArgs(isPicker: state.extra as bool);
           }
           return buildSlideTransition(
             context: context,
             state: state,
             child: AddPostScreen(
-              isPicker: isPicker,
-              isTask: isTask,
-              allowMultiSelect: allowMultiSelect,
-              title: title,
-              initialSelectedIds: initialSelectedIds,
+              isPicker: args.isPicker,
+              flowKind: args.flowKind,
+              allowMultiSelect: args.allowMultiSelect,
+              title: args.title,
+              initialSelectedIds: args.initialSelectedIds,
             ),
           );
         },
@@ -1030,19 +1054,28 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.editPost,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          AssetEntity? asset;
-          bool isTask = false;
-          if (state.extra is AssetEntity) {
-            asset = state.extra as AssetEntity;
+          PostEditorRouteArgs? args;
+          if (state.extra is PostEditorRouteArgs) {
+            args = state.extra as PostEditorRouteArgs;
+          } else if (state.extra is AssetEntity) {
+            args = PostEditorRouteArgs(
+              asset: state.extra as AssetEntity,
+              flowKind: PostFlowKind.normal,
+            );
           } else if (state.extra is Map) {
             final map = state.extra as Map;
-            asset = map['asset'] as AssetEntity?;
-            isTask = map['isTask'] ?? false;
+            final asset = map['asset'] as AssetEntity?;
+            if (asset != null) {
+              args = PostEditorRouteArgs(
+                asset: asset,
+                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+              );
+            }
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: CreatePostVideoEditorScreen(asset: asset!, isTask: isTask),
+            child: CreatePostVideoEditorScreen(args: args!),
           );
         },
       ),
@@ -1050,25 +1083,29 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.chooseThumbnail,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          AssetEntity? asset;
-          bool isTask = false;
-          bool fromDescription = false;
-          if (state.extra is Map) {
+          PostThumbnailRouteArgs? args;
+          if (state.extra is PostThumbnailRouteArgs) {
+            args = state.extra as PostThumbnailRouteArgs;
+          } else if (state.extra is Map) {
             final map = state.extra as Map;
-            asset = map['asset'] as AssetEntity?;
-            isTask = map['isTask'] ?? false;
-            fromDescription = map['fromDescription'] == true;
+            final asset = map['asset'] as AssetEntity?;
+            if (asset != null) {
+              args = PostThumbnailRouteArgs(
+                asset: asset,
+                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+                fromDescription: map['fromDescription'] == true,
+              );
+            }
           } else if (state.extra is AssetEntity) {
-            asset = state.extra as AssetEntity;
+            args = PostThumbnailRouteArgs(
+              asset: state.extra as AssetEntity,
+              flowKind: PostFlowKind.normal,
+            );
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ChooseThumbnailScreen(
-              asset: asset!,
-              isTask: isTask,
-              fromDescription: fromDescription,
-            ),
+            child: ChooseThumbnailScreen(args: args!),
           );
         },
       ),
@@ -1076,22 +1113,28 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.exportAndAnalysisProgress,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          AssetEntity? asset;
-          bool isTask = false;
-          if (state.extra is Map) {
+          PostExportAndAnalysisRouteArgs? args;
+          if (state.extra is PostExportAndAnalysisRouteArgs) {
+            args = state.extra as PostExportAndAnalysisRouteArgs;
+          } else if (state.extra is Map) {
             final map = state.extra as Map;
-            asset = map['asset'] as AssetEntity?;
-            isTask = map['isTask'] ?? false;
+            final asset = map['asset'] as AssetEntity?;
+            if (asset != null) {
+              args = PostExportAndAnalysisRouteArgs(
+                asset: asset,
+                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+              );
+            }
           } else if (state.extra is AssetEntity) {
-            asset = state.extra as AssetEntity;
+            args = PostExportAndAnalysisRouteArgs(
+              asset: state.extra as AssetEntity,
+              flowKind: PostFlowKind.normal,
+            );
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ExportAndAnalysisProgressScreen(
-              asset: asset!,
-              isTask: isTask,
-            ),
+            child: ExportAndAnalysisProgressScreen(args: args!),
           );
         },
       ),
@@ -1108,20 +1151,50 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.newJobPost,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          Object? extra;
-          bool isTask = false;
-          if (state.extra is Map) {
+          PostDescriptionRouteArgs? args;
+          if (state.extra is PostDescriptionRouteArgs) {
+            args = state.extra as PostDescriptionRouteArgs;
+          } else if (state.extra is Map) {
             final map = state.extra as Map;
-            // Submit: map has 'extra' (VideoEditMetadata). Description-first: map has 'asset'+'isTask'.
-            extra = map['extra'] ?? map;
-            isTask = map['isTask'] ?? false;
-          } else {
-            extra = state.extra;
+            final flowKind = PostFlowKind.fromIsJob(map['isTask'] ?? false);
+            final extra = map['extra'] ?? map;
+            if (extra is VideoEditMetadata) {
+              args = PostDescriptionRouteArgs.submit(
+                metadata: extra,
+                flowKind: flowKind,
+              );
+            } else if (extra is videov1.Video) {
+              args = PostDescriptionRouteArgs.editExisting(
+                video: extra,
+                flowKind: flowKind == PostFlowKind.job && !extra.isJob
+                    ? PostFlowKind.normal
+                    : flowKind,
+              );
+            } else if (map['asset'] is AssetEntity) {
+              args = PostDescriptionRouteArgs.descriptionFirst(
+                asset: map['asset'] as AssetEntity,
+                flowKind: flowKind,
+              );
+            }
+          } else if (state.extra is videov1.Video) {
+            args = PostDescriptionRouteArgs.editExisting(
+              video: state.extra as videov1.Video,
+            );
+          } else if (state.extra is AssetEntity) {
+            args = PostDescriptionRouteArgs.descriptionFirst(
+              asset: state.extra as AssetEntity,
+              flowKind: PostFlowKind.normal,
+            );
+          } else if (state.extra is VideoEditMetadata) {
+            args = PostDescriptionRouteArgs.submit(
+              metadata: state.extra as VideoEditMetadata,
+              flowKind: PostFlowKind.normal,
+            );
           }
           return buildSlideTransition(
             context: context,
             state: state,
-            child: NewPostScreen(extra: extra!, isTask: isTask),
+            child: NewPostScreen(args: args!),
           );
         },
       ),
