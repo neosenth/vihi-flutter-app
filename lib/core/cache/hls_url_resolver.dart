@@ -36,29 +36,21 @@ Uri? parseManifestFetchUri(String resolvedUrl) {
   return parseAllowedHlsUri(resolvedUrl);
 }
 
-/// When true, bypass the local proxy and use direct HTTPS URLs.
-/// Set to false for production so HLS cache/proxy is used (faster repeat playback, offline segments).
-bool get useDirectHlsUrl => false;
-
 /// Resolves and validates an HLS playback URL for feed/profile players.
 ///
-/// Returns the URL only if it is HTTPS and its host is allowlisted media CDN.
-/// Returns null for invalid URLs so callers must check before passing to the player.
-/// You can plug in an HLS cache proxy by returning the proxy URL when available
-/// (still subject to validation). Call [clearHlsCache] on logout if the proxy holds state.
+/// Returns a loopback proxy URL when the local HLS proxy is ready.
+/// Returns null if the input is invalid or the proxy is not available yet.
+/// Authenticated HLS playback must not fall back to direct CDN URLs.
 String? resolveHlsPlaybackUrl(String hlsUrl) {
   final u = parseAllowedHlsUri(hlsUrl);
   if (u == null) return null;
-  if (useDirectHlsUrl) {
-    return hlsUrl;
-  }
   final proxied = HlsProxyCache.instance.proxyUrl(hlsUrl);
   if (kDebugMode && proxied == null) {
     debugPrint(
-      '[HLSResolver] proxy unavailable, using direct URL host=${u.host}',
+      '[HLSResolver] proxy unavailable, playback blocked host=${u.host}',
     );
   }
-  return proxied ?? hlsUrl;
+  return proxied;
 }
 
 /// Clears any HLS proxy cache. Call on logout.

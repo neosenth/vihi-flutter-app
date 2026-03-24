@@ -82,4 +82,25 @@ void main() {
       Colors.white.withValues(alpha: 0.14),
     );
   });
+
+  testWidgets('VihiIconPressable can expand child to the full tap target', (
+    tester,
+  ) async {
+    final childKey = UniqueKey();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: VihiIconPressable(
+            onTap: () {},
+            size: 44,
+            expandChild: true,
+            child: Container(key: childKey),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byKey(childKey)), const Size(44, 44));
+  });
 }

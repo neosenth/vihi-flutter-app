@@ -241,7 +241,7 @@ lib/
 | `connectrpc` | API client (ConnectRPC) |
 | `vihi_api` | Generated API client |
 | `flutter_secure_storage` | Secure token storage |
-| `media_kit` | Video playback |
+| `video_player` | Native video playback (ExoPlayer / AVPlayer) |
 
 ## Troubleshooting
 

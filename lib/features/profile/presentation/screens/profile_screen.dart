@@ -1263,7 +1263,9 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                   child: Container(
-                    color: AppColors.backgroundSecondary.withOpacity(0.45),
+                    color: AppColors.backgroundSecondary.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                 ),
               ),

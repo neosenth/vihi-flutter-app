@@ -24,7 +24,7 @@
 - [hls_url_resolver.dart](lib/core/cache/hls_url_resolver.dart) – currently returns the URL as-is.
 
 **Issue:**  
-`hlsUrl` comes from the backend (GetPlaybackURLs / feed API) and is passed to media_kit without validation. If the API or cache is compromised, or if the backend returns a malicious URL, the app could:
+`hlsUrl` comes from the backend (GetPlaybackURLs / feed API) and was previously passed to the player backend without validation. If the API or cache is compromised, or if the backend returns a malicious URL, the app could:
 
 - Stream from an arbitrary origin (SSRF-style risk if backend is tricked).  
 - Follow redirects to non-HTTPS or unintended hosts.

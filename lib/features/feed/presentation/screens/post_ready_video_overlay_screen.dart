@@ -36,6 +36,7 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
         backgroundColor: Colors.black,
         body: FullScreenVideoPlayer(
           videos: AsyncValue.data([args.video]),
+          poolOwnerId: 'post_ready',
           initialIndex: 0,
           reusePool: pool,
           topBar: _PostReadyTopBar(onClose: () => context.pop()),

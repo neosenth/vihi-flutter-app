@@ -21,6 +21,7 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
     creatorAvatarUrl: creator?.avatarUrl,
     caption: caption,
     hlsUrl: hlsUrl,
+    playbackUrlSource: hlsUrl != null ? 'inline_hls' : null,
     thumbnailUrl: thumbnailUrl,
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),

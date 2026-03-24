@@ -143,19 +143,25 @@ class ProfileFeedGrid extends ConsumerWidget {
               video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
               ? video.thumbnailUrl
               : null;
-          if (video.videoId.isNotEmpty) {
-            unawaited(
-              ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
-                video.videoId,
-              ], max: 1),
-            );
-          }
           return _VideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
             viewCountLabel: _formatViewCount(viewCount),
             onTap: () {
+              if (video.hasHlsUrl() && video.hlsUrl.isNotEmpty) {
+                unawaited(
+                  ref
+                      .read(videoPlaybackPreloadServiceProvider)
+                      .preloadResolvedUrls([video.hlsUrl], max: 1),
+                );
+              } else if (video.videoId.isNotEmpty) {
+                unawaited(
+                  ref
+                      .read(videoPlaybackPreloadServiceProvider)
+                      .preloadByVideoIds([video.videoId], max: 1),
+                );
+              }
               context.push(
                 AppRoutes.userVideosWith(userId),
                 extra: {

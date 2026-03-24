@@ -8,16 +8,19 @@ import '../domain/feed_video.dart';
 class _CacheEntry {
   _CacheEntry({
     required this.hlsUrl,
+    required this.playbackUrlSource,
     required this.thumbnailUrl,
     required this.tsMs,
   });
 
   final String? hlsUrl;
+  final String? playbackUrlSource;
   final String? thumbnailUrl;
   final int tsMs;
 
   Map<String, dynamic> toJson() => {
     'hlsUrl': hlsUrl,
+    'playbackUrlSource': playbackUrlSource,
     'thumbnailUrl': thumbnailUrl,
     'tsMs': tsMs,
   };
@@ -26,6 +29,7 @@ class _CacheEntry {
     if (json == null) return null;
     return _CacheEntry(
       hlsUrl: json['hlsUrl'] as String?,
+      playbackUrlSource: json['playbackUrlSource'] as String?,
       thumbnailUrl: json['thumbnailUrl'] as String?,
       tsMs: (json['tsMs'] as num?)?.toInt() ?? 0,
     );
@@ -75,6 +79,7 @@ class FeedPlaybackCache {
     return FeedVideo(
       id: videoId,
       hlsUrl: entry.hlsUrl,
+      playbackUrlSource: entry.playbackUrlSource,
       thumbnailUrl: entry.thumbnailUrl,
       isResolved: true,
     );
@@ -85,6 +90,7 @@ class FeedPlaybackCache {
     if (!video.isResolved) return;
     final entry = _CacheEntry(
       hlsUrl: video.hlsUrl,
+      playbackUrlSource: video.playbackUrlSource,
       thumbnailUrl: video.thumbnailUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );

@@ -83,6 +83,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         backgroundColor: Colors.black,
         body: FullScreenVideoPlayer(
           videos: videosAsync,
+          poolOwnerId: 'profile',
           initialIndex: initialIndex.clamp(0, 999999),
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: loadMore,

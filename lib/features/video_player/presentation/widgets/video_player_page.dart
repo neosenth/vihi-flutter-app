@@ -1,23 +1,45 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../feed/domain/feed_video.dart';
 import '../../core/video_source_resolver.dart';
 import '../controllers/video_player_pool.dart';
 
-/// Single full-screen video page: video layer, tap-to-pause, and brief center play/pause indicator.
-/// Optional [onDoubleTap] for like (e.g. from FullScreenVideoPlayer); optional heart animation overlay.
+bool shouldShowVideoSurface(VideoPlayerValue value) => value.isInitialized;
+
+Size effectiveVideoRenderSize(VideoPlayerValue value) {
+  final size = value.size;
+  if (size.width > 0 && size.height > 0) {
+    return size;
+  }
+  final aspectRatio = value.aspectRatio;
+  if (aspectRatio.isFinite && aspectRatio > 0) {
+    return Size(aspectRatio, 1);
+  }
+  return const Size(1, 1);
+}
+
+bool shouldShowBufferingSpinner(VideoPlayerValue value) {
+  if (!value.isInitialized || !value.isBuffering) {
+    return false;
+  }
+  return value.position > Duration.zero;
+}
+
+/// Single full-screen video page: video layer, tap-to-pause, and brief center
+/// play/pause indicator.
 class VideoPlayerPage extends StatefulWidget {
   const VideoPlayerPage({
     super.key,
     required this.video,
     required this.pool,
+    required this.poolOwnerId,
     required this.pageIndex,
-    this.videoResumeKey = 0,
     required this.uploadHlsUrl,
     required this.uploadLocalPath,
     required this.child,
@@ -26,9 +48,8 @@ class VideoPlayerPage extends StatefulWidget {
 
   final FeedVideo video;
   final VideoPlayerPool pool;
+  final String poolOwnerId;
   final int pageIndex;
-  /// Changes on app resume to force Video recreation (workaround media_kit_video #1124).
-  final int videoResumeKey;
   final String? uploadHlsUrl;
   final String? uploadLocalPath;
   final Widget child;
@@ -42,63 +63,13 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   bool _showTapIndicator = false;
   bool _isPlaying = true;
   bool _showHeartOverlay = false;
-  bool _isBuffering = false;
   Timer? _indicatorTimer;
   Timer? _heartTimer;
-  StreamSubscription<bool>? _bufferingSub;
-  VideoController? _lastController;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.pool.addListener(_onPoolChanged);
-    _subscribeBuffering();
-  }
-
-  @override
-  void didUpdateWidget(VideoPlayerPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.pool != widget.pool) {
-      oldWidget.pool.removeListener(_onPoolChanged);
-      widget.pool.addListener(_onPoolChanged);
-    }
-    if (oldWidget.pool != widget.pool ||
-        oldWidget.pageIndex != widget.pageIndex) {
-      _subscribeBuffering();
-    }
-  }
-
-  void _subscribeBuffering() {
-    _bufferingSub?.cancel();
-    final player = widget.pool.getPlayerForPageIndex(widget.pageIndex);
-    if (player != null) {
-      _bufferingSub = player.stream.buffering.listen((buffering) {
-        if (mounted) setState(() => _isBuffering = buffering);
-      });
-      _isBuffering = player.state.buffering;
-    } else {
-      _isBuffering = false;
-    }
-  }
-
-  void _onPoolChanged() {
-    if (!mounted) return;
-    final controller = widget.pool.getControllerForPageIndex(widget.pageIndex);
-    final controllerChanged = controller != _lastController;
-    _lastController = controller;
-    _subscribeBuffering();
-    // Only setState when controller for this page changed (reduces Video rebuilds and ValueNotifier crash in media_kit_video).
-    if (controllerChanged) {
-      setState(() {});
-    }
-  }
 
   @override
   void dispose() {
     _indicatorTimer?.cancel();
     _heartTimer?.cancel();
-    _bufferingSub?.cancel();
-    widget.pool.removeListener(_onPoolChanged);
     super.dispose();
   }
 
@@ -109,22 +80,31 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     setState(() => _showHeartOverlay = true);
     _heartTimer?.cancel();
     _heartTimer = Timer(const Duration(milliseconds: 800), () {
-      if (mounted) setState(() => _showHeartOverlay = false);
+      if (mounted) {
+        setState(() => _showHeartOverlay = false);
+      }
     });
   }
 
   void _onTap() {
-    final controller = widget.pool.getControllerForPageIndex(widget.pageIndex);
+    final controller = widget.pool.getControllerForPageIndex(
+      widget.pageIndex,
+      expectedVideo: widget.video,
+      ownerId: widget.poolOwnerId,
+    );
     final isCurrent = widget.pool.currentIndex == widget.pageIndex;
-    if (!isCurrent || controller == null) return;
+    if (!isCurrent || controller == null || !controller.value.isInitialized) {
+      return;
+    }
 
+    final wasPlaying = controller.value.isPlaying;
     HapticFeedback.lightImpact();
-    widget.pool.togglePlayPauseCurrent();
+    widget.pool.togglePlayPauseCurrent(ownerId: widget.poolOwnerId);
 
     _indicatorTimer?.cancel();
     setState(() {
       _showTapIndicator = true;
-      _isPlaying = !_isPlaying;
+      _isPlaying = !wasPlaying;
     });
     _indicatorTimer = Timer(const Duration(milliseconds: 400), () {
       if (mounted) {
@@ -135,62 +115,103 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = widget.pool.getControllerForPageIndex(widget.pageIndex);
-    final media = widget.video.hasPlayableUrl
-        ? resolveVideoPlaybackSource(widget.video)
-        : (widget.uploadHlsUrl ?? widget.uploadLocalPath);
-
     return GestureDetector(
       onTap: _onTap,
       onDoubleTap: widget.onDoubleTap != null ? _onDoubleTap : null,
       behavior: HitTestBehavior.opaque,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (media != null && controller != null)
-            Video(
-              key: ValueKey(
-                '${widget.pageIndex}_${widget.video.id}_${controller.hashCode}_${widget.videoResumeKey}',
-              ),
-              controller: controller,
-              fit: BoxFit.cover,
-              fill: Colors.black,
-              controls: (state) => const SizedBox.shrink(),
-            )
-          else
-            widget.child,
-          if (_isBuffering && kDebugMode)
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
+      child: AnimatedBuilder(
+        animation: widget.pool,
+        builder: (context, _) {
+          final controller = widget.pool.getControllerForPageIndex(
+            widget.pageIndex,
+            expectedVideo: widget.video,
+            ownerId: widget.poolOwnerId,
+          );
+          final media = widget.video.hasPlayableUrl
+              ? resolveVideoPlaybackSource(widget.video)
+              : (widget.uploadHlsUrl ?? widget.uploadLocalPath);
+
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (media != null && controller != null)
+                ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: controller,
+                  builder: (context, value, _) {
+                    final canRender = shouldShowVideoSurface(value);
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (canRender)
+                          _VideoCover(controller: controller, value: value)
+                        else
+                          widget.child,
+                        if (kDebugMode && shouldShowBufferingSpinner(value))
+                          Center(
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                )
+              else
+                widget.child,
+              if (_showTapIndicator)
+                Center(
+                  child: AnimatedOpacity(
+                    opacity: _showTapIndicator ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 150),
+                    child: Icon(
+                      _isPlaying ? Iconsax.pause : Iconsax.play,
+                      color: Colors.white,
+                      size: 56,
+                    ),
                   ),
                 ),
-              ),
-            ),
-          if (_showTapIndicator)
-            Center(
-              child: AnimatedOpacity(
-                opacity: _showTapIndicator ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 150),
-                child: Icon(
-                  _isPlaying ? Iconsax.pause : Iconsax.play,
-                  color: Colors.white,
-                  size: 56,
-                ),
-              ),
-            ),
-          if (_showHeartOverlay) Center(child: _HeartOverlay()),
-        ],
+              if (_showHeartOverlay) Center(child: _HeartOverlay()),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _VideoCover extends StatelessWidget {
+  const _VideoCover({required this.controller, required this.value});
+
+  final VideoPlayerController controller;
+  final VideoPlayerValue value;
+
+  @override
+  Widget build(BuildContext context) {
+    final renderSize = effectiveVideoRenderSize(value);
+    return ColoredBox(
+      color: Colors.black,
+      child: ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          clipBehavior: Clip.hardEdge,
+          child: SizedBox(
+            width: renderSize.width,
+            height: renderSize.height,
+            child: VideoPlayer(controller),
+          ),
+        ),
       ),
     );
   }

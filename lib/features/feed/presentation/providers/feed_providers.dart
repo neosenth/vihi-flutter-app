@@ -25,6 +25,7 @@ import '../../../video_player/core/platform_video_snapshot_cache.dart';
 import '../../../video_player/core/feed_video_snapshot_codec.dart';
 import '../../../video_player/domain/feed_video_mappers.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import 'feed_resolution_utils.dart';
 
 enum FeedMode { forYou, following }
 
@@ -709,28 +710,36 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
       if (baseVideosWithCreators.isEmpty) return;
 
-      final ids = baseVideosWithCreators.map((v) => v.id).toList();
+      final unresolvedIds = baseVideosWithCreators
+          .where((v) => !v.isResolved)
+          .map((v) => v.id)
+          .toList(growable: false);
+      if (unresolvedIds.isEmpty) {
+        return;
+      }
+
       var latest = baseVideosWithCreators;
       await for (final resolvedList
-          in _resolver.resolve(ids).handleError((_) => <FeedVideo>[])) {
-        if (state.videos.length != resolvedList.length) continue;
+          in _resolver.resolve(unresolvedIds).handleError((_) => <FeedVideo>[])) {
+        final resolvedById = {
+          for (final video in resolvedList) video.id: video,
+        };
         final merged = <FeedVideo>[];
         for (var i = 0; i < state.videos.length; i++) {
           final base = state.videos[i];
-          final resolved = i < resolvedList.length ? resolvedList[i] : base;
-          // Keep proto-enriched URLs when already resolved; else use resolver result.
+          final resolved = resolvedById[base.id];
+          if (resolved == null) {
+            merged.add(base);
+            continue;
+          }
           merged.add(
             base.copyWith(
-              hlsUrl: base.isResolved
-                  ? base.hlsUrl
-                  : (resolved.hlsUrl ?? base.hlsUrl),
-              thumbnailUrl: base.isResolved
-                  ? base.thumbnailUrl
-                  : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-              isResolved: base.isResolved || resolved.isResolved,
-              error: base.isResolved
-                  ? base.error
-                  : (resolved.error ?? base.error),
+              hlsUrl: resolved.hlsUrl ?? base.hlsUrl,
+              playbackUrlSource:
+                  resolved.playbackUrlSource ?? base.playbackUrlSource,
+              thumbnailUrl: resolved.thumbnailUrl ?? base.thumbnailUrl,
+              isResolved: resolved.isResolved || base.isResolved,
+              error: resolved.error ?? base.error,
             ),
           );
         }
@@ -789,7 +798,6 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
     final newBase = protos.map(feedProtoToDomain).toList();
     final oldVideos = state.videos;
-    final newIds = newBase.map((v) => v.id).toList();
 
     if (newBase.isEmpty) {
       state = state.copyWith(
@@ -826,28 +834,35 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       isLoadingMore: false,
     );
 
+    final unresolvedIds = newBaseWithCreators
+        .where((v) => !v.isResolved)
+        .map((v) => v.id)
+        .toList(growable: false);
+
     final mergedNew = <FeedVideo>[];
-    await for (final resolvedList
-        in _resolver.resolve(newIds).handleError((_) => <FeedVideo>[])) {
-      for (var i = 0; i < newBaseWithCreators.length; i++) {
-        final base = newBaseWithCreators[i];
-        final resolved = i < resolvedList.length ? resolvedList[i] : base;
-        mergedNew.add(
-          base.copyWith(
-            hlsUrl: base.isResolved
-                ? base.hlsUrl
-                : (resolved.hlsUrl ?? base.hlsUrl),
-            thumbnailUrl: base.isResolved
-                ? base.thumbnailUrl
-                : (resolved.thumbnailUrl ?? base.thumbnailUrl),
-            isResolved: base.isResolved || resolved.isResolved,
-            error: base.isResolved
-                ? base.error
-                : (resolved.error ?? base.error),
-          ),
-        );
+    final resolvedList = unresolvedIds.isEmpty
+        ? const <FeedVideo>[]
+        : await collectFinalResolvedVideos(
+            _resolver.resolve(unresolvedIds).handleError((_) => <FeedVideo>[]),
+          );
+    final resolvedById = {for (final video in resolvedList) video.id: video};
+    for (var i = 0; i < newBaseWithCreators.length; i++) {
+      final base = newBaseWithCreators[i];
+      final resolved = resolvedById[base.id];
+      if (resolved == null) {
+        mergedNew.add(base);
+        continue;
       }
-      break;
+      mergedNew.add(
+        base.copyWith(
+          hlsUrl: resolved.hlsUrl ?? base.hlsUrl,
+          playbackUrlSource:
+              resolved.playbackUrlSource ?? base.playbackUrlSource,
+          thumbnailUrl: resolved.thumbnailUrl ?? base.thumbnailUrl,
+          isResolved: resolved.isResolved || base.isResolved,
+          error: resolved.error ?? base.error,
+        ),
+      );
     }
 
     if (mergedNew.length == newBaseWithCreators.length) {

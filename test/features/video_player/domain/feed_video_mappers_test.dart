@@ -16,8 +16,23 @@ void main() {
       final video = feedProtoToDomain(proto);
 
       expect(video.hlsUrl, isNull);
+      expect(video.playbackUrlSource, isNull);
       expect(video.thumbnailUrl, isNotNull);
       expect(video.isResolved, isFalse);
     },
   );
+
+  test('feedProtoToDomain tags inline HLS URLs as primary playback', () {
+    final proto = feedv1.FeedVideo(
+      videoId: 'video-inline',
+      creatorId: 'creator-inline',
+      hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+    );
+
+    final video = feedProtoToDomain(proto);
+
+    expect(video.hlsUrl, isNotNull);
+    expect(video.playbackUrlSource, 'inline_hls');
+    expect(video.isResolved, isTrue);
+  });
 }

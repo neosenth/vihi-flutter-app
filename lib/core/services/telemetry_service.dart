@@ -46,6 +46,45 @@ class TelemetryService {
     await _analytics!.logScreenView(screenName: screenName);
   }
 
+  Future<void> logEvent(
+    String name, {
+    Map<String, Object?> parameters = const {},
+  }) async {
+    if (!_initialized || !_collectionEnabled || _analytics == null) {
+      return;
+    }
+    final sanitized = <String, Object>{};
+    for (final entry in parameters.entries) {
+      final value = entry.value;
+      if (value == null) continue;
+      if (value is String || value is int || value is double) {
+        sanitized[entry.key] = value;
+        continue;
+      }
+      if (value is bool) {
+        sanitized[entry.key] = value ? 'true' : 'false';
+        continue;
+      }
+      sanitized[entry.key] = value.toString();
+    }
+    await _analytics!.logEvent(name: name, parameters: sanitized);
+  }
+
+  Future<void> logHlsPreloadEvent({
+    required String stage,
+    required String status,
+    Map<String, Object?> parameters = const {},
+  }) async {
+    await logEvent(
+      'hls_preload',
+      parameters: <String, Object?>{
+        'stage': stage,
+        'status': status,
+        ...parameters,
+      },
+    );
+  }
+
   Future<void> recordNonFatal(
     Object error,
     StackTrace stackTrace, {

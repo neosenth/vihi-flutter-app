@@ -1265,6 +1265,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
     final pool = ref.read(globalVideoPlayerPoolProvider);
     playbackLifecycleCoordinator.onTopRouteChanged(
       pool: pool,
+      ownerId: 'feed',
       currentPath: topPath,
       ownerPath: AppRoutes.feed,
       previousPath: lastPath,
@@ -1331,6 +1332,7 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
         final p = getPath();
         lifecycleCoordinator.onTopRouteChanged(
           pool: ref.read(globalVideoPlayerPoolProvider),
+          ownerId: 'feed',
           currentPath: p,
           ownerPath: AppRoutes.feed,
           isCommentSheetOpen: isVideoCommentSheetOpen,
@@ -1340,6 +1342,7 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
     }
     lifecycleCoordinator.onTopRouteChanged(
       pool: ref.read(globalVideoPlayerPoolProvider),
+      ownerId: 'feed',
       currentPath: path,
       ownerPath: AppRoutes.feed,
       isCommentSheetOpen: isVideoCommentSheetOpen,
@@ -1353,6 +1356,7 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
     final topPath = getPath();
     lifecycleCoordinator.onTopRouteChanged(
       pool: ref.read(globalVideoPlayerPoolProvider),
+      ownerId: 'feed',
       currentPath: topPath,
       ownerPath: AppRoutes.feed,
       previousPath: _pathFromPushedRoute(route),
@@ -1454,6 +1458,7 @@ class _FeedVisibilityPauseControllerState
       }
       widget.lifecycleCoordinator.onSurfaceVisibilityChanged(
         pool: ref.read(globalVideoPlayerPoolProvider),
+        ownerId: 'feed',
         wasVisible: wasVisible,
         isVisible: isVisible,
         isCommentSheetOpen: isVideoCommentSheetOpen,

@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reopening the profile full-screen video player felt slow because **the entire playback stack was recreated every time**: a new `VideoPlayerPool` (11 media_kit `Player` + 11 `VideoOutput` surfaces) was created, then media was opened and buffered from scratch. **Pool reuse is now the standard**: pass `reusePool` from a scoped provider so the same pool is reused when reopening.
+Reopening the profile full-screen video player felt slow because **the entire playback stack was recreated every time**: a new `VideoPlayerPool` (11 native player instances + 11 video surfaces) was created, then media was opened and buffered from scratch. **Pool reuse is now the standard**: pass `reusePool` from a scoped provider so the same pool is reused when reopening.
 
 ---
 
@@ -19,7 +19,7 @@ Reopening the profile full-screen video player felt slow because **the entire pl
 
 - **11× `VideoOutputManager.create`** – 11 new native video outputs (new handles).
 - **Relayout** – full-screen player layout.
-- **Multiple `PlayerBase::PlayerBase()` / `TrackPlayerBase::TrackPlayerBase()`** – new Android `PlayerBase`/audio pipeline per media_kit `Player`.
+- **Multiple player/audio pipeline initializations** – a new Android player and audio path was created per pooled video instance.
 - **`AudioTrack(27356): createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST successful`** – new `AudioTrack` per player.
 - **`VideoOutputManager.setSurfaceSize` / `onSurfaceAvailable`** – surfaces attached; then playback can start after **`player.open(Media(url))`** and buffering.
 
@@ -39,7 +39,7 @@ That full path is what makes reopening slow, not the URL resolution (which we al
 - The player screen is a **new route**; when you pop, the widget was disposed and the pool (and all 11 players) were disposed.
 - When you pushed the player again, a **new** pool was created → 11 new players → **new** `player.open()` and buffer.
 
-The bottleneck was **media_kit**: creating 11 players and opening media on the current one.
+The bottleneck was the **legacy player backend**: creating 11 players and opening media on the current one.
 
 ---
 

@@ -3,7 +3,7 @@ import 'package:vihi/features/feed/domain/feed_video.dart';
 import 'package:vihi/features/video_player/core/video_source_resolver.dart';
 
 void main() {
-  test('returns validated production HLS source first', () {
+  test('falls back to local file when production HLS proxy is unavailable', () {
     final video = FeedVideo(
       id: 'v1',
       hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
@@ -11,10 +11,10 @@ void main() {
     );
 
     final source = resolveVideoPlaybackSource(video);
-    expect(source, 'https://media.vihi.neosenth.com/video/master.m3u8');
+    expect(source, 'file:///tmp/video.mp4');
   });
 
-  test('returns validated development HLS source first', () {
+  test('falls back to local file when development HLS proxy is unavailable', () {
     final video = FeedVideo(
       id: 'v1-dev',
       hlsUrl: 'https://media.dev.vihi.neosenth.com/video/master.m3u8',
@@ -22,7 +22,17 @@ void main() {
     );
 
     final source = resolveVideoPlaybackSource(video);
-    expect(source, 'https://media.dev.vihi.neosenth.com/video/master.m3u8');
+    expect(source, 'file:///tmp/video.mp4');
+  });
+
+  test('returns null when authenticated HLS proxy is unavailable and no local file exists', () {
+    final video = FeedVideo(
+      id: 'v1-remote-only',
+      hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+    );
+
+    final source = resolveVideoPlaybackSource(video);
+    expect(source, isNull);
   });
 
   test('rejects unsafe local file extension', () {

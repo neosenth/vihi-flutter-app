@@ -46,7 +46,7 @@ class ChatInputField extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minHeight: 52),
+              constraints: const BoxConstraints(minHeight: 48),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(28),
@@ -81,20 +81,23 @@ class ChatInputField extends StatelessWidget {
                   focusedBorder: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 15,
+                    horizontal: 14,
+                    vertical: 11,
                   ),
                   suffixIconConstraints: const BoxConstraints(
-                    minWidth: 36,
-                    minHeight: 36,
+                    minWidth: 44,
+                    minHeight: 32,
                   ),
                   suffixIcon: AnimatedOpacity(
                     duration: const Duration(milliseconds: 160),
                     opacity: isTyping ? 0 : 1,
-                    child: const Icon(
-                      Iconsax.send_2_copy,
-                      color: AppColors.textTertiary,
-                      size: 18,
+                    child: const Padding(
+                      padding: EdgeInsets.only(right: 10),
+                      child: Icon(
+                        Iconsax.send_2_copy,
+                        color: AppColors.textTertiary,
+                        size: 21,
+                      ),
                     ),
                   ),
                 ),
@@ -103,43 +106,49 @@ class ChatInputField extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final curved = CurvedAnimation(
-                parent: animation,
-                curve: Curves.easeOutCubic,
-              );
-              return ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
-                child: FadeTransition(opacity: curved, child: child),
-              );
-            },
-            child: isTyping
-                ? _ComposerActionButton(
-                    key: const ValueKey('send_button'),
-                    onTap: () => onSendMessage(controller.text),
-                    backgroundColor: AppColors.primary,
-                    borderColor: AppColors.primary,
-                    size: 46,
-                    child: Transform.rotate(
-                      angle: 0.7854,
-                      child: const Icon(
-                        Iconsax.send_2_copy,
-                        color: Colors.white,
-                        size: 22,
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  );
+                  return ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
+                    child: FadeTransition(opacity: curved, child: child),
+                  );
+                },
+                child: isTyping
+                    ? _ComposerActionButton(
+                        key: const ValueKey('send_button'),
+                        onTap: () => onSendMessage(controller.text),
+                        backgroundColor: AppColors.primary,
+                        borderColor: AppColors.primary,
+                        size: 38,
+                        child: Transform.rotate(
+                          angle: 0.7854,
+                          child: const Icon(
+                            Iconsax.send_2_copy,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                      )
+                    : _ComposerFlatIconButton(
+                        key: const ValueKey('camera_button'),
+                        onTap: onCameraTap,
+                        icon: Iconsax.camera_copy,
+                        iconColor: const Color(0xFF292D32),
                       ),
-                    ),
-                  )
-                : _ComposerFlatIconButton(
-                    key: const ValueKey('camera_button'),
-                    onTap: onCameraTap,
-                    icon: Iconsax.camera_copy,
-                    iconColor: const Color(0xFF292D32),
-                  ),
+              ),
+            ),
           ),
         ],
       ),

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi/features/alerts/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/chat/domain/entities/chat_message.dart';
 import 'package:vihi/features/chat/presentation/widgets/chat_action_sections.dart';
 import 'package:vihi/features/chat/presentation/widgets/message_bubbles/file_message_bubble.dart';
 import 'package:vihi/features/create_post/presentation/widgets/urgency_selection_widgets.dart';
+import 'package:vihi/features/feed/presentation/providers/feed_providers.dart';
 import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/feed/presentation/widgets/inbox_icon_badge.dart';
 import 'package:vihi/features/video_player/presentation/widgets/video_actions_column.dart';
 import 'package:vihi/features/video_player/presentation/widgets/video_comment_bar.dart';
+import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi/shared/widgets/bottom_nav_bar.dart';
 
 Widget _harness(Widget child) {
   return MaterialApp(home: Scaffold(body: child));
@@ -132,5 +138,55 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, isTrue);
+  });
+
+  testWidgets('InboxIconBadge keeps the unread badge inside the tap target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [inboxTotalUnreadProvider.overrideWith((ref) => 7)],
+        child: _harness(const Center(child: InboxIconBadge())),
+      ),
+    );
+
+    final buttonRect = tester.getRect(
+      find.ancestor(of: find.text('7'), matching: find.byType(Ink)).first,
+    );
+    final badgeRect = tester.getRect(find.text('7'));
+
+    expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
+    expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
+    expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+  });
+
+  testWidgets('BottomNavBar keeps the alerts badge inside the nav item', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [alertsUnreadCountProvider.overrideWith((ref) => 12)],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BottomNavBar(
+              currentIndex: 0,
+              useLightStyle: false,
+              onTabTap: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final buttonRect = tester.getRect(
+      find.ancestor(of: find.text('12'), matching: find.byType(Ink)).first,
+    );
+    final badgeRect = tester.getRect(find.text('12'));
+
+    expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
+    expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
+    expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
   });
 }

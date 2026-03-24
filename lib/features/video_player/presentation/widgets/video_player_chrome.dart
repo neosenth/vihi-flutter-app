@@ -19,6 +19,7 @@ class VideoPlayerChrome extends ConsumerWidget {
     super.key,
     required this.video,
     required this.pool,
+    required this.poolOwnerId,
     required this.showOverlay,
     required this.showScrubber,
     required this.includeBottomSafeAreaPadding,
@@ -33,6 +34,7 @@ class VideoPlayerChrome extends ConsumerWidget {
 
   final FeedVideo video;
   final VideoPlayerPool pool;
+  final String poolOwnerId;
   final bool showOverlay;
   final bool showScrubber;
   final bool includeBottomSafeAreaPadding;
@@ -181,6 +183,7 @@ class VideoPlayerChrome extends ConsumerWidget {
             bottom: 0,
             child: VideoScrubber(
               pool: pool,
+              poolOwnerId: poolOwnerId,
               video: video,
               includeBottomSafeAreaPadding: includeBottomSafeAreaPadding,
             ),

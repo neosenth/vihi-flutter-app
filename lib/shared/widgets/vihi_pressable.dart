@@ -133,6 +133,7 @@ class VihiIconPressable extends StatelessWidget {
   final double? size;
   final double? width;
   final double? height;
+  final bool expandChild;
   final BorderRadius? borderRadius;
   final ShapeBorder? customBorder;
   final Decoration? decoration;
@@ -152,6 +153,7 @@ class VihiIconPressable extends StatelessWidget {
     this.size,
     this.width,
     this.height,
+    this.expandChild = false,
     this.borderRadius,
     this.customBorder,
     this.decoration,
@@ -189,7 +191,7 @@ class VihiIconPressable extends StatelessWidget {
       child: SizedBox(
         width: width ?? size,
         height: height ?? size,
-        child: Center(child: child),
+        child: expandChild ? child : Center(child: child),
       ),
     );
   }

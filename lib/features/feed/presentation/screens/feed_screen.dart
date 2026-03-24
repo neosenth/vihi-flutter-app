@@ -232,6 +232,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           children: [
             FullScreenVideoPlayer(
               videos: videosAsync,
+              poolOwnerId: 'feed',
               initialIndex: 0,
               onLoadMore: feedNotifier.loadMore,
               onNotInterested: (video, {contentId, contentType, reason}) =>

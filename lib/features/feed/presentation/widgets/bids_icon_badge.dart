@@ -27,15 +27,16 @@ class BidsIconBadge extends ConsumerWidget {
       onTap: () => context.push(AppRoutes.bidHistory),
       size: 44,
       tone: VihiPressableTone.inverse,
+      expandChild: true,
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
-          const Center(
+          const Align(
+            alignment: Alignment.center,
             child: Icon(Iconsax.judge_copy, color: Colors.white, size: 28),
           ),
           if (display != null)
             Positioned(
-              top: 0,
+              top: 4,
               right: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
