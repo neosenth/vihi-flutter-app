@@ -44,6 +44,9 @@ class TextLayer extends OverlayLayer {
   /// Font weight 100–900. Null = normal (400).
   final int? fontWeight;
 
+  /// Whether the text is italicized.
+  final bool italic;
+
   /// Optional style preset id (e.g. 'none', 'hardShadow', 'neon', 'shimmer').
   final String? stylePresetId;
   @override
@@ -68,6 +71,7 @@ class TextLayer extends OverlayLayer {
     this.rotationRadians = 0.0,
     this.textDecoration,
     this.fontWeight,
+    this.italic = false,
     this.stylePresetId,
     this.startTime,
     this.endTime,
@@ -86,6 +90,7 @@ class TextLayer extends OverlayLayer {
       rotationRadians: rotationRadians,
       textDecoration: textDecoration,
       fontWeight: fontWeight,
+      italic: italic,
       stylePresetId: stylePresetId,
       startTime: startTime,
       endTime: endTime,
@@ -100,6 +105,7 @@ class TextLayer extends OverlayLayer {
     double? rotationRadians,
     int? textDecoration,
     int? fontWeight,
+    bool? italic,
     String? stylePresetId,
   }) {
     return TextLayer(
@@ -113,6 +119,7 @@ class TextLayer extends OverlayLayer {
       rotationRadians: rotationRadians ?? this.rotationRadians,
       textDecoration: textDecoration ?? this.textDecoration,
       fontWeight: fontWeight ?? this.fontWeight,
+      italic: italic ?? this.italic,
       stylePresetId: stylePresetId ?? this.stylePresetId,
       startTime: startTime,
       endTime: endTime,

@@ -435,6 +435,7 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
         layer.fontSize,
         Color(layer.color),
         fontWeight: _fontWeightFromLayer(layer),
+        fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
         decoration: _decorationFromLayer(layer),
         stylePresetId: layer.stylePresetId,
       );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
+import 'dart:ui';
 
 import '../../../../app.dart';
 import '../../../../core/cache/api_cache_policy.dart';
@@ -122,10 +123,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             final isFollowing =
                 _followStateCache[viewingUserId] ?? data.isFollowing;
             // Always use this profile's follower count so switching profiles shows correct count.
-            _viewerFollowersCount =
-                _followersCountCache[viewingUserId] ??
-                int.tryParse(data.followersCount) ??
-                0;
+            // Important: initialize the cache from API count so unfollow decrements correctly.
+            final apiFollowersCount =
+                int.tryParse(data.followersCount) ?? 0;
+            _followersCountCache[viewingUserId] ??= apiFollowersCount;
+            _viewerFollowersCount = _followersCountCache[viewingUserId] ?? 0;
             return _ViewerProfileContent(
               profile: data,
               isFollowing: isFollowing,
@@ -173,12 +175,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       });
       final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
       if (currentUserId.isNotEmpty) {
-        await ref
-            .read(sqliteApiCacheServiceProvider)
-            .invalidate(
-              namespace: ApiCachePolicies.viewerProfile.namespace,
-              userScope: '$currentUserId::$userId',
-            );
+        final cache = ref.read(sqliteApiCacheServiceProvider);
+        await cache.invalidate(
+          namespace: ApiCachePolicies.viewerProfile.namespace,
+          userScope: '$currentUserId::$userId',
+        );
+        await cache.invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: currentUserId,
+        );
 
         // Refresh followers/following lists and current user profile counts.
 
@@ -233,273 +238,291 @@ class _OwnProfileContent extends StatelessWidget {
     );
     final followers = user.followerCount;
 
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 40), // balance settings icon on the right
-              Expanded(
-                child: Center(
-                  child: Text(
-                    user.username,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Iconsax.menu_copy),
-                onPressed: () => context.push(AppRoutes.settings),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            children: [
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: const Color(0xFFE0E0E0),
-                    backgroundImage: avatarUrl != null
-                        ? VihiImage.provider(avatarUrl)
-                        : null,
-                    child: avatarUrl == null
-                        ? const Icon(
-                            Iconsax.user_copy,
-                            size: 40,
-                            color: Colors.white,
-                          )
-                        : null,
-                  ),
-                  SizedBox(width: AppSpacing.lg),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          name,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (bio != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            bio,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _ProfileStat(
-                    value: '0',
-                    label: context.l10n.profilePosts,
-                    showStar: false,
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(
-                      AppRoutes.followersFollowing,
-                      extra: {
-                        'username': user.username,
-                        'initialTab': 'followers',
-                      },
-                    ),
-                    child: _ProfileStat(
-                      value: _formatCount(followers.toInt()),
-                      label: context.l10n.profileFollowers,
-                      showStar: false,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(
-                      AppRoutes.ratingsReviews,
-                      extra: 'profile',
-                    ),
-                    child: _ProfileStat(
-                      value: '0',
-                      label: context.l10n.profileRatings,
-                      showStar: true,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () =>
-                        context.push(AppRoutes.jobHistory, extra: 'profile'),
-                    child: _ProfileStat(
-                      value: '0',
-                      label: context.l10n.profileJobsDone,
-                      showStar: false,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 34,
-                      child: OutlinedButton(
-                        onPressed: () => context.push(AppRoutes.editProfile),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFE9ECEF),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Iconsax.edit_copy,
-                              size: 18,
-                              color: Colors.black,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              context.l10n.editProfile,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 14,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: SizedBox(
-                      height: 34,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          ShareProfileBottomSheet.show(
-                            context,
-                            userId: user.id,
-                            username: user.username,
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFE9ECEF),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Iconsax.share_copy,
-                              size: 18,
-                              color: Colors.black,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                context.l10n.shareProfile,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        const _ProfileReviewsStrip(),
-        const SizedBox(height: AppSpacing.lg),
-        Expanded(
-          child: DefaultTabController(
-            length: 4,
-            child: Column(
+    return DefaultTabController(
+      length: 4,
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
               children: [
-                TabBar(
-                  isScrollable: true,
-                  labelColor: Colors.orange,
-                  unselectedLabelColor: Colors.grey,
-                  indicatorColor: Colors.orange,
-                  tabAlignment: TabAlignment.center,
-                  tabs: [
-                    Tab(text: context.l10n.profileTabVideos),
-                    Tab(text: context.l10n.profileTabJobsPosted),
-                    Tab(text: context.l10n.profileTabJobsDone),
-                    Tab(text: context.l10n.profileTabSaved),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.sm),
+                const SizedBox(width: 40), // balance settings icon on the right
                 Expanded(
-                  child: TabBarView(
-                    children: [
-                      ProfileVideosGrid(
-                        userId: user.id,
-                        username: user.username,
+                  child: Center(
+                    child: Text(
+                      user.username,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
                       ),
-                      ProfileJobsPostedGrid(
-                        creatorId: user.id,
-                        username: user.username,
-                      ),
-                      ProfileJobsDoneGrid(
-                        userId: user.id,
-                        username: user.username,
-                      ),
-                      const ProfileSavedGrid(),
-                    ],
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Iconsax.menu_copy),
+                  onPressed: () => context.push(AppRoutes.settings),
                 ),
               ],
             ),
           ),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              children: [
+                SizedBox(height: AppSpacing.sm),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: const Color(0xFFE0E0E0),
+                      backgroundImage: avatarUrl != null
+                          ? VihiImage.provider(avatarUrl)
+                          : null,
+                      child: avatarUrl == null
+                          ? const Icon(
+                              Iconsax.user_copy,
+                              size: 40,
+                              color: Colors.white,
+                            )
+                          : null,
+                    ),
+                    SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            name,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (bio != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              bio,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.grey[600],
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xl),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _ProfileStat(
+                      value: '0',
+                      label: context.l10n.profilePosts,
+                      showStar: false,
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push(
+                        AppRoutes.followersFollowing,
+                        extra: {
+                          'username': user.username,
+                          'initialTab': 'followers',
+                        },
+                      ),
+                      child: _ProfileStat(
+                        value: _formatCount(followers.toInt()),
+                        label: context.l10n.profileFollowers,
+                        showStar: false,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push(
+                        AppRoutes.ratingsReviews,
+                        extra: 'profile',
+                      ),
+                      child: _ProfileStat(
+                        value: '0',
+                        label: context.l10n.profileRatings,
+                        showStar: true,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () =>
+                          context.push(AppRoutes.jobHistory, extra: 'profile'),
+                      child: _ProfileStat(
+                        value: '0',
+                        label: context.l10n.profileJobsDone,
+                        showStar: false,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Column(
+                      children: [
+                        SizedBox(height: AppSpacing.lg),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 34,
+                                child: OutlinedButton(
+                                  onPressed: () =>
+                                      context.push(AppRoutes.editProfile),
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFE9ECEF),
+                                    side: BorderSide.none,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Iconsax.edit_copy,
+                                        size: 18,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        context.l10n.editProfile,
+                                        style: const TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 14,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: SizedBox(
+                                height: 34,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    ShareProfileBottomSheet.show(
+                                      context,
+                                      userId: user.id,
+                                      username: user.username,
+                                    );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFE9ECEF),
+                                    side: BorderSide.none,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Iconsax.share_copy,
+                                        size: 18,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          context.l10n.shareProfile,
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        _ProfileReviewsStrip(
+                          userId: user.id,
+                          rating: '0',
+                          totalRatings: '0',
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _PinnedTabBarDelegate(
+                    child: Material(
+                      color: Colors.white,
+                      child: TabBar(
+                        isScrollable: true,
+                        labelColor: Colors.orange,
+                        unselectedLabelColor: Colors.grey,
+                        indicatorColor: Colors.orange,
+                        tabAlignment: TabAlignment.center,
+                        tabs: [
+                          Tab(text: context.l10n.profileTabVideos),
+                          Tab(text: context.l10n.profileTabJobsPosted),
+                          Tab(text: context.l10n.profileTabJobsDone),
+                          Tab(text: context.l10n.profileTabSaved),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              body: TabBarView(
+                children: [
+                  ProfileVideosGrid(userId: user.id, username: user.username),
+                  ProfileJobsPostedGrid(
+                    creatorId: user.id,
+                    username: user.username,
+                  ),
+                  ProfileJobsDoneGrid(userId: user.id, username: user.username),
+                  const ProfileSavedGrid(),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -530,330 +553,350 @@ class _ViewerProfileContent extends StatelessWidget {
         ? profile.username
         : profile.displayName;
 
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Iconsax.arrow_left_2_copy),
-                onPressed: () => context.pop(),
-              ),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    headerUsername,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Iconsax.more_2_copy, size: 20),
-                onPressed: () => _showProfileActionsSheet(context),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            children: [
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: const Color(0xFFE0E0E0),
-                    backgroundImage: () {
-                      final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
-                      return url != null ? VihiImage.provider(url) : null;
-                    }(),
-                    child: () {
-                      final url = SafeUrl.sanitizeNetworkUrl(profile.avatarUrl);
-                      return url == null
-                          ? const Icon(
-                              Iconsax.user_copy,
-                              size: 40,
-                              color: Colors.white,
-                            )
-                          : null;
-                    }(),
-                  ),
-                  SizedBox(width: AppSpacing.lg),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          profile.displayName,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (profile.bio != null &&
-                            (profile.bio as String).isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            profile.bio as String,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _ProfileStat(
-                    value: profile.postsCount,
-                    label: context.l10n.profilePosts,
-                    showStar: false,
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(
-                      AppRoutes.followersFollowing,
-                      extra: {
-                        'username': profile.username.isNotEmpty
-                            ? profile.username
-                            : profile.displayName,
-                        'userId': profile.userId,
-                        'initialTab': 'followers',
-                      },
-                    ),
-                    child: _ProfileStat(
-                      value: _formatCount(followersCount.clamp(0, 1 << 30)),
-                      label: context.l10n.profileFollowers,
-                      showStar: false,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => context.push(
-                      AppRoutes.ratingsReviews,
-                      extra: 'profile',
-                    ),
-                    child: _ProfileStat(
-                      value: profile.rating,
-                      label: context.l10n.profileRatings,
-                      showStar: true,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.xxl),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () =>
-                        context.push(AppRoutes.jobHistory, extra: 'profile'),
-                    child: _ProfileStat(
-                      value: profile.jobsDone,
-                      label: context.l10n.profileJobsDone,
-                      showStar: false,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 34,
-                      child: OutlinedButton(
-                        onPressed: followLoading
-                            ? null
-                            : () {
-                                if (isFollowing) {
-                                  // Unfollow: sheet calls unfollow API then button goes back to "Follow".
-                                  RemoveFollowerBottomSheet.show(
-                                    context,
-                                    username: profile.username,
-                                    displayName: profile.displayName,
-                                    avatarUrl: profile.avatarUrl,
-                                    isFollowing: true,
-                                    onRemove: onConfirmUnfollow,
-                                  );
-                                } else {
-                                  // Follow: call follow API then button changes to "Following".
-                                  onToggleFollow();
-                                }
-                              },
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFE9ECEF),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        child: followLoading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.black54,
-                                ),
-                              )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isFollowing
-                                        ? Iconsax.tick_circle_copy
-                                        : Iconsax.user_add_copy,
-                                    size: 18,
-                                    color: Colors.black,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      isFollowing
-                                          ? context.l10n.following
-                                          : context.l10n.follow,
-                                      style: const TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 14,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: SizedBox(
-                      height: 34,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          final queryParams = <String, String>{
-                            'userName': profile.displayName,
-                          };
-                          if (profile.avatarUrl != null &&
-                              (profile.avatarUrl as String).isNotEmpty) {
-                            queryParams['userAvatar'] =
-                                profile.avatarUrl as String;
-                          }
-                          context.push(
-                            Uri(
-                              path: AppRoutes.chatWithUser(profile.userId),
-                              queryParameters: queryParams,
-                            ).toString(),
-                          );
-                        },
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: const Color(0xFFE9ECEF),
-                          side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Iconsax.message_copy,
-                              size: 18,
-                              color: Colors.black,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Message',
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        const _ProfileReviewsStrip(),
-        const SizedBox(height: AppSpacing.lg),
-        Expanded(
-          child: DefaultTabController(
-            length: 3,
-            child: Column(
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
               children: [
-                TabBar(
-                  isScrollable: true,
-                  labelColor: Colors.orange,
-                  unselectedLabelColor: Colors.grey,
-                  indicatorColor: Colors.orange,
-                  tabAlignment: TabAlignment.center,
-                  tabs: [
-                    Tab(text: context.l10n.profileTabVideos),
-                    Tab(text: context.l10n.profileTabJobsPosted),
-                    Tab(text: context.l10n.profileTabJobsDone),
-                  ],
+                IconButton(
+                  icon: const Icon(Iconsax.arrow_left_2_copy),
+                  onPressed: () => context.pop(),
                 ),
-                SizedBox(height: AppSpacing.sm),
                 Expanded(
-                  child: TabBarView(
-                    children: [
-                      ProfileVideosGrid(
-                        userId: profile.userId,
-                        username: profile.displayName,
+                  child: Center(
+                    child: Text(
+                      headerUsername,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
                       ),
-                      ProfileJobsPostedGrid(
-                        creatorId: profile.userId,
-                        username: profile.displayName,
-                      ),
-                      ProfileJobsDoneGrid(
-                        userId: profile.userId,
-                        username: profile.displayName,
-                      ),
-                      Center(
-                        child: Text(
-                          'Only visible on your profile',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ),
-                    ],
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
+                ),
+                IconButton(
+                  icon: const Icon(Iconsax.more_2_copy, size: 20),
+                  onPressed: () => _showProfileActionsSheet(context),
                 ),
               ],
             ),
           ),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              children: [
+                SizedBox(height: AppSpacing.sm),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: const Color(0xFFE0E0E0),
+                      backgroundImage: () {
+                        final url = SafeUrl.sanitizeNetworkUrl(
+                          profile.avatarUrl,
+                        );
+                        return url != null ? VihiImage.provider(url) : null;
+                      }(),
+                      child: () {
+                        final url = SafeUrl.sanitizeNetworkUrl(
+                          profile.avatarUrl,
+                        );
+                        return url == null
+                            ? const Icon(
+                                Iconsax.user_copy,
+                                size: 40,
+                                color: Colors.white,
+                              )
+                            : null;
+                      }(),
+                    ),
+                    SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            profile.displayName,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (profile.bio != null &&
+                              (profile.bio as String).isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              profile.bio as String,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.grey[600],
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xl),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _ProfileStat(
+                      value: profile.postsCount,
+                      label: context.l10n.profilePosts,
+                      showStar: false,
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push(
+                        AppRoutes.followersFollowing,
+                        extra: {
+                          'username': profile.username.isNotEmpty
+                              ? profile.username
+                              : profile.displayName,
+                          'userId': profile.userId,
+                          'initialTab': 'followers',
+                        },
+                      ),
+                      child: _ProfileStat(
+                        value: _formatCount(followersCount.clamp(0, 1 << 30)),
+                        label: context.l10n.profileFollowers,
+                        showStar: false,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => context.push(
+                        AppRoutes.ratingsReviews,
+                        extra: 'profile',
+                      ),
+                      child: _ProfileStat(
+                        value: profile.rating,
+                        label: context.l10n.profileRatings,
+                        showStar: true,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.xxl),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () =>
+                          context.push(AppRoutes.jobHistory, extra: 'profile'),
+                      child: _ProfileStat(
+                        value: profile.jobsDone,
+                        label: context.l10n.profileJobsDone,
+                        showStar: false,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Column(
+                      children: [
+                        SizedBox(height: AppSpacing.lg),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SizedBox(
+                                height: 34,
+                                child: OutlinedButton(
+                                  onPressed: followLoading
+                                      ? null
+                                      : () {
+                                          if (isFollowing) {
+                                            RemoveFollowerBottomSheet.show(
+                                              context,
+                                              username: profile.username,
+                                              displayName: profile.displayName,
+                                              avatarUrl: profile.avatarUrl,
+                                              isFollowing: true,
+                                              onRemove: onConfirmUnfollow,
+                                            );
+                                          } else {
+                                            onToggleFollow();
+                                          }
+                                        },
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFE9ECEF),
+                                    side: BorderSide.none,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  child: followLoading
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.black54,
+                                          ),
+                                        )
+                                      : Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              isFollowing
+                                                  ? Iconsax.tick_circle_copy
+                                                  : Iconsax.user_add_copy,
+                                              size: 18,
+                                              color: Colors.black,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Flexible(
+                                              child: Text(
+                                                isFollowing
+                                                    ? context.l10n.following
+                                                    : context.l10n.follow,
+                                                style: const TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 14,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: SizedBox(
+                                height: 34,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    final queryParams = <String, String>{
+                                      'userName': profile.displayName,
+                                    };
+                                    if (profile.avatarUrl != null &&
+                                        (profile.avatarUrl as String)
+                                            .isNotEmpty) {
+                                      queryParams['userAvatar'] =
+                                          profile.avatarUrl as String;
+                                    }
+                                    context.push(
+                                      Uri(
+                                        path: AppRoutes.chatWithUser(
+                                          profile.userId,
+                                        ),
+                                        queryParameters: queryParams,
+                                      ).toString(),
+                                    );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: const Color(0xFFE9ECEF),
+                                    side: BorderSide.none,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Iconsax.message_copy,
+                                        size: 18,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'Message',
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        _ProfileReviewsStrip(
+                          rating: profile.rating,
+                          totalRatings: profile.totalRatings,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _PinnedTabBarDelegate(
+                    child: Material(
+                      color: Colors.white,
+                      child: TabBar(
+                        isScrollable: true,
+                        labelColor: Colors.orange,
+                        unselectedLabelColor: Colors.grey,
+                        indicatorColor: Colors.orange,
+                        tabAlignment: TabAlignment.center,
+                        tabs: [
+                          Tab(text: context.l10n.profileTabVideos),
+                          Tab(text: context.l10n.profileTabJobsPosted),
+                          Tab(text: context.l10n.profileTabJobsDone),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              body: TabBarView(
+                children: [
+                  ProfileVideosGrid(
+                    userId: profile.userId,
+                    username: profile.displayName,
+                  ),
+                  ProfileJobsPostedGrid(
+                    creatorId: profile.userId,
+                    username: profile.displayName,
+                  ),
+                  ProfileJobsDoneGrid(
+                    userId: profile.userId,
+                    username: profile.displayName,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1004,34 +1047,58 @@ class _ViewerProfileContent extends StatelessWidget {
   }
 }
 
-class _ProfileReviewsStrip extends StatefulWidget {
-  const _ProfileReviewsStrip();
+class _ProfileReviewsStrip extends ConsumerStatefulWidget {
+  const _ProfileReviewsStrip({
+    this.userId,
+    required this.rating,
+    required this.totalRatings,
+  });
+
+  final String? userId;
+  final String rating;
+  final String totalRatings;
 
   @override
-  State<_ProfileReviewsStrip> createState() => _ProfileReviewsStripState();
+  ConsumerState<_ProfileReviewsStrip> createState() =>
+      _ProfileReviewsStripState();
 }
 
-class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
-  final PageController _pageController = PageController(viewportFraction: 0.9);
+class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
+  // Controls how much of the previous/next card peeks in.
+  // Lower value => more side cards visible, higher value => less peek.
+  final PageController _pageController = PageController(viewportFraction: 0.8);
   int _currentPage = 0;
 
   final List<_Review> _mockReviews = const [
     _Review(
       name: 'Saksham',
-      date: '15 Dec 2025',
-      text: '“Arrived on time and fixed the issue quickly. Very professional.”',
+      date: '2 weeks ago',
+      rating: 4,
+      text:
+          '“Arrived on time and fixed the issue quickly. Very professional. They diagnosed the issue with my ceiling fan within minutes and had it spinning silently again in no time. Highly recommended!”',
+      jobTitle: 'Switchboard Repair',
+      jobDescription:
+          'My sink is broken and causing leak due\nto which whole floor is getting wet.',
     ),
     _Review(
       name: 'Charu',
-      date: '15 Dec 2025',
+      date: '1 week ago',
+      rating: 5,
       text:
-          '“Great experience! Explained the problem well and shared useful tips.”',
+          '“Great experience! Explained the problem well and shared useful tips. Fixed things quickly and left everything neat and clean after completing the work.”',
+      jobTitle: 'Kitchen Sink Fix',
+      jobDescription:
+          'Need urgent sink leak repair and drain\ncleaning in kitchen area.',
     ),
     _Review(
       name: 'Aryan',
-      date: '15 Dec 2025',
+      date: '3 days ago',
+      rating: 4,
       text:
-          '“Smooth installation and clean setup. Happy with the overall service.”',
+          '“Smooth installation and clean setup. Happy with the overall service. Clear communication and punctual arrival.”',
+      jobTitle: 'Ceiling Fan Service',
+      jobDescription:
+          'Fan making noise and rotating slowly.\nNeed inspection and repair.',
     ),
   ];
 
@@ -1046,87 +1113,374 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.pagePaddingHorizontal,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return SizedBox(
+      width: double.infinity,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Row(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.customerReviews,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: 'Nunito Sans',
-                  fontSize: 18,
-                  color: Colors.black,
-                  height: 1.5,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Text(
+                      l10n.customerReviews,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 18,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                        height: 1.6,
+                        letterSpacing: 0.36,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {
+                        context.push(
+                          AppRoutes.ratingsReviews,
+                          extra: 'profile',
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'See all',
+                        style: TextStyle(
+                          color: Color(0xFFF16D34),
+                          fontFamily: 'Nunito Sans',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          height: 1.6,
+                          letterSpacing: 0.32,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () {
-                  context.push(AppRoutes.ratingsReviews, extra: 'profile');
-                },
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(0, 0),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              const SizedBox(height: 4), // Top space: 4px per Figma spec
+              SizedBox(
+                width: double.infinity,
+                height: 118, // Slightly increased from 108px per "increase box size" request
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: SizedBox.expand(
+                        child: PageView.builder(
+                          controller: PageController(
+                            initialPage: 500 * _mockReviews.length,
+                            viewportFraction: 0.85, // Adjusted for slightly wider cards
+                          ),
+                          padEnds: true,
+                          itemCount: 1000 * _mockReviews.length, // Simulate infinite
+                          onPageChanged: (index) {
+                            setState(() => _currentPage = index % _mockReviews.length);
+                          },
+                          itemBuilder: (context, index) {
+                            final review = _mockReviews[index % _mockReviews.length];
+                            return GestureDetector(
+                              onTap: () {
+                                _showCustomerReviewsOverlay(review);
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12), // 12+12 = 24px gap between cards
+                                child: _ReviewCard(review: review),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  'See all',
-                  style: const TextStyle(
-                    color: Color(0xFFF16D34),
-                    fontFamily: 'Nunito Sans',
-                    fontSize: 16,
-                    height: 1.5,
-                  ),
+              ),
+              const SizedBox(height: 8), // Reduced bottom margin
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(_mockReviews.length, (index) {
+                    final isActive = index == _currentPage;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? const Color(0xFFF16D34)
+                            : const Color(0xFFDEE2E6),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    );
+                  }),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(
-            height: 120,
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: _mockReviews.length,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentPage = index;
-                });
-              },
-              itemBuilder: (context, index) {
-                final review = _mockReviews[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: _ReviewCard(review: review),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(_mockReviews.length, (index) {
-              final isActive = index == _currentPage;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? const Color(0xFFF16D34)
-                      : const Color(0xFFDEE2E6),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              );
-            }),
-          ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _showCustomerReviewsOverlay(_Review review) async {
+    if (!mounted) return;
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: 'customer_reviews_overlay',
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (ctx, animation, secondaryAnimation) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(ctx).pop(),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                  child: Container(
+                    color: AppColors.backgroundSecondary.withOpacity(0.45),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: _CustomerReviewsOverlayCard(
+                review: review,
+                onClose: () => Navigator.of(ctx).pop(),
+              ),
+            ),
+          ],
+        );
+      },
+      transitionBuilder: (ctx, anim, secondaryAnim, child) {
+        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.98, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CustomerReviewsOverlayCard extends StatelessWidget {
+  const _CustomerReviewsOverlayCard({
+    required this.review,
+    required this.onClose,
+  });
+
+  final _Review review;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 359,
+      child: Container(
+        padding: const EdgeInsets.only(
+          top: 11,
+          left: 10,
+          right: 10,
+          bottom: 20,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color.fromRGBO(0, 0, 0, 0.08),
+              offset: Offset(0, 4),
+              blurRadius: 16,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFE0E0E0),
+                  ),
+                  child: const Icon(
+                    Iconsax.user_copy,
+                    size: 22,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        review.name,
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 20,
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.w400,
+                          height: 1.5,
+                          letterSpacing: 0.20,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                      Text(
+                        review.date,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 16,
+                          fontFamily: 'Nunito Sans',
+                          fontWeight: FontWeight.w500,
+                          height: 1.60,
+                          letterSpacing: 0.32,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: onClose,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 26,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(5, (index) {
+                final filled = index < review.rating;
+                return Icon(
+                  Icons.star_rounded,
+                  size: 42,
+                  color: filled
+                      ? const Color(0xFFF6B11E)
+                      : const Color(0xFFD0D5DB),
+                );
+              }),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              review.text,
+              style: const TextStyle(
+                color: Color(0xFF343A40),
+                fontSize: 16,
+                fontFamily: 'Nunito Sans',
+                fontWeight: FontWeight.w500,
+                height: 1.60,
+                letterSpacing: 0.32,
+                decoration: TextDecoration.none,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundSecondary,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 61,
+                    height: 85,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFB8C2CC), Color(0xFF86939E)],
+                      ),
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: const Color(0xBA212529),
+                          borderRadius: BorderRadius.circular(54),
+                        ),
+                        child: const Icon(
+                          Iconsax.play_copy,
+                          size: 13,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          review.jobTitle,
+                          style: const TextStyle(
+                            color: Color(0xFF1D1B20),
+                            fontSize: 16,
+                            fontFamily: 'Nunito Sans',
+                            fontWeight: FontWeight.w700,
+                            height: 1.60,
+                            letterSpacing: 0.32,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          review.jobDescription,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontFamily: 'Nunito Sans',
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w400,
+                            height: 1.50,
+                            letterSpacing: 0.42,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1135,9 +1489,19 @@ class _ProfileReviewsStripState extends State<_ProfileReviewsStrip> {
 class _Review {
   final String name;
   final String date;
+  final int rating;
   final String text;
+  final String jobTitle;
+  final String jobDescription;
 
-  const _Review({required this.name, required this.date, required this.text});
+  const _Review({
+    required this.name,
+    required this.date,
+    required this.rating,
+    required this.text,
+    required this.jobTitle,
+    required this.jobDescription,
+  });
 }
 
 class _ReviewCard extends StatelessWidget {
@@ -1147,109 +1511,120 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.12),
-            offset: Offset(0, 2),
-            blurRadius: 8,
-            spreadRadius: 1,
+    return Center(
+      child: SizedBox(
+        width: 330, // Slightly increased from 315px per "increase box size" request
+        height: 118, // Slightly increased from 108px per "increase box size" request
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center, // Center vertically in 118px high card
+            crossAxisAlignment: CrossAxisAlignment.start, // Left align by default
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0xFFE9ECEF),
-                ),
-                child: Center(
-                  child: Text(
-                    review.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF212529),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start, // Align header content to the left
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44, // Reverted to 44px for better balance
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFF9DBBE8),
+                    ),
+                    child: const Icon(
+                      Iconsax.profile_circle_copy,
+                      size: 24,
+                      color: Colors.white,
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                  const SizedBox(width: 12), // Reduced from 17 to match mockup balance
+                  Expanded( // Restored to Expanded to allow full header width
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: Text(
-                            review.name,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Poppins',
-                              color: Color(0xFF212529),
-                              height: 1.5,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
                         Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(5, (index) {
-                            return const Padding(
-                              padding: EdgeInsets.only(left: 2),
-                              child: Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: Color(0xFFF6B11E),
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween, // Push stars and name to extremes
+                          children: [
+                            Flexible(
+                              child: Text(
+                                review.name,
+                                style: const TextStyle(
+                                  fontSize: 18, // Restored to 18px per Figma spec
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w400, // Regular (400) weight per Figma spec
+                                  color: AppColors.textPrimary,
+                                  height: 1.5, // 150% line height per Figma spec
+                                  letterSpacing: 0.18, // 1% of 18px per Figma spec
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                            );
-                          }),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5), // Added requested padding from right
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(5, (index) {
+                                  return const Icon(
+                                    Icons.star_rounded,
+                                    size: 20, // Strict 20px height from Figma
+                                    color: Color(0xFFF6B11E),
+                                  );
+                                }),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          review.date,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontFamily: 'Nunito Sans',
+                            fontWeight: FontWeight.w300,
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      review.date,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontFamily: 'Nunito Sans',
-                        color: Color(0xFF6C757D),
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10), // Internal gap: 10px per Figma spec
+              Text(
+                review.text,
+                maxLines: 2,
+                textAlign: TextAlign.start, // Left aligned per user request
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Nunito Sans',
+                  fontWeight: FontWeight.w300, // Light (300) weight per Figma spec
+                  color: Color(0xFF343A40),
+                  height: 1.4, // 140% line height per Figma spec
+                  letterSpacing: 0.6, // 5% of 12px per Figma spec
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            review.text,
-            style: const TextStyle(
-              fontSize: 12,
-              fontFamily: 'Nunito Sans',
-              color: Color(0xFF343A40),
-              height: 1.5,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1344,5 +1719,31 @@ class _ProfileActionItem extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
+  const _PinnedTabBarDelegate({required this.child});
+
+  final Widget child;
+
+  @override
+  double get minExtent => kTextTabBarHeight;
+
+  @override
+  double get maxExtent => kTextTabBarHeight;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return child;
+  }
+
+  @override
+  bool shouldRebuild(covariant _PinnedTabBarDelegate oldDelegate) {
+    return oldDelegate.child != child;
   }
 }

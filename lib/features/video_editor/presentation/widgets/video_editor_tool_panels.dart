@@ -81,6 +81,8 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
   late String? _stylePresetId;
   late int _textAlign;
   late int _backgroundColor;
+  late bool _isBold;
+  late bool _isItalic;
   TextToolTab _activeTab = TextToolTab.keyboard;
 
   final List<int> _colors = [
@@ -107,6 +109,8 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
     _stylePresetId = l?.stylePresetId ?? kTextStylePresets.first.id;
     _textAlign = 1; // Default to center
     _backgroundColor = 0; // Default to transparent
+    _isBold = (l?.fontWeight ?? 400) >= 700;
+    _isItalic = l?.italic ?? false;
   }
 
   @override
@@ -205,6 +209,8 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                               _fontSize,
                               Color(_textColor),
                               stylePresetId: _stylePresetId,
+                              fontWeight: _isBold ? FontWeight.bold : FontWeight.normal,
+                              fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal,
                             ).copyWith(backgroundColor: Colors.transparent),
                             decoration: InputDecoration(
                               hintText: 'Type something...',
@@ -376,24 +382,37 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: 2,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
+          final isBoldItem = index == 0;
+          final isSelected = isBoldItem ? _isBold : _isItalic;
           return GestureDetector(
             onTap: () {
-              // Note: Current TextLayer doesn't have explicit italic,
-              // we could use this space for future bold/italic support.
+              setState(() {
+                if (isBoldItem) {
+                  _isBold = !_isBold;
+                } else {
+                  _isItalic = !_isItalic;
+                }
+              });
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white10,
+                color: isSelected ? Colors.white : Colors.white10,
                 borderRadius: BorderRadius.circular(22),
               ),
               child: Text(
-                index == 0 ? 'Bold' : 'Italic',
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                isBoldItem ? 'Bold' : 'Italic',
+                style: TextStyle(
+                  color: isSelected ? Colors.black : Colors.white,
+                  fontSize: 16,
+                  fontWeight: isBoldItem ? FontWeight.bold : FontWeight.normal,
+                  fontStyle: isBoldItem ? FontStyle.normal : FontStyle.italic,
+                ),
               ),
             ),
           );
@@ -448,8 +467,10 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       t,
       _fontSize,
       _textColor,
-      _fontFamily,
-      _stylePresetId,
+      fontFamily: _fontFamily,
+      stylePresetId: _stylePresetId,
+      fontWeight: _isBold ? FontWeight.bold : FontWeight.normal,
+      fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal,
     );
 
     final rect = Rect.fromLTWH(
@@ -468,6 +489,8 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       color: _textColor,
       fontFamily: _fontFamily,
       stylePresetId: _stylePresetId,
+      fontWeight: _isBold ? 700 : 400,
+      italic: _isItalic,
       startTime: widget.initialLayer?.startTime,
       endTime: widget.initialLayer?.endTime,
     );

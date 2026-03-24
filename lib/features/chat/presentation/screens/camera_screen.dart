@@ -16,10 +16,22 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 class CameraScreen extends StatefulWidget {
   final bool isAddingMore;
   final List<String> initialSelectedPaths;
+
+  /// When false, the in-camera gallery shortcut is hidden (e.g. opened from [MediaPickerBottomSheet]).
+  final bool showGalleryShortcut;
+  final MediaFlow mediaFlow;
+
+  /// When non-null, recents strip and capture modes follow this [RequestType] (from media picker).
+  /// When null (e.g. chat FAB), recents use [RequestType.common] and both photo/video are available.
+  final RequestType? pickerRequestType;
+
   const CameraScreen({
     super.key,
     this.isAddingMore = false,
     this.initialSelectedPaths = const [],
+    this.showGalleryShortcut = true,
+    this.mediaFlow = MediaFlow.chat,
+    this.pickerRequestType,
   });
 
   @override
@@ -35,16 +47,30 @@ class _CameraScreenState extends State<CameraScreen>
   bool _isProcessing = false;
   int _selectedCameraIndex = 0;
   FlashMode _flashMode = FlashMode.off;
-  bool _isPhotoMode = false; // Start in VIDEO mode as per screenshot
+  late bool _isPhotoMode;
 
   List<AssetEntity> _recentMedia = [];
   final Set<AssetEntity> _selectedMedia = {};
   Timer? _timer;
   int _recordSeconds = 0;
 
+  bool get _imageOnlyCapture => widget.pickerRequestType == RequestType.image;
+
+  bool get _videoOnlyCapture => widget.pickerRequestType == RequestType.video;
+
+  bool get _bothCaptureModes {
+    final t = widget.pickerRequestType;
+    if (t == null) return true;
+    return t != RequestType.image && t != RequestType.video;
+  }
+
+  RequestType get _recentsRequestType =>
+      widget.pickerRequestType ?? RequestType.common;
+
   @override
   void initState() {
     super.initState();
+    _isPhotoMode = widget.pickerRequestType == RequestType.image;
     WidgetsBinding.instance.addObserver(this);
     _initializeCamera();
     _fetchRecentMedia();
@@ -82,7 +108,7 @@ class _CameraScreenState extends State<CameraScreen>
       _controller = CameraController(
         _cameras[_selectedCameraIndex],
         ResolutionPreset.high,
-        enableAudio: true,
+        enableAudio: !_imageOnlyCapture,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
 
@@ -101,7 +127,7 @@ class _CameraScreenState extends State<CameraScreen>
     final PermissionState ps = await PhotoManager.requestPermissionExtend();
     if (ps.isAuth || ps.hasAccess) {
       final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
-        type: RequestType.common,
+        type: _recentsRequestType,
       );
       if (albums.isNotEmpty) {
         final List<AssetEntity> media = await albums.first.getAssetListPaged(
@@ -214,15 +240,19 @@ class _CameraScreenState extends State<CameraScreen>
     return '${min.toString().padLeft(2, '0')}:${sec.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _navigateToPreview(List<XFile> files) async {
+  Future<void> _completeSelection(List<XFile> files) async {
     if (files.isEmpty) return;
-    if (widget.isAddingMore) {
+    if (widget.isAddingMore || widget.mediaFlow != MediaFlow.chat) {
       context.pop(files);
       return;
     }
     final result = await context.push(
       AppRoutes.mediaPreview,
-      extra: {'files': files, 'source': MediaPreviewSource.camera},
+      extra: {
+        'files': files,
+        'source': MediaPreviewSource.camera,
+        'mediaFlow': widget.mediaFlow,
+      },
     );
     if (result != null && mounted) {
       context.pop(result);
@@ -243,7 +273,7 @@ class _CameraScreenState extends State<CameraScreen>
       }
 
       if (mounted && files.isNotEmpty) {
-        await _navigateToPreview(files);
+        await _completeSelection(files);
         setState(() {
           _selectedMedia.clear();
         });
@@ -255,6 +285,8 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _onCapturePressed() async {
     if (!_isInitialized || _controller == null || _isProcessing) return;
+    if (_imageOnlyCapture && !_isPhotoMode) return;
+    if (_videoOnlyCapture && _isPhotoMode) return;
 
     if (_isPhotoMode) {
       // Photo capture
@@ -269,7 +301,7 @@ class _CameraScreenState extends State<CameraScreen>
           if (file != null) allFiles.add(XFile(file.path));
         }
 
-        if (mounted) _navigateToPreview(allFiles);
+        if (mounted) _completeSelection(allFiles);
       } catch (e) {
         debugPrint('Error taking photo: $e');
       } finally {
@@ -291,7 +323,7 @@ class _CameraScreenState extends State<CameraScreen>
             if (file != null) allFiles.add(XFile(file.path));
           }
 
-          if (mounted) _navigateToPreview(allFiles);
+          if (mounted) _completeSelection(allFiles);
         } catch (e) {
           debugPrint('Error stopping video recording: $e');
         } finally {
@@ -324,7 +356,7 @@ class _CameraScreenState extends State<CameraScreen>
       // Single preview immediately (standard start)
       final file = await asset.file;
       if (file != null && mounted) {
-        _navigateToPreview([XFile(file.path)]);
+        _completeSelection([XFile(file.path)]);
       }
     }
   }
@@ -348,8 +380,29 @@ class _CameraScreenState extends State<CameraScreen>
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Full screen camera preview
-          Positioned.fill(child: CameraPreview(_controller!)),
+          // Full screen camera preview (with aspect ratio correction to avoid stretching)
+          Positioned.fill(
+            child: ClipRect(
+              child: Builder(
+                builder: (context) {
+                  final size = MediaQuery.of(context).size;
+                  var scale = _controller!.value.aspectRatio * size.aspectRatio;
+
+                  // If scale < 1, the camera is narrower than the screen
+                  // If scale > 1, the camera is wider than the screen
+                  // We need to scale it up to cover the full area.
+                  if (scale < 1) scale = 1 / scale;
+
+                  return Transform.scale(
+                    scale: scale,
+                    child: Center(
+                      child: CameraPreview(_controller!),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
 
           // Top Controls
           SafeArea(
@@ -411,16 +464,21 @@ class _CameraScreenState extends State<CameraScreen>
           // Bottom Section
           Align(
             alignment: Alignment.bottomCenter,
-            child: Column(
+            child: SafeArea(
+              top: false,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Horizontal dash/separator
-                Container(
-                  width: 44,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(2),
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -515,28 +573,49 @@ class _CameraScreenState extends State<CameraScreen>
                             ),
                           ),
                         )
-                      else
+                      else if (widget.showGalleryShortcut)
                         _circleButton(
                           onTap: () async {
                             final result = await MediaPickerBottomSheet.show(
                               context,
-                              config: MediaPickerConfig(
-                                mode: MediaPickerMode.attachments,
-                                maxSelection: 30,
-                                showCameraTile: false,
-                                skipPreview: true,
-                              ),
+                              config: widget.mediaFlow == MediaFlow.chat
+                                  ? const MediaPickerConfig(
+                                      flow: MediaFlow.chat,
+                                      maxSelection: 30,
+                                      requestType: RequestType.common,
+                                      showCameraTile: false,
+                                      showHdToggle: false,
+                                      showPreviewButton: false,
+                                      skipPreview: true,
+                                    )
+                                  : MediaPickerConfig(
+                                      flow: widget.mediaFlow,
+                                      maxSelection:
+                                          widget.mediaFlow == MediaFlow.avatar
+                                          ? 1
+                                          : 30,
+                                      requestType:
+                                          widget.mediaFlow == MediaFlow.avatar
+                                          ? RequestType.image
+                                          : RequestType.common,
+                                      showCameraTile: false,
+                                      showHdToggle: false,
+                                      showPreviewButton: false,
+                                      skipPreview: true,
+                                    ),
                             );
                             if (result != null &&
                                 result.files.isNotEmpty &&
                                 mounted) {
-                              _navigateToPreview(result.files);
+                              _completeSelection(result.files);
                             }
                           },
                           icon: Iconsax.gallery_copy,
                           size: 26,
                           backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        ),
+                        )
+                      else
+                        const SizedBox(width: 50, height: 50),
 
                       // Capture button
                       GestureDetector(
@@ -586,25 +665,70 @@ class _CameraScreenState extends State<CameraScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 4),
 
-                // Mode Selectors
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 34),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _modeButton('VIDEO', !_isPhotoMode, () {
-                        if (mounted) setState(() => _isPhotoMode = false);
-                      }),
-                      const SizedBox(width: 40),
-                      _modeButton('PHOTO', _isPhotoMode, () {
-                        if (mounted) setState(() => _isPhotoMode = true);
-                      }),
-                    ],
-                  ),
-                ),
+                // Mode Selectors (hidden when picker constrained to image or video only)
+                if (_bothCaptureModes)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            // Distance between PHOTO/VIDEO centers with 48px gap
+                            transform: Matrix4.translationValues(
+                              _isPhotoMode ? -52 : 52,
+                              0,
+                              0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    child: _modeButton('VIDEO', !_isPhotoMode, () {
+                                      if (mounted) setState(() => _isPhotoMode = false);
+                                    }),
+                                  ),
+                                ),
+                                const SizedBox(width: 48),
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    child: _modeButton('PHOTO', _isPhotoMode, () {
+                                      if (mounted) setState(() => _isPhotoMode = true);
+                                    }),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Indicator dot below the selected mode
+                          Positioned(
+                            bottom: -10,
+                            child: Container(
+                              width: 4,
+                              height: 4,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 32),
               ],
+            ),
             ),
           ),
         ],
@@ -637,7 +761,7 @@ class _CameraScreenState extends State<CameraScreen>
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.primary : Colors.white60,
+          color: isSelected ? AppColors.primary : Colors.white.withValues(alpha: 0.35),
           fontSize: 14,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,

@@ -205,6 +205,7 @@ class _OverlayExportContent extends StatelessWidget {
         fontSize,
         Color(layer.color),
         fontWeight: _fontWeightFromLayer(layer),
+        fontStyle: layer.italic ? FontStyle.italic : FontStyle.normal,
         decoration: _decorationFromLayer(layer),
         stylePresetId: layer.stylePresetId,
       );
