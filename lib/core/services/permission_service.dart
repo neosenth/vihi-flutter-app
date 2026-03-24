@@ -21,12 +21,18 @@ enum PermissionRequestOutcome {
   openedSettings,
 }
 
+enum PermissionRequestTrigger { userInitiated, proactive }
+
 extension PermissionAccessStatusX on PermissionAccessStatus {
   bool get hasAccess =>
       this == PermissionAccessStatus.granted ||
       this == PermissionAccessStatus.limited;
 
   bool get isBlocked => this == PermissionAccessStatus.blocked;
+}
+
+extension PermissionRequestTriggerX on PermissionRequestTrigger {
+  bool get respectsCooldown => this == PermissionRequestTrigger.proactive;
 }
 
 class PermissionService {
@@ -74,7 +80,7 @@ class PermissionService {
 
   static Future<bool> canPrompt(AppPermissionKind kind) async {
     final status = await getStatus(kind);
-    if (status.hasAccess || status.isBlocked) return true;
+    if (status.hasAccess) return false;
     return PermissionPreferences.canAskAgain(
       _storageKey(kind),
       cooldown: _cooldown,
@@ -84,11 +90,14 @@ class PermissionService {
   static Future<PermissionRequestOutcome> requestPermission(
     BuildContext context, {
     required AppPermissionKind kind,
+    PermissionRequestTrigger trigger = PermissionRequestTrigger.userInitiated,
     VoidCallback? onGranted,
     VoidCallback? onDenied,
   }) async {
     if (!context.mounted) return PermissionRequestOutcome.denied;
 
+    final storageKey = _storageKey(kind);
+    final respectCooldown = trigger.respectsCooldown;
     final currentStatus = await getStatus(kind);
     if (!context.mounted) return PermissionRequestOutcome.denied;
     if (currentStatus.hasAccess) {
@@ -99,22 +108,27 @@ class PermissionService {
       return PermissionRequestOutcome.granted;
     }
 
+    if (respectCooldown) {
+      final canAskAgain = await PermissionPreferences.canAskAgain(
+        storageKey,
+        cooldown: _cooldown,
+      );
+      if (!canAskAgain) {
+        onDenied?.call();
+        return PermissionRequestOutcome.deferred;
+      }
+    }
+
+    if (!context.mounted) return PermissionRequestOutcome.denied;
     if (currentStatus.isBlocked) {
       final openedSettings = await showBlockedDialog(context, kind: kind);
+      if (respectCooldown && !openedSettings) {
+        await PermissionPreferences.setLastDeniedAt(storageKey);
+      }
       onDenied?.call();
       return openedSettings
           ? PermissionRequestOutcome.openedSettings
           : PermissionRequestOutcome.blocked;
-    }
-
-    final storageKey = _storageKey(kind);
-    final canAskAgain = await PermissionPreferences.canAskAgain(
-      storageKey,
-      cooldown: _cooldown,
-    );
-    if (!canAskAgain) {
-      onDenied?.call();
-      return PermissionRequestOutcome.deferred;
     }
 
     if (!context.mounted) return PermissionRequestOutcome.denied;
@@ -125,7 +139,9 @@ class PermissionService {
     );
 
     if (!shouldRequest) {
-      await PermissionPreferences.setLastDeniedAt(storageKey);
+      if (respectCooldown) {
+        await PermissionPreferences.setLastDeniedAt(storageKey);
+      }
       onDenied?.call();
       return PermissionRequestOutcome.deferred;
     }
@@ -139,10 +155,15 @@ class PermissionService {
       return PermissionRequestOutcome.granted;
     }
 
-    await PermissionPreferences.setLastDeniedAt(storageKey);
+    if (respectCooldown) {
+      await PermissionPreferences.setLastDeniedAt(storageKey);
+    }
     final newStatus = await getStatus(kind);
     if (context.mounted && newStatus.isBlocked) {
       final openedSettings = await showBlockedDialog(context, kind: kind);
+      if (respectCooldown && !openedSettings) {
+        await PermissionPreferences.setLastDeniedAt(storageKey);
+      }
       onDenied?.call();
       return openedSettings
           ? PermissionRequestOutcome.openedSettings

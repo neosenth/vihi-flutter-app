@@ -64,6 +64,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       await PermissionService.requestPermission(
         ctx,
         kind: AppPermissionKind.notification,
+        trigger: PermissionRequestTrigger.proactive,
       );
     });
   }

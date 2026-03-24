@@ -1,6 +1,6 @@
 import '../db/app_database.dart';
 
-/// Persists the last time a permission prompt was deferred or denied.
+/// Persists the last time a cooldown-backed permission prompt was deferred or denied.
 /// Uses string keys; callers map permission kinds to keys in PermissionService.
 class PermissionPreferences {
   PermissionPreferences._();
@@ -11,7 +11,7 @@ class PermissionPreferences {
   static String keyFor(String permissionKey) =>
       '$_prefix$permissionKey$_suffixDeniedAt';
 
-  /// Returns when the user last denied this permission, or null if never stored.
+  /// Returns when the user last deferred or denied this permission for a cooldown-backed flow.
   static Future<DateTime?> getLastDeniedAt(String permissionKey) async {
     final key = keyFor(permissionKey);
     final row = await appDatabaseSingleton.preferencesDao.getEntry(key);
@@ -20,7 +20,7 @@ class PermissionPreferences {
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
-  /// Saves the current time as the last denied time for this permission.
+  /// Saves the current time as the last deferred/denied time for this permission.
   static Future<void> setLastDeniedAt(String permissionKey) async {
     await appDatabaseSingleton.preferencesDao.setInt(
       keyFor(permissionKey),

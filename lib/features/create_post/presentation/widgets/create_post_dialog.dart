@@ -16,7 +16,6 @@ class CreatePostDialog extends StatelessWidget {
   const CreatePostDialog({super.key});
 
   static Future<bool> _ensureLocationPermission(BuildContext context) async {
-    final l10n = context.l10n;
     final current = await PermissionService.getStatus(
       AppPermissionKind.location,
     );
@@ -32,11 +31,6 @@ class CreatePostDialog extends StatelessWidget {
     if (outcome == PermissionRequestOutcome.granted) {
       return true;
     }
-
-    if (!context.mounted) return false;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.createPostLocationPermissionRequiredMessage)),
-    );
     return false;
   }
 

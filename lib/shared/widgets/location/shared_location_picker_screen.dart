@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
+import '../../../core/services/permission_service.dart';
 import '../vihi_button.dart';
 import 'shared_location_picker_types.dart';
 
@@ -277,10 +278,24 @@ class _SharedLocationPickerScreenState
   }
 
   Future<void> _handleMapCurrentLocation() async {
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.location,
+    );
+    if (!mounted || outcome != PermissionRequestOutcome.granted) {
+      return;
+    }
     await _updateFromCurrentLocation(completeSelection: false);
   }
 
   Future<void> _handleCurrentLocationAction() async {
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.location,
+    );
+    if (!mounted || outcome != PermissionRequestOutcome.granted) {
+      return;
+    }
     await _updateFromCurrentLocation(completeSelection: true);
   }
 
