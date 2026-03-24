@@ -19,7 +19,7 @@ class CameraScreen extends StatefulWidget {
 
   /// When false, the in-camera gallery shortcut is hidden (e.g. opened from [MediaPickerBottomSheet]).
   final bool showGalleryShortcut;
-  final MediaFlow mediaFlow;
+  final MediaPickerMode mediaFlow;
 
   /// When non-null, recents strip and capture modes follow this [RequestType] (from media picker).
   /// When null (e.g. chat FAB), recents use [RequestType.common] and both photo/video are available.
@@ -30,7 +30,7 @@ class CameraScreen extends StatefulWidget {
     this.isAddingMore = false,
     this.initialSelectedPaths = const [],
     this.showGalleryShortcut = true,
-    this.mediaFlow = MediaFlow.chat,
+    this.mediaFlow = MediaPickerMode.chat,
     this.pickerRequestType,
   });
 
@@ -242,7 +242,7 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _completeSelection(List<XFile> files) async {
     if (files.isEmpty) return;
-    if (widget.isAddingMore || widget.mediaFlow != MediaFlow.chat) {
+    if (widget.isAddingMore || widget.mediaFlow != MediaPickerMode.chat) {
       context.pop(files);
       return;
     }
@@ -578,9 +578,9 @@ class _CameraScreenState extends State<CameraScreen>
                           onTap: () async {
                             final result = await MediaPickerBottomSheet.show(
                               context,
-                              config: widget.mediaFlow == MediaFlow.chat
+                              config: widget.mediaFlow == MediaPickerMode.chat
                                   ? const MediaPickerConfig(
-                                      flow: MediaFlow.chat,
+                                      mode: MediaPickerMode.chat,
                                       maxSelection: 30,
                                       requestType: RequestType.common,
                                       showCameraTile: false,
@@ -589,13 +589,13 @@ class _CameraScreenState extends State<CameraScreen>
                                       skipPreview: true,
                                     )
                                   : MediaPickerConfig(
-                                      flow: widget.mediaFlow,
+                                      mode: widget.mediaFlow,
                                       maxSelection:
-                                          widget.mediaFlow == MediaFlow.avatar
+                                          widget.mediaFlow == MediaPickerMode.avatar
                                           ? 1
                                           : 30,
                                       requestType:
-                                          widget.mediaFlow == MediaFlow.avatar
+                                          widget.mediaFlow == MediaPickerMode.avatar
                                           ? RequestType.image
                                           : RequestType.common,
                                       showCameraTile: false,
