@@ -1,7 +1,7 @@
 import '../db/app_database.dart';
 
-/// Persists "last denied at" timestamps per permission for 24h re-ask cooldown.
-/// Uses string keys; callers map [PermissionKind] to keys (e.g. in PermissionService).
+/// Persists the last time a permission prompt was deferred or denied.
+/// Uses string keys; callers map permission kinds to keys in PermissionService.
 class PermissionPreferences {
   PermissionPreferences._();
 

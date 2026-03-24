@@ -54,7 +54,14 @@ class VihiButton extends StatelessWidget {
           Icon(icon, size: 20),
           const SizedBox(width: AppSpacing.sm),
         ],
-        Text(text),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
 

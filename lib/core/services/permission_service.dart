@@ -2,248 +2,326 @@ import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../app.dart';
+import '../constants/app_colors.dart';
+import '../../shared/widgets/dialogs/app_alert_dialog.dart';
+import '../../shared/widgets/permission/permission_primer_dialog.dart';
 import '../storage/permission_preferences.dart';
 import 'notification_service.dart';
-import '../../app.dart';
-import '../../shared/widgets/dialogs/app_alert_dialog.dart';
-import '../../shared/widgets/permission/permission_flow.dart';
 
-/// Single entry point for permission requests: check status, cooldown,
-/// in-app explanation dialog, system request, and 24h re-ask persistence.
+enum AppPermissionKind { notification, photos, camera, microphone, location }
+
+enum PermissionAccessStatus { granted, limited, denied, blocked }
+
+enum PermissionRequestOutcome {
+  granted,
+  deferred,
+  denied,
+  blocked,
+  openedSettings,
+}
+
+extension PermissionAccessStatusX on PermissionAccessStatus {
+  bool get hasAccess =>
+      this == PermissionAccessStatus.granted ||
+      this == PermissionAccessStatus.limited;
+
+  bool get isBlocked => this == PermissionAccessStatus.blocked;
+}
+
 class PermissionService {
   PermissionService._();
 
   static const Duration _cooldown = Duration(hours: 24);
+  static const PermissionRequestOption _photoPermissionOption =
+      PermissionRequestOption();
 
-  static String _storageKey(PermissionKind kind) {
+  static String _storageKey(AppPermissionKind kind) {
     switch (kind) {
-      case PermissionKind.notification:
+      case AppPermissionKind.notification:
         return 'notification';
-      case PermissionKind.location:
-        return 'location';
-      case PermissionKind.camera:
-        return 'camera';
-      case PermissionKind.photos:
+      case AppPermissionKind.photos:
         return 'photos';
-      case PermissionKind.cameraAndGallery:
-        return 'camera_and_gallery';
-      case PermissionKind.microphone:
+      case AppPermissionKind.camera:
+        return 'camera';
+      case AppPermissionKind.microphone:
         return 'microphone';
+      case AppPermissionKind.location:
+        return 'location';
     }
   }
 
-  static String _titleForKind(BuildContext context, PermissionKind kind) {
-    final l10n = context.l10n;
-    switch (kind) {
-      case PermissionKind.camera:
-        return l10n.cameraAccess;
-      case PermissionKind.photos:
-        return l10n.photoLibraryAccess;
-      case PermissionKind.cameraAndGallery:
-        return l10n.camera;
-      case PermissionKind.notification:
-        return l10n.notificationPermission;
-      case PermissionKind.location:
-        return l10n.locationSettings;
-      case PermissionKind.microphone:
-        return l10n.microphonePermission;
-    }
-  }
-
-  static String _messageForKind(BuildContext context, PermissionKind kind) {
-    final l10n = context.l10n;
-    switch (kind) {
-      case PermissionKind.camera:
-        return l10n.cameraAccessMessage;
-      case PermissionKind.photos:
-        return l10n.photoLibraryAccessMessage;
-      case PermissionKind.cameraAndGallery:
-        return l10n.allowVihiCameraGallery;
-      case PermissionKind.notification:
-        return l10n.notificationPermissionDesc;
-      case PermissionKind.location:
-        return l10n.locationSettings;
-      case PermissionKind.microphone:
-        return l10n.microphonePermissionDesc;
-    }
-  }
-
-  static String _deniedTitleForKind(BuildContext context, PermissionKind kind) {
-    final l10n = context.l10n;
-    switch (kind) {
-      case PermissionKind.camera:
-      case PermissionKind.cameraAndGallery:
-        return l10n.cameraDisabled;
-      case PermissionKind.photos:
-        return l10n.photosDisabled;
-      case PermissionKind.notification:
-        return l10n.notificationsDisabled;
-      case PermissionKind.location:
-        return l10n.locationDisabled;
-      case PermissionKind.microphone:
-        return l10n.microphonePermission;
-    }
-  }
-
-  static String _deniedMessageForKind(
-    BuildContext context,
-    PermissionKind kind,
-  ) {
-    final l10n = context.l10n;
-    switch (kind) {
-      case PermissionKind.camera:
-      case PermissionKind.cameraAndGallery:
-        return l10n.cameraDisabledMessage;
-      case PermissionKind.photos:
-        return l10n.photosDisabledMessage;
-      case PermissionKind.notification:
-        return l10n.notificationsDisabledMessage;
-      case PermissionKind.location:
-        return l10n.locationDisabledMessage;
-      case PermissionKind.microphone:
-        return l10n.microphonePermissionDesc;
-    }
-  }
-
-  static Future<PermissionStatus?> _statusForKind(PermissionKind kind) async {
-    switch (kind) {
-      case PermissionKind.camera:
-      case PermissionKind.cameraAndGallery:
-        return await Permission.camera.status;
-      case PermissionKind.photos:
-        return await Permission.photos.status;
-      case PermissionKind.notification:
-        return await Permission.notification.status;
-      case PermissionKind.location:
-        return await Permission.location.status;
-      case PermissionKind.microphone:
-        return await Permission.microphone.status;
-    }
-  }
-
-  static Future<PermissionStatus> getStatus(PermissionKind kind) async {
-    return await _statusForKind(kind) ?? PermissionStatus.denied;
-  }
-
-  static Future<bool> _requestSystemPermission(
-    BuildContext context,
-    PermissionKind kind,
+  static Future<PermissionAccessStatus> getStatus(
+    AppPermissionKind kind,
   ) async {
     switch (kind) {
-      case PermissionKind.camera:
-        final result = await Permission.camera.request();
-        return result.isGranted || result.isLimited;
-      case PermissionKind.photos:
-        final result = await Permission.photos.request();
-        if (result.isGranted || result.isLimited) return true;
-        final pm = await PhotoManager.requestPermissionExtend();
-        return pm.isAuth;
-      case PermissionKind.cameraAndGallery:
-        await [
-          Permission.camera,
-          Permission.photos,
-          Permission.videos,
-          Permission.storage,
-        ].request();
-        final galleryPs = await PhotoManager.requestPermissionExtend();
-        final isCameraGranted = await Permission.camera.isGranted;
-        return galleryPs.isAuth || isCameraGranted;
-      case PermissionKind.notification:
-        final result = await Permission.notification.request();
-        return result.isGranted || result.isLimited;
-      case PermissionKind.location:
-        final result = await Permission.location.request();
-        return result.isGranted || result.isLimited;
-      case PermissionKind.microphone:
-        final result = await Permission.microphone.request();
-        return result.isGranted || result.isLimited;
+      case AppPermissionKind.photos:
+        return _photosStatus();
+      case AppPermissionKind.notification:
+        return _permissionHandlerStatus(await Permission.notification.status);
+      case AppPermissionKind.camera:
+        return _permissionHandlerStatus(await Permission.camera.status);
+      case AppPermissionKind.microphone:
+        return _permissionHandlerStatus(await Permission.microphone.status);
+      case AppPermissionKind.location:
+        return _permissionHandlerStatus(await Permission.location.status);
     }
   }
 
-  /// Request permission with in-app explanation first, cooldown, and persistence.
-  /// If already granted: calls [onGranted] and returns.
-  /// If denied and in cooldown: calls [onDenied] without showing system dialog.
-  /// Otherwise: shows in-app dialog; if user allows, requests system permission;
-  /// on grant calls [onGranted] (and for notification, refreshes FCM token);
-  /// on deny persists lastDeniedAt and calls [onDenied]; if permanently denied
-  /// shows Open Settings dialog.
-  static Future<void> requestPermission(
+  static Future<bool> hasAccess(AppPermissionKind kind) async {
+    return (await getStatus(kind)).hasAccess;
+  }
+
+  static Future<bool> canPrompt(AppPermissionKind kind) async {
+    final status = await getStatus(kind);
+    if (status.hasAccess || status.isBlocked) return true;
+    return PermissionPreferences.canAskAgain(
+      _storageKey(kind),
+      cooldown: _cooldown,
+    );
+  }
+
+  static Future<PermissionRequestOutcome> requestPermission(
     BuildContext context, {
-    required PermissionKind kind,
+    required AppPermissionKind kind,
     VoidCallback? onGranted,
     VoidCallback? onDenied,
   }) async {
-    if (!context.mounted) return;
-    final status = await _statusForKind(kind);
-    if (status == null) {
-      onDenied?.call();
-      return;
-    }
-    if (status.isGranted || status.isLimited) {
-      if (kind == PermissionKind.notification) {
+    if (!context.mounted) return PermissionRequestOutcome.denied;
+
+    final currentStatus = await getStatus(kind);
+    if (!context.mounted) return PermissionRequestOutcome.denied;
+    if (currentStatus.hasAccess) {
+      if (kind == AppPermissionKind.notification) {
         await NotificationService().requestPermissionAndRefreshToken();
       }
       onGranted?.call();
-      return;
+      return PermissionRequestOutcome.granted;
+    }
+
+    if (currentStatus.isBlocked) {
+      final openedSettings = await showBlockedDialog(context, kind: kind);
+      onDenied?.call();
+      return openedSettings
+          ? PermissionRequestOutcome.openedSettings
+          : PermissionRequestOutcome.blocked;
     }
 
     final storageKey = _storageKey(kind);
-    final canAsk = await PermissionPreferences.canAskAgain(
+    final canAskAgain = await PermissionPreferences.canAskAgain(
       storageKey,
       cooldown: _cooldown,
     );
-    if (status.isDenied && !canAsk) {
+    if (!canAskAgain) {
       onDenied?.call();
-      return;
+      return PermissionRequestOutcome.deferred;
     }
 
-    if (!context.mounted) return;
-    final title = _titleForKind(context, kind);
-    final message = _messageForKind(context, kind);
-    final shouldRequest = await AppAlertDialog.show(
+    if (!context.mounted) return PermissionRequestOutcome.denied;
+    final shouldRequest = await PermissionPrimerDialog.show(
       context,
-      title: title,
-      message: message,
-      confirmLabel: context.l10n.allowAccess,
-      cancelLabel: context.l10n.notNow,
-      onConfirm: () {},
-      onCancel: () {},
+      config: _primerConfig(context, kind),
       barrierDismissible: false,
     );
 
     if (!shouldRequest) {
+      await PermissionPreferences.setLastDeniedAt(storageKey);
       onDenied?.call();
-      return;
+      return PermissionRequestOutcome.deferred;
     }
-    if (!context.mounted) return;
 
-    final granted = await _requestSystemPermission(context, kind);
+    final granted = await _requestSystemPermission(kind);
     if (granted) {
-      if (kind == PermissionKind.notification) {
+      if (kind == AppPermissionKind.notification) {
         await NotificationService().requestPermissionAndRefreshToken();
       }
       onGranted?.call();
-      return;
+      return PermissionRequestOutcome.granted;
     }
 
     await PermissionPreferences.setLastDeniedAt(storageKey);
-
-    if (!context.mounted) return;
-    final newStatus = await _statusForKind(kind);
-    if (newStatus != null && newStatus.isPermanentlyDenied && context.mounted) {
-      await AppAlertDialog.show(
-        context,
-        title: _deniedTitleForKind(context, kind),
-        message: _deniedMessageForKind(context, kind),
-        confirmLabel: context.l10n.openSettings,
-        cancelLabel: context.l10n.cancel,
-        onConfirm: () async {
-          await openAppSettings();
-        },
-        onCancel: () {},
-        barrierDismissible: true,
-      );
+    final newStatus = await getStatus(kind);
+    if (context.mounted && newStatus.isBlocked) {
+      final openedSettings = await showBlockedDialog(context, kind: kind);
+      onDenied?.call();
+      return openedSettings
+          ? PermissionRequestOutcome.openedSettings
+          : PermissionRequestOutcome.blocked;
     }
+
     onDenied?.call();
+    return PermissionRequestOutcome.denied;
+  }
+
+  static Future<bool> showBlockedDialog(
+    BuildContext context, {
+    required AppPermissionKind kind,
+  }) async {
+    if (!context.mounted) return false;
+    final l10n = context.l10n;
+    final openedSettings = await AppAlertDialog.show(
+      context,
+      title: _blockedTitle(context, kind),
+      message: _blockedMessage(context, kind),
+      confirmLabel: l10n.openSettings,
+      cancelLabel: l10n.cancel,
+      barrierDismissible: true,
+    );
+    if (!openedSettings) {
+      return false;
+    }
+    await openAppSettings();
+    return true;
+  }
+
+  static PermissionPrimerDialogConfig _primerConfig(
+    BuildContext context,
+    AppPermissionKind kind,
+  ) {
+    final l10n = context.l10n;
+    switch (kind) {
+      case AppPermissionKind.notification:
+        return PermissionPrimerDialogConfig(
+          title: l10n.notificationPermission,
+          message: l10n.permissionNotificationPrimerMessage,
+          confirmLabel: l10n.allowAccess,
+          cancelLabel: l10n.notNow,
+          footer: l10n.permissionNotificationPrimerFooter,
+          icon: primerIconForKind('notification'),
+          variant: PermissionPrimerVariant.spotlight,
+          accentColor: AppColors.primary,
+        );
+      case AppPermissionKind.microphone:
+        return PermissionPrimerDialogConfig(
+          title: l10n.microphonePermission,
+          message: l10n.permissionMicrophonePrimerMessage,
+          confirmLabel: l10n.allowAccess,
+          cancelLabel: l10n.notNow,
+          footer: l10n.permissionMicrophonePrimerFooter,
+          icon: primerIconForKind('microphone'),
+          variant: PermissionPrimerVariant.spotlight,
+          accentColor: AppColors.primaryDark,
+        );
+      case AppPermissionKind.photos:
+        return PermissionPrimerDialogConfig(
+          title: l10n.photoLibraryAccess,
+          message: l10n.permissionPhotosPrimerMessage,
+          confirmLabel: l10n.allowAccess,
+          cancelLabel: l10n.notNow,
+          icon: primerIconForKind('photos'),
+          accentColor: AppColors.primary,
+        );
+      case AppPermissionKind.camera:
+        return PermissionPrimerDialogConfig(
+          title: l10n.cameraAccess,
+          message: l10n.permissionCameraPrimerMessage,
+          confirmLabel: l10n.allowAccess,
+          cancelLabel: l10n.notNow,
+          icon: primerIconForKind('camera'),
+          accentColor: AppColors.primary,
+        );
+      case AppPermissionKind.location:
+        return PermissionPrimerDialogConfig(
+          title: l10n.permissionLocationTitle,
+          message: l10n.permissionLocationPrimerMessage,
+          confirmLabel: l10n.allowAccess,
+          cancelLabel: l10n.notNow,
+          icon: primerIconForKind('location'),
+          accentColor: AppColors.primary,
+        );
+    }
+  }
+
+  static String _blockedTitle(BuildContext context, AppPermissionKind kind) {
+    final l10n = context.l10n;
+    switch (kind) {
+      case AppPermissionKind.notification:
+        return l10n.notificationsDisabled;
+      case AppPermissionKind.photos:
+        return l10n.photosDisabled;
+      case AppPermissionKind.camera:
+        return l10n.cameraDisabled;
+      case AppPermissionKind.microphone:
+        return l10n.permissionMicrophoneBlockedTitle;
+      case AppPermissionKind.location:
+        return l10n.locationDisabled;
+    }
+  }
+
+  static String _blockedMessage(BuildContext context, AppPermissionKind kind) {
+    final l10n = context.l10n;
+    switch (kind) {
+      case AppPermissionKind.notification:
+        return l10n.notificationsDisabledMessage;
+      case AppPermissionKind.photos:
+        return l10n.photosDisabledMessage;
+      case AppPermissionKind.camera:
+        return l10n.cameraDisabledMessage;
+      case AppPermissionKind.microphone:
+        return l10n.permissionMicrophoneBlockedMessage;
+      case AppPermissionKind.location:
+        return l10n.locationDisabledMessage;
+    }
+  }
+
+  static Future<bool> _requestSystemPermission(AppPermissionKind kind) async {
+    switch (kind) {
+      case AppPermissionKind.photos:
+        final result = await PhotoManager.requestPermissionExtend(
+          requestOption: _photoPermissionOption,
+        );
+        return result.isAuth || result.hasAccess;
+      case AppPermissionKind.notification:
+        final status = await Permission.notification.request();
+        return status.isGranted || status.isLimited;
+      case AppPermissionKind.camera:
+        final status = await Permission.camera.request();
+        return status.isGranted || status.isLimited;
+      case AppPermissionKind.microphone:
+        final status = await Permission.microphone.request();
+        return status.isGranted || status.isLimited;
+      case AppPermissionKind.location:
+        final status = await Permission.location.request();
+        return status.isGranted || status.isLimited;
+    }
+  }
+
+  static Future<PermissionAccessStatus> _photosStatus() async {
+    final permissionState = await PhotoManager.getPermissionState(
+      requestOption: _photoPermissionOption,
+    );
+    if (permissionState == PermissionState.authorized) {
+      return PermissionAccessStatus.granted;
+    }
+    if (permissionState == PermissionState.limited) {
+      return PermissionAccessStatus.limited;
+    }
+    if (permissionState == PermissionState.restricted) {
+      return PermissionAccessStatus.blocked;
+    }
+
+    final statuses = await Future.wait<PermissionStatus>([
+      Permission.photos.status,
+      Permission.videos.status,
+    ]);
+    if (statuses.any(
+      (status) => status.isPermanentlyDenied || status.isRestricted,
+    )) {
+      return PermissionAccessStatus.blocked;
+    }
+    return PermissionAccessStatus.denied;
+  }
+
+  static PermissionAccessStatus _permissionHandlerStatus(
+    PermissionStatus status,
+  ) {
+    if (status.isGranted) return PermissionAccessStatus.granted;
+    if (status.isLimited || status.isProvisional) {
+      return PermissionAccessStatus.limited;
+    }
+    if (status.isPermanentlyDenied || status.isRestricted) {
+      return PermissionAccessStatus.blocked;
+    }
+    return PermissionAccessStatus.denied;
   }
 }

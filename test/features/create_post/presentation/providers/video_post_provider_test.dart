@@ -325,4 +325,50 @@ void main() {
       );
     },
   );
+
+  test(
+    'job post releases reservation when createJob fails after upload',
+    () async {
+      final jobRepository = _TrackingJobRepository(
+        createJobShouldSucceed: false,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          videoRepositoryProvider.overrideWith((ref) {
+            return _ReadyPlaybackVideoRepository();
+          }),
+          jobRepositoryProvider.overrideWith((ref) {
+            return jobRepository;
+          }),
+          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+            return const _FakeHoldCoordinator();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ok = await container
+          .read(videoPostProvider.notifier)
+          .createPost(
+            file: io.File('/tmp/fake.mp4'),
+            description: 'Need help with sink repair',
+            latitude: 12.9,
+            longitude: 77.6,
+            estimatedAmount: '1200',
+            currency: 'USD',
+            isJob: true,
+          );
+
+      expect(ok, isTrue);
+      expect(jobRepository.releaseCount, 1);
+      expect(jobRepository.releasedReservationIds, ['reservation-1']);
+      final state = container.read(videoPostProvider);
+      expect(state.jobCreateFailed, isTrue);
+      expect(
+        state.jobFailureMessage,
+        'Video is live but job creation failed. You can retry from your post.',
+      );
+      expect(state.isSuccess, isTrue);
+    },
+  );
 }

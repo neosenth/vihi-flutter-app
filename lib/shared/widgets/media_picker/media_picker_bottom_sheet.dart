@@ -7,9 +7,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/permission_service.dart';
+import '../vihi_button.dart';
 import 'media_picker_config.dart';
 import 'media_picker_result.dart';
 
@@ -59,15 +63,19 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
   bool _isPhotoSelected = true;
   bool _isViewingAlbumContent = false;
   bool _hasPermission = false;
+  bool _didRequestPermission = false;
   bool _isLoading = true;
   bool _isConverting = false;
+  PermissionAccessStatus _permissionStatus = PermissionAccessStatus.denied;
 
   MediaPickerConfig get _config => widget.config;
 
   @override
   void initState() {
     super.initState();
-    _requestAssets();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadPermissionState();
+    });
   }
 
   @override
@@ -75,21 +83,41 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     super.dispose();
   }
 
-  Future<void> _requestAssets() async {
-    final ps = await PhotoManager.requestPermissionExtend();
+  Future<void> _loadPermissionState() async {
+    final status = await PermissionService.getStatus(AppPermissionKind.photos);
     if (!mounted) return;
 
-    if (ps.isAuth || ps.hasAccess) {
-      if (mounted) setState(() => _hasPermission = true);
-      _fetchAssets();
-    } else {
-      if (mounted) {
-        setState(() {
-          _hasPermission = false;
-          _isLoading = false;
-        });
+    setState(() {
+      _permissionStatus = status;
+      _hasPermission = status.hasAccess;
+      _isLoading = status.hasAccess;
+      if (!status.hasAccess) {
+        _assets = [];
+        _albums = [];
+        _selectedAlbum = null;
       }
+    });
+
+    if (status.hasAccess) {
+      await _fetchAssets();
     }
+  }
+
+  Future<void> _requestPhotoAccess() async {
+    setState(() => _didRequestPermission = true);
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.photos,
+    );
+    if (!mounted) return;
+    if (outcome == PermissionRequestOutcome.granted ||
+        outcome == PermissionRequestOutcome.openedSettings ||
+        outcome == PermissionRequestOutcome.blocked ||
+        outcome == PermissionRequestOutcome.denied) {
+      await _loadPermissionState();
+      return;
+    }
+    setState(() => _isLoading = false);
   }
 
   Future<void> _fetchAssets() async {
@@ -299,6 +327,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
   }
 
   Widget _buildHeader() {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -313,16 +342,16 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   ? () => setState(() => _isViewingAlbumContent = false)
                   : widget.onCancel,
               child: _isViewingAlbumContent
-                  ? const Row(
+                  ? Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.arrow_back_ios,
                           size: 16,
                           color: AppColors.textPrimary,
                         ),
                         Text(
-                          'Back',
-                          style: TextStyle(
+                          l10n.back,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textPrimary,
@@ -330,9 +359,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                         ),
                       ],
                     )
-                  : const Text(
-                      'Cancel',
-                      style: TextStyle(
+                  : Text(
+                      l10n.cancel,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
@@ -350,14 +379,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildToggleButton('Photos', _isPhotoSelected, () {
+                _buildToggleButton(l10n.photosTab, _isPhotoSelected, () {
                   setState(() {
                     _isPhotoSelected = true;
                     _isViewingAlbumContent = false;
                   });
                   if (_albums.isNotEmpty) _switchAlbum(_albums[0]);
                 }),
-                _buildToggleButton('Albums', !_isPhotoSelected, () {
+                _buildToggleButton(l10n.albumsTab, !_isPhotoSelected, () {
                   setState(() {
                     _isPhotoSelected = false;
                     _isViewingAlbumContent = false;
@@ -389,7 +418,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          'HD',
+                          context.l10n.mediaPickerHdLabel,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -413,7 +442,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_hasPermission) {
-      return const Center(child: Text('Permission denied'));
+      return _buildPermissionState();
     }
     if (_isPhotoSelected || _isViewingAlbumContent) {
       final showCameraTile = _isPhotoSelected && _config.showCameraTile;
@@ -444,7 +473,15 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       );
     }
     if (_albums.isEmpty) {
-      return const Center(child: Text('No albums found'));
+      return Center(
+        child: Text(
+          context.l10n.mediaPickerNoAlbumsFound,
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      );
     }
     return Container(
       margin: const EdgeInsets.only(
@@ -524,27 +561,79 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     );
   }
 
+  Widget _buildPermissionState() {
+    final l10n = context.l10n;
+    final primaryLabel = _permissionStatus.isBlocked
+        ? l10n.openSettings
+        : (_didRequestPermission ? l10n.tryAgain : l10n.allowAccess);
+    final message = _permissionStatus.isBlocked
+        ? l10n.mediaPickerPermissionBlockedMessage
+        : l10n.mediaPickerPermissionMessage;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Iconsax.gallery_copy,
+                color: AppColors.primary,
+                size: 30,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.photoLibraryAccess,
+              textAlign: TextAlign.center,
+              style: AppTypography.h6.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            VihiButton(text: primaryLabel, onPressed: _requestPhotoAccess),
+            if (_config.showCameraTile) ...[
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: _onCameraTileTapped,
+                child: Text(
+                  l10n.useCamera,
+                  style: AppTypography.buttonMedium.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildCameraTile() {
     return GestureDetector(
       onTap: _onCameraTileTapped,
       child: Container(
         color: const Color(0xFF4A4A4A),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const Center(
-              child: Icon(Iconsax.camera_copy, color: Colors.white, size: 32),
-            ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Icon(
-                Iconsax.record_circle_copy,
-                color: Colors.white.withValues(alpha: 0.9),
-                size: 22,
-              ),
-            ),
-          ],
+        child: const Center(
+          child: Icon(Iconsax.camera_copy, color: Colors.white, size: 32),
         ),
       ),
     );
@@ -604,9 +693,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                _config.effectiveMaxSelection == 1
-                    ? '1 selected'
-                    : '${_selectedAssets.length} selected',
+                context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppColors.textSecondary,

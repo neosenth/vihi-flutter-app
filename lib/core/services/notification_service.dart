@@ -11,7 +11,9 @@ import 'package:permission_handler/permission_handler.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  debugPrint("Handling a background message: ${message.messageId}");
+  if (kDebugMode) {
+    debugPrint("Handling a background message: ${message.messageId}");
+  }
 }
 
 class NotificationService {
@@ -52,6 +54,10 @@ class NotificationService {
   /// Called when user taps a local notification (foreground). Payload is JSON string of data map.
   void Function(String?)? _onLocalNotificationPayload;
 
+  bool _initialized = false;
+  bool _messageOpenedListenerRegistered = false;
+  int _foregroundNotificationSequence = 0;
+
   /// Sets the callback for FCM token updates. Call from app (e.g. VihiApp.initState) when auth/transport is ready.
   /// If a token was already obtained in [initialize] before this was set, the callback is invoked immediately with it.
   void setTokenRefreshCallback(void Function(String token) callback) {
@@ -77,12 +83,18 @@ class NotificationService {
       _pendingInitialMessage = null;
       onTap(message);
     }
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      _onNotificationTap?.call(message);
-    });
+    if (!_messageOpenedListenerRegistered) {
+      _messageOpenedListenerRegistered = true;
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        _onNotificationTap?.call(message);
+      });
+    }
   }
 
   Future<void> initialize() async {
+    if (_initialized) return;
+    _initialized = true;
+
     // 0. Initialize Local Notifications
     await _flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
@@ -154,17 +166,22 @@ class NotificationService {
       }
     }
 
-    try {
-      final fid = await FirebaseInstallations.instance.getId();
-      debugPrint('Firebase Installation ID (FID): $fid');
-    } catch (e) {
-      debugPrint('Error getting FID: $e');
+    if (kDebugMode) {
+      try {
+        final fid = await FirebaseInstallations.instance.getId();
+        debugPrint('Firebase Installation ID ready: ${fid.isNotEmpty}');
+      } catch (e) {
+        debugPrint('Error getting FID: $e');
+      }
     }
 
     // 5. Foreground Messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint('Got a message whilst in the foreground!');
-      debugPrint('Message data: ${message.data}');
+      if (kDebugMode) {
+        debugPrint(
+          'Foreground notification received: ${message.messageId ?? 'unknown'}',
+        );
+      }
 
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification?.android;
@@ -178,10 +195,11 @@ class NotificationService {
       final title = (notifTitle?.isNotEmpty ?? false) ? notifTitle : dataTitle;
       final body = (notifBody?.isNotEmpty ?? false) ? notifBody : dataBody;
 
-      // Show local notification for both notification+data and data-only pushes.
-      if (title != null && title.isNotEmpty) {
+      if (_shouldShowLocalNotification(message) &&
+          title != null &&
+          title.isNotEmpty) {
         _flutterLocalNotificationsPlugin.show(
-          id: message.messageId.hashCode,
+          id: _foregroundNotificationId(message),
           title: title,
           body: body,
           notificationDetails: NotificationDetails(
@@ -202,7 +220,7 @@ class NotificationService {
 
     // Initial Message (Terminated -> Open) — stored for setNavigationHandler()
     _pendingInitialMessage = await _messaging.getInitialMessage();
-    if (_pendingInitialMessage != null) {
+    if (_pendingInitialMessage != null && kDebugMode) {
       debugPrint('App opened from terminated state via notification');
     }
   }
@@ -245,6 +263,7 @@ class NotificationService {
   Future<void> resetForLogout() async {
     _pendingToken = null;
     _pendingInitialMessage = null;
+    _foregroundNotificationSequence = 0;
 
     try {
       await _flutterLocalNotificationsPlugin.cancelAll();
@@ -257,5 +276,27 @@ class NotificationService {
     } catch (e) {
       debugPrint('Error deleting FCM token on logout: $e');
     }
+  }
+
+  bool _shouldShowLocalNotification(RemoteMessage message) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return message.notification == null;
+    }
+    return true;
+  }
+
+  int _foregroundNotificationId(RemoteMessage message) {
+    final messageId = message.messageId?.trim();
+    if (messageId != null && messageId.isNotEmpty) {
+      return messageId.hashCode & 0x7fffffff;
+    }
+    _foregroundNotificationSequence =
+        (_foregroundNotificationSequence + 1) & 0x7fffffff;
+    return Object.hash(
+          message.sentTime?.millisecondsSinceEpoch ?? 0,
+          message.data.hashCode,
+          _foregroundNotificationSequence,
+        ) &
+        0x7fffffff;
   }
 }

@@ -107,6 +107,13 @@ class SettingsScreen extends ConsumerWidget {
                     trailingText: currentLanguage,
                     onTap: () => context.push(AppRoutes.appLanguage),
                   ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Icons.system_update_alt_rounded,
+                    label: l10n.appUpdate,
+                    trailingText: appVersion,
+                    onTap: () => context.push(AppRoutes.appUpdate),
+                  ),
                   // NOTE: Location Settings intentionally omitted as requested.
                 ],
               ),
@@ -148,10 +155,6 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
-              if (appVersion != null && appVersion.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.lg),
-                _AppVersionText(text: appVersion),
-              ],
             ],
           ),
         ),
@@ -345,27 +348,6 @@ class _LogoutCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AppVersionText extends StatelessWidget {
-  const _AppVersionText({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontFamily: 'Nunito Sans',
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: AppColors.textSecondary,
         ),
       ),
     );

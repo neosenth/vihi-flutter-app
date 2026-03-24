@@ -126,6 +126,7 @@ class SmartMessageActionRegistry {
     if (result.isSuccess) {
       context.invalidateJobViews(jobId);
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       AppSnackbar.show(context.context, message: 'Hire acknowledged');
       return;
     }
@@ -145,6 +146,7 @@ class SmartMessageActionRegistry {
     if (result.isSuccess) {
       context.invalidateJobViews(jobId);
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       final code = result.data?.happyCode ?? '';
       AppSnackbar.show(
         context.context,
@@ -204,6 +206,7 @@ class SmartMessageActionRegistry {
     if (result.isSuccess) {
       context.invalidateJobViews(jobId);
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       AppSnackbar.show(context.context, message: 'Happy code regenerated');
       return;
     }
@@ -225,6 +228,7 @@ class SmartMessageActionRegistry {
     if (result.isSuccess) {
       context.invalidateJobViews(jobId);
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       AppSnackbar.show(context.context, message: 'Prompt resent');
       return;
     }
@@ -247,6 +251,7 @@ class SmartMessageActionRegistry {
         context.invalidateJobViews(jobId);
       }
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       AppSnackbar.show(context.context, message: 'Bid accepted');
       return;
     }
@@ -269,6 +274,7 @@ class SmartMessageActionRegistry {
         context.invalidateJobViews(jobId);
       }
       await context.reloadMessages();
+      if (!context.context.mounted) return;
       AppSnackbar.show(context.context, message: 'Bid rejected');
       return;
     }

@@ -487,10 +487,10 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         .read(networkRecoveryServiceProvider)
         .onConnectivityRestored
         .listen((_) {
-      if (state.error != null) {
-        unawaited(refresh());
-      }
-    });
+          if (state.error != null) {
+            unawaited(refresh());
+          }
+        });
     if (!_bootstrapped) {
       _bootstrapped = true;
       unawaited(_bootstrap());
@@ -602,12 +602,18 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
   Future<void> upsertVideo(FeedVideo video) async {
     if (video.id.isEmpty) return;
-    final index = state.videos.indexWhere((existing) => existing.id == video.id);
+    final enrichedVideos = await enrichFeedVideosWithCreators([
+      video,
+    ], _creatorResolver.resolve);
+    final hydratedVideo = enrichedVideos.first;
+    final index = state.videos.indexWhere(
+      (existing) => existing.id == video.id,
+    );
     final nextVideos = [...state.videos];
     if (index >= 0) {
-      nextVideos[index] = _preferRicherVideo(nextVideos[index], video);
+      nextVideos[index] = _preferRicherVideo(nextVideos[index], hydratedVideo);
     } else {
-      nextVideos.add(video);
+      nextVideos.add(hydratedVideo);
     }
     state = state.copyWith(videos: nextVideos, error: null);
     await _snapshotCache.put(mode.name, nextVideos);
@@ -679,25 +685,10 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       }
 
       final baseVideos = protos.map(feedProtoToDomain).toList();
-
-      // Resolve creator only for videos that don't have it from proto (enriched by feed service).
-      final needCreatorIds = baseVideos
-          .where((v) => v.creatorId.isNotEmpty && v.creatorAvatarUrl == null)
-          .map((v) => v.creatorId)
-          .toSet()
-          .toList();
-      final creatorMap = needCreatorIds.isNotEmpty
-          ? await _creatorResolver.resolve(needCreatorIds)
-          : <String, CreatorSummary>{};
-      final baseVideosWithCreators = baseVideos.map((v) {
-        if (v.creatorAvatarUrl != null) return v; // Already from proto
-        final summary = creatorMap[v.creatorId];
-        return v.copyWith(
-          username: summary?.username ?? '',
-          displayName: summary?.displayName,
-          creatorAvatarUrl: summary?.avatarUrl,
-        );
-      }).toList();
+      final baseVideosWithCreators = await enrichFeedVideosWithCreators(
+        baseVideos,
+        _creatorResolver.resolve,
+      );
 
       state = state.copyWith(
         videos: baseVideosWithCreators,
@@ -720,7 +711,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
       var latest = baseVideosWithCreators;
       await for (final resolvedList
-          in _resolver.resolve(unresolvedIds).handleError((_) => <FeedVideo>[])) {
+          in _resolver
+              .resolve(unresolvedIds)
+              .handleError((_) => <FeedVideo>[])) {
         final resolvedById = {
           for (final video in resolvedList) video.id: video,
         };
@@ -809,23 +802,10 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     }
 
     // Resolve creator only for videos that don't have it from proto.
-    final needCreatorIds = newBase
-        .where((v) => v.creatorId.isNotEmpty && v.creatorAvatarUrl == null)
-        .map((v) => v.creatorId)
-        .toSet()
-        .toList();
-    final newCreatorMap = needCreatorIds.isNotEmpty
-        ? await _creatorResolver.resolve(needCreatorIds)
-        : <String, CreatorSummary>{};
-    final newBaseWithCreators = newBase.map((v) {
-      if (v.creatorAvatarUrl != null) return v;
-      final summary = newCreatorMap[v.creatorId];
-      return v.copyWith(
-        username: summary?.username ?? '',
-        displayName: summary?.displayName,
-        creatorAvatarUrl: summary?.avatarUrl,
-      );
-    }).toList();
+    final newBaseWithCreators = await enrichFeedVideosWithCreators(
+      newBase,
+      _creatorResolver.resolve,
+    );
 
     state = state.copyWith(
       videos: [...oldVideos, ...newBaseWithCreators],

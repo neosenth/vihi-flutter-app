@@ -10,6 +10,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../shared/widgets/vihi_button.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../providers/post_location_capture_provider.dart';
@@ -53,6 +55,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
   List<AssetEntity> _mediaList = [];
   List<AssetEntity> _selectedMediaList = [];
   bool _isLoading = true;
+  bool _hasMediaPermission = false;
+  bool _didRequestMediaPermission = false;
+  PermissionAccessStatus _mediaPermissionStatus = PermissionAccessStatus.denied;
   int _page = 0;
   bool _hasMore = true;
   bool _isLoadingMore = false;
@@ -72,9 +77,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
     _loadInitialSelected();
-    _fetchPathsAndInitialAssets();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      unawaited(_loadMediaPermissionState());
       unawaited(
         ProviderScope.containerOf(
           context,
@@ -111,14 +116,40 @@ class _AddPostScreenState extends State<AddPostScreen> {
     }
   }
 
-  Future<void> _fetchPathsAndInitialAssets() async {
-    final PermissionState ps = await PhotoManager.requestPermissionExtend();
+  Future<void> _loadMediaPermissionState() async {
+    final status = await PermissionService.getStatus(AppPermissionKind.photos);
     if (!mounted) return;
-    if (!ps.isAuth) {
-      setState(() => _isLoading = false);
+    setState(() {
+      _mediaPermissionStatus = status;
+      _hasMediaPermission = status.hasAccess;
+      _isLoading = status.hasAccess;
+      if (!status.hasAccess) {
+        _mediaList = [];
+      }
+    });
+    if (status.hasAccess) {
+      await _fetchPathsAndInitialAssets();
+    }
+  }
+
+  Future<void> _requestMediaPermission() async {
+    setState(() => _didRequestMediaPermission = true);
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.photos,
+    );
+    if (!mounted) return;
+    if (outcome == PermissionRequestOutcome.granted ||
+        outcome == PermissionRequestOutcome.blocked ||
+        outcome == PermissionRequestOutcome.openedSettings ||
+        outcome == PermissionRequestOutcome.denied) {
+      await _loadMediaPermissionState();
       return;
     }
+    setState(() => _isLoading = false);
+  }
 
+  Future<void> _fetchPathsAndInitialAssets() async {
     final type = widget.isPicker ? RequestType.video : RequestType.common;
     final imageType = widget.isPicker ? null : RequestType.image;
 
@@ -254,16 +285,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   String _screenTitle() {
     if (widget.title != null && widget.title!.isNotEmpty) return widget.title!;
-    return AppLocalizations.of(context)?.addPost ?? 'Add Post';
+    return AppLocalizations.of(context)!.addPost;
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final recentsLabel = l10n?.mediaPickerRecents ?? 'Recents';
-    final photosLabel = l10n?.mediaPickerPhotos ?? 'Photos';
-    final videosLabel = l10n?.mediaPickerVideos ?? 'Videos';
-    final allAlbumsLabel = l10n?.mediaPickerAllAlbums ?? 'All Albums';
+    final l10n = AppLocalizations.of(context)!;
+    final recentsLabel = l10n.mediaPickerRecents;
+    final photosLabel = l10n.mediaPickerPhotos;
+    final videosLabel = l10n.mediaPickerVideos;
+    final allAlbumsLabel = l10n.mediaPickerAllAlbums;
 
     return Theme(
       data: ThemeData.dark().copyWith(
@@ -311,7 +342,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
               TextButton(
                 onPressed: () {},
                 child: Text(
-                  l10n?.select ?? 'Select',
+                  l10n.select,
                   style: const TextStyle(color: _darkText),
                 ),
               ),
@@ -559,6 +590,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       const Center(
                         child: CircularProgressIndicator(color: _darkText),
                       )
+                    else if (!_hasMediaPermission)
+                      _buildPermissionState(l10n)
                     else
                       GridView.builder(
                         controller: _scrollController,
@@ -629,8 +662,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
                           ),
                           child: Text(
                             widget.isPicker
-                                ? (l10n?.add ?? 'Add')
-                                : (l10n?.next ?? 'Next'),
+                                ? l10n.add
+                                : l10n.next,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
@@ -653,6 +686,20 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Widget _buildCameraItem() {
     return InkWell(
       onTap: () async {
+        final cameraOutcome = await PermissionService.requestPermission(
+          context,
+          kind: AppPermissionKind.camera,
+        );
+        if (cameraOutcome != PermissionRequestOutcome.granted || !mounted) {
+          return;
+        }
+        final microphoneOutcome = await PermissionService.requestPermission(
+          context,
+          kind: AppPermissionKind.microphone,
+        );
+        if (microphoneOutcome != PermissionRequestOutcome.granted || !mounted) {
+          return;
+        }
         final ImagePicker picker = ImagePicker();
         final XFile? video = await picker.pickVideo(source: ImageSource.camera);
         if (video == null || !mounted) return;
@@ -685,6 +732,65 @@ class _AddPostScreenState extends State<AddPostScreen> {
               size: 20,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPermissionState(AppLocalizations l10n) {
+    final primaryLabel = _mediaPermissionStatus.isBlocked
+        ? l10n.openSettings
+        : (_didRequestMediaPermission
+              ? l10n.tryAgain
+              : l10n.allowAccess);
+
+    final message = _mediaPermissionStatus.isBlocked
+        ? l10n.mediaPickerPermissionBlockedMessage
+        : l10n.mediaPickerPermissionMessage;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Iconsax.gallery_copy,
+                color: AppColors.primary,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.photoLibraryAccess,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: _darkText,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 24),
+            VihiButton(text: primaryLabel, onPressed: _requestMediaPermission),
+          ],
         ),
       ),
     );

@@ -36,6 +36,7 @@ class AppRoutes {
   static String jobDetailWith(String jobId) => '/job/$jobId';
   static const String blockedAccounts = '/blockedAccounts';
   static const String appLanguage = '/appLanguage';
+  static const String appUpdate = '/appUpdate';
   static const String notifications = '/notifications';
   static const String helpAndSupport = '/helpAndSupport';
   static const String location = '/location';

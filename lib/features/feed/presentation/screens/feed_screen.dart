@@ -3,15 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
-import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
@@ -24,6 +23,7 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_video.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../providers/feed_providers.dart';
+import '../providers/feed_resolution_utils.dart';
 import 'post_ready_video_overlay_screen.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
 import '../../../video_player/domain/feed_video_mappers.dart';
@@ -39,30 +39,31 @@ class FeedScreen extends ConsumerStatefulWidget {
 }
 
 class _FeedScreenState extends ConsumerState<FeedScreen> {
+  static bool _notificationPrimerHandledThisSession = false;
+
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
   bool _stuckLoadRetryScheduled = false;
   bool _openingReadyOverlay = false;
+  static const int _readyVideoFetchAttempts = 5;
 
   @override
   void initState() {
     super.initState();
-    _scheduleNotificationPermissionPrompt();
   }
 
   void _scheduleNotificationPermissionPrompt() {
     if (_notificationPromptScheduled) return;
     _notificationPromptScheduled = true;
-    _notificationPromptTimer = Timer(const Duration(seconds: 4), () {
+    _notificationPromptTimer = Timer(const Duration(seconds: 2), () async {
       _notificationPromptTimer?.cancel();
       _notificationPromptTimer = null;
       if (!mounted) return;
+      _notificationPrimerHandledThisSession = true;
       final ctx = context;
-      PermissionService.requestPermission(
+      await PermissionService.requestPermission(
         ctx,
-        kind: PermissionKind.notification,
-        onGranted: () {},
-        onDenied: () {},
+        kind: AppPermissionKind.notification,
       );
     });
   }
@@ -88,27 +89,68 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     return isFeedTabVisible && appVisible;
   }
 
-  FeedVideo? _buildFallbackReadyVideo(
-    VideoPostState postState, {
-    required String username,
-  }) {
-    final videoId = (postState.videoId ?? '').trim();
-    final hlsUrl = (postState.hlsUrl ?? '').trim();
-    if (videoId.isEmpty || hlsUrl.isEmpty) return null;
-    if (resolveHlsPlaybackUrl(hlsUrl) == null) return null;
-    return FeedVideo(
-      id: videoId,
-      hlsUrl: hlsUrl,
-      thumbnailUrl: postState.thumbnailUrl,
-      username: username,
-      isResolved: true,
-    );
+  Future<FeedVideo?> _fetchReadyVideoFromNetwork(String videoId) async {
+    final feedRepository = ref.read(feedRepositoryProvider);
+    final creatorResolver = ref.read(feedCreatorResolverProvider);
+    final videoRepository = ref.read(videoRepositoryProvider);
+
+    for (var attempt = 0; attempt < _readyVideoFetchAttempts; attempt++) {
+      final result = await feedRepository.getFeedVideo(videoId);
+      if (result.isSuccess && result.data != null) {
+        final hydrated = await hydrateReadyFeedVideo(
+          feedProtoToDomain(result.data!.video),
+          resolveCreators: creatorResolver.resolve,
+          resolvePlayback: (id) async {
+            final playbackResult = await videoRepository.getPlaybackURLs(id);
+            if (!playbackResult.isSuccess || playbackResult.data == null) {
+              return FeedVideo(
+                id: id,
+                isResolved: true,
+                error: playbackResult.error ?? 'Failed to load video',
+              );
+            }
+            final playback = playbackResult.data!;
+            return FeedVideo(
+              id: id,
+              hlsUrl: playback.hlsUrl.isNotEmpty ? playback.hlsUrl : null,
+              playbackUrlSource: playback.hlsUrl.isNotEmpty
+                  ? 'resolver_fallback'
+                  : null,
+              thumbnailUrl: playback.thumbnailUrl.isNotEmpty
+                  ? playback.thumbnailUrl
+                  : null,
+              isResolved: true,
+            );
+          },
+        );
+        if (isNetworkReadyFeedVideo(hydrated)) {
+          return hydrated;
+        }
+        if (kDebugMode) {
+          debugPrint(
+            '[Feed] post-ready video not fully hydrated yet '
+            'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts',
+          );
+        }
+      } else if (kDebugMode) {
+        debugPrint(
+          '[Feed] getFeedVideo failed for post-ready video '
+          'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts '
+          'error=${result.error ?? "unknown"}',
+        );
+      }
+
+      if (attempt < _readyVideoFetchAttempts - 1) {
+        await Future.delayed(Duration(milliseconds: 250 * (attempt + 1)));
+      }
+    }
+
+    return null;
   }
 
   Future<void> _openReadyOverlayIfPossible({
     required FeedMode mode,
     required VideoPostState postState,
-    required String username,
   }) async {
     if (_openingReadyOverlay) return;
     final videoId = (postState.videoId ?? '').trim();
@@ -119,25 +161,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
     _openingReadyOverlay = true;
     try {
-      FeedVideo? readyVideo;
-      final result = await ref
-          .read(feedRepositoryProvider)
-          .getFeedVideo(videoId);
-      if (result.isSuccess && result.data != null) {
-        readyVideo = feedProtoToDomain(result.data!.video);
-        await ref
-            .read(feedFeedNotifierProvider(mode).notifier)
-            .upsertVideo(readyVideo);
-      } else {
-        readyVideo = _buildFallbackReadyVideo(postState, username: username);
-        if (readyVideo == null) {
-          unawaited(
-            ref.read(feedFeedNotifierProvider(mode).notifier).refresh(),
-          );
-        }
+      final readyVideo = await _fetchReadyVideoFromNetwork(videoId);
+      if (readyVideo == null) {
+        unawaited(ref.read(feedFeedNotifierProvider(mode).notifier).refresh());
+        return;
       }
 
-      if (!mounted || readyVideo == null) return;
+      await ref
+          .read(feedFeedNotifierProvider(mode).notifier)
+          .upsertVideo(readyVideo);
+
+      if (!mounted) return;
       await context.push(
         AppRoutes.postReadyOverlay,
         extra: PostReadyVideoOverlayArgs(video: readyVideo),
@@ -160,6 +194,24 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
+    final canPromptNotifications =
+        !_notificationPrimerHandledThisSession &&
+        !_notificationPromptScheduled &&
+        isFeedTabVisible &&
+        authState != null &&
+        videosAsync.hasValue &&
+        (videosAsync.asData?.value.isNotEmpty ?? false);
+
+    if (canPromptNotifications) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            _notificationPrimerHandledThisSession ||
+            _notificationPromptScheduled) {
+          return;
+        }
+        _scheduleNotificationPermissionPrompt();
+      });
+    }
 
     // If we're stuck on loading (e.g. after hot reload or first load hung), retry once after 2s
     if (videosAsync.isLoading && !_stuckLoadRetryScheduled) {
@@ -203,13 +255,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 .softClearAfterUploadSuccess(),
           );
           if (_isFeedForegroundVisible(isFeedTabVisible)) {
-            unawaited(
-              _openReadyOverlayIfPossible(
-                mode: mode,
-                postState: next,
-                username: authState?.username ?? 'You',
-              ),
-            );
+            unawaited(_openReadyOverlayIfPossible(mode: mode, postState: next));
           } else {
             ref.read(videoPostProvider.notifier).reset();
           }

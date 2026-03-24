@@ -17,6 +17,8 @@ import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
+import 'core/services/app_update_coordinator.dart';
+import 'core/services/app_update_models.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/background_media_queue.dart';
 import 'core/services/notification_service.dart';
@@ -168,10 +170,14 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         .routerDelegate
         .navigatorKey
         .currentContext;
-    if (ctx != null && ctx.mounted) {
-      AppUpdateService.checkAndPromptPlayStoreUpdate(ctx);
-      AppUpdateService.checkShorebirdRestartRequired(ctx);
-    }
+    unawaited(
+      ref
+          .read(appUpdateCoordinatorProvider.notifier)
+          .refresh(
+            source: UpdateCheckSource.backgroundPrompt,
+            promptContext: ctx,
+          ),
+    );
   }
 
   void _showExitSnackbar() {

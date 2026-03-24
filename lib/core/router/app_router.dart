@@ -61,6 +61,7 @@ import '../../features/profile/presentation/screens/ratings_reviews_screen.dart'
 import '../../features/profile/presentation/screens/customer_reviews_screen.dart';
 import '../../features/profile/presentation/screens/app_language_screen.dart'
     as profile_language;
+import '../../features/profile/presentation/screens/app_update_screen.dart';
 import '../../features/profile/presentation/screens/app_notifications_screen.dart';
 import '../../features/alerts/presentation/screens/alerts_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
@@ -616,6 +617,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const profile_language.LanguageScreen(fromProfile: true),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.appUpdate,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const AppUpdateScreen(),
         ),
       ),
       GoRoute(
