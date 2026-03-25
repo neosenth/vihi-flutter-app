@@ -34,6 +34,7 @@ class TextLayer extends OverlayLayer {
   final double fontSize;
   final int color;
   final String? fontFamily;
+  final int backgroundColor;
 
   /// Rotation in radians around the layer center (0 = no rotation).
   final double rotationRadians;
@@ -73,6 +74,7 @@ class TextLayer extends OverlayLayer {
     this.fontWeight,
     this.italic = false,
     this.stylePresetId,
+    this.backgroundColor = 0,
     this.startTime,
     this.endTime,
   });
@@ -92,6 +94,7 @@ class TextLayer extends OverlayLayer {
       fontWeight: fontWeight,
       italic: italic,
       stylePresetId: stylePresetId,
+      backgroundColor: backgroundColor,
       startTime: startTime,
       endTime: endTime,
     );
@@ -107,6 +110,7 @@ class TextLayer extends OverlayLayer {
     int? fontWeight,
     bool? italic,
     String? stylePresetId,
+    int? backgroundColor,
   }) {
     return TextLayer(
       id: id,
@@ -121,6 +125,7 @@ class TextLayer extends OverlayLayer {
       fontWeight: fontWeight ?? this.fontWeight,
       italic: italic ?? this.italic,
       stylePresetId: stylePresetId ?? this.stylePresetId,
+      backgroundColor: backgroundColor ?? this.backgroundColor,
       startTime: startTime,
       endTime: endTime,
     );

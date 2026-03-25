@@ -493,6 +493,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       stylePresetId: _stylePresetId,
       fontWeight: _isBold ? 700 : 400,
       italic: _isItalic,
+      backgroundColor: _backgroundColor,
       startTime: widget.initialLayer?.startTime,
       endTime: widget.initialLayer?.endTime,
     );

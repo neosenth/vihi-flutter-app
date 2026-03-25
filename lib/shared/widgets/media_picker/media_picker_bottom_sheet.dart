@@ -315,12 +315,15 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(child: _buildContent()),
-            if (_selectedAssets.isNotEmpty) _buildFooter(),
-          ],
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              _buildHeader(),
+              Expanded(child: _buildContent()),
+              if (_selectedAssets.isNotEmpty) _buildFooter(),
+            ],
+          ),
         ),
       ),
     );
@@ -651,11 +654,9 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            Stack(
+      child: Row(
+        children: [
+          Stack(
               children: [
                 Container(
                   width: 40,
@@ -729,9 +730,8 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             ),
           ],
         ),
-      ),
-    );
-  }
+      );
+    }
 
   Widget _buildToggleButton(String label, bool isSelected, VoidCallback onTap) {
     return GestureDetector(

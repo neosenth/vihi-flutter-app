@@ -1113,23 +1113,11 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final parentHorizontalPadding = AppSpacing.lg; // matches parent padding in profile header
     return SizedBox(
       width: double.infinity,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Full-bleed secondary background behind the whole section.
-          Positioned(
-            left: -parentHorizontalPadding,
-            top: 0,
-            bottom: 0,
-            child: SizedBox(
-              width: screenWidth,
-              child: Container(color: AppColors.backgroundSecondary),
-            ),
-          ),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

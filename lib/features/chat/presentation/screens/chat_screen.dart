@@ -1653,23 +1653,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF2F5F8),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Choose document',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A1A),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          decoration: const BoxDecoration(
+            color: Color(0xFFF2F5F8),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Choose document',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1A1A1A),
+                ),
               ),
-            ),
             const SizedBox(height: 24),
             Container(
               decoration: BoxDecoration(
@@ -1707,8 +1709,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildDocumentOption({
     required String title,
@@ -2243,7 +2246,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => CancelJobBottomSheet(
+      builder: (_) => SafeArea(
+        top: false,
+        child: CancelJobBottomSheet(
         onCancelJob: (reason) {
           final jid = effectiveJobId;
           if (jid != null && jid.isNotEmpty) {
@@ -2292,8 +2297,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           }
         },
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _showReportDialog() {
     ReportDialog.show(
