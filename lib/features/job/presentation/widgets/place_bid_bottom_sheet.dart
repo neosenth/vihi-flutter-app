@@ -28,7 +28,10 @@ void showPlaceBidBottomSheet(
     useRootNavigator: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-      child: _PlaceBidSheetContent(jobId: jobId, videoId: videoId),
+      child: SafeArea(
+        top: false,
+        child: _PlaceBidSheetContent(jobId: jobId, videoId: videoId),
+      ),
     ),
   );
 }

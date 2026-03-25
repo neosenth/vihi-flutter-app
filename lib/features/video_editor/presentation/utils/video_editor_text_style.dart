@@ -14,6 +14,7 @@ TextStyle getOverlayTextStyle(
   double fontSize,
   Color color, {
   FontWeight? fontWeight,
+  FontStyle? fontStyle,
   TextDecoration? decoration,
   String? stylePresetId,
 }) {
@@ -22,6 +23,7 @@ TextStyle getOverlayTextStyle(
     color: color,
     fontFamily: fontFamily ?? AppTypography.bodyFontFamily,
     fontWeight: fontWeight,
+    fontStyle: fontStyle,
   );
   if (decoration != null) {
     base = base.copyWith(decoration: decoration);

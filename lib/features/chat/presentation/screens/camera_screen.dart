@@ -504,8 +504,29 @@ class _CameraScreenState extends State<CameraScreen>
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Full screen camera preview
-          Positioned.fill(child: CameraPreview(_controller!)),
+          // Full screen camera preview (with aspect ratio correction to avoid stretching)
+          Positioned.fill(
+            child: ClipRect(
+              child: Builder(
+                builder: (context) {
+                  final size = MediaQuery.of(context).size;
+                  var scale = _controller!.value.aspectRatio * size.aspectRatio;
+
+                  // If scale < 1, the camera is narrower than the screen
+                  // If scale > 1, the camera is wider than the screen
+                  // We need to scale it up to cover the full area.
+                  if (scale < 1) scale = 1 / scale;
+
+                  return Transform.scale(
+                    scale: scale,
+                    child: Center(
+                      child: CameraPreview(_controller!),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
 
           // Top Controls
           SafeArea(
@@ -567,16 +588,21 @@ class _CameraScreenState extends State<CameraScreen>
           // Bottom Section
           Align(
             alignment: Alignment.bottomCenter,
-            child: Column(
+            child: SafeArea(
+              top: false,
+              child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Horizontal dash/separator
-                Container(
-                  width: 44,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    borderRadius: BorderRadius.circular(2),
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -729,34 +755,76 @@ class _CameraScreenState extends State<CameraScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 4),
 
                 // Mode Selectors (hidden when picker constrained to image or video only)
                 if (_bothCaptureModes)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 34),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _modeButton(l10n.cameraModeVideo, !_isPhotoMode, () {
-                          if (mounted) setState(() => _isPhotoMode = false);
-                        }),
-                        const SizedBox(width: 40),
-                        _modeButton(l10n.cameraModePhoto, _isPhotoMode, () {
-                          if (mounted) setState(() => _isPhotoMode = true);
-                        }),
-                      ],
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            curve: Curves.easeOutCubic,
+                            // Distance between PHOTO/VIDEO centers with 48px gap
+                            transform: Matrix4.translationValues(
+                              _isPhotoMode ? -52 : 52,
+                              0,
+                              0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    child: _modeButton(l10n.cameraModeVideo.toUpperCase(), !_isPhotoMode, () {
+                                      if (mounted) setState(() => _isPhotoMode = false);
+                                    }),
+                                  ),
+                                ),
+                                const SizedBox(width: 48),
+                                SizedBox(
+                                  width: 56,
+                                  child: Center(
+                                    child: _modeButton(l10n.cameraModePhoto.toUpperCase(), _isPhotoMode, () {
+                                      if (mounted) setState(() => _isPhotoMode = true);
+                                    }),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Indicator dot below the selected mode
+                          Positioned(
+                            bottom: -10,
+                            child: Container(
+                              width: 4,
+                              height: 4,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else
-                  const SizedBox(height: 34),
+                  const SizedBox(height: 32),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _circleButton({
     required VoidCallback onTap,
@@ -857,7 +925,7 @@ class _CameraScreenState extends State<CameraScreen>
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.primary : Colors.white60,
+          color: isSelected ? AppColors.primary : Colors.white.withValues(alpha: 0.35),
           fontSize: 14,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,

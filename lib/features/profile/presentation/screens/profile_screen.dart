@@ -1066,7 +1066,7 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
   // Controls how much of the previous/next card peeks in.
   // Lower value => more side cards visible, higher value => less peek.
-  final PageController _pageController = PageController(viewportFraction: 0.98);
+  final PageController _pageController = PageController(viewportFraction: 0.85);
   int _currentPage = 0;
 
   final List<_Review> _mockReviews = const [
@@ -1075,7 +1075,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       date: '2 weeks ago',
       rating: 4,
       text:
-          '“Arrived on time and fixed the issue quickly.\nVery professional. They diagnosed the\nissue with my ceiling fan within minutes\nand had it spinning silently again in no\ntime. Highly recommended!”',
+          '“Arrived on time and fixed the issue quickly. Very professional. They diagnosed the issue with my ceiling fan within minutes and had it spinning silently again in no time. Highly recommended!”',
       jobTitle: 'Switchboard Repair',
       jobDescription:
           'My sink is broken and causing leak due\nto which whole floor is getting wet.',
@@ -1085,7 +1085,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       date: '1 week ago',
       rating: 5,
       text:
-          '“Great experience! Explained the problem\nwell and shared useful tips. Fixed things\nquickly and left everything neat and\nclean after completing the work.”',
+          '“Great experience! Explained the problem well and shared useful tips. Fixed things quickly and left everything neat and clean after completing the work.”',
       jobTitle: 'Kitchen Sink Fix',
       jobDescription:
           'Need urgent sink leak repair and drain\ncleaning in kitchen area.',
@@ -1095,7 +1095,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       date: '3 days ago',
       rating: 4,
       text:
-          '“Smooth installation and clean setup.\nHappy with the overall service. Clear\ncommunication and punctual arrival.”',
+          '“Smooth installation and clean setup. Happy with the overall service. Clear communication and punctual arrival.”',
       jobTitle: 'Ceiling Fan Service',
       jobDescription:
           'Fan making noise and rotating slowly.\nNeed inspection and repair.',
@@ -1113,24 +1113,11 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final parentHorizontalPadding = AppSpacing.lg; // matches parent padding in profile header
-
     return SizedBox(
       width: double.infinity,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Full-bleed secondary background behind the whole section.
-          Positioned(
-            left: -parentHorizontalPadding,
-            top: 0,
-            bottom: 0,
-            child: SizedBox(
-              width: screenWidth,
-              child: Container(color: AppColors.backgroundSecondary),
-            ),
-          ),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1178,10 +1165,10 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4), // Top space: 4px per Figma spec
               SizedBox(
                 width: double.infinity,
-                height: 136,
+                height: 118, // Slightly increased from 108px per "increase box size" request
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -1192,21 +1179,23 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                       bottom: 0,
                       child: SizedBox.expand(
                         child: PageView.builder(
-                          controller: _pageController,
-                          padEnds: false,
-                          itemCount: _mockReviews.length,
+                          controller: PageController(
+                            initialPage: 500 * _mockReviews.length,
+                            viewportFraction: 0.85, // Adjusted for slightly wider cards
+                          ),
+                          padEnds: true,
+                          itemCount: 1000 * _mockReviews.length, // Simulate infinite
                           onPageChanged: (index) {
-                            setState(() => _currentPage = index);
+                            setState(() => _currentPage = index % _mockReviews.length);
                           },
                           itemBuilder: (context, index) {
-                            final review = _mockReviews[index];
+                            final review = _mockReviews[index % _mockReviews.length];
                             return GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () =>
-                                  _showCustomerReviewsOverlay(review),
+                              onTap: () {
+                                _showCustomerReviewsOverlay(review);
+                              },
                               child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 12), // 12+12 = 24px gap between cards
                                 child: _ReviewCard(review: review),
                               ),
                             );
@@ -1217,7 +1206,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8), // Reduced bottom margin
               Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1524,111 +1513,124 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF9DBBE8),
-                  ),
-                  child: const Icon(
-                    Iconsax.profile_circle_copy,
-                    size: 24,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 17),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              review.name,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontFamily: 'Poppins',
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textPrimary,
-                                height: 1.5,
-                                letterSpacing: 0.18,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: List.generate(5, (index) {
-                              return const Padding(
-                                padding: EdgeInsets.only(left: 2),
-                                child: Icon(
-                                  Icons.star_rounded,
-                                  size: 14,
-                                  color: Color(0xFFF6B11E),
-                                ),
-                              );
-                            }),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        review.date,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontFamily: 'Nunito Sans',
-                          fontWeight: FontWeight.w300,
-                          color: AppColors.textSecondary,
-                          height: 1.4,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              review.text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12,
-                fontFamily: 'Nunito Sans',
-                fontWeight: FontWeight.w300,
-                color: Color(0xFF343A40),
-                height: 1.4,
-                letterSpacing: 0.6,
+    return Center(
+      child: SizedBox(
+        width: 330, // Slightly increased from 315px per "increase box size" request
+        height: 118, // Slightly increased from 108px per "increase box size" request
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
-            ),
-          ],
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center, // Center vertically in 118px high card
+            crossAxisAlignment: CrossAxisAlignment.start, // Left align by default
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start, // Align header content to the left
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44, // Reverted to 44px for better balance
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFF9DBBE8),
+                    ),
+                    child: const Icon(
+                      Iconsax.profile_circle_copy,
+                      size: 24,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 12), // Reduced from 17 to match mockup balance
+                  Expanded( // Restored to Expanded to allow full header width
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween, // Push stars and name to extremes
+                          children: [
+                            Flexible(
+                              child: Text(
+                                review.name,
+                                style: const TextStyle(
+                                  fontSize: 18, // Restored to 18px per Figma spec
+                                  fontFamily: 'Poppins',
+                                  fontWeight: FontWeight.w400, // Regular (400) weight per Figma spec
+                                  color: AppColors.textPrimary,
+                                  height: 1.5, // 150% line height per Figma spec
+                                  letterSpacing: 0.18, // 1% of 18px per Figma spec
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5), // Added requested padding from right
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: List.generate(5, (index) {
+                                  return const Icon(
+                                    Icons.star_rounded,
+                                    size: 20, // Strict 20px height from Figma
+                                    color: Color(0xFFF6B11E),
+                                  );
+                                }),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          review.date,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontFamily: 'Nunito Sans',
+                            fontWeight: FontWeight.w300,
+                            color: AppColors.textSecondary,
+                            height: 1.4,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10), // Internal gap: 10px per Figma spec
+              Text(
+                review.text,
+                maxLines: 2,
+                textAlign: TextAlign.start, // Left aligned per user request
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Nunito Sans',
+                  fontWeight: FontWeight.w300, // Light (300) weight per Figma spec
+                  color: Color(0xFF343A40),
+                  height: 1.4, // 140% line height per Figma spec
+                  letterSpacing: 0.6, // 5% of 12px per Figma spec
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
 class _ProfileStat extends StatelessWidget {
   final String value;
   final String label;

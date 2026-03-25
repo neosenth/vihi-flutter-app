@@ -768,7 +768,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
+    final viewInsetsBottom = MediaQuery.of(context).viewInsets.bottom;
+    final safeAreaBottom = MediaQuery.of(context).padding.bottom;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -1062,7 +1063,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                       ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(31.5, 8, 31.5, 40 + bottomPadding),
+                padding: EdgeInsets.fromLTRB(31.5, 8, 31.5, 40 + viewInsetsBottom + safeAreaBottom),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

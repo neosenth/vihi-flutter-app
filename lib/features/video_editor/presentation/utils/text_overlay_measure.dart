@@ -8,10 +8,12 @@ import 'video_editor_text_style.dart';
 Size measureTextOverlaySize(
   String text,
   double fontSize,
-  int color, [
+  int color, {
   String? fontFamily,
   String? stylePresetId,
-]) {
+  FontWeight? fontWeight,
+  FontStyle? fontStyle,
+}) {
   if (text.isEmpty) {
     return Size(0, fontSize * 1.2);
   }
@@ -20,6 +22,8 @@ Size measureTextOverlaySize(
     fontSize,
     Color(color),
     stylePresetId: stylePresetId,
+    fontWeight: fontWeight,
+    fontStyle: fontStyle,
   );
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),

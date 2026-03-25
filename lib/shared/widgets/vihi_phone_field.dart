@@ -302,8 +302,10 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
       minChildSize: 0.5,
       expand: false,
       builder: (context, scrollController) {
-        return Column(
-          children: [
+        return SafeArea(
+          top: false,
+          child: Column(
+            children: [
             const SizedBox(height: AppSpacing.sm),
             Container(
               width: 40,
@@ -345,8 +347,9 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
               ),
             ),
           ],
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
 }

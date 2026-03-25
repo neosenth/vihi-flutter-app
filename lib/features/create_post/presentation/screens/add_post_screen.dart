@@ -860,24 +860,30 @@ class _AddPostScreenState extends State<AddPostScreen> {
             child: Container(
               width: 24,
               height: 24,
+              alignment: Alignment.center, // Center contents
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.primary, width: 2),
                 color: isSelected ? AppColors.primary : Colors.transparent,
               ),
               child: isSelected && !widget.allowMultiSelect
-                  ? const Icon(
-                      Iconsax.tick_circle_copy,
-                      size: 16,
-                      color: Colors.white,
+                  ? const Center(
+                      child: Icon(
+                        Iconsax.tick_circle_copy,
+                        size: 16,
+                        color: Colors.white,
+                      ),
                     )
                   : isSelected && widget.allowMultiSelect
-                  ? Text(
-                      '${selectedIndex + 1}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                  ? Center(
+                      child: Text(
+                        '${selectedIndex + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     )
                   : null,

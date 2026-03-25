@@ -531,11 +531,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.pagePaddingHorizontal,
             0,
             AppSpacing.pagePaddingHorizontal,
-            8,
+            8 + MediaQuery.of(context).padding.bottom,
           ),
           child: SizedBox(
             height: 54,
