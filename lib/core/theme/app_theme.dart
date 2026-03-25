@@ -8,13 +8,52 @@ import '../constants/app_typography.dart';
 class AppTheme {
   AppTheme._();
 
+  static const double _pressedOverlayOpacity = 0.14;
+  static const double _hoveredOverlayOpacity = 0.08;
+  static const double _focusedOverlayOpacity = 0.10;
+
+  static WidgetStateProperty<Color?> overlayColorFor(Color baseColor) {
+    return WidgetStateProperty.resolveWith<Color?>(
+      (Set<WidgetState> states) =>
+          resolveOverlayColor(states, baseColor: baseColor),
+    );
+  }
+
+  static Color? resolveOverlayColor(
+    Set<WidgetState> states, {
+    required Color baseColor,
+    double pressedOpacity = _pressedOverlayOpacity,
+    double hoveredOpacity = _hoveredOverlayOpacity,
+    double focusedOpacity = _focusedOverlayOpacity,
+  }) {
+    if (states.contains(WidgetState.pressed)) {
+      return baseColor.withValues(alpha: pressedOpacity);
+    }
+    if (states.contains(WidgetState.focused)) {
+      return baseColor.withValues(alpha: focusedOpacity);
+    }
+    if (states.contains(WidgetState.hovered)) {
+      return baseColor.withValues(alpha: hoveredOpacity);
+    }
+    return null;
+  }
+
   static ThemeData get lightTheme {
+    final surfaceOverlay = overlayColorFor(AppColors.primary);
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       fontFamily: AppTypography.bodyFontFamily,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
+      splashFactory: InkRipple.splashFactory,
+      splashColor: AppColors.primary.withValues(alpha: _pressedOverlayOpacity),
+      highlightColor: AppColors.primary.withValues(
+        alpha: _focusedOverlayOpacity,
+      ),
+      hoverColor: AppColors.primary.withValues(alpha: _hoveredOverlayOpacity),
+      focusColor: AppColors.primary.withValues(alpha: _focusedOverlayOpacity),
       textTheme: const TextTheme(
         displayLarge: AppTypography.h1,
         displayMedium: AppTypography.h2,
@@ -59,39 +98,79 @@ class AppTheme {
         iconTheme: IconThemeData(color: AppColors.iconPrimary),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.textOnPrimary,
-          disabledBackgroundColor: AppColors.buttonDisabled,
-          disabledForegroundColor: AppColors.buttonTextDisabled,
-          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          ),
-          textStyle: AppTypography.buttonLarge,
-          elevation: 0,
-        ),
+        style:
+            ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
+              disabledBackgroundColor: AppColors.buttonDisabled,
+              disabledForegroundColor: AppColors.buttonTextDisabled,
+              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              textStyle: AppTypography.buttonLarge,
+              elevation: 0,
+            ).copyWith(
+              overlayColor: surfaceOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style:
+            FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+            ).copyWith(
+              overlayColor: surfaceOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
-          minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-          ),
-          textStyle: AppTypography.buttonLarge.copyWith(
-            color: AppColors.primary,
-          ),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+              ),
+              textStyle: AppTypography.buttonLarge.copyWith(
+                color: AppColors.primary,
+              ),
+            ).copyWith(
+              overlayColor: surfaceOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          textStyle: AppTypography.buttonMedium.copyWith(
-            color: AppColors.primary,
-          ),
-        ),
+        style:
+            TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              textStyle: AppTypography.buttonMedium.copyWith(
+                color: AppColors.primary,
+              ),
+            ).copyWith(
+              overlayColor: surfaceOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(foregroundColor: AppColors.iconPrimary)
+            .copyWith(
+              overlayColor: surfaceOverlay,
+              splashFactory: InkRipple.splashFactory,
+              enableFeedback: true,
+            ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        enableFeedback: true,
+        selectedColor: AppColors.primary,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: false,

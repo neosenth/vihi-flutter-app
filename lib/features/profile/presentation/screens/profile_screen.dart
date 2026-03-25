@@ -1066,7 +1066,7 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
   // Controls how much of the previous/next card peeks in.
   // Lower value => more side cards visible, higher value => less peek.
-  final PageController _pageController = PageController(viewportFraction: 0.8);
+  final PageController _pageController = PageController(viewportFraction: 0.85);
   int _currentPage = 0;
 
   final List<_Review> _mockReviews = const [
@@ -1113,11 +1113,23 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final parentHorizontalPadding = AppSpacing.lg; // matches parent padding in profile header
     return SizedBox(
       width: double.infinity,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
+          // Full-bleed secondary background behind the whole section.
+          Positioned(
+            left: -parentHorizontalPadding,
+            top: 0,
+            bottom: 0,
+            child: SizedBox(
+              width: screenWidth,
+              child: Container(color: AppColors.backgroundSecondary),
+            ),
+          ),
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1252,7 +1264,9 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                   child: Container(
-                    color: AppColors.backgroundSecondary.withOpacity(0.45),
+                    color: AppColors.backgroundSecondary.withValues(
+                      alpha: 0.45,
+                    ),
                   ),
                 ),
               ),
@@ -1629,7 +1643,6 @@ class _ReviewCard extends StatelessWidget {
     );
   }
 }
-
 class _ProfileStat extends StatelessWidget {
   final String value;
   final String label;

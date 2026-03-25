@@ -266,6 +266,80 @@
   "updateAvailableTitle": "Update available",
   "updateAvailableMessage": "A new version is available on the Play Store. Update now to get the latest features.",
   "update": "Update",
+  "appUpdate": "App update",
+  "appStore": "App Store",
+  "playStore": "Play Store",
+  "shorebird": "Shorebird",
+  "appUpdateInstalledVersion": "Current version",
+  "appUpdateCheckAgain": "Check again",
+  "appUpdateCheckAgainCountdown": "Check again in {seconds}s",
+  "@appUpdateCheckAgainCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStatusNotChecked": "Not checked yet",
+  "appUpdateStatusUnsupported": "Unavailable",
+  "appUpdateStatusChecking": "Checking for updates...",
+  "appUpdateStatusUpToDate": "Up to date",
+  "appUpdateStatusAvailable": "Update available",
+  "appUpdateStatusInProgress": "Update in progress",
+  "appUpdateStatusDownloaded": "Ready to finish",
+  "appUpdateStatusOpenStore": "Open in Play Store",
+  "appUpdateStatusError": "Couldn't check right now",
+  "appUpdateDownloadUpdate": "Update now",
+  "appUpdateRestartToInstall": "Restart to finish",
+  "appUpdateOpenPlayStore": "Open Play Store",
+  "appUpdateDownloadPatch": "Update now",
+  "appUpdateShorebirdOutdated": "Patch available",
+  "appUpdateShorebirdRestartRequired": "Restart required",
+  "appUpdateShorebirdUnavailable": "Unavailable in this build",
+  "appUpdateShorebirdBlockedByPlayStore": "Play Store update takes priority",
+  "appUpdateIosTitle": "Updates come through the App Store",
+  "appUpdateIosPlaceholder": "Install new versions from the App Store on iPhone. If an already-downloaded update needs a restart, you can finish it here.",
+  "appUpdateCheckingMessage": "We're checking whether a newer version is available for your app.",
+  "appUpdateUpToDateMessage": "You already have the latest available version of the app.",
+  "appUpdateAvailableMessageSimple": "A newer version of the app is ready. Update now to keep everything current.",
+  "appUpdateInProgressMessage": "Your update is being prepared. Keep the app open until it finishes.",
+  "appUpdateReadyMessage": "The update has been downloaded. Restart the app to finish installing it.",
+  "appUpdateOpenStoreMessage": "Get the latest version from the Play Store.",
+  "appUpdateUnsupportedBuildTitle": "Updates aren't available in this build",
+  "appUpdateUnsupportedBuildMessage": "Install the Play Store version of the app on this device to receive updates here.",
+  "appUpdateErrorMessage": "We couldn't complete the update check right now. Please try again in a moment.",
+  "appUpdateCurrentPatch": "Current patch: {number}",
+  "@appUpdateCurrentPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateNextPatch": "Downloaded patch: {number}",
+  "@appUpdateNextPatch": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateAvailableVersionCode": "Available version code: {code}",
+  "@appUpdateAvailableVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "appUpdateStalenessDays": "Available for {days} day(s)",
+  "@appUpdateStalenessDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "shareWith": "Share with",
   "whatsapp": "Whatsapp",
   "whatsappStatus": "Whatsapp Status",
@@ -361,6 +435,13 @@
   "bidDetailsYourAmount": "YOUR BID AMOUNT",
   "bidDetailsJobDescription": "JOB DESCRIPTION",
   "bidDetailsSubmittedAt": "Submitted {time}",
+  "@bidDetailsSubmittedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "bidDetailsEmployer": "Employer",
   "bidDetailsRejectedMessage": "This bid was not selected. Explore other jobs and keep applying.",
   "bidDetailsChatWithClient": "Chat with Client",
@@ -598,5 +679,43 @@
       }
     }
   },
-  "searchJobsPeopleOrServices": "Search jobs, people, or services..."
+  "searchJobsPeopleOrServices": "Search jobs, people, or services...",
+  "tryAgain": "Try Again",
+  "useCamera": "Use Camera",
+  "useGallery": "Use Gallery",
+  "photosTab": "Photos",
+  "albumsTab": "Albums",
+  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, bids, and activity that matters to you.",
+  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
+  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
+  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
+  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
+  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
+  "permissionLocationTitle": "Location Access",
+  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
+  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
+  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
+  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
+  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
+  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
+  "mediaPickerNoAlbumsFound": "No albums found.",
+  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
+  "mediaPickerSelectedCount": "{count} selected",
+  "@mediaPickerSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPickerHdLabel": "HD",
+  "cameraModeVideo": "VIDEO",
+  "cameraModePhoto": "PHOTO",
+  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
+  "createPostInProgressMessage": "Please wait for the current post to finish.",
+  "createPostDialogTitle": "What would you like to\npost?",
+  "createPostNormalOptionTitle": "Normal Post",
+  "createPostNormalOptionSubtitle": "Share a regular video",
+  "createPostJobOptionTitle": "Job Post",
+  "createPostJobOptionSubtitle": "Share the job video"
 }

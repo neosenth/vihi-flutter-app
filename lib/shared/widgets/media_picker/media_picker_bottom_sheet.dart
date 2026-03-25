@@ -7,9 +7,13 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../../app.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/services/permission_service.dart';
+import '../vihi_button.dart';
 import 'media_picker_config.dart';
 import 'media_picker_result.dart';
 
@@ -55,43 +59,65 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
   List<AssetPathEntity> _albums = [];
   AssetPathEntity? _selectedAlbum;
   final List<AssetEntity> _selectedAssets = [];
-  final TextEditingController _captionController = TextEditingController();
   bool _isHd = false;
   bool _isPhotoSelected = true;
   bool _isViewingAlbumContent = false;
   bool _hasPermission = false;
+  bool _didRequestPermission = false;
   bool _isLoading = true;
   bool _isConverting = false;
+  PermissionAccessStatus _permissionStatus = PermissionAccessStatus.denied;
 
   MediaPickerConfig get _config => widget.config;
 
   @override
   void initState() {
     super.initState();
-    _requestAssets();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadPermissionState();
+    });
   }
 
   @override
   void dispose() {
-    _captionController.dispose();
     super.dispose();
   }
 
-  Future<void> _requestAssets() async {
-    final ps = await PhotoManager.requestPermissionExtend();
+  Future<void> _loadPermissionState() async {
+    final status = await PermissionService.getStatus(AppPermissionKind.photos);
     if (!mounted) return;
 
-    if (ps.isAuth || ps.hasAccess) {
-      if (mounted) setState(() => _hasPermission = true);
-      _fetchAssets();
-    } else {
-      if (mounted) {
-        setState(() {
-          _hasPermission = false;
-          _isLoading = false;
-        });
+    setState(() {
+      _permissionStatus = status;
+      _hasPermission = status.hasAccess;
+      _isLoading = status.hasAccess;
+      if (!status.hasAccess) {
+        _assets = [];
+        _albums = [];
+        _selectedAlbum = null;
       }
+    });
+
+    if (status.hasAccess) {
+      await _fetchAssets();
     }
+  }
+
+  Future<void> _requestPhotoAccess() async {
+    setState(() => _didRequestPermission = true);
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.photos,
+    );
+    if (!mounted) return;
+    if (outcome == PermissionRequestOutcome.granted ||
+        outcome == PermissionRequestOutcome.openedSettings ||
+        outcome == PermissionRequestOutcome.blocked ||
+        outcome == PermissionRequestOutcome.denied) {
+      await _loadPermissionState();
+      return;
+    }
+    setState(() => _isLoading = false);
   }
 
   Future<void> _fetchAssets() async {
@@ -109,10 +135,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       _albums = paths;
       _selectedAlbum ??= paths[0];
 
-      final assets = await _selectedAlbum!.getAssetListPaged(
-        page: 0,
-        size: 80,
-      );
+      final assets = await _selectedAlbum!.getAssetListPaged(page: 0, size: 80);
       if (mounted) {
         setState(() {
           _assets = assets;
@@ -184,23 +207,30 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return;
     }
 
-    final result = await context.push(AppRoutes.camera);
+    final result = await context.push(
+      AppRoutes.camera,
+      extra: {
+        'fromMediaPicker': true,
+        'pickerRequestType': _config.effectiveRequestType,
+        'mediaFlow': _config.flow,
+      },
+    );
     if (!mounted) return;
     if (result is Map) {
       final list = result['files'] as List?;
       if (list != null) {
         final files = list.cast<XFile>();
-        final caption = result['caption'] as String? ??
-            (result['captions'] as List?)?.cast<String>().firstOrNull ??
-            '';
+        final captions = (result['captions'] as List?)?.cast<String>();
         final vThumbs = result['videoThumbnails'] as Map<int, String>?;
         if (files.isNotEmpty) {
-          widget.onResult(MediaPickerResult(
-            files: files,
-            caption: caption,
-            isHd: _isHd,
-            videoThumbnails: vThumbs,
-          ));
+          widget.onResult(
+            MediaPickerResult(
+              files: files,
+              isHd: _isHd,
+              captions: captions,
+              videoThumbnails: vThumbs,
+            ),
+          );
         }
       }
     } else if (result is List<XFile> && result.isNotEmpty) {
@@ -213,20 +243,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
 
   Future<void> _onEditTapped() async {
     final xFiles = <XFile>[];
-    final files = await Future.wait(
-      _selectedAssets.map((a) => a.file),
-    );
+    final files = await Future.wait(_selectedAssets.map((a) => a.file));
     for (final f in files) {
       if (f != null) xFiles.add(XFile(f.path));
     }
     if (xFiles.isEmpty || !context.mounted) return;
 
     if (_config.skipPreview) {
-      widget.onResult(MediaPickerResult(
-        files: xFiles,
-        caption: _captionController.text,
-        isHd: _isHd,
-      ));
+      widget.onResult(MediaPickerResult(files: xFiles, isHd: _isHd));
       return;
     }
 
@@ -234,20 +258,17 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     if (onPreview != null) {
       final r = await onPreview(xFiles);
       if (r != null && mounted) {
-        widget.onResult(MediaPickerResult(
-          files: r.files,
-          caption: r.caption,
-          isHd: _isHd,
-          captions: r.captions,
-          videoThumbnails: r.videoThumbnails,
-        ));
+        widget.onResult(
+          MediaPickerResult(
+            files: r.files,
+            isHd: _isHd,
+            captions: r.captions,
+            videoThumbnails: r.videoThumbnails,
+          ),
+        );
       }
     } else {
-      widget.onResult(MediaPickerResult(
-        files: xFiles,
-        caption: _captionController.text,
-        isHd: _isHd,
-      ));
+      widget.onResult(MediaPickerResult(files: xFiles, isHd: _isHd));
     }
   }
 
@@ -255,19 +276,29 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     if (_isConverting) return;
     setState(() => _isConverting = true);
     try {
-      final files = await Future.wait(
-        _selectedAssets.map((a) => a.file),
-      );
-      final xFiles = files
-          .whereType<File>()
-          .map((f) => XFile(f.path))
-          .toList();
+      final files = await Future.wait(_selectedAssets.map((a) => a.file));
+      final xFiles = files.whereType<File>().map((f) => XFile(f.path)).toList();
       if (mounted && xFiles.isNotEmpty) {
-        widget.onResult(MediaPickerResult(
-          files: xFiles,
-          caption: _captionController.text,
-          isHd: _isHd,
-        ));
+        if (_config.requiresPreview) {
+          final onPreview = _config.onNavigateToPreview;
+          if (onPreview != null) {
+            final previewResult = await onPreview(xFiles);
+            if (previewResult != null && mounted) {
+              widget.onResult(
+                MediaPickerResult(
+                  files: previewResult.files,
+                  isHd: _isHd,
+                  captions: previewResult.captions,
+                  videoThumbnails: previewResult.videoThumbnails,
+                ),
+              );
+            }
+          } else {
+            widget.onResult(MediaPickerResult(files: xFiles, isHd: _isHd));
+          }
+          return;
+        }
+        widget.onResult(MediaPickerResult(files: xFiles, isHd: _isHd));
       }
     } finally {
       if (mounted) setState(() => _isConverting = false);
@@ -296,6 +327,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
   }
 
   Widget _buildHeader() {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -310,13 +342,31 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   ? () => setState(() => _isViewingAlbumContent = false)
                   : widget.onCancel,
               child: _isViewingAlbumContent
-                  ? const Row(
+                  ? Row(
                       children: [
-                        Icon(Icons.arrow_back_ios, size: 16, color: AppColors.textPrimary),
-                        Text('Back', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                        const Icon(
+                          Icons.arrow_back_ios,
+                          size: 16,
+                          color: AppColors.textPrimary,
+                        ),
+                        Text(
+                          l10n.back,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
                       ],
                     )
-                  : const Text('Cancel', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: AppColors.textPrimary)),
+                  : Text(
+                      l10n.cancel,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
             ),
           ),
           const Spacer(),
@@ -329,14 +379,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildToggleButton('Photos', _isPhotoSelected, () {
+                _buildToggleButton(l10n.photosTab, _isPhotoSelected, () {
                   setState(() {
                     _isPhotoSelected = true;
                     _isViewingAlbumContent = false;
                   });
                   if (_albums.isNotEmpty) _switchAlbum(_albums[0]);
                 }),
-                _buildToggleButton('Albums', !_isPhotoSelected, () {
+                _buildToggleButton(l10n.albumsTab, !_isPhotoSelected, () {
                   setState(() {
                     _isPhotoSelected = false;
                     _isViewingAlbumContent = false;
@@ -354,20 +404,27 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                     child: GestureDetector(
                       onTap: () => setState(() => _isHd = !_isHd),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: _isHd ? AppColors.primary : AppColors.textPrimary,
+                            color: _isHd
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
                             width: 1.5,
                           ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          'HD',
+                          context.l10n.mediaPickerHdLabel,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
-                            color: _isHd ? AppColors.primary : AppColors.textPrimary,
+                            color: _isHd
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ),
@@ -385,12 +442,12 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return const Center(child: CircularProgressIndicator());
     }
     if (!_hasPermission) {
-      return const Center(child: Text('Permission denied'));
+      return _buildPermissionState();
     }
     if (_isPhotoSelected || _isViewingAlbumContent) {
+      final showCameraTile = _isPhotoSelected && _config.showCameraTile;
       return CustomScrollView(
         slivers: [
-          if (_isPhotoSelected && _config.showCameraTile) _buildHeroRow(),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 2),
             sliver: SliverGrid(
@@ -400,29 +457,38 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                 mainAxisSpacing: 2,
                 childAspectRatio: 1.0,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final showHero = _isPhotoSelected && _config.showCameraTile;
-                  final assetIndex = showHero ? index + 4 : index;
-                  if (assetIndex < _assets.length) {
-                    return _buildPhotoTile(_assets[assetIndex]);
-                  }
-                  return null;
-                },
-                childCount: (_isPhotoSelected && _config.showCameraTile)
-                    ? (_assets.length > 4 ? _assets.length - 4 : 0)
-                    : _assets.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                if (showCameraTile && index == 0) {
+                  return _buildCameraTile();
+                }
+                final assetIndex = index - (showCameraTile ? 1 : 0);
+                if (assetIndex >= 0 && assetIndex < _assets.length) {
+                  return _buildPhotoTile(_assets[assetIndex]);
+                }
+                return null;
+              }, childCount: _assets.length + (showCameraTile ? 1 : 0)),
             ),
           ),
         ],
       );
     }
     if (_albums.isEmpty) {
-      return const Center(child: Text('No albums found'));
+      return Center(
+        child: Text(
+          context.l10n.mediaPickerNoAlbumsFound,
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      );
     }
     return Container(
-      margin: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.md, bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(
+        left: AppSpacing.md,
+        right: AppSpacing.md,
+        bottom: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -452,16 +518,25 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: FutureBuilder<Uint8List?>(
-                      future: album.getAssetListPaged(page: 0, size: 1).then(
+                      future: album
+                          .getAssetListPaged(page: 0, size: 1)
+                          .then(
                             (a) => a.isNotEmpty
-                                ? a.first.thumbnailDataWithSize(const ThumbnailSize.square(120))
+                                ? a.first.thumbnailDataWithSize(
+                                    const ThumbnailSize.square(120),
+                                  )
                                 : null,
                           ),
                       builder: (context, snap) {
-                        if (snap.connectionState == ConnectionState.done && snap.data != null) {
+                        if (snap.connectionState == ConnectionState.done &&
+                            snap.data != null) {
                           return Image.memory(snap.data!, fit: BoxFit.cover);
                         }
-                        return const Icon(Icons.image_outlined, color: Colors.grey, size: 28);
+                        return const Icon(
+                          Icons.image_outlined,
+                          color: Colors.grey,
+                          size: 28,
+                        );
                       },
                     ),
                   ),
@@ -469,7 +544,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   Expanded(
                     child: Text(
                       album.name,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ),
                   Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
@@ -482,73 +561,79 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
     );
   }
 
-  Widget _buildHeroRow() {
-    return SliverPadding(
-      padding: const EdgeInsets.all(2),
-      sliver: SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 2),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final tileWidth = (constraints.maxWidth - 4) / 3;
-              final tileHeight = tileWidth;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: _onCameraTileTapped,
-                    child: Container(
-                      width: tileWidth,
-                      height: tileHeight * 2 + 2,
-                      color: const Color(0xFF4A4A4A),
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: Icon(
-                              Iconsax.camera_copy,
-                              color: Colors.white,
-                              size: 32,
-                            ),
-                          ),
-                          Positioned(
-                            top: 10,
-                            right: 10,
-                            child: Icon(
-                              Iconsax.record_circle_copy,
-                              color: Colors.white,
-                              size: 24,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+  Widget _buildPermissionState() {
+    final l10n = context.l10n;
+    final primaryLabel = _permissionStatus.isBlocked
+        ? l10n.openSettings
+        : (_didRequestPermission ? l10n.tryAgain : l10n.allowAccess);
+    final message = _permissionStatus.isBlocked
+        ? l10n.mediaPickerPermissionBlockedMessage
+        : l10n.mediaPickerPermissionMessage;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Iconsax.gallery_copy,
+                color: AppColors.primary,
+                size: 30,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              l10n.photoLibraryAccess,
+              textAlign: TextAlign.center,
+              style: AppTypography.h6.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            VihiButton(text: primaryLabel, onPressed: _requestPhotoAccess),
+            if (_config.showCameraTile) ...[
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: _onCameraTileTapped,
+                child: Text(
+                  l10n.useCamera,
+                  style: AppTypography.buttonMedium.copyWith(
+                    color: AppColors.primary,
                   ),
-                  const SizedBox(width: 2),
-                  Column(
-                    children: [
-                      if (_assets.isNotEmpty)
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[0])),
-                      if (_assets.length > 2) ...[
-                        const SizedBox(height: 2),
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[2])),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(width: 2),
-                  Column(
-                    children: [
-                      if (_assets.length > 1)
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[1])),
-                      if (_assets.length > 3) ...[
-                        const SizedBox(height: 2),
-                        SizedBox(width: tileWidth, height: tileHeight, child: _buildPhotoTile(_assets[3])),
-                      ],
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCameraTile() {
+    return GestureDetector(
+      onTap: _onCameraTileTapped,
+      child: Container(
+        color: const Color(0xFF4A4A4A),
+        child: const Center(
+          child: Icon(Iconsax.camera_copy, color: Colors.white, size: 32),
         ),
       ),
     );
@@ -597,10 +682,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                           size: 20,
                           color: Colors.white,
                           shadows: [
-                            Shadow(
-                              color: Colors.black54,
-                              blurRadius: 4,
-                            ),
+                            Shadow(color: Colors.black54, blurRadius: 4),
                           ],
                         ),
                       ),
@@ -609,47 +691,37 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
               ],
             ),
             const SizedBox(width: AppSpacing.sm),
-            if (_config.showCaption)
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundSecondary,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: TextField(
-                    controller: _captionController,
-                    decoration: const InputDecoration(
-                      hintText: 'Add a caption...',
-                      hintStyle: TextStyle(color: AppColors.textTertiary, fontSize: 14),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    ),
-                  ),
-                ),
-              )
-            else
-              Expanded(
-                child: Text(
-                  _config.effectiveMaxSelection == 1 ? '1 selected' : '${_selectedAssets.length} selected',
-                  style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            Expanded(
+              child: Text(
+                context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
                 ),
               ),
+            ),
             const SizedBox(width: AppSpacing.md),
             GestureDetector(
               onTap: _onSendTapped,
               child: Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary,
+                ),
                 child: _isConverting
                     ? const Padding(
                         padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       )
                     : Icon(
-                        _config.effectiveMaxSelection == 1 ? Icons.check : Iconsax.send_1_copy,
+                        _config.effectiveMaxSelection == 1
+                            ? Icons.check
+                            : Iconsax.send_1_copy,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -670,7 +742,13 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
           color: isSelected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
           boxShadow: isSelected
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 2))]
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
               : null,
         ),
         child: Text(
@@ -694,7 +772,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _AssetThumbnail(asset, thumbnailSize: const ThumbnailSize.square(200), fit: BoxFit.cover),
+          _AssetThumbnail(
+            asset,
+            thumbnailSize: const ThumbnailSize.square(200),
+            fit: BoxFit.cover,
+          ),
           Positioned(
             top: 8,
             right: 8,
@@ -710,7 +792,11 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                   ? Center(
                       child: Text(
                         '${idx + 1}',
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     )
                   : null,
@@ -741,7 +827,11 @@ class _AssetThumbnail extends StatefulWidget {
   final ThumbnailSize? thumbnailSize;
   final BoxFit fit;
 
-  const _AssetThumbnail(this.asset, {this.thumbnailSize, this.fit = BoxFit.cover});
+  const _AssetThumbnail(
+    this.asset, {
+    this.thumbnailSize,
+    this.fit = BoxFit.cover,
+  });
 
   @override
   State<_AssetThumbnail> createState() => _AssetThumbnailState();
@@ -771,7 +861,9 @@ class _AssetThumbnailState extends State<_AssetThumbnail> {
 
   @override
   Widget build(BuildContext context) {
-    if (_data != null) return Image.memory(_data!, fit: widget.fit, gaplessPlayback: true);
+    if (_data != null) {
+      return Image.memory(_data!, fit: widget.fit, gaplessPlayback: true);
+    }
     return Container(color: Colors.grey[200]);
   }
 }

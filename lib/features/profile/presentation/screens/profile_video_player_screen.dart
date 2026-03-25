@@ -6,6 +6,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../feed/domain/feed_video.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
+import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../video_player/presentation/widgets/video_comment_bar.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
@@ -30,6 +31,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
   final String userId;
   final int initialIndex;
   final String username;
+
   /// When non-null, uses Jobs Posted / Jobs Done / Saved feed instead of creator feed.
   final ProfileFeedType? feedType;
 
@@ -81,15 +83,26 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         backgroundColor: Colors.black,
         body: FullScreenVideoPlayer(
           videos: videosAsync,
+          poolOwnerId: 'profile',
           initialIndex: initialIndex.clamp(0, 999999),
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: loadMore,
           onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason, details: details),
+              .onReportVideo(
+                context,
+                video.id,
+                reason: reason,
+                details: details,
+              ),
           onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason, details: details),
+              .onReportComment(
+                context,
+                commentId,
+                reason: reason,
+                details: details,
+              ),
           onDelete: (video) async {
             final result = await ref
                 .read(videoRepositoryProvider)
@@ -97,9 +110,9 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
             if (result.isSuccess) {
               refreshList();
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Video deleted')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Video deleted')));
               }
             } else {
               if (context.mounted) {
@@ -119,7 +132,9 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
             if (result.isSuccess && result.data != null && context.mounted) {
               context.push(
                 AppRoutes.newJobPost,
-                extra: {'extra': result.data!.video, 'isTask': video.isJob},
+                extra: PostDescriptionRouteArgs.editExisting(
+                  video: result.data!.video,
+                ),
               );
             } else if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(

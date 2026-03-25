@@ -24,7 +24,7 @@ lib/
 │   ├── l10n/                # locale_provider (locale selection)
 │   ├── network/             # api_client (Transport), auth_interceptor, token_refresh_service
 │   ├── router/              # app_router.dart (GoRouter), app_routes.dart (path constants)
-│   ├── services/            # notification_service, openstreetmap_service
+│   ├── services/            # notification_service, google_maps_location_service
 │   ├── storage/             # auth_storage (secure tokens, user profile)
 │   └── theme/               # app_theme.dart (light theme)
 ├── features/                # Feature modules (feature-first)

@@ -1,0 +1,123 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/video_player/presentation/controllers/video_player_pool.dart';
+
+import '../../../../helpers/fake_video_player_platform.dart';
+
+Future<File> _createTempVideoFile(String name) async {
+  final dir = await Directory.systemTemp.createTemp('video-pool-$name');
+  final file = File('${dir.path}/$name.mp4');
+  await file.writeAsBytes(Uint8List.fromList(<int>[0, 1, 2, 3]));
+  return file;
+}
+
+Future<void> _waitUntil(bool Function() condition) async {
+  for (var i = 0; i < 100; i++) {
+    if (condition()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  fail('timed out waiting for video player pool state');
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'pool only exposes a controller for the active owner and matching video',
+    () async {
+      final originalPlatform = VideoPlayerPlatform.instance;
+      final fakePlatform = FakeVideoPlayerPlatform();
+      VideoPlayerPlatform.instance = fakePlatform;
+      addTearDown(() => VideoPlayerPlatform.instance = originalPlatform);
+
+      final pool = VideoPlayerPool();
+      addTearDown(pool.dispose);
+
+      final feedFile = await _createTempVideoFile('feed');
+      final profileFile = await _createTempVideoFile('profile');
+      final feedVideo = FeedVideo(
+        id: 'feed-video',
+        localFilePath: feedFile.path,
+        isResolved: true,
+      );
+      final profileVideo = FeedVideo(
+        id: 'profile-video',
+        localFilePath: profileFile.path,
+        isResolved: true,
+      );
+
+      expect(pool.acquireOwner('feed'), isTrue);
+      pool.assign(<FeedVideo>[feedVideo], 0, ownerId: 'feed');
+
+      await _waitUntil(() {
+        final value = pool.getControllerValueForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'feed',
+        );
+        return value?.isInitialized ?? false;
+      });
+
+      expect(fakePlatform.lastMixWithOthers, isTrue);
+
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'feed',
+        ),
+        isNotNull,
+      );
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: profileVideo,
+          ownerId: 'profile',
+        ),
+        isNull,
+      );
+
+      expect(pool.acquireOwner('profile'), isTrue);
+      pool.assign(<FeedVideo>[profileVideo], 0, ownerId: 'profile');
+
+      await _waitUntil(() {
+        final value = pool.getControllerValueForPageIndex(
+          0,
+          expectedVideo: profileVideo,
+          ownerId: 'profile',
+        );
+        return value?.isInitialized ?? false;
+      });
+
+      expect(pool.activeOwnerId, 'profile');
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: profileVideo,
+          ownerId: 'profile',
+        ),
+        isNotNull,
+      );
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'profile',
+        ),
+        isNull,
+      );
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: profileVideo,
+          ownerId: 'feed',
+        ),
+        isNull,
+      );
+    },
+  );
+}

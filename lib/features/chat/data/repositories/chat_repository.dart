@@ -127,6 +127,7 @@ class ChatRepository {
     String? mediaUrl,
     String? mediaThumbnailUrl,
     String? videoShareId,
+    Map<String, String>? mediaMetadata,
   }) async {
     try {
       final safeContent = content.length > maxMessageContentLength
@@ -138,6 +139,7 @@ class ChatRepository {
         messageType: messageType,
         mediaUrl: mediaUrl ?? '',
         mediaThumbnailUrl: mediaThumbnailUrl ?? '',
+        mediaMetadata: mediaMetadata ?? const {},
         videoShareId: videoShareId ?? '',
       );
       final response = await _client.sendMessage(req);

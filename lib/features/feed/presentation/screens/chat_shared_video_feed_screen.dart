@@ -67,6 +67,7 @@ class _ChatSharedVideoFeedScreenState
         backgroundColor: Colors.black,
         body: FullScreenVideoPlayer(
           videos: videosAsync,
+          poolOwnerId: 'shared',
           initialIndex: 0,
           onLoadMore: timelineNotifier.loadMore,
           onNotInterested: (video, {contentId, contentType, reason}) => ref

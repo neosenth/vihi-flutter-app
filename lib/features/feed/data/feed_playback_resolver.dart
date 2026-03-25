@@ -42,6 +42,7 @@ class FeedPlaybackResolver {
           final id = videoIds[i];
           results[id] = results[id]!.copyWith(
             hlsUrl: cached.hlsUrl,
+            playbackUrlSource: cached.playbackUrlSource,
             thumbnailUrl: cached.thumbnailUrl,
             isResolved: true,
             error: null,
@@ -63,6 +64,7 @@ class FeedPlaybackResolver {
         if (cached != null) {
           results[videoId] = existing.copyWith(
             hlsUrl: cached.hlsUrl,
+            playbackUrlSource: cached.playbackUrlSource,
             thumbnailUrl: cached.thumbnailUrl,
             isResolved: true,
             error: null,
@@ -77,6 +79,7 @@ class FeedPlaybackResolver {
         final d = result.data!;
         final resolved = current.copyWith(
           hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
+          playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
           thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
           isResolved: true,
           error: null,
@@ -123,6 +126,7 @@ class FeedPlaybackResolver {
       final resolved = FeedVideo(
         id: videoId,
         hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
+        playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
         isResolved: true,
       );

@@ -35,6 +35,7 @@ class ProfileJobsDoneVideoPlayerScreen extends ConsumerWidget {
         backgroundColor: Colors.black,
         body: FullScreenVideoPlayer(
           videos: videosAsync,
+          poolOwnerId: 'profile_jobs_done',
           initialIndex: initialIndex.clamp(0, 999999),
           reusePool: ref.watch(profileVideoPlayerPoolProvider),
           onLoadMore: () =>

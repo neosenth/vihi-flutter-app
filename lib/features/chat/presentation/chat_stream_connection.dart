@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
-import '../../../shared/models/action_metadata.dart';
+import '../../../shared/models/smart_message_payload.dart';
 import '../data/repositories/chat_repository.dart';
 import '../domain/entities/chat_message.dart';
 
@@ -22,10 +22,14 @@ class ChatStreamMessageEvent {
   final chatv1.Message message;
   final bool isFromMe;
 
+  /// True when the server merged new fields into an existing message (e.g. SMART payload).
+  final bool isPayloadUpdate;
+
   const ChatStreamMessageEvent({
     required this.conversationId,
     required this.message,
     required this.isFromMe,
+    this.isPayloadUpdate = false,
   });
 }
 
@@ -60,6 +64,26 @@ String? _normalizeMediaUrl(String? url) {
   return url;
 }
 
+String chatMessagePreviewFromProto(chatv1.Message m) {
+  final content = m.content.trim();
+  if (content.isNotEmpty) return content;
+  switch (m.messageType) {
+    case chatv1.MessageType.MESSAGE_TYPE_IMAGE:
+      return 'sent a photo';
+    case chatv1.MessageType.MESSAGE_TYPE_VIDEO:
+    case chatv1.MessageType.MESSAGE_TYPE_VIDEO_SHARE:
+      return 'sent a video';
+    case chatv1.MessageType.MESSAGE_TYPE_DOCUMENT:
+      return 'sent a document';
+    case chatv1.MessageType.MESSAGE_TYPE_LOCATION:
+      return 'shared a location';
+    case chatv1.MessageType.MESSAGE_TYPE_SMART:
+      return 'sent an update';
+    default:
+      return 'sent a message';
+  }
+}
+
 ChatMessage chatMessageFromProto(
   chatv1.Message m,
   bool isMe, {
@@ -83,20 +107,11 @@ ChatMessage chatMessageFromProto(
   Map<String, dynamic>? data;
   if (type == MessageType.smart) {
     final payload = parseSmartMessagePayload(m.smartMessagePayload);
-    final metadata = ActionMetadata.fromMap(payload);
     data = {
       'smart_message_type': m.smartMessageType,
       'smart_message_payload': m.smartMessagePayload,
       'job_id': m.jobId,
       ...payload,
-      'action_state': metadata.state.name,
-      'available_actions': metadata.availableActions,
-      'primary_action_id': metadata.primaryActionId,
-      'secondary_action_id': metadata.secondaryActionId,
-      if (metadata.primaryActionLabel.isNotEmpty)
-        'primary_action_label': metadata.primaryActionLabel,
-      if (metadata.secondaryActionLabel.isNotEmpty)
-        'secondary_action_label': metadata.secondaryActionLabel,
     };
   } else if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
     data = {'video_share_id': m.videoShareId};
@@ -139,6 +154,9 @@ ChatMessage chatMessageFromProto(
     time: DateTime.fromMillisecondsSinceEpoch(ms),
     type: type,
     data: data,
+    mediaMetadata: m.mediaMetadata.isNotEmpty
+        ? Map<String, String>.from(m.mediaMetadata)
+        : null,
     readByMe: m.readBy.contains(currentUserId),
   );
 }
@@ -344,13 +362,16 @@ class ChatStreamConnection {
           'ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)',
         );
       }
-      final connectivityRestored =
-          await _waitForDelayOrConnectivityRestored(delayMs);
+      final connectivityRestored = await _waitForDelayOrConnectivityRestored(
+        delayMs,
+      );
       if (!_active) break;
       if (connectivityRestored) {
         _backoffMs = 1000;
         if (kDebugMode) {
-          debugPrint('ChatStream reconnecting immediately (connectivity restored)');
+          debugPrint(
+            'ChatStream reconnecting immediately (connectivity restored)',
+          );
         }
       }
       if (!_reconnectedController.isClosed) {
@@ -390,9 +411,16 @@ class ChatStreamConnection {
         return;
       }
 
-      // ── Message sent ────────────────────────────────────────────────────
-      if (!event.hasMessageSent()) return;
-      final message = event.messageSent.message;
+      // ── Message sent / updated ────────────────────────────────────────────
+      chatv1.Message? message;
+      var isPayloadUpdate = false;
+      if (event.hasMessageSent()) {
+        message = event.messageSent.message;
+      } else if (event.hasMessageUpdated()) {
+        message = event.messageUpdated.message;
+        isPayloadUpdate = true;
+      }
+      if (message == null) return;
       final conversationId = message.conversationId;
       if (conversationId.isEmpty) return;
       final isFromMe = message.senderId == currentUserId;
@@ -407,18 +435,21 @@ class ChatStreamConnection {
             conversationId: conversationId,
             message: message,
             isFromMe: isFromMe,
+            isPayloadUpdate: isPayloadUpdate,
           ),
         );
       }
 
-      final senderId = message.senderId;
-      onMessageReceived(
-        conversationId,
-        message.content,
-        message.createdAt.toInt(),
-        isFromMe,
-        senderId.isNotEmpty ? senderId : '',
-      );
+      if (!isPayloadUpdate) {
+        final senderId = message.senderId;
+        onMessageReceived(
+          conversationId,
+          chatMessagePreviewFromProto(message),
+          message.createdAt.toInt(),
+          isFromMe,
+          senderId.isNotEmpty ? senderId : '',
+        );
+      }
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('ChatStream handle event error: $e $st');

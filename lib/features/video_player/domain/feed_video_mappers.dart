@@ -9,8 +9,7 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
   final thumbnailUrl = p.hasThumbnailUrl() && p.thumbnailUrl.isNotEmpty
       ? p.thumbnailUrl
       : null;
-  final isResolved =
-      hlsUrl != null || caption.isNotEmpty || thumbnailUrl != null;
+  final isResolved = hlsUrl != null;
   final isJob = p.hasIsJob() && p.isJob;
   final jobSummary = p.hasJob() ? jobSummaryFromProto(p.job) : null;
 
@@ -22,6 +21,7 @@ FeedVideo feedProtoToDomain(feedv1.FeedVideo p) {
     creatorAvatarUrl: creator?.avatarUrl,
     caption: caption,
     hlsUrl: hlsUrl,
+    playbackUrlSource: hlsUrl != null ? 'inline_hls' : null,
     thumbnailUrl: thumbnailUrl,
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),

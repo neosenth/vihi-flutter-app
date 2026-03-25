@@ -191,10 +191,10 @@ class JobDetailsDialog extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _buildInfoChip(
-                    Iconsax.location_copy,
-                    (ribbonItem?.locationName ?? '').trim().isNotEmpty
-                        ? ribbonItem!.locationName
-                        : '—',
+                      Iconsax.location_copy,
+                      (ribbonItem?.locationName ?? '').trim().isNotEmpty
+                          ? ribbonItem!.locationName
+                          : '—',
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -233,7 +233,10 @@ class JobDetailsDialog extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      _formatPrice(ribbonItem?.price.toInt() ?? 1000, ribbonItem?.currency ?? 'INR'),
+                      _formatPrice(
+                        ribbonItem?.price.toInt() ?? 1000,
+                        ribbonItem?.currency ?? 'INR',
+                      ),
                       style: const TextStyle(
                         color: AppColors.success,
                         fontSize: 13,
@@ -270,7 +273,9 @@ class JobDetailsDialog extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           child: Text(
-                            isHired ? context.l10n.jobDetailsCancelJob : context.l10n.jobDetailsReject,
+                            isHired
+                                ? context.l10n.jobDetailsCancelJob
+                                : context.l10n.jobDetailsReject,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -301,7 +306,9 @@ class JobDetailsDialog extends ConsumerWidget {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           child: Text(
-                            isHired ? context.l10n.jobDetailsStart : context.l10n.jobDetailsHire,
+                            isHired
+                                ? context.l10n.continueButton
+                                : context.l10n.jobDetailsHire,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -412,10 +419,7 @@ class JobDetailsDialog extends ConsumerWidget {
 
 /// Clickable job video thumbnail. On tap opens shared video feed (same as chat shared media).
 class _JobVideoThumbnail extends ConsumerWidget {
-  const _JobVideoThumbnail({
-    required this.videoId,
-    this.conversationId,
-  });
+  const _JobVideoThumbnail({required this.videoId, this.conversationId});
 
   final String videoId;
   final String? conversationId;

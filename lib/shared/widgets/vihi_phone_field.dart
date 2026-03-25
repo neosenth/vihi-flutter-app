@@ -1,18 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl_phone_field/countries.dart';
-import 'package:intl_phone_field/phone_number.dart';
 
 import '../../core/constants/app_spacing.dart';
 import 'vihi_search_field.dart';
+import 'vihi_pressable.dart';
 import 'vihi_text_field.dart' hide VihiSearchField;
 
+class VihiPhoneFieldValue {
+  final Country country;
+  final String nationalNumber;
+  final String e164;
+  final bool isValid;
+  final int minLength;
+  final int maxLength;
+
+  const VihiPhoneFieldValue({
+    required this.country,
+    required this.nationalNumber,
+    required this.e164,
+    required this.isValid,
+    required this.minLength,
+    required this.maxLength,
+  });
+
+  String get lengthHint {
+    if (minLength == maxLength) {
+      return 'Enter $maxLength digits';
+    }
+    return 'Enter $minLength-$maxLength digits';
+  }
+}
+
 class VihiPhoneField extends StatefulWidget {
-  final ValueChanged<PhoneNumber> onChanged;
+  final ValueChanged<VihiPhoneFieldValue> onChanged;
   final String? initialCountryCode;
   final String? initialValue;
   final String? hintText;
   final String? labelText;
+  final bool showLengthHint;
 
   const VihiPhoneField({
     super.key,
@@ -21,6 +48,7 @@ class VihiPhoneField extends StatefulWidget {
     this.initialValue,
     this.hintText,
     this.labelText,
+    this.showLengthHint = true,
   });
 
   @override
@@ -39,19 +67,61 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
       orElse: () => countries.firstWhere((c) => c.code == 'IN'),
     );
     if (widget.initialValue != null) {
-      _numberController.text = widget.initialValue!;
+      _numberController.text = _truncateToMaxLength(
+        _normalizedDigits(widget.initialValue!),
+      );
     }
   }
 
-  void _onChanged() {
-    final number = _numberController.text.replaceAll(RegExp(r'\D'), '');
-    widget.onChanged(
-      PhoneNumber(
-        countryISOCode: _selectedCountry.code,
-        countryCode: _selectedCountry.dialCode,
-        number: number,
-      ),
+  @override
+  void dispose() {
+    _numberController.dispose();
+    super.dispose();
+  }
+
+  String _normalizedDigits(String rawValue) {
+    return rawValue.replaceAll(RegExp(r'\D'), '');
+  }
+
+  String _truncateToMaxLength(String digits) {
+    if (digits.length <= _selectedCountry.maxLength) {
+      return digits;
+    }
+    return digits.substring(0, _selectedCountry.maxLength);
+  }
+
+  VihiPhoneFieldValue _currentValue() {
+    final nationalNumber = _normalizedDigits(_numberController.text);
+    final isValid =
+        nationalNumber.length >= _selectedCountry.minLength &&
+        nationalNumber.length <= _selectedCountry.maxLength;
+    final e164 = nationalNumber.isEmpty
+        ? ''
+        : '+${_selectedCountry.fullCountryCode}$nationalNumber';
+
+    return VihiPhoneFieldValue(
+      country: _selectedCountry,
+      nationalNumber: nationalNumber,
+      e164: e164,
+      isValid: isValid,
+      minLength: _selectedCountry.minLength,
+      maxLength: _selectedCountry.maxLength,
     );
+  }
+
+  void _emitChanged() {
+    widget.onChanged(_currentValue());
+  }
+
+  void _onChanged(String value) {
+    final normalizedDigits = _truncateToMaxLength(_normalizedDigits(value));
+    if (normalizedDigits != value) {
+      _numberController.value = TextEditingValue(
+        text: normalizedDigits,
+        selection: TextSelection.collapsed(offset: normalizedDigits.length),
+      );
+    }
+    _emitChanged();
   }
 
   Future<void> _showCountryPicker() async {
@@ -71,8 +141,15 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
     if (country != null) {
       setState(() {
         _selectedCountry = country;
+        final truncatedDigits = _truncateToMaxLength(
+          _normalizedDigits(_numberController.text),
+        );
+        _numberController.value = TextEditingValue(
+          text: truncatedDigits,
+          selection: TextSelection.collapsed(offset: truncatedDigits.length),
+        );
       });
-      _onChanged();
+      _emitChanged();
     }
   }
 
@@ -80,53 +157,98 @@ class _VihiPhoneFieldState extends State<VihiPhoneField> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final currentValue = _currentValue();
+    final showError =
+        currentValue.nationalNumber.isNotEmpty && !currentValue.isValid;
+    final helperColor = showError
+        ? colorScheme.error
+        : colorScheme.onSurfaceVariant;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Country Code Picker
-        GestureDetector(
-          onTap: _showCountryPicker,
-          child: Container(
-            height: 54, // Match VihiTextField height
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            decoration: BoxDecoration(
-              color: colorScheme.surface,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            VihiPressable(
+              onTap: _showCountryPicker,
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              border: Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.5),
+              decoration: BoxDecoration(
+                color: colorScheme.surface,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                border: Border.all(
+                  color: showError
+                      ? colorScheme.error
+                      : colorScheme.outline.withValues(alpha: 0.5),
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '+${_selectedCountry.dialCode}',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w500,
+              child: SizedBox(
+                height: 54,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _selectedCountry.flag,
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        '+${_selectedCountry.displayCC}',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Iconsax.arrow_down_1_copy,
+                        size: 16,
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Icon(
-                  Iconsax.arrow_down_1_copy,
-                  size: 16,
-                  color: colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: VihiTextField(
+                controller: _numberController,
+                hint: widget.hintText ?? 'Enter your mobile number',
+                label: widget.labelText,
+                keyboardType: TextInputType.phone,
+                maxLength: _selectedCountry.maxLength,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: _onChanged,
+                decoration: VihiInputDecorations.standard(
+                  context,
+                  labelText: widget.labelText,
+                  hintText: widget.hintText ?? 'Enter your mobile number',
+                  counterText: '',
+                  enabledBorderColor: showError ? colorScheme.error : null,
+                  focusedBorderColor: showError ? colorScheme.error : null,
+                  errorBorderColor: colorScheme.error,
                 ),
-              ],
+              ),
+            ),
+          ],
+        ),
+        if (widget.showLengthHint) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Text(
+              currentValue.lengthHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: helperColor,
+                fontWeight: showError ? FontWeight.w600 : FontWeight.w400,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        // Phone Number Field
-        Expanded(
-          child: VihiTextField(
-            controller: _numberController,
-            hint: widget.hintText ?? 'Enter your mobile number',
-            label: widget.labelText,
-            keyboardType: TextInputType.phone,
-            onChanged: (_) => _onChanged(),
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -172,6 +294,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.7,
@@ -208,9 +331,9 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                       country.flag,
                       style: const TextStyle(fontSize: 24),
                     ),
-                    title: Text(country.name),
+                    title: Text(country.localizedName(languageCode)),
                     trailing: Text(
-                      '+${country.dialCode}',
+                      '+${country.displayCC}',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.bold,

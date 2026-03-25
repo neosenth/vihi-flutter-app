@@ -8,11 +8,14 @@ import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
+import '../providers/viewer_profile_provider.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 
 enum FollowersTab { followers, following }
@@ -229,8 +232,19 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     if (result.isSuccess && mounted) {
       setState(() => _justFollowedIds.add(item.userId));
       // Refresh the viewed user's lists and the current user's following set.
+      final cache = ref.read(sqliteApiCacheServiceProvider);
+      await cache.invalidate(
+        namespace: ApiCachePolicies.viewerProfile.namespace,
+        userScope: '${widget.currentUserId}::${item.userId}',
+      );
+      await cache.invalidate(
+        namespace: ApiCachePolicies.currentUserProfile.namespace,
+        userScope: widget.currentUserId,
+      );
       ref.invalidate(followersProvider(widget.listUserId));
       ref.invalidate(followingProvider(widget.currentUserId));
+      // Also refresh the profile screen button/counts for the user being followed.
+      ref.invalidate(viewerProfileProvider(item.userId));
       ref.invalidate(currentUserProfileProvider);
     }
   }
@@ -249,9 +263,20 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
         if (!mounted) return;
         if (result.isSuccess) {
           // Refresh the lists
+          final cache = ref.read(sqliteApiCacheServiceProvider);
+          await cache.invalidate(
+            namespace: ApiCachePolicies.viewerProfile.namespace,
+            userScope: '${widget.currentUserId}::${item.userId}',
+          );
+          await cache.invalidate(
+            namespace: ApiCachePolicies.currentUserProfile.namespace,
+            userScope: widget.currentUserId,
+          );
           ref.invalidate(followersProvider(widget.listUserId));
           ref.invalidate(followingProvider(widget.listUserId));
           ref.invalidate(followingProvider(widget.currentUserId));
+          // Also refresh the profile screen button/counts for the user being unfollowed.
+          ref.invalidate(viewerProfileProvider(item.userId));
           ref.invalidate(currentUserProfileProvider);
         }
       },

@@ -81,9 +81,8 @@ class TokenRefreshService {
     }
   }
 
-  /// Logout the user by clearing all stored auth data
+  /// Delegate logout to the shared teardown flow.
   Future<void> logout() async {
-    await _storage.clearAll();
     await _onLogout();
   }
 }

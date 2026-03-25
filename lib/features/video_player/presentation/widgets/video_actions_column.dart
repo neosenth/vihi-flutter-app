@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../feed/domain/feed_video.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Right-side action column (like, comment, share, save) TikTok-style.
 /// When callbacks are null, buttons are shown disabled (greyed, no action).
@@ -128,9 +129,11 @@ class _ActionButton extends StatelessWidget {
     final color = isActive ? (activeColor ?? baseColor) : baseColor;
     final effectiveIcon = isActive ? (activeIcon ?? icon) : icon;
 
-    return GestureDetector(
+    return VihiPressable(
       onTap: enabled ? onTap : null,
-      behavior: HitTestBehavior.opaque,
+      tone: VihiPressableTone.inverse,
+      borderRadius: BorderRadius.circular(28),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: SizedBox(
         width: 60,
         child: Column(

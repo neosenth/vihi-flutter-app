@@ -9,8 +9,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
-import '../../../../features/auth/data/repositories/auth_repository.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
+import '../providers/app_version_provider.dart';
 
 extension _L10nX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
@@ -23,8 +23,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final currentLocale = ref.watch(currentLocaleProvider);
-    final currentLanguage =
-        getLanguageByCode(currentLocale.languageCode).displayName;
+    final currentLanguage = getLanguageByCode(
+      currentLocale.languageCode,
+    ).displayName;
+    final appVersion = ref.watch(appVersionProvider).asData?.value;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -105,6 +107,13 @@ class SettingsScreen extends ConsumerWidget {
                     trailingText: currentLanguage,
                     onTap: () => context.push(AppRoutes.appLanguage),
                   ),
+                  const _RowDivider(),
+                  _SettingsRow(
+                    icon: Icons.system_update_alt_rounded,
+                    label: l10n.appUpdate,
+                    trailingText: appVersion,
+                    onTap: () => context.push(AppRoutes.appUpdate),
+                  ),
                   // NOTE: Location Settings intentionally omitted as requested.
                 ],
               ),
@@ -131,23 +140,19 @@ class SettingsScreen extends ConsumerWidget {
               _LogoutCard(
                 label: l10n.logout,
                 onTap: () async {
-                  final authRepo = ref.read(authRepositoryProvider);
-                  final result = await authRepo.logout();
-                  if (!result.isSuccess) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            result.error ?? l10n.errorGeneric,
-                          ),
-                        ),
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (dialogContext) {
+                      return _LogoutConfirmationDialog(
+                        onConfirm: () async {
+                          await ref
+                              .read(sessionTeardownProvider.notifier)
+                              .logout(reason: LogoutReason.userInitiated);
+                        },
                       );
-                    }
-                  }
-                  await ref.read(authStateProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go(AppRoutes.phone);
-                  }
+                    },
+                  );
                 },
               ),
             ],
@@ -166,8 +171,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
       child: Text(
         title,
         style: const TextStyle(
@@ -203,10 +207,7 @@ class _SettingsCard extends StatelessWidget {
       margin: EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: children,
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
@@ -219,11 +220,7 @@ class _RowDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 16),
-      child: Divider(
-        color: Color(0xFFE9ECEF),
-        thickness: 1,
-        height: 1,
-      ),
+      child: Divider(color: Color(0xFFE9ECEF), thickness: 1, height: 1),
     );
   }
 }
@@ -261,11 +258,7 @@ class _SettingsRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 padding: const EdgeInsets.all(2),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
+                child: Icon(icon, size: 18, color: AppColors.primary),
               ),
               SizedBox(width: AppSpacing.md),
               Expanded(
@@ -354,6 +347,173 @@ class _LogoutCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutConfirmationDialog extends StatefulWidget {
+  const _LogoutConfirmationDialog({required this.onConfirm});
+
+  final Future<void> Function() onConfirm;
+
+  @override
+  State<_LogoutConfirmationDialog> createState() =>
+      _LogoutConfirmationDialogState();
+}
+
+class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
+  bool _loading = false;
+
+  Future<void> _handleConfirm() async {
+    if (_loading) return;
+    setState(() => _loading = true);
+    var didComplete = false;
+    try {
+      await widget.onConfirm();
+      didComplete = true;
+    } finally {
+      if (mounted && !didComplete) {
+        setState(() => _loading = false);
+      }
+    }
+    if (!mounted) return;
+    if (didComplete) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return PopScope(
+      canPop: false,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [
+              BoxShadow(
+                color: Color.fromRGBO(0, 0, 0, 0.25),
+                offset: Offset(0, 0),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.logoutConfirmTitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontFamily: 'Poppins',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.logoutConfirmMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontFamily: 'Nunito Sans',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _DialogPillButton(
+                    label: l10n.cancel,
+                    textColor: const Color(0xFF495057),
+                    bgColor: AppColors.backgroundSecondary,
+                    icon: Iconsax.close_circle_copy,
+                    onTap: _loading ? null : () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 13),
+                  _DialogPillButton(
+                    label: l10n.logout,
+                    textColor: const Color(0xFFDC3545),
+                    bgColor: const Color(0xFFFFE5E5),
+                    icon: Iconsax.logout_copy,
+                    onTap: _loading ? null : _handleConfirm,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialogPillButton extends StatelessWidget {
+  const _DialogPillButton({
+    required this.label,
+    required this.textColor,
+    required this.bgColor,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color textColor;
+  final Color bgColor;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(28),
+        child: Container(
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: textColor),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: textColor,
+                  fontFamily: 'Nunito Sans',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
         ),
       ),

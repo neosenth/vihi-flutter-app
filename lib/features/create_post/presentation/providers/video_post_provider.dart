@@ -1,10 +1,13 @@
 import 'dart:io' as io;
+
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/video/v1/video.pbenum.dart';
-import '../../../../core/services/background_media_queue.dart';
+
+import '../../../../core/services/server_processing_hold.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/video_repository.dart';
 
 class VideoPostState {
@@ -18,8 +21,6 @@ class VideoPostState {
   final double? uploadProgress; // 0..1 (upload only)
   final String? uploadStage; // e.g. "Uploading cover", "Uploading video"
 
-  // Local-first playback + later switch to HLS
-  final String? localVideoPath;
   final String? videoId;
   final String? hlsUrl;
   final String? thumbnailUrl;
@@ -40,7 +41,6 @@ class VideoPostState {
     this.processingMessage,
     this.uploadProgress,
     this.uploadStage,
-    this.localVideoPath,
     this.videoId,
     this.hlsUrl,
     this.thumbnailUrl,
@@ -56,7 +56,6 @@ class VideoPostState {
     String? processingMessage,
     double? uploadProgress,
     String? uploadStage,
-    String? localVideoPath,
     String? videoId,
     String? hlsUrl,
     String? thumbnailUrl,
@@ -71,7 +70,6 @@ class VideoPostState {
       processingMessage: processingMessage ?? this.processingMessage,
       uploadProgress: uploadProgress ?? this.uploadProgress,
       uploadStage: uploadStage ?? this.uploadStage,
-      localVideoPath: localVideoPath ?? this.localVideoPath,
       videoId: videoId ?? this.videoId,
       hlsUrl: hlsUrl ?? this.hlsUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
@@ -103,6 +101,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? hashtags,
     List<String>? mentions,
     String? estimatedAmount,
+    String? currency,
     String? urgency,
     String? estimatedDuration,
     bool isJob = false,
@@ -114,7 +113,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       isSuccess: false,
       uploadProgress: 0,
       uploadStage: 'Initiating upload...',
-      localVideoPath: file.path,
       videoId: null,
       hlsUrl: null,
       thumbnailUrl: null,
@@ -134,6 +132,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         hashtags: hashtags,
         mentions: mentions,
         estimatedAmount: estimatedAmount,
+        currency: currency,
         urgency: urgency,
         estimatedDuration: estimatedDuration,
         isJob: isJob,
@@ -159,6 +158,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     List<String>? hashtags,
     List<String>? mentions,
     String? estimatedAmount,
+    String? currency,
     String? urgency,
     String? estimatedDuration,
     bool isJob = false,
@@ -255,16 +255,13 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
-      try {
-        await BackgroundMediaQueue.instance.acquireServerProcessingHold(
-          phase: 'video_processing',
+      final holdLease = await ref
+          .read(serverProcessingHoldCoordinatorProvider)
+          .acquire(phase: 'video_processing');
+      if (holdLease == null) {
+        debugPrint(
+          'VideoPostNotifier: continuing without server processing hold',
         );
-      } catch (e) {
-        state = state.copyWith(
-          isProcessing: false,
-          error: 'Could not show processing notification. Please keep the app open.',
-        );
-        return false;
       }
 
       // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
@@ -276,6 +273,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           description: description,
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
+          currency: currency,
           urgency: urgency,
           estimatedDuration: estimatedDuration,
           locationName: locationName,
@@ -319,13 +317,13 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           processingMessage: jobFailed
               ? state.jobFailureMessage
               : (playbackResolution.hlsUrl != null &&
-                    playbackResolution.hlsUrl!.isNotEmpty
-                ? 'Video is live!'
-                : 'Video uploaded and processing...'),
+                        playbackResolution.hlsUrl!.isNotEmpty
+                    ? 'Video is live!'
+                    : 'Video uploaded and processing...'),
         );
         return true;
       } finally {
-        BackgroundMediaQueue.instance.releaseServerProcessingHold();
+        holdLease?.release();
       }
     } else {
       await releaseReservationIfNeeded();
@@ -356,6 +354,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     required String description,
     List<String>? hashtags,
     String? estimatedAmount,
+    String? currency,
     String? urgency,
     String? estimatedDuration,
     String? locationName,
@@ -369,6 +368,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
     final estimatedPricePaisa = estimatedPriceRupees * 100;
     if (estimatedPricePaisa <= 0) {
+      await jobRepo.releaseJobPostSlot(reservationId);
       state = state.copyWith(
         jobCreateFailed: true,
         jobFailureMessage:
@@ -387,7 +387,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         description: description,
         tags: hashtags ?? [],
         estimatedPrice: estimatedPricePaisa,
-        currency: 'INR',
+        currency: _normalizeCurrency(currency),
         urgency: jobUrgency,
         locationLat: latitude,
         locationLng: longitude,
@@ -439,6 +439,18 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     }
   }
 
+  static String _normalizeCurrency(String? currency) {
+    final normalized = (currency ?? '').trim().toUpperCase();
+    switch (normalized) {
+      case 'USD':
+        return 'USD';
+      case 'INR':
+        return 'INR';
+      default:
+        return 'INR';
+    }
+  }
+
   Future<_PlaybackReadyResolution> _waitForReadyPlayback({
     required VideoRepository repository,
     required String videoId,
@@ -477,9 +489,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         continue;
       }
 
-      state = state.copyWith(
-        processingMessage: 'Finalizing playback URLs...',
-      );
+      state = state.copyWith(processingMessage: 'Finalizing playback URLs...');
       final playback = await repository.getPlaybackURLs(videoId);
       if (playback.isSuccess && playback.data != null) {
         final hls = playback.data!.hlsUrl.trim();

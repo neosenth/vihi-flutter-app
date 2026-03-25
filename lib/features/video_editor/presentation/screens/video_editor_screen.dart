@@ -12,6 +12,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/user_facing_error.dart';
+import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/audio_track.dart';
 import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_callbacks.dart';
@@ -516,7 +517,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (!mounted) return;
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: {'isPicker': true, 'isTask': false, 'title': 'Replace Video'},
+      extra: const AddPostRouteArgs(
+        isPicker: true,
+        title: 'Replace Video',
+      ),
     );
     if (!mounted || asset == null) return;
     final file = await asset.file;
@@ -833,7 +837,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // Open the in-app video gallery picker
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: {'isPicker': true, 'isTask': false, 'title': 'Replace Video'},
+      extra: const AddPostRouteArgs(
+        isPicker: true,
+        title: 'Replace Video',
+      ),
     );
     if (!mounted || asset == null) return;
 
@@ -870,13 +877,12 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // Open the in-app video gallery picker with multi-select allowing us to add or remove clips
     final List<AssetEntity>? assets = await context.push<List<AssetEntity>>(
       AppRoutes.addPost,
-      extra: {
-        'isPicker': true,
-        'isTask': false,
-        'title': 'Edit Clips',
-        'allowMultiSelect': true,
-        'initialSelectedIds': existingAssetIds,
-      },
+      extra: AddPostRouteArgs(
+        isPicker: true,
+        title: 'Edit Clips',
+        allowMultiSelect: true,
+        initialSelectedIds: existingAssetIds,
+      ),
     );
     if (!mounted || assets == null) return;
 

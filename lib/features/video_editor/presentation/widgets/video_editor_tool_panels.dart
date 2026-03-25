@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../app.dart';
+import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../utils/text_overlay_measure.dart';
 import '../utils/video_editor_text_style.dart';
@@ -1691,12 +1693,21 @@ Future<void> showVoiceRecordSheet(
   BuildContext context, {
   required void Function(String? path, Duration? duration) onVoiceoverRecorded,
 }) async {
+  final permissionOutcome = await PermissionService.requestPermission(
+    context,
+    kind: AppPermissionKind.microphone,
+  );
+  if (!context.mounted ||
+      permissionOutcome != PermissionRequestOutcome.granted) {
+    return;
+  }
+
   final recorder = AudioRecorder();
   if (!context.mounted) return;
   final hasPermission = await recorder.hasPermission();
   if (!hasPermission && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Microphone permission required')),
+      SnackBar(content: Text(context.l10n.permissionMicrophoneRequired)),
     );
     recorder.dispose();
     return;
@@ -1955,4 +1966,3 @@ class _FilterPreviewThumbnail extends StatelessWidget {
     }
   }
 }
-

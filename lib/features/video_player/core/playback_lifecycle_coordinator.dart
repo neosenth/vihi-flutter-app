@@ -10,13 +10,14 @@ class PlaybackLifecycleCoordinator {
   void onAppLifecycleChanged({
     required AppLifecycleState state,
     required VideoPlayerPool pool,
+    required String ownerId,
     required bool resumeOnForeground,
     required bool isOwnerVisible,
     required bool isCommentSheetOpen,
   }) {
     if (state == AppLifecycleState.paused) {
       if (!isCommentSheetOpen) {
-        pool.pauseAll();
+        pool.pauseAll(ownerId: ownerId);
       }
       return;
     }
@@ -24,13 +25,14 @@ class PlaybackLifecycleCoordinator {
         resumeOnForeground &&
         isOwnerVisible &&
         !isCommentSheetOpen) {
-      pool.playCurrent();
+      pool.playCurrent(ownerId: ownerId);
     }
   }
 
   /// Handles owner surface visibility changes (e.g. tab visibility).
   void onSurfaceVisibilityChanged({
     required VideoPlayerPool pool,
+    required String ownerId,
     required bool wasVisible,
     required bool isVisible,
     required bool isCommentSheetOpen,
@@ -38,20 +40,21 @@ class PlaybackLifecycleCoordinator {
   }) {
     if (wasVisible == isVisible) return;
     if (wasVisible && !isVisible) {
-      pool.pauseAll();
+      pool.pauseAll(ownerId: ownerId);
       return;
     }
     if (!wasVisible && isVisible && !isCommentSheetOpen) {
       if (seekToStartOnResume) {
-        pool.seekTo(Duration.zero);
+        pool.seekTo(Duration.zero, ownerId: ownerId);
       }
-      pool.playCurrent();
+      pool.playCurrent(ownerId: ownerId);
     }
   }
 
   /// Handles top-route changes where one path owns playback (feed shell).
   void onTopRouteChanged({
     required VideoPlayerPool pool,
+    required String ownerId,
     required String currentPath,
     required String ownerPath,
     String? previousPath,
@@ -60,7 +63,7 @@ class PlaybackLifecycleCoordinator {
   }) {
     if (currentPath != ownerPath) {
       if (!isCommentSheetOpen) {
-        pool.pauseAll();
+        pool.pauseAll(ownerId: ownerId);
       }
       return;
     }
@@ -68,9 +71,9 @@ class PlaybackLifecycleCoordinator {
         previousPath != ownerPath &&
         !isCommentSheetOpen) {
       if (seekToStartOnOwnerResume) {
-        pool.seekTo(Duration.zero);
+        pool.seekTo(Duration.zero, ownerId: ownerId);
       }
-      pool.playCurrent();
+      pool.playCurrent(ownerId: ownerId);
     }
   }
 }

@@ -5,13 +5,17 @@ import 'package:camera/camera.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
+import '../../../../core/services/permission_service.dart';
 import 'media_preview_screen.dart';
 
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
+import '../../../../shared/widgets/vihi_button.dart';
 
 class CameraScreen extends StatefulWidget {
   final bool isAddingMore;
@@ -19,7 +23,7 @@ class CameraScreen extends StatefulWidget {
 
   /// When false, the in-camera gallery shortcut is hidden (e.g. opened from [MediaPickerBottomSheet]).
   final bool showGalleryShortcut;
-  final MediaPickerMode mediaFlow;
+  final MediaFlow mediaFlow;
 
   /// When non-null, recents strip and capture modes follow this [RequestType] (from media picker).
   /// When null (e.g. chat FAB), recents use [RequestType.common] and both photo/video are available.
@@ -30,7 +34,7 @@ class CameraScreen extends StatefulWidget {
     this.isAddingMore = false,
     this.initialSelectedPaths = const [],
     this.showGalleryShortcut = true,
-    this.mediaFlow = MediaPickerMode.chat,
+    this.mediaFlow = MediaFlow.chat,
     this.pickerRequestType,
   });
 
@@ -48,6 +52,14 @@ class _CameraScreenState extends State<CameraScreen>
   int _selectedCameraIndex = 0;
   FlashMode _flashMode = FlashMode.off;
   late bool _isPhotoMode;
+  bool _controllerHasAudio = false;
+  bool _isInitializingCamera = false;
+  PermissionAccessStatus _cameraPermissionStatus =
+      PermissionAccessStatus.denied;
+  PermissionAccessStatus _photosPermissionStatus =
+      PermissionAccessStatus.denied;
+  bool _didRequestCameraPermission = false;
+  bool _microphoneGranted = false;
 
   List<AssetEntity> _recentMedia = [];
   final Set<AssetEntity> _selectedMedia = {};
@@ -72,8 +84,10 @@ class _CameraScreenState extends State<CameraScreen>
     super.initState();
     _isPhotoMode = widget.pickerRequestType == RequestType.image;
     WidgetsBinding.instance.addObserver(this);
-    _initializeCamera();
-    _fetchRecentMedia();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_prepareCamera(promptUser: true));
+      unawaited(_loadPhotoPermissionState());
+    });
   }
 
   @override
@@ -96,19 +110,65 @@ class _CameraScreenState extends State<CameraScreen>
       cameraController.dispose();
       _controller = null; // Fix: Clear reference to disposed controller
     } else if (state == AppLifecycleState.resumed) {
-      _initializeCamera();
+      if (_cameraPermissionStatus.hasAccess) {
+        _initializeCamera(enableAudio: _controllerHasAudio);
+      }
     }
   }
 
-  Future<void> _initializeCamera() async {
+  Future<void> _loadPhotoPermissionState() async {
+    final status = await PermissionService.getStatus(AppPermissionKind.photos);
+    if (!mounted) return;
+    setState(() {
+      _photosPermissionStatus = status;
+    });
+    if (status.hasAccess) {
+      await _fetchRecentMedia();
+    } else if (mounted) {
+      setState(() => _recentMedia = []);
+    }
+  }
+
+  Future<void> _prepareCamera({required bool promptUser}) async {
+    final status = await PermissionService.getStatus(AppPermissionKind.camera);
+    if (!mounted) return;
+    setState(() => _cameraPermissionStatus = status);
+    if (status.hasAccess) {
+      await _initializeCamera(enableAudio: false);
+      return;
+    }
+    if (!promptUser) return;
+
+    _didRequestCameraPermission = true;
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.camera,
+    );
+    if (!mounted) return;
+    _cameraPermissionStatus = await PermissionService.getStatus(
+      AppPermissionKind.camera,
+    );
+    if (_cameraPermissionStatus.hasAccess &&
+        outcome == PermissionRequestOutcome.granted) {
+      await _initializeCamera(enableAudio: false);
+      return;
+    }
+    setState(() {});
+  }
+
+  Future<void> _initializeCamera({required bool enableAudio}) async {
+    if (_isInitializingCamera) return;
+    setState(() => _isInitializingCamera = true);
     try {
       _cameras = await availableCameras();
       if (_cameras.isEmpty) return;
 
+      await _controller?.dispose();
+      _controller = null;
       _controller = CameraController(
         _cameras[_selectedCameraIndex],
         ResolutionPreset.high,
-        enableAudio: !_imageOnlyCapture,
+        enableAudio: enableAudio && !_imageOnlyCapture,
         imageFormatGroup: ImageFormatGroup.jpeg,
       );
 
@@ -116,50 +176,56 @@ class _CameraScreenState extends State<CameraScreen>
       if (mounted) {
         setState(() {
           _isInitialized = true;
+          _controllerHasAudio = enableAudio && !_imageOnlyCapture;
         });
       }
     } catch (e) {
       debugPrint('Camera initialization error: $e');
+      if (mounted) {
+        setState(() => _isInitialized = false);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isInitializingCamera = false);
+      }
     }
   }
 
   Future<void> _fetchRecentMedia() async {
-    final PermissionState ps = await PhotoManager.requestPermissionExtend();
-    if (ps.isAuth || ps.hasAccess) {
-      final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
-        type: _recentsRequestType,
+    if (!_photosPermissionStatus.hasAccess) return;
+    final List<AssetPathEntity> albums = await PhotoManager.getAssetPathList(
+      type: _recentsRequestType,
+    );
+    if (albums.isNotEmpty) {
+      final List<AssetEntity> media = await albums.first.getAssetListPaged(
+        page: 0,
+        size: 20, // Fetch more for selection
       );
-      if (albums.isNotEmpty) {
-        final List<AssetEntity> media = await albums.first.getAssetListPaged(
-          page: 0,
-          size: 20, // Fetch more for selection
-        );
-        if (mounted) {
-          setState(() {
-            _recentMedia = media;
+      if (mounted) {
+        setState(() {
+          _recentMedia = media;
 
-            // Pre-select if initialSelectedPaths provided
-            if (widget.initialSelectedPaths.isNotEmpty) {
-              final List<Future<void>> matchFutures = [];
-              for (final asset in media) {
-                matchFutures.add(
-                  asset.file.then((f) {
-                    if (f != null &&
-                        widget.initialSelectedPaths.any((p) => p == f.path)) {
-                      if (mounted) {
-                        setState(() {
-                          _selectedMedia.add(asset);
-                        });
-                      }
+          // Pre-select if initialSelectedPaths provided
+          if (widget.initialSelectedPaths.isNotEmpty) {
+            final List<Future<void>> matchFutures = [];
+            for (final asset in media) {
+              matchFutures.add(
+                asset.file.then((f) {
+                  if (f != null &&
+                      widget.initialSelectedPaths.any((p) => p == f.path)) {
+                    if (mounted) {
+                      setState(() {
+                        _selectedMedia.add(asset);
+                      });
                     }
-                  }),
-                );
-              }
-              // Wait for all checks to complete to ensure UI is stable
-              Future.wait(matchFutures);
+                  }
+                }),
+              );
             }
-          });
-        }
+            // Wait for all checks to complete to ensure UI is stable
+            Future.wait(matchFutures);
+          }
+        });
       }
     }
   }
@@ -172,7 +238,25 @@ class _CameraScreenState extends State<CameraScreen>
     setState(() {
       _flashMode = FlashMode.off;
     });
-    _initializeCamera();
+    _initializeCamera(enableAudio: _controllerHasAudio);
+  }
+
+  Future<bool> _ensureMicrophoneReady() async {
+    if (_microphoneGranted && _controllerHasAudio) {
+      return true;
+    }
+    final outcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.microphone,
+    );
+    if (!mounted || outcome != PermissionRequestOutcome.granted) {
+      return false;
+    }
+    _microphoneGranted = true;
+    if (!_controllerHasAudio) {
+      await _initializeCamera(enableAudio: true);
+    }
+    return _controller != null && _isInitialized;
   }
 
   Future<void> _toggleFlash() async {
@@ -242,7 +326,7 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _completeSelection(List<XFile> files) async {
     if (files.isEmpty) return;
-    if (widget.isAddingMore || widget.mediaFlow != MediaPickerMode.chat) {
+    if (widget.isAddingMore || widget.mediaFlow != MediaFlow.chat) {
       context.pop(files);
       return;
     }
@@ -256,6 +340,36 @@ class _CameraScreenState extends State<CameraScreen>
     );
     if (result != null && mounted) {
       context.pop(result);
+    }
+  }
+
+  Future<void> _openGalleryShortcut() async {
+    final result = await MediaPickerBottomSheet.show(
+      context,
+      config: widget.mediaFlow == MediaFlow.chat
+          ? const MediaPickerConfig(
+              flow: MediaFlow.chat,
+              maxSelection: 30,
+              requestType: RequestType.common,
+              showCameraTile: false,
+              showHdToggle: false,
+              showPreviewButton: false,
+              skipPreview: true,
+            )
+          : MediaPickerConfig(
+              flow: widget.mediaFlow,
+              maxSelection: widget.mediaFlow == MediaFlow.avatar ? 1 : 30,
+              requestType: widget.mediaFlow == MediaFlow.avatar
+                  ? RequestType.image
+                  : RequestType.common,
+              showCameraTile: false,
+              showHdToggle: false,
+              showPreviewButton: false,
+              skipPreview: true,
+            ),
+    );
+    if (result != null && result.files.isNotEmpty && mounted) {
+      _completeSelection(result.files);
     }
   }
 
@@ -331,6 +445,10 @@ class _CameraScreenState extends State<CameraScreen>
         }
       } else {
         try {
+          final microphoneReady = await _ensureMicrophoneReady();
+          if (!microphoneReady || _controller == null) {
+            return;
+          }
           await _controller!.startVideoRecording();
           setState(() {
             _isRecording = true;
@@ -369,7 +487,13 @@ class _CameraScreenState extends State<CameraScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized || _controller == null) {
+    final l10n = context.l10n;
+
+    if (!_cameraPermissionStatus.hasAccess) {
+      return _buildCameraPermissionState();
+    }
+
+    if (_isInitializingCamera || !_isInitialized || _controller == null) {
       return const Scaffold(
         backgroundColor: Colors.black,
         body: Center(child: CircularProgressIndicator(color: Colors.white)),
@@ -575,41 +699,7 @@ class _CameraScreenState extends State<CameraScreen>
                         )
                       else if (widget.showGalleryShortcut)
                         _circleButton(
-                          onTap: () async {
-                            final result = await MediaPickerBottomSheet.show(
-                              context,
-                              config: widget.mediaFlow == MediaPickerMode.chat
-                                  ? const MediaPickerConfig(
-                                      mode: MediaPickerMode.chat,
-                                      maxSelection: 30,
-                                      requestType: RequestType.common,
-                                      showCameraTile: false,
-                                      showHdToggle: false,
-                                      showPreviewButton: false,
-                                      skipPreview: true,
-                                    )
-                                  : MediaPickerConfig(
-                                      mode: widget.mediaFlow,
-                                      maxSelection:
-                                          widget.mediaFlow == MediaPickerMode.avatar
-                                          ? 1
-                                          : 30,
-                                      requestType:
-                                          widget.mediaFlow == MediaPickerMode.avatar
-                                          ? RequestType.image
-                                          : RequestType.common,
-                                      showCameraTile: false,
-                                      showHdToggle: false,
-                                      showPreviewButton: false,
-                                      skipPreview: true,
-                                    ),
-                            );
-                            if (result != null &&
-                                result.files.isNotEmpty &&
-                                mounted) {
-                              _completeSelection(result.files);
-                            }
-                          },
+                          onTap: _openGalleryShortcut,
                           icon: Iconsax.gallery_copy,
                           size: 26,
                           backgroundColor: Colors.white.withValues(alpha: 0.15),
@@ -692,7 +782,7 @@ class _CameraScreenState extends State<CameraScreen>
                                 SizedBox(
                                   width: 56,
                                   child: Center(
-                                    child: _modeButton('VIDEO', !_isPhotoMode, () {
+                                    child: _modeButton(l10n.cameraModeVideo.toUpperCase(), !_isPhotoMode, () {
                                       if (mounted) setState(() => _isPhotoMode = false);
                                     }),
                                   ),
@@ -701,7 +791,7 @@ class _CameraScreenState extends State<CameraScreen>
                                 SizedBox(
                                   width: 56,
                                   child: Center(
-                                    child: _modeButton('PHOTO', _isPhotoMode, () {
+                                    child: _modeButton(l10n.cameraModePhoto.toUpperCase(), _isPhotoMode, () {
                                       if (mounted) setState(() => _isPhotoMode = true);
                                     }),
                                   ),
@@ -729,12 +819,12 @@ class _CameraScreenState extends State<CameraScreen>
                   const SizedBox(height: 32),
               ],
             ),
-            ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _circleButton({
     required VoidCallback onTap,
@@ -751,6 +841,80 @@ class _CameraScreenState extends State<CameraScreen>
           shape: BoxShape.circle,
         ),
         child: Icon(icon, color: Colors.white, size: size),
+      ),
+    );
+  }
+
+  Widget _buildCameraPermissionState() {
+    final l10n = context.l10n;
+    final primaryLabel = _cameraPermissionStatus.isBlocked
+        ? l10n.openSettings
+        : (_didRequestCameraPermission ? l10n.tryAgain : l10n.allowAccess);
+    final message = _cameraPermissionStatus.isBlocked
+        ? l10n.cameraDisabledMessage
+        : l10n.cameraScreenPermissionMessage;
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.16),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Iconsax.camera_copy,
+                    color: AppColors.primary,
+                    size: 34,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  l10n.cameraAccess,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.h5.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                VihiButton(
+                  text: primaryLabel,
+                  onPressed: () => _prepareCamera(promptUser: true),
+                ),
+                if (widget.showGalleryShortcut) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
+                    onPressed: _openGalleryShortcut,
+                    child: Text(
+                      l10n.useGallery,
+                      style: AppTypography.buttonMedium.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

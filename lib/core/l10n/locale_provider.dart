@@ -169,12 +169,20 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
         locale.languageCode,
       );
       // Fire and forget RPC sync to Backend
-      ref.read(profileRepositoryProvider).updateNotificationLocale(locale.languageCode);
+      ref
+          .read(profileRepositoryProvider)
+          .updateNotificationLocale(locale.languageCode);
     } catch (_) {}
   }
 
   void setLocaleByCode(String code) {
     setLocale(Locale(code));
+  }
+
+  void resetToDefault() {
+    state = const AsyncValue.data(
+      LocaleState(locale: Locale('en'), isLoading: false),
+    );
   }
 }
 

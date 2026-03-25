@@ -1456,6 +1456,240 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get update;
 
+  /// No description provided for @appUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'App update'**
+  String get appUpdate;
+
+  /// No description provided for @appStore.
+  ///
+  /// In en, this message translates to:
+  /// **'App Store'**
+  String get appStore;
+
+  /// No description provided for @playStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Store'**
+  String get playStore;
+
+  /// No description provided for @shorebird.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorebird'**
+  String get shorebird;
+
+  /// No description provided for @appUpdateInstalledVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version'**
+  String get appUpdateInstalledVersion;
+
+  /// No description provided for @appUpdateCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get appUpdateCheckAgain;
+
+  /// No description provided for @appUpdateCheckAgainCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again in {seconds}s'**
+  String appUpdateCheckAgainCountdown(int seconds);
+
+  /// No description provided for @appUpdateStatusNotChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get appUpdateStatusNotChecked;
+
+  /// No description provided for @appUpdateStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get appUpdateStatusUnsupported;
+
+  /// No description provided for @appUpdateStatusChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for updates...'**
+  String get appUpdateStatusChecking;
+
+  /// No description provided for @appUpdateStatusUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get appUpdateStatusUpToDate;
+
+  /// No description provided for @appUpdateStatusAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get appUpdateStatusAvailable;
+
+  /// No description provided for @appUpdateStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in progress'**
+  String get appUpdateStatusInProgress;
+
+  /// No description provided for @appUpdateStatusDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to finish'**
+  String get appUpdateStatusDownloaded;
+
+  /// No description provided for @appUpdateStatusOpenStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Play Store'**
+  String get appUpdateStatusOpenStore;
+
+  /// No description provided for @appUpdateStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check right now'**
+  String get appUpdateStatusError;
+
+  /// No description provided for @appUpdateDownloadUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get appUpdateDownloadUpdate;
+
+  /// No description provided for @appUpdateRestartToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to finish'**
+  String get appUpdateRestartToInstall;
+
+  /// No description provided for @appUpdateOpenPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Play Store'**
+  String get appUpdateOpenPlayStore;
+
+  /// No description provided for @appUpdateDownloadPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get appUpdateDownloadPatch;
+
+  /// No description provided for @appUpdateShorebirdOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch available'**
+  String get appUpdateShorebirdOutdated;
+
+  /// No description provided for @appUpdateShorebirdRestartRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get appUpdateShorebirdRestartRequired;
+
+  /// No description provided for @appUpdateShorebirdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable in this build'**
+  String get appUpdateShorebirdUnavailable;
+
+  /// No description provided for @appUpdateShorebirdBlockedByPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Store update takes priority'**
+  String get appUpdateShorebirdBlockedByPlayStore;
+
+  /// No description provided for @appUpdateIosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates come through the App Store'**
+  String get appUpdateIosTitle;
+
+  /// No description provided for @appUpdateIosPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Install new versions from the App Store on iPhone. If an already-downloaded update needs a restart, you can finish it here.'**
+  String get appUpdateIosPlaceholder;
+
+  /// No description provided for @appUpdateCheckingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking whether a newer version is available for your app.'**
+  String get appUpdateCheckingMessage;
+
+  /// No description provided for @appUpdateUpToDateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the latest available version of the app.'**
+  String get appUpdateUpToDateMessage;
+
+  /// No description provided for @appUpdateAvailableMessageSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version of the app is ready. Update now to keep everything current.'**
+  String get appUpdateAvailableMessageSimple;
+
+  /// No description provided for @appUpdateInProgressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your update is being prepared. Keep the app open until it finishes.'**
+  String get appUpdateInProgressMessage;
+
+  /// No description provided for @appUpdateReadyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The update has been downloaded. Restart the app to finish installing it.'**
+  String get appUpdateReadyMessage;
+
+  /// No description provided for @appUpdateOpenStoreMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the latest version from the Play Store.'**
+  String get appUpdateOpenStoreMessage;
+
+  /// No description provided for @appUpdateUnsupportedBuildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates aren\'t available in this build'**
+  String get appUpdateUnsupportedBuildTitle;
+
+  /// No description provided for @appUpdateUnsupportedBuildMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the Play Store version of the app on this device to receive updates here.'**
+  String get appUpdateUnsupportedBuildMessage;
+
+  /// No description provided for @appUpdateErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete the update check right now. Please try again in a moment.'**
+  String get appUpdateErrorMessage;
+
+  /// No description provided for @appUpdateCurrentPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Current patch: {number}'**
+  String appUpdateCurrentPatch(int number);
+
+  /// No description provided for @appUpdateNextPatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded patch: {number}'**
+  String appUpdateNextPatch(int number);
+
+  /// No description provided for @appUpdateAvailableVersionCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Available version code: {code}'**
+  String appUpdateAvailableVersionCode(int code);
+
+  /// No description provided for @appUpdateStalenessDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Available for {days} day(s)'**
+  String appUpdateStalenessDays(int days);
+
   /// No description provided for @shareWith.
   ///
   /// In en, this message translates to:
@@ -2024,7 +2258,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Submitted {time}'**
-  String bidDetailsSubmittedAt(Object time);
+  String bidDetailsSubmittedAt(String time);
 
   /// No description provided for @bidDetailsEmployer.
   ///
@@ -2805,6 +3039,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search jobs, people, or services...'**
   String get searchJobsPeopleOrServices;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @useCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Camera'**
+  String get useCamera;
+
+  /// No description provided for @useGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Gallery'**
+  String get useGallery;
+
+  /// No description provided for @photosTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photosTab;
+
+  /// No description provided for @albumsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get albumsTab;
+
+  /// No description provided for @permissionNotificationPrimerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to stay on top of messages, bids, and activity that matters to you.'**
+  String get permissionNotificationPrimerMessage;
+
+  /// No description provided for @permissionNotificationPrimerFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.'**
+  String get permissionNotificationPrimerFooter;
+
+  /// No description provided for @permissionMicrophonePrimerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access when you want to record voiceovers or capture video with sound.'**
+  String get permissionMicrophonePrimerMessage;
+
+  /// No description provided for @permissionMicrophonePrimerFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.'**
+  String get permissionMicrophonePrimerFooter;
+
+  /// No description provided for @permissionPhotosPrimerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access to browse images and videos from your library when you want to share or update content.'**
+  String get permissionPhotosPrimerMessage;
+
+  /// No description provided for @permissionCameraPrimerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.'**
+  String get permissionCameraPrimerMessage;
+
+  /// No description provided for @permissionLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Access'**
+  String get permissionLocationTitle;
+
+  /// No description provided for @permissionLocationPrimerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.'**
+  String get permissionLocationPrimerMessage;
+
+  /// No description provided for @permissionMicrophoneBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone Disabled'**
+  String get permissionMicrophoneBlockedTitle;
+
+  /// No description provided for @permissionMicrophoneBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is disabled. Please enable it in Settings to record audio.'**
+  String get permissionMicrophoneBlockedMessage;
+
+  /// No description provided for @permissionMicrophoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is required to record audio.'**
+  String get permissionMicrophoneRequired;
+
+  /// No description provided for @mediaPickerPermissionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access to browse images and videos from your library.'**
+  String get mediaPickerPermissionMessage;
+
+  /// No description provided for @mediaPickerPermissionBlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo access is turned off. Open Settings to continue browsing your library.'**
+  String get mediaPickerPermissionBlockedMessage;
+
+  /// No description provided for @mediaPickerNoAlbumsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No albums found.'**
+  String get mediaPickerNoAlbumsFound;
+
+  /// No description provided for @cameraScreenPermissionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access to capture photos and videos in Vihi.'**
+  String get cameraScreenPermissionMessage;
+
+  /// No description provided for @mediaPickerSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String mediaPickerSelectedCount(int count);
+
+  /// No description provided for @mediaPickerHdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HD'**
+  String get mediaPickerHdLabel;
+
+  /// No description provided for @cameraModeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'VIDEO'**
+  String get cameraModeVideo;
+
+  /// No description provided for @cameraModePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'PHOTO'**
+  String get cameraModePhoto;
+
+  /// No description provided for @createPostLocationPermissionRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is required to create posts and run AI analysis.'**
+  String get createPostLocationPermissionRequiredMessage;
+
+  /// No description provided for @createPostInProgressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait for the current post to finish.'**
+  String get createPostInProgressMessage;
+
+  /// No description provided for @createPostDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to\npost?'**
+  String get createPostDialogTitle;
+
+  /// No description provided for @createPostNormalOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal Post'**
+  String get createPostNormalOptionTitle;
+
+  /// No description provided for @createPostNormalOptionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a regular video'**
+  String get createPostNormalOptionSubtitle;
+
+  /// No description provided for @createPostJobOptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Post'**
+  String get createPostJobOptionTitle;
+
+  /// No description provided for @createPostJobOptionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the job video'**
+  String get createPostJobOptionSubtitle;
 }
 
 class _AppLocalizationsDelegate

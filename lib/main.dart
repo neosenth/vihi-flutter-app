@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import 'package:media_kit/media_kit.dart';
 import 'app.dart';
 import 'core/cache/app_media_cache_manager.dart';
 import 'core/cache/hls_proxy_cache.dart';
@@ -120,7 +119,6 @@ Future<void> _runReleaseValidationChecks({
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MediaKit.ensureInitialized();
   await HlsProxyCache.instance.ensureInitialized();
 
   // Load .env (optional; copy .env.example to .env and set SERVER_CLIENT_ID)

@@ -115,12 +115,19 @@ class AppAlertDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              spacing: AppSpacing.sm,
+              overflowAlignment: OverflowBarAlignment.end,
+              overflowSpacing: AppSpacing.sm,
               children: [
                 if (cancelLabel != null && onCancel != null) ...[
                   TextButton(
                     onPressed: onCancel,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, AppSpacing.buttonHeightSmall),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     child: Text(
                       cancelLabel!,
                       style: AppTypography.buttonMedium.copyWith(
@@ -129,29 +136,33 @@ class AppAlertDialog extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
                 ],
-                FilledButton(
-                  onPressed: onConfirm,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isDestructive
-                        ? AppColors.error
-                        : AppColors.primary,
-                    foregroundColor: AppColors.textOnPrimary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppSpacing.buttonRadius,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 0),
+                  child: FilledButton(
+                    onPressed: onConfirm,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, AppSpacing.buttonHeightSmall),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: isDestructive
+                          ? AppColors.error
+                          : AppColors.primary,
+                      foregroundColor: AppColors.textOnPrimary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.sm,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.buttonRadius,
+                        ),
                       ),
                     ),
-                  ),
-                  child: Text(
-                    confirmLabel,
-                    style: AppTypography.buttonMedium.copyWith(
-                      fontWeight: FontWeight.w600,
+                    child: Text(
+                      confirmLabel,
+                      style: AppTypography.buttonMedium.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

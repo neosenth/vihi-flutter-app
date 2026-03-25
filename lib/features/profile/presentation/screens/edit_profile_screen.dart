@@ -14,9 +14,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/services/permission_service.dart';
 import '../../../../core/util/safe_url.dart';
-import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/cache/api_cache_policy.dart';
@@ -94,15 +92,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _pickAndCropAvatar() async {
-    bool granted = false;
-    await PermissionService.requestPermission(
-      context,
-      kind: PermissionKind.cameraAndGallery,
-      onGranted: () => granted = true,
-      onDenied: () => granted = false,
-    );
-    if (!granted || !mounted) return;
-
     final pickerResult = await MediaPickerBottomSheet.show(
       context,
       config: MediaPickerConfig.avatar(),

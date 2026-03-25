@@ -3,17 +3,31 @@ import 'package:flutter/material.dart';
 import '../../../feed/domain/feed_video.dart';
 import '../controllers/video_player_pool.dart';
 
+bool shouldUseScrubberProgress({
+  required List<FeedVideo> videos,
+  required int currentIndex,
+  required String? activeOwnerId,
+  required String poolOwnerId,
+  required FeedVideo video,
+}) {
+  if (activeOwnerId != poolOwnerId) return false;
+  if (currentIndex < 0 || currentIndex >= videos.length) return false;
+  return videos[currentIndex].id == video.id;
+}
+
 /// TikTok-style bottom progress line. Synced with playback and scrubable (drag to seek).
 /// VTT/sprite preview has been intentionally removed.
 class VideoScrubber extends StatefulWidget {
   const VideoScrubber({
     super.key,
     required this.pool,
+    required this.poolOwnerId,
     required this.video,
     this.includeBottomSafeAreaPadding = true,
   });
 
   final VideoPlayerPool pool;
+  final String poolOwnerId;
   final FeedVideo video;
 
   /// When false, no bottom padding is added so the scrubber sticks to a bottom element.
@@ -29,6 +43,15 @@ class _VideoScrubberState extends State<VideoScrubber> {
   static const double _barHeightNormal = 3;
   static const double _barHeightScrubbing = 6;
   static const double _redDotRadius = 5;
+
+  @override
+  void didUpdateWidget(covariant VideoScrubber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.video.id != widget.video.id) {
+      _isScrubbing = false;
+      _scrubPosition = null;
+    }
+  }
 
   void _onDragStart(DragStartDetails details, double barWidth) {
     if (barWidth <= 0) return;
@@ -66,7 +89,7 @@ class _VideoScrubberState extends State<VideoScrubber> {
       _scrubPosition = null;
     });
     if (position != null) {
-      widget.pool.seekTo(position);
+      widget.pool.seekTo(position, ownerId: widget.poolOwnerId);
     }
   }
 
@@ -76,10 +99,19 @@ class _VideoScrubberState extends State<VideoScrubber> {
     final duration = widget.pool.currentDuration;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([position, duration]),
+      listenable: Listenable.merge([widget.pool, position, duration]),
       builder: (context, _) {
-        final pos = position.value;
-        final dur = duration.value;
+        final videos = widget.pool.videos;
+        final currentIndex = widget.pool.currentIndex;
+        final isActiveVideo = shouldUseScrubberProgress(
+          videos: videos,
+          currentIndex: currentIndex,
+          activeOwnerId: widget.pool.activeOwnerId,
+          poolOwnerId: widget.poolOwnerId,
+          video: widget.video,
+        );
+        final pos = isActiveVideo ? position.value : Duration.zero;
+        final dur = isActiveVideo ? duration.value : Duration.zero;
         final totalMs = dur.inMilliseconds;
         final effectivePos = _isScrubbing && _scrubPosition != null
             ? _scrubPosition!
@@ -103,6 +135,7 @@ class _VideoScrubberState extends State<VideoScrubber> {
               final barHeight = _isScrubbing
                   ? _barHeightScrubbing
                   : _barHeightNormal;
+              final showInactiveTrack = !isActiveVideo || totalMs <= 0;
 
               return GestureDetector(
                 onHorizontalDragStart: (d) => _onDragStart(d, barWidth),
@@ -115,23 +148,28 @@ class _VideoScrubberState extends State<VideoScrubber> {
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       height: barHeight,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: (progress * 1000).round().clamp(1, 1000),
-                            child: Container(color: Colors.white),
-                          ),
-                          Expanded(
-                            flex: ((1.0 - progress) * 1000).round().clamp(
-                              1,
-                              1000,
+                      child: showInactiveTrack
+                          ? Container(color: Colors.white24)
+                          : Row(
+                              children: [
+                                Expanded(
+                                  flex: (progress * 1000).round().clamp(
+                                    1,
+                                    1000,
+                                  ),
+                                  child: Container(color: Colors.white),
+                                ),
+                                Expanded(
+                                  flex: ((1.0 - progress) * 1000).round().clamp(
+                                    1,
+                                    1000,
+                                  ),
+                                  child: Container(color: Colors.white24),
+                                ),
+                              ],
                             ),
-                            child: Container(color: Colors.white24),
-                          ),
-                        ],
-                      ),
                     ),
-                    if (_isScrubbing && barWidth > 0)
+                    if (!showInactiveTrack && _isScrubbing && barWidth > 0)
                       Positioned(
                         left:
                             (progress * barWidth).clamp(

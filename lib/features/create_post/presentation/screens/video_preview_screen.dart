@@ -1,17 +1,24 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:video_player/video_player.dart';
 
 /// Full-screen preview of a single video file (e.g. exported post video).
 /// Route extra: [path] (String) or [filePath] (String).
 class VideoPreviewScreen extends StatefulWidget {
   final String filePath;
+  final Widget Function(VideoPlayerController controller)? videoBuilder;
+  final VideoPlayerController Function(File file)? controllerFactory;
 
-  const VideoPreviewScreen({super.key, required this.filePath});
+  const VideoPreviewScreen({
+    super.key,
+    required this.filePath,
+    this.videoBuilder,
+    this.controllerFactory,
+  });
 
   static String? pathFromExtra(Object? extra) {
     if (extra is String) return extra;
@@ -25,22 +32,28 @@ class VideoPreviewScreen extends StatefulWidget {
   State<VideoPreviewScreen> createState() => _VideoPreviewScreenState();
 }
 
+Future<VideoPlayerController> openCreatePostPreviewController(File file) async {
+  final controller = VideoPlayerController.file(
+    file,
+    videoPlayerOptions: VideoPlayerOptions(
+      mixWithOthers: true,
+      allowBackgroundPlayback: false,
+    ),
+  );
+  await controller.initialize();
+  await controller.setLooping(true);
+  await controller.play();
+  return controller;
+}
+
 class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
-  late final Player _player;
-  late final VideoController _videoController;
+  VideoPlayerController? _controller;
   bool _initialized = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _player = Player();
-    _videoController = VideoController(
-      _player,
-      configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: true,
-      ),
-    );
     _openAndPlay();
   }
 
@@ -56,8 +69,21 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       return;
     }
     try {
-      await _player.open(Media(path));
-      await _player.play();
+      final controller = widget.controllerFactory?.call(file);
+      final VideoPlayerController resolvedController;
+      if (controller != null) {
+        resolvedController = controller;
+        await resolvedController.initialize();
+        await resolvedController.setLooping(true);
+        await resolvedController.play();
+      } else {
+        resolvedController = await openCreatePostPreviewController(file);
+      }
+      _controller = resolvedController;
+      if (!mounted || _controller != resolvedController) {
+        await resolvedController.dispose();
+        return;
+      }
       if (mounted) setState(() => _initialized = true);
     } catch (e) {
       if (mounted) {
@@ -70,7 +96,12 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
 
   @override
   void dispose() {
-    _player.dispose();
+    final controller = _controller;
+    _controller = null;
+    if (controller != null) {
+      unawaited(controller.pause());
+      unawaited(controller.dispose());
+    }
     super.dispose();
   }
 
@@ -94,11 +125,16 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
             )
           else if (_initialized)
             Center(
-              child: Video(
-                controller: _videoController,
-                fit: BoxFit.contain,
-                fill: Colors.black,
-              ),
+              child: _controller != null && _controller!.value.isInitialized
+                  ? AspectRatio(
+                      aspectRatio: _controller!.value.aspectRatio > 0
+                          ? _controller!.value.aspectRatio
+                          : 1,
+                      child:
+                          widget.videoBuilder?.call(_controller!) ??
+                          VideoPlayer(_controller!),
+                    )
+                  : const SizedBox.shrink(),
             )
           else
             const Center(

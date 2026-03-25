@@ -3,26 +3,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../app.dart';
-import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
-import '../../../../shared/widgets/permission/permission_flow.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
+import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../domain/feed_video.dart';
+import '../../data/repositories/feed_repository.dart';
 import '../providers/feed_providers.dart';
+import '../providers/feed_resolution_utils.dart';
+import 'post_ready_video_overlay_screen.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../video_player/domain/feed_video_mappers.dart';
 import '../widgets/bids_icon_badge.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
@@ -35,32 +39,32 @@ class FeedScreen extends ConsumerStatefulWidget {
 }
 
 class _FeedScreenState extends ConsumerState<FeedScreen> {
+  static bool _notificationPrimerHandledThisSession = false;
+
   Timer? _notificationPromptTimer;
   bool _notificationPromptScheduled = false;
   bool _stuckLoadRetryScheduled = false;
-  Timer? _uploadHandoffTimer;
-  String? _pendingUploadVideoId;
-  String? _preservedUploadLocalPath;
+  bool _openingReadyOverlay = false;
+  static const int _readyVideoFetchAttempts = 5;
 
   @override
   void initState() {
     super.initState();
-    _scheduleNotificationPermissionPrompt();
   }
 
   void _scheduleNotificationPermissionPrompt() {
     if (_notificationPromptScheduled) return;
     _notificationPromptScheduled = true;
-    _notificationPromptTimer = Timer(const Duration(seconds: 4), () {
+    _notificationPromptTimer = Timer(const Duration(seconds: 2), () async {
       _notificationPromptTimer?.cancel();
       _notificationPromptTimer = null;
       if (!mounted) return;
+      _notificationPrimerHandledThisSession = true;
       final ctx = context;
-      PermissionService.requestPermission(
+      await PermissionService.requestPermission(
         ctx,
-        kind: PermissionKind.notification,
-        onGranted: () {},
-        onDenied: () {},
+        kind: AppPermissionKind.notification,
+        trigger: PermissionRequestTrigger.proactive,
       );
     });
   }
@@ -68,24 +72,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   @override
   void dispose() {
     _notificationPromptTimer?.cancel();
-    _uploadHandoffTimer?.cancel();
     super.dispose();
-  }
-
-  void _completeUploadHandoff(WidgetRef ref) {
-    final localPath = _preservedUploadLocalPath;
-    _uploadHandoffTimer?.cancel();
-    _uploadHandoffTimer = null;
-    _pendingUploadVideoId = null;
-    _preservedUploadLocalPath = null;
-    ref.read(videoPostProvider.notifier).reset();
-    if (localPath != null && localPath.isNotEmpty) {
-      unawaited(
-        ref
-            .read(createPostDraftProvider.notifier)
-            .cleanupPreservedUploadFile(localPath),
-      );
-    }
   }
 
   static const SystemUiOverlayStyle _feedOverlayStyle = SystemUiOverlayStyle(
@@ -95,6 +82,108 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     systemNavigationBarColor: Colors.black,
     systemNavigationBarIconBrightness: Brightness.light,
   );
+
+  bool _isFeedForegroundVisible(bool isFeedTabVisible) {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    final appVisible =
+        lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    return isFeedTabVisible && appVisible;
+  }
+
+  Future<FeedVideo?> _fetchReadyVideoFromNetwork(String videoId) async {
+    final feedRepository = ref.read(feedRepositoryProvider);
+    final creatorResolver = ref.read(feedCreatorResolverProvider);
+    final videoRepository = ref.read(videoRepositoryProvider);
+
+    for (var attempt = 0; attempt < _readyVideoFetchAttempts; attempt++) {
+      final result = await feedRepository.getFeedVideo(videoId);
+      if (result.isSuccess && result.data != null) {
+        final hydrated = await hydrateReadyFeedVideo(
+          feedProtoToDomain(result.data!.video),
+          resolveCreators: creatorResolver.resolve,
+          resolvePlayback: (id) async {
+            final playbackResult = await videoRepository.getPlaybackURLs(id);
+            if (!playbackResult.isSuccess || playbackResult.data == null) {
+              return FeedVideo(
+                id: id,
+                isResolved: true,
+                error: playbackResult.error ?? 'Failed to load video',
+              );
+            }
+            final playback = playbackResult.data!;
+            return FeedVideo(
+              id: id,
+              hlsUrl: playback.hlsUrl.isNotEmpty ? playback.hlsUrl : null,
+              playbackUrlSource: playback.hlsUrl.isNotEmpty
+                  ? 'resolver_fallback'
+                  : null,
+              thumbnailUrl: playback.thumbnailUrl.isNotEmpty
+                  ? playback.thumbnailUrl
+                  : null,
+              isResolved: true,
+            );
+          },
+        );
+        if (isNetworkReadyFeedVideo(hydrated)) {
+          return hydrated;
+        }
+        if (kDebugMode) {
+          debugPrint(
+            '[Feed] post-ready video not fully hydrated yet '
+            'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts',
+          );
+        }
+      } else if (kDebugMode) {
+        debugPrint(
+          '[Feed] getFeedVideo failed for post-ready video '
+          'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts '
+          'error=${result.error ?? "unknown"}',
+        );
+      }
+
+      if (attempt < _readyVideoFetchAttempts - 1) {
+        await Future.delayed(Duration(milliseconds: 250 * (attempt + 1)));
+      }
+    }
+
+    return null;
+  }
+
+  Future<void> _openReadyOverlayIfPossible({
+    required FeedMode mode,
+    required VideoPostState postState,
+  }) async {
+    if (_openingReadyOverlay) return;
+    final videoId = (postState.videoId ?? '').trim();
+    if (videoId.isEmpty) {
+      ref.read(videoPostProvider.notifier).reset();
+      return;
+    }
+
+    _openingReadyOverlay = true;
+    try {
+      final readyVideo = await _fetchReadyVideoFromNetwork(videoId);
+      if (readyVideo == null) {
+        unawaited(ref.read(feedFeedNotifierProvider(mode).notifier).refresh());
+        return;
+      }
+
+      await ref
+          .read(feedFeedNotifierProvider(mode).notifier)
+          .upsertVideo(readyVideo);
+
+      if (!mounted) return;
+      await context.push(
+        AppRoutes.postReadyOverlay,
+        extra: PostReadyVideoOverlayArgs(video: readyVideo),
+      );
+    } finally {
+      _openingReadyOverlay = false;
+      if (mounted) {
+        ref.read(videoPostProvider.notifier).reset();
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,45 +195,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
-
-    // Local-first upload playback: synthetic upload item uses local path first, then HLS when ready.
-    final uploadUrl =
-        uploadState.hlsUrl != null && uploadState.hlsUrl!.isNotEmpty
-        ? resolveHlsPlaybackUrl(uploadState.hlsUrl!)
-        : null;
-    final uploadLocalPath =
-        uploadState.localVideoPath != null &&
-            uploadState.localVideoPath!.isNotEmpty
-        ? uploadState.localVideoPath
-        : null;
-    final uploadVideoId =
-        uploadState.videoId != null && uploadState.videoId!.isNotEmpty
-        ? uploadState.videoId!
-        : 'upload';
-    final hasUploadCandidate = uploadUrl != null || uploadLocalPath != null;
-
-    final effectiveVideosAsync = hasUploadCandidate
-        ? AsyncValue.data([
-            FeedVideo(
-              id: uploadVideoId,
-              hlsUrl: uploadUrl,
-              localFilePath: uploadLocalPath,
-              isResolved: true,
-              username: authState?.username ?? 'You',
-            ),
-            ...(videosAsync.hasValue
-                ? videosAsync.value!.where((v) => v.id != uploadVideoId)
-                : const <FeedVideo>[]),
-          ])
-        : videosAsync;
-
-    if (_pendingUploadVideoId != null &&
+    final canPromptNotifications =
+        !_notificationPrimerHandledThisSession &&
+        !_notificationPromptScheduled &&
+        isFeedTabVisible &&
+        authState != null &&
         videosAsync.hasValue &&
-        videosAsync.value!.isNotEmpty &&
-        videosAsync.value!.first.id == _pendingUploadVideoId) {
+        (videosAsync.asData?.value.isNotEmpty ?? false);
+
+    if (canPromptNotifications) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _pendingUploadVideoId == null) return;
-        _completeUploadHandoff(ref);
+        if (!mounted ||
+            _notificationPrimerHandledThisSession ||
+            _notificationPromptScheduled) {
+          return;
+        }
+        _scheduleNotificationPermissionPrompt();
       });
     }
 
@@ -166,13 +232,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       final isNowDone = !next.isPostInProgress;
       if (wasInProgress && isNowDone) {
         if (next.isSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.postUploadedSuccess),
-              backgroundColor: Colors.green,
-            ),
-          );
-          if (next.jobCreateFailed && next.jobFailureMessage != null) {
+          if (isFeedTabVisible) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.postUploadedSuccess),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+          if (isFeedTabVisible &&
+              next.jobCreateFailed &&
+              next.jobFailureMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(next.jobFailureMessage!),
@@ -180,37 +250,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               ),
             );
           }
-          // Soft-clear draft immediately after upload finishes, but preserve local file
-          // so feed can play local-first before HLS handoff.
           unawaited(
             ref
                 .read(createPostDraftProvider.notifier)
-                .softClearAfterUploadSuccess(
-                  preserveLocalVideoPath: next.localVideoPath,
-                ),
+                .softClearAfterUploadSuccess(),
           );
-
-          final uploadedVideoId = (next.videoId ?? '').trim();
-          if (uploadedVideoId.isNotEmpty) {
-            _pendingUploadVideoId = uploadedVideoId;
-            _preservedUploadLocalPath = next.localVideoPath;
-            feedNotifier.refresh();
-            _uploadHandoffTimer?.cancel();
-            _uploadHandoffTimer = Timer(const Duration(seconds: 45), () {
-              if (!mounted || _pendingUploadVideoId == null) return;
-              _completeUploadHandoff(ref);
-            });
+          if (_isFeedForegroundVisible(isFeedTabVisible)) {
+            unawaited(_openReadyOverlayIfPossible(mode: mode, postState: next));
           } else {
-            _completeUploadHandoff(ref);
+            ref.read(videoPostProvider.notifier).reset();
           }
         } else if (next.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(next.error!), backgroundColor: Colors.red),
-          );
-          _uploadHandoffTimer?.cancel();
-          _uploadHandoffTimer = null;
-          _pendingUploadVideoId = null;
-          _preservedUploadLocalPath = null;
+          if (isFeedTabVisible) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(next.error!), backgroundColor: Colors.red),
+            );
+          }
           ref.read(videoPostProvider.notifier).reset();
         }
       }
@@ -223,7 +278,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         body: Stack(
           children: [
             FullScreenVideoPlayer(
-              videos: effectiveVideosAsync,
+              videos: videosAsync,
+              poolOwnerId: 'feed',
               initialIndex: 0,
               onLoadMore: feedNotifier.loadMore,
               onNotInterested: (video, {contentId, contentType, reason}) =>
@@ -236,10 +292,20 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   ),
               onReport: (context, video, reason, {details}) => ref
                   .read(videoInteractionCallbacksProvider)
-                  .onReportVideo(context, video.id, reason: reason, details: details),
+                  .onReportVideo(
+                    context,
+                    video.id,
+                    reason: reason,
+                    details: details,
+                  ),
               onReportComment: (context, commentId, reason, {details}) => ref
                   .read(videoInteractionCallbacksProvider)
-                  .onReportComment(context, commentId, reason: reason, details: details),
+                  .onReportComment(
+                    context,
+                    commentId,
+                    reason: reason,
+                    details: details,
+                  ),
               onRetry: () => feedNotifier.refresh(),
               onDelete: (video) async {
                 final result = await ref
@@ -268,10 +334,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 final result = await ref
                     .read(videoRepositoryProvider)
                     .getVideo(video.id);
-                if (result.isSuccess && result.data != null && context.mounted) {
+                if (result.isSuccess &&
+                    result.data != null &&
+                    context.mounted) {
                   context.push(
                     AppRoutes.newJobPost,
-                    extra: {'extra': result.data!.video, 'isTask': video.isJob},
+                    extra: PostDescriptionRouteArgs.editExisting(
+                      video: result.data!.video,
+                      flowKind: PostFlowKind.fromIsJob(video.isJob),
+                    ),
                   );
                 } else if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -285,10 +356,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               reusePool: ref.watch(globalVideoPlayerPoolProvider),
               resumeOnAppLifecycleResumed: true,
               isPoolOwnerVisible: isFeedTabVisible,
-              uploadHlsUrl: hasUploadCandidate ? null : uploadState.hlsUrl,
-              uploadLocalPath: hasUploadCandidate
-                  ? null
-                  : uploadState.localVideoPath,
             ),
             // Top Protection Gradient (Dynamic UI protection)
             Positioned(
@@ -350,8 +417,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       ),
     );
   }
-
-
 }
 
 class _UploadBanner extends StatelessWidget {

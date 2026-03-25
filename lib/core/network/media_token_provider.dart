@@ -30,6 +30,11 @@ class MediaTokenNotifier extends Notifier<String?> {
     state = token;
     MediaTokenAccessor.currentToken = token;
   }
+
+  void clear() {
+    state = null;
+    MediaTokenAccessor.currentToken = null;
+  }
 }
 
 final mediaTokenProvider = NotifierProvider<MediaTokenNotifier, String?>(

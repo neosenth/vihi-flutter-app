@@ -13,15 +13,16 @@ void main() {
     expect(resolveHlsPlaybackUrl('https://example.com/a.m3u8'), isNull);
   });
 
-  test('accepts production media host', () {
+  test('blocks allowlisted HLS until the proxy is ready', () {
     final out = resolveHlsPlaybackUrl('https://media.vihi.neosenth.com/a.m3u8');
-    expect(out, isNotNull);
+    expect(out, isNull);
   });
 
-  test('accepts development media host', () {
-    final out = resolveHlsPlaybackUrl(
-      'https://media.dev.vihi.neosenth.com/a.m3u8',
+  test('accepts loopback proxy URLs for manifest fetches', () {
+    final out = parseManifestFetchUri(
+      'http://127.0.0.1:8080/proxy?url=https%3A%2F%2Fmedia.vihi.neosenth.com%2Fa.m3u8',
     );
     expect(out, isNotNull);
+    expect(isProxyUri(out!), isTrue);
   });
 }

@@ -218,8 +218,8 @@ void _scheduleDelayedOpen(_PendingOpen p, Duration delay) {
     if (p.playerIndex < 0 || p.playerIndex >= _players.length) return;
     if (_playerToVideoId[p.playerIndex] != p.videoId ||
         _playerToPlaybackKey[p.playerIndex] != p.playbackKey) return;
-    final m = mediaForHlsPlayback(p.source);
-    _players[p.playerIndex].open(m).then((_) {
+    final source = buildPlaybackSource(p.source);
+    _players[p.playerIndex].open(source).then((_) {
       _failedOpenSlot = null;
       _playerToCompletedKey[p.playerIndex] = p.playbackKey;
     }).catchError((Object e) {

@@ -1,0 +1,38 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/features/video_player/domain/feed_video_mappers.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
+
+void main() {
+  test(
+    'feedProtoToDomain keeps unresolved videos eligible for playback hydration',
+    () {
+      final proto = feedv1.FeedVideo(
+        videoId: 'video-1',
+        creatorId: 'creator-1',
+        caption: 'Caption present',
+        thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
+      );
+
+      final video = feedProtoToDomain(proto);
+
+      expect(video.hlsUrl, isNull);
+      expect(video.playbackUrlSource, isNull);
+      expect(video.thumbnailUrl, isNotNull);
+      expect(video.isResolved, isFalse);
+    },
+  );
+
+  test('feedProtoToDomain tags inline HLS URLs as primary playback', () {
+    final proto = feedv1.FeedVideo(
+      videoId: 'video-inline',
+      creatorId: 'creator-inline',
+      hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
+    );
+
+    final video = feedProtoToDomain(proto);
+
+    expect(video.hlsUrl, isNotNull);
+    expect(video.playbackUrlSource, 'inline_hls');
+    expect(video.isResolved, isTrue);
+  });
+}

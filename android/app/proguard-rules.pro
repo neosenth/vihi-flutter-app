@@ -27,7 +27,7 @@
 -keep class androidx.credentials.** { *; }
 -keep class androidx.credentials.playservices.** { *; }
 
-# Keep MediaKit / ExoPlayer
+# Keep native video playback / ExoPlayer
 -keep class com.google.android.exoplayer2.** { *; }
 -dontwarn com.google.android.exoplayer2.**
 
@@ -54,4 +54,3 @@
 # ConnectRPC / Protobuf
 -keep class * extends com.google.protobuf.GeneratedMessageLite { *; }
 -keep class * extends com.google.protobuf.GeneratedMessageV3 { *; }
-

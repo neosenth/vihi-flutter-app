@@ -1,39 +1,29 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
-import '../storage/app_update_preferences.dart';
-import 'package:in_app_update/in_app_update.dart';
+import '../services/app_update_models.dart';
 
 import '../../app.dart';
-import '../services/app_update_service.dart';
 
-/// Bottom sheet shown when an update (Shorebird patch or Play Store flexible update)
-/// is downloaded and ready. Offers [Restart Now] or [Remind me in 5 min].
-Future<void> showRestartUpdateBottomSheet(
+Future<RestartPromptAction> showRestartUpdateBottomSheet(
   BuildContext context, {
-  required RestartType restartType,
+  required AppUpdateRestartType restartType,
 }) async {
-  final canShow = await AppUpdatePreferences.canShowPromptAgain(
-    AppUpdatePreferences.keyRestartPromptDismissedAt,
-  );
-  if (!canShow) return;
-
-  if (!context.mounted) return;
-  await showModalBottomSheet<void>(
+  if (!context.mounted) return RestartPromptAction.dismissed;
+  final result = await showModalBottomSheet<RestartPromptAction>(
     context: context,
     backgroundColor: Colors.transparent,
     isDismissible: true,
     enableDrag: true,
     builder: (ctx) => _RestartUpdateSheetContent(restartType: restartType),
   );
+  return result ?? RestartPromptAction.dismissed;
 }
 
 class _RestartUpdateSheetContent extends StatelessWidget {
   const _RestartUpdateSheetContent({required this.restartType});
 
-  final RestartType restartType;
+  final AppUpdateRestartType restartType;
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +60,9 @@ class _RestartUpdateSheetContent extends StatelessWidget {
             ),
             Text(
               l10n.updateReadyTitle,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -81,24 +71,14 @@ class _RestartUpdateSheetContent extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             ElevatedButton(
-              onPressed: () async {
-                Navigator.of(context).pop();
-                if (restartType == RestartType.shorebird) {
-                  exit(0);
-                } else {
-                  await InAppUpdate.completeFlexibleUpdate();
-                }
-              },
+              onPressed: () =>
+                  Navigator.of(context).pop(RestartPromptAction.restartNow),
               child: Text(l10n.restartNow),
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(
-              onPressed: () async {
-                await AppUpdatePreferences.setDismissedNow(
-                  AppUpdatePreferences.keyRestartPromptDismissedAt,
-                );
-                if (context.mounted) Navigator.of(context).pop();
-              },
+              onPressed: () =>
+                  Navigator.of(context).pop(RestartPromptAction.remindLater),
               child: Text(l10n.remindMeIn5Min),
             ),
           ],

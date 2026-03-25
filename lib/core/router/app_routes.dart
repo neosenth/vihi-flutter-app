@@ -36,6 +36,7 @@ class AppRoutes {
   static String jobDetailWith(String jobId) => '/job/$jobId';
   static const String blockedAccounts = '/blockedAccounts';
   static const String appLanguage = '/appLanguage';
+  static const String appUpdate = '/appUpdate';
   static const String notifications = '/notifications';
   static const String helpAndSupport = '/helpAndSupport';
   static const String location = '/location';
@@ -78,6 +79,7 @@ class AppRoutes {
   static const String exportAndAnalysisProgress = '/exportAndAnalysisProgress';
   static const String postLocationPicker = '/postLocationPicker';
   static const String newJobPost = '/newJobPost';
+  static const String postReadyOverlay = '/postReadyOverlay';
 
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
   static const String videoPreview = '/videoPreview';

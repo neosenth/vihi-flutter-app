@@ -4,6 +4,7 @@ import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Job ribbon shown below chat header when there are active jobs/bids.
 /// Supports multiple items with horizontal swipe.
@@ -43,58 +44,54 @@ class JobRibbon extends StatelessWidget {
       child: Row(
         children: [
           if (items.length > 1) ...[
-            GestureDetector(
+            VihiIconPressable(
               onTap: () {
                 final next = (effectiveIndex - 1).clamp(0, items.length - 1);
                 if (next != effectiveIndex) onIndexChanged?.call(next);
               },
+              width: 28,
+              height: 28,
+              tone: VihiPressableTone.inverse,
               child: Padding(
                 padding: const EdgeInsets.only(right: 4),
-                child: Icon(
-                  Icons.chevron_left,
-                  color: Colors.white,
-                  size: 24,
-                ),
+                child: Icon(Icons.chevron_left, color: Colors.white, size: 24),
               ),
             ),
           ],
-          Expanded(
-            child: _RibbonTile(item: item),
-          ),
+          Expanded(child: _RibbonTile(item: item)),
           if (items.length > 1) ...[
-            GestureDetector(
+            VihiIconPressable(
               onTap: () {
                 final next = (effectiveIndex + 1).clamp(0, items.length - 1);
                 if (next != effectiveIndex) onIndexChanged?.call(next);
               },
+              width: 28,
+              height: 28,
+              tone: VihiPressableTone.inverse,
               child: Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Icon(
-                  Icons.chevron_right,
-                  color: Colors.white,
-                  size: 24,
-                ),
+                child: Icon(Icons.chevron_right, color: Colors.white, size: 24),
               ),
             ),
           ],
           const SizedBox(width: AppSpacing.sm),
-          GestureDetector(
+          VihiPressable(
             onTap: () => onViewDetails(item),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                context.l10n.jobRibbonView,
-                style: TextStyle(
-                  color: _isJobInProgress
-                      ? const Color(0xFF00C853)
-                      : AppColors.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+            tone: VihiPressableTone.custom,
+            overlayBaseColor: _isJobInProgress
+                ? const Color(0xFF00C853)
+                : AppColors.primary,
+            borderRadius: BorderRadius.circular(20),
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Text(
+              context.l10n.jobRibbonView,
+              style: TextStyle(
+                color: _isJobInProgress
+                    ? const Color(0xFF00C853)
+                    : AppColors.primary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

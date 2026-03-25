@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/core/constants/app_colors.dart';
+import 'package:vihi/core/theme/app_theme.dart';
+
+void main() {
+  group('AppTheme ripple styling', () {
+    test('buttons and icon buttons share ripple overlay styling', () {
+      final theme = AppTheme.lightTheme;
+      final pressedOverlay = AppColors.primary.withValues(alpha: 0.14);
+      final hoverOverlay = AppColors.primary.withValues(alpha: 0.08);
+      final focusOverlay = AppColors.primary.withValues(alpha: 0.10);
+
+      expect(theme.splashFactory, InkRipple.splashFactory);
+      expect(theme.splashColor, pressedOverlay);
+      expect(theme.hoverColor, hoverOverlay);
+      expect(theme.focusColor, focusOverlay);
+
+      expect(
+        theme.elevatedButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        pressedOverlay,
+      );
+      expect(
+        theme.outlinedButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        pressedOverlay,
+      );
+      expect(
+        theme.textButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        pressedOverlay,
+      );
+      expect(
+        theme.filledButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        pressedOverlay,
+      );
+      expect(
+        theme.iconButtonTheme.style?.overlayColor?.resolve({
+          WidgetState.pressed,
+        }),
+        pressedOverlay,
+      );
+    });
+
+    test('overlay helper resolves hover, focus, and pressed states', () {
+      expect(
+        AppTheme.resolveOverlayColor({
+          WidgetState.hovered,
+        }, baseColor: Colors.white),
+        Colors.white.withValues(alpha: 0.08),
+      );
+      expect(
+        AppTheme.resolveOverlayColor({
+          WidgetState.focused,
+        }, baseColor: Colors.white),
+        Colors.white.withValues(alpha: 0.10),
+      );
+      expect(
+        AppTheme.resolveOverlayColor({
+          WidgetState.pressed,
+        }, baseColor: Colors.white),
+        Colors.white.withValues(alpha: 0.14),
+      );
+    });
+  });
+}

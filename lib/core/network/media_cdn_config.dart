@@ -1,6 +1,7 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 const Set<String> _defaultAllowedMediaCdnHosts = {
+  'media.vihi.neosenth.com',
   'media.prod.vihi.neosenth.com',
   'media.dev.vihi.neosenth.com',
 };
@@ -23,9 +24,7 @@ String _readConfigValue(String key) {
 Set<String> _parseCsvSet(String raw, {bool lowercase = true}) {
   final out = <String>{};
   for (final token in raw.split(',')) {
-    final value = lowercase
-        ? token.trim().toLowerCase()
-        : token.trim();
+    final value = lowercase ? token.trim().toLowerCase() : token.trim();
     if (value.isNotEmpty) {
       out.add(value);
     }

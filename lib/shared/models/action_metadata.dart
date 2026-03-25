@@ -1,10 +1,11 @@
-import 'dart:convert';
+import 'smart_message_payload.dart';
 
 enum ActionUiState { none, pending, accepted, denied, completed }
 
 class ActionMetadata {
   const ActionMetadata({
     required this.state,
+    required this.clientActions,
     required this.availableActions,
     required this.primaryActionId,
     required this.secondaryActionId,
@@ -13,6 +14,7 @@ class ActionMetadata {
   });
 
   final ActionUiState state;
+  final List<SmartClientAction> clientActions;
   final List<String> availableActions;
   final String primaryActionId;
   final String secondaryActionId;
@@ -20,27 +22,24 @@ class ActionMetadata {
   final String secondaryActionLabel;
 
   factory ActionMetadata.fromMap(Map<String, dynamic>? source) {
-    final data = source ?? const <String, dynamic>{};
-    final state = _parseState(data['action_state']?.toString() ?? '');
-
-    final primaryActionId = _normalizeActionId(
-      data['primary_action_id']?.toString() ?? '',
-    );
-    final secondaryActionId = _normalizeActionId(
-      data['secondary_action_id']?.toString() ?? '',
-    );
-
-    final availableActions = _parseAvailableActions(data['available_actions']);
+    final payload = SmartMessagePayloadV1.fromMap(source);
+    final clientActions = payload.clientActions;
+    final availableActions = clientActions
+        .map((item) => item.key)
+        .toList(growable: false);
 
     return ActionMetadata(
-      state: state,
+      state: _parseState(payload.interactionState),
+      clientActions: clientActions,
       availableActions: availableActions,
-      primaryActionId: primaryActionId,
-      secondaryActionId: secondaryActionId,
-      primaryActionLabel: (data['primary_action_label']?.toString() ?? '')
-          .trim(),
-      secondaryActionLabel: (data['secondary_action_label']?.toString() ?? '')
-          .trim(),
+      primaryActionId: clientActions.isNotEmpty ? clientActions.first.key : '',
+      secondaryActionId: clientActions.length > 1 ? clientActions[1].key : '',
+      primaryActionLabel: clientActions.isNotEmpty
+          ? clientActions.first.label
+          : '',
+      secondaryActionLabel: clientActions.length > 1
+          ? clientActions[1].label
+          : '',
     );
   }
 
@@ -56,63 +55,15 @@ ActionUiState _parseState(String raw) {
       return ActionUiState.pending;
     case 'accepted':
       return ActionUiState.accepted;
-    case 'denied':
-      return ActionUiState.denied;
     case 'completed':
+    case 'expired':
+    case 'superseded':
       return ActionUiState.completed;
+    case 'denied':
+    case 'declined':
+    case 'cancelled':
+      return ActionUiState.denied;
     default:
       return ActionUiState.none;
   }
-}
-
-String _normalizeActionId(String raw) => raw.trim().toUpperCase();
-
-List<String> _parseAvailableActions(dynamic raw) {
-  if (raw == null) return const <String>[];
-  if (raw is List) {
-    return raw
-        .map((item) => _normalizeActionId(item.toString()))
-        .where((item) => item.isNotEmpty)
-        .toList(growable: false);
-  }
-
-  final text = raw.toString().trim();
-  if (text.isEmpty) return const <String>[];
-
-  if (text.startsWith('[')) {
-    try {
-      final decoded = jsonDecode(text);
-      if (decoded is List) {
-        return decoded
-            .map((item) => _normalizeActionId(item.toString()))
-            .where((item) => item.isNotEmpty)
-            .toList(growable: false);
-      }
-    } catch (_) {
-      // Fall back to CSV parsing below.
-    }
-  }
-
-  return text
-      .replaceAll('[', '')
-      .replaceAll(']', '')
-      .split(',')
-      .map(_normalizeActionId)
-      .where((item) => item.isNotEmpty)
-      .toList(growable: false);
-}
-
-Map<String, dynamic> parseSmartMessagePayload(String payload) {
-  final raw = payload.trim();
-  if (raw.isEmpty) return const <String, dynamic>{};
-  try {
-    final decoded = jsonDecode(raw);
-    if (decoded is Map<String, dynamic>) return decoded;
-    if (decoded is Map) {
-      return decoded.map((k, v) => MapEntry(k.toString(), v));
-    }
-  } catch (_) {
-    return const <String, dynamic>{};
-  }
-  return const <String, dynamic>{};
 }

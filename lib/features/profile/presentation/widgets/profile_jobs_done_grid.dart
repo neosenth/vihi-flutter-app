@@ -86,20 +86,25 @@ class ProfileJobsDoneGrid extends ConsumerWidget {
               video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
                   ? video.thumbnailUrl
                   : null;
-          if (video.videoId.isNotEmpty) {
-            unawaited(
-              ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds(
-                    [video.videoId],
-                    max: 1,
-                  ),
-            );
-          }
           return ProfileVideosGrid.buildVideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
             viewCountLabel: ProfileVideosGrid.formatViewCount(viewCount),
             onTap: () {
+              if (video.hasHlsUrl() && video.hlsUrl.isNotEmpty) {
+                unawaited(
+                  ref
+                      .read(videoPlaybackPreloadServiceProvider)
+                      .preloadResolvedUrls([video.hlsUrl], max: 1),
+                );
+              } else if (video.videoId.isNotEmpty) {
+                unawaited(
+                  ref
+                      .read(videoPlaybackPreloadServiceProvider)
+                      .preloadByVideoIds([video.videoId], max: 1),
+                );
+              }
               context.push(
                 AppRoutes.jobsDoneVideosWith(userId),
                 extra: {'initialIndex': index, 'username': username},

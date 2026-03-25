@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/feed_providers.dart';
 
 /// Inbox icon with unread badge (1–99+) on top-right.
@@ -17,49 +18,40 @@ class InboxIconBadge extends ConsumerWidget {
     final display = unread > 99
         ? '99+'
         : (unread > 0 ? unread.toString() : null);
-    return GestureDetector(
+    return VihiIconPressable(
       onTap: () => context.push(AppRoutes.inbox),
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        height: 44,
-        width: 44,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            const Center(
-              child: Icon(Iconsax.send_2_copy, color: Colors.white, size: 28),
-            ),
-            if (display != null)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 18,
-                    minHeight: 18,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(9),
-                    // border: Border.all(color: Colors.black87, width: 1),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    display,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+      size: 44,
+      tone: VihiPressableTone.inverse,
+      expandChild: true,
+      child: Stack(
+        children: [
+          const Align(
+            alignment: Alignment.center,
+            child: Icon(Iconsax.send_2_copy, color: Colors.white, size: 28),
+          ),
+          if (display != null)
+            Positioned(
+              top: 4,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  display,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

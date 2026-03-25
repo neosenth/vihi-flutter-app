@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class LocationMessageBubble extends StatelessWidget {
@@ -31,21 +32,23 @@ class LocationMessageBubble extends StatelessWidget {
         (thumb.startsWith('http://') || thumb.startsWith('https://'));
     final bool isFile = thumb != null && !isUrl && File(thumb).existsSync();
 
-    return GestureDetector(
+    return VihiPressable(
       onTap: onTap,
-      child: Container(
+      borderRadius: BorderRadius.circular(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      overlayAboveChild: true,
+      child: SizedBox(
         width: 250,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -65,8 +68,7 @@ class LocationMessageBubble extends StatelessWidget {
                     VihiImage(
                       url: thumb,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) =>
-                          Container(color: AppColors.border),
+                      placeholder: (_, _) => Container(color: AppColors.border),
                       errorWidget: (_, _, _) =>
                           Container(color: AppColors.border),
                     )

@@ -731,6 +731,145 @@ class AppLocalizationsTa extends AppLocalizations {
   String get update => 'புதுப்பிக்கவும்';
 
   @override
+  String get appUpdate => 'ஆப் புதுப்பிப்பு';
+
+  @override
+  String get appStore => 'ஆப் ஸ்டோர்';
+
+  @override
+  String get playStore => 'பிளே ஸ்டோர்';
+
+  @override
+  String get shorebird => 'ஷோர்பேர்ட்';
+
+  @override
+  String get appUpdateInstalledVersion => 'தற்போதைய பதிப்பு';
+
+  @override
+  String get appUpdateCheckAgain => 'மீண்டும் சரிபார்க்கவும்';
+
+  @override
+  String appUpdateCheckAgainCountdown(int seconds) {
+    return '$seconds விநாடிகளில் மீண்டும் சரிபார்க்கவும்';
+  }
+
+  @override
+  String get appUpdateStatusNotChecked => 'இன்னும் சரிபார்க்கப்படவில்லை';
+
+  @override
+  String get appUpdateStatusUnsupported => 'கிடைக்கவில்லை';
+
+  @override
+  String get appUpdateStatusChecking =>
+      'புதுப்பிப்புகள் சரிபார்க்கப்படுகின்றன...';
+
+  @override
+  String get appUpdateStatusUpToDate => 'சமீபத்திய பதிப்பில் உள்ளது';
+
+  @override
+  String get appUpdateStatusAvailable => 'புதுப்பிப்பு கிடைக்கிறது';
+
+  @override
+  String get appUpdateStatusInProgress => 'புதுப்பிப்பு நடைபெற்று வருகிறது';
+
+  @override
+  String get appUpdateStatusDownloaded => 'முடிக்க தயாராக உள்ளது';
+
+  @override
+  String get appUpdateStatusOpenStore => 'பிளே ஸ்டோரில் திறக்கவும்';
+
+  @override
+  String get appUpdateStatusError => 'இப்போது சரிபார்க்க முடியவில்லை';
+
+  @override
+  String get appUpdateDownloadUpdate => 'இப்போதே புதுப்பிக்கவும்';
+
+  @override
+  String get appUpdateRestartToInstall => 'முடிக்க மீண்டும் தொடங்கவும்';
+
+  @override
+  String get appUpdateOpenPlayStore => 'பிளே ஸ்டோர் திறக்கவும்';
+
+  @override
+  String get appUpdateDownloadPatch => 'இப்போதே புதுப்பிக்கவும்';
+
+  @override
+  String get appUpdateShorebirdOutdated => 'பேச் கிடைக்கிறது';
+
+  @override
+  String get appUpdateShorebirdRestartRequired => 'மீண்டும் தொடங்க வேண்டும்';
+
+  @override
+  String get appUpdateShorebirdUnavailable => 'இந்த பில்டில் கிடைக்கவில்லை';
+
+  @override
+  String get appUpdateShorebirdBlockedByPlayStore =>
+      'பிளே ஸ்டோர் புதுப்பிப்புக்கு முன்னுரிமை';
+
+  @override
+  String get appUpdateIosTitle => 'புதுப்பிப்புகள் ஆப் ஸ்டோர் மூலம் கிடைக்கும்';
+
+  @override
+  String get appUpdateIosPlaceholder =>
+      'iPhone-ல் புதிய பதிப்புகளை நிறுவ ஆப் ஸ்டோரைக் பயன்படுத்தவும். ஏற்கனவே பதிவிறக்கம் செய்யப்பட்ட புதுப்பிப்பை முடிக்க மீண்டும் தொடங்க வேண்டுமெனில், அதை இங்கிருந்து செய்யலாம்.';
+
+  @override
+  String get appUpdateCheckingMessage =>
+      'உங்கள் ஆப்பிற்கு புதிய பதிப்பு கிடைக்கிறதா என்பதை நாங்கள் சரிபார்க்கிறோம்.';
+
+  @override
+  String get appUpdateUpToDateMessage =>
+      'உங்களிடம் ஏற்கனவே ஆப்பின் சமீபத்திய கிடைக்கக்கூடிய பதிப்பு உள்ளது.';
+
+  @override
+  String get appUpdateAvailableMessageSimple =>
+      'ஆப்பின் புதிய பதிப்பு தயாராக உள்ளது. அனைத்தும் புதுப்பித்த நிலையில் இருக்க இப்போதே புதுப்பிக்கவும்.';
+
+  @override
+  String get appUpdateInProgressMessage =>
+      'உங்கள் புதுப்பிப்பு தயாராகிக் கொண்டிருக்கிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.';
+
+  @override
+  String get appUpdateReadyMessage =>
+      'புதுப்பிப்பு பதிவிறக்கம் செய்யப்பட்டுள்ளது. நிறுவலை முடிக்க ஆப்பை மீண்டும் தொடங்கவும்.';
+
+  @override
+  String get appUpdateOpenStoreMessage =>
+      'பிளே ஸ்டோரிலிருந்து ஆப்பின் சமீபத்திய பதிப்பைப் பெறுங்கள்.';
+
+  @override
+  String get appUpdateUnsupportedBuildTitle =>
+      'இந்த பில்டில் புதுப்பிப்புகள் கிடைக்கவில்லை';
+
+  @override
+  String get appUpdateUnsupportedBuildMessage =>
+      'இங்கே புதுப்பிப்புகளைப் பெற இந்த சாதனத்தில் ஆப்பின் பிளே ஸ்டோர் பதிப்பை நிறுவவும்.';
+
+  @override
+  String get appUpdateErrorMessage =>
+      'இப்போது புதுப்பிப்பு சரிபார்ப்பை முடிக்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String appUpdateCurrentPatch(int number) {
+    return 'தற்போதைய பேச்: $number';
+  }
+
+  @override
+  String appUpdateNextPatch(int number) {
+    return 'பதிவிறக்கம் செய்யப்பட்ட பேச்: $number';
+  }
+
+  @override
+  String appUpdateAvailableVersionCode(int code) {
+    return 'கிடைக்கக்கூடிய பதிப்பு குறியீடு: $code';
+  }
+
+  @override
+  String appUpdateStalenessDays(int days) {
+    return '$days நாளாக கிடைக்கிறது';
+  }
+
+  @override
   String get shareWith => 'பகிர்';
 
   @override
@@ -1026,7 +1165,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get bidDetailsJobDescription => 'பணி விளக்கம்';
 
   @override
-  String bidDetailsSubmittedAt(Object time) {
+  String bidDetailsSubmittedAt(String time) {
     return '$time முன்பு சமர்ப்பிக்கப்பட்டது';
   }
 
@@ -1480,4 +1619,113 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get searchJobsPeopleOrServices =>
       'வேலைகள், நபர்கள் அல்லது சேவைகளைத் தேடுங்கள்...';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get useCamera => 'Use Camera';
+
+  @override
+  String get useGallery => 'Use Gallery';
+
+  @override
+  String get photosTab => 'Photos';
+
+  @override
+  String get albumsTab => 'Albums';
+
+  @override
+  String get permissionNotificationPrimerMessage =>
+      'Turn on notifications to stay on top of messages, bids, and activity that matters to you.';
+
+  @override
+  String get permissionNotificationPrimerFooter =>
+      'PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.';
+
+  @override
+  String get permissionMicrophonePrimerMessage =>
+      'Allow microphone access when you want to record voiceovers or capture video with sound.';
+
+  @override
+  String get permissionMicrophonePrimerFooter =>
+      'PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.';
+
+  @override
+  String get permissionPhotosPrimerMessage =>
+      'Allow photo access to browse images and videos from your library when you want to share or update content.';
+
+  @override
+  String get permissionCameraPrimerMessage =>
+      'Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.';
+
+  @override
+  String get permissionLocationTitle => 'Location Access';
+
+  @override
+  String get permissionLocationPrimerMessage =>
+      'Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.';
+
+  @override
+  String get permissionMicrophoneBlockedTitle => 'Microphone Disabled';
+
+  @override
+  String get permissionMicrophoneBlockedMessage =>
+      'Microphone access is disabled. Please enable it in Settings to record audio.';
+
+  @override
+  String get permissionMicrophoneRequired =>
+      'Microphone access is required to record audio.';
+
+  @override
+  String get mediaPickerPermissionMessage =>
+      'Allow photo access to browse images and videos from your library.';
+
+  @override
+  String get mediaPickerPermissionBlockedMessage =>
+      'Photo access is turned off. Open Settings to continue browsing your library.';
+
+  @override
+  String get mediaPickerNoAlbumsFound => 'No albums found.';
+
+  @override
+  String get cameraScreenPermissionMessage =>
+      'Allow camera access to capture photos and videos in Vihi.';
+
+  @override
+  String mediaPickerSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get mediaPickerHdLabel => 'HD';
+
+  @override
+  String get cameraModeVideo => 'VIDEO';
+
+  @override
+  String get cameraModePhoto => 'PHOTO';
+
+  @override
+  String get createPostLocationPermissionRequiredMessage =>
+      'Location access is required to create posts and run AI analysis.';
+
+  @override
+  String get createPostInProgressMessage =>
+      'Please wait for the current post to finish.';
+
+  @override
+  String get createPostDialogTitle => 'What would you like to\npost?';
+
+  @override
+  String get createPostNormalOptionTitle => 'Normal Post';
+
+  @override
+  String get createPostNormalOptionSubtitle => 'Share a regular video';
+
+  @override
+  String get createPostJobOptionTitle => 'Job Post';
+
+  @override
+  String get createPostJobOptionSubtitle => 'Share the job video';
 }

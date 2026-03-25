@@ -174,7 +174,10 @@ class AuthRepository {
     }
   }
 
-  /// Logout: unregister push device, then user-service logout, then clear storage.
+  /// Best-effort remote logout: unregister push device and revoke refresh token.
+  ///
+  /// Local storage and app state teardown are handled by the session teardown
+  /// coordinator so both manual logout and forced logout use the same cleanup.
   Future<AuthResult<bool>> logout() async {
     try {
       final deviceId = await _storage.getNotificationDeviceId();
@@ -197,19 +200,24 @@ class AuthRepository {
         }
       }
       final refreshToken = await _storage.getRefreshToken();
-      if (refreshToken != null) {
+      if (refreshToken != null && refreshToken.isNotEmpty) {
         await _userService.logout(LogoutRequest(refreshToken: refreshToken));
       }
-      await _storage.clearAll();
       return AuthResult.success(true);
+    } on ConnectException catch (e, st) {
+      await TelemetryService.instance.recordNonFatal(
+        e,
+        st,
+        reason: 'remote logout failed',
+      );
+      return AuthResult.failure(e.message);
     } catch (e, st) {
       await TelemetryService.instance.recordNonFatal(
         e,
         st,
-        reason: 'logout flow fallback clearAll',
+        reason: 'remote logout failed',
       );
-      await _storage.clearAll();
-      return AuthResult.success(true);
+      return AuthResult.failure(_extractErrorMessage(e));
     }
   }
 

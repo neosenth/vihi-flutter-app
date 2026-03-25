@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../app.dart';
 
-
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
@@ -44,6 +43,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   const FullScreenVideoPlayer({
     super.key,
     required this.videos,
+    required this.poolOwnerId,
     this.initialIndex = 0,
     this.onLoadMore,
     this.onLike,
@@ -79,6 +79,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   });
 
   final AsyncValue<List<FeedVideo>> videos;
+  final String poolOwnerId;
   final int initialIndex;
   final VoidCallback? onLoadMore;
   final void Function(FeedVideo video)? onLike;
@@ -195,10 +196,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   bool _ownsPool = false;
   int _currentPageIndex = 0;
   int _lastPreloadedIndex = -1;
+  List<FeedVideo> _latestVideos = const [];
+  bool _syncScheduled = false;
+  List<FeedVideo>? _pendingSyncVideos;
+  int _pendingSyncIndex = 0;
+  bool _pendingSyncVisible = false;
+  bool? _lastEffectiveVisibility;
+  String? _lastPoolOwnerId;
   bool _didApplySurfaceOpenStart = false;
-  /// Incremented on app resume to force Video widget recreation (workaround for
-  /// media_kit_video #1124: ValueNotifier used after disposed on background/resume).
-  int _videoResumeKey = 0;
   static const int _loadMoreThreshold = 4;
 
   @override
@@ -223,24 +228,40 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) {
-      _videoResumeKey++;
-      setState(() {});
-    }
     _lifecycleCoordinator.onAppLifecycleChanged(
       state: state,
       pool: _pool,
+      ownerId: widget.poolOwnerId,
       resumeOnForeground: widget.resumeOnAppLifecycleResumed,
-      isOwnerVisible:
-          widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!,
+      isOwnerVisible: _isSurfaceVisible(),
       isCommentSheetOpen: isVideoCommentSheetOpen,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant FullScreenVideoPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.poolOwnerId != widget.poolOwnerId) {
+      _pool.releaseOwner(oldWidget.poolOwnerId);
+      _lastPoolOwnerId = null;
+      _didApplySurfaceOpenStart = false;
+    }
+    if (oldWidget.initialIndex != widget.initialIndex &&
+        !_pageController.hasClients) {
+      _currentPageIndex = widget.initialIndex.clamp(0, 999999);
+    }
+    _schedulePoolSync(
+      videos: _latestVideos,
+      currentIndex: _currentPageIndex,
+      isVisible: _isSurfaceVisible(),
     );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _pool.pauseAll();
+    _pool.pauseAll(ownerId: widget.poolOwnerId);
+    _pool.releaseOwner(widget.poolOwnerId);
     _pageController.dispose();
     if (_ownsPool) {
       final pool = _pool;
@@ -257,10 +278,97 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final index = page.round().clamp(0, videos.length - 1);
     if (index != _currentPageIndex && mounted) {
       setState(() => _currentPageIndex = index);
-      _pool.setCurrentIndex(index);
+      _schedulePoolSync(
+        videos: videos,
+        currentIndex: index,
+        isVisible: _isSurfaceVisible(),
+      );
       if (widget.onLoadMore != null &&
           index >= videos.length - _loadMoreThreshold) {
         widget.onLoadMore!();
+      }
+    }
+  }
+
+  bool _isSurfaceVisible() {
+    final ownerVisible = widget.isPoolOwnerVisible ?? true;
+    final route = ModalRoute.of(context);
+    final routeVisible = route?.isCurrent ?? true;
+    return ownerVisible && routeVisible;
+  }
+
+  void _schedulePoolSync({
+    required List<FeedVideo>? videos,
+    required int currentIndex,
+    required bool isVisible,
+  }) {
+    _pendingSyncVideos = videos;
+    _pendingSyncIndex = currentIndex;
+    _pendingSyncVisible = isVisible;
+    if (_syncScheduled) return;
+    _syncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncScheduled = false;
+      if (!mounted) return;
+      final visible = _pendingSyncVisible;
+      final syncVideos = _pendingSyncVideos;
+      final syncIndex = _pendingSyncIndex;
+      _pendingSyncVideos = null;
+      _syncPoolPlayback(
+        videos: syncVideos,
+        currentIndex: syncIndex,
+        isVisible: visible,
+      );
+    });
+  }
+
+  void _syncPoolPlayback({
+    required List<FeedVideo>? videos,
+    required int currentIndex,
+    required bool isVisible,
+  }) {
+    if (_lastPoolOwnerId != widget.poolOwnerId) {
+      if (_lastPoolOwnerId != null) {
+        _pool.releaseOwner(_lastPoolOwnerId!);
+      }
+      _lastPoolOwnerId = widget.poolOwnerId;
+      _didApplySurfaceOpenStart = false;
+    }
+
+    final wasVisible = _lastEffectiveVisibility;
+    _lastEffectiveVisibility = isVisible;
+
+    if (!isVisible) {
+      _pool.suspendOwner(widget.poolOwnerId);
+      return;
+    }
+
+    final ownerAcquired = _pool.acquireOwner(widget.poolOwnerId);
+    final becameVisible = wasVisible != true || ownerAcquired;
+    if (videos != null) {
+      final clampedIndex = currentIndex.clamp(
+        0,
+        videos.isEmpty ? 0 : videos.length - 1,
+      );
+      _pool.assign(videos, clampedIndex, ownerId: widget.poolOwnerId);
+      if (videos.isNotEmpty) {
+        ref
+            .read(videoPlaybackPreloadServiceProvider)
+            .preloadAhead(videos, clampedIndex, count: 4);
+      }
+      if (videos.isEmpty) {
+        _lastPreloadedIndex = -1;
+      } else {
+        _lastPreloadedIndex = clampedIndex;
+      }
+      if (widget.startFromBeginningOnSurfaceOpen &&
+          !_didApplySurfaceOpenStart &&
+          videos.isNotEmpty &&
+          becameVisible) {
+        _didApplySurfaceOpenStart = true;
+        _pool.seekTo(Duration.zero, ownerId: widget.poolOwnerId).then((_) {
+          _pool.playCurrent(ownerId: widget.poolOwnerId);
+        });
       }
     }
   }
@@ -343,14 +451,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
               amount: amount,
             )
           : null,
-  onReportComment: (onReportComment ?? widget.onReportComment) != null
-      ? (cid, reason, {String? details}) => (onReportComment ?? widget.onReportComment)!(
-          context,
-          cid,
-          reason,
-          details: details,
-        )
-      : null,
+      onReportComment: (onReportComment ?? widget.onReportComment) != null
+          ? (cid, reason, {String? details}) =>
+                (onReportComment ?? widget.onReportComment)!(
+                  context,
+                  cid,
+                  reason,
+                  details: details,
+                )
+          : null,
       onLikeComment: (onLikeComment ?? widget.onLikeComment) != null
           ? (c) async => (onLikeComment ?? widget.onLikeComment)!(c)
           : null,
@@ -376,6 +485,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   Widget _buildPageView(BuildContext context, List<FeedVideo> videos) {
+    final previousVideos = _latestVideos;
+    _latestVideos = videos;
     final itemCount = videos.isEmpty ? 1 : videos.length;
     final clampedIndex = _currentPageIndex.clamp(
       0,
@@ -385,36 +496,24 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           setState(() => _currentPageIndex = clampedIndex);
-          _pool.setCurrentIndex(clampedIndex);
+          _pool.setCurrentIndex(clampedIndex, ownerId: widget.poolOwnerId);
           if (_pageController.hasClients) {
             _pageController.jumpToPage(clampedIndex);
           }
         }
       });
     }
-    if (videos.isNotEmpty &&
-        (widget.isPoolOwnerVisible == null || widget.isPoolOwnerVisible!)) {
-      _pool.assign(videos, clampedIndex);
-      // Cache-preload beyond the pool window (fires on index change only).
-      if (clampedIndex != _lastPreloadedIndex) {
-        _lastPreloadedIndex = clampedIndex;
-        ref.read(videoPlaybackPreloadServiceProvider).preloadAhead(
-          videos,
-          clampedIndex,
-          poolHalfWindow: 2,
-          count: 4,
-        );
-      }
-      if (widget.startFromBeginningOnSurfaceOpen &&
-          !_didApplySurfaceOpenStart) {
-        _didApplySurfaceOpenStart = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          _pool.seekTo(Duration.zero).then((_) {
-            _pool.playCurrent();
-          });
-        });
-      }
+    final isVisible = _isSurfaceVisible();
+    final shouldSync =
+        _lastEffectiveVisibility != isVisible ||
+        clampedIndex != _lastPreloadedIndex ||
+        !_listMatches(previousVideos, videos);
+    if (shouldSync) {
+      _schedulePoolSync(
+        videos: videos,
+        currentIndex: clampedIndex,
+        isVisible: isVisible,
+      );
     }
 
     final useBuiltIn = widget.onLike == null;
@@ -463,13 +562,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           )
         : null;
     final effectiveOnReport = interactionCallbacks != null
-        ? (BuildContext context, FeedVideo video, iv1.ReportReason reason, {String? details}) =>
-              interactionCallbacks.onReportVideo(
-                context,
-                video.id,
-                reason: reason,
-                details: details,
-              )
+        ? (
+            BuildContext context,
+            FeedVideo video,
+            iv1.ReportReason reason, {
+            String? details,
+          }) => interactionCallbacks.onReportVideo(
+            context,
+            video.id,
+            reason: reason,
+            details: details,
+          )
         : widget.onReport;
     final effectiveUpdateComment = interactionCallbacks != null
         ? (BuildContext ctx, String cid, String vid, String txt) =>
@@ -487,8 +590,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnLikeComment =
         widget.onLikeComment ?? interactionCallbacks?.onLikeComment;
     final effectiveOnReportComment = interactionCallbacks != null
-        ? (BuildContext context, String cid, iv1.ReportReason reason, {String? details}) =>
-              interactionCallbacks.onReportComment(context, cid, reason: reason, details: details)
+        ? (
+            BuildContext context,
+            String cid,
+            iv1.ReportReason reason, {
+            String? details,
+          }) => interactionCallbacks.onReportComment(
+            context,
+            cid,
+            reason: reason,
+            details: details,
+          )
         : widget.onReportComment;
     final effectiveOnNotInterested = interactionCallbacks != null
         ? (
@@ -518,7 +630,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             controller: _pageController,
             scrollDirection: Axis.vertical,
             physics: const SnappyPageScrollPhysics(),
-            // Keep more pages alive to reduce Video dispose/recreate and ValueNotifier crash.
+            // Keep more pages alive to reduce controller churn during fast scrolls.
             allowImplicitScrolling: true,
             itemCount: itemCount,
             itemBuilder: (context, index) {
@@ -600,6 +712,20 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     return videoStack;
   }
 
+  bool _listMatches(List<FeedVideo> a, List<FeedVideo> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id ||
+          a[i].hlsUrl != b[i].hlsUrl ||
+          a[i].localFilePath != b[i].localFilePath ||
+          a[i].videoStatus != b[i].videoStatus) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   Widget _buildVideoPage(
     BuildContext context,
     FeedVideo video,
@@ -644,7 +770,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     effectiveOnReportComment,
     required Future<void> Function(VideoComment)? effectiveOnLikeComment,
     required String? effectiveCurrentUsername,
-    required Future<void> Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
+    required Future<void> Function(
+      BuildContext,
+      FeedVideo,
+      iv1.ReportReason, {
+      String? details,
+    })?
     effectiveOnReport,
     required Future<void> Function(
       FeedVideo, {
@@ -672,8 +803,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         VideoPlayerPage(
           video: video,
           pool: _pool,
+          poolOwnerId: widget.poolOwnerId,
           pageIndex: pageIndex,
-          videoResumeKey: _videoResumeKey,
           uploadHlsUrl: widget.uploadHlsUrl,
           uploadLocalPath: widget.uploadLocalPath,
           onDoubleTap: effectiveOnLike != null
@@ -686,6 +817,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         VideoPlayerChrome(
           video: video,
           pool: _pool,
+          poolOwnerId: widget.poolOwnerId,
           showOverlay: showOverlay,
           showScrubber: showScrubber,
           includeBottomSafeAreaPadding: widget.bottomCommentBarBuilder == null,
@@ -726,7 +858,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     FeedVideo video,
     void Function(FeedVideo)? onMore, {
     void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
-        onReport,
+    onReport,
     void Function(
       FeedVideo, {
       feedv1.ContentType? contentType,
@@ -1086,7 +1218,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     BuildContext context,
     FeedVideo video,
     void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
-        onReport,
+    onReport,
   ) {
     final l10n = context.l10n;
     final reasons = [
@@ -1368,7 +1500,9 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
           final p = c.participants.isNotEmpty ? c.participants.first : null;
           final name = (p?.username.isNotEmpty == true)
               ? p!.username
-              : (p?.userId.isNotEmpty == true ? p!.userId : context.l10n.userLabel);
+              : (p?.userId.isNotEmpty == true
+                    ? p!.userId
+                    : context.l10n.userLabel);
           return <String, dynamic>{
             'name': name,
             'avatarUrl': p?.avatarUrl ?? '',
@@ -1480,7 +1614,8 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   itemCount: contacts.length,
                   itemBuilder: (ctx, i) {
                     final contact = contacts[i];
-                    final name = contact['name'] as String? ?? context.l10n.userLabel;
+                    final name =
+                        contact['name'] as String? ?? context.l10n.userLabel;
                     final avatarUrl = contact['avatarUrl'] as String? ?? '';
                     final otherUserId = contact['otherUserId'] as String? ?? '';
                     return GestureDetector(

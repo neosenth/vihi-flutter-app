@@ -125,6 +125,14 @@ class ChatMessagesCacheNotifier
     state = next;
     _reconcileMediaDiskCache(before: before, after: next);
   }
+
+  void clearAll() {
+    if (state.isEmpty) return;
+    final before = state;
+    _keyOrder.clear();
+    state = {};
+    _reconcileMediaDiskCache(before: before, after: const {});
+  }
 }
 
 final chatMessagesCacheProvider =

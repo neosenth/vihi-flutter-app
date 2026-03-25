@@ -29,45 +29,77 @@ class VideoPlaybackPreloadService {
   /// widget rebuilds that don't change the page index (e.g. like, bookmark).
   int _lastPreloadIndex = -1;
 
-  /// Preload cache for [count] videos BEYOND the pool window.
+  /// Preload the currently focused video first, then nearby neighbors.
   ///
-  /// Skips indices already covered by the pool (`currentIndex ± poolHalfWindow`)
-  /// to avoid double-fetching manifests. Called from [FullScreenVideoPlayer] on
-  /// index change only.
-  void preloadAhead(
+  /// The focused/current video always gets the full startup ladder.
+  /// Neighbors use the coordinator's balanced network policy.
+  Future<void> preloadAhead(
     List<FeedVideo> videos,
     int currentIndex, {
-    int poolHalfWindow = 2,
     int count = 4,
-  }) {
+    bool? isUnmeteredOverride,
+  }) async {
     if (currentIndex == _lastPreloadIndex) return; // rebuild guard
     _lastPreloadIndex = currentIndex;
 
-    // Start preloading AFTER pool window (pool already handles current ± halfWindow).
-    final preloadStart = currentIndex + poolHalfWindow + 1;
-    final preloadEnd = (preloadStart + count).clamp(0, videos.length);
+    if (videos.isEmpty || currentIndex < 0 || currentIndex >= videos.length) {
+      return;
+    }
 
-    final urls = <String>[];
-    for (int i = preloadStart; i < preloadEnd; i++) {
-      final source = resolveVideoPlaybackSource(videos[i]);
-      if (source != null && source.isNotEmpty) {
-        urls.add(source);
+    final unmetered =
+        isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
+
+    final currentSource = resolveVideoPlaybackSource(videos[currentIndex]);
+    if (currentSource != null && currentSource.isNotEmpty) {
+      unawaited(
+        _coordinator.enqueueCurrentVideo(currentSource, unmetered: unmetered),
+      );
+    }
+
+    final neighborUrls = <String>[];
+    final seen = <String>{};
+    if (currentSource != null) {
+      seen.add(currentSource);
+    }
+    for (var offset = 1; neighborUrls.length < count; offset++) {
+      final nextIndex = currentIndex + offset;
+      if (nextIndex < videos.length) {
+        final source = resolveVideoPlaybackSource(videos[nextIndex]);
+        if (source != null && source.isNotEmpty && seen.add(source)) {
+          neighborUrls.add(source);
+        }
       }
+      if (neighborUrls.length >= count) break;
+      final previousIndex = currentIndex - offset;
+      if (previousIndex >= 0) {
+        final source = resolveVideoPlaybackSource(videos[previousIndex]);
+        if (source != null && source.isNotEmpty && seen.add(source)) {
+          neighborUrls.add(source);
+        }
+      }
+      if (nextIndex >= videos.length && previousIndex < 0) break;
     }
 
-    if (urls.isNotEmpty) {
-      unawaited(_coordinator.enqueueManyResolvedUrls(urls));
+    if (neighborUrls.isNotEmpty) {
+      unawaited(
+        _coordinator.enqueueManyNeighborVideos(
+          neighborUrls,
+          unmetered: unmetered,
+        ),
+      );
     }
 
-    // Cancel stale items behind the user.
-    _cancelBehind(videos, currentIndex, poolHalfWindow);
+    _cancelOutsideFocus(videos, currentIndex, keepAheadCount: count);
   }
 
   /// Preload by video IDs — for grids, chat, alerts (where only IDs are known).
   Future<void> preloadByVideoIds(
     Iterable<String> videoIds, {
     int max = 4,
+    bool? isUnmeteredOverride,
   }) async {
+    final unmetered =
+        isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
     var count = 0;
     for (final id in videoIds) {
       if (id.isEmpty || _inFlightIds.contains(id)) continue;
@@ -80,7 +112,10 @@ class VideoPlaybackPreloadService {
             .then((resolved) async {
               final hls = (resolved.hlsUrl ?? '').trim();
               if (hls.isNotEmpty) {
-                await _coordinator.enqueueResolvedUrl(hls);
+                await _coordinator.enqueueNeighborVideo(
+                  hls,
+                  unmetered: unmetered,
+                );
               }
             })
             .whenComplete(() => _inFlightIds.remove(id)),
@@ -92,22 +127,25 @@ class VideoPlaybackPreloadService {
   Future<void> preloadResolvedUrls(
     Iterable<String> hlsUrls, {
     int max = 6,
+    bool? isUnmeteredOverride,
   }) async {
+    final unmetered =
+        isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
     final subset = hlsUrls.where((url) => url.trim().isNotEmpty).take(max);
-    await _coordinator.enqueueManyResolvedUrls(subset);
+    await _coordinator.enqueueManyNeighborVideos(subset, unmetered: unmetered);
   }
 
-  /// Remove queued preload tasks for videos the user has scrolled past.
-  void _cancelBehind(
+  /// Remove queued preload tasks for videos well outside the current focus area.
+  void _cancelOutsideFocus(
     List<FeedVideo> videos,
-    int currentIndex,
-    int poolHalfWindow,
-  ) {
-    final behindEnd =
-        (currentIndex - poolHalfWindow - 1).clamp(0, videos.length);
-    if (behindEnd <= 0) return;
+    int currentIndex, {
+    int keepAheadCount = 4,
+  }) {
     final staleUrls = <String>{};
-    for (int i = 0; i < behindEnd; i++) {
+    final keepStart = (currentIndex - keepAheadCount).clamp(0, videos.length);
+    final keepEnd = (currentIndex + keepAheadCount + 1).clamp(0, videos.length);
+    for (int i = 0; i < videos.length; i++) {
+      if (i >= keepStart && i < keepEnd) continue;
       final source = resolveVideoPlaybackSource(videos[i]);
       if (source != null && source.isNotEmpty) {
         staleUrls.add(source);

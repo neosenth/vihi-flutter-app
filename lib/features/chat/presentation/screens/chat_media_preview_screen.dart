@@ -1,10 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -13,15 +13,19 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../domain/entities/chat_media_item.dart';
 
 /// WhatsApp-like full-screen gallery: swipe left/right through chat images and videos.
-/// Videos show thumbnail + play button; tap play to play in place (media_kit).
+/// Videos show thumbnail + play button; tap play to play in place (native video_player).
 class ChatMediaPreviewScreen extends StatefulWidget {
   final List<ChatMediaItem> mediaItems;
   final int initialIndex;
+  final Widget Function(VideoPlayerController controller)? videoBuilder;
+  final VideoPlayerController Function(File file)? controllerFactory;
 
   const ChatMediaPreviewScreen({
     super.key,
     required this.mediaItems,
     this.initialIndex = 0,
+    this.videoBuilder,
+    this.controllerFactory,
   });
 
   /// Build from route extra: extra['mediaItems'] (List<Map>), extra['initialIndex'] (int).
@@ -44,39 +48,32 @@ class ChatMediaPreviewScreen extends StatefulWidget {
 class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
   late PageController _pageController;
   late int _currentIndex;
-  late Player _player;
-  late VideoController _videoController;
   int? _playingVideoPageIndex;
   int? _loadingVideoPageIndex;
+  late final ChatMediaPreviewPlaybackController _playbackController;
 
   @override
   void initState() {
     super.initState();
+    _playbackController = ChatMediaPreviewPlaybackController(
+      controllerFactory: widget.controllerFactory,
+    );
     _pageController = PageController(
       initialPage: widget.initialIndex.clamp(0, widget.mediaItems.length - 1),
     );
     _currentIndex = widget.initialIndex.clamp(0, widget.mediaItems.length - 1);
-    _player = Player();
-    _videoController = VideoController(
-      _player,
-      configuration: const VideoControllerConfiguration(
-        enableHardwareAcceleration: true,
-      ),
-    );
   }
 
   @override
   void dispose() {
-    _player.dispose();
+    unawaited(_playbackController.disposeActiveController());
     _pageController.dispose();
     super.dispose();
   }
 
   void _onPageChanged(int index) {
-    if (_playingVideoPageIndex != null) {
-      _player.pause();
-      _playingVideoPageIndex = null;
-    }
+    unawaited(_playbackController.disposeActiveController());
+    _playingVideoPageIndex = null;
     _loadingVideoPageIndex = null;
     setState(() => _currentIndex = index);
   }
@@ -93,16 +90,10 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
         final cached = await AppMediaCacheManager.instance.getFileFromCache(
           key,
         );
-        if (cached != null && await cached.file.exists()) {
-          _player.open(Media(cached.file.path));
-        } else {
-          final file = await AppMediaCacheManager.instance.getSingleFile(
-            path,
-            key: key,
-          );
-          _player.open(Media(file.path));
-        }
-        _player.play();
+        final file = cached != null && await cached.file.exists()
+            ? cached.file
+            : await AppMediaCacheManager.instance.getSingleFile(path, key: key);
+        await _playbackController.openLocalVideo(file, pageIndex);
         if (mounted) {
           setState(() {
             _playingVideoPageIndex = pageIndex;
@@ -117,9 +108,14 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
         ).showSnackBar(SnackBar(content: Text('Failed to load video: $e')));
       }
     } else {
-      _player.open(Media(path));
-      _player.play();
-      setState(() => _playingVideoPageIndex = pageIndex);
+      await _playbackController.openLocalVideo(File(path), pageIndex);
+      if (mounted) {
+        setState(() {
+          if (_playbackController.activeControllerPageIndex == pageIndex) {
+            _playingVideoPageIndex = pageIndex;
+          }
+        });
+      }
     }
   }
 
@@ -156,7 +152,11 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
                       item: item,
                       isPlaying: _playingVideoPageIndex == index,
                       isLoading: _loadingVideoPageIndex == index,
-                      videoController: _videoController,
+                      videoController:
+                          _playbackController.activeControllerPageIndex == index
+                          ? _playbackController.activeController
+                          : null,
+                      videoBuilder: widget.videoBuilder,
                       onPlayTap: () => _playVideoAt(index),
                     )
                   : _ImagePage(item: item);
@@ -194,6 +194,46 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
         ],
       ),
     );
+  }
+}
+
+class ChatMediaPreviewPlaybackController {
+  ChatMediaPreviewPlaybackController({this.controllerFactory});
+
+  final VideoPlayerController Function(File file)? controllerFactory;
+  VideoPlayerController? activeController;
+  int? activeControllerPageIndex;
+
+  Future<void> disposeActiveController() async {
+    final controller = activeController;
+    activeController = null;
+    activeControllerPageIndex = null;
+    if (controller != null) {
+      await controller.pause();
+      await controller.dispose();
+    }
+  }
+
+  Future<void> openLocalVideo(File file, int pageIndex) async {
+    await disposeActiveController();
+    final controller =
+        controllerFactory?.call(file) ??
+        VideoPlayerController.file(
+          file,
+          videoPlayerOptions: VideoPlayerOptions(
+            mixWithOthers: true,
+            allowBackgroundPlayback: false,
+          ),
+        );
+    activeController = controller;
+    activeControllerPageIndex = pageIndex;
+    await controller.initialize();
+    if (activeController != controller) {
+      await controller.dispose();
+      return;
+    }
+    await controller.setLooping(true);
+    await controller.play();
   }
 }
 
@@ -245,7 +285,8 @@ class _VideoPage extends StatelessWidget {
   final ChatMediaItem item;
   final bool isPlaying;
   final bool isLoading;
-  final VideoController videoController;
+  final VideoPlayerController? videoController;
+  final Widget Function(VideoPlayerController controller)? videoBuilder;
   final VoidCallback onPlayTap;
 
   const _VideoPage({
@@ -253,6 +294,7 @@ class _VideoPage extends StatelessWidget {
     required this.isPlaying,
     required this.isLoading,
     required this.videoController,
+    required this.videoBuilder,
     required this.onPlayTap,
   });
 
@@ -262,18 +304,25 @@ class _VideoPage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         if (isPlaying)
-          Center(
-            child: Video(
-              controller: videoController,
-              fit: BoxFit.contain,
-              fill: Colors.black,
-            ),
-          )
+          videoController != null && videoController!.value.isInitialized
+              ? Center(
+                  child: AspectRatio(
+                    aspectRatio: videoController!.value.aspectRatio > 0
+                        ? videoController!.value.aspectRatio
+                        : 1,
+                    child:
+                        videoBuilder?.call(videoController!) ??
+                        VideoPlayer(videoController!),
+                  ),
+                )
+              : const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                )
         else
-          _VideoThumbnail(
-            path: item.path,
-            thumbnailPath: item.thumbnailPath,
-          ),
+          _VideoThumbnail(path: item.path, thumbnailPath: item.thumbnailPath),
         if (!isPlaying)
           Center(
             child: GestureDetector(
@@ -309,10 +358,7 @@ class _VideoThumbnail extends StatelessWidget {
   final String path;
   final String? thumbnailPath;
 
-  const _VideoThumbnail({
-    required this.path,
-    this.thumbnailPath,
-  });
+  const _VideoThumbnail({required this.path, this.thumbnailPath});
 
   @override
   Widget build(BuildContext context) {

@@ -32,6 +32,10 @@ import GoogleMaps
         let apiKey = (Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String)?
           .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         result(apiKey.isEmpty == false)
+      case "getMapsApiKey":
+        let apiKey = (Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String)?
+          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        result(apiKey)
       default:
         result(FlutterMethodNotImplemented)
       }

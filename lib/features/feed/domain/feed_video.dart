@@ -99,6 +99,12 @@ class FeedVideo {
   /// Creator user ID; use with GetUserSummaries (or creator resolver) to get username/avatar.
   final String creatorId;
   final String? hlsUrl;
+
+  /// How the current playback URL became available.
+  /// `inline_hls` means feed/profile API already included the URL.
+  /// `resolver_fallback` means we had to call GetPlaybackURLs.
+  final String? playbackUrlSource;
+
   final String? localFilePath;
   final String? thumbnailUrl;
   final String username;
@@ -137,6 +143,7 @@ class FeedVideo {
     required this.id,
     this.creatorId = '',
     this.hlsUrl,
+    this.playbackUrlSource,
     this.localFilePath,
     this.thumbnailUrl,
     this.username = '',
@@ -162,6 +169,7 @@ class FeedVideo {
     String? id,
     String? creatorId,
     String? hlsUrl,
+    String? playbackUrlSource,
     String? localFilePath,
     String? thumbnailUrl,
     String? username,
@@ -186,6 +194,7 @@ class FeedVideo {
       id: id ?? this.id,
       creatorId: creatorId ?? this.creatorId,
       hlsUrl: hlsUrl ?? this.hlsUrl,
+      playbackUrlSource: playbackUrlSource ?? this.playbackUrlSource,
       localFilePath: localFilePath ?? this.localFilePath,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       username: username ?? this.username,

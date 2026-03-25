@@ -72,32 +72,122 @@ class AlertsNotifier extends Notifier<AlertsState> {
   Timer? _streamRetryTimer;
   Timer? _unreadRefreshTimer;
   bool _markSeenInFlight = false;
+  String _currentUserId = '';
+  int _sessionGeneration = 0;
 
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
 
   @override
   AlertsState build() {
-    ref.onDispose(() {
-      _streamSub?.cancel();
-      _connectivityRestoredSub?.cancel();
-      _streamRetryTimer?.cancel();
-      _unreadRefreshTimer?.cancel();
-    });
-    _connectivityRestoredSub = ref
+    ref.onDispose(_dispose);
+    _connectivityRestoredSub ??= ref
         .read(networkRecoveryServiceProvider)
         .onConnectivityRestored
         .listen((_) => _onConnectivityRestored());
-    Future.microtask(_bootstrap);
+    ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
+      final userId =
+          next
+              .whenOrNull(
+                data: (AuthState authState) =>
+                    authState.status == AuthStatus.authenticated
+                    ? authState.user?.id
+                    : null,
+              )
+              ?.trim() ??
+          '';
+      if (userId.isEmpty) {
+        reset();
+        return;
+      }
+      if (userId != _currentUserId) {
+        _startSession(userId);
+      }
+    });
+
+    final initialUserId =
+        ref
+            .read(authStateProvider)
+            .whenOrNull(
+              data: (AuthState authState) =>
+                  authState.status == AuthStatus.authenticated
+                  ? authState.user?.id
+                  : null,
+            )
+            ?.trim() ??
+        '';
+    if (initialUserId.isEmpty) {
+      _currentUserId = '';
+      return const AlertsState();
+    }
+    _startSession(initialUserId);
     return const AlertsState(isLoading: true);
   }
 
-  Future<void> _bootstrap() async {
+  void _dispose() {
+    _streamSub?.cancel();
+    _connectivityRestoredSub?.cancel();
+    _streamRetryTimer?.cancel();
+    _unreadRefreshTimer?.cancel();
+  }
+
+  void _cancelLiveWork() {
+    _streamSub?.cancel();
+    _streamSub = null;
+    _streamRetryTimer?.cancel();
+    _streamRetryTimer = null;
+    _unreadRefreshTimer?.cancel();
+    _unreadRefreshTimer = null;
+  }
+
+  bool _isSessionActive({required String userId, required int generation}) {
+    return userId.isNotEmpty &&
+        _currentUserId == userId &&
+        _sessionGeneration == generation;
+  }
+
+  void _startSession(String userId) {
+    final normalizedUserId = userId.trim();
+    if (normalizedUserId.isEmpty) {
+      reset();
+      return;
+    }
+
+    _cancelLiveWork();
+    _currentUserId = normalizedUserId;
+    _sessionGeneration++;
+    _streamRetryCount = 0;
+    _markSeenInFlight = false;
+    state = AlertsState(filter: state.filter, isLoading: true);
+
+    final generation = _sessionGeneration;
+    Future.microtask(
+      () => _bootstrap(userId: normalizedUserId, generation: generation),
+    );
+  }
+
+  void reset() {
+    _cancelLiveWork();
+    _currentUserId = '';
+    _sessionGeneration++;
+    _streamRetryCount = 0;
+    _markSeenInFlight = false;
+    state = const AlertsState();
+  }
+
+  Future<void> _bootstrap({
+    required String userId,
+    required int generation,
+  }) async {
     try {
-      await _hydrateFromCache();
+      await _hydrateFromCache(userId: userId, generation: generation);
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
       await refresh();
-      await _fetchUnreadCount();
-      _startStream();
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
+      await _fetchUnreadCount(userId: userId, generation: generation);
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
+      _startStream(userId: userId, generation: generation);
     } catch (e) {
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
         debugPrint('[AlertsStream] bootstrap error: $e');
       }
@@ -105,13 +195,14 @@ class AlertsNotifier extends Notifier<AlertsState> {
     }
   }
 
-  Future<void> _hydrateFromCache() async {
-    final auth = await ref.read(authStateProvider.future);
-    final userScope = auth.user?.id ?? 'anonymous';
+  Future<void> _hydrateFromCache({
+    required String userId,
+    required int generation,
+  }) async {
     final policy = ApiCachePolicies.alertsList;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
-      userScope: userScope,
+      userScope: userId,
       args: {'filter': state.filter.name, 'page': 1},
     );
     final cached = await ref
@@ -119,7 +210,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
         .get<AlertsState>(
           cacheKey: cacheKey,
           namespace: policy.namespace,
-          userScope: userScope,
+          userScope: userId,
           decode: (json) {
             final notifications =
                 (json['notifications'] as List<dynamic>? ?? const [])
@@ -137,6 +228,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
             );
           },
         );
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
     if (cached == null || cached.value.notifications.isEmpty) return;
     state = state.copyWith(
       notifications: cached.value.notifications,
@@ -156,13 +248,15 @@ class AlertsNotifier extends Notifier<AlertsState> {
       notifications: const [],
       page: 1,
       hasMore: true,
-      isLoading: true,
+      isLoading: _currentUserId.isNotEmpty,
       clearError: true,
     );
+    if (_currentUserId.isEmpty) return;
     await _loadPage(page: 1, replace: true);
   }
 
   Future<void> refresh() async {
+    if (_currentUserId.isEmpty) return;
     state = state.copyWith(
       notifications: const [],
       page: 1,
@@ -175,12 +269,18 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> loadMore() async {
-    if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
+    if (_currentUserId.isEmpty ||
+        state.isLoading ||
+        state.isLoadingMore ||
+        !state.hasMore) {
+      return;
+    }
     state = state.copyWith(isLoadingMore: true, clearError: true);
     await _loadPage(page: state.page, replace: false);
   }
 
   Future<void> markAsRead(String notificationId) async {
+    if (_currentUserId.isEmpty) return;
     final id = notificationId.trim();
     if (id.isEmpty) return;
     final index = state.notifications.indexWhere((n) => n.id == id);
@@ -204,6 +304,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> markAllAsRead() async {
+    if (_currentUserId.isEmpty) return;
     final updated = state.notifications
         .map((n) {
           if (n.isRead) return n;
@@ -221,6 +322,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> markSeenOnView() async {
+    if (_currentUserId.isEmpty) return;
     if (_markSeenInFlight) return;
     if (state.unreadCount <= 0) return;
     _markSeenInFlight = true;
@@ -232,12 +334,16 @@ class AlertsNotifier extends Notifier<AlertsState> {
   }
 
   Future<void> _loadPage({required int page, required bool replace}) async {
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    if (userId.isEmpty) return;
     final typeFilter = _mapFilterToType(state.filter);
     final res = await _repo.getNotifications(
       page: page,
       pageSize: _pageSize,
       typeFilter: typeFilter,
     );
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
     if (!res.isSuccess || res.data == null) {
       state = state.copyWith(
         isLoading: false,
@@ -263,17 +369,19 @@ class AlertsNotifier extends Notifier<AlertsState> {
       clearError: true,
     );
     if (replace && page == 1) {
-      unawaited(_persistCurrentPage());
+      unawaited(_persistCurrentPage(userId: userId, generation: generation));
     }
   }
 
-  Future<void> _persistCurrentPage() async {
-    final auth = await ref.read(authStateProvider.future);
-    final userScope = auth.user?.id ?? 'anonymous';
+  Future<void> _persistCurrentPage({
+    required String userId,
+    required int generation,
+  }) async {
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
     final policy = ApiCachePolicies.alertsList;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
-      userScope: userScope,
+      userScope: userId,
       args: {'filter': state.filter.name, 'page': 1},
     );
     await ref
@@ -281,7 +389,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
         .put(
           cacheKey: cacheKey,
           namespace: policy.namespace,
-          userScope: userScope,
+          userScope: userId,
           ttl: policy.ttl,
           version: policy.version,
           payload: {
@@ -294,25 +402,39 @@ class AlertsNotifier extends Notifier<AlertsState> {
         );
   }
 
-  Future<void> _fetchUnreadCount() async {
+  Future<void> _fetchUnreadCount({String? userId, int? generation}) async {
+    final activeUserId = userId ?? _currentUserId;
+    final activeGeneration = generation ?? _sessionGeneration;
+    if (activeUserId.isEmpty) return;
     final res = await _repo.getUnreadCount();
+    if (!_isSessionActive(userId: activeUserId, generation: activeGeneration)) {
+      return;
+    }
     if (!res.isSuccess || res.data == null) return;
     state = state.copyWith(unreadCount: res.data!.count);
   }
 
   void _scheduleUnreadCountRefresh() {
+    if (_currentUserId.isEmpty) return;
     _unreadRefreshTimer?.cancel();
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
     _unreadRefreshTimer = Timer(_unreadRefreshDebounce, () {
-      unawaited(_fetchUnreadCount());
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
+      unawaited(_fetchUnreadCount(userId: userId, generation: generation));
     });
   }
 
-  void _startStream() {
+  void _startStream({required String userId, required int generation}) {
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
     _streamSub?.cancel();
     _streamRetryTimer?.cancel();
     try {
       _streamSub = _repo.streamNotifications().listen(
         (notifItem) {
+          if (!_isSessionActive(userId: userId, generation: generation)) {
+            return;
+          }
           _streamRetryCount = 0;
           state = state.copyWith(streamConnected: true);
           try {
@@ -324,38 +446,49 @@ class AlertsNotifier extends Notifier<AlertsState> {
           }
         },
         onError: (Object e, StackTrace st) {
+          if (!_isSessionActive(userId: userId, generation: generation)) {
+            return;
+          }
           if (kDebugMode) {
             debugPrint('[AlertsStream] error: $e');
           }
           state = state.copyWith(streamConnected: false);
-          _scheduleStreamRetry();
+          _scheduleStreamRetry(userId: userId, generation: generation);
         },
         onDone: () {
+          if (!_isSessionActive(userId: userId, generation: generation)) {
+            return;
+          }
           state = state.copyWith(streamConnected: false);
-          _scheduleStreamRetry();
+          _scheduleStreamRetry(userId: userId, generation: generation);
         },
         cancelOnError: false,
       );
     } catch (e) {
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
         debugPrint('[AlertsStream] start error: $e');
       }
       state = state.copyWith(streamConnected: false);
-      _scheduleStreamRetry();
+      _scheduleStreamRetry(userId: userId, generation: generation);
     }
   }
 
-  void _scheduleStreamRetry() {
+  void _scheduleStreamRetry({required String userId, required int generation}) {
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
     _streamSub?.cancel();
     _streamSub = null;
     _streamRetryTimer?.cancel();
     _streamRetryCount++;
     final waitSeconds = _streamRetryCount > 5 ? 30 : (1 << _streamRetryCount);
     _streamRetryTimer = Timer(Duration(seconds: waitSeconds), () async {
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
       try {
-        await _fetchUnreadCount();
-        _startStream();
+        await _fetchUnreadCount(userId: userId, generation: generation);
+        if (!_isSessionActive(userId: userId, generation: generation)) return;
+        _startStream(userId: userId, generation: generation);
       } catch (e) {
+        if (!_isSessionActive(userId: userId, generation: generation)) return;
         if (kDebugMode) {
           debugPrint('[AlertsStream] retry error: $e');
         }
@@ -367,23 +500,56 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamSub?.cancel();
     _streamSub = null;
     _streamRetryTimer?.cancel();
-    state = state.copyWith(streamConnected: false);
+    _streamRetryTimer = null;
+    if (_currentUserId.isNotEmpty) {
+      state = state.copyWith(streamConnected: false);
+    }
   }
 
   void onAppResumed() {
+    final auth = ref.read(authStateProvider);
+    final isAuthenticated =
+        auth.whenOrNull(
+          data: (AuthState authState) =>
+              authState.status == AuthStatus.authenticated &&
+              ((authState.user?.id ?? '').trim().isNotEmpty),
+        ) ??
+        false;
+    if (!isAuthenticated) {
+      reset();
+      return;
+    }
+    if (_currentUserId.isEmpty) return;
     _streamRetryCount = 0;
-    _fetchUnreadCount();
-    _startStream();
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    unawaited(_fetchUnreadCount(userId: userId, generation: generation));
+    _startStream(userId: userId, generation: generation);
   }
 
   /// Called when connectivity is restored. Immediately reconnect instead of
   /// waiting for the next backoff.
   void _onConnectivityRestored() {
+    final auth = ref.read(authStateProvider);
+    final isAuthenticated =
+        auth.whenOrNull(
+          data: (AuthState authState) =>
+              authState.status == AuthStatus.authenticated &&
+              ((authState.user?.id ?? '').trim().isNotEmpty),
+        ) ??
+        false;
+    if (!isAuthenticated) {
+      reset();
+      return;
+    }
+    if (_currentUserId.isEmpty) return;
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
     _streamRetryCount = 0;
-    unawaited(_fetchUnreadCount());
-    _startStream();
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    unawaited(_fetchUnreadCount(userId: userId, generation: generation));
+    _startStream(userId: userId, generation: generation);
   }
 
   void _applyStreamNotification(notif.Notification item) {

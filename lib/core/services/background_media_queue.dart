@@ -77,21 +77,18 @@ class ProcessingResult {
 class ProcessingTask extends MediaTask {
   final Future<ProcessingResult> Function(
     void Function(double progress) onProgress,
-  ) execute;
+  )
+  execute;
 
-  ProcessingTask({
-    required super.id,
-    super.tag,
-    required this.execute,
-  }) : super(type: MediaTaskType.processing);
+  ProcessingTask({required super.id, super.tag, required this.execute})
+    : super(type: MediaTaskType.processing);
 }
 
 class BackgroundMediaQueue {
   BackgroundMediaQueue._();
   static final instance = BackgroundMediaQueue._();
 
-  static const _channel =
-      MethodChannel('com.neosenth.vihi/media_processing');
+  static const _channel = MethodChannel('com.neosenth.vihi/media_processing');
   static const int maxConcurrentUploads = 2;
   static const int maxConcurrentProcessing = 1;
   static const int maxRetries = 3;
@@ -104,11 +101,13 @@ class BackgroundMediaQueue {
   final _tasks = <String, MediaTask>{};
   final _uploadQueue = <String>[];
   final _processingQueue = <String>[];
+  final _activeUploadClients = <String, HttpClient>{};
   int _activeUploads = 0;
   int _activeProcessing = 0;
   bool _wakeLockHeld = false;
   int _serverProcessingHoldCount = 0;
   String? _serverProcessingHoldPhase;
+  int _generation = 0;
 
   final _statusController = StreamController<MediaTask>.broadcast();
   Stream<MediaTask> get statusStream => _statusController.stream;
@@ -148,7 +147,8 @@ class BackgroundMediaQueue {
   Future<ProcessingTask> enqueueProcessing({
     required Future<ProcessingResult> Function(
       void Function(double progress) onProgress,
-    ) execute,
+    )
+    execute,
     String? tag,
   }) async {
     final task = ProcessingTask(
@@ -209,10 +209,49 @@ class BackgroundMediaQueue {
     return Future.error(StateError('Task $taskId not found'));
   }
 
+  Future<void> reset({bool cancelActive = true}) async {
+    _generation++;
+
+    if (cancelActive) {
+      for (final client in _activeUploadClients.values.toList()) {
+        try {
+          client.close(force: true);
+        } catch (_) {}
+      }
+    }
+    _activeUploadClients.clear();
+
+    final tasks = _tasks.values.toList(growable: false);
+    for (final task in tasks) {
+      if (task.status == MediaTaskStatus.completed ||
+          task.status == MediaTaskStatus.failed ||
+          task.status == MediaTaskStatus.cancelled) {
+        continue;
+      }
+      task.status = MediaTaskStatus.cancelled;
+      task.error = null;
+      _emit(task);
+      _completeTask(task);
+    }
+
+    _uploadQueue.clear();
+    _processingQueue.clear();
+    _tasks.clear();
+    _taskCompleters.clear();
+    _activeUploads = 0;
+    _activeProcessing = 0;
+    _serverProcessingHoldCount = 0;
+    _serverProcessingHoldPhase = null;
+
+    await _forceReleaseWakeLock();
+  }
+
   /// Acquires foreground service for server-side processing.
   /// [phase]: 'ai_processing' = AI analysis, 'video_processing' = final video transcoding.
   /// Call [releaseServerProcessingHold] when done.
-  Future<void> acquireServerProcessingHold({String phase = 'ai_processing'}) async {
+  Future<void> acquireServerProcessingHold({
+    String phase = 'ai_processing',
+  }) async {
     _serverProcessingHoldCount++;
     _serverProcessingHoldPhase = phase;
     try {
@@ -223,7 +262,10 @@ class BackgroundMediaQueue {
         await _channel.invokeMethod('updatePhase', {'phase': phase});
       }
     } catch (e) {
-      _serverProcessingHoldCount = (_serverProcessingHoldCount - 1).clamp(0, 999);
+      _serverProcessingHoldCount = (_serverProcessingHoldCount - 1).clamp(
+        0,
+        999,
+      );
       if (_serverProcessingHoldCount <= 0) _serverProcessingHoldPhase = null;
       debugPrint(
         'BackgroundMediaQueue: failed to acquire server processing hold: $e',
@@ -259,17 +301,21 @@ class BackgroundMediaQueue {
         _activeUploads = (_activeUploads - 1).clamp(0, maxConcurrentUploads);
         _uploadQueue.add(id);
       } else {
-        _activeProcessing =
-            (_activeProcessing - 1).clamp(0, maxConcurrentProcessing);
+        _activeProcessing = (_activeProcessing - 1).clamp(
+          0,
+          maxConcurrentProcessing,
+        );
         _processingQueue.add(id);
       }
       _emit(task);
     }
 
     final failedIds = _tasks.entries
-        .where((e) =>
-            e.value.status == MediaTaskStatus.failed &&
-            e.value.attemptCount < maxRetries)
+        .where(
+          (e) =>
+              e.value.status == MediaTaskStatus.failed &&
+              e.value.attemptCount < maxRetries,
+        )
         .map((e) => e.key)
         .toList();
 
@@ -312,7 +358,13 @@ class BackgroundMediaQueue {
     }
   }
 
+  bool _isTaskRunCurrent(MediaTask task, int generation) {
+    if (generation != _generation) return false;
+    return identical(_tasks[task.id], task);
+  }
+
   Future<void> _runUpload(UploadTask task) async {
+    final generation = _generation;
     task.status = MediaTaskStatus.active;
     task.attemptCount++;
     task.progress = 0.0;
@@ -323,6 +375,7 @@ class BackgroundMediaQueue {
     HttpClient? client;
     try {
       client = HttpClient();
+      _activeUploadClients[task.id] = client;
       final uri = Uri.parse(task.uploadUrl);
       final request = await client.putUrl(uri);
 
@@ -347,15 +400,18 @@ class BackgroundMediaQueue {
           handleData: (data, sink) {
             sink.add(data);
             bytesSent += data.length;
+            if (!_isTaskRunCurrent(task, generation)) {
+              return;
+            }
             final p = length > 0 ? bytesSent / length : 0.0;
             task.progress = p.clamp(0.0, 1.0);
-            
+
             final intProgress = (task.progress * 100).toInt();
             if (intProgress != lastReportedProgress) {
               lastReportedProgress = intProgress;
               _updateProgress('uploading', task.progress);
             }
-            
+
             _emit(task);
           },
         ),
@@ -363,6 +419,9 @@ class BackgroundMediaQueue {
 
       await request.addStream(progressStream);
       final response = await request.close();
+      if (!_isTaskRunCurrent(task, generation)) {
+        return;
+      }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         task.etag = response.headers.value('etag');
@@ -378,13 +437,22 @@ class BackgroundMediaQueue {
         );
       }
     } catch (e) {
+      if (!_isTaskRunCurrent(task, generation)) {
+        return;
+      }
       task.error = e.toString();
       if (task.attemptCount < maxRetries) {
         task.status = MediaTaskStatus.queued;
         _emit(task);
-        final delay = _retryDelays[
-            (task.attemptCount - 1).clamp(0, _retryDelays.length - 1)];
+        final delay =
+            _retryDelays[(task.attemptCount - 1).clamp(
+              0,
+              _retryDelays.length - 1,
+            )];
         await Future.delayed(delay);
+        if (!_isTaskRunCurrent(task, generation)) {
+          return;
+        }
         _uploadQueue.insert(0, task.id);
       } else {
         task.status = MediaTaskStatus.failed;
@@ -392,14 +460,21 @@ class BackgroundMediaQueue {
         _completeTask(task);
       }
     } finally {
-      client?.close(force: true);
-      _activeUploads--;
-      _drainUploadQueue();
-      _releaseWakeLockIfIdle();
+      final trackedClient = _activeUploadClients.remove(task.id);
+      trackedClient?.close(force: true);
+      if (!identical(trackedClient, client)) {
+        client?.close(force: true);
+      }
+      if (generation == _generation) {
+        _activeUploads = (_activeUploads - 1).clamp(0, maxConcurrentUploads);
+        _drainUploadQueue();
+        _releaseWakeLockIfIdle();
+      }
     }
   }
 
   Future<void> _runProcessing(ProcessingTask task) async {
+    final generation = _generation;
     task.status = MediaTaskStatus.active;
     task.attemptCount++;
     task.progress = 0.0;
@@ -410,16 +485,22 @@ class BackgroundMediaQueue {
     try {
       int lastReportedProgress = -1;
       final result = await task.execute((progress) {
+        if (!_isTaskRunCurrent(task, generation)) {
+          return;
+        }
         task.progress = progress.clamp(0.0, 1.0);
-        
+
         final intProgress = (task.progress * 100).toInt();
         if (intProgress != lastReportedProgress && intProgress % 2 == 0) {
           lastReportedProgress = intProgress;
           _updateProgress('compressing', task.progress);
         }
-        
+
         _emit(task);
       });
+      if (!_isTaskRunCurrent(task, generation)) {
+        return;
+      }
 
       if (result.error != null) {
         throw Exception(result.error);
@@ -430,13 +511,22 @@ class BackgroundMediaQueue {
       _emit(task);
       _completeTask(task);
     } catch (e) {
+      if (!_isTaskRunCurrent(task, generation)) {
+        return;
+      }
       task.error = e.toString();
       if (task.attemptCount < maxRetries) {
         task.status = MediaTaskStatus.queued;
         _emit(task);
-        final delay = _retryDelays[
-            (task.attemptCount - 1).clamp(0, _retryDelays.length - 1)];
+        final delay =
+            _retryDelays[(task.attemptCount - 1).clamp(
+              0,
+              _retryDelays.length - 1,
+            )];
         await Future.delayed(delay);
+        if (!_isTaskRunCurrent(task, generation)) {
+          return;
+        }
         _processingQueue.insert(0, task.id);
       } else {
         task.status = MediaTaskStatus.failed;
@@ -444,9 +534,14 @@ class BackgroundMediaQueue {
         _completeTask(task);
       }
     } finally {
-      _activeProcessing--;
-      _drainProcessingQueue();
-      _releaseWakeLockIfIdle();
+      if (generation == _generation) {
+        _activeProcessing = (_activeProcessing - 1).clamp(
+          0,
+          maxConcurrentProcessing,
+        );
+        _drainProcessingQueue();
+        _releaseWakeLockIfIdle();
+      }
     }
   }
 
@@ -500,31 +595,47 @@ class BackgroundMediaQueue {
         debugPrint('BackgroundMediaQueue: failed to release wake lock: $e');
       }
       if (!_wakeLockHeld) {
-        _tasks.removeWhere((_, t) =>
-            t.status == MediaTaskStatus.completed ||
-            t.status == MediaTaskStatus.failed ||
-            t.status == MediaTaskStatus.cancelled);
+        _tasks.removeWhere(
+          (_, t) =>
+              t.status == MediaTaskStatus.completed ||
+              t.status == MediaTaskStatus.failed ||
+              t.status == MediaTaskStatus.cancelled,
+        );
       }
+    }
+  }
+
+  Future<void> _forceReleaseWakeLock() async {
+    final hadWakeLock = _wakeLockHeld;
+    _wakeLockHeld = false;
+    if (!hadWakeLock) return;
+    try {
+      await _channel.invokeMethod('releaseWakeLock');
+    } catch (e) {
+      debugPrint('BackgroundMediaQueue: failed to force release wake lock: $e');
     }
   }
 
   void _updatePhase(String phase) {
     // Don't overwrite when caller holds with a combined phase (e.g. processing_with_ai).
     if (_serverProcessingHoldCount > 0) return;
-    try {
-      _channel.invokeMethod('updatePhase', {'phase': phase});
-    } catch (_) {}
+    unawaited(
+      _channel.invokeMethod('updatePhase', {'phase': phase}).catchError((_) {}),
+    );
   }
 
   void _updateProgress(String phase, double progress) {
-    final effectivePhase =
-        _serverProcessingHoldCount > 0 ? _serverProcessingHoldPhase ?? phase : phase;
+    final effectivePhase = _serverProcessingHoldCount > 0
+        ? _serverProcessingHoldPhase ?? phase
+        : phase;
     final clamped = (progress.clamp(0.0, 1.0) * 100).round().clamp(0, 100);
-    try {
-      _channel.invokeMethod('updateProgress', {
-        'phase': effectivePhase,
-        'progress': clamped,
-      });
-    } catch (_) {}
+    unawaited(
+      _channel
+          .invokeMethod('updateProgress', {
+            'phase': effectivePhase,
+            'progress': clamped,
+          })
+          .catchError((_) {}),
+    );
   }
 }

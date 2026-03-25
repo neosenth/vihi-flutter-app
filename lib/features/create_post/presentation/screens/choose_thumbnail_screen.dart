@@ -15,22 +15,24 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/post_metadata.dart';
+import '../../domain/entities/create_post_flow.dart';
 import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
 
 class ChooseThumbnailScreen extends ConsumerStatefulWidget {
-  final AssetEntity asset;
-  final bool isTask;
-
-  /// When true, opened from description page "Change cover"; primary action is Done (pop) not Next (go to submit).
-  final bool fromDescription;
-
   const ChooseThumbnailScreen({
     super.key,
-    required this.asset,
-    this.isTask = false,
-    this.fromDescription = false,
+    required this.args,
   });
+
+  final PostThumbnailRouteArgs args;
+
+  AssetEntity get asset => args.asset;
+  PostFlowKind get flowKind => args.flowKind;
+  bool get isTask => flowKind.isJob;
+
+  /// When true, opened from description page "Change cover"; primary action is Done (pop) not Next (go to submit).
+  bool get fromDescription => args.fromDescription;
 
   @override
   ConsumerState<ChooseThumbnailScreen> createState() =>
@@ -64,7 +66,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
       if (!mounted) return;
       ref
           .read(createPostDraftProvider.notifier)
-          .ensureDraft(asset: widget.asset, isTask: widget.isTask);
+          .ensureDraft(asset: widget.asset, flowKind: widget.flowKind);
 
       final draft = ref.read(createPostDraftProvider);
       final existing = draft.selectedThumbnailFile;
@@ -419,7 +421,10 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     if (!mounted) return;
     context.go(
       AppRoutes.editPost,
-      extra: {'asset': widget.asset, 'isTask': widget.isTask},
+      extra: PostEditorRouteArgs(
+        asset: widget.asset,
+        flowKind: widget.flowKind,
+      ),
     );
   }
 
@@ -491,7 +496,10 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
 
     context.push(
       AppRoutes.newJobPost,
-      extra: {'extra': metadata, 'isTask': widget.isTask},
+      extra: PostDescriptionRouteArgs.submit(
+        metadata: metadata,
+        flowKind: widget.flowKind,
+      ),
     );
   }
 

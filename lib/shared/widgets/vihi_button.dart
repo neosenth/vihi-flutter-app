@@ -54,7 +54,14 @@ class VihiButton extends StatelessWidget {
           Icon(icon, size: 20),
           const SizedBox(width: AppSpacing.sm),
         ],
-        Text(text),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
 
@@ -145,11 +152,16 @@ class VihiSocialButton extends StatelessWidget {
             else
               icon,
             const SizedBox(width: AppSpacing.sm),
-            Text(
-              text,
-              style: AppTypography.buttonMedium.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColors.textPrimary,
+            Flexible(
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.buttonMedium.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ],
