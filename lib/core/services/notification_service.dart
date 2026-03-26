@@ -16,6 +16,15 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   }
 }
 
+enum NotificationOpenSource { terminated, background, localNotification }
+
+class NotificationOpenIntent {
+  const NotificationOpenIntent({required this.data, required this.source});
+
+  final Map<String, String> data;
+  final NotificationOpenSource source;
+}
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
 
@@ -44,15 +53,11 @@ class NotificationService {
   /// Token received in [initialize] before app set the callback; flushed when callback is set.
   String? _pendingToken;
 
-  /// Pending message when app was opened from terminated state (tap on notification).
-  RemoteMessage? _pendingInitialMessage;
+  /// Pending intent when app was opened from terminated state (tap on notification).
+  NotificationOpenIntent? _pendingInitialIntent;
 
-  /// Called when user taps a notification (background/terminated). Register from app
-  /// once GoRouter is available; use [message.data] to build path and call router.go().
-  void Function(RemoteMessage)? _onNotificationTap;
-
-  /// Called when user taps a local notification (foreground). Payload is JSON string of data map.
-  void Function(String?)? _onLocalNotificationPayload;
+  /// Called when user taps a notification (background/terminated/local).
+  void Function(NotificationOpenIntent)? _onNotificationOpen;
 
   bool _initialized = false;
   bool _messageOpenedListenerRegistered = false;
@@ -69,24 +74,26 @@ class NotificationService {
     }
   }
 
-  /// Register handler for notification taps. Call from app (e.g. VihiApp) when router is ready.
-  /// [onTap] handles FCM notification tap (background/terminated).
-  /// [onPayloadTap] handles local notification tap (foreground); receives JSON payload from [message.data].
+  /// Register handler for notification taps. Call from app when routing/state
+  /// is ready. The handler receives a typed intent with normalized data.
   void setNavigationHandler(
-    void Function(RemoteMessage) onTap, {
-    void Function(String? payload)? onPayloadTap,
-  }) {
-    _onNotificationTap = onTap;
-    _onLocalNotificationPayload = onPayloadTap;
-    if (_pendingInitialMessage != null) {
-      final message = _pendingInitialMessage!;
-      _pendingInitialMessage = null;
-      onTap(message);
+    void Function(NotificationOpenIntent intent) onOpen,
+  ) {
+    _onNotificationOpen = onOpen;
+    if (_pendingInitialIntent != null) {
+      final intent = _pendingInitialIntent!;
+      _pendingInitialIntent = null;
+      onOpen(intent);
     }
     if (!_messageOpenedListenerRegistered) {
       _messageOpenedListenerRegistered = true;
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        _onNotificationTap?.call(message);
+        _onNotificationOpen?.call(
+          _intentFromRemoteMessage(
+            message,
+            source: NotificationOpenSource.background,
+          ),
+        );
       });
     }
   }
@@ -122,8 +129,9 @@ class NotificationService {
     await _flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        if (response.payload != null && response.payload!.isNotEmpty) {
-          _onLocalNotificationPayload?.call(response.payload);
+        final intent = _intentFromPayload(response.payload);
+        if (intent != null) {
+          _onNotificationOpen?.call(intent);
         }
       },
     );
@@ -219,8 +227,14 @@ class NotificationService {
     // 6. Message Opened App (Background -> Open) — handled in setNavigationHandler()
 
     // Initial Message (Terminated -> Open) — stored for setNavigationHandler()
-    _pendingInitialMessage = await _messaging.getInitialMessage();
-    if (_pendingInitialMessage != null && kDebugMode) {
+    final initialMessage = await _messaging.getInitialMessage();
+    if (initialMessage != null) {
+      _pendingInitialIntent = _intentFromRemoteMessage(
+        initialMessage,
+        source: NotificationOpenSource.terminated,
+      );
+    }
+    if (_pendingInitialIntent != null && kDebugMode) {
       debugPrint('App opened from terminated state via notification');
     }
   }
@@ -262,7 +276,7 @@ class NotificationService {
 
   Future<void> resetForLogout() async {
     _pendingToken = null;
-    _pendingInitialMessage = null;
+    _pendingInitialIntent = null;
     _foregroundNotificationSequence = 0;
 
     try {
@@ -298,5 +312,35 @@ class NotificationService {
           _foregroundNotificationSequence,
         ) &
         0x7fffffff;
+  }
+
+  NotificationOpenIntent _intentFromRemoteMessage(
+    RemoteMessage message, {
+    required NotificationOpenSource source,
+  }) {
+    return NotificationOpenIntent(
+      data: message.data.map(
+        (key, value) => MapEntry(key, value?.toString() ?? ''),
+      ),
+      source: source,
+    );
+  }
+
+  NotificationOpenIntent? _intentFromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(payload) as Map<String, dynamic>?;
+      if (decoded == null) {
+        return null;
+      }
+      return NotificationOpenIntent(
+        data: decoded.map((k, v) => MapEntry(k, v?.toString() ?? '')),
+        source: NotificationOpenSource.localNotification,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 }

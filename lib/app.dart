@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -21,6 +18,7 @@ import 'core/services/app_update_coordinator.dart';
 import 'core/services/app_update_models.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/background_media_queue.dart';
+import 'core/services/foreground_sync_coordinator.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
@@ -156,6 +154,13 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       ref.read(notificationsNotifierProvider.notifier).onAppPaused();
     } else if (state == AppLifecycleState.resumed) {
       ref.read(notificationsNotifierProvider.notifier).onAppResumed();
+      unawaited(
+        ref
+            .read(foregroundSyncCoordinatorProvider)
+            .requestForegroundSync(
+              reason: ForegroundSyncReason.foregroundResume,
+            ),
+      );
     }
 
     // App update checks: interval from APP_UPDATE_CHECK_INTERVAL_MINUTES (default 30)
@@ -237,6 +242,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Keep NetworkRecoveryService alive so onConnectivityRestored emits when connectivity returns.
     ref.watch(networkRecoveryServiceProvider);
+    ref.watch(foregroundSyncCoordinatorProvider);
 
     // Register notification tap handler once (router is ready after first frame)
     if (!_notificationHandlerRegistered) {
@@ -244,9 +250,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final r = ref.read(appRouterProvider);
         NotificationService().setNavigationHandler(
-          (RemoteMessage message) => _navigateFromNotification(r, message),
-          onPayloadTap: (String? payload) =>
-              _navigateFromNotificationPayload(r, payload),
+          (NotificationOpenIntent intent) => _handleNotificationOpen(r, intent),
         );
       });
     }
@@ -309,24 +313,17 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       ],
     );
   }
-}
 
-/// Builds route from FCM data and navigates.
-void _navigateFromNotification(GoRouter router, RemoteMessage message) {
-  final data = message.data.map((k, v) => MapEntry(k, v?.toString() ?? ''));
-  _navigateFromNotificationData(router, data);
-}
-
-/// Parses JSON payload (from local notification tap) and navigates.
-void _navigateFromNotificationPayload(GoRouter router, String? payload) {
-  if (payload == null || payload.isEmpty) return;
-  try {
-    final decoded = jsonDecode(payload) as Map<String, dynamic>?;
-    if (decoded == null) return;
-    final data = decoded.map((k, v) => MapEntry(k, v?.toString() ?? ''));
-    _navigateFromNotificationData(router, data);
-  } catch (_) {
-    // Ignore malformed payload
+  void _handleNotificationOpen(GoRouter router, NotificationOpenIntent intent) {
+    unawaited(
+      ref
+          .read(foregroundSyncCoordinatorProvider)
+          .requestForegroundSync(
+            reason: ForegroundSyncReason.pushOpen,
+            pushData: intent.data,
+          ),
+    );
+    _navigateFromNotificationData(router, intent.data);
   }
 }
 

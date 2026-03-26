@@ -196,7 +196,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (kDebugMode) {
         debugPrint('[NotificationsStream] bootstrap error: $e');
       }
-      state = state.copyWith(isLoading: false, error: 'Notifications unavailable');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Notifications unavailable',
+      );
     }
   }
 
@@ -267,6 +270,18 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       clearError: true,
     );
     await _loadPage(cursor: '', replace: true);
+  }
+
+  Future<void> syncAfterForegroundGap() async {
+    if (_currentUserId.isEmpty) return;
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    await refresh();
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    await _fetchUnreadCount(userId: userId, generation: generation);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    _streamRetryCount = 0;
+    _startStream(userId: userId, generation: generation);
   }
 
   Future<void> loadMore() async {
@@ -451,16 +466,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         _streamBackoffJitterFraction *
         (Random().nextDouble() - 0.5) *
         2;
-    return (baseMs + jitter.round()).clamp(
-      500,
-      _maxStreamBackoffMs + 5000,
-    );
+    return (baseMs + jitter.round()).clamp(500, _maxStreamBackoffMs + 5000);
   }
 
-  void _armStaleStreamTimer({
-    required String userId,
-    required int generation,
-  }) {
+  void _armStaleStreamTimer({required String userId, required int generation}) {
     _streamStaleTimer?.cancel();
     _streamStaleTimer = Timer(_staleStreamThreshold, () {
       if (!_isSessionActive(userId: userId, generation: generation)) return;

@@ -303,6 +303,18 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     loadMessagesFromApi();
   }
 
+  Future<void> syncAfterForegroundGap() async {
+    if (state.effectiveConversationId != null) {
+      reloadMessages();
+      return;
+    }
+    final otherUserId = state.otherUserIdFromArgs?.trim() ?? '';
+    if (otherUserId.isEmpty) {
+      return;
+    }
+    await resolveConversationAndLoadMessages();
+  }
+
   void _syncStreamConnection(ChatStreamConnection? connection) {
     _streamSub?.cancel();
     _streamSub = null;

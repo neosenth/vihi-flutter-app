@@ -21,6 +21,19 @@ void main() {
       );
     });
 
+    test(
+      'prefers conversationId query param for chat payloads when present',
+      () {
+        final route = resolveNotificationRoute({
+          'type': 'chat',
+          'userId': 'u123',
+          'conversation_id': 'c456',
+        });
+
+        expect(route, '/chat/u123?conversationId=c456');
+      },
+    );
+
     test('supports message payload with sender_id fallback', () {
       final route = resolveNotificationRoute({
         'type': 'message',
@@ -28,6 +41,16 @@ void main() {
       });
 
       expect(route, '/chat/sender-77');
+    });
+
+    test('supports smart_message payload as chat route', () {
+      final route = resolveNotificationRoute({
+        'type': 'smart_message',
+        'sender_id': 'sender-77',
+        'conversation_id': 'conv-9',
+      });
+
+      expect(route, '/chat/sender-77?conversationId=conv-9');
     });
 
     test('supports notification_type alias and lowercase view_profile', () {

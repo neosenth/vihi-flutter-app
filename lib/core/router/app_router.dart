@@ -980,6 +980,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           final q = state.uri.queryParameters;
           // Deep links only have a userId in the path; build a minimal ChatRouteArgs.
           final args = ChatRouteArgs(
+            conversationId: q['conversationId']?.trim().isNotEmpty == true
+                ? q['conversationId']!.trim()
+                : null,
             otherUserId: userId,
             hintDisplayName: q['userName'],
             hintAvatarUrl: q['userAvatar'],

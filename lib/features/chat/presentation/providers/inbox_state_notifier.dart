@@ -280,6 +280,27 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
   }
 
+  Future<void> syncAfterForegroundGap() async {
+    final normalizedUserId = _currentUserId.trim();
+    if (normalizedUserId.isEmpty) {
+      final auth = await ref.read(authStateProvider.future);
+      final userId = auth.status == AuthStatus.authenticated
+          ? auth.user?.id.trim() ?? ''
+          : '';
+      if (userId.isEmpty) {
+        reset();
+        return;
+      }
+      await _bootstrapForUser(userId);
+      return;
+    }
+    if (state.whenOrNull(data: (value) => value) == null) {
+      await _loadBase(userId: normalizedUserId, generation: _generation);
+      return;
+    }
+    await refresh();
+  }
+
   void _persistInbox(InboxState? s, {String? userId}) {
     final normalizedUserId = (userId ?? _currentUserId).trim();
     if (s == null ||
