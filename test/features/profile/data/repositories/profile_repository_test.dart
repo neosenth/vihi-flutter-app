@@ -1,0 +1,362 @@
+import 'package:connectrpc/connect.dart';
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/core/storage/auth_storage.dart';
+import 'package:vihi/features/profile/data/repositories/profile_repository.dart';
+import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
+
+void main() {
+  group('ProfileRepository notification preferences', () {
+    test('maps GetPreferences response into app model', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/notification.v1.NotificationService/GetPreferences',
+          (message) => notif.GetPreferencesResponse(
+            preferences: notif.NotificationPreferences(
+              pauseAll: true,
+              newJobPostings: false,
+              bidStatusUpdates: true,
+              messages: false,
+              comments: true,
+              mentions: false,
+              marketing: true,
+              newsletter: true,
+              likes: false,
+              follows: true,
+              replies: false,
+              videoUpdates: true,
+            ),
+          ),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.getNotificationPreferences();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, isNotNull);
+      expect(result.data!.pauseAll, isTrue);
+      expect(result.data!.newJobPostings, isFalse);
+      expect(result.data!.bidStatusUpdates, isTrue);
+      expect(result.data!.directMessages, isFalse);
+      expect(result.data!.comments, isTrue);
+      expect(result.data!.mentions, isFalse);
+      expect(result.data!.personalizedOffers, isTrue);
+      expect(result.data!.newsletter, isTrue);
+      expect(result.data!.likes, isFalse);
+      expect(result.data!.follows, isTrue);
+      expect(result.data!.replies, isFalse);
+      expect(result.data!.videoUpdates, isTrue);
+    });
+
+    test('merges hidden server fields when updating preferences', () async {
+      final transport = _FakeTransport();
+      final current = notif.NotificationPreferences(
+        likes: true,
+        comments: true,
+        follows: false,
+        mentions: true,
+        replies: false,
+        messages: true,
+        videoUpdates: false,
+        marketing: false,
+        quietHoursStart: '22:00',
+        quietHoursEnd: '07:00',
+        locale: 'hi',
+        pauseAll: false,
+        newJobPostings: true,
+        bidStatusUpdates: true,
+        newsletter: false,
+      );
+
+      transport
+        ..registerUnary(
+          '/notification.v1.NotificationService/GetPreferences',
+          (message) => notif.GetPreferencesResponse(preferences: current),
+        )
+        ..registerUnary(
+          '/notification.v1.NotificationService/UpdatePreferences',
+          (message) {
+            final request = message as notif.UpdatePreferencesRequest;
+            return notif.UpdatePreferencesResponse(
+              preferences: request.preferences,
+            );
+          },
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.updateNotificationPreferences(
+        const NotificationPreferences(
+          pauseAll: true,
+          newJobPostings: false,
+          bidStatusUpdates: false,
+          directMessages: false,
+          comments: true,
+          mentions: true,
+          personalizedOffers: true,
+          newsletter: true,
+          likes: true,
+          follows: false,
+          replies: false,
+          videoUpdates: false,
+        ),
+      );
+
+      expect(result.isSuccess, isTrue);
+
+      final request = transport.lastRequestFor<notif.UpdatePreferencesRequest>(
+        '/notification.v1.NotificationService/UpdatePreferences',
+      );
+      expect(request, isNotNull);
+      expect(request!.preferences.quietHoursStart, '22:00');
+      expect(request.preferences.quietHoursEnd, '07:00');
+      expect(request.preferences.locale, 'hi');
+      expect(request.preferences.pauseAll, isTrue);
+      expect(request.preferences.newJobPostings, isFalse);
+      expect(request.preferences.bidStatusUpdates, isFalse);
+      expect(request.preferences.messages, isFalse);
+      expect(request.preferences.marketing, isTrue);
+      expect(request.preferences.newsletter, isTrue);
+      expect(request.preferences.likes, isTrue);
+      expect(request.preferences.follows, isFalse);
+      expect(request.preferences.videoUpdates, isFalse);
+    });
+  });
+
+  group('ProfileRepository reportUser', () {
+    test(
+      'maps fake reason code to user report enum and calls interaction rpc',
+      () async {
+        final transport = _FakeTransport()
+          ..registerUnary(
+            '/interaction.v1.InteractionService/ReportUser',
+            (message) => iv1.ReportUserResponse(success: true, reportId: 'r-1'),
+          );
+
+        final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+        final result = await repository.reportUser(
+          'reported-user-1',
+          reasonCode: 'fake',
+          details: 'pretending to be someone else',
+        );
+
+        expect(result.isSuccess, isTrue);
+
+        final request = transport.lastRequestFor<iv1.ReportUserRequest>(
+          '/interaction.v1.InteractionService/ReportUser',
+        );
+        expect(request, isNotNull);
+        expect(request!.userId, 'reported-user-1');
+        expect(request.reason, iv1.UserReportReason.USER_REPORT_REASON_FAKE);
+        expect(request.details, 'pretending to be someone else');
+      },
+    );
+
+    test('maps suspicious reason code one-to-one for report user', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/interaction.v1.InteractionService/ReportUser',
+          (message) => iv1.ReportUserResponse(success: true, reportId: 'r-2'),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.reportUser(
+        'reported-user-2',
+        reasonCode: 'suspicious',
+      );
+
+      expect(result.isSuccess, isTrue);
+
+      final request = transport.lastRequestFor<iv1.ReportUserRequest>(
+        '/interaction.v1.InteractionService/ReportUser',
+      );
+      expect(request, isNotNull);
+      expect(
+        request!.reason,
+        iv1.UserReportReason.USER_REPORT_REASON_SUSPICIOUS,
+      );
+      expect(request.details, isEmpty);
+    });
+
+    test('surfaces connect errors from report user rpc', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/interaction.v1.InteractionService/ReportUser',
+          (message) =>
+              throw ConnectException(Code.invalidArgument, 'backend said no'),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.reportUser(
+        'reported-user-3',
+        reasonCode: 'other',
+        details: 'details',
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(result.error, 'backend said no');
+    });
+  });
+
+  group('ProfileRepository support ticket', () {
+    test('submits support ticket without attachments', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/CreateSupportTicket',
+          (message) => userv1.CreateSupportTicketResponse(
+            ticketId: 'ticket-1',
+            success: true,
+            createdAt: Int64(123456),
+          ),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.submitSupportTicket(
+        title: 'Unable to upload video',
+        description: 'Upload stops before completing',
+        attachmentPaths: const [],
+        appVersion: 'v1.2.3+45',
+        platform: 'android',
+        locale: 'en-IN',
+        entryPoint: 'contact_support_report_problem',
+      );
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data?.ticketId, 'ticket-1');
+
+      final request = transport
+          .lastRequestFor<userv1.CreateSupportTicketRequest>(
+            '/user.v1.UserService/CreateSupportTicket',
+          );
+      expect(request, isNotNull);
+      expect(request!.title, 'Unable to upload video');
+      expect(request.description, 'Upload stops before completing');
+      expect(request.attachments, isEmpty);
+      expect(request.appVersion, 'v1.2.3+45');
+      expect(request.platform, 'android');
+      expect(request.locale, 'en-IN');
+      expect(request.entryPoint, 'contact_support_report_problem');
+    });
+
+    test('surfaces backend error when support ticket create fails', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/CreateSupportTicket',
+          (message) =>
+              throw ConnectException(Code.invalidArgument, 'title is required'),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.submitSupportTicket(
+        title: 'Unable to upload video',
+        description: 'Details',
+        attachmentPaths: const [],
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(result.error, 'title is required');
+    });
+
+    test('fails locally before upload when title is blank', () async {
+      final transport = _FakeTransport();
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.submitSupportTicket(
+        title: '   ',
+        description: 'Details',
+        attachmentPaths: const [],
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(result.error, 'Issue title is required');
+      expect(
+        transport.lastRequestFor<userv1.CreateSupportTicketRequest>(
+          '/user.v1.UserService/CreateSupportTicket',
+        ),
+        isNull,
+      );
+    });
+
+    test('fails locally when attachment count exceeds limit', () async {
+      final transport = _FakeTransport();
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.submitSupportTicket(
+        title: 'Unable to upload video',
+        description: 'Details',
+        attachmentPaths: const ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'],
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(result.error, 'Up to 3 attachments are allowed');
+    });
+  });
+}
+
+class _FakeTransport implements Transport {
+  final Map<String, Object Function(Object message)> _unaryHandlers = {};
+  final List<_UnaryCall> _calls = [];
+
+  void registerUnary(
+    String procedure,
+    Object Function(Object message) handler,
+  ) {
+    _unaryHandlers[procedure] = handler;
+  }
+
+  T? lastRequestFor<T>(String procedure) {
+    for (final call in _calls.reversed) {
+      if (call.procedure == procedure) {
+        return call.message as T;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<UnaryResponse<I, O>> unary<I extends Object, O extends Object>(
+    Spec<I, O> spec,
+    I input, [
+    CallOptions? options,
+  ]) async {
+    _calls.add(_UnaryCall(spec.procedure, input));
+    final handler = _unaryHandlers[spec.procedure];
+    if (handler == null) {
+      throw StateError('No unary handler registered for ${spec.procedure}');
+    }
+    final output = handler(input) as O;
+    return UnaryResponse<I, O>(spec, Headers(), output, Headers());
+  }
+
+  @override
+  Future<StreamResponse<I, O>> stream<I extends Object, O extends Object>(
+    Spec<I, O> spec,
+    Stream<I> input, [
+    CallOptions? options,
+  ]) {
+    throw UnimplementedError();
+  }
+}
+
+class _UnaryCall {
+  const _UnaryCall(this.procedure, this.message);
+
+  final String procedure;
+  final Object message;
+}
+
+class _FakeAuthStorage extends AuthStorage {
+  _FakeAuthStorage() : super(const FlutterSecureStorage());
+
+  @override
+  Future<String?> getUserId() async => 'user-1';
+}

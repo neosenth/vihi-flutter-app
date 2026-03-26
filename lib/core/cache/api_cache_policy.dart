@@ -26,8 +26,8 @@ class ApiCachePolicies {
     ttl: Duration(minutes: 10),
   );
 
-  static const alertsList = ApiCachePolicy(
-    namespace: 'alerts.list',
+  static const notificationsList = ApiCachePolicy(
+    namespace: 'notifications.list',
     ttl: Duration(minutes: 5),
   );
 }

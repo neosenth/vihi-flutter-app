@@ -955,13 +955,26 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಎಲ್ಲ ಅಧಿಸೂಚನೆಗಳನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ವಿರಾಮಗೊಳಿಸಿ';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'ಸಿಸ್ಟಮ್ ಎಚ್ಚರಿಕೆಗಳು';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'ಹೊಸ ಉದ್ಯೋಗ ಪ್ರಕಟಣೆಗಳು';
 
   @override
   String get notificationsBidStatusUpdates => 'ಬಿಡ್ ಸ್ಥಿತಿ ನವೀಕರಣಗಳು';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'ಸಂದೇಶಗಳು';
@@ -974,6 +987,15 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'ಉಲ್ಲೇಖಗಳು';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'ಪ್ರಮೋಶನ್';

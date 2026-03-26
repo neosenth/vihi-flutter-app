@@ -24,10 +24,11 @@ import 'core/services/background_media_queue.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
-import 'features/alerts/presentation/providers/notification_providers.dart';
+import 'features/notifications/presentation/providers/notification_providers.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/chat_providers.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
+import 'features/presence/presentation/providers/global_presence_providers.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
@@ -79,6 +80,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     // Wire up the media token refresh callback so AuthenticatedFileService
     // can recover from 403s by fetching a fresh token via GetMe.
     MediaTokenAccessor.onTokenExpired = () async {
+      if (ref.read(sessionTeardownProvider).inProgress) {
+        return;
+      }
       try {
         final transport = ref.read(transportProvider);
         await UserServiceClient(transport).getMe(GetMeRequest());
@@ -121,6 +125,20 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       }
     }
 
+    final globalPresenceConnection = ref.read(globalPresenceConnectionProvider);
+    if (globalPresenceConnection != null) {
+      switch (state) {
+        case AppLifecycleState.paused:
+          globalPresenceConnection.pause();
+          break;
+        case AppLifecycleState.resumed:
+          globalPresenceConnection.resume();
+          break;
+        default:
+          break;
+      }
+    }
+
     // Media processing queue lifecycle
     switch (state) {
       case AppLifecycleState.paused:
@@ -135,9 +153,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 
     // Alerts stream lifecycle
     if (state == AppLifecycleState.paused) {
-      ref.read(alertsNotifierProvider.notifier).onAppPaused();
+      ref.read(notificationsNotifierProvider.notifier).onAppPaused();
     } else if (state == AppLifecycleState.resumed) {
-      ref.read(alertsNotifierProvider.notifier).onAppResumed();
+      ref.read(notificationsNotifierProvider.notifier).onAppResumed();
     }
 
     // App update checks: interval from APP_UPDATE_CHECK_INTERVAL_MINUTES (default 30)
@@ -200,13 +218,22 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
-    final isSessionTeardownInProgress = ref.watch(sessionTeardownProvider);
+    final sessionResetState = ref.watch(sessionTeardownProvider);
+    final isSessionTeardownInProgress = sessionResetState.inProgress;
     // Keep chat stream connection alive when logged in so MessageStream is registered
     // and the user receives real-time messages (inbox + chat screen).
-    ref.watch(chatStreamConnectionProvider);
+    if (!isSessionTeardownInProgress) {
+      ref.watch(chatStreamConnectionProvider);
+    }
+
+    if (!isSessionTeardownInProgress) {
+      ref.watch(globalPresenceConnectionProvider);
+    }
 
     // Initialize ActionQueueService to listen for connectivity and sync offline actions.
-    ref.watch(actionQueueServiceProvider);
+    if (!isSessionTeardownInProgress) {
+      ref.watch(actionQueueServiceProvider);
+    }
 
     // Keep NetworkRecoveryService alive so onConnectivityRestored emits when connectivity returns.
     ref.watch(networkRecoveryServiceProvider);

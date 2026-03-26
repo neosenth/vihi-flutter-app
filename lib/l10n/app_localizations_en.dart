@@ -946,13 +946,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Temporarily pause all notifications';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'System Alerts';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'New Job Postings';
 
   @override
   String get notificationsBidStatusUpdates => 'Bid Status Updates';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'Messages';
@@ -965,6 +978,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'Mentions';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'Promotion';

@@ -190,7 +190,8 @@ String _rewriteManifest(String body, Uri manifestOrigin, String proxyBase) {
       result.add(line);
       continue;
     }
-    final proxyUrl = '$proxyBase?url=${Uri.encodeComponent(resolved.toString())}';
+    final proxyUrl =
+        '$proxyBase?url=${Uri.encodeComponent(resolved.toString())}';
     result.add(proxyUrl);
   }
   return result.join('\n');
@@ -205,15 +206,18 @@ class HlsLocalProxy {
 
   HttpServer? _server;
   _HlsDiskCache? _cache;
+  String? _cacheDirPath;
   int? _port;
   HttpClient? _client;
   int _proxyUrlCount = 0;
   int _cachedUrlCount = 0;
   int _fallbackCount = 0;
+  int _generation = 0;
+  bool _acceptingRequests = true;
 
   static const int _maxCacheSizeBytes = 1024 * 1024 * 1024; // 1GB
 
-  bool get isReady => _server != null && _port != null;
+  bool get isReady => _server != null && _port != null && _acceptingRequests;
 
   /// Starts the proxy server. Idempotent.
   Future<void> start() async {
@@ -224,6 +228,7 @@ class HlsLocalProxy {
       if (!await cacheDir.exists()) {
         await cacheDir.create(recursive: true);
       }
+      _cacheDirPath = cacheDir.path;
       _cache = _HlsDiskCache(cacheDir.path, _maxCacheSizeBytes);
       // Load index in background so app starts fast; get() serves from disk without index
       unawaited(_cache!._loadIndex());
@@ -231,11 +236,14 @@ class HlsLocalProxy {
       _server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       _port = _server!.port;
       _client = HttpClient();
+      _acceptingRequests = true;
 
       _server!.listen(_handleRequest);
 
       if (kDebugMode) {
-        debugPrint('[HlsLocalProxy] started on port $_port cache=${cacheDir.path}');
+        debugPrint(
+          '[HlsLocalProxy] started on port $_port cache=${cacheDir.path}',
+        );
       }
     } catch (e) {
       if (kDebugMode) {
@@ -244,19 +252,21 @@ class HlsLocalProxy {
       _server = null;
       _port = null;
       _cache = null;
+      _cacheDirPath = null;
       _client?.close();
       _client = null;
+      _acceptingRequests = false;
     }
   }
 
   /// Stops the proxy server.
-  void stop() {
-    _server?.close();
+  Future<void> stop() async {
+    _acceptingRequests = false;
+    await _server?.close(force: true);
     _server = null;
     _port = null;
     _client?.close();
     _client = null;
-    _cache = null;
   }
 
   /// Returns the proxy URL for the given origin URL, or null if not ready
@@ -285,8 +295,19 @@ class HlsLocalProxy {
 
   /// Clears all cached data.
   Future<void> clear() async {
-    await _cache?.clear();
+    await _clearDiskCache();
     if (kDebugMode) debugPrint('[HlsLocalProxy] cache cleared');
+  }
+
+  /// Clears the proxy cache, stops the proxy, and optionally restarts it.
+  Future<void> reset({bool restart = true}) async {
+    _generation++;
+    await stop();
+    await _clearDiskCache();
+    _cache = null;
+    if (restart) {
+      await start();
+    }
   }
 
   String debugStats() {
@@ -294,6 +315,7 @@ class HlsLocalProxy {
   }
 
   Future<void> _handleRequest(HttpRequest request) async {
+    final requestGeneration = _generation;
     if (request.method != 'GET') {
       request.response.statusCode = 405;
       await request.response.close();
@@ -318,7 +340,9 @@ class HlsLocalProxy {
     final cache = _cache;
     final client = _client;
 
-    if (cache == null || client == null) {
+    if (!_isCurrentRequest(requestGeneration) ||
+        cache == null ||
+        client == null) {
       request.response.statusCode = 503;
       await request.response.close();
       return;
@@ -326,12 +350,19 @@ class HlsLocalProxy {
 
     try {
       final cached = await cache.get(originUrl);
+      if (!_isCurrentRequest(requestGeneration)) {
+        request.response.statusCode = 503;
+        await request.response.close();
+        return;
+      }
       if (cached != null) {
         if (kDebugMode) {
           final short = originUrl.length > 60
               ? '${originUrl.substring(0, 50)}...${originUrl.substring(originUrl.length - 10)}'
               : originUrl;
-          debugPrint('[HlsLocalProxy] cache HIT $short (${cached.length} bytes)');
+          debugPrint(
+            '[HlsLocalProxy] cache HIT $short (${cached.length} bytes)',
+          );
         }
         final isM3u8 = originUrl.toLowerCase().contains('.m3u8');
         Uint8List toServe = cached;
@@ -354,6 +385,11 @@ class HlsLocalProxy {
       }
 
       final req = await client.getUrl(originUri);
+      if (!_isCurrentRequest(requestGeneration)) {
+        request.response.statusCode = 503;
+        await request.response.close();
+        return;
+      }
       if (isAllowedMediaCdnHost(originUri.host)) {
         final token = MediaTokenAccessor.currentToken;
         if (token != null && token.isNotEmpty) {
@@ -368,6 +404,11 @@ class HlsLocalProxy {
         debugPrint('[HlsLocalProxy] cache MISS (fetching) $short');
       }
       final response = await req.close();
+      if (!_isCurrentRequest(requestGeneration)) {
+        request.response.statusCode = 503;
+        await request.response.close();
+        return;
+      }
       if (response.statusCode < 200 || response.statusCode >= 300) {
         request.response.statusCode = response.statusCode;
         await request.response.close();
@@ -375,14 +416,17 @@ class HlsLocalProxy {
       }
 
       final bytes = await response.toList();
-      var data = Uint8List.fromList(
-        bytes.expand((b) => b).toList(),
-      );
+      var data = Uint8List.fromList(bytes.expand((b) => b).toList());
 
       final isM3u8 = originUrl.toLowerCase().contains('.m3u8');
       // Store ORIGINAL manifest so cache survives app reopen (port changes each run).
       // Rewrite only when serving.
       await cache.put(originUrl, data);
+      if (!_isCurrentRequest(requestGeneration)) {
+        request.response.statusCode = 503;
+        await request.response.close();
+        return;
+      }
 
       if (isM3u8) {
         final body = utf8.decode(data);
@@ -406,6 +450,31 @@ class HlsLocalProxy {
         request.response.statusCode = 502;
         await request.response.close();
       } catch (_) {}
+    }
+  }
+
+  bool _isCurrentRequest(int requestGeneration) {
+    return _acceptingRequests &&
+        requestGeneration == _generation &&
+        _server != null &&
+        _port != null &&
+        _client != null;
+  }
+
+  Future<void> _clearDiskCache() async {
+    final cache = _cache;
+    if (cache != null) {
+      await cache.clear();
+      return;
+    }
+    final dirPath = _cacheDirPath;
+    if (dirPath == null) return;
+    final dir = Directory(dirPath);
+    if (!await dir.exists()) return;
+    await for (final entity in dir.list()) {
+      if (entity is File) {
+        await entity.delete();
+      }
     }
   }
 }

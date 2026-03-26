@@ -9,9 +9,13 @@ import '../domain/feed_video.dart';
 /// Disk snapshot cache for first-page feed list.
 /// Used for fast app resume/restart (stale-while-revalidate).
 class FeedSnapshotCache {
-  FeedSnapshotCache({this.ttl = const Duration(minutes: 20)});
+  FeedSnapshotCache({
+    this.ttl = const Duration(minutes: 20),
+    AppDatabase? database,
+  }) : _database = database ?? appDatabaseSingleton;
 
   final Duration ttl;
+  final AppDatabase _database;
 
   static const _namespace = 'feed_snapshot';
   static const _forYouKey = 'for_you';
@@ -30,10 +34,20 @@ class FeedSnapshotCache {
     return modeKey == 'following' ? _followingKey : _forYouKey;
   }
 
-  Future<List<FeedVideo>> get(String modeKey) async {
+  String _namespaceForViewer(String viewerId) {
+    final normalizedViewerId = viewerId.trim();
+    return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
+  }
+
+  Future<List<FeedVideo>> get({
+    required String viewerId,
+    required String modeKey,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return const [];
     try {
-      final row = await appDatabaseSingleton.featureCacheDao.getEntry(
-        namespace: _namespace,
+      final row = await _database.featureCacheDao.getEntry(
+        namespace: _namespaceForViewer(normalizedViewerId),
         entryKey: _keyForMode(modeKey),
       );
       final raw = row?.payload;
@@ -53,8 +67,8 @@ class FeedSnapshotCache {
       final savedAt = (decoded['savedAt'] as num?)?.toInt() ?? 0;
       final ageMs = DateTime.now().millisecondsSinceEpoch - savedAt;
       if (savedAt <= 0 || ageMs > ttl.inMilliseconds) {
-        await appDatabaseSingleton.featureCacheDao.deleteEntry(
-          namespace: _namespace,
+        await _database.featureCacheDao.deleteEntry(
+          namespace: _namespaceForViewer(normalizedViewerId),
           entryKey: _keyForMode(modeKey),
         );
         _staleCount++;
@@ -85,14 +99,20 @@ class FeedSnapshotCache {
     }
   }
 
-  Future<void> put(String modeKey, List<FeedVideo> videos) async {
+  Future<void> put({
+    required String viewerId,
+    required String modeKey,
+    required List<FeedVideo> videos,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return;
     try {
       final payload = jsonEncode({
         'savedAt': DateTime.now().millisecondsSinceEpoch,
         'videos': videos.map(encodeFeedVideoSnapshot).toList(growable: false),
       });
-      await appDatabaseSingleton.featureCacheDao.putEntry(
-        namespace: _namespace,
+      await _database.featureCacheDao.putEntry(
+        namespace: _namespaceForViewer(normalizedViewerId),
         entryKey: _keyForMode(modeKey),
         payload: payload,
         savedAtMs: DateTime.now().millisecondsSinceEpoch,
@@ -108,9 +128,29 @@ class FeedSnapshotCache {
     }
   }
 
+  Future<void> clearForViewer(String viewerId) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return;
+    try {
+      await _database.featureCacheDao.clearNamespace(
+        _namespaceForViewer(normalizedViewerId),
+      );
+    } catch (_) {
+      // Best effort clear
+    }
+  }
+
+  Future<void> clearAll() async {
+    try {
+      await _database.featureCacheDao.clearAll();
+    } catch (_) {
+      // Best effort clear
+    }
+  }
+
   static Future<void> clearPersisted() async {
     try {
-      await appDatabaseSingleton.featureCacheDao.clearNamespace(_namespace);
+      await appDatabaseSingleton.featureCacheDao.clearAll();
       if (kDebugMode) {
         debugPrint('[FeedSnapshotCache] cleared persisted snapshots');
       }

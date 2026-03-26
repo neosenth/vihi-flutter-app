@@ -7,7 +7,7 @@ import '../../core/constants/app_animations.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/router/app_router.dart';
-import '../../features/alerts/presentation/providers/notification_providers.dart';
+import '../../features/notifications/presentation/providers/notification_providers.dart';
 import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/create_post/presentation/widgets/create_post_dialog.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,10 +25,10 @@ class BottomNavBar extends ConsumerWidget {
   final int currentIndex;
 
   /// When set (e.g. from ShellRoute), tab taps use this instead of context.go.
-  /// Index is the nav bar index: 0=feed, 1=discover, 3=alerts, 4=profile (2=add button).
+  /// Index is the nav bar index: 0=feed, 1=discover, 3=notifications, 4=profile (2=add button).
   final void Function(int index)? onTabTap;
 
-  /// When true, uses light background and dark icons (Discover, Alerts, Profile).
+  /// When true, uses light background and dark icons (Discover, Notifications, Profile).
   /// When false, uses dark bar with light icons (Feed).
   final bool useLightStyle;
 
@@ -51,7 +51,7 @@ class BottomNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final isPostInProgress = ref.watch(videoPostProvider).isPostInProgress;
-    final alertsUnread = ref.watch(alertsUnreadCountProvider);
+    final notificationsUnread = ref.watch(notificationsUnreadCountProvider);
     final decoration = useLightStyle
         ? BoxDecoration(
             color: AppColors.surface,
@@ -121,12 +121,13 @@ class BottomNavBar extends ConsumerWidget {
               _BottomNavItem(
                 iconUnselected: _navIconConfig[2].unselected,
                 iconSelected: _navIconConfig[2].selected,
-                label: l10n.alerts,
+                label: l10n.notificationsTitle,
                 isSelected: currentIndex == 3,
                 useLightStyle: useLightStyle,
-                badgeCount: alertsUnread,
-                onTap: () =>
-                    onTabTap != null ? _onTap(3) : context.go(AppRoutes.alerts),
+                badgeCount: notificationsUnread,
+                onTap: () => onTabTap != null
+                    ? _onTap(3)
+                    : context.go(AppRoutes.notifications),
               ),
               _BottomNavItem(
                 iconUnselected: _navIconConfig[3].unselected,

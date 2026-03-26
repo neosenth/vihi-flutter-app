@@ -8,7 +8,9 @@ import '../controllers/video_player_pool.dart';
 /// or screens the user opens. The currently visible screen drives [assign].
 final globalVideoPlayerPoolProvider = Provider<VideoPlayerPool>((ref) {
   final networkRecovery = ref.watch(networkRecoveryServiceProvider);
-  return VideoPlayerPool(
+  final pool = VideoPlayerPool(
     onConnectivityRestored: networkRecovery.onConnectivityRestored,
   );
+  ref.onDispose(pool.dispose);
+  return pool;
 });

@@ -44,7 +44,7 @@ void showVideoCommentsBottomSheet(
   deleteComment,
   Future<void> Function(
     String commentId,
-    iv1.ReportReason reason, {
+    iv1.ContentReportReason reason, {
     String? details,
   })?
   onReportComment,
@@ -114,7 +114,7 @@ class VideoCommentsBottomSheet extends StatefulWidget {
   deleteComment;
   final Future<void> Function(
     String commentId,
-    iv1.ReportReason reason, {
+    iv1.ContentReportReason reason, {
     String? details,
   })?
   onReportComment;
@@ -574,40 +574,49 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
     final reasons = [
       ReportOption(
         label: l10n.reportVideoReasonFake,
-        value: iv1.ReportReason.REPORT_REASON_MISINFORMATION,
+        value: iv1.ContentReportReason.CONTENT_REPORT_REASON_FAKE_OR_MISLEADING,
       ),
       ReportOption(
         label: l10n.reportVideoReasonScam,
-        value: iv1.ReportReason.REPORT_REASON_SPAM,
+        value:
+            iv1.ContentReportReason.CONTENT_REPORT_REASON_SCAM_OR_FRAUD_ATTEMPT,
       ),
       ReportOption(
         label: l10n.reportVideoReasonInappropriate,
-        value: iv1.ReportReason.REPORT_REASON_HARASSMENT,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_INAPPROPRIATE_OR_OFFENSIVE_CONTENT,
       ),
       ReportOption(
         label: l10n.reportVideoReasonDangerous,
-        value: iv1.ReportReason.REPORT_REASON_VIOLENCE,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_DANGEROUS_OR_ILLEGAL_ACTIVITY,
       ),
       ReportOption(
         label: l10n.reportVideoReasonHarassment,
-        value: iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_HARASSMENT_OR_ABUSIVE_LANGUAGE,
       ),
       ReportOption(
         label: l10n.reportVideoReasonNudity,
-        value: iv1.ReportReason.REPORT_REASON_NUDITY,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_NUDITY_OR_SEXUAL_ACTIVITY,
       ),
       ReportOption(
         label: l10n.reportVideoReasonPrivacy,
-        value: iv1.ReportReason.REPORT_REASON_COPYRIGHT,
+        value: iv1.ContentReportReason.CONTENT_REPORT_REASON_PRIVACY_VIOLATION,
       ),
     ];
 
-    VihiReportBottomSheet.show<iv1.ReportReason>(
+    VihiReportBottomSheet.show<iv1.ContentReportReason>(
       context,
       title: l10n.reportCommentTitle,
       subtitle: l10n.reportWhySubtitle,
       options: reasons,
-      otherValue: iv1.ReportReason.REPORT_REASON_OTHER,
+      otherValue: iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
       onReport: (reason, otherText) async {
         try {
           if (widget.onReportComment != null) {
@@ -628,7 +637,8 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
         } catch (e) {
           if (mounted) {
             final msg = e.toString().toLowerCase();
-            final alreadyReported = msg.contains('already reported') ||
+            final alreadyReported =
+                msg.contains('already reported') ||
                 msg.contains('failed_precondition');
             if (alreadyReported) {
               setState(() {
@@ -971,7 +981,10 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                                                         c.id,
                                                       )
                                                       ? context.l10n.hideReplies
-                                                      : context.l10n.viewReplies(c.replyCount),
+                                                      : context.l10n
+                                                            .viewReplies(
+                                                              c.replyCount,
+                                                            ),
                                                   style: Theme.of(context)
                                                       .textTheme
                                                       .bodySmall
@@ -1063,7 +1076,12 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                       ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(31.5, 8, 31.5, 40 + viewInsetsBottom + safeAreaBottom),
+                padding: EdgeInsets.fromLTRB(
+                  31.5,
+                  8,
+                  31.5,
+                  40 + viewInsetsBottom + safeAreaBottom,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1099,7 +1117,9 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                         children: [
                           const SizedBox(width: 50),
                           Text(
-                            context.l10n.replyingToLabel(_replyingToUsername ?? ''),
+                            context.l10n.replyingToLabel(
+                              _replyingToUsername ?? '',
+                            ),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.white70, fontSize: 12),
                           ),
@@ -1125,9 +1145,7 @@ class _VideoCommentsBottomSheetState extends State<VideoCommentsBottomSheet> {
                           backgroundImage:
                               (widget.currentUserAvatarUrl != null &&
                                   widget.currentUserAvatarUrl!.isNotEmpty)
-                              ? VihiImage.provider(
-                                  widget.currentUserAvatarUrl!,
-                                )
+                              ? VihiImage.provider(widget.currentUserAvatarUrl!)
                               : null,
                           child:
                               (widget.currentUserAvatarUrl == null ||

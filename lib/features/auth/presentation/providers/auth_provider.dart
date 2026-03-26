@@ -208,6 +208,10 @@ class GoogleAuthNotifier extends Notifier<GoogleAuthState> {
   void clearError() {
     state = state.copyWith(error: null);
   }
+
+  void reset() {
+    state = const GoogleAuthState();
+  }
 }
 
 /// Provider for Google auth

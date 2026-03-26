@@ -45,18 +45,29 @@ class FeedCreatorCache {
   FeedCreatorCache({
     this.ttl = const Duration(hours: 24),
     this.maxEntries = 200,
-  });
+    AppDatabase? database,
+  }) : _database = database ?? appDatabaseSingleton;
 
   final Duration ttl;
   final int maxEntries;
+  final AppDatabase _database;
 
   static const String _namespace = 'feed_creator';
 
+  String _namespaceForViewer(String viewerId) {
+    final normalizedViewerId = viewerId.trim();
+    return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
+  }
+
   /// Returns cached [CreatorSummary] for [creatorId] if present and not expired.
-  Future<CreatorSummary?> get(String creatorId) async {
-    if (creatorId.isEmpty) return null;
-    final row = await appDatabaseSingleton.featureCacheDao.getEntry(
-      namespace: _namespace,
+  Future<CreatorSummary?> get({
+    required String viewerId,
+    required String creatorId,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || creatorId.isEmpty) return null;
+    final row = await _database.featureCacheDao.getEntry(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: creatorId,
     );
     if (row == null || row.payload.isEmpty) return null;
@@ -67,14 +78,14 @@ class FeedCreatorCache {
     if (entry == null) return null;
     final age = DateTime.now().millisecondsSinceEpoch - entry.tsMs;
     if (age > ttl.inMilliseconds) {
-      await appDatabaseSingleton.featureCacheDao.deleteEntry(
-        namespace: _namespace,
+      await _database.featureCacheDao.deleteEntry(
+        namespace: _namespaceForViewer(normalizedViewerId),
         entryKey: creatorId,
       );
       return null;
     }
-    await appDatabaseSingleton.featureCacheDao.touch(
-      namespace: _namespace,
+    await _database.featureCacheDao.touch(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: creatorId,
       nowMs: DateTime.now().millisecondsSinceEpoch,
     );
@@ -87,8 +98,12 @@ class FeedCreatorCache {
   }
 
   /// Stores creator summary for [creatorId]. Evicts oldest entries if over [maxEntries].
-  Future<void> put(CreatorSummary summary) async {
-    if (summary.id.isEmpty) return;
+  Future<void> put({
+    required String viewerId,
+    required CreatorSummary summary,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || summary.id.isEmpty) return;
     final entry = _CacheEntry(
       id: summary.id,
       username: summary.username,
@@ -96,16 +111,26 @@ class FeedCreatorCache {
       avatarUrl: summary.avatarUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
-    await appDatabaseSingleton.featureCacheDao.putEntry(
-      namespace: _namespace,
+    await _database.featureCacheDao.putEntry(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: summary.id,
       payload: jsonEncode(entry.toJson()),
       savedAtMs: entry.tsMs,
       ttlMs: ttl.inMilliseconds,
     );
-    await appDatabaseSingleton.featureCacheDao.pruneNamespace(
-      namespace: _namespace,
+    await _database.featureCacheDao.pruneNamespace(
+      namespace: _namespaceForViewer(normalizedViewerId),
       maxEntries: maxEntries,
     );
   }
+
+  Future<void> clearForViewer(String viewerId) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return;
+    await _database.featureCacheDao.clearNamespace(
+      _namespaceForViewer(normalizedViewerId),
+    );
+  }
+
+  Future<void> clearAll() => _database.featureCacheDao.clearAll();
 }

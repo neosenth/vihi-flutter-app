@@ -118,6 +118,44 @@ void main() {
         ),
         isNull,
       );
+
+      await pool.reset();
+      expect(pool.activeOwnerId, isNull);
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: profileVideo,
+          ownerId: 'profile',
+        ),
+        isNull,
+      );
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'feed',
+        ),
+        isNull,
+      );
+
+      expect(pool.acquireOwner('feed'), isTrue);
+      pool.assign(<FeedVideo>[feedVideo], 0, ownerId: 'feed');
+      await _waitUntil(() {
+        final value = pool.getControllerValueForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'feed',
+        );
+        return value?.isInitialized ?? false;
+      });
+      expect(
+        pool.getControllerForPageIndex(
+          0,
+          expectedVideo: feedVideo,
+          ownerId: 'feed',
+        ),
+        isNotNull,
+      );
     },
   );
 }

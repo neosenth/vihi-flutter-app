@@ -96,14 +96,14 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final Future<void> Function(
     BuildContext context,
     FeedVideo video,
-    iv1.ReportReason reason, {
+    iv1.ContentReportReason reason, {
     String? details,
   })?
   onReport;
   final Future<void> Function(
     BuildContext context,
     String commentId,
-    iv1.ReportReason reason, {
+    iv1.ContentReportReason reason, {
     String? details,
   })?
   onReportComment;
@@ -403,7 +403,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Future<void> Function(
       BuildContext context,
       String commentId,
-      iv1.ReportReason reason, {
+      iv1.ContentReportReason reason, {
       String? details,
     })?
     onReportComment,
@@ -565,7 +565,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         ? (
             BuildContext context,
             FeedVideo video,
-            iv1.ReportReason reason, {
+            iv1.ContentReportReason reason, {
             String? details,
           }) => interactionCallbacks.onReportVideo(
             context,
@@ -593,7 +593,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         ? (
             BuildContext context,
             String cid,
-            iv1.ReportReason reason, {
+            iv1.ContentReportReason reason, {
             String? details,
           }) => interactionCallbacks.onReportComment(
             context,
@@ -764,7 +764,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required Future<void> Function(
       BuildContext context,
       String commentId,
-      iv1.ReportReason reason, {
+      iv1.ContentReportReason reason, {
       String? details,
     })?
     effectiveOnReportComment,
@@ -773,7 +773,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required Future<void> Function(
       BuildContext,
       FeedVideo,
-      iv1.ReportReason, {
+      iv1.ContentReportReason, {
       String? details,
     })?
     effectiveOnReport,
@@ -857,7 +857,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     BuildContext context,
     FeedVideo video,
     void Function(FeedVideo)? onMore, {
-    void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
+    void Function(
+      BuildContext,
+      FeedVideo,
+      iv1.ContentReportReason, {
+      String? details,
+    })?
     onReport,
     void Function(
       FeedVideo, {
@@ -1217,47 +1222,61 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void _showReportReasonSheet(
     BuildContext context,
     FeedVideo video,
-    void Function(BuildContext, FeedVideo, iv1.ReportReason, {String? details})?
+    void Function(
+      BuildContext,
+      FeedVideo,
+      iv1.ContentReportReason, {
+      String? details,
+    })?
     onReport,
   ) {
     final l10n = context.l10n;
     final reasons = [
       ReportOption(
         label: l10n.reportVideoReasonFake,
-        value: iv1.ReportReason.REPORT_REASON_MISINFORMATION,
+        value: iv1.ContentReportReason.CONTENT_REPORT_REASON_FAKE_OR_MISLEADING,
       ),
       ReportOption(
         label: l10n.reportVideoReasonScam,
-        value: iv1.ReportReason.REPORT_REASON_SPAM,
+        value:
+            iv1.ContentReportReason.CONTENT_REPORT_REASON_SCAM_OR_FRAUD_ATTEMPT,
       ),
       ReportOption(
         label: l10n.reportVideoReasonInappropriate,
-        value: iv1.ReportReason.REPORT_REASON_HARASSMENT,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_INAPPROPRIATE_OR_OFFENSIVE_CONTENT,
       ),
       ReportOption(
         label: l10n.reportVideoReasonDangerous,
-        value: iv1.ReportReason.REPORT_REASON_VIOLENCE,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_DANGEROUS_OR_ILLEGAL_ACTIVITY,
       ),
       ReportOption(
         label: l10n.reportVideoReasonHarassment,
-        value: iv1.ReportReason.REPORT_REASON_HATE_SPEECH,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_HARASSMENT_OR_ABUSIVE_LANGUAGE,
       ),
       ReportOption(
         label: l10n.reportVideoReasonNudity,
-        value: iv1.ReportReason.REPORT_REASON_NUDITY,
+        value: iv1
+            .ContentReportReason
+            .CONTENT_REPORT_REASON_NUDITY_OR_SEXUAL_ACTIVITY,
       ),
       ReportOption(
         label: l10n.reportVideoReasonPrivacy,
-        value: iv1.ReportReason.REPORT_REASON_COPYRIGHT,
+        value: iv1.ContentReportReason.CONTENT_REPORT_REASON_PRIVACY_VIOLATION,
       ),
     ];
 
-    VihiReportBottomSheet.show<iv1.ReportReason>(
+    VihiReportBottomSheet.show<iv1.ContentReportReason>(
       context,
       title: l10n.reportWhyPostTitle,
       subtitle: l10n.reportWhyPostSubtitle,
       options: reasons,
-      otherValue: iv1.ReportReason.REPORT_REASON_OTHER,
+      otherValue: iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
       onReport: (reason, otherText) async {
         if (onReport != null) {
           onReport(context, video, reason, details: otherText);

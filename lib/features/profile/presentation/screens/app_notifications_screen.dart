@@ -26,9 +26,13 @@ class _AppNotificationsScreenState
   bool? _newJobPostings;
   bool? _bidStatusUpdates;
 
+  bool? _likes;
+  bool? _follows;
   bool? _directMessages;
   bool? _comments;
   bool? _mentions;
+  bool? _replies;
+  bool? _videoUpdates;
 
   bool? _personalizedOffers;
   bool? _newsletter;
@@ -60,11 +64,16 @@ class _AppNotificationsScreenState
     setState(() {
       _loadingPrefs = false;
       _loadError = null;
+      _pauseAll = prefs.pauseAll;
       _newJobPostings = prefs.newJobPostings;
       _bidStatusUpdates = prefs.bidStatusUpdates;
+      _likes = prefs.likes;
+      _follows = prefs.follows;
       _directMessages = prefs.directMessages;
       _comments = prefs.comments;
       _mentions = prefs.mentions;
+      _replies = prefs.replies;
+      _videoUpdates = prefs.videoUpdates;
       _personalizedOffers = prefs.personalizedOffers;
       _newsletter = prefs.newsletter;
     });
@@ -73,13 +82,18 @@ class _AppNotificationsScreenState
   Future<void> _saveNotificationPreferences() async {
     final repo = ref.read(profileRepositoryProvider);
     final prefs = NotificationPreferences(
+      pauseAll: _pauseAll,
       newJobPostings: _newJobPostings ?? true,
       bidStatusUpdates: _bidStatusUpdates ?? true,
+      likes: _likes ?? true,
+      follows: _follows ?? true,
       directMessages: _directMessages ?? true,
       comments: _comments ?? true,
       mentions: _mentions ?? true,
-      personalizedOffers: _personalizedOffers ?? true,
-      newsletter: _newsletter ?? true,
+      replies: _replies ?? true,
+      videoUpdates: _videoUpdates ?? true,
+      personalizedOffers: _personalizedOffers ?? false,
+      newsletter: _newsletter ?? false,
     );
 
     final result = await repo.updateNotificationPreferences(prefs);
@@ -91,6 +105,11 @@ class _AppNotificationsScreenState
         SnackBar(content: Text(result.error ?? 'Failed to update preferences')),
       );
     }
+  }
+
+  void _updatePreference(VoidCallback update) {
+    setState(update);
+    _saveNotificationPreferences();
   }
 
   @override
@@ -155,6 +174,19 @@ class _AppNotificationsScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildPauseAllCard(theme, l10n),
+              SizedBox(height: AppSpacing.md),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Text(
+                  l10n.notificationsPushOnlyInfo,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
               SizedBox(height: AppSpacing.xl),
               _SectionHeader(title: l10n.notificationsSystemAlerts),
               SizedBox(height: AppSpacing.sm),
@@ -165,9 +197,8 @@ class _AppNotificationsScreenState
                     value: _newJobPostings ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
+                        : (v) => _updatePreference(() {
                             _newJobPostings = v;
-                            _saveNotificationPreferences();
                           }),
                   ),
                   const _SectionDivider(),
@@ -176,9 +207,64 @@ class _AppNotificationsScreenState
                     value: _bidStatusUpdates ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
+                        : (v) => _updatePreference(() {
                             _bidStatusUpdates = v;
-                            _saveNotificationPreferences();
+                          }),
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.notificationsSocialSection),
+              SizedBox(height: AppSpacing.sm),
+              _buildCard(
+                children: [
+                  _NotificationRow(
+                    title: l10n.notificationsLikes,
+                    value: _likes ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => _updatePreference(() {
+                            _likes = v;
+                          }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsComments,
+                    value: _comments ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => _updatePreference(() {
+                            _comments = v;
+                          }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsMentions,
+                    value: _mentions ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => _updatePreference(() {
+                            _mentions = v;
+                          }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsReplies,
+                    value: _replies ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => _updatePreference(() {
+                            _replies = v;
+                          }),
+                  ),
+                  const _SectionDivider(),
+                  _NotificationRow(
+                    title: l10n.notificationsFollows,
+                    value: _follows ?? true,
+                    onChanged: _pauseAll
+                        ? null
+                        : (v) => _updatePreference(() {
+                            _follows = v;
                           }),
                   ),
                 ],
@@ -193,31 +279,24 @@ class _AppNotificationsScreenState
                     value: _directMessages ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
+                        : (v) => _updatePreference(() {
                             _directMessages = v;
-                            _saveNotificationPreferences();
                           }),
                   ),
-                  const _SectionDivider(),
+                ],
+              ),
+              SizedBox(height: AppSpacing.xl),
+              _SectionHeader(title: l10n.notificationsVideoSection),
+              SizedBox(height: AppSpacing.sm),
+              _buildCard(
+                children: [
                   _NotificationRow(
-                    title: l10n.notificationsComments,
-                    value: _comments ?? true,
+                    title: l10n.notificationsVideoUpdates,
+                    value: _videoUpdates ?? true,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
-                            _comments = v;
-                            _saveNotificationPreferences();
-                          }),
-                  ),
-                  const _SectionDivider(),
-                  _NotificationRow(
-                    title: l10n.notificationsMentions,
-                    value: _mentions ?? true,
-                    onChanged: _pauseAll
-                        ? null
-                        : (v) => setState(() {
-                            _mentions = v;
-                            _saveNotificationPreferences();
+                        : (v) => _updatePreference(() {
+                            _videoUpdates = v;
                           }),
                   ),
                 ],
@@ -229,23 +308,21 @@ class _AppNotificationsScreenState
                 children: [
                   _NotificationRow(
                     title: l10n.notificationsPersonalizedOffers,
-                    value: _personalizedOffers ?? true,
+                    value: _personalizedOffers ?? false,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
+                        : (v) => _updatePreference(() {
                             _personalizedOffers = v;
-                            _saveNotificationPreferences();
                           }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
                     title: l10n.notificationsNewsletter,
-                    value: _newsletter ?? true,
+                    value: _newsletter ?? false,
                     onChanged: _pauseAll
                         ? null
-                        : (v) => setState(() {
+                        : (v) => _updatePreference(() {
                             _newsletter = v;
-                            _saveNotificationPreferences();
                           }),
                   ),
                 ],
@@ -311,7 +388,7 @@ class _AppNotificationsScreenState
               child: Switch(
                 value: _pauseAll,
                 onChanged: (v) {
-                  setState(() => _pauseAll = v);
+                  _updatePreference(() => _pauseAll = v);
                 },
                 activeThumbColor: AppColors.primary,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

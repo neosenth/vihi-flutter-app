@@ -151,4 +151,35 @@ void main() {
       expect(coordinator.stats.skippedInvalid, 1);
     },
   );
+
+  test(
+    'reset clears preload dedupe history so the same URL can warm again',
+    () async {
+      final requests = <String>[];
+      final client = MockClient((request) async {
+        requests.add(request.url.toString());
+        return http.Response('#EXTM3U', 200);
+      });
+      addTearDown(client.close);
+
+      final coordinator = HlsPreloadCoordinator(
+        client: client,
+        resolvePlaybackUrl: (raw) => raw,
+        isUnmeteredNetworkOverride: () async => false,
+      );
+
+      const url = 'https://media.vihi.neosenth.com/master.m3u8';
+
+      await coordinator.enqueueNeighborVideo(url, unmetered: false);
+      await _waitUntil(() => requests.length == 1);
+
+      await coordinator.reset(cancelInFlight: true);
+      await coordinator.enqueueNeighborVideo(url, unmetered: false);
+      await _waitUntil(() => requests.length == 2);
+
+      expect(requests, <String>[url, url]);
+      expect(coordinator.stats.manifestFetchOk, 1);
+      expect(coordinator.stats.resolveOk, 1);
+    },
+  );
 }

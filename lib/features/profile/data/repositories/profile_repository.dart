@@ -8,6 +8,8 @@ import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
+import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
+import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
 import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
 import 'package:vihi_api/job/v1/job.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -32,6 +34,7 @@ class ProfileResult<T> {
 
 /// Notification preferences model used by the App Notifications screen.
 class NotificationPreferences {
+  final bool pauseAll;
   final bool newJobPostings;
   final bool bidStatusUpdates;
   final bool directMessages;
@@ -39,8 +42,13 @@ class NotificationPreferences {
   final bool mentions;
   final bool personalizedOffers;
   final bool newsletter;
+  final bool likes;
+  final bool follows;
+  final bool replies;
+  final bool videoUpdates;
 
   const NotificationPreferences({
+    required this.pauseAll,
     required this.newJobPostings,
     required this.bidStatusUpdates,
     required this.directMessages,
@@ -48,9 +56,14 @@ class NotificationPreferences {
     required this.mentions,
     required this.personalizedOffers,
     required this.newsletter,
+    required this.likes,
+    required this.follows,
+    required this.replies,
+    required this.videoUpdates,
   });
 
   NotificationPreferences copyWith({
+    bool? pauseAll,
     bool? newJobPostings,
     bool? bidStatusUpdates,
     bool? directMessages,
@@ -58,8 +71,13 @@ class NotificationPreferences {
     bool? mentions,
     bool? personalizedOffers,
     bool? newsletter,
+    bool? likes,
+    bool? follows,
+    bool? replies,
+    bool? videoUpdates,
   }) {
     return NotificationPreferences(
+      pauseAll: pauseAll ?? this.pauseAll,
       newJobPostings: newJobPostings ?? this.newJobPostings,
       bidStatusUpdates: bidStatusUpdates ?? this.bidStatusUpdates,
       directMessages: directMessages ?? this.directMessages,
@@ -67,6 +85,10 @@ class NotificationPreferences {
       mentions: mentions ?? this.mentions,
       personalizedOffers: personalizedOffers ?? this.personalizedOffers,
       newsletter: newsletter ?? this.newsletter,
+      likes: likes ?? this.likes,
+      follows: follows ?? this.follows,
+      replies: replies ?? this.replies,
+      videoUpdates: videoUpdates ?? this.videoUpdates,
     );
   }
 }
@@ -81,65 +103,89 @@ class ProfileRepository {
   UserServiceClient get _userService => UserServiceClient(_transport);
   JobServiceClient get _jobService => JobServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
+  InteractionServiceClient get _interactionService =>
+      InteractionServiceClient(_transport);
   NotificationServiceClient get _notificationService =>
       NotificationServiceClient(_transport);
 
-  /// Local/settings model for notification preferences used by the
-  /// App Notifications screen. This is intentionally simple so it can
-  /// be backed by either a backend API or local preferences.
-  ///
-  /// When the backend exposes a concrete `GetNotificationPreferences`
-  /// / `UpdateNotificationPreferences` RPC, wire these fields to the
-  /// proto message shape and update the methods below accordingly.
-  ///
-  /// For now, we treat all toggles as enabled by default and persist
-  /// them in local preferences (once that wiring is added).
-  ///
-  /// NOTE: This class is defined inside the repository file to keep
-  /// the profile/notifications feature self‑contained.
-  ///
-  /// If you later need this in more places, you can move it to a
-  /// dedicated domain entity file.
-  ///
-  /// Fields:
-  /// - [newJobPostings] – alerts for new job postings
-  /// - [bidStatusUpdates] – updates when bid status changes
-  /// - [directMessages] – direct message notifications
-  /// - [comments] – comment notifications
-  /// - [mentions] – mention notifications
-  /// - [personalizedOffers] – marketing/promo offers
-  /// - [newsletter] – newsletter emails/notifications
-  ///
-  /// All fields default to `true`.
   NotificationPreferences get _defaultNotificationPreferences =>
       const NotificationPreferences(
+        pauseAll: false,
         newJobPostings: true,
         bidStatusUpdates: true,
         directMessages: true,
         comments: true,
         mentions: true,
-        personalizedOffers: true,
-        newsletter: true,
+        personalizedOffers: false,
+        newsletter: false,
+        likes: true,
+        follows: true,
+        replies: true,
+        videoUpdates: true,
       );
+
+  NotificationPreferences _mapNotificationPreferences(
+    notif.NotificationPreferences? prefs,
+  ) {
+    if (prefs == null) {
+      return _defaultNotificationPreferences;
+    }
+
+    return NotificationPreferences(
+      pauseAll: prefs.pauseAll,
+      newJobPostings: prefs.newJobPostings,
+      bidStatusUpdates: prefs.bidStatusUpdates,
+      directMessages: prefs.messages,
+      comments: prefs.comments,
+      mentions: prefs.mentions,
+      personalizedOffers: prefs.marketing,
+      newsletter: prefs.newsletter,
+      likes: prefs.likes,
+      follows: prefs.follows,
+      replies: prefs.replies,
+      videoUpdates: prefs.videoUpdates,
+    );
+  }
+
+  notif.NotificationPreferences _mergeNotificationPreferences({
+    required notif.NotificationPreferences current,
+    required NotificationPreferences updated,
+    String? locale,
+  }) {
+    return notif.NotificationPreferences(
+      likes: updated.likes,
+      comments: updated.comments,
+      follows: updated.follows,
+      mentions: updated.mentions,
+      replies: updated.replies,
+      messages: updated.directMessages,
+      videoUpdates: updated.videoUpdates,
+      marketing: updated.personalizedOffers,
+      quietHoursStart: current.quietHoursStart,
+      quietHoursEnd: current.quietHoursEnd,
+      locale: locale ?? current.locale,
+      pauseAll: updated.pauseAll,
+      newJobPostings: updated.newJobPostings,
+      bidStatusUpdates: updated.bidStatusUpdates,
+      newsletter: updated.newsletter,
+    );
+  }
 
   /// Get notification preferences for the current user.
   Future<ProfileResult<NotificationPreferences>>
-      getNotificationPreferences() async {
+  getNotificationPreferences() async {
     try {
       final userId = await _storage.getUserId();
       if (userId == null) {
         return ProfileResult.failure('User not logged in');
       }
 
-      // Call NotificationService.getPreferences; fall back to local default
-      // shape until we align with the exact response fields from vihi_api.
-      await _notificationService.getPreferences(
+      final response = await _notificationService.getPreferences(
         notif.GetPreferencesRequest(),
       );
-
-      // TODO: Map fields from GetPreferencesResponse once the concrete
-      // proto shape is finalized in vihi_api.
-      return ProfileResult.success(_defaultNotificationPreferences);
+      return ProfileResult.success(
+        _mapNotificationPreferences(response.preferences),
+      );
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {
@@ -157,15 +203,16 @@ class ProfileRepository {
         return ProfileResult.failure('User not logged in');
       }
 
-      // Uses NotificationService.updatePreferences RPC in notification service.
+      final currentResponse = await _notificationService.getPreferences(
+        notif.GetPreferencesRequest(),
+      );
+      final mergedPreferences = _mergeNotificationPreferences(
+        current: currentResponse.preferences,
+        updated: preferences,
+      );
+
       await _notificationService.updatePreferences(
-        notif.UpdatePreferencesRequest(
-          preferences: notif.NotificationPreferences(
-            // We ensure we send back the correct fields in the future.
-            // For now, we mainly want to make sure the user's locale is recorded.
-            // The exact mapping for other preferences will be done later.
-          ),
-        ),
+        notif.UpdatePreferencesRequest(preferences: mergedPreferences),
       );
 
       return ProfileResult.success(null);
@@ -188,20 +235,10 @@ class ProfileRepository {
       final response = await _notificationService.getPreferences(
         notif.GetPreferencesRequest(),
       );
-      
       final currentPrefs = response.preferences;
-      // Copy current preferences but update the locale
-      final newPrefs = notif.NotificationPreferences(
-        likes: currentPrefs.likes,
-        comments: currentPrefs.comments,
-        follows: currentPrefs.follows,
-        mentions: currentPrefs.mentions,
-        replies: currentPrefs.replies,
-        messages: currentPrefs.messages,
-        videoUpdates: currentPrefs.videoUpdates,
-        marketing: currentPrefs.marketing,
-        quietHoursStart: currentPrefs.quietHoursStart,
-        quietHoursEnd: currentPrefs.quietHoursEnd,
+      final newPrefs = _mergeNotificationPreferences(
+        current: currentPrefs,
+        updated: _mapNotificationPreferences(currentPrefs),
         locale: locale,
       );
 
@@ -252,24 +289,55 @@ class ProfileRepository {
     }
   }
 
-  /// Report a user (e.g. from profile report bottom sheet).
-  /// [reportedUserId] is the user being reported; [reasonCode] and [details] describe the report.
-  /// Returns success when the report was submitted. Reason codes: fake, scam, misleading, harassment, spam, illegal, suspicious, other.
-  /// TODO: When vihi_api user service exposes ReportUserRequest/reportUser RPC, replace the stub with:
-  ///   final request = ReportUserRequest(reportedUserId: reportedUserId, reason: reasonCode, details: details ?? '');
-  ///   await _userService.reportUser(request);
+  iv1.UserReportReason _mapUserReportReason(String reasonCode) {
+    switch (reasonCode) {
+      case 'fake':
+        return iv1.UserReportReason.USER_REPORT_REASON_FAKE;
+      case 'scam':
+        return iv1.UserReportReason.USER_REPORT_REASON_SCAM;
+      case 'misleading':
+        return iv1.UserReportReason.USER_REPORT_REASON_MISLEADING;
+      case 'harassment':
+        return iv1.UserReportReason.USER_REPORT_REASON_HARASSMENT;
+      case 'spam':
+        return iv1.UserReportReason.USER_REPORT_REASON_SPAM;
+      case 'illegal':
+        return iv1.UserReportReason.USER_REPORT_REASON_ILLEGAL;
+      case 'suspicious':
+        return iv1.UserReportReason.USER_REPORT_REASON_SUSPICIOUS;
+      case 'other':
+        return iv1.UserReportReason.USER_REPORT_REASON_OTHER;
+      default:
+        return iv1.UserReportReason.USER_REPORT_REASON_UNSPECIFIED;
+    }
+  }
+
+  /// Report a user from the profile report bottom sheet.
+  /// The profile UI still emits string reason codes, which map one-to-one to interaction.v1.UserReportReason.
   Future<ProfileResult<void>> reportUser(
     String reportedUserId, {
     required String reasonCode,
     String? details,
   }) async {
     try {
-      final userId = await _storage.getUserId();
-      if (userId == null) {
+      if (await _storage.getUserId() == null) {
         return ProfileResult.failure('User not logged in');
       }
-      // Stub: backend report-user RPC not yet in vihi_api. Replace with _userService.reportUser(request) when available.
-      assert(reportedUserId.isNotEmpty && reasonCode.isNotEmpty);
+
+      final reason = _mapUserReportReason(reasonCode);
+      if (reportedUserId.isEmpty ||
+          reason == iv1.UserReportReason.USER_REPORT_REASON_UNSPECIFIED) {
+        return ProfileResult.failure('Invalid report reason');
+      }
+
+      await _interactionService.reportUser(
+        iv1.ReportUserRequest(
+          userId: reportedUserId,
+          reason: reason,
+          details: details ?? '',
+        ),
+      );
+
       return ProfileResult.success(null);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -370,19 +438,136 @@ class ProfileRepository {
 
       final completed = await queue.awaitTask(task.id);
       if (completed.status != MediaTaskStatus.completed) {
-        return ProfileResult.failure(
-          completed.error ?? 'Upload failed',
-        );
+        return ProfileResult.failure(completed.error ?? 'Upload failed');
       }
 
-      final etag =
-          (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
+      final etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
       final confirmReq = ConfirmAvatarUploadRequest(
         uploadId: initResp.uploadId,
         etag: etag,
       );
       final confirmResp = await _userService.confirmAvatarUpload(confirmReq);
       return ProfileResult.success(confirmResp);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<CreateSupportTicketResponse>> submitSupportTicket({
+    required String title,
+    required String description,
+    required List<String> attachmentPaths,
+    String appVersion = '',
+    String platform = '',
+    String locale = '',
+    String entryPoint = '',
+  }) async {
+    try {
+      final trimmedTitle = title.trim();
+      final trimmedDescription = description.trim();
+      if (trimmedTitle.isEmpty) {
+        return ProfileResult.failure('Issue title is required');
+      }
+      if (trimmedTitle.length > 200) {
+        return ProfileResult.failure(
+          'Issue title must be 200 characters or fewer',
+        );
+      }
+      if (trimmedDescription.isEmpty) {
+        return ProfileResult.failure('Description is required');
+      }
+      if (attachmentPaths.length > 3) {
+        return ProfileResult.failure('Up to 3 attachments are allowed');
+      }
+      if (attachmentPaths.toSet().length != attachmentPaths.length) {
+        return ProfileResult.failure('Duplicate attachments are not allowed');
+      }
+
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final attachments = <SupportAttachment>[];
+      for (final path in attachmentPaths) {
+        final file = io.File(path);
+        if (!await file.exists()) {
+          return ProfileResult.failure('Selected attachment was not found');
+        }
+
+        final filename = path.split('/').last;
+        if (filename.isEmpty) {
+          return ProfileResult.failure('Invalid attachment path');
+        }
+
+        final fileSize = await file.length();
+        if (fileSize <= 0 || fileSize > 100 * 1024 * 1024) {
+          return ProfileResult.failure(
+            'Each attachment must be 100MB or smaller',
+          );
+        }
+
+        final isVideo = _isVideoFilename(filename);
+        final contentType = _getSupportAttachmentMimeType(filename);
+        if (contentType == null) {
+          return ProfileResult.failure('Unsupported attachment type');
+        }
+        final initResp = await _userService.initiateSupportAttachmentUpload(
+          InitiateSupportAttachmentUploadRequest(
+            filename: filename,
+            fileSize: Int64(fileSize),
+            contentType: contentType,
+            mediaKind: isVideo
+                ? SupportAttachmentKind.SUPPORT_ATTACHMENT_KIND_VIDEO
+                : SupportAttachmentKind.SUPPORT_ATTACHMENT_KIND_IMAGE,
+          ),
+        );
+
+        final queue = BackgroundMediaQueue.instance;
+        final task = await queue.enqueueUpload(
+          filePath: path,
+          uploadUrl: initResp.uploadUrl,
+          headers: Map<String, String>.from(initResp.headers),
+          fileSize: fileSize,
+          tag: 'support_ticket_media',
+        );
+
+        final completed = await queue.awaitTask(task.id);
+        if (completed.status != MediaTaskStatus.completed) {
+          return ProfileResult.failure(completed.error ?? 'Upload failed');
+        }
+
+        final etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
+        if (etag.isEmpty) {
+          return ProfileResult.failure('Upload response invalid');
+        }
+
+        final confirmResp = await _userService.confirmSupportAttachmentUpload(
+          ConfirmSupportAttachmentUploadRequest(
+            uploadId: initResp.uploadId,
+            etag: etag,
+          ),
+        );
+        if (!confirmResp.hasAttachment()) {
+          return ProfileResult.failure('Attachment confirmation failed');
+        }
+        attachments.add(confirmResp.attachment);
+      }
+
+      final response = await _userService.createSupportTicket(
+        CreateSupportTicketRequest(
+          title: trimmedTitle,
+          description: trimmedDescription,
+          attachments: attachments,
+          appVersion: appVersion,
+          platform: platform,
+          locale: locale,
+          entryPoint: entryPoint,
+        ),
+      );
+      return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {
@@ -437,6 +622,49 @@ class ProfileRepository {
         return 'image/gif';
       default:
         return 'image/jpeg';
+    }
+  }
+
+  static bool _isVideoFilename(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'mp4':
+      case 'mov':
+      case 'qt':
+      case 'webm':
+      case 'avi':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static String? _getSupportAttachmentMimeType(String filename) {
+    final ext = filename.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'gif':
+        return 'image/gif';
+      case 'heic':
+      case 'heif':
+        return 'image/heic';
+      case 'mp4':
+        return 'video/mp4';
+      case 'mov':
+      case 'qt':
+        return 'video/quicktime';
+      case 'webm':
+        return 'video/webm';
+      case 'avi':
+        return 'video/x-msvideo';
+      default:
+        return null;
     }
   }
 
@@ -589,15 +817,11 @@ class ProfileRepository {
     String followingId,
   ) async {
     try {
-      final userId = await _storage.getUserId();
-      if (userId == null) {
+      if (await _storage.getUserId() == null) {
         return ProfileResult.failure('User not logged in');
       }
 
-      final request = FollowUserRequest(
-        followerId: userId,
-        followingId: followingId,
-      );
+      final request = FollowUserRequest(targetUserId: followingId);
 
       final response = await _userService.followUser(request);
       return ProfileResult.success(response);
@@ -613,15 +837,11 @@ class ProfileRepository {
     String followingId,
   ) async {
     try {
-      final userId = await _storage.getUserId();
-      if (userId == null) {
+      if (await _storage.getUserId() == null) {
         return ProfileResult.failure('User not logged in');
       }
 
-      final request = UnfollowUserRequest(
-        followerId: userId,
-        followingId: followingId,
-      );
+      final request = UnfollowUserRequest(targetUserId: followingId);
 
       final response = await _userService.unfollowUser(request);
       return ProfileResult.success(response);
@@ -633,9 +853,7 @@ class ProfileRepository {
   }
 
   /// Search users
-  Future<ProfileResult<SearchUsersResponse>> searchUsers(
-    String query,
-  ) async {
+  Future<ProfileResult<SearchUsersResponse>> searchUsers(String query) async {
     try {
       final request = SearchUsersRequest(
         query: query,

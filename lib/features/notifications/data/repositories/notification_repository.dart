@@ -1,7 +1,6 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
-import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/notification/v1/notification.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
@@ -23,20 +22,23 @@ class NotificationRepository {
   NotificationServiceClient get _client =>
       NotificationServiceClient(_transport);
 
-  Future<NotificationResult<notif.GetNotificationsResponse>> getNotifications({
-    int page = 1,
+  Future<NotificationResult<notification.ListNotificationsResponse>>
+  listNotifications({
     int pageSize = 20,
+    String cursor = '',
     bool unreadOnly = false,
-    notif.NotificationType? typeFilter,
+    notification.NotificationKind? kindFilter,
   }) async {
     try {
-      final req = notif.GetNotificationsRequest(
-        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      final req = notification.ListNotificationsRequest(
+        pageSize: pageSize,
+        cursor: cursor,
         unreadOnly: unreadOnly,
-        typeFilter:
-            typeFilter ?? notif.NotificationType.NOTIFICATION_TYPE_UNSPECIFIED,
+        kindFilter:
+            kindFilter ??
+            notification.NotificationKind.NOTIFICATION_KIND_UNSPECIFIED,
       );
-      final res = await _client.getNotifications(req);
+      final res = await _client.listNotifications(req);
       return NotificationResult.success(res);
     } on ConnectException catch (e) {
       return NotificationResult.failure(e.message);
@@ -45,12 +47,13 @@ class NotificationRepository {
     }
   }
 
-  Future<NotificationResult<notif.MarkAsReadResponse>> markAsRead(
-    String notificationId,
-  ) async {
+  Future<NotificationResult<notification.MarkNotificationReadResponse>>
+  markNotificationRead(String notificationId) async {
     try {
-      final res = await _client.markAsRead(
-        notif.MarkAsReadRequest(notificationId: notificationId),
+      final res = await _client.markNotificationRead(
+        notification.MarkNotificationReadRequest(
+          notificationId: notificationId,
+        ),
       );
       return NotificationResult.success(res);
     } on ConnectException catch (e) {
@@ -60,10 +63,12 @@ class NotificationRepository {
     }
   }
 
-  Future<NotificationResult<notif.MarkAllAsReadResponse>>
-  markAllAsRead() async {
+  Future<NotificationResult<notification.MarkAllNotificationsReadResponse>>
+  markAllNotificationsRead() async {
     try {
-      final res = await _client.markAllAsRead(notif.MarkAllAsReadRequest());
+      final res = await _client.markAllNotificationsRead(
+        notification.MarkAllNotificationsReadRequest(),
+      );
       return NotificationResult.success(res);
     } on ConnectException catch (e) {
       return NotificationResult.failure(e.message);
@@ -72,10 +77,12 @@ class NotificationRepository {
     }
   }
 
-  Future<NotificationResult<notif.GetUnreadCountResponse>>
-  getUnreadCount() async {
+  Future<NotificationResult<notification.GetUnreadNotificationCountResponse>>
+  getUnreadNotificationCount() async {
     try {
-      final res = await _client.getUnreadCount(notif.GetUnreadCountRequest());
+      final res = await _client.getUnreadNotificationCount(
+        notification.GetUnreadNotificationCountRequest(),
+      );
       return NotificationResult.success(res);
     } on ConnectException catch (e) {
       return NotificationResult.failure(e.message);
@@ -84,9 +91,10 @@ class NotificationRepository {
     }
   }
 
-  Stream<notif.Notification> streamNotifications() {
-    final req = notif.StreamNotificationsRequest();
-    return _client.streamNotifications(req);
+  Stream<notification.StreamNotificationsResponse> streamNotifications() {
+    return _client.streamNotifications(
+      notification.StreamNotificationsRequest(),
+    );
   }
 }
 

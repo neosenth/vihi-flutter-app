@@ -435,7 +435,7 @@ lib/features/feed/presentation/
 
 lib/features/profile/presentation/widgets/   ← Phase 3 (migrate 5 grids)
 lib/features/chat/presentation/screens/      ← Phase 3 (migrate chat_screen.dart)
-lib/features/alerts/presentation/screens/    ← Phase 3 (migrate alerts_screen.dart)
+lib/features/notifications/presentation/screens/    ← Phase 3 (migrate notifications_screen.dart)
 ```
 
 ---

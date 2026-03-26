@@ -10,12 +10,26 @@ import 'feed_playback_cache.dart';
 /// Uses [FeedPlaybackCache] when provided so returning to the same video does not refetch.
 /// Updates incrementally; per-item failure yields a [FeedVideo] with [FeedVideo.error] set.
 class FeedPlaybackResolver {
-  FeedPlaybackResolver(this._repository, [this._cache]);
+  FeedPlaybackResolver(
+    this._repository,
+    this._viewerId, [
+    this._cache,
+    bool Function(String viewerId)? isSessionActive,
+  ]) : _isSessionActive = isSessionActive;
 
   final VideoRepository _repository;
+  final String _viewerId;
   final FeedPlaybackCache? _cache;
+  final bool Function(String viewerId)? _isSessionActive;
 
   static const int maxConcurrent = 4;
+
+  bool get _canUseCache {
+    final viewerId = _viewerId.trim();
+    if (viewerId.isEmpty) return false;
+    final isSessionActive = _isSessionActive;
+    return isSessionActive == null ? true : isSessionActive(viewerId);
+  }
 
   /// Resolves [videoIds] to [FeedVideo] list. Emits the current list after each
   /// resolution (success or failure) so the UI can update incrementally.
@@ -32,9 +46,9 @@ class FeedPlaybackResolver {
     }
 
     // Prefill from cache first so the first emission has URLs when cached (instant replay).
-    if (_cache != null) {
+    if (_cache != null && _canUseCache) {
       final cachedList = await Future.wait(
-        videoIds.map((id) => _cache.get(id)),
+        videoIds.map((id) => _cache.get(viewerId: _viewerId, videoId: id)),
       );
       for (var i = 0; i < videoIds.length; i++) {
         final cached = cachedList[i];
@@ -59,8 +73,8 @@ class FeedPlaybackResolver {
 
     Future<void> processOne(String videoId) async {
       final existing = results[videoId]!;
-      if (_cache != null) {
-        final cached = await _cache.get(videoId);
+      if (_cache != null && _canUseCache) {
+        final cached = await _cache.get(viewerId: _viewerId, videoId: videoId);
         if (cached != null) {
           results[videoId] = existing.copyWith(
             hlsUrl: cached.hlsUrl,
@@ -85,7 +99,9 @@ class FeedPlaybackResolver {
           error: null,
         );
         results[videoId] = resolved;
-        await _cache?.put(resolved);
+        if (_canUseCache) {
+          await _cache?.put(viewerId: _viewerId, video: resolved);
+        }
       } else {
         if (kDebugMode) {
           debugPrint(
@@ -116,8 +132,8 @@ class FeedPlaybackResolver {
 
   /// One-shot resolve for a single ID (e.g. for a single placeholder).
   Future<FeedVideo> resolveOne(String videoId) async {
-    if (_cache != null) {
-      final cached = await _cache.get(videoId);
+    if (_cache != null && _canUseCache) {
+      final cached = await _cache.get(viewerId: _viewerId, videoId: videoId);
       if (cached != null) return cached;
     }
     final result = await _repository.getPlaybackURLs(videoId);
@@ -130,7 +146,9 @@ class FeedPlaybackResolver {
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
         isResolved: true,
       );
-      await _cache?.put(resolved);
+      if (_canUseCache) {
+        await _cache?.put(viewerId: _viewerId, video: resolved);
+      }
       return resolved;
     }
     return FeedVideo(

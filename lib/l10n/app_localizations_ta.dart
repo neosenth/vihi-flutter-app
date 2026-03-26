@@ -961,13 +961,26 @@ class AppLocalizationsTa extends AppLocalizations {
       'அனைத்து அறிவிப்புகளையும் தற்காலிகமாக நிறுத்தவும்';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'கணினி எச்சரிக்கைகள்';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'புதிய வேலை அறிவிப்புகள்';
 
   @override
   String get notificationsBidStatusUpdates => 'பிட் நிலை புதுப்பிப்புகள்';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'செய்திகள்';
@@ -980,6 +993,15 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'குறிப்புகள்';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'ப்ரமோஷன்';

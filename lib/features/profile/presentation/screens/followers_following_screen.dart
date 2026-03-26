@@ -12,6 +12,10 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../chat/domain/presence_state.dart';
+import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../presence/presentation/widgets/presence_status_text.dart';
+import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -203,7 +207,9 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     final iFollowThem = u.isFollowing || justFollowedIds.contains(id);
     final status = iFollowThem
         ? _FollowStatus.message
-        : (isOwnFollowersList ? _FollowStatus.followBack : _FollowStatus.follow);
+        : (isOwnFollowersList
+              ? _FollowStatus.followBack
+              : _FollowStatus.follow);
     return _FollowerItem(
       userId: id,
       username: handle,
@@ -215,7 +221,8 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
 
   Future<void> _handleAction(BuildContext context, _FollowerItem item) async {
     // If Message or Requested, go to chat
-    if (item.status == _FollowStatus.message || item.status == _FollowStatus.requested) {
+    if (item.status == _FollowStatus.message ||
+        item.status == _FollowStatus.requested) {
       context.push(
         AppRoutes.chat,
         extra: {'otherUserId': item.userId, 'userName': item.name},
@@ -305,14 +312,17 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
           }
         }
 
-        final isOwnFollowersList = widget.mode == FollowersTab.followers &&
+        final isOwnFollowersList =
+            widget.mode == FollowersTab.followers &&
             widget.listUserId == widget.currentUserId;
         final items = others
-            .map((u) => _userToItem(
-                  u,
-                  _justFollowedIds,
-                  isOwnFollowersList: isOwnFollowersList,
-                ))
+            .map(
+              (u) => _userToItem(
+                u,
+                _justFollowedIds,
+                isOwnFollowersList: isOwnFollowersList,
+              ),
+            )
             .toList();
 
         if (me == null && items.isEmpty) {
@@ -329,33 +339,36 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             ),
           );
         }
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.pagePaddingHorizontal,
-            vertical: AppSpacing.md,
+        return PresenceWatchScope(
+          userIds: items.map((item) => item.userId),
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePaddingHorizontal,
+              vertical: AppSpacing.md,
+            ),
+            itemCount: (me != null ? 1 : 0) + items.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (context, index) {
+              // If current user is in the list, show them first without button.
+              if (me != null && index == 0) {
+                return _SelfFollowerRow(user: me);
+              }
+              final itemIndex = me != null ? index - 1 : index;
+              final item = items[itemIndex];
+              final isLoading = _loadingIds.contains(item.userId);
+              return _FollowerRow(
+                item: item,
+                colorScheme: colorScheme,
+                isLoading: isLoading,
+                onPressed: () => _handleAction(context, item),
+                // Show remove (cross) only on "Following" list for own profile
+                onRemove: canRemove && widget.mode == FollowersTab.following
+                    ? () => _handleRemove(context, item)
+                    : null,
+                canRemove: canRemove && widget.mode == FollowersTab.following,
+              );
+            },
           ),
-          itemCount: (me != null ? 1 : 0) + items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            // If current user is in the list, show them first without button.
-            if (me != null && index == 0) {
-              return _SelfFollowerRow(user: me);
-            }
-            final itemIndex = me != null ? index - 1 : index;
-            final item = items[itemIndex];
-            final isLoading = _loadingIds.contains(item.userId);
-            return _FollowerRow(
-              item: item,
-              colorScheme: colorScheme,
-              isLoading: isLoading,
-              onPressed: () => _handleAction(context, item),
-              // Show remove (cross) only on "Following" list for own profile
-              onRemove: canRemove && widget.mode == FollowersTab.following
-                  ? () => _handleRemove(context, item)
-                  : null,
-              canRemove: canRemove && widget.mode == FollowersTab.following,
-            );
-          },
         );
       },
       loading: () => const Center(
@@ -473,7 +486,7 @@ class _SelfFollowerRow extends StatelessWidget {
   }
 }
 
-class _FollowerRow extends StatelessWidget {
+class _FollowerRow extends ConsumerWidget {
   const _FollowerRow({
     required this.item,
     required this.colorScheme,
@@ -491,7 +504,9 @@ class _FollowerRow extends StatelessWidget {
   final bool canRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final presence = ref.watch(presenceForUserProvider(item.userId));
+
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: () {
@@ -544,6 +559,21 @@ class _FollowerRow extends StatelessWidget {
                     color: Colors.black,
                   ),
                 ),
+                if (PresenceStatusText.isVisible(presence)) ...[
+                  const SizedBox(height: 2),
+                  PresenceStatusText(
+                    presence: presence,
+                    showDot: true,
+                    style: TextStyle(
+                      fontFamily: 'Nunito Sans',
+                      fontSize: 11,
+                      color: presence is PresenceOnline
+                          ? AppColors.success
+                          : AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -598,7 +628,8 @@ class _FollowerActionChip extends StatelessWidget {
     };
 
     final bool filled =
-        item.status == _FollowStatus.follow || item.status == _FollowStatus.followBack;
+        item.status == _FollowStatus.follow ||
+        item.status == _FollowStatus.followBack;
 
     return Material(
       color: Colors.transparent,

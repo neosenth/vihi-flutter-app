@@ -955,13 +955,26 @@ class AppLocalizationsTe extends AppLocalizations {
       'అన్ని నోటిఫికేషన్లను తాత్కాలికంగా నిలిపివేయి';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'సిస్టమ్ అలర్ట్లు';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'క్రొత్త ఉద్యోగ ప్రకటనలు';
 
   @override
   String get notificationsBidStatusUpdates => 'బిడ్ స్థితి అప్‌డేట్లు';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'సందేశాలు';
@@ -974,6 +987,15 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'మెన్షన్లు';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'ప్రచారం';

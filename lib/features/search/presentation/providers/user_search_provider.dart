@@ -6,6 +6,7 @@ import '../../../../core/db/app_database.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 import '../../../profile/presentation/providers/followers_following_provider.dart';
@@ -75,9 +76,47 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
   static const Duration _autocompleteTtl = Duration(minutes: 5);
   static const int _maxResultEntries = 400;
   static const int _maxAutocompleteEntries = 400;
+  int _generation = 0;
+  String _sessionSignature = '';
 
   @override
-  UserSearchState build() => const UserSearchState();
+  UserSearchState build() {
+    final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+    final isSessionTeardownInProgress = ref.watch(
+      sessionTeardownInProgressProvider,
+    );
+    final authState = ref.watch(authStateProvider).value;
+    final viewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    final sessionSignature =
+        '$sessionEpoch|$viewerId|${isSessionTeardownInProgress ? 1 : 0}';
+    if (_sessionSignature != sessionSignature) {
+      _sessionSignature = sessionSignature;
+      _generation++;
+    }
+    return const UserSearchState();
+  }
+
+  String get _viewerId {
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
+
+  bool _isSessionCurrent({
+    required int generation,
+    required String viewerId,
+  }) {
+    if (generation != _generation) return false;
+    if (viewerId.isEmpty) return false;
+    if (ref.read(sessionTeardownInProgressProvider)) return false;
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) return false;
+    return (authState?.user?.id.trim() ?? '') == viewerId;
+  }
 
   Future<void> search(String query) async {
     final trimmed = query.trim();
@@ -92,6 +131,12 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       return;
     }
 
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+
     state = state.copyWith(
       query: trimmed,
       isLoading: true,
@@ -100,13 +145,14 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       autocompleteSuggestions: const [],
     );
 
-    final userScope =
-        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
-    final resultsEntryKey = '$userScope::q=${trimmed.toLowerCase()}';
+    final resultsEntryKey = '$viewerId::q=${trimmed.toLowerCase()}';
     final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
       namespace: _resultsNamespace,
       entryKey: resultsEntryKey,
     );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     if (cached != null) {
       final decoded = _decodeCachedResults(cached.payload, ttl: _resultsTtl);
       if (decoded != null && decoded.isNotEmpty) {
@@ -116,6 +162,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
 
     final repository = ref.read(searchRepositoryProvider);
     final result = await repository.search(query: trimmed);
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
 
     if (result.isSuccess && result.data != null) {
       await appDatabaseSingleton.featureCacheDao.putEntry(
@@ -129,6 +178,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         namespace: _resultsNamespace,
         maxEntries: _maxResultEntries,
       );
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       state = state.copyWith(
         isLoading: false,
         results: result.data!,
@@ -143,6 +195,11 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
   }
 
   Future<void> toggleFollow(UserSearchResult user) async {
+    final generation = _generation;
+    final authUserId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: authUserId)) {
+      return;
+    }
     final userId = user.id;
     final isCurrentlyFollowing = state.followingIds.contains(userId);
     var didToggle = false;
@@ -153,11 +210,13 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
     );
 
     final repository = ref.read(profileRepositoryProvider);
-    final authUserId = ref.read(authStateProvider).value?.user?.id ?? '';
 
     try {
       if (isCurrentlyFollowing) {
         final result = await repository.unfollowUser(userId);
+        if (!_isSessionCurrent(generation: generation, viewerId: authUserId)) {
+          return;
+        }
         if (result.isSuccess) {
           didToggle = true;
           final updated = Set<String>.from(state.followingIds)..remove(userId);
@@ -167,6 +226,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         }
       } else {
         final result = await repository.followUser(userId);
+        if (!_isSessionCurrent(generation: generation, viewerId: authUserId)) {
+          return;
+        }
         if (result.isSuccess) {
           didToggle = true;
           final updated = Set<String>.from(state.followingIds)..add(userId);
@@ -176,33 +238,35 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         }
       }
     } finally {
-      // Ensure any opened profile screen for this user (or current user)
-      // reflects updated follower/following counts + button state.
-      if (didToggle && userId.isNotEmpty) {
-        // Invalidate SQLite cached API responses so the next provider
-        // fetch uses fresh follower counts/isFollowing.
-        if (authUserId.isNotEmpty) {
+      if (_isSessionCurrent(generation: generation, viewerId: authUserId)) {
+        // Ensure any opened profile screen for this user (or current user)
+        // reflects updated follower/following counts + button state.
+        if (didToggle && userId.isNotEmpty) {
+          // Invalidate SQLite cached API responses so the next provider
+          // fetch uses fresh follower counts/isFollowing.
+          if (authUserId.isNotEmpty) {
+            final cache = ref.read(sqliteApiCacheServiceProvider);
+            await cache.invalidate(
+              namespace: ApiCachePolicies.viewerProfile.namespace,
+              userScope: '$authUserId::$userId',
+            );
+          }
+          ref.invalidate(viewerProfileProvider(userId));
+          ref.invalidate(followersProvider(userId));
+        }
+        if (didToggle && authUserId.isNotEmpty) {
           final cache = ref.read(sqliteApiCacheServiceProvider);
           await cache.invalidate(
-            namespace: ApiCachePolicies.viewerProfile.namespace,
-            userScope: '$authUserId::$userId',
+            namespace: ApiCachePolicies.currentUserProfile.namespace,
+            userScope: authUserId,
           );
+          ref.invalidate(currentUserProfileProvider);
+          ref.invalidate(followingProvider(authUserId));
         }
-        ref.invalidate(viewerProfileProvider(userId));
-        ref.invalidate(followersProvider(userId));
+        final updatedLoading = Set<String>.from(state.followLoadingIds)
+          ..remove(userId);
+        state = state.copyWith(followLoadingIds: updatedLoading);
       }
-      if (didToggle && authUserId.isNotEmpty) {
-        final cache = ref.read(sqliteApiCacheServiceProvider);
-        await cache.invalidate(
-          namespace: ApiCachePolicies.currentUserProfile.namespace,
-          userScope: authUserId,
-        );
-        ref.invalidate(currentUserProfileProvider);
-        ref.invalidate(followingProvider(authUserId));
-      }
-      final updatedLoading = Set<String>.from(state.followLoadingIds)
-        ..remove(userId);
-      state = state.copyWith(followLoadingIds: updatedLoading);
     }
   }
 
@@ -220,13 +284,19 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       );
       return;
     }
-    final userScope =
-        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
-    final entryKey = '$userScope::q=${trimmed.toLowerCase()}';
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    final entryKey = '$viewerId::q=${trimmed.toLowerCase()}';
     final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
       namespace: _autocompleteNamespace,
       entryKey: entryKey,
     );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     if (cached != null) {
       final suggestions = _decodeCachedSuggestions(
         cached.payload,
@@ -245,6 +315,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       query: trimmed,
       limit: 10,
     );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     if (result.isSuccess && result.data != null) {
       await appDatabaseSingleton.featureCacheDao.putEntry(
         namespace: _autocompleteNamespace,
@@ -260,6 +333,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         namespace: _autocompleteNamespace,
         maxEntries: _maxAutocompleteEntries,
       );
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       state = state.copyWith(
         autocompleteSuggestions: result.data!,
         autocompleteLoading: false,

@@ -353,7 +353,8 @@ class VideoInteractionCallbacks {
   Future<void> onReportVideo(
     BuildContext context,
     String videoId, {
-    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    iv1.ContentReportReason reason =
+        iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
   }) async {
     HapticFeedback.mediumImpact();
@@ -401,7 +402,8 @@ class VideoInteractionCallbacks {
   Future<void> onReportComment(
     BuildContext context,
     String commentId, {
-    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    iv1.ContentReportReason reason =
+        iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
   }) async {
     HapticFeedback.mediumImpact();

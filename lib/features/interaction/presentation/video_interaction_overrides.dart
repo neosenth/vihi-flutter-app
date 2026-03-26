@@ -156,6 +156,11 @@ class VideoInteractionOverridesNotifier
       ),
     };
   }
+
+  void clearAll() {
+    if (state.isEmpty) return;
+    state = {};
+  }
 }
 
 final videoInteractionOverridesProvider =

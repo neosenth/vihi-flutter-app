@@ -42,19 +42,31 @@ class FeedPlaybackCache {
   FeedPlaybackCache({
     this.ttl = const Duration(hours: 24),
     this.maxEntries = 300,
-  });
+    AppDatabase? database,
+  }) : _database = database ?? appDatabaseSingleton;
 
   final Duration ttl;
   final int maxEntries;
+  final AppDatabase _database;
 
   static const String _namespace = 'feed_playback';
+
+  String _namespaceForViewer(String viewerId) {
+    final normalizedViewerId = viewerId.trim();
+    return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
+  }
 
   /// Returns cached [FeedVideo] for [videoId] if present and not expired.
   /// Only playback URLs are from cache; other fields (username, caption, etc.)
   /// must be merged by the caller from the existing [FeedVideo] if needed.
-  Future<FeedVideo?> get(String videoId) async {
-    final row = await appDatabaseSingleton.featureCacheDao.getEntry(
-      namespace: _namespace,
+  Future<FeedVideo?> get({
+    required String viewerId,
+    required String videoId,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || videoId.isEmpty) return null;
+    final row = await _database.featureCacheDao.getEntry(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: videoId,
     );
     if (row == null || row.payload.isEmpty) return null;
@@ -65,14 +77,14 @@ class FeedPlaybackCache {
     if (entry == null) return null;
     final age = DateTime.now().millisecondsSinceEpoch - entry.tsMs;
     if (age > ttl.inMilliseconds) {
-      await appDatabaseSingleton.featureCacheDao.deleteEntry(
-        namespace: _namespace,
+      await _database.featureCacheDao.deleteEntry(
+        namespace: _namespaceForViewer(normalizedViewerId),
         entryKey: videoId,
       );
       return null;
     }
-    await appDatabaseSingleton.featureCacheDao.touch(
-      namespace: _namespace,
+    await _database.featureCacheDao.touch(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: videoId,
       nowMs: DateTime.now().millisecondsSinceEpoch,
     );
@@ -86,24 +98,35 @@ class FeedPlaybackCache {
   }
 
   /// Stores playback URLs for [videoId]. Evicts oldest entries if over [maxEntries].
-  Future<void> put(FeedVideo video) async {
-    if (!video.isResolved) return;
+  Future<void> put({required String viewerId, required FeedVideo video}) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || !video.isResolved) return;
     final entry = _CacheEntry(
       hlsUrl: video.hlsUrl,
       playbackUrlSource: video.playbackUrlSource,
       thumbnailUrl: video.thumbnailUrl,
       tsMs: DateTime.now().millisecondsSinceEpoch,
     );
-    await appDatabaseSingleton.featureCacheDao.putEntry(
-      namespace: _namespace,
+    await _database.featureCacheDao.putEntry(
+      namespace: _namespaceForViewer(normalizedViewerId),
       entryKey: video.id,
       payload: jsonEncode(entry.toJson()),
       savedAtMs: entry.tsMs,
       ttlMs: ttl.inMilliseconds,
     );
-    await appDatabaseSingleton.featureCacheDao.pruneNamespace(
-      namespace: _namespace,
+    await _database.featureCacheDao.pruneNamespace(
+      namespace: _namespaceForViewer(normalizedViewerId),
       maxEntries: maxEntries,
     );
   }
+
+  Future<void> clearForViewer(String viewerId) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return;
+    await _database.featureCacheDao.clearNamespace(
+      _namespaceForViewer(normalizedViewerId),
+    );
+  }
+
+  Future<void> clearAll() => _database.featureCacheDao.clearAll();
 }

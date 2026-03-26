@@ -5,6 +5,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../data/profile_cache_codecs.dart';
 import '../../data/repositories/profile_repository.dart';
 
@@ -14,12 +15,26 @@ import '../../data/repositories/profile_repository.dart';
 final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
   ref,
 ) async* {
-  final auth = await ref.watch(authStateProvider.future);
-  if (auth.status != AuthStatus.authenticated) {
+  final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+  final isSessionTeardownInProgress = ref.watch(
+    sessionTeardownInProgressProvider,
+  );
+  if (isSessionTeardownInProgress) {
     yield null;
     return;
   }
-  final userId = auth.user?.id ?? 'anonymous';
+  final auth = await ref.watch(authStateProvider.future);
+  if (auth.status != AuthStatus.authenticated ||
+      ref.read(sessionTeardownInProgressProvider) ||
+      ref.read(sessionTeardownEpochProvider) != sessionEpoch) {
+    yield null;
+    return;
+  }
+  final userId = auth.user?.id.trim() ?? '';
+  if (userId.isEmpty) {
+    yield null;
+    return;
+  }
   final repo = ref.read(profileRepositoryProvider);
   final cache = ref.read(sqliteApiCacheServiceProvider);
   final policy = ApiCachePolicies.currentUserProfile;
@@ -28,18 +43,28 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
     userScope: userId,
   );
 
+  bool isSessionCurrent() {
+    if (ref.read(sessionTeardownInProgressProvider)) return false;
+    if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) return false;
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) return false;
+    return (authState?.user?.id.trim() ?? '') == userId;
+  }
+
   final cached = await cache.get<User>(
     cacheKey: cacheKey,
     namespace: policy.namespace,
     userScope: userId,
     decode: decodeUserFromCache,
   );
+  if (!isSessionCurrent()) return;
   if (cached != null) {
     yield cached.value;
     if (cached.isFresh) return;
   }
 
   final result = await repo.getMe();
+  if (!isSessionCurrent()) return;
   if (!result.isSuccess || result.data == null) {
     if (cached == null) yield null;
     return;
@@ -53,6 +78,7 @@ final currentUserProfileProvider = StreamProvider.autoDispose<User?>((
     version: policy.version,
     payload: encodeUserForCache(user),
   );
+  if (!isSessionCurrent()) return;
   if (cached == null || cached.value.id != user.id) {
     yield user;
     return;

@@ -25,6 +25,7 @@ import '../../../video_player/core/platform_video_snapshot_cache.dart';
 import '../../../video_player/core/feed_video_snapshot_codec.dart';
 import '../../../video_player/domain/feed_video_mappers.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
 import 'feed_resolution_utils.dart';
 
 enum FeedMode { forYou, following }
@@ -35,6 +36,10 @@ class FeedModeNotifier extends Notifier<FeedMode> {
 
   void setMode(FeedMode value) {
     state = value;
+  }
+
+  void reset() {
+    state = FeedMode.forYou;
   }
 }
 
@@ -49,7 +54,18 @@ final feedPlaybackCacheProvider = Provider<FeedPlaybackCache>((ref) {
 final feedPlaybackResolverProvider = Provider<FeedPlaybackResolver>((ref) {
   final repo = ref.watch(videoRepositoryProvider);
   final cache = ref.watch(feedPlaybackCacheProvider);
-  return FeedPlaybackResolver(repo, cache);
+  final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+  final viewerId = ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
+  return FeedPlaybackResolver(repo, viewerId, cache, (candidateViewerId) {
+    final authState = ref.read(authStateProvider).value;
+    final activeViewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    return !ref.read(sessionTeardownInProgressProvider) &&
+        ref.read(sessionTeardownEpochProvider) == sessionEpoch &&
+        activeViewerId.isNotEmpty &&
+        activeViewerId == candidateViewerId;
+  });
 });
 
 final feedSnapshotCacheProvider = Provider<FeedSnapshotCache>((ref) {
@@ -65,9 +81,38 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         return;
       }
 
+      final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+      final isSessionTeardownInProgress = ref.watch(
+        sessionTeardownInProgressProvider,
+      );
       final overrides = ref.watch(videoInteractionOverridesProvider);
+      if (isSessionTeardownInProgress) {
+        yield const [];
+        return;
+      }
       final cache = ref.read(platformVideoSnapshotCacheProvider);
-      final cached = await cache.getSharedVideo(videoId);
+      final authState = ref.watch(authStateProvider).value;
+      final viewerId = authState?.status == AuthStatus.authenticated
+          ? authState?.user?.id.trim() ?? ''
+          : '';
+
+      bool isSessionCurrent() {
+        if (ref.read(sessionTeardownInProgressProvider)) return false;
+        if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) {
+          return false;
+        }
+        final activeAuthState = ref.read(authStateProvider).value;
+        if (activeAuthState?.status != AuthStatus.authenticated) return false;
+        return (activeAuthState?.user?.id.trim() ?? '') == viewerId;
+      }
+
+      final cached = await cache.getSharedVideo(
+        viewerId: viewerId,
+        videoId: videoId,
+      );
+      if (!isSessionCurrent()) {
+        return;
+      }
       if (cached != null) {
         yield [cached.mergeWith(overrides[videoId])];
       }
@@ -77,6 +122,9 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
       try {
         fresh = await resolver.resolveOne(videoId);
       } catch (e) {
+        if (!isSessionCurrent()) {
+          return;
+        }
         if (cached != null) {
           if (kDebugMode) {
             debugPrint(
@@ -98,6 +146,9 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
 
       // Keep stale value on transient refresh failure when we already have usable cache.
       if (cached != null && fresh.error != null && !fresh.hasPlayableUrl) {
+        if (!isSessionCurrent()) {
+          return;
+        }
         yield [cached.mergeWith(overrides[videoId])];
         return;
       }
@@ -105,7 +156,17 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
       if (fresh.error == null ||
           fresh.hasPlayableUrl ||
           fresh.thumbnailUrl != null) {
-        await cache.putSharedVideo(videoId, fresh);
+        if (!isSessionCurrent()) {
+          return;
+        }
+        await cache.putSharedVideo(
+          viewerId: viewerId,
+          videoId: videoId,
+          video: fresh,
+        );
+      }
+      if (!isSessionCurrent()) {
+        return;
       }
       yield [fresh.mergeWith(overrides[videoId])];
     });
@@ -416,7 +477,18 @@ final feedCreatorCacheProvider = Provider<FeedCreatorCache>((ref) {
 final feedCreatorResolverProvider = Provider<FeedCreatorResolver>((ref) {
   final repo = ref.watch(profileRepositoryProvider);
   final cache = ref.watch(feedCreatorCacheProvider);
-  return FeedCreatorResolver(repo, cache);
+  final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+  final viewerId = ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
+  return FeedCreatorResolver(repo, viewerId, cache, (candidateViewerId) {
+    final authState = ref.read(authStateProvider).value;
+    final activeViewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    return !ref.read(sessionTeardownInProgressProvider) &&
+        ref.read(sessionTeardownEpochProvider) == sessionEpoch &&
+        activeViewerId.isNotEmpty &&
+        activeViewerId == candidateViewerId;
+  });
 });
 
 /// Resolves creator IDs to summaries (for profile feed and any consumer that needs creator map by IDs).
@@ -471,17 +543,41 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
   FeedFeedNotifier(this.mode);
   final FeedMode mode;
   bool _bootstrapped = false;
+  int _generation = 0;
+  String _sessionSignature = '';
 
   StreamSubscription<void>? _connectivityRestoredSub;
 
   @override
   FeedFeedState build() {
+    final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+    final isSessionTeardownInProgress = ref.watch(
+      sessionTeardownInProgressProvider,
+    );
+    final authState = ref.watch(authStateProvider).value;
+    final currentViewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    final sessionSignature =
+        '$sessionEpoch|$currentViewerId|${isSessionTeardownInProgress ? 1 : 0}';
+
+    if (_sessionSignature != sessionSignature) {
+      _sessionSignature = sessionSignature;
+      _generation++;
+      _bootstrapped = false;
+      _connectivityRestoredSub?.cancel();
+      _connectivityRestoredSub = null;
+    }
+
     if (kDebugMode) {
       debugPrint('[Feed] FeedFeedNotifier.build() mode=${mode.name}');
     }
     ref.onDispose(() {
       _connectivityRestoredSub?.cancel();
     });
+    if (isSessionTeardownInProgress || currentViewerId.isEmpty) {
+      return const FeedFeedState();
+    }
     _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = ref
         .read(networkRecoveryServiceProvider)
@@ -506,18 +602,70 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       ref.read(feedCreatorResolverProvider);
   FeedSnapshotCache get _snapshotCache => ref.read(feedSnapshotCacheProvider);
 
+  void reset() {
+    _generation++;
+    _bootstrapped = false;
+    _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = null;
+    state = const FeedFeedState();
+  }
+
+  String get _viewerId =>
+      ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+
+  bool _isSessionCurrent({
+    required int generation,
+    required String viewerId,
+  }) {
+    if (generation != _generation) return false;
+    if (viewerId.isEmpty) return false;
+    if (ref.read(sessionTeardownInProgressProvider)) return false;
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) return false;
+    return (authState?.user?.id.trim() ?? '') == viewerId;
+  }
+
   Future<void> _bootstrap() async {
-    final hydrated = await _hydrateFromSnapshot() || await _hydrateFromSqlite();
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    final hydrated =
+        await _hydrateFromSnapshot(
+          viewerId: viewerId,
+          generation: generation,
+        ) ||
+        await _hydrateFromSqlite(viewerId: viewerId, generation: generation);
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     if (kDebugMode) {
       debugPrint(
         '[Feed] bootstrap mode=${mode.name} hydrated=$hydrated ${FeedSnapshotCache.debugStats()}',
       );
     }
-    await _loadInitial(showBlocking: !hydrated);
+    await _loadInitial(
+      viewerId: viewerId,
+      generation: generation,
+      showBlocking: !hydrated,
+    );
   }
 
-  Future<bool> _hydrateFromSnapshot() async {
-    final cached = await _snapshotCache.get(mode.name);
+  Future<bool> _hydrateFromSnapshot({
+    required String viewerId,
+    required int generation,
+  }) async {
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return false;
+    }
+    final cached = await _snapshotCache.get(
+      viewerId: viewerId,
+      modeKey: mode.name,
+    );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return false;
+    }
     if (cached.isEmpty) return false;
     final merged = VideoHydrationPolicy.appendWithDedupe(state.videos, cached);
     state = state.copyWith(
@@ -530,9 +678,14 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     return true;
   }
 
-  Future<bool> _hydrateFromSqlite() async {
-    final userScope =
-        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+  Future<bool> _hydrateFromSqlite({
+    required String viewerId,
+    required int generation,
+  }) async {
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return false;
+    }
+    final userScope = viewerId;
     final policy = ApiCachePolicies.feedPage;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
@@ -553,6 +706,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         return videos;
       },
     );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return false;
+    }
     if (cached == null || cached.value.isEmpty) return false;
     final merged = VideoHydrationPolicy.appendWithDedupe(
       state.videos,
@@ -568,9 +724,15 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     return true;
   }
 
-  Future<void> _persistSqlite(List<FeedVideo> videos) async {
-    final userScope =
-        ref.read(authStateProvider).value?.user?.id ?? 'anonymous';
+  Future<void> _persistSqlite({
+    required String viewerId,
+    required int generation,
+    required List<FeedVideo> videos,
+  }) async {
+    final userScope = viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final policy = ApiCachePolicies.feedPage;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
@@ -592,19 +754,39 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
                 .toList(growable: false),
           },
         );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
   }
 
   /// Reload feed from page 1 (e.g. retry after error or pull-to-refresh).
   Future<void> refresh() async {
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
-    await _loadInitial(showBlocking: state.videos.isEmpty);
+    await _loadInitial(
+      viewerId: viewerId,
+      generation: generation,
+      showBlocking: state.videos.isEmpty,
+    );
   }
 
   Future<void> upsertVideo(FeedVideo video) async {
     if (video.id.isEmpty) return;
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final enrichedVideos = await enrichFeedVideosWithCreators([
       video,
     ], _creatorResolver.resolve);
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final hydratedVideo = enrichedVideos.first;
     final index = state.videos.indexWhere(
       (existing) => existing.id == video.id,
@@ -616,11 +798,28 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       nextVideos.add(hydratedVideo);
     }
     state = state.copyWith(videos: nextVideos, error: null);
-    await _snapshotCache.put(mode.name, nextVideos);
-    await _persistSqlite(nextVideos);
+    if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      await _snapshotCache.put(
+        viewerId: viewerId,
+        modeKey: mode.name,
+        videos: nextVideos,
+      );
+    }
+    await _persistSqlite(
+      viewerId: viewerId,
+      generation: generation,
+      videos: nextVideos,
+    );
   }
 
-  Future<void> _loadInitial({bool showBlocking = true}) async {
+  Future<void> _loadInitial({
+    required String viewerId,
+    required int generation,
+    bool showBlocking = true,
+  }) async {
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     if (kDebugMode) {
       debugPrint('[Feed] _loadInitial started (mode=${mode.name})');
     }
@@ -638,6 +837,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           page: 1,
           pageSize: _pageSize,
         );
+        if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+          return;
+        }
         if (!result.isSuccess || result.data == null) {
           if (kDebugMode) {
             debugPrint(
@@ -662,6 +864,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           page: 1,
           pageSize: _pageSize,
         );
+        if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+          return;
+        }
         if (!result.isSuccess || result.data == null) {
           if (kDebugMode) {
             debugPrint(
@@ -689,6 +894,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         baseVideos,
         _creatorResolver.resolve,
       );
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
 
       state = state.copyWith(
         videos: baseVideosWithCreators,
@@ -696,8 +904,22 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         hasMore: hasNext,
         isLoading: false,
       );
-      unawaited(_snapshotCache.put(mode.name, baseVideosWithCreators));
-      unawaited(_persistSqlite(baseVideosWithCreators));
+      if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        unawaited(
+          _snapshotCache.put(
+            viewerId: viewerId,
+            modeKey: mode.name,
+            videos: baseVideosWithCreators,
+          ),
+        );
+      }
+      unawaited(
+        _persistSqlite(
+          viewerId: viewerId,
+          generation: generation,
+          videos: baseVideosWithCreators,
+        ),
+      );
 
       if (baseVideosWithCreators.isEmpty) return;
 
@@ -714,6 +936,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           in _resolver
               .resolve(unresolvedIds)
               .handleError((_) => <FeedVideo>[])) {
+        if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+          return;
+        }
         final resolvedById = {
           for (final video in resolvedList) video.id: video,
         };
@@ -739,8 +964,22 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         latest = merged;
         state = state.copyWith(videos: merged);
       }
-      unawaited(_snapshotCache.put(mode.name, latest));
-      unawaited(_persistSqlite(latest));
+      if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        unawaited(
+          _snapshotCache.put(
+            viewerId: viewerId,
+            modeKey: mode.name,
+            videos: latest,
+          ),
+        );
+      }
+      unawaited(
+        _persistSqlite(
+          viewerId: viewerId,
+          generation: generation,
+          videos: latest,
+        ),
+      );
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('[Feed] _loadInitial error: $e');
@@ -752,6 +991,11 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
   Future<void> loadMore() async {
     if (state.isLoadingMore || !state.hasMore) return;
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
 
     state = state.copyWith(isLoadingMore: true, error: null);
 
@@ -762,6 +1006,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         page: state.page,
         pageSize: _pageSize,
       );
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       if (!result.isSuccess || result.data == null) {
         state = state.copyWith(
           isLoadingMore: false,
@@ -777,6 +1024,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         page: state.page,
         pageSize: _pageSize,
       );
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       if (!result.isSuccess || result.data == null) {
         state = state.copyWith(
           isLoadingMore: false,
@@ -806,6 +1056,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       newBase,
       _creatorResolver.resolve,
     );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
 
     state = state.copyWith(
       videos: [...oldVideos, ...newBaseWithCreators],
@@ -825,6 +1078,9 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         : await collectFinalResolvedVideos(
             _resolver.resolve(unresolvedIds).handleError((_) => <FeedVideo>[]),
           );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final resolvedById = {for (final video in resolvedList) video.id: video};
     for (var i = 0; i < newBaseWithCreators.length; i++) {
       final base = newBaseWithCreators[i];
@@ -848,8 +1104,22 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     if (mergedNew.length == newBaseWithCreators.length) {
       final all = [...oldVideos, ...mergedNew];
       state = state.copyWith(videos: all);
-      unawaited(_snapshotCache.put(mode.name, all));
-      unawaited(_persistSqlite(all));
+      if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        unawaited(
+          _snapshotCache.put(
+            viewerId: viewerId,
+            modeKey: mode.name,
+            videos: all,
+          ),
+        );
+      }
+      unawaited(
+        _persistSqlite(
+          viewerId: viewerId,
+          generation: generation,
+          videos: all,
+        ),
+      );
     }
   }
 
@@ -859,12 +1129,31 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     String? contentId,
     String? reason,
   }) async {
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     // Remove from local list immediately for better UX
     state = state.copyWith(
       videos: state.videos.where((v) => v.id != videoId).toList(),
     );
-    unawaited(_snapshotCache.put(mode.name, state.videos));
-    unawaited(_persistSqlite(state.videos));
+    if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      unawaited(
+        _snapshotCache.put(
+          viewerId: viewerId,
+          modeKey: mode.name,
+          videos: state.videos,
+        ),
+      );
+    }
+    unawaited(
+      _persistSqlite(
+        viewerId: viewerId,
+        generation: generation,
+        videos: state.videos,
+      ),
+    );
 
     // Call API (fire and forget for now, as video is already removed from UI)
     unawaited(

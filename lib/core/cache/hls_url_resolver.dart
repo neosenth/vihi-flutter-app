@@ -53,8 +53,8 @@ String? resolveHlsPlaybackUrl(String hlsUrl) {
   return proxied;
 }
 
-/// Clears any HLS proxy cache. Call on logout.
+/// Resets any HLS proxy cache and restarts the proxy if it is currently used.
 /// No-op when no proxy is used.
-Future<void> clearHlsCache() async {
-  await HlsProxyCache.instance.clear();
+Future<void> clearHlsCache({bool restart = true}) async {
+  await HlsProxyCache.instance.reset(restart: restart);
 }

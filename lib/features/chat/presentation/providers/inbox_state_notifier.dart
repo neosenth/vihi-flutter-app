@@ -7,6 +7,7 @@ import '../../../../core/storage/inbox_cache_preferences.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/chat_participant_helpers.dart';
+import '../../domain/direct_conversation_dedupe.dart';
 import '../../domain/inbox_unread_logic.dart';
 import 'in_app_chat_notification_provider.dart';
 import '../../domain/chat_user_display.dart';
@@ -296,12 +297,40 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
   }
 
   List<Map<String, dynamic>> _stateToListItems(InboxState s) {
-    final base = s.baseConversations!;
+    final deduped = dedupeDirectConversations(
+      currentUserId: _currentUserId,
+      conversations: s.baseConversations!,
+    );
+    final base = deduped.conversations;
+    final canonicalIds = deduped.canonicalConversationIdByConversationId;
     final baseUnread = s.baseUnreadCounts ?? {};
     final overrides = s.lastMessageDeltas;
     final unreadDeltas = s.unreadDeltas;
+    final mergedOverrides = <String, LastMessageDelta>{};
+    for (final entry in overrides.entries) {
+      final canonicalId = canonicalIds[entry.key] ?? entry.key;
+      final current = mergedOverrides[canonicalId];
+      if (current == null || entry.value.createdAt > current.createdAt) {
+        mergedOverrides[canonicalId] = entry.value;
+      }
+    }
+
+    final mergedUnreadCounts = <String, int>{};
+    for (final conversation in s.baseConversations!) {
+      final canonicalId = canonicalIds[conversation.id] ?? conversation.id;
+      mergedUnreadCounts[canonicalId] =
+          (mergedUnreadCounts[canonicalId] ?? 0) +
+          inboxMergedUnreadCount(
+            conversationId: conversation.id,
+            isStreamOnlyConversation: false,
+            baseUnread: baseUnread[conversation.id] ?? 0,
+            unreadDelta: unreadDeltas[conversation.id] ?? 0,
+            optimisticClearedUnreadIds: s.optimisticClearedUnreadIds,
+          );
+    }
+
     int lastCreatedAt(Conversation c) {
-      final delta = overrides[c.id];
+      final delta = mergedOverrides[c.id];
       if (delta != null) return delta.createdAt;
       return c.lastMessage.createdAt.toInt();
     }
@@ -314,7 +343,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
         _currentUserId,
         c.participants,
       );
-      final delta = overrides[c.id];
+      final delta = mergedOverrides[c.id];
       final content = delta?.content ?? c.lastMessage.content;
       final ms = delta != null
           ? delta.createdAt
@@ -322,13 +351,7 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
       final name = other != null
           ? chatUserDisplayNameFromParticipant(other)
           : '';
-      final unread = inboxMergedUnreadCount(
-        conversationId: c.id,
-        isStreamOnlyConversation: false,
-        baseUnread: baseUnread[c.id] ?? 0,
-        unreadDelta: unreadDeltas[c.id] ?? 0,
-        optimisticClearedUnreadIds: s.optimisticClearedUnreadIds,
-      );
+      final unread = mergedUnreadCounts[c.id] ?? 0;
       return <String, dynamic>{
         'name': name,
         'message': content,
@@ -614,41 +637,61 @@ final inboxMergedProvider = Provider.autoDispose<AsyncValue<MergedInboxData>>((
           .where((c) => !baseIds.contains(c.id))
           .toList();
       final combined = [...base, ...streamOnly];
+      final deduped = dedupeDirectConversations(
+        currentUserId: ref.read(authStateProvider).value?.user?.id ?? '',
+        conversations: combined,
+      );
+      final canonicalIds = deduped.canonicalConversationIdByConversationId;
 
       final unreadCounts = <String, int>{};
       for (final c in base) {
-        unreadCounts[c.id] = inboxMergedUnreadCount(
-          conversationId: c.id,
-          isStreamOnlyConversation: false,
-          baseUnread: baseUnread[c.id] ?? 0,
-          unreadDelta: unreadDeltas[c.id] ?? 0,
-          optimisticClearedUnreadIds: optimisticClear,
-        );
+        final canonicalId = canonicalIds[c.id] ?? c.id;
+        unreadCounts[canonicalId] =
+            (unreadCounts[canonicalId] ?? 0) +
+            inboxMergedUnreadCount(
+              conversationId: c.id,
+              isStreamOnlyConversation: false,
+              baseUnread: baseUnread[c.id] ?? 0,
+              unreadDelta: unreadDeltas[c.id] ?? 0,
+              optimisticClearedUnreadIds: optimisticClear,
+            );
       }
       for (final c in streamOnly) {
-        unreadCounts[c.id] = inboxMergedUnreadCount(
-          conversationId: c.id,
-          isStreamOnlyConversation: true,
-          baseUnread: 0,
-          unreadDelta: unreadDeltas[c.id] ?? 0,
-          optimisticClearedUnreadIds: optimisticClear,
-        );
+        final canonicalId = canonicalIds[c.id] ?? c.id;
+        unreadCounts[canonicalId] =
+            (unreadCounts[canonicalId] ?? 0) +
+            inboxMergedUnreadCount(
+              conversationId: c.id,
+              isStreamOnlyConversation: true,
+              baseUnread: 0,
+              unreadDelta: unreadDeltas[c.id] ?? 0,
+              optimisticClearedUnreadIds: optimisticClear,
+            );
+      }
+
+      final mergedOverrides = <String, LastMessageDelta>{};
+      for (final entry in overrides.entries) {
+        final canonicalId = canonicalIds[entry.key] ?? entry.key;
+        final existing = mergedOverrides[canonicalId];
+        if (existing == null || entry.value.createdAt > existing.createdAt) {
+          mergedOverrides[canonicalId] = entry.value;
+        }
       }
 
       int lastCreatedAt(Conversation c) {
-        final delta = overrides[c.id];
+        final delta = mergedOverrides[c.id];
         if (delta != null) return delta.createdAt;
         final msg = c.lastMessage;
         return msg.createdAt.toInt();
       }
 
-      final sorted = List<Conversation>.from(combined)
+      final sorted = List<Conversation>.from(deduped.conversations)
         ..sort((a, b) => lastCreatedAt(b).compareTo(lastCreatedAt(a)));
       return AsyncValue.data(
         MergedInboxData(
           sortedConversations: sorted,
           unreadCounts: unreadCounts,
-          lastMessageOverrides: overrides,
+          lastMessageOverrides: mergedOverrides,
           isRefreshing: s.isRefreshing,
         ),
       );

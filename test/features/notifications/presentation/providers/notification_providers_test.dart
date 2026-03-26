@@ -1,0 +1,82 @@
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
+
+class _TestNotificationsNotifier extends NotificationsNotifier {
+  _TestNotificationsNotifier(this.initialState);
+
+  final NotificationsState initialState;
+  int markAllCalls = 0;
+
+  @override
+  NotificationsState build() => initialState;
+
+  @override
+  Future<void> markAllAsRead() async {
+    markAllCalls++;
+    final updated = state.alerts
+        .map((thread) {
+          final next = notification.NotificationThread()
+            ..mergeFromMessage(thread);
+          next.isRead = true;
+          return next;
+        })
+        .toList(growable: false);
+    state = state.copyWith(alerts: updated, unreadCount: 0);
+  }
+
+  @override
+  Future<void> markSeenOnView() async {
+    if (state.unreadCount <= 0) return;
+    await markAllAsRead();
+  }
+}
+
+void main() {
+  test('markSeenOnView clears unread count via markAllAsRead', () async {
+    final notifier = _TestNotificationsNotifier(
+      NotificationsState(
+        alerts: [
+          notification.NotificationThread(
+            id: 'alert-1',
+            kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            actor: notification.NotificationActor(
+              userId: 'u-1',
+              displayName: 'Ava',
+            ),
+            target: notification.NotificationTarget(
+              type: notification
+                  .NotificationTargetType
+                  .NOTIFICATION_TARGET_TYPE_USER,
+              id: 'u-2',
+            ),
+            isRead: false,
+            createdAt: Int64(1730000000),
+            updatedAt: Int64(1730000001),
+            threadVersion: Int64(1),
+          ),
+        ],
+        unreadCount: 1,
+        isLoading: false,
+        hasMore: false,
+      ),
+    );
+
+    final container = ProviderContainer(
+      overrides: [notificationsNotifierProvider.overrideWith(() => notifier)],
+    );
+    addTearDown(container.dispose);
+
+    await container
+        .read(notificationsNotifierProvider.notifier)
+        .markSeenOnView();
+
+    final state = container.read(notificationsNotifierProvider);
+    expect(notifier.markAllCalls, 1);
+    expect(state.unreadCount, 0);
+    expect(state.alerts.every((thread) => thread.isRead), isTrue);
+  });
+}

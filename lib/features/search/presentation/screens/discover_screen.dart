@@ -12,6 +12,10 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
+import '../../../chat/domain/presence_state.dart';
+import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../presence/presentation/widgets/presence_status_text.dart';
+import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/video_search_result.dart';
@@ -206,40 +210,52 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: searchState.results.length,
-      itemBuilder: (context, index) {
-        final item = searchState.results[index];
-        return switch (item) {
-          DiscoverResultUser(:final user) => _UserTile(user: user),
-          DiscoverResultVideo(:final video) => _VideoTile(
-            video: video,
-            onTap: () =>
-                context.push(AppRoutes.viewProfileWithUser(video.userId)),
-          ),
-          DiscoverResultHashtag(:final hashtag) => _HashtagTile(
-            hashtag: hashtag,
-            onTap: () => _onHashtagTap(hashtag),
-          ),
-        };
-      },
+    final watchedUserIds = <String>{
+      for (final item in searchState.results)
+        switch (item) {
+          DiscoverResultUser(:final user) => user.id.trim(),
+          _ => '',
+        },
+    }..remove('');
+
+    return PresenceWatchScope(
+      userIds: watchedUserIds,
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        itemCount: searchState.results.length,
+        itemBuilder: (context, index) {
+          final item = searchState.results[index];
+          return switch (item) {
+            DiscoverResultUser(:final user) => _UserTile(user: user),
+            DiscoverResultVideo(:final video) => _VideoTile(
+              video: video,
+              onTap: () =>
+                  context.push(AppRoutes.viewProfileWithUser(video.userId)),
+            ),
+            DiscoverResultHashtag(:final hashtag) => _HashtagTile(
+              hashtag: hashtag,
+              onTap: () => _onHashtagTap(hashtag),
+            ),
+          };
+        },
+      ),
     );
   }
 }
 
-class _UserTile extends StatelessWidget {
+class _UserTile extends ConsumerWidget {
   final UserSearchResult user;
 
   const _UserTile({required this.user});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final username = user.username;
     final fullName = [
       user.firstName,
       user.lastName,
     ].where((s) => s.isNotEmpty).join(' ');
+    final presence = ref.watch(presenceForUserProvider(user.id));
 
     return InkWell(
       onTap: () => context.push(AppRoutes.viewProfileWithUser(user.id)),
@@ -271,6 +287,20 @@ class _UserTile extends StatelessWidget {
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  if (PresenceStatusText.isVisible(presence)) ...[
+                    const SizedBox(height: 2),
+                    PresenceStatusText(
+                      presence: presence,
+                      showDot: true,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: presence is PresenceOnline
+                            ? AppColors.success
+                            : AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

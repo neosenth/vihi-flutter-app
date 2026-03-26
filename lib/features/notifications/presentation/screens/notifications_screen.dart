@@ -1,0 +1,1662 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:vihi/core/network/media_token_provider.dart';
+import 'package:vihi/core/network/media_url.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:vihi/features/profile/presentation/providers/user_job_done_videos_list_provider.dart';
+import 'package:vihi/features/profile/presentation/providers/user_job_posted_videos_list_provider.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
+
+import '../../../../app.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_typography.dart';
+import '../../../../core/cache/api_cache_policy.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/router/chat_route_args.dart';
+import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_image.dart';
+import '../../../chat/presentation/widgets/dialogs/happy_code_dialog.dart';
+import '../../../chat/presentation/widgets/dialogs/rating_dialog.dart';
+import '../../../job/data/repositories/job_repository.dart';
+import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
+import '../../../job/presentation/providers/job_providers.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
+import '../../../profile/presentation/providers/current_user_profile_provider.dart';
+import '../../../profile/presentation/providers/followers_following_provider.dart';
+import '../../../profile/presentation/providers/viewer_profile_provider.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+
+class NotificationsScreen extends ConsumerStatefulWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  late final ScrollController _scrollController;
+  final Set<String> _actionInFlight = <String>{};
+  final Set<String> _preloadedVideoIds = <String>{};
+  bool _markSeenQueued = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController()..addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final threshold = _scrollController.position.maxScrollExtent - 200;
+    if (_scrollController.position.pixels >= threshold) {
+      ref.read(notificationsNotifierProvider.notifier).loadMore();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(notificationsNotifierProvider);
+    final notifier = ref.read(notificationsNotifierProvider.notifier);
+    final currentKeys = state.alerts.map(_actionKeyFor).toSet();
+    _actionInFlight.removeWhere((key) => !currentKeys.contains(key));
+    final currentVideoIds = state.alerts
+        .map(_videoIdFor)
+        .where((videoId) => videoId.isNotEmpty)
+        .toSet();
+    _preloadedVideoIds.removeWhere(
+      (videoId) => !currentVideoIds.contains(videoId),
+    );
+    if (!_markSeenQueued && !state.isLoading && state.unreadCount > 0) {
+      _markSeenQueued = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _markSeenQueued = false;
+        if (!mounted) return;
+        ref.read(notificationsNotifierProvider.notifier).markSeenOnView();
+      });
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundSecondary,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        centerTitle: true,
+        toolbarHeight: kToolbarHeight,
+        title: Text(
+          context.l10n.notificationsTitle,
+          style: AppTypography.h6.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _FilterChipButton(
+                    label: context.l10n.alertsFilterAll,
+                    isSelected: state.filter == NotificationsFilter.all,
+                    onTap: () => notifier.setFilter(NotificationsFilter.all),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: context.l10n.alertsFilterBids,
+                    isSelected: state.filter == NotificationsFilter.bids,
+                    onTap: () => notifier.setFilter(NotificationsFilter.bids),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: context.l10n.alertsFilterLikes,
+                    isSelected: state.filter == NotificationsFilter.likes,
+                    onTap: () => notifier.setFilter(NotificationsFilter.likes),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: context.l10n.alertsFilterComments,
+                    isSelected: state.filter == NotificationsFilter.comments,
+                    onTap: () =>
+                        notifier.setFilter(NotificationsFilter.comments),
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChipButton(
+                    label: context.l10n.alertsFilterFollowers,
+                    isSelected: state.filter == NotificationsFilter.followers,
+                    onTap: () =>
+                        notifier.setFilter(NotificationsFilter.followers),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: notifier.refresh,
+              child: _buildList(context, state),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildList(BuildContext context, NotificationsState state) {
+    if (state.isLoading && state.alerts.isEmpty) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    if (state.alerts.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [SizedBox(height: 180)],
+      );
+    }
+    return ListView.separated(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      itemCount: state.alerts.length + (state.isLoadingMore ? 1 : 0),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        if (index >= state.alerts.length) {
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+        }
+        final item = state.alerts[index];
+        final videoId = _videoIdFor(item);
+        if (videoId.isNotEmpty && _preloadedVideoIds.add(videoId)) {
+          unawaited(
+            ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
+              videoId,
+            ], max: 1),
+          );
+        }
+        return KeyedSubtree(
+          key: ValueKey(item.id),
+          child: _buildCard(context, item),
+        );
+      },
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final type = item.kind;
+    if (type ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED ||
+        type ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED ||
+        type ==
+            notification
+                .NotificationKind
+                .NOTIFICATION_KIND_JOB_QUOTA_REFUNDED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING ||
+        type ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB) {
+      return _buildBidCard(context, item);
+    }
+    if (type ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
+      return _buildFollowerCard(context, item);
+    }
+    return _buildGenericCard(context, item);
+  }
+
+  Widget _buildFollowerCard(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final title = _titleFor(context, item);
+    final fullActor = _actorName(item);
+    final actor = fullActor.split(' ').first;
+    final subtitleText = actor.isEmpty
+        ? context.l10n.alertSubtitleNewFollowerNoActor
+        : context.l10n.alertSubtitleNewFollowerActor(actor);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(15),
+      onTap: () => _handleAlertTap(item),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 81),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 6,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _avatar(item, radius: 30),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: _scaled(context, 16),
+                      fontFamily: 'Nunito Sans',
+                      letterSpacing: 0.32,
+                      fontWeight: FontWeight.w700,
+                      height: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: subtitleText,
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: _scaled(context, 13),
+                            fontFamily: 'Nunito Sans',
+                            letterSpacing: 0.5,
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                          ),
+                        ),
+                        TextSpan(
+                          text: ' • ${_timeAgo(item.createdAt.toInt())}',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: _scaled(context, 11),
+                            fontFamily: 'Nunito Sans',
+                            letterSpacing: 0.6,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            if (item.hasPrimaryAction() && _isActionEnabled(item.primaryAction))
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: _buildActionWidgets(context, item),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBidCard(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final amount = _metadataValue(item, 'amount');
+    final rupeeAmount = amount.isNotEmpty ? '₹$amount' : '₹0';
+    final isBestMatch = _metadataValue(item, 'best_match') == 'true';
+    final isAccepted =
+        item.state ==
+        notification.NotificationState.NOTIFICATION_STATE_ACCEPTED;
+    final isRejected =
+        item.state ==
+            notification.NotificationState.NOTIFICATION_STATE_REJECTED ||
+        item.state ==
+            notification.NotificationState.NOTIFICATION_STATE_CANCELLED ||
+        item.state ==
+            notification.NotificationState.NOTIFICATION_STATE_FAILED ||
+        item.state == notification.NotificationState.NOTIFICATION_STATE_EXPIRED;
+    final bidTitleStyle = AppTypography.h4.copyWith(
+      fontSize: _scaled(context, 18),
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      color: const Color(0xFF1D1B20),
+    );
+    final bidBodyStyle = AppTypography.bodyLarge.copyWith(
+      fontSize: _scaled(context, 15),
+      color: AppColors.textPrimary,
+      height: 1.2,
+    );
+    final bidTimeStyle = AppTypography.bodySmall.copyWith(
+      fontSize: _scaled(context, 13),
+      color: AppColors.textSecondary,
+      height: 1.2,
+    );
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      onTap: () => _handleAlertTap(item),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm + 4,
+          vertical: AppSpacing.sm + 4,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: () => _openProfileFromAlert(item),
+              child: _avatar(item, radius: 30),
+            ),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          context.l10n.alertTitleBidAlert,
+                          style: bidTitleStyle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (isBestMatch)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm + 4,
+                            vertical: AppSpacing.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [Color(0xFFF22424), Color(0xFF6A5BE1)],
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            context.l10n.alertBidBestMatch,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _subtitleFor(context, item),
+                    style: bidBodyStyle,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(_timeAgo(item.createdAt.toInt()), style: bidTimeStyle),
+                  const SizedBox(height: AppSpacing.sm),
+                  _buildBidActions(
+                    context,
+                    item,
+                    isAccepted: isAccepted,
+                    isRejected: isRejected,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            SizedBox(
+              width: 58,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: _pricePill(rupeeAmount),
+                  ),
+                  const SizedBox(height: 8),
+                  _thumbnail(item),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGenericCard(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final title = _titleFor(context, item);
+    final subtitle = _subtitleFor(context, item);
+    final actionWidgets = _buildActionWidgets(context, item);
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
+      onTap: () => _handleAlertTap(item),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md - 2),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
+          border: Border.all(color: const Color(0xFFE9ECEF)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _avatar(item, radius: _scaled(context, 22)),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.labelLarge.copyWith(
+                      fontSize: _scaled(context, 17),
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1D1B20),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: _scaled(context, 15),
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _timeAgo(item.createdAt.toInt()),
+                    style: AppTypography.bodySmall.copyWith(
+                      fontSize: _scaled(context, 13),
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (actionWidgets.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 8, runSpacing: 8, children: actionWidgets),
+                  ],
+                ],
+              ),
+            ),
+            _thumbnail(item),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _avatar(
+    notification.NotificationThread item, {
+    required double radius,
+  }) {
+    final mediaToken = ref.watch(mediaTokenProvider);
+    final rawAvatarUrl = item.actor.avatarUrl.trim().isNotEmpty
+        ? item.actor.avatarUrl.trim()
+        : _metadataValue(item, 'actor_avatar_url');
+    final sanitizedAvatarUrl = SafeUrl.sanitizeNetworkUrl(rawAvatarUrl);
+    final avatarUrl = sanitizedAvatarUrl == null
+        ? null
+        : _resolveAlertMediaUrl(sanitizedAvatarUrl, mediaToken);
+    if (avatarUrl == null) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: AppColors.border,
+        child: const Icon(Iconsax.user_copy, color: Colors.white),
+      );
+    }
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: AppColors.border,
+      backgroundImage: VihiImage.provider(avatarUrl),
+    );
+  }
+
+  Widget _thumbnail(notification.NotificationThread item) {
+    final mediaToken = ref.watch(mediaTokenProvider);
+    final rawThumb = _metadataValue(item, 'thumbnail_url').isNotEmpty
+        ? _metadataValue(item, 'thumbnail_url')
+        : _metadataValue(item, 'video_thumbnail').isNotEmpty
+        ? _metadataValue(item, 'video_thumbnail')
+        : _metadataValue(item, 'thumbnail');
+    final sanitizedThumb = SafeUrl.sanitizeNetworkUrl(rawThumb.trim());
+    final thumb = sanitizedThumb == null
+        ? null
+        : _resolveAlertMediaUrl(sanitizedThumb, mediaToken);
+    if (thumb == null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
+        child: Container(
+          width: 58,
+          height: 78,
+          color: AppColors.border,
+          alignment: Alignment.center,
+          child: const Icon(
+            Iconsax.gallery_slash_copy,
+            color: Colors.white70,
+            size: 20,
+          ),
+        ),
+      );
+    }
+    return GestureDetector(
+      onTap: () => _openVideoFromAlert(item),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
+        child: SizedBox(
+          width: 58,
+          height: 78,
+          child: VihiImage(
+            url: thumb,
+            fit: BoxFit.cover,
+            placeholder: (_, _) => Container(
+              color: AppColors.border,
+              alignment: Alignment.center,
+              child: const Icon(
+                Iconsax.gallery_copy,
+                color: Colors.white70,
+                size: 20,
+              ),
+            ),
+            errorWidget: (_, _, _) => Container(
+              color: AppColors.border,
+              alignment: Alignment.center,
+              child: const Icon(
+                Iconsax.gallery_slash_copy,
+                color: Colors.white70,
+                size: 20,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String? _resolveAlertMediaUrl(String url, String? mediaToken) {
+    if (!isMediaCdnUrl(url)) {
+      return url;
+    }
+    if (mediaToken == null || mediaToken.isEmpty) {
+      return null;
+    }
+    return addMediaTokenToCdnUrl(url, mediaToken);
+  }
+
+  Widget _pricePill(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        border: Border.all(color: const Color(0xFF4DA3FF)),
+      ),
+      child: Text(
+        text,
+        style: AppTypography.labelMedium.copyWith(
+          color: Color(0xFF0A74DA),
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required String label,
+    required Color color,
+    Color textColor = Colors.white,
+    required VoidCallback onTap,
+    bool compact = false,
+  }) {
+    return Material(
+      color: color,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 18 : 14,
+            vertical: compact ? 7 : 6,
+          ),
+          child: Text(
+            label,
+            style: AppTypography.buttonMedium.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w700,
+              fontSize: compact ? 14 : 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _fixedSizeActionButton({
+    required BuildContext context,
+    required String label,
+    required Color color,
+    Color textColor = Colors.white,
+    required VoidCallback onTap,
+    double width = 100,
+    double height = 32,
+  }) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              label,
+              style: AppTypography.buttonMedium.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w700,
+                fontSize: _scaled(context, 14),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleAlertTap(notification.NotificationThread item) async {
+    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
+    if (!mounted) return;
+
+    final targetType = item.target.type;
+    switch (targetType) {
+      case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_JOB:
+        await _openJobFromAlert(item);
+        return;
+      case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER:
+        await _openProfileFromAlert(item);
+        return;
+      case notification
+          .NotificationTargetType
+          .NOTIFICATION_TARGET_TYPE_CONVERSATION:
+        await _openChatFromAlert(item);
+        return;
+      case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_VIDEO:
+        await _openVideoFromAlert(item);
+        return;
+      default:
+        break;
+    }
+
+    if (item.conversationId.isNotEmpty) {
+      await _openChatFromAlert(item);
+      return;
+    }
+    if (item.jobId.isNotEmpty) {
+      await _openJobFromAlert(item);
+      return;
+    }
+    if (item.videoId.isNotEmpty) {
+      await _openVideoFromAlert(item);
+    }
+  }
+
+  Future<void> _followActorFromAlert(
+    notification.NotificationThread item,
+  ) async {
+    final actorId = item.actor.userId.trim();
+    if (actorId.isEmpty) return;
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.followUser(actorId);
+    if (!mounted) return;
+    if (result.isSuccess) {
+      final currentUserId = ref.read(authStateProvider).value?.user?.id ?? '';
+      if (currentUserId.isNotEmpty) {
+        final cache = ref.read(sqliteApiCacheServiceProvider);
+        await cache.invalidate(
+          namespace: ApiCachePolicies.viewerProfile.namespace,
+          userScope: '$currentUserId::$actorId',
+        );
+        await cache.invalidate(
+          namespace: ApiCachePolicies.currentUserProfile.namespace,
+          userScope: currentUserId,
+        );
+        ref.invalidate(followingProvider(currentUserId));
+      }
+      ref.invalidate(currentUserProfileProvider);
+      ref.invalidate(viewerProfileProvider(actorId));
+      ref.invalidate(followersProvider(actorId));
+      _applyFollowBackLocally(item);
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.error ?? 'Follow failed')));
+    }
+  }
+
+  void _invalidateJobViews(String jobId) {
+    if (jobId.isEmpty) return;
+    ref.invalidate(jobDetailProvider(jobId));
+    ref.invalidate(jobBidsProvider(jobId));
+    ref.invalidate(myBidsProvider);
+    ref.invalidate(bidQuotaProvider);
+  }
+
+  Future<void> _refreshAlertJobFeeds(String jobId) async {
+    final result = await ref.read(jobRepositoryProvider).getJob(jobId);
+    if (!result.isSuccess || result.data == null) return;
+    final job = result.data!.job;
+    if (job.posterId.isNotEmpty) {
+      ref.invalidate(userJobPostedVideosListProvider(job.posterId));
+    }
+    if (job.hiredUserId.isNotEmpty) {
+      ref.invalidate(userJobDoneVideosListProvider(job.hiredUserId));
+    }
+  }
+
+  Future<void> _showHappyCodeDialogForAlert(
+    notification.NotificationThread item,
+    String jobId,
+  ) async {
+    final rootContext = context;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => HappyCodeDialog(
+        onSubmit: (happyCode) async {
+          final result = await ref
+              .read(jobRepositoryProvider)
+              .completeJobWithHappyCode(jobId, happyCode: happyCode);
+          if (!mounted || !rootContext.mounted) return;
+          if (!result.isSuccess) {
+            ScaffoldMessenger.of(rootContext).showSnackBar(
+              SnackBar(content: Text(result.error ?? 'Failed to complete job')),
+            );
+            return;
+          }
+
+          await _refreshAlertJobFeeds(jobId);
+          _invalidateJobViews(jobId);
+          if (!mounted || !rootContext.mounted) return;
+          ScaffoldMessenger.of(
+            rootContext,
+          ).showSnackBar(const SnackBar(content: Text('Job completed')));
+          await _showRatingDialogForAlert(item, jobId);
+        },
+      ),
+    );
+  }
+
+  Future<void> _showRatingDialogForAlert(
+    notification.NotificationThread item, [
+    String? jobId,
+  ]) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => RatingDialog(
+        engineerName: _actorName(item),
+        onSubmit: (rating, review, attachments) async {
+          await _submitAlertJobRating(
+            item: item,
+            jobId: jobId,
+            rating: rating,
+            review: review,
+            attachments: attachments,
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _submitAlertJobRating({
+    required notification.NotificationThread item,
+    String? jobId,
+    required int rating,
+    required String review,
+    required List<XFile> attachments,
+  }) async {
+    final jid = (jobId ?? item.jobId.trim()).trim();
+    if (jid.isEmpty) {
+      throw Exception('No job context found for rating');
+    }
+    if (rating < 1 || rating > 5) {
+      throw Exception('Please select a rating between 1 and 5');
+    }
+
+    final photoUrls = <String>[];
+    final videoUrls = <String>[];
+    for (var i = 0; i < attachments.length; i++) {
+      final file = attachments[i];
+      final isVideo = _looksLikeVideoPath(file.path);
+      final contentType = _contentTypeFromPath(file.path, isVideo: isVideo);
+      final ext = _preferredExtensionForContentType(contentType);
+      final filename =
+          'review_${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}_$i$ext';
+      final upload = await _uploadAlertReviewMediaFile(
+        filePath: file.path,
+        filename: filename,
+        contentType: contentType,
+        isVideo: isVideo,
+      );
+      if (upload.error != null || upload.mediaUrl == null) {
+        throw Exception(upload.error ?? 'Failed to upload review media');
+      }
+      if (isVideo) {
+        videoUrls.add(upload.mediaUrl!);
+      } else {
+        photoUrls.add(upload.mediaUrl!);
+      }
+    }
+
+    final result = await ref
+        .read(jobRepositoryProvider)
+        .submitRating(
+          jobId: jid,
+          score: rating,
+          reviewText: review,
+          photoUrls: photoUrls,
+          videoUrls: videoUrls,
+        );
+    if (!result.isSuccess) {
+      throw Exception(result.error ?? 'Failed to submit rating');
+    }
+
+    _invalidateJobViews(jid);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Rating submitted')));
+  }
+
+  Future<({String? mediaUrl, String? thumbnailUrl, String? error})>
+  _uploadAlertReviewMediaFile({
+    required String filePath,
+    required String filename,
+    required String contentType,
+    required bool isVideo,
+  }) async {
+    final file = File(filePath);
+    if (!file.existsSync()) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
+    }
+    final fileSize = await file.length();
+    final repo = ref.read(jobRepositoryProvider);
+    final initResult = await repo.initiateReviewMediaUpload(
+      filename: filename,
+      fileSize: fileSize,
+      contentType: contentType,
+      isVideo: isVideo,
+    );
+    if (!initResult.isSuccess || initResult.data == null) {
+      return (
+        mediaUrl: null,
+        thumbnailUrl: null,
+        error: initResult.error ?? 'Upload not allowed',
+      );
+    }
+    final uploadId = initResult.data!.uploadId;
+    final uploadUrl = initResult.data!.uploadUrl;
+    final headers = initResult.data!.headers;
+    if (uploadUrl.isEmpty) {
+      return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
+    }
+
+    try {
+      final queue = BackgroundMediaQueue.instance;
+      final task = await queue.enqueueUpload(
+        filePath: filePath,
+        uploadUrl: uploadUrl,
+        headers: Map<String, String>.from(headers),
+        fileSize: fileSize,
+        tag: 'review_media',
+      );
+
+      final completed = await queue.awaitTask(task.id);
+      if (completed.status != MediaTaskStatus.completed) {
+        return (
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: completed.error ?? 'Upload failed',
+        );
+      }
+
+      var etag = (completed as UploadTask).etag ?? '';
+      etag = etag.replaceAll('"', '');
+      if (etag.isEmpty) {
+        return (
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: 'Upload response invalid',
+        );
+      }
+
+      final confirmResult = await repo.confirmReviewMediaUpload(
+        uploadId: uploadId,
+        etag: etag,
+      );
+      if (!confirmResult.isSuccess || confirmResult.data == null) {
+        return (
+          mediaUrl: null,
+          thumbnailUrl: null,
+          error: confirmResult.error ?? 'Confirm failed',
+        );
+      }
+
+      return (
+        mediaUrl: confirmResult.data!.mediaUrl,
+        thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
+            ? confirmResult.data!.thumbnailUrl
+            : null,
+        error: null,
+      );
+    } catch (e) {
+      return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
+    }
+  }
+
+  Future<void> _openJobFromAlert(notification.NotificationThread item) async {
+    final jobId = item.jobId.trim().isNotEmpty
+        ? item.jobId.trim()
+        : item.target.id.trim();
+    if (jobId.isEmpty) return;
+    context.push(AppRoutes.jobDetailWith(jobId));
+  }
+
+  Future<void> _openVideoFromAlert(notification.NotificationThread item) async {
+    final videoId = item.videoId.trim().isNotEmpty
+        ? item.videoId.trim()
+        : item.target.id.trim();
+    if (videoId.isEmpty) return;
+    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
+    if (!mounted) return;
+    context.push(AppRoutes.chatSharedVideoFeedWith(videoId));
+  }
+
+  Future<void> _openProfileFromAlert(
+    notification.NotificationThread item,
+  ) async {
+    final userId = item.target.id.trim().isNotEmpty
+        ? item.target.id.trim()
+        : item.actor.userId.trim();
+    if (userId.isEmpty) return;
+    context.push(AppRoutes.viewProfileWithUser(userId));
+  }
+
+  Future<void> _openChatFromAlert(notification.NotificationThread item) async {
+    final conversationId = item.conversationId.trim().isNotEmpty
+        ? item.conversationId.trim()
+        : item.target.type ==
+              notification
+                  .NotificationTargetType
+                  .NOTIFICATION_TARGET_TYPE_CONVERSATION
+        ? item.target.id.trim()
+        : '';
+    final otherUserId = item.actor.userId.trim().isNotEmpty
+        ? item.actor.userId.trim()
+        : item.target.type ==
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER
+        ? item.target.id.trim()
+        : '';
+    if ((conversationId.isNotEmpty || otherUserId.isNotEmpty) && mounted) {
+      context.push(
+        AppRoutes.chat,
+        extra: ChatRouteArgs(
+          conversationId: conversationId.isNotEmpty ? conversationId : null,
+          otherUserId: otherUserId.isNotEmpty ? otherUserId : null,
+          hintDisplayName: _actorName(item),
+          hintAvatarUrl: item.actor.avatarUrl.trim().isNotEmpty
+              ? item.actor.avatarUrl.trim()
+              : null,
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Chat is unavailable')));
+  }
+
+  String _actionKeyFor(notification.NotificationThread item) {
+    return 'thread:${item.id}';
+  }
+
+  List<Widget> _buildActionWidgets(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final actions = <notification.NotificationAction>[];
+    if (item.hasPrimaryAction() && _isActionEnabled(item.primaryAction)) {
+      actions.add(item.primaryAction);
+    }
+    if (item.hasSecondaryAction() && _isActionEnabled(item.secondaryAction)) {
+      actions.add(item.secondaryAction);
+    }
+
+    final widgets = <Widget>[];
+    final actionKey = _actionKeyFor(item);
+    final isBusy = _actionInFlight.contains(actionKey);
+    for (final action in actions) {
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
+      final label = action.label.trim().isNotEmpty
+          ? action.label.trim()
+          : _labelForAction(context, action.actionType);
+      final colors = _actionColors(
+        action.actionType,
+        actionStyle: action.style,
+      );
+      widgets.add(
+        _actionButton(
+          label: label,
+          color: colors.background,
+          textColor: colors.text,
+          onTap: isBusy ? () {} : () => _handleActionTap(item, action),
+        ),
+      );
+    }
+
+    if (isBusy) {
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
+      widgets.add(
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    return widgets;
+  }
+
+  Widget _buildBidActions(
+    BuildContext context,
+    notification.NotificationThread item, {
+    required bool isAccepted,
+    required bool isRejected,
+  }) {
+    final actionButtons = _buildActionWidgets(context, item);
+    if (isAccepted && actionButtons.isEmpty && item.conversationId.isNotEmpty) {
+      return _fixedSizeActionButton(
+        context: context,
+        label: context.l10n.alertActionChat,
+        color: const Color(0xFFF16D34),
+        onTap: () => _openChatFromAlert(item),
+      );
+    }
+    if (isRejected) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Iconsax.close_circle_copy, color: Color(0xFFDC3545)),
+          const SizedBox(width: 6),
+          Text(
+            context.l10n.alertBidDenied,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ],
+      );
+    }
+    if (actionButtons.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Row(mainAxisSize: MainAxisSize.min, children: actionButtons);
+  }
+
+  String _labelForAction(
+    BuildContext context,
+    notification.NotificationActionType actionType,
+  ) {
+    switch (actionType) {
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_ACCEPT_BID:
+        return context.l10n.alertActionAccept;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_REJECT_BID:
+        return context.l10n.alertActionDeny;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
+        return context.l10n.alertActionChat;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+        return context.l10n.alertActionOpen;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_VIDEO:
+        return context.l10n.alertActionView;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE:
+        return context.l10n.alertActionProfile;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_FOLLOW_BACK:
+        return context.l10n.alertActionFollowBack;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
+        return 'Rate';
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
+        return 'Enter Code';
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
+        return 'Open';
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
+        return 'Bids';
+      case notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS:
+        return 'Dismiss';
+      default:
+        return context.l10n.alertActionDefault;
+    }
+  }
+
+  Future<void> _handleActionTap(
+    notification.NotificationThread item,
+    notification.NotificationAction action,
+  ) async {
+    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
+    if (!mounted) return;
+
+    switch (action.actionType) {
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_ACCEPT_BID:
+        await _handleBidDecision(item, accept: true);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_REJECT_BID:
+        await _handleBidDecision(item, accept: false);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
+        await _openChatFromAlert(item);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
+        await _openJobFromAlert(item);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_VIDEO:
+        await _openVideoFromAlert(item);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE:
+        await _openProfileFromAlert(item);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_FOLLOW_BACK:
+        await _followActorFromAlert(item);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
+        await _showRatingDialogForAlert(item, item.jobId);
+        return;
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
+        if (item.jobId.isNotEmpty) {
+          await _showHappyCodeDialogForAlert(item, item.jobId);
+        }
+        return;
+      case notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_UNSPECIFIED:
+        return;
+    }
+  }
+
+  Future<void> _handleBidDecision(
+    notification.NotificationThread item, {
+    required bool accept,
+  }) async {
+    final actionKey = _actionKeyFor(item);
+    if (_actionInFlight.contains(actionKey)) return;
+    final bidId = item.bidId.trim();
+    if (bidId.isEmpty) {
+      await _openJobFromAlert(item);
+      return;
+    }
+    setState(() {
+      _actionInFlight.add(actionKey);
+    });
+    final jobRepo = ref.read(jobRepositoryProvider);
+    String conversationId = item.conversationId.trim();
+    final result = accept
+        ? await jobRepo.acceptBid(bidId: bidId).then((value) {
+            conversationId =
+                value.data?.conversationId.trim() ?? conversationId;
+            return value;
+          })
+        : await jobRepo.rejectBid(bidId: bidId);
+    if (!mounted) return;
+    setState(() {
+      _actionInFlight.remove(actionKey);
+    });
+    if (!result.isSuccess) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(result.error ?? 'Action failed')));
+      return;
+    }
+    final jobId = item.jobId.trim();
+    if (jobId.isNotEmpty) {
+      ref.invalidate(jobDetailProvider(jobId));
+      ref.invalidate(jobBidsProvider(jobId));
+    }
+    ref.invalidate(myBidsProvider);
+    ref.invalidate(bidQuotaProvider);
+    _applyBidDecisionLocally(
+      item,
+      accept: accept,
+      conversationId: conversationId,
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(accept ? 'Bid accepted' : 'Bid denied')),
+    );
+  }
+
+  void _applyBidDecisionLocally(
+    notification.NotificationThread item, {
+    required bool accept,
+    required String conversationId,
+  }) {
+    final updated = notification.NotificationThread()..mergeFromMessage(item);
+    updated.state = accept
+        ? notification.NotificationState.NOTIFICATION_STATE_ACCEPTED
+        : notification.NotificationState.NOTIFICATION_STATE_REJECTED;
+    updated.updatedAt = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    updated.threadVersion = Int64(updated.threadVersion.toInt() + 1);
+
+    if (!accept) {
+      updated.clearPrimaryAction();
+      updated.clearSecondaryAction();
+      ref
+          .read(notificationsNotifierProvider.notifier)
+          .replaceThreadLocally(updated);
+      return;
+    }
+
+    final nextConversationId = conversationId.trim();
+    if (nextConversationId.isNotEmpty) {
+      updated.conversationId = nextConversationId;
+      updated.target = notification.NotificationTarget(
+        type: notification
+            .NotificationTargetType
+            .NOTIFICATION_TARGET_TYPE_CONVERSATION,
+        id: nextConversationId,
+      );
+      updated.primaryAction = notification.NotificationAction(
+        actionType: notification
+            .NotificationActionType
+            .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+        label: 'Chat',
+        style: notification
+            .NotificationActionStyle
+            .NOTIFICATION_ACTION_STYLE_PRIMARY,
+        deepLink: 'vihi://chat/$nextConversationId',
+        enabled: true,
+      );
+    } else {
+      updated.clearPrimaryAction();
+    }
+    updated.clearSecondaryAction();
+    ref
+        .read(notificationsNotifierProvider.notifier)
+        .replaceThreadLocally(updated);
+  }
+
+  void _applyFollowBackLocally(notification.NotificationThread item) {
+    final updated = notification.NotificationThread()..mergeFromMessage(item);
+    updated.updatedAt = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    updated.threadVersion = Int64(updated.threadVersion.toInt() + 1);
+    updated.primaryAction = notification.NotificationAction(
+      actionType: notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+      label: 'Message',
+      style: notification
+          .NotificationActionStyle
+          .NOTIFICATION_ACTION_STYLE_PRIMARY,
+      enabled: true,
+    );
+    updated.metadata['viewer_follows_actor'] = 'true';
+    ref
+        .read(notificationsNotifierProvider.notifier)
+        .replaceThreadLocally(updated);
+  }
+
+  ({Color background, Color text}) _actionColors(
+    notification.NotificationActionType actionType, {
+    notification.NotificationActionStyle? actionStyle,
+  }) {
+    final style =
+        actionStyle ??
+        notification
+            .NotificationActionStyle
+            .NOTIFICATION_ACTION_STYLE_UNSPECIFIED;
+    if (style ==
+            notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_DESTRUCTIVE ||
+        actionType ==
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_REJECT_BID) {
+      return (
+        background: const Color(0xFFF8D7DA),
+        text: const Color(0xFFB02A37),
+      );
+    }
+    if (actionType ==
+        notification
+            .NotificationActionType
+            .NOTIFICATION_ACTION_TYPE_ACCEPT_BID) {
+      return (background: const Color(0xFF28A745), text: Colors.white);
+    }
+    if (style ==
+            notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_PRIMARY ||
+        _isPrimaryAction(actionType)) {
+      return (background: const Color(0xFFF16D34), text: Colors.white);
+    }
+    return (background: const Color(0xFFFFF4EC), text: const Color(0xFFB45309));
+  }
+
+  bool _isPrimaryAction(notification.NotificationActionType actionType) {
+    switch (actionType) {
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_VIDEO:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_FOLLOW_BACK:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
+      case notification
+          .NotificationActionType
+          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  bool _isActionEnabled(notification.NotificationAction action) {
+    return !action.hasEnabled() || action.enabled;
+  }
+
+  String _metadataValue(notification.NotificationThread item, String key) {
+    return item.metadata[key]?.trim() ?? '';
+  }
+
+  String _actorName(notification.NotificationThread item) {
+    final displayName = item.actor.displayName.trim();
+    if (displayName.isNotEmpty) return displayName;
+    final protoName = item.actor.username.trim();
+    if (protoName.isNotEmpty) return protoName;
+    final fallback = _metadataValue(item, 'actor_display_name');
+    if (fallback.isNotEmpty) return fallback;
+    final senderDisplay = _metadataValue(item, 'sender_display_name');
+    if (senderDisplay.isNotEmpty) return senderDisplay;
+    final senderUsername = _metadataValue(item, 'sender_username');
+    if (senderUsername.isNotEmpty) return senderUsername;
+    return '';
+  }
+
+  String _titleFor(BuildContext context, notification.NotificationThread item) {
+    final serverTitle = item.title.trim();
+    if (serverTitle.isNotEmpty) return serverTitle;
+    switch (item.kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
+        return context.l10n.alertTitleNewLike;
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
+        return context.l10n.alertTitleNewComment;
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
+        return context.l10n.alertTitleMention;
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
+        return context.l10n.alertTitleReply;
+      case notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED:
+        return context.l10n.alertTitleNewFollower;
+      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
+        return context.l10n.alertTitleVideoReady;
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB:
+        return context.l10n.alertTitleAlert;
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
+      case notification.NotificationKind.NOTIFICATION_KIND_JOB_QUOTA_REFUNDED:
+      case notification.NotificationKind.NOTIFICATION_KIND_SYSTEM:
+      case notification.NotificationKind.NOTIFICATION_KIND_UNSPECIFIED:
+        return context.l10n.alertTitleAlert;
+    }
+    return context.l10n.alertTitleAlert;
+  }
+
+  String _subtitleFor(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    final actor = _actorName(item);
+    final body = item.body.trim();
+    if (body.isNotEmpty) {
+      return body;
+    }
+    if (item.kind ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
+      return actor.isEmpty
+          ? context.l10n.alertSubtitleNewFollowerNoActor
+          : context.l10n.alertSubtitleNewFollowerActor(actor);
+    }
+    return actor.isEmpty
+        ? context.l10n.alertSubtitleDefaultNoActor
+        : context.l10n.alertSubtitleDefaultActor(actor);
+  }
+
+  String _timeAgo(int unixSeconds) {
+    final created = DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000);
+    final diff = DateTime.now().difference(created);
+    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
+    if (diff.inMinutes < 60) return '${diff.inMinutes} mins ago';
+    if (diff.inHours < 24) return '${diff.inHours} hrs ago';
+    if (diff.inDays < 7) return '${diff.inDays} days ago';
+    final weeks = (diff.inDays / 7).floor();
+    if (weeks < 5) return '$weeks w ago';
+    final months = (diff.inDays / 30).floor();
+    if (months < 12) return '$months mo ago';
+    final years = (diff.inDays / 365).floor();
+    return '$years y ago';
+  }
+
+  double _scaled(BuildContext context, double base) {
+    final width = MediaQuery.sizeOf(context).width;
+    final factor = width <= 360
+        ? 0.92
+        : width >= 430
+        ? 1.04
+        : 1.0;
+    return base * factor;
+  }
+
+  String _videoIdFor(notification.NotificationThread item) {
+    final videoId = item.videoId.trim();
+    if (videoId.isNotEmpty) return videoId;
+    return _metadataValue(item, 'video_id');
+  }
+
+  static bool _looksLikeVideoPath(String pathOrName) {
+    final p = pathOrName.toLowerCase();
+    return p.endsWith('.mp4') ||
+        p.endsWith('.mov') ||
+        p.endsWith('.m4v') ||
+        p.endsWith('.webm') ||
+        p.endsWith('.mkv') ||
+        p.endsWith('.avi');
+  }
+
+  static String _contentTypeFromPath(
+    String pathOrName, {
+    required bool isVideo,
+  }) {
+    if (!isVideo) return 'image/jpeg';
+    final p = pathOrName.toLowerCase();
+    if (p.endsWith('.mov')) return 'video/quicktime';
+    if (p.endsWith('.webm')) return 'video/webm';
+    return 'video/mp4';
+  }
+
+  static String _preferredExtensionForContentType(String contentType) {
+    switch (contentType) {
+      case 'image/jpeg':
+        return '.jpg';
+      case 'image/png':
+        return '.png';
+      case 'image/gif':
+        return '.gif';
+      case 'image/webp':
+        return '.webp';
+      case 'image/heic':
+        return '.heic';
+      case 'video/mp4':
+        return '.mp4';
+      case 'video/quicktime':
+        return '.mov';
+      case 'video/webm':
+        return '.webm';
+      default:
+        return '';
+    }
+  }
+}
+
+class _FilterChipButton extends StatelessWidget {
+  const _FilterChipButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const selectedColor = Color(0xFFF16D34);
+    const unselectedBorder = Color(0xFFAAAAAA);
+    const unselectedText = Color(0xFF6C757D);
+    final borderColor = isSelected ? selectedColor : unselectedBorder;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: borderColor, width: 1),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            color: isSelected ? selectedColor : unselectedText,
+          ),
+        ),
+      ),
+    );
+  }
+}

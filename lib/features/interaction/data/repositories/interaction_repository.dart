@@ -331,7 +331,8 @@ class InteractionRepository {
   /// Report a video for policy violation.
   Future<InteractionResult<bool>> reportVideo(
     String videoId, {
-    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    iv1.ContentReportReason reason =
+        iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
   }) async {
     try {
@@ -353,7 +354,8 @@ class InteractionRepository {
   /// Report a comment for policy violation.
   Future<InteractionResult<bool>> reportComment(
     String commentId, {
-    iv1.ReportReason reason = iv1.ReportReason.REPORT_REASON_OTHER,
+    iv1.ContentReportReason reason =
+        iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
   }) async {
     try {

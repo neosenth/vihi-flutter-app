@@ -8,9 +8,11 @@ import '../../../../core/router/chat_route_args.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../domain/direct_conversation_dedupe.dart';
 import '../chat_pending_stream_buffer.dart';
 import '../chat_stream_connection.dart';
 import 'chat_providers.dart';
+import 'inbox_state_notifier.dart';
 
 /// Stable family key for [chatSessionNotifierProvider].
 String chatSessionFamilyKey(ChatRouteArgs args) {
@@ -196,6 +198,33 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       resolveConversationInProgress: true,
       clearResolveConversationError: true,
     );
+
+    final currentUserId = _currentUserId();
+    final inboxState = ref
+        .read(inboxStateNotifierProvider)
+        .whenOrNull(data: (value) => value);
+    if (inboxState != null) {
+      final existingConversation = findExistingDirectConversationForUser(
+        currentUserId: currentUserId,
+        otherUserId: otherUserId,
+        conversations: [
+          ...?inboxState.baseConversations,
+          ...inboxState.streamDiscoveredConversations.values,
+        ],
+      );
+      if (existingConversation != null) {
+        ref
+            .read(chatMessagesCacheProvider.notifier)
+            .copyKey(userKey, existingConversation.id);
+        state = state.copyWith(
+          resolvedConversationId: existingConversation.id,
+          resolveConversationInProgress: false,
+          clearResolveConversationError: true,
+        );
+        loadMessagesFromApi();
+        return;
+      }
+    }
 
     final repo = ref.read(chatRepositoryProvider);
     final result = await repo.getOrCreateConversation(otherUserId);

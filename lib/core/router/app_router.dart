@@ -63,7 +63,7 @@ import '../../features/profile/presentation/screens/app_language_screen.dart'
     as profile_language;
 import '../../features/profile/presentation/screens/app_update_screen.dart';
 import '../../features/profile/presentation/screens/app_notifications_screen.dart';
-import '../../features/alerts/presentation/screens/alerts_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/create_post/presentation/screens/add_post_screen.dart';
 import '../../features/create_post/presentation/screens/create_post_video_editor_screen.dart';
 import '../../features/create_post/presentation/screens/choose_thumbnail_screen.dart';
@@ -136,7 +136,7 @@ CustomTransitionPage<T> buildSlideTransition<T>({
 }
 
 /// Shell root paths for back handling (must match [AppBackButtonDispatcher]).
-const _shellRootPaths = {'/feed', '/search', '/alerts', '/profile'};
+const _shellRootPaths = {'/feed', '/search', '/notifications', '/profile'};
 
 /// Wraps the shell UI in [PopScope] so back at tab roots is handled when the
 /// framework receives the back event (Android predictive back can bypass
@@ -460,7 +460,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       ),
       // Follow suggestions route removed - not used in current flow
 
-      // Main app shell with bottom nav: only feed, search, alerts, profile.
+      // Main app shell with bottom nav: only feed, search, notifications, profile.
       // All other screens (inbox, settings, viewProfile, chat, create-post, etc.)
       // are top-level overlay routes so bottom nav is hidden.
       StatefulShellRoute.indexedStack(
@@ -472,7 +472,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           const tabPaths = [
             AppRoutes.feed,
             AppRoutes.search,
-            AppRoutes.alerts,
+            AppRoutes.notifications,
             AppRoutes.profile,
           ];
           if (branchIndex >= 0 && branchIndex < tabPaths.length) {
@@ -483,7 +483,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             );
           }
 
-          // Bar index: 0=feed, 1=search, 2=add, 3=alerts, 4=profile
+          // Bar index: 0=feed, 1=search, 2=add, 3=notifications, 4=profile
           final barIndex = branchIndex < 2 ? branchIndex : branchIndex + 1;
           return _MainShellWithBanner(
             navigationShell: navigationShell,
@@ -516,8 +516,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.alerts,
-                builder: (context, state) => const AlertsScreen(),
+                path: AppRoutes.notifications,
+                builder: (context, state) => const NotificationsScreen(),
               ),
             ],
           ),
@@ -629,7 +629,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.notifications,
+        path: AppRoutes.notificationSettings,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,

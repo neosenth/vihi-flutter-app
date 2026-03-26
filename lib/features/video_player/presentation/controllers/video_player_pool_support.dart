@@ -44,6 +44,12 @@ class VideoPlayerPoolOwnerRegistry {
     _epoch++;
     return true;
   }
+
+  void reset() {
+    _activeOwnerId = null;
+    _isSuspended = false;
+    _epoch++;
+  }
 }
 
 /// Prioritizes warmup after the current slot is ready:

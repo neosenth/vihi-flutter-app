@@ -948,13 +948,26 @@ class AppLocalizationsGu extends AppLocalizations {
   String get notificationsPauseAllSubtitle => 'બધા નોટિફિકેશનો તાત્કાલિક રોકો';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'સિસ્ટમ એલર્ટ્સ';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'નવી નોકરીની જાહેરાતો';
 
   @override
   String get notificationsBidStatusUpdates => 'બિડ સ્થિતિ અપડેટ્સ';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'સંદેશાઓ';
@@ -967,6 +980,15 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'ઉલ્લેખો';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'પ્રમોશન';

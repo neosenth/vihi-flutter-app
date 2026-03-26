@@ -1870,11 +1870,23 @@ abstract class AppLocalizations {
   /// **'Temporarily pause all notifications'**
   String get notificationsPauseAllSubtitle;
 
+  /// No description provided for @notificationsPushOnlyInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings affect push notifications only. In-app alerts and chat banners will still appear.'**
+  String get notificationsPushOnlyInfo;
+
   /// No description provided for @notificationsSystemAlerts.
   ///
   /// In en, this message translates to:
   /// **'System Alerts'**
   String get notificationsSystemAlerts;
+
+  /// No description provided for @notificationsSocialSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get notificationsSocialSection;
 
   /// No description provided for @notificationsNewJobPostings.
   ///
@@ -1887,6 +1899,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bid Status Updates'**
   String get notificationsBidStatusUpdates;
+
+  /// No description provided for @notificationsLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes'**
+  String get notificationsLikes;
+
+  /// No description provided for @notificationsFollows.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows'**
+  String get notificationsFollows;
 
   /// No description provided for @notificationsMessagesSection.
   ///
@@ -1911,6 +1935,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mentions'**
   String get notificationsMentions;
+
+  /// No description provided for @notificationsReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get notificationsReplies;
+
+  /// No description provided for @notificationsVideoSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get notificationsVideoSection;
+
+  /// No description provided for @notificationsVideoUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Updates'**
+  String get notificationsVideoUpdates;
 
   /// No description provided for @notificationsPromotionSection.
   ///

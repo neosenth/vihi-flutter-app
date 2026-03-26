@@ -949,13 +949,26 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notificationsPauseAllSubtitle => 'সমস্ত বিজ্ঞপ্তি সাময়িক বিরতি';
 
   @override
+  String get notificationsPushOnlyInfo =>
+      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+
+  @override
   String get notificationsSystemAlerts => 'সিস্টেম সতর্কতা';
+
+  @override
+  String get notificationsSocialSection => 'Social';
 
   @override
   String get notificationsNewJobPostings => 'নতুন জব পোস্ট';
 
   @override
   String get notificationsBidStatusUpdates => 'বিড স্ট্যাটাস আপডেট';
+
+  @override
+  String get notificationsLikes => 'Likes';
+
+  @override
+  String get notificationsFollows => 'Follows';
 
   @override
   String get notificationsMessagesSection => 'বার্তা';
@@ -968,6 +981,15 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get notificationsMentions => 'উল্লেখ';
+
+  @override
+  String get notificationsReplies => 'Replies';
+
+  @override
+  String get notificationsVideoSection => 'Video';
+
+  @override
+  String get notificationsVideoUpdates => 'Video Updates';
 
   @override
   String get notificationsPromotionSection => 'প্রচার';

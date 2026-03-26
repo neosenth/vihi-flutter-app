@@ -130,15 +130,17 @@ class HlsPreloadCoordinator {
     String? Function(String rawHlsUrl)? resolvePlaybackUrl,
     Future<bool> Function()? isUnmeteredNetworkOverride,
   }) : _client = client ?? http.Client(),
+       _ownsClient = client == null,
        _connectivity = connectivity ?? Connectivity(),
        _resolvePlaybackUrl = resolvePlaybackUrl ?? resolveHlsPlaybackUrl,
        _isUnmeteredNetworkOverride = isUnmeteredNetworkOverride {
     _connectivityRestoredSub = onConnectivityRestored?.listen((_) {
-      unawaited(_drain());
+      unawaited(_drain(generation: _generation));
     });
   }
 
-  final http.Client _client;
+  http.Client _client;
+  final bool _ownsClient;
   final Connectivity _connectivity;
   final String? Function(String rawHlsUrl) _resolvePlaybackUrl;
   final Future<bool> Function()? _isUnmeteredNetworkOverride;
@@ -152,6 +154,7 @@ class HlsPreloadCoordinator {
   final Set<String> _inFlight = <String>{};
   final Map<String, DateTime> _lastEnqueuedAt = <String, DateTime>{};
   bool _draining = false;
+  int _generation = 0;
   HlsPreloadStats _stats = const HlsPreloadStats();
 
   HlsPreloadStats get stats => _stats;
@@ -164,6 +167,7 @@ class HlsPreloadCoordinator {
     String rawHlsUrl, {
     required bool unmetered,
   }) async {
+    final generation = _generation;
     _enqueue(
       rawHlsUrl,
       task: _PreloadTask(
@@ -173,13 +177,14 @@ class HlsPreloadCoordinator {
         includeSecondSegment: unmetered,
       ),
     );
-    unawaited(_drain());
+    unawaited(_drain(generation: generation));
   }
 
   Future<void> enqueueNeighborVideo(
     String rawHlsUrl, {
     required bool unmetered,
   }) async {
+    final generation = _generation;
     _enqueue(
       rawHlsUrl,
       task: _PreloadTask(
@@ -189,13 +194,14 @@ class HlsPreloadCoordinator {
         includeSecondSegment: false,
       ),
     );
-    unawaited(_drain());
+    unawaited(_drain(generation: generation));
   }
 
   Future<void> enqueueManyCurrentVideos(
     Iterable<String> rawHlsUrls, {
     required bool unmetered,
   }) async {
+    final generation = _generation;
     for (final rawUrl in rawHlsUrls) {
       _enqueue(
         rawUrl,
@@ -207,13 +213,14 @@ class HlsPreloadCoordinator {
         ),
       );
     }
-    unawaited(_drain());
+    unawaited(_drain(generation: generation));
   }
 
   Future<void> enqueueManyNeighborVideos(
     Iterable<String> rawHlsUrls, {
     required bool unmetered,
   }) async {
+    final generation = _generation;
     for (final rawUrl in rawHlsUrls) {
       _enqueue(
         rawUrl,
@@ -225,7 +232,7 @@ class HlsPreloadCoordinator {
         ),
       );
     }
-    unawaited(_drain());
+    unawaited(_drain(generation: generation));
   }
 
   Future<void> enqueueResolvedUrl(String rawHlsUrl) async {
@@ -272,6 +279,25 @@ class HlsPreloadCoordinator {
     await _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = null;
     _client.close();
+  }
+
+  Future<void> reset({bool cancelInFlight = true}) async {
+    _generation++;
+    _queue.clear();
+    _inFlight.clear();
+    _lastEnqueuedAt.clear();
+    _stats = const HlsPreloadStats();
+    _draining = false;
+
+    if (cancelInFlight) {
+      final oldClient = _client;
+      if (_ownsClient) {
+        _client = http.Client();
+      }
+      try {
+        oldClient.close();
+      } catch (_) {}
+    }
   }
 
   Future<bool> _isUnmeteredNetwork() async {
@@ -327,17 +353,19 @@ class HlsPreloadCoordinator {
     }
   }
 
-  Future<void> _drain() async {
+  Future<void> _drain({required int generation}) async {
     if (_draining) return;
     _draining = true;
     try {
-      while (_queue.isNotEmpty || _inFlight.isNotEmpty) {
+      while (generation == _generation &&
+          (_queue.isNotEmpty || _inFlight.isNotEmpty)) {
         final currentLimit = await _currentConcurrencyLimit();
+        if (generation != _generation) return;
         while (_inFlight.length < currentLimit && _queue.isNotEmpty) {
           final task = _queue.removeAt(0);
           _inFlight.add(task.key);
           unawaited(
-            _execute(task).whenComplete(() {
+            _execute(task, generation: generation).whenComplete(() {
               _inFlight.remove(task.key);
             }),
           );
@@ -347,12 +375,15 @@ class HlsPreloadCoordinator {
         }
       }
     } finally {
-      _draining = false;
+      if (generation == _generation) {
+        _draining = false;
+      }
     }
   }
 
-  Future<void> _execute(_PreloadTask task) async {
+  Future<void> _execute(_PreloadTask task, {required int generation}) async {
     try {
+      if (generation != _generation) return;
       final resolved = _resolvePlaybackUrl(task.rawHlsUrl);
       if (resolved == null || resolved.isEmpty) {
         _stats = _stats.copyWith(
@@ -368,6 +399,7 @@ class HlsPreloadCoordinator {
         );
         return;
       }
+      if (generation != _generation) return;
       final resolvedUri = Uri.tryParse(resolved);
       final sourcePath = resolvedUri != null && isProxyUri(resolvedUri)
           ? 'proxy_hit'
@@ -388,10 +420,12 @@ class HlsPreloadCoordinator {
         );
         return;
       }
+      if (generation != _generation) return;
 
       final manifestResponse = await _client
           .get(manifestUri)
           .timeout(const Duration(seconds: 5));
+      if (generation != _generation) return;
       if (manifestResponse.statusCode < 200 ||
           manifestResponse.statusCode >= 300) {
         _stats = _stats.copyWith(
@@ -430,9 +464,11 @@ class HlsPreloadCoordinator {
       Uri mediaManifestUri = manifestUri;
       String mediaManifestBody = masterManifestBody;
       if (variantUri != null) {
+        if (generation != _generation) return;
         final variantResponse = await _client
             .get(variantUri)
             .timeout(const Duration(seconds: 5));
+        if (generation != _generation) return;
         if (variantResponse.statusCode < 200 ||
             variantResponse.statusCode >= 300) {
           _stats = _stats.copyWith(
@@ -476,9 +512,11 @@ class HlsPreloadCoordinator {
         count: task.includeSecondSegment ? 2 : 1,
       );
       for (var i = 0; i < segmentUris.length; i++) {
+        if (generation != _generation) return;
         final segRes = await _client
             .get(segmentUris[i])
             .timeout(const Duration(seconds: 5));
+        if (generation != _generation) return;
         if (segRes.statusCode >= 200 && segRes.statusCode < 300) {
           final isSecond = i == 1;
           _stats = _stats.copyWith(

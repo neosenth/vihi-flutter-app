@@ -24,6 +24,7 @@ class VideoPlaybackPreloadService {
   final FeedPlaybackResolver _resolver;
 
   final Set<String> _inFlightIds = <String>{};
+  int _generation = 0;
 
   /// Last index that triggered [preloadAhead] — prevents duplicate work on
   /// widget rebuilds that don't change the page index (e.g. like, bookmark).
@@ -39,6 +40,7 @@ class VideoPlaybackPreloadService {
     int count = 4,
     bool? isUnmeteredOverride,
   }) async {
+    final generation = _generation;
     if (currentIndex == _lastPreloadIndex) return; // rebuild guard
     _lastPreloadIndex = currentIndex;
 
@@ -48,9 +50,11 @@ class VideoPlaybackPreloadService {
 
     final unmetered =
         isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
+    if (generation != _generation) return;
 
     final currentSource = resolveVideoPlaybackSource(videos[currentIndex]);
     if (currentSource != null && currentSource.isNotEmpty) {
+      if (generation != _generation) return;
       unawaited(
         _coordinator.enqueueCurrentVideo(currentSource, unmetered: unmetered),
       );
@@ -81,6 +85,7 @@ class VideoPlaybackPreloadService {
     }
 
     if (neighborUrls.isNotEmpty) {
+      if (generation != _generation) return;
       unawaited(
         _coordinator.enqueueManyNeighborVideos(
           neighborUrls,
@@ -98,8 +103,10 @@ class VideoPlaybackPreloadService {
     int max = 4,
     bool? isUnmeteredOverride,
   }) async {
+    final generation = _generation;
     final unmetered =
         isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
+    if (generation != _generation) return;
     var count = 0;
     for (final id in videoIds) {
       if (id.isEmpty || _inFlightIds.contains(id)) continue;
@@ -110,7 +117,9 @@ class VideoPlaybackPreloadService {
         _resolver
             .resolveOne(id)
             .then((resolved) async {
+              if (generation != _generation) return;
               final hls = (resolved.hlsUrl ?? '').trim();
+              if (generation != _generation) return;
               if (hls.isNotEmpty) {
                 await _coordinator.enqueueNeighborVideo(
                   hls,
@@ -129,8 +138,10 @@ class VideoPlaybackPreloadService {
     int max = 6,
     bool? isUnmeteredOverride,
   }) async {
+    final generation = _generation;
     final unmetered =
         isUnmeteredOverride ?? await _coordinator.isUnmeteredNetwork();
+    if (generation != _generation) return;
     final subset = hlsUrls.where((url) => url.trim().isNotEmpty).take(max);
     await _coordinator.enqueueManyNeighborVideos(subset, unmetered: unmetered);
   }
@@ -162,7 +173,12 @@ class VideoPlaybackPreloadService {
   }
 
   /// Reset state (e.g. when navigating away from playback surfaces).
-  void reset() {
+  Future<void> reset({bool cancelCoordinator = true}) async {
+    _generation++;
     _lastPreloadIndex = -1;
+    _inFlightIds.clear();
+    if (cancelCoordinator) {
+      await _coordinator.reset(cancelInFlight: true);
+    }
   }
 }

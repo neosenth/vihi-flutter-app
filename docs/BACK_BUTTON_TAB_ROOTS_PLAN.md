@@ -10,7 +10,7 @@
    With `StatefulShellRoute.indexedStack`, tapping a tab calls `navigationShell.goBranch(index)`. That only changes which branch is visible; **`state.uri.path` is not updated** and can stay e.g. `/feed`. So any logic that reads “current path” from `router.routerDelegate.currentConfiguration.uri.path` or from `state.uri.path` in the shell builder will still see the initial path (e.g. `/feed`) after switching tabs.
 
 2. **Shell builder is the right place, but path must come from `currentIndex`**  
-   The shell builder runs when the shell is built/updated and has `navigationShell.currentIndex`. The correct “current tab path” is the path that corresponds to that index (e.g. index 0 → `/feed`, 1 → `/search`, 2 → `/alerts`, 3 → `/profile`).
+   The shell builder runs when the shell is built/updated and has `navigationShell.currentIndex`. The correct “current tab path” is the path that corresponds to that index (e.g. index 0 → `/feed`, 1 → `/search`, 2 → `/notifications`, 3 → `/profile`).
 
 3. **PopScope on root with go_router**  
    Community reports (e.g. Flutter issue #140869, #171345) say PopScope/WillPopScope do not reliably run for the **system** back button on root-level routes with go_router. So relying only on a PopScope in the shell can be flaky; the BackButtonDispatcher path must be correct.
@@ -26,7 +26,7 @@
 
 - Branch 0 → `/feed`
 - Branch 1 → `/search`
-- Branch 2 → `/alerts`
+- Branch 2 → `/notifications`
 - Branch 3 → `/profile`
 
 So whenever the shell is built, `ShellPathHolder.currentPath` reflects the **visible** tab, even when the user switched tabs via `goBranch()` (which does not update the URI).
@@ -53,14 +53,14 @@ If you see `[Shell PopScope]` logs but behavior is still wrong, the path (from `
 
 1. **Update path from each tab screen**  
    In `FeedScreen`, `DiscoverScreen`, `AlertsScreen`, `ProfileScreen` (e.g. in `build` or `initState`), set:
-   - `ShellPathHolder.currentPath = AppRoutes.feed` (and `/search`, `/alerts`, `/profile` respectively).  
+   - `ShellPathHolder.currentPath = AppRoutes.feed` (and `/search`, `/notifications`, `/profile` respectively).  
    This guarantees the path is correct even if the shell builder is not re-run on every tab switch.
 
 2. **PopScope wrapper as secondary handler**  
    Wrap the shell’s Scaffold in a `PopScope(canPop: false, onPopInvokedWithResult: ...)` that:
    - Reads path from `ShellPathHolder.currentPath` or `GoRouter.of(context).routerDelegate.currentConfiguration.uri.path`.
    - If feed: show snackbar and set a “second back within 2s → exit” timer; if already within 2s, call `SystemNavigator.pop()`.
-   - If search/alerts/profile: call `context.go(AppRoutes.feed)`.  
+   - If search/notifications/profile: call `context.go(AppRoutes.feed)`.  
    This gives a second chance on devices where the dispatcher might not run first.
 
 3. **Verify dispatcher is used**  

@@ -1,6 +1,6 @@
 /// Sealed class representing the known presence state of a user.
 ///
-/// - [PresenceOnline]: the user is currently connected (live stream event received).
+/// - [PresenceOnline]: the user is currently active anywhere in the app.
 /// - [PresenceLastSeen]: the user went offline; [at] is when they disconnected.
 /// - [PresenceUnknown]: no presence event received yet (initial state, or after stream reconnect).
 ///
@@ -12,7 +12,7 @@ sealed class PresenceState {
   const PresenceState();
 }
 
-/// The user is currently connected to the chat stream.
+/// The user is currently active anywhere in the app.
 final class PresenceOnline extends PresenceState {
   const PresenceOnline();
 
@@ -22,8 +22,7 @@ final class PresenceOnline extends PresenceState {
 
 /// The user was last seen online at [at].
 ///
-/// Only set when a `UserPresence(isOnline: false)` event is received — the backend
-/// emits this with the disconnect timestamp when the stream closes.
+/// Set from the global presence stream when the backend reports the user as offline.
 final class PresenceLastSeen extends PresenceState {
   final DateTime at;
 
@@ -46,7 +45,7 @@ final class PresenceLastSeen extends PresenceState {
 /// No presence information is available.
 ///
 /// This is the default state for all users on app start and is re-set for all users
-/// whenever the chat stream reconnects (to avoid showing stale "Online" state).
+/// whenever the global presence stream reconnects (to avoid stale "Online" state).
 final class PresenceUnknown extends PresenceState {
   const PresenceUnknown();
 

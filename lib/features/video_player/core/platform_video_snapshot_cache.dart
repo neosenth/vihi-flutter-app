@@ -12,9 +12,13 @@ import 'feed_video_snapshot_codec.dart';
 /// - profile creator-video list snapshots
 /// - single shared-video snapshots
 class PlatformVideoSnapshotCache {
-  PlatformVideoSnapshotCache({this.ttl = const Duration(minutes: 20)});
+  PlatformVideoSnapshotCache({
+    this.ttl = const Duration(minutes: 20),
+    AppDatabase? database,
+  }) : _database = database ?? appDatabaseSingleton;
 
   final Duration ttl;
+  final AppDatabase _database;
 
   static const _profilePrefix = 'platform_video_snapshot_v1_profile_';
   static const _sharedPrefix = 'platform_video_snapshot_v1_shared_';
@@ -38,10 +42,20 @@ class PlatformVideoSnapshotCache {
         ')';
   }
 
-  Future<List<feedv1.FeedVideo>> getProfileVideos(String userId) async {
-    if (userId.isEmpty) return const [];
+  String _namespaceForViewer(String viewerId) {
+    final normalizedViewerId = viewerId.trim();
+    return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
+  }
+
+  Future<List<feedv1.FeedVideo>> getProfileVideos({
+    required String viewerId,
+    required String userId,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || userId.isEmpty) return const [];
     final payload = await _readPayload(
-      '$_profilePrefix$userId',
+      viewerId: normalizedViewerId,
+      key: '$_profilePrefix$userId',
       onMiss: () => _profileMissCount++,
       onStale: () => _profileStaleCount++,
       debugLabel: 'profile:$userId',
@@ -73,19 +87,30 @@ class PlatformVideoSnapshotCache {
     return out;
   }
 
-  Future<void> putProfileVideos(
-    String userId,
-    List<feedv1.FeedVideo> videos,
-  ) async {
-    if (userId.isEmpty) return;
+  Future<void> putProfileVideos({
+    required String viewerId,
+    required String userId,
+    required List<feedv1.FeedVideo> videos,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || userId.isEmpty) return;
     final encoded = videos.map((v) => base64Encode(v.writeToBuffer())).toList();
-    await _writePayload('$_profilePrefix$userId', {'videos': encoded});
+    await _writePayload(
+      viewerId: normalizedViewerId,
+      key: '$_profilePrefix$userId',
+      payload: {'videos': encoded},
+    );
   }
 
-  Future<FeedVideo?> getSharedVideo(String videoId) async {
-    if (videoId.isEmpty) return null;
+  Future<FeedVideo?> getSharedVideo({
+    required String viewerId,
+    required String videoId,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || videoId.isEmpty) return null;
     final payload = await _readPayload(
-      '$_sharedPrefix$videoId',
+      viewerId: normalizedViewerId,
+      key: '$_sharedPrefix$videoId',
       onMiss: () => _sharedMissCount++,
       onStale: () => _sharedStaleCount++,
       debugLabel: 'shared:$videoId',
@@ -106,22 +131,30 @@ class PlatformVideoSnapshotCache {
     return video;
   }
 
-  Future<void> putSharedVideo(String videoId, FeedVideo video) async {
-    if (videoId.isEmpty) return;
-    await _writePayload('$_sharedPrefix$videoId', {
-      'video': encodeFeedVideoSnapshot(video),
-    });
+  Future<void> putSharedVideo({
+    required String viewerId,
+    required String videoId,
+    required FeedVideo video,
+  }) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty || videoId.isEmpty) return;
+    await _writePayload(
+      viewerId: normalizedViewerId,
+      key: '$_sharedPrefix$videoId',
+      payload: {'video': encodeFeedVideoSnapshot(video)},
+    );
   }
 
-  Future<Map<String, dynamic>?> _readPayload(
-    String key, {
+  Future<Map<String, dynamic>?> _readPayload({
+    required String viewerId,
+    required String key,
     required VoidCallback onMiss,
     required VoidCallback onStale,
     required String debugLabel,
   }) async {
     try {
-      final row = await appDatabaseSingleton.featureCacheDao.getEntry(
-        namespace: _namespace,
+      final row = await _database.featureCacheDao.getEntry(
+        namespace: _namespaceForViewer(viewerId),
         entryKey: key,
       );
       final raw = row?.payload;
@@ -137,8 +170,8 @@ class PlatformVideoSnapshotCache {
       final savedAt = (decoded['savedAt'] as num?)?.toInt() ?? 0;
       final ageMs = DateTime.now().millisecondsSinceEpoch - savedAt;
       if (savedAt <= 0 || ageMs > ttl.inMilliseconds) {
-        await appDatabaseSingleton.featureCacheDao.deleteEntry(
-          namespace: _namespace,
+        await _database.featureCacheDao.deleteEntry(
+          namespace: _namespaceForViewer(viewerId),
           entryKey: key,
         );
         onStale();
@@ -156,14 +189,18 @@ class PlatformVideoSnapshotCache {
     }
   }
 
-  Future<void> _writePayload(String key, Map<String, dynamic> payload) async {
+  Future<void> _writePayload({
+    required String viewerId,
+    required String key,
+    required Map<String, dynamic> payload,
+  }) async {
     try {
       final body = {
         'savedAt': DateTime.now().millisecondsSinceEpoch,
         ...payload,
       };
-      await appDatabaseSingleton.featureCacheDao.putEntry(
-        namespace: _namespace,
+      await _database.featureCacheDao.putEntry(
+        namespace: _namespaceForViewer(viewerId),
         entryKey: key,
         payload: jsonEncode(body),
         savedAtMs: DateTime.now().millisecondsSinceEpoch,
@@ -175,10 +212,30 @@ class PlatformVideoSnapshotCache {
 
   static Future<void> clearPersisted() async {
     try {
-      await appDatabaseSingleton.featureCacheDao.clearNamespace(_namespace);
+      await appDatabaseSingleton.featureCacheDao.clearAll();
       if (kDebugMode) {
         debugPrint('[PlatformVideoSnapshotCache] cleared persisted snapshots');
       }
+    } catch (_) {
+      // Best effort clear.
+    }
+  }
+
+  Future<void> clearForViewer(String viewerId) async {
+    final normalizedViewerId = viewerId.trim();
+    if (normalizedViewerId.isEmpty) return;
+    try {
+      await _database.featureCacheDao.clearNamespace(
+        _namespaceForViewer(normalizedViewerId),
+      );
+    } catch (_) {
+      // Best effort clear.
+    }
+  }
+
+  Future<void> clearAll() async {
+    try {
+      await _database.featureCacheDao.clearAll();
     } catch (_) {
       // Best effort clear.
     }

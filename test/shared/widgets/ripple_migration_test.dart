@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:vihi/features/alerts/presentation/providers/notification_providers.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/chat/domain/entities/chat_message.dart';
 import 'package:vihi/features/chat/presentation/widgets/chat_action_sections.dart';
 import 'package:vihi/features/chat/presentation/widgets/message_bubbles/file_message_bubble.dart';
@@ -160,33 +160,36 @@ void main() {
     expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
   });
 
-  testWidgets('BottomNavBar keeps the alerts badge inside the nav item', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [alertsUnreadCountProvider.overrideWith((ref) => 12)],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: BottomNavBar(
-              currentIndex: 0,
-              useLightStyle: false,
-              onTabTap: (_) {},
+  testWidgets(
+    'BottomNavBar keeps the notifications badge inside the nav item',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            notificationsUnreadCountProvider.overrideWith((ref) => 12),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: BottomNavBar(
+                currentIndex: 0,
+                useLightStyle: false,
+                onTabTap: (_) {},
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    final buttonRect = tester.getRect(
-      find.ancestor(of: find.text('12'), matching: find.byType(Ink)).first,
-    );
-    final badgeRect = tester.getRect(find.text('12'));
+      final buttonRect = tester.getRect(
+        find.ancestor(of: find.text('12'), matching: find.byType(Ink)).first,
+      );
+      final badgeRect = tester.getRect(find.text('12'));
 
-    expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
-    expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
-    expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
-  });
+      expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
+      expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
+      expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+    },
+  );
 }

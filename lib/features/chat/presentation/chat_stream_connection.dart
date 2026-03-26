@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
@@ -209,12 +210,16 @@ class ChatStreamConnection {
 
   StreamSubscription<chatv1.ChatEvent>? _subscription;
   StreamController<chatv1.ChatEvent>? _requestController;
+  Timer? _heartbeatTimer;
+  Timer? _staleInboundTimer;
   Timer? _stableConnectionTimer;
   bool _active = true;
   int _backoffMs = 1000;
   static const int _maxBackoffMs = 30000;
   static const int _stableConnectionDelayMs = 5000;
   static const double _backoffJitterFraction = 0.2;
+  static const Duration _heartbeatInterval = Duration(seconds: 20);
+  static const Duration _staleInboundThreshold = Duration(seconds: 45);
   ChatRepository? _repo;
 
   final ValueNotifier<ChatStreamConnectionState> _connectionStateNotifier =
@@ -246,6 +251,10 @@ class ChatStreamConnection {
   /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
   void pause() {
     _active = false;
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+    _staleInboundTimer?.cancel();
+    _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
     _subscription?.cancel();
@@ -271,6 +280,58 @@ class ChatStreamConnection {
     final jitter =
         _backoffMs * _backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
     return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
+  }
+
+  void _resetStaleInboundTimer() {
+    _staleInboundTimer?.cancel();
+    if (!_active) return;
+    _staleInboundTimer = Timer(_staleInboundThreshold, () {
+      if (!_active) return;
+      if (kDebugMode) {
+        debugPrint(
+          'ChatStream stale for ${_staleInboundThreshold.inSeconds}s, reconnecting',
+        );
+      }
+      _subscription?.cancel();
+      _subscription = null;
+      unawaited(_requestController?.close());
+      _requestController = null;
+    });
+  }
+
+  void _sendHeartbeatPing() {
+    if (!_active) return;
+    final controller = _requestController;
+    if (controller == null || controller.isClosed) return;
+    try {
+      controller.add(
+        chatv1.ChatEvent(
+          ping: chatv1.Ping(
+            clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('ChatStream ping send error: $e');
+      }
+    }
+  }
+
+  void _startHeartbeatLoop() {
+    _heartbeatTimer?.cancel();
+    if (!_active) return;
+    _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
+      _sendHeartbeatPing();
+    });
+  }
+
+  void _markInboundActivity() {
+    _backoffMs = 1000;
+    _setState(ChatStreamConnectionState.connected);
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+    _resetStaleInboundTimer();
   }
 
   /// Waits for [delayMs] or until [onConnectivityRestored] emits.
@@ -336,12 +397,18 @@ class ChatStreamConnection {
             _stableConnectionTimer = null;
           },
         );
+        _resetStaleInboundTimer();
+        _startHeartbeatLoop();
         await _subscription!.asFuture();
       } catch (e, st) {
         if (kDebugMode) {
           debugPrint('ChatStream exception: $e $st');
         }
       }
+      _heartbeatTimer?.cancel();
+      _heartbeatTimer = null;
+      _staleInboundTimer?.cancel();
+      _staleInboundTimer = null;
       _stableConnectionTimer?.cancel();
       _stableConnectionTimer = null;
       if (!_active) break;
@@ -396,8 +463,7 @@ class ChatStreamConnection {
       if (event.hasPresence()) {
         final p = event.presence;
         if (p.userId.isNotEmpty) {
-          _backoffMs = 1000;
-          _setState(ChatStreamConnectionState.connected);
+          _markInboundActivity();
           final presenceEvent = ChatStreamPresenceEvent(
             userId: p.userId,
             isOnline: p.isOnline,
@@ -408,6 +474,20 @@ class ChatStreamConnection {
           }
           onPresenceReceived?.call(p.userId, p.isOnline, p.lastSeenAt.toInt());
         }
+        return;
+      }
+
+      if (event.hasPong()) {
+        _markInboundActivity();
+        if (kDebugMode) {
+          final nowMs = DateTime.now().millisecondsSinceEpoch;
+          final rttMs = nowMs - event.pong.clientTimeMs.toInt();
+          debugPrint('ChatStream pong RTT=${rttMs}ms');
+        }
+        return;
+      }
+
+      if (event.hasPing()) {
         return;
       }
 
@@ -424,10 +504,7 @@ class ChatStreamConnection {
       final conversationId = message.conversationId;
       if (conversationId.isEmpty) return;
       final isFromMe = message.senderId == currentUserId;
-      _backoffMs = 1000;
-      _setState(ChatStreamConnectionState.connected);
-      _stableConnectionTimer?.cancel();
-      _stableConnectionTimer = null;
+      _markInboundActivity();
 
       if (!_eventController.isClosed) {
         _eventController.add(
@@ -459,6 +536,10 @@ class ChatStreamConnection {
 
   void dispose() {
     _active = false;
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+    _staleInboundTimer?.cancel();
+    _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
     unawaited(_subscription?.cancel());

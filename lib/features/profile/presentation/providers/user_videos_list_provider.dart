@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../core/network/network_recovery_notifier.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
 
@@ -57,9 +59,18 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
   bool _bootstrapped = false;
   bool _disposed = false;
   bool _disposeRegistered = false;
+  int _generation = 0;
+  String _sessionSignature = '';
   StreamSubscription<void>? _connectivityRestoredSub;
 
   bool get _canUseRef => !_disposed && ref.mounted;
+  String get _viewerId {
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
 
   @override
   UserVideosListState build() {
@@ -70,27 +81,74 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         _connectivityRestoredSub?.cancel();
       });
     }
+    final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+    final isSessionTeardownInProgress = ref.watch(
+      sessionTeardownInProgressProvider,
+    );
+    final authState = ref.watch(authStateProvider).value;
+    final currentViewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    final sessionSignature =
+        '$sessionEpoch|$currentViewerId|$userId|${isSessionTeardownInProgress ? 1 : 0}';
+    if (_sessionSignature != sessionSignature) {
+      _sessionSignature = sessionSignature;
+      _generation++;
+      _bootstrapped = false;
+      _connectivityRestoredSub?.cancel();
+      _connectivityRestoredSub = null;
+    }
+    if (userId.isEmpty ||
+        isSessionTeardownInProgress ||
+        currentViewerId.isEmpty) {
+      return const UserVideosListState();
+    }
     _connectivityRestoredSub?.cancel();
     _connectivityRestoredSub = ref
         .read(networkRecoveryServiceProvider)
         .onConnectivityRestored
         .listen((_) {
-      if (_canUseRef && state.error != null) {
-        loadInitial();
-      }
-    });
-    if (userId.isEmpty) return const UserVideosListState();
+          if (_canUseRef && state.error != null) {
+            loadInitial();
+          }
+        });
     if (!_bootstrapped) {
       _bootstrapped = true;
-      _bootstrap();
+      unawaited(
+        _bootstrap(generation: _generation, viewerId: currentViewerId),
+      );
     }
     return const UserVideosListState(isLoading: true);
   }
 
-  Future<void> _bootstrap() async {
+  bool _isSessionCurrent({
+    required int generation,
+    required String viewerId,
+  }) {
+    if (!_canUseRef) return false;
+    if (generation != _generation) return false;
+    if (viewerId.isEmpty) return false;
+    if (ref.read(sessionTeardownInProgressProvider)) return false;
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) return false;
+    return (authState?.user?.id.trim() ?? '') == viewerId;
+  }
+
+  Future<void> _bootstrap({
+    required int generation,
+    required String viewerId,
+  }) async {
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
-    final cached = await snapshotCache.getProfileVideos(userId);
-    if (!_canUseRef) return;
+    final cached = await snapshotCache.getProfileVideos(
+      viewerId: viewerId,
+      userId: userId,
+    );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     final hydrated = cached.isNotEmpty;
     if (hydrated) {
       state = state.copyWith(
@@ -101,18 +159,30 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         error: null,
       );
     }
-    if (!_canUseRef) return;
-    await _loadInitialInternal(userId);
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    await _loadInitialInternal(
+      userId,
+      generation: generation,
+      viewerId: viewerId,
+    );
   }
 
-  Future<void> _loadInitialInternal(String creatorId) async {
+  Future<void> _loadInitialInternal(
+    String creatorId, {
+    required int generation,
+    required String viewerId,
+  }) async {
     final repository = ref.read(feedRepositoryProvider);
     final result = await repository.getCreatorFeed(
       creatorId: creatorId,
       page: 1,
       pageSize: kUserVideosPageSize,
     );
-    if (!_canUseRef) return;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
 
     if (result.isSuccess && result.data != null) {
       final list = result.data!.videos;
@@ -124,9 +194,15 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         hasMore: hasNext,
         isLoading: false,
       );
-      if (!_canUseRef) return;
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
-      await snapshotCache.putProfileVideos(userId, list);
+      await snapshotCache.putProfileVideos(
+        viewerId: viewerId,
+        userId: userId,
+        videos: list,
+      );
     } else {
       state = UserVideosListState(
         isLoading: false,
@@ -143,16 +219,27 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       }
       return;
     }
-    if (!_canUseRef) return;
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
     state = state.copyWith(isLoading: state.videos.isEmpty, error: null);
-    await _loadInitialInternal(userId);
+    await _loadInitialInternal(
+      userId,
+      generation: generation,
+      viewerId: viewerId,
+    );
   }
 
   /// Appends the next page. Call when user scrolls near end (e.g. index >= length - 4).
   Future<void> loadMore() async {
-    if (!_canUseRef) return;
-    if (userId.isEmpty) return;
-    if (state.isLoadingMore || !state.hasMore) return;
+    final generation = _generation;
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
+    if (userId.isEmpty || state.isLoadingMore || !state.hasMore) return;
 
     state = state.copyWith(isLoadingMore: true, error: null);
 
@@ -162,7 +249,9 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
       page: state.page,
       pageSize: kUserVideosPageSize,
     );
-    if (!_canUseRef) return;
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return;
+    }
 
     if (result.isSuccess && result.data != null) {
       final newVideos = result.data!.videos;
@@ -175,9 +264,15 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         hasMore: hasNext,
         isLoadingMore: false,
       );
-      if (!_canUseRef) return;
+      if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+        return;
+      }
       final snapshotCache = ref.read(platformVideoSnapshotCacheProvider);
-      await snapshotCache.putProfileVideos(userId, merged);
+      await snapshotCache.putProfileVideos(
+        viewerId: viewerId,
+        userId: userId,
+        videos: merged,
+      );
     } else {
       state = state.copyWith(
         isLoadingMore: false,

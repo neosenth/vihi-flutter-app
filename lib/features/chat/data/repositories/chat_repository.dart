@@ -21,6 +21,8 @@ class ChatResult<T> {
 /// Requires vihi_api to export chat/v1 (see vihi-gen-dart).
 class ChatRepository {
   final Transport _transport;
+  final Map<String, Future<ChatResult<GetOrCreateConversationResponse>>>
+  _inFlightDirectConversationRequests = {};
 
   ChatRepository(this._transport);
 
@@ -63,14 +65,40 @@ class ChatRepository {
   Future<ChatResult<GetOrCreateConversationResponse>> getOrCreateConversation(
     String otherUserId,
   ) async {
+    final normalizedOtherUserId = otherUserId.trim();
+    if (normalizedOtherUserId.isEmpty) {
+      return ChatResult<GetOrCreateConversationResponse>.failure(
+        'otherUserId is required',
+      );
+    }
+
+    final inFlight = _inFlightDirectConversationRequests[normalizedOtherUserId];
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    final Future<ChatResult<GetOrCreateConversationResponse>>
+    request = () async {
+      try {
+        final req = GetOrCreateConversationRequest(
+          otherUserId: normalizedOtherUserId,
+        );
+        final response = await _client.getOrCreateConversation(req);
+        return ChatResult<GetOrCreateConversationResponse>.success(response);
+      } on ConnectException catch (e) {
+        return ChatResult<GetOrCreateConversationResponse>.failure(e.message);
+      } catch (e) {
+        return ChatResult<GetOrCreateConversationResponse>.failure(
+          e.toString(),
+        );
+      }
+    }();
+
+    _inFlightDirectConversationRequests[normalizedOtherUserId] = request;
     try {
-      final req = GetOrCreateConversationRequest(otherUserId: otherUserId);
-      final response = await _client.getOrCreateConversation(req);
-      return ChatResult.success(response);
-    } on ConnectException catch (e) {
-      return ChatResult.failure(e.message);
-    } catch (e) {
-      return ChatResult.failure(e.toString());
+      return await request;
+    } finally {
+      _inFlightDirectConversationRequests.remove(normalizedOtherUserId);
     }
   }
 

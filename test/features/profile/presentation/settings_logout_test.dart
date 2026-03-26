@@ -33,7 +33,7 @@ class _FakeSessionTeardownNotifier extends SessionTeardownNotifier {
   int logoutCalls = 0;
 
   @override
-  bool build() => false;
+  SessionResetState build() => const SessionResetState();
 
   @override
   Future<void> logout({

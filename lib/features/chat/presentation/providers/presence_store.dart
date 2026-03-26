@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../domain/presence_state.dart';
 
-/// In-memory store for the presence state of users seen in the current session.
+/// In-memory store for the global activity status of watched users.
 ///
-/// Updated by [ChatStreamConnection] whenever a `UserPresence` event arrives on
-/// the chat stream. Reset to empty on stream reconnect so stale "Online" labels
-/// are never shown after a connection break.
+/// Updated by the app-wide presence stream in `features/presence`, not by the
+/// chat stream. The store intentionally keeps last-seen timestamps while the
+/// stream is reconnecting, but downgrades any live "Online" states back to
+/// unknown so we never show stale online badges.
 ///
 /// **Thread safety**: Riverpod notifiers run on the main isolate — all reads
 /// and writes happen on the UI thread, no locking needed.
@@ -20,19 +22,11 @@ class PresenceStoreNotifier extends Notifier<Map<String, PresenceState>> {
     state = {...state, userId: const PresenceOnline()};
   }
 
-  /// Record that [userId] disconnected with the given last-seen timestamp.
-  ///
-  /// [lastSeenAtMs] is milliseconds-since-epoch from the `last_seen_at` proto field.
-  /// When the backend sends `last_seen_at = 0` (online user snapshot), we keep
-  /// the current state unchanged rather than overwriting with a bogus timestamp.
+  /// Record that [userId] disconnected with the given last-active timestamp.
   void setOffline(String userId, int lastSeenAtMs) {
     if (userId.isEmpty) return;
-    // Backend bug workaround: presence snapshot for online users sends lastSeenAt = now.
-    // Only update to LastSeen when we receive an explicit offline event (lastSeenAtMs > 0
-    // and the user was previously seen as online or unknown).
     if (lastSeenAtMs <= 0) {
-      // Zero / negative timestamp → treat as online (snapshot heartbeat).
-      state = {...state, userId: const PresenceOnline()};
+      state = {...state, userId: const PresenceUnknown()};
       return;
     }
     state = {
@@ -43,11 +37,72 @@ class PresenceStoreNotifier extends Notifier<Map<String, PresenceState>> {
     };
   }
 
-  /// Reset all presence info to [PresenceUnknown] on stream reconnect.
-  ///
-  /// This prevents showing stale "Online" labels when the stream reconnects
-  /// after a long disconnect — all states will be re-populated as new
-  /// `UserPresence` events arrive.
+  /// Merge a visibility-authorized presence snapshot from the global stream.
+  void applyEntries(Iterable<userv1.PresenceEntry> entries) {
+    if (entries.isEmpty) return;
+    final next = Map<String, PresenceState>.from(state);
+    for (final entry in entries) {
+      final userId = entry.userId.trim();
+      if (userId.isEmpty) continue;
+      switch (entry.state) {
+        case userv1.PresenceState.PRESENCE_STATE_ONLINE:
+          next[userId] = const PresenceOnline();
+          break;
+        case userv1.PresenceState.PRESENCE_STATE_OFFLINE:
+          if (entry.lastActiveAtMs.toInt() > 0) {
+            next[userId] = PresenceLastSeen(
+              DateTime.fromMillisecondsSinceEpoch(entry.lastActiveAtMs.toInt()),
+            );
+          } else {
+            next[userId] = const PresenceUnknown();
+          }
+          break;
+        case userv1.PresenceState.PRESENCE_STATE_UNKNOWN:
+        case userv1.PresenceState.PRESENCE_STATE_UNSPECIFIED:
+          next[userId] = const PresenceUnknown();
+          break;
+      }
+    }
+    state = next;
+  }
+
+  /// Keep only currently watched users so old screens do not leak stale state.
+  void retainOnly(Set<String> watchedUserIds) {
+    if (state.isEmpty) return;
+    final normalized = watchedUserIds
+        .map((userId) => userId.trim())
+        .where((userId) => userId.isNotEmpty)
+        .toSet();
+    final next = <String, PresenceState>{};
+    for (final entry in state.entries) {
+      if (normalized.contains(entry.key)) {
+        next[entry.key] = entry.value;
+      }
+    }
+    if (next.length == state.length &&
+        next.keys.toSet().containsAll(state.keys)) {
+      return;
+    }
+    state = next;
+  }
+
+  /// Downgrade live online users to unknown while keeping last-seen timestamps.
+  void downgradeOnlineToUnknown() {
+    if (state.isEmpty) return;
+    bool changed = false;
+    final next = <String, PresenceState>{};
+    for (final entry in state.entries) {
+      if (entry.value is PresenceOnline) {
+        changed = true;
+        next[entry.key] = const PresenceUnknown();
+      } else {
+        next[entry.key] = entry.value;
+      }
+    }
+    if (!changed) return;
+    state = next;
+  }
+
   void resetAll() {
     if (state.isEmpty) return;
     state = {};
@@ -70,9 +125,10 @@ final presenceStoreProvider =
 /// ```dart
 /// final presence = ref.watch(presenceForUserProvider('uid123'));
 /// ```
-final presenceForUserProvider = Provider.family<PresenceState, String>(
-  (ref, userId) {
-    final store = ref.watch(presenceStoreProvider);
-    return store[userId] ?? const PresenceUnknown();
-  },
-);
+final presenceForUserProvider = Provider.family<PresenceState, String>((
+  ref,
+  userId,
+) {
+  final store = ref.watch(presenceStoreProvider);
+  return store[userId] ?? const PresenceUnknown();
+});

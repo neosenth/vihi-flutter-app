@@ -47,8 +47,10 @@ void main() {
             (ref) => playStoreAdapter,
           ),
           shorebirdUpdateAdapterProvider.overrideWith(
-            (ref) =>
-                FakeShorebirdUpdateAdapter(nextStatus: UpdateStatus.upToDate),
+            (ref) => FakeShorebirdUpdateAdapter(
+              nextStatus: UpdateStatus.upToDate,
+              currentPatchNumber: 7,
+            ),
           ),
         ],
         child: MaterialApp(
@@ -67,6 +69,7 @@ void main() {
       find.textContaining('A newer version of the app is ready'),
       findsOneWidget,
     );
+    expect(find.text('Current patch: 7'), findsOneWidget);
     expect(find.textContaining('Check again in'), findsOneWidget);
     expect(find.text('Play Store'), findsNothing);
     expect(find.text('Shorebird'), findsNothing);
@@ -190,7 +193,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('App update'), findsOneWidget);
-    expect(find.text('v1.2.3+4'), findsOneWidget);
+    expect(find.text('v1.2.3'), findsOneWidget);
+    expect(find.text('v1.2.3+4'), findsNothing);
 
     await tester.tap(find.text('App update'));
     await tester.pumpAndSettle();

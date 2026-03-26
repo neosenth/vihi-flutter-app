@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vihi_api/notification/v1/notification.pb.dart' as notif;
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
@@ -12,13 +13,13 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
 
-enum AlertsFilter { all, bids, likes, comments, followers }
+enum NotificationsFilter { all, bids, likes, comments, followers }
 
-class AlertsState {
-  const AlertsState({
-    this.filter = AlertsFilter.all,
-    this.notifications = const [],
-    this.page = 1,
+class NotificationsState {
+  const NotificationsState({
+    this.filter = NotificationsFilter.all,
+    this.alerts = const [],
+    this.nextCursor = '',
     this.hasMore = true,
     this.isLoading = false,
     this.isLoadingMore = false,
@@ -27,9 +28,9 @@ class AlertsState {
     this.error,
   });
 
-  final AlertsFilter filter;
-  final List<notif.Notification> notifications;
-  final int page;
+  final NotificationsFilter filter;
+  final List<notification.NotificationThread> alerts;
+  final String nextCursor;
   final bool hasMore;
   final bool isLoading;
   final bool isLoadingMore;
@@ -37,10 +38,10 @@ class AlertsState {
   final bool streamConnected;
   final String? error;
 
-  AlertsState copyWith({
-    AlertsFilter? filter,
-    List<notif.Notification>? notifications,
-    int? page,
+  NotificationsState copyWith({
+    NotificationsFilter? filter,
+    List<notification.NotificationThread>? alerts,
+    String? nextCursor,
     bool? hasMore,
     bool? isLoading,
     bool? isLoadingMore,
@@ -49,10 +50,10 @@ class AlertsState {
     String? error,
     bool clearError = false,
   }) {
-    return AlertsState(
+    return NotificationsState(
       filter: filter ?? this.filter,
-      notifications: notifications ?? this.notifications,
-      page: page ?? this.page,
+      alerts: alerts ?? this.alerts,
+      nextCursor: nextCursor ?? this.nextCursor,
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
@@ -63,14 +64,18 @@ class AlertsState {
   }
 }
 
-class AlertsNotifier extends Notifier<AlertsState> {
+class NotificationsNotifier extends Notifier<NotificationsState> {
   static const int _pageSize = 20;
-  static const Duration _unreadRefreshDebounce = Duration(milliseconds: 350);
-  StreamSubscription<notif.Notification>? _streamSub;
+  static const Duration _staleStreamThreshold = Duration(seconds: 45);
+  static const int _baseStreamBackoffMs = 1000;
+  static const int _maxStreamBackoffMs = 30000;
+  static const double _streamBackoffJitterFraction = 0.2;
+
+  StreamSubscription<notification.StreamNotificationsResponse>? _streamSub;
   StreamSubscription<void>? _connectivityRestoredSub;
   int _streamRetryCount = 0;
   Timer? _streamRetryTimer;
-  Timer? _unreadRefreshTimer;
+  Timer? _streamStaleTimer;
   bool _markSeenInFlight = false;
   String _currentUserId = '';
   int _sessionGeneration = 0;
@@ -78,7 +83,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
 
   @override
-  AlertsState build() {
+  NotificationsState build() {
     ref.onDispose(_dispose);
     _connectivityRestoredSub ??= ref
         .read(networkRecoveryServiceProvider)
@@ -117,17 +122,17 @@ class AlertsNotifier extends Notifier<AlertsState> {
         '';
     if (initialUserId.isEmpty) {
       _currentUserId = '';
-      return const AlertsState();
+      return const NotificationsState();
     }
     _startSession(initialUserId);
-    return const AlertsState(isLoading: true);
+    return const NotificationsState(isLoading: true);
   }
 
   void _dispose() {
     _streamSub?.cancel();
     _connectivityRestoredSub?.cancel();
     _streamRetryTimer?.cancel();
-    _unreadRefreshTimer?.cancel();
+    _streamStaleTimer?.cancel();
   }
 
   void _cancelLiveWork() {
@@ -135,8 +140,8 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamSub = null;
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
-    _unreadRefreshTimer?.cancel();
-    _unreadRefreshTimer = null;
+    _streamStaleTimer?.cancel();
+    _streamStaleTimer = null;
   }
 
   bool _isSessionActive({required String userId, required int generation}) {
@@ -157,7 +162,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _sessionGeneration++;
     _streamRetryCount = 0;
     _markSeenInFlight = false;
-    state = AlertsState(filter: state.filter, isLoading: true);
+    state = NotificationsState(filter: state.filter, isLoading: true);
 
     final generation = _sessionGeneration;
     Future.microtask(
@@ -171,7 +176,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _sessionGeneration++;
     _streamRetryCount = 0;
     _markSeenInFlight = false;
-    state = const AlertsState();
+    state = const NotificationsState();
   }
 
   Future<void> _bootstrap({
@@ -189,9 +194,9 @@ class AlertsNotifier extends Notifier<AlertsState> {
     } catch (e) {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
-        debugPrint('[AlertsStream] bootstrap error: $e');
+        debugPrint('[NotificationsStream] bootstrap error: $e');
       }
-      state = state.copyWith(isLoading: false, error: 'Alerts unavailable');
+      state = state.copyWith(isLoading: false, error: 'Notifications unavailable');
     }
   }
 
@@ -199,29 +204,28 @@ class AlertsNotifier extends Notifier<AlertsState> {
     required String userId,
     required int generation,
   }) async {
-    final policy = ApiCachePolicies.alertsList;
+    final policy = ApiCachePolicies.notificationsList;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
       userScope: userId,
-      args: {'filter': state.filter.name, 'page': 1},
+      args: {'filter': state.filter.name},
     );
     final cached = await ref
         .read(sqliteApiCacheServiceProvider)
-        .get<AlertsState>(
+        .get<NotificationsState>(
           cacheKey: cacheKey,
           namespace: policy.namespace,
           userScope: userId,
           decode: (json) {
-            final notifications =
-                (json['notifications'] as List<dynamic>? ?? const [])
-                    .whereType<String>()
-                    .map(decodeNotificationFromCache)
-                    .toList(growable: false);
-            return AlertsState(
+            final alerts = (json['alerts'] as List<dynamic>? ?? const [])
+                .whereType<String>()
+                .map(decodeNotificationFromCache)
+                .toList(growable: false);
+            return NotificationsState(
               filter: state.filter,
-              notifications: notifications,
-              page: 2,
-              hasMore: true,
+              alerts: alerts,
+              nextCursor: (json['nextCursor'] as String?) ?? '',
+              hasMore: (json['nextCursor'] as String?)?.isNotEmpty ?? false,
               isLoading: false,
               isLoadingMore: false,
               unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
@@ -229,11 +233,11 @@ class AlertsNotifier extends Notifier<AlertsState> {
           },
         );
     if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (cached == null || cached.value.notifications.isEmpty) return;
+    if (cached == null || cached.value.alerts.isEmpty) return;
     state = state.copyWith(
-      notifications: cached.value.notifications,
-      page: 2,
-      hasMore: true,
+      alerts: cached.value.alerts,
+      nextCursor: cached.value.nextCursor,
+      hasMore: cached.value.hasMore,
       unreadCount: cached.value.unreadCount,
       isLoading: false,
       isLoadingMore: false,
@@ -241,83 +245,100 @@ class AlertsNotifier extends Notifier<AlertsState> {
     );
   }
 
-  Future<void> setFilter(AlertsFilter filter) async {
+  Future<void> setFilter(NotificationsFilter filter) async {
     if (state.filter == filter) return;
     state = state.copyWith(
       filter: filter,
-      notifications: const [],
-      page: 1,
+      alerts: const [],
+      nextCursor: '',
       hasMore: true,
       isLoading: _currentUserId.isNotEmpty,
       clearError: true,
     );
     if (_currentUserId.isEmpty) return;
-    await _loadPage(page: 1, replace: true);
+    await _loadPage(cursor: '', replace: true);
   }
 
   Future<void> refresh() async {
     if (_currentUserId.isEmpty) return;
     state = state.copyWith(
-      notifications: const [],
-      page: 1,
-      hasMore: true,
       isLoading: true,
       isLoadingMore: false,
       clearError: true,
     );
-    await _loadPage(page: 1, replace: true);
+    await _loadPage(cursor: '', replace: true);
   }
 
   Future<void> loadMore() async {
     if (_currentUserId.isEmpty ||
         state.isLoading ||
         state.isLoadingMore ||
-        !state.hasMore) {
+        !state.hasMore ||
+        state.nextCursor.isEmpty) {
       return;
     }
     state = state.copyWith(isLoadingMore: true, clearError: true);
-    await _loadPage(page: state.page, replace: false);
+    await _loadPage(cursor: state.nextCursor, replace: false);
   }
 
   Future<void> markAsRead(String notificationId) async {
     if (_currentUserId.isEmpty) return;
     final id = notificationId.trim();
     if (id.isEmpty) return;
-    final index = state.notifications.indexWhere((n) => n.id == id);
+    final index = state.alerts.indexWhere((n) => n.id == id);
     if (index < 0) return;
-    if (state.notifications[index].isRead) return;
+    if (state.alerts[index].isRead) return;
 
-    final updated = List<notif.Notification>.from(state.notifications);
-    final next = notif.Notification()..mergeFromMessage(updated[index]);
+    final previousAlerts = state.alerts;
+    final previousUnreadCount = state.unreadCount;
+    final updated = List<notification.NotificationThread>.from(previousAlerts);
+    final next = notification.NotificationThread()
+      ..mergeFromMessage(updated[index]);
     next.isRead = true;
     updated[index] = next;
     state = state.copyWith(
-      notifications: updated,
-      unreadCount: (state.unreadCount - 1).clamp(0, 1 << 30),
+      alerts: _sortThreads(updated),
+      unreadCount: (state.unreadCount - 1).clamp(0, 1 << 30).toInt(),
     );
 
-    final res = await _repo.markAsRead(id);
+    final res = await _repo.markNotificationRead(id);
     if (!res.isSuccess) {
+      state = state.copyWith(
+        alerts: previousAlerts,
+        unreadCount: previousUnreadCount,
+        error: res.error ?? 'Failed to mark as read',
+      );
       await _fetchUnreadCount();
-      state = state.copyWith(error: res.error ?? 'Failed to mark as read');
+      return;
+    }
+
+    final returned = res.data?.notification;
+    if (returned != null) {
+      _upsertThread(returned);
     }
   }
 
   Future<void> markAllAsRead() async {
     if (_currentUserId.isEmpty) return;
-    final updated = state.notifications
+    final previousAlerts = state.alerts;
+    final previousUnreadCount = state.unreadCount;
+    final updated = previousAlerts
         .map((n) {
           if (n.isRead) return n;
-          final next = notif.Notification()..mergeFromMessage(n);
+          final next = notification.NotificationThread()..mergeFromMessage(n);
           next.isRead = true;
           return next;
         })
         .toList(growable: false);
-    state = state.copyWith(notifications: updated, unreadCount: 0);
-    final res = await _repo.markAllAsRead();
+    state = state.copyWith(alerts: _sortThreads(updated), unreadCount: 0);
+    final res = await _repo.markAllNotificationsRead();
     if (!res.isSuccess) {
+      state = state.copyWith(
+        alerts: previousAlerts,
+        unreadCount: previousUnreadCount,
+        error: res.error ?? 'Failed to mark all as read',
+      );
       await _fetchUnreadCount();
-      state = state.copyWith(error: res.error ?? 'Failed to mark all as read');
     }
   }
 
@@ -333,15 +354,19 @@ class AlertsNotifier extends Notifier<AlertsState> {
     }
   }
 
-  Future<void> _loadPage({required int page, required bool replace}) async {
+  Future<void> _loadPage({
+    required String cursor,
+    required bool replace,
+  }) async {
     final userId = _currentUserId;
     final generation = _sessionGeneration;
     if (userId.isEmpty) return;
-    final typeFilter = _mapFilterToType(state.filter);
-    final res = await _repo.getNotifications(
-      page: page,
+    final filter = state.filter;
+    final kindFilter = _mapFilterToKind(filter);
+    final res = await _repo.listNotifications(
       pageSize: _pageSize,
-      typeFilter: typeFilter,
+      cursor: cursor,
+      kindFilter: kindFilter,
     );
     if (!_isSessionActive(userId: userId, generation: generation)) return;
     if (!res.isSuccess || res.data == null) {
@@ -354,21 +379,21 @@ class AlertsNotifier extends Notifier<AlertsState> {
     }
 
     final response = res.data!;
-    final incoming = response.notifications.toList(growable: false);
-    final merged = replace
-        ? incoming
-        : _mergeById(state.notifications, incoming).toList(growable: false);
+    final incoming = response.notifications
+        .where((thread) => _matchesFilter(thread, filter))
+        .toList(growable: false);
+    final merged = _mergeById(state.alerts, incoming).toList(growable: false);
 
     state = state.copyWith(
-      notifications: merged,
-      page: page + 1,
-      hasMore: response.pagination.hasNext || incoming.length >= _pageSize,
+      alerts: _sortThreads(merged),
+      nextCursor: response.nextCursor,
+      hasMore: response.nextCursor.isNotEmpty,
       isLoading: false,
       isLoadingMore: false,
       unreadCount: response.unreadCount,
       clearError: true,
     );
-    if (replace && page == 1) {
+    if (replace && cursor.isEmpty) {
       unawaited(_persistCurrentPage(userId: userId, generation: generation));
     }
   }
@@ -378,11 +403,11 @@ class AlertsNotifier extends Notifier<AlertsState> {
     required int generation,
   }) async {
     if (!_isSessionActive(userId: userId, generation: generation)) return;
-    final policy = ApiCachePolicies.alertsList;
+    final policy = ApiCachePolicies.notificationsList;
     final cacheKey = buildApiCacheKey(
       namespace: policy.namespace,
       userScope: userId,
-      args: {'filter': state.filter.name, 'page': 1},
+      args: {'filter': state.filter.name},
     );
     await ref
         .read(sqliteApiCacheServiceProvider)
@@ -393,10 +418,11 @@ class AlertsNotifier extends Notifier<AlertsState> {
           ttl: policy.ttl,
           version: policy.version,
           payload: {
-            'notifications': state.notifications
+            'alerts': state.alerts
                 .take(120)
                 .map(encodeNotificationForCache)
                 .toList(growable: false),
+            'nextCursor': state.nextCursor,
             'unreadCount': state.unreadCount,
           },
         );
@@ -406,7 +432,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
     final activeUserId = userId ?? _currentUserId;
     final activeGeneration = generation ?? _sessionGeneration;
     if (activeUserId.isEmpty) return;
-    final res = await _repo.getUnreadCount();
+    final res = await _repo.getUnreadNotificationCount();
     if (!_isSessionActive(userId: activeUserId, generation: activeGeneration)) {
       return;
     }
@@ -414,14 +440,39 @@ class AlertsNotifier extends Notifier<AlertsState> {
     state = state.copyWith(unreadCount: res.data!.count);
   }
 
-  void _scheduleUnreadCountRefresh() {
-    if (_currentUserId.isEmpty) return;
-    _unreadRefreshTimer?.cancel();
-    final userId = _currentUserId;
-    final generation = _sessionGeneration;
-    _unreadRefreshTimer = Timer(_unreadRefreshDebounce, () {
+  int _streamRetryDelayMs() {
+    final exponent = (_streamRetryCount - 1).clamp(0, 5);
+    final baseMs = (_baseStreamBackoffMs * (1 << exponent)).clamp(
+      _baseStreamBackoffMs,
+      _maxStreamBackoffMs,
+    );
+    final jitter =
+        baseMs *
+        _streamBackoffJitterFraction *
+        (Random().nextDouble() - 0.5) *
+        2;
+    return (baseMs + jitter.round()).clamp(
+      500,
+      _maxStreamBackoffMs + 5000,
+    );
+  }
+
+  void _armStaleStreamTimer({
+    required String userId,
+    required int generation,
+  }) {
+    _streamStaleTimer?.cancel();
+    _streamStaleTimer = Timer(_staleStreamThreshold, () {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
-      unawaited(_fetchUnreadCount(userId: userId, generation: generation));
+      if (kDebugMode) {
+        debugPrint(
+          '[NotificationsStream] stale for ${_staleStreamThreshold.inSeconds}s, reconnecting',
+        );
+      }
+      state = state.copyWith(streamConnected: false);
+      _streamSub?.cancel();
+      _streamSub = null;
+      _scheduleStreamRetry(userId: userId, generation: generation);
     });
   }
 
@@ -429,19 +480,25 @@ class AlertsNotifier extends Notifier<AlertsState> {
     if (!_isSessionActive(userId: userId, generation: generation)) return;
     _streamSub?.cancel();
     _streamRetryTimer?.cancel();
+    _streamStaleTimer?.cancel();
+    _armStaleStreamTimer(userId: userId, generation: generation);
     try {
       _streamSub = _repo.streamNotifications().listen(
-        (notifItem) {
+        (streamItem) {
           if (!_isSessionActive(userId: userId, generation: generation)) {
             return;
           }
           _streamRetryCount = 0;
-          state = state.copyWith(streamConnected: true);
+          _armStaleStreamTimer(userId: userId, generation: generation);
+          state = state.copyWith(
+            streamConnected: true,
+            unreadCount: streamItem.unreadCount,
+          );
           try {
-            _applyStreamNotification(notifItem);
+            _applyStreamEvent(streamItem.event);
           } catch (e) {
             if (kDebugMode) {
-              debugPrint('[AlertsStream] apply error: $e');
+              debugPrint('[NotificationsStream] apply error: $e');
             }
           }
         },
@@ -450,8 +507,9 @@ class AlertsNotifier extends Notifier<AlertsState> {
             return;
           }
           if (kDebugMode) {
-            debugPrint('[AlertsStream] error: $e');
+            debugPrint('[NotificationsStream] error: $e');
           }
+          _streamStaleTimer?.cancel();
           state = state.copyWith(streamConnected: false);
           _scheduleStreamRetry(userId: userId, generation: generation);
         },
@@ -459,6 +517,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
           if (!_isSessionActive(userId: userId, generation: generation)) {
             return;
           }
+          _streamStaleTimer?.cancel();
           state = state.copyWith(streamConnected: false);
           _scheduleStreamRetry(userId: userId, generation: generation);
         },
@@ -467,8 +526,9 @@ class AlertsNotifier extends Notifier<AlertsState> {
     } catch (e) {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
-        debugPrint('[AlertsStream] start error: $e');
+        debugPrint('[NotificationsStream] start error: $e');
       }
+      _streamStaleTimer?.cancel();
       state = state.copyWith(streamConnected: false);
       _scheduleStreamRetry(userId: userId, generation: generation);
     }
@@ -479,9 +539,15 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamSub?.cancel();
     _streamSub = null;
     _streamRetryTimer?.cancel();
+    _streamStaleTimer?.cancel();
     _streamRetryCount++;
-    final waitSeconds = _streamRetryCount > 5 ? 30 : (1 << _streamRetryCount);
-    _streamRetryTimer = Timer(Duration(seconds: waitSeconds), () async {
+    final delayMs = _streamRetryDelayMs();
+    if (kDebugMode) {
+      debugPrint(
+        '[NotificationsStream] reconnecting in ${delayMs}ms (retry $_streamRetryCount)',
+      );
+    }
+    _streamRetryTimer = Timer(Duration(milliseconds: delayMs), () async {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       try {
         await _fetchUnreadCount(userId: userId, generation: generation);
@@ -490,7 +556,7 @@ class AlertsNotifier extends Notifier<AlertsState> {
       } catch (e) {
         if (!_isSessionActive(userId: userId, generation: generation)) return;
         if (kDebugMode) {
-          debugPrint('[AlertsStream] retry error: $e');
+          debugPrint('[NotificationsStream] retry error: $e');
         }
       }
     });
@@ -501,6 +567,8 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _streamSub = null;
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
+    _streamStaleTimer?.cancel();
+    _streamStaleTimer = null;
     if (_currentUserId.isNotEmpty) {
       state = state.copyWith(streamConnected: false);
     }
@@ -527,8 +595,6 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _startStream(userId: userId, generation: generation);
   }
 
-  /// Called when connectivity is restored. Immediately reconnect instead of
-  /// waiting for the next backoff.
   void _onConnectivityRestored() {
     final auth = ref.read(authStateProvider);
     final isAuthenticated =
@@ -552,127 +618,172 @@ class AlertsNotifier extends Notifier<AlertsState> {
     _startStream(userId: userId, generation: generation);
   }
 
-  void _applyStreamNotification(notif.Notification item) {
-    final eventType = (item.data['event_type'] ?? '').trim().toLowerCase();
-    if (eventType.isNotEmpty) {
-      if (eventType == 'heartbeat') return;
-      if (eventType == 'mark_all_read') {
-        final allRead = state.notifications
+  void _applyStreamEvent(notification.NotificationStreamEvent? event) {
+    if (event == null) return;
+    switch (event.whichPayload()) {
+      case notification.NotificationStreamEvent_Payload.thread:
+        final thread = event.thread;
+        if (thread.id.trim().isEmpty) return;
+        if (!_matchesFilter(thread, state.filter)) {
+          final remaining = state.alerts
+              .where((n) => n.id != thread.id.trim())
+              .toList(growable: false);
+          state = state.copyWith(alerts: remaining);
+          return;
+        }
+        _upsertThread(thread);
+        return;
+      case notification.NotificationStreamEvent_Payload.deleteThread:
+        final id = event.deleteThread.notificationId.trim();
+        final aggregateKey = event.deleteThread.aggregateKey.trim();
+        if (id.isEmpty && aggregateKey.isEmpty) return;
+        final deleteVersion = event.deleteThread.threadVersion;
+        state = state.copyWith(
+          alerts: state.alerts
+              .where(
+                (n) =>
+                    !((n.id == id ||
+                            (aggregateKey.isNotEmpty &&
+                                n.aggregateKey == aggregateKey)) &&
+                        deleteVersion >= n.threadVersion),
+              )
+              .toList(growable: false),
+        );
+        return;
+      case notification.NotificationStreamEvent_Payload.markAllRead:
+        final allRead = state.alerts
             .map((n) {
               if (n.isRead) return n;
-              final next = notif.Notification()..mergeFromMessage(n);
+              final next = notification.NotificationThread()
+                ..mergeFromMessage(n);
               next.isRead = true;
               return next;
             })
             .toList(growable: false);
-        state = state.copyWith(notifications: allRead, unreadCount: 0);
+        state = state.copyWith(alerts: _sortThreads(allRead), unreadCount: 0);
         return;
-      }
-      if (eventType == 'deleted') {
-        final id = item.id.trim();
-        if (id.isEmpty) return;
-        state = state.copyWith(
-          notifications: state.notifications
-              .where((n) => n.id != id)
-              .toList(growable: false),
-        );
-        _scheduleUnreadCountRefresh();
+      case notification.NotificationStreamEvent_Payload.keepalive:
         return;
-      }
-      if (eventType == 'created' || eventType == 'updated') {
-        final id = item.id.trim();
-        if (id.isEmpty) return;
-        final current = List<notif.Notification>.from(state.notifications);
-        final existingIndex = current.indexWhere((n) => n.id == id);
-        if (!_matchesFilter(item, state.filter)) {
-          if (existingIndex >= 0) {
-            current.removeAt(existingIndex);
-            state = state.copyWith(notifications: current);
-          }
-          _scheduleUnreadCountRefresh();
-          return;
-        }
-        if (existingIndex >= 0) {
-          current[existingIndex] = item;
-        } else {
-          current.insert(0, item);
-        }
-        current.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        state = state.copyWith(notifications: current);
-        _scheduleUnreadCountRefresh();
+      case notification.NotificationStreamEvent_Payload.notSet:
         return;
-      }
-      return;
     }
+  }
 
-    final id = item.id.trim();
+  void _upsertThread(notification.NotificationThread thread) {
+    final id = thread.id.trim();
     if (id.isEmpty) return;
-    if (!_matchesFilter(item, state.filter)) {
-      _scheduleUnreadCountRefresh();
-      return;
-    }
-    final current = List<notif.Notification>.from(state.notifications);
-    final index = current.indexWhere((n) => n.id == id);
-    if (index >= 0) {
-      current[index] = item;
+    final current = List<notification.NotificationThread>.from(state.alerts);
+    final existingIndex = current.indexWhere((n) => n.id == id);
+    if (existingIndex >= 0) {
+      if (thread.threadVersion < current[existingIndex].threadVersion) {
+        return;
+      }
+      current[existingIndex] = thread;
     } else {
-      current.insert(0, item);
+      current.insert(0, thread);
     }
-    current.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    state = state.copyWith(notifications: current);
-    _scheduleUnreadCountRefresh();
+    state = state.copyWith(alerts: _sortThreads(current));
   }
 
-  static notif.NotificationType? _mapFilterToType(AlertsFilter filter) {
-    switch (filter) {
-      case AlertsFilter.all:
-        return null;
-      case AlertsFilter.bids:
-        return notif.NotificationType.NOTIFICATION_TYPE_NEW_BID;
-      case AlertsFilter.likes:
-        return notif.NotificationType.NOTIFICATION_TYPE_LIKE;
-      case AlertsFilter.comments:
-        return notif.NotificationType.NOTIFICATION_TYPE_COMMENT;
-      case AlertsFilter.followers:
-        return notif.NotificationType.NOTIFICATION_TYPE_FOLLOW;
-    }
+  void replaceThreadLocally(notification.NotificationThread thread) {
+    _upsertThread(thread);
   }
 
-  static bool _matchesFilter(notif.Notification n, AlertsFilter filter) {
-    if (filter == AlertsFilter.all) return true;
-    if (filter == AlertsFilter.bids) {
-      return n.type == notif.NotificationType.NOTIFICATION_TYPE_NEW_BID ||
-          n.type == notif.NotificationType.NOTIFICATION_TYPE_BID_ACCEPTED ||
-          n.type == notif.NotificationType.NOTIFICATION_TYPE_BID_REJECTED;
-    }
-    if (filter == AlertsFilter.likes) {
-      return n.type == notif.NotificationType.NOTIFICATION_TYPE_LIKE;
-    }
-    if (filter == AlertsFilter.comments) {
-      return n.type == notif.NotificationType.NOTIFICATION_TYPE_COMMENT;
-    }
-    // followers
-    return n.type == notif.NotificationType.NOTIFICATION_TYPE_FOLLOW;
-  }
-
-  static Iterable<notif.Notification> _mergeById(
-    List<notif.Notification> existing,
-    List<notif.Notification> incoming,
+  static notification.NotificationKind? _mapFilterToKind(
+    NotificationsFilter filter,
   ) {
-    final map = <String, notif.Notification>{for (final n in existing) n.id: n};
-    for (final n in incoming) {
-      map[n.id] = n;
+    switch (filter) {
+      case NotificationsFilter.all:
+        return null;
+      case NotificationsFilter.bids:
+        return null;
+      case NotificationsFilter.likes:
+        return notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
+      case NotificationsFilter.comments:
+        return null;
+      case NotificationsFilter.followers:
+        return notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     }
-    final merged = map.values.toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return merged;
+  }
+
+  static bool _matchesFilter(
+    notification.NotificationThread thread,
+    NotificationsFilter filter,
+  ) {
+    if (filter == NotificationsFilter.all) return true;
+    if (filter == NotificationsFilter.likes) {
+      return thread.kind ==
+          notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
+    }
+    if (filter == NotificationsFilter.comments) {
+      return thread.kind ==
+              notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT ||
+          thread.kind ==
+              notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY ||
+          thread.kind ==
+              notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION;
+    }
+    if (filter == NotificationsFilter.followers) {
+      return thread.kind ==
+          notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
+    }
+    return thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED ||
+        thread.kind ==
+            notification
+                .NotificationKind
+                .NOTIFICATION_KIND_JOB_QUOTA_REFUNDED ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE ||
+        thread.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB;
+  }
+
+  static Iterable<notification.NotificationThread> _mergeById(
+    List<notification.NotificationThread> existing,
+    List<notification.NotificationThread> incoming,
+  ) {
+    final map = <String, notification.NotificationThread>{
+      for (final thread in existing) thread.id: thread,
+    };
+    for (final thread in incoming) {
+      map[thread.id] = thread;
+    }
+    return map.values;
+  }
+
+  static List<notification.NotificationThread> _sortThreads(
+    Iterable<notification.NotificationThread> threads,
+  ) {
+    final sorted = threads.toList(growable: false);
+    sorted.sort((a, b) {
+      final byUpdated = b.updatedAt.compareTo(a.updatedAt);
+      if (byUpdated != 0) return byUpdated;
+      final byCreated = b.createdAt.compareTo(a.createdAt);
+      if (byCreated != 0) return byCreated;
+      final byVersion = b.threadVersion.compareTo(a.threadVersion);
+      if (byVersion != 0) return byVersion;
+      return b.id.compareTo(a.id);
+    });
+    return sorted;
   }
 }
 
-final alertsNotifierProvider = NotifierProvider<AlertsNotifier, AlertsState>(
-  AlertsNotifier.new,
-);
+final notificationsNotifierProvider =
+    NotifierProvider<NotificationsNotifier, NotificationsState>(
+      NotificationsNotifier.new,
+    );
 
-final alertsUnreadCountProvider = Provider<int>((ref) {
-  return ref.watch(alertsNotifierProvider).unreadCount;
+final notificationsUnreadCountProvider = Provider<int>((ref) {
+  return ref.watch(notificationsNotifierProvider).unreadCount;
 });

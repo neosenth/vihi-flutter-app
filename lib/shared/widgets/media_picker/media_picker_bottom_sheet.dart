@@ -207,6 +207,14 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return;
     }
 
+    final cameraOutcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.camera,
+    );
+    if (!mounted || cameraOutcome != PermissionRequestOutcome.granted) {
+      return;
+    }
+
     final result = await context.push(
       AppRoutes.camera,
       extra: {
@@ -657,81 +665,79 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       child: Row(
         children: [
           Stack(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  margin: const EdgeInsets.only(right: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: _AssetThumbnail(
-                    _selectedAssets.first,
-                    thumbnailSize: const ThumbnailSize.square(100),
-                    fit: BoxFit.cover,
-                  ),
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                margin: const EdgeInsets.only(right: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.border),
                 ),
-                if (_config.showPreviewButton)
-                  Positioned.fill(
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _onEditTapped,
-                        child: const Icon(
-                          Iconsax.edit_2_copy,
-                          size: 20,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(color: Colors.black54, blurRadius: 4),
-                          ],
-                        ),
+                clipBehavior: Clip.antiAlias,
+                child: _AssetThumbnail(
+                  _selectedAssets.first,
+                  thumbnailSize: const ThumbnailSize.square(100),
+                  fit: BoxFit.cover,
+                ),
+              ),
+              if (_config.showPreviewButton)
+                Positioned.fill(
+                  child: Center(
+                    child: GestureDetector(
+                      onTap: _onEditTapped,
+                      child: const Icon(
+                        Iconsax.edit_2_copy,
+                        size: 20,
+                        color: Colors.white,
+                        shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
                       ),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
                 ),
+            ],
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              context.l10n.mediaPickerSelectedCount(_selectedAssets.length),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            GestureDetector(
-              onTap: _onSendTapped,
-              child: Container(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary,
-                ),
-                child: _isConverting
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Icon(
-                        _config.effectiveMaxSelection == 1
-                            ? Icons.check
-                            : Iconsax.send_1_copy,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          GestureDetector(
+            onTap: _onSendTapped,
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primary,
+              ),
+              child: _isConverting
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator(
                         color: Colors.white,
-                        size: 24,
+                        strokeWidth: 2,
                       ),
-              ),
+                    )
+                  : Icon(
+                      _config.effectiveMaxSelection == 1
+                          ? Icons.check
+                          : Iconsax.send_1_copy,
+                      color: Colors.white,
+                      size: 24,
+                    ),
             ),
-          ],
-        ),
-      );
-    }
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildToggleButton(String label, bool isSelected, VoidCallback onTap) {
     return GestureDetector(

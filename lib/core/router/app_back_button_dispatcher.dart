@@ -8,7 +8,7 @@ import 'shell_path_holder.dart';
 
 /// Custom back button dispatcher that implements shell navigation behavior:
 /// - On feed: double-tap to exit
-/// - On other shell roots (search, alerts, profile): navigate to feed
+/// - On other shell roots (search, notifications, profile): navigate to feed
 /// - On nested routes: normal pop behavior
 class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   AppBackButtonDispatcher({
@@ -31,7 +31,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   static const Set<String> _shellRootPaths = {
     '/feed',
     '/search',
-    '/alerts',
+    '/notifications',
     '/profile',
   };
 
@@ -143,7 +143,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       return true;
     }
 
-    // On search/alerts/profile root: go to feed
+    // On search/notifications/profile root: go to feed
     debugPrint('[Back] shell root "$path" -> router.go(/feed)');
     router.go('/feed');
     return true;

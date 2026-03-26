@@ -101,6 +101,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
               _SummaryCard(
                 title: l10n.appUpdateInstalledVersion,
                 versionLabel: _currentVersionLabel(state),
+                patchLabel: _currentPatchLabel(state, l10n),
               ),
               const SizedBox(height: AppSpacing.lg),
               VihiButton(
@@ -150,6 +151,14 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
       return '--';
     }
     return state.versionLabel.split('+').first;
+  }
+
+  String? _currentPatchLabel(AppUpdateState state, AppLocalizations l10n) {
+    final patchNumber = state.shorebird.currentPatchNumber;
+    if (patchNumber == null) {
+      return null;
+    }
+    return l10n.appUpdateCurrentPatch(patchNumber);
   }
 
   _UpdatePresentation _buildPresentation(
@@ -398,10 +407,15 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.title, required this.versionLabel});
+  const _SummaryCard({
+    required this.title,
+    required this.versionLabel,
+    this.patchLabel,
+  });
 
   final String title;
   final String versionLabel;
+  final String? patchLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -438,6 +452,17 @@ class _SummaryCard extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
+          if (patchLabel != null && patchLabel!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              patchLabel!,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );

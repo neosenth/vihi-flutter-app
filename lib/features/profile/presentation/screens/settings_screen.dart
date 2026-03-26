@@ -10,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
 
 extension _L10nX on BuildContext {
@@ -26,7 +27,10 @@ class SettingsScreen extends ConsumerWidget {
     final currentLanguage = getLanguageByCode(
       currentLocale.languageCode,
     ).displayName;
-    final appVersion = ref.watch(appVersionProvider).asData?.value;
+    final appVersion = _displayAppVersion(
+      ref.watch(appVersionProvider).asData?.value,
+    );
+    final activityStatusState = ref.watch(activityStatusSettingsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -98,7 +102,28 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingsRow(
                     icon: Iconsax.notification_copy,
                     label: l10n.notificationSettings,
-                    onTap: () => context.push(AppRoutes.notifications),
+                    onTap: () => context.push(AppRoutes.notificationSettings),
+                  ),
+                  const _RowDivider(),
+                  _SettingsSwitchRow(
+                    icon: Icons.visibility_outlined,
+                    label: 'Show Activity Status',
+                    subtitle:
+                        'Only mutual followers can see when you are online.',
+                    value: activityStatusState.showActivityStatus,
+                    isLoading:
+                        activityStatusState.isLoading ||
+                        activityStatusState.isSaving,
+                    onChanged: (value) async {
+                      final error = await ref
+                          .read(activityStatusSettingsProvider.notifier)
+                          .setShowActivityStatus(value);
+                      if (error != null && context.mounted) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(error)));
+                      }
+                    },
                   ),
                   const _RowDivider(),
                   _SettingsRow(
@@ -161,6 +186,14 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+String? _displayAppVersion(String? version) {
+  if (version == null) return null;
+  final trimmed = version.trim();
+  if (trimmed.isEmpty) return null;
+  final displayVersion = trimmed.split('+').first.trim();
+  return displayVersion.isEmpty ? null : displayVersion;
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -292,6 +325,81 @@ class _SettingsRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SettingsSwitchRow extends StatelessWidget {
+  const _SettingsSwitchRow({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.value,
+    required this.isLoading,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final bool value;
+  final bool isLoading;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F6F8),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: AppColors.iconPrimary, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontFamily: 'Nunito Sans',
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Switch.adaptive(
+            value: value,
+            onChanged: isLoading ? null : onChanged,
+            activeTrackColor: AppColors.primary,
+            activeThumbColor: Colors.white,
+          ),
+        ],
       ),
     );
   }

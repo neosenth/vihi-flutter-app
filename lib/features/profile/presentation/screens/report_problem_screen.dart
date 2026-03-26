@@ -1,33 +1,53 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../providers/app_version_provider.dart';
 
 /// Design colors for Report Problem screen
 class _ReportProblemColors {
   static const Color sectionLabel = Color(0xFF6F7680);
   static const Color border = Color(0xFFADB5BD);
+  static const Color borderMuted = Color(0xFFE9ECEF);
   static const Color placeholder = Color(0xFF6C757D);
   static const Color supportingText = Color(0xFF494D4F);
   static const Color uploadCardBg = Color(0xFFFFFFFF);
   static const Color uploadIconBg = Color(0xFFFFE7DB);
   static const Color accent = Color(0xFFF16D34);
+  static const Color error = Color(0xFFD64545);
 }
 
-class ReportProblemScreen extends StatefulWidget {
+class ReportProblemScreen extends ConsumerStatefulWidget {
   const ReportProblemScreen({super.key});
 
   @override
-  State<ReportProblemScreen> createState() => _ReportProblemScreenState();
+  ConsumerState<ReportProblemScreen> createState() =>
+      _ReportProblemScreenState();
 }
 
-class _ReportProblemScreenState extends State<ReportProblemScreen> {
+class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
+  static const int _maxAttachments = 3;
+
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final List<XFile> _attachments = <XFile>[];
+
+  bool _submitting = false;
+  String? _titleError;
+  String? _descriptionError;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -36,8 +56,127 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     super.dispose();
   }
 
+  Future<void> _pickAttachments() async {
+    if (_submitting) return;
+
+    final remaining = _maxAttachments - _attachments.length;
+    if (remaining <= 0) {
+      AppSnackbar.show(
+        context,
+        message: context.l10n.reportProblemUploadButtonSubtitle,
+      );
+      return;
+    }
+
+    final result = await MediaPickerBottomSheet.show(
+      context,
+      config: MediaPickerConfig.attachments(maxSelection: remaining),
+    );
+    if (!mounted || result == null || result.files.isEmpty) {
+      return;
+    }
+
+    final existingPaths = _attachments.map((file) => file.path).toSet();
+    final newFiles = result.files
+        .where((file) => existingPaths.add(file.path))
+        .toList();
+    if (newFiles.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      _attachments.addAll(newFiles);
+      _errorMessage = null;
+    });
+  }
+
+  void _removeAttachment(XFile file) {
+    if (_submitting) return;
+    setState(() {
+      _attachments.removeWhere((attachment) => attachment.path == file.path);
+    });
+  }
+
+  bool _validateForm() {
+    final title = _titleController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    setState(() {
+      _titleError = title.isEmpty
+          ? 'Issue title is required'
+          : (title.length > 200
+                ? 'Issue title must be 200 characters or fewer'
+                : null);
+      _descriptionError = description.isEmpty
+          ? 'Description is required'
+          : null;
+      _errorMessage = null;
+    });
+
+    return _titleError == null && _descriptionError == null;
+  }
+
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    if (!_validateForm()) {
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
+
+    final repository = ref.read(profileRepositoryProvider);
+    final localeTag = Localizations.localeOf(context).toLanguageTag();
+    var appVersion = '';
+    try {
+      appVersion = await ref.read(appVersionProvider.future);
+    } catch (_) {
+      appVersion = '';
+    }
+
+    final result = await repository.submitSupportTicket(
+      title: _titleController.text,
+      description: _descriptionController.text,
+      attachmentPaths: _attachments.map((file) => file.path).toList(),
+      appVersion: appVersion,
+      platform: Platform.operatingSystem,
+      locale: localeTag,
+      entryPoint: 'contact_support_report_problem',
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _submitting = false;
+      _errorMessage = result.isSuccess
+          ? null
+          : (result.error ?? 'Failed to submit report');
+    });
+
+    if (!result.isSuccess) {
+      AppSnackbar.show(
+        context,
+        message: _errorMessage ?? 'Failed to submit report',
+      );
+      return;
+    }
+
+    AppSnackbar.show(context, message: 'Report submitted successfully');
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.settings);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final hasAttachments = _attachments.isNotEmpty;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
@@ -75,66 +214,30 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   vertical: AppSpacing.pagePaddingVertical,
                 ),
                 children: [
-                  // ISSUE TITLE
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          context.l10n.reportProblemIssueTitleLabel,
-                          style: const TextStyle(
-                            color: Color(0xFF212529),
-                            fontFamily: 'Nunito Sans',
-                            fontSize: 14,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFE9ECEF),
-                        width: 1,
-                      ),
-                    ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 15,
+                      vertical: 4,
                     ),
-                    child: TextField(
-                      controller: _titleController,
-                      maxLines: 1,
-                      decoration: InputDecoration(
-                        hintText: context.l10n.reportProblemIssueTitleHint,
-                        hintStyle: const TextStyle(
-                          color: Color(0xFF6C757D),
-                          fontFamily: 'Nunito Sans',
-                          fontSize: 16,
-                          height: 1.5,
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                      ),
+                    child: Text(
+                      context.l10n.reportProblemIssueTitleLabel,
                       style: const TextStyle(
                         color: Color(0xFF212529),
                         fontFamily: 'Nunito Sans',
-                        fontSize: 16,
+                        fontSize: 14,
                         height: 1.5,
                       ),
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.xs),
+                  _buildTextCard(
+                    controller: _titleController,
+                    hintText: context.l10n.reportProblemIssueTitleHint,
+                    errorText: _titleError,
+                    enabled: !_submitting,
+                    maxLines: 1,
+                  ),
                   const SizedBox(height: AppSpacing.xl),
-
-                  // DESCRIPTION
                   Text(
                     context.l10n.reportProblemDescriptionLabel,
                     style: const TextStyle(
@@ -145,66 +248,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: _ReportProblemColors.border,
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                          child: TextField(
-                            controller: _descriptionController,
-                            maxLines: 5,
-                            minLines: 4,
-                            decoration: InputDecoration(
-                              hintText: context.l10n.reportProblemDescriptionHint,
-                              hintStyle: const TextStyle(
-                                color: _ReportProblemColors.placeholder,
-                                fontSize: 16,
-                                height: 1.5,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              errorBorder: InputBorder.none,
-                              focusedErrorBorder: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                            ),
-                            style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                              height: 1.5,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Text(
-                            context.l10n.reportProblemSupportingText,
-                            style: const TextStyle(
-                              color: _ReportProblemColors.supportingText,
-                              fontSize: 12,
-                              height: 1.33,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
+                  _buildDescriptionCard(context),
                   const SizedBox(height: 24),
-
-                  // UPLOAD PROOF
                   Text(
                     context.l10n.reportProblemUploadProofLabel,
                     style: const TextStyle(
@@ -218,7 +263,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                   Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      onTap: () {},
+                      onTap: _submitting ? null : _pickAttachments,
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                         width: double.infinity,
@@ -248,7 +293,9 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              context.l10n.reportProblemUploadButtonTitle,
+                              hasAttachments
+                                  ? 'Add more images or videos'
+                                  : context.l10n.reportProblemUploadButtonTitle,
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 18,
@@ -266,17 +313,30 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                               ),
                               textAlign: TextAlign.center,
                             ),
+                            if (hasAttachments) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                '${_attachments.length}/$_maxAttachments selected',
+                                style: const TextStyle(
+                                  color: _ReportProblemColors.accent,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                     ),
                   ),
-
+                  if (hasAttachments) ...[
+                    const SizedBox(height: 16),
+                    ..._attachments.map(_buildAttachmentTile),
+                  ],
                   const SizedBox(height: 24),
                 ],
               ),
             ),
-            // Submit button fixed at bottom
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.pagePaddingHorizontal,
@@ -284,33 +344,302 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                 AppSpacing.pagePaddingHorizontal,
                 16,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                  child: ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _ReportProblemColors.accent,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(100),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_errorMessage != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            color: _ReportProblemColors.error,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _submitting ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _ReportProblemColors.accent,
+                        disabledBackgroundColor: _ReportProblemColors.accent
+                            .withValues(alpha: 0.55),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                      child: _submitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              context.l10n.reportProblemSubmitButton,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                     ),
                   ),
-                  child: Text(
-                    context.l10n.reportProblemSubmitButton,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
+                ],
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildTextCard({
+    required TextEditingController controller,
+    required String hintText,
+    required String? errorText,
+    required bool enabled,
+    required int maxLines,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: errorText == null
+                  ? _ReportProblemColors.borderMuted
+                  : _ReportProblemColors.error,
+              width: 1,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+          child: TextField(
+            controller: controller,
+            enabled: enabled,
+            maxLines: maxLines,
+            onChanged: (_) {
+              if (errorText == null) return;
+              setState(() {
+                _titleError = null;
+              });
+            },
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: const TextStyle(
+                color: Color(0xFF6C757D),
+                fontFamily: 'Nunito Sans',
+                fontSize: 16,
+                height: 1.5,
+              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            style: const TextStyle(
+              color: Color(0xFF212529),
+              fontFamily: 'Nunito Sans',
+              fontSize: 16,
+              height: 1.5,
+            ),
+          ),
+        ),
+        if (errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 8),
+            child: Text(
+              errorText,
+              style: const TextStyle(
+                color: _ReportProblemColors.error,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDescriptionCard(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: _descriptionError == null
+                  ? _ReportProblemColors.border
+                  : _ReportProblemColors.error,
+              width: 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: TextField(
+                  controller: _descriptionController,
+                  enabled: !_submitting,
+                  maxLines: 5,
+                  minLines: 4,
+                  onChanged: (_) {
+                    if (_descriptionError == null) return;
+                    setState(() {
+                      _descriptionError = null;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: context.l10n.reportProblemDescriptionHint,
+                    hintStyle: const TextStyle(
+                      color: _ReportProblemColors.placeholder,
+                      fontSize: 16,
+                      height: 1.5,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Text(
+                  context.l10n.reportProblemSupportingText,
+                  style: const TextStyle(
+                    color: _ReportProblemColors.supportingText,
+                    fontSize: 12,
+                    height: 1.33,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_descriptionError != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 4, top: 8),
+            child: Text(
+              _descriptionError!,
+              style: const TextStyle(
+                color: _ReportProblemColors.error,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAttachmentTile(XFile file) {
+    final isVideo = _isVideoFile(file);
+    final fileName = file.path.split('/').last;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _ReportProblemColors.borderMuted),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: _ReportProblemColors.uploadIconBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                isVideo ? Iconsax.video_copy : Iconsax.gallery_copy,
+                color: _ReportProblemColors.accent,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fileName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF212529),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isVideo ? 'Video attachment' : 'Image attachment',
+                    style: const TextStyle(
+                      color: _ReportProblemColors.sectionLabel,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: _submitting ? null : () => _removeAttachment(file),
+              icon: const Icon(Iconsax.trash_copy, size: 18),
+              color: _ReportProblemColors.sectionLabel,
+              tooltip: 'Remove attachment',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool _isVideoFile(XFile file) {
+    final ext = file.path.split('.').last.toLowerCase();
+    switch (ext) {
+      case 'mp4':
+      case 'mov':
+      case 'qt':
+      case 'webm':
+      case 'avi':
+        return true;
+      default:
+        return false;
+    }
   }
 }

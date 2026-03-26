@@ -34,6 +34,15 @@ class HlsProxyCache {
     }
   }
 
+  Future<void> reset({bool restart = true}) async {
+    try {
+      await HlsLocalProxy.instance.reset(restart: restart);
+      if (kDebugMode) debugPrint('[HlsProxyCache] reset restart=$restart');
+    } catch (_) {
+      // Best effort
+    }
+  }
+
   String debugStats() {
     return HlsLocalProxy.instance.debugStats();
   }

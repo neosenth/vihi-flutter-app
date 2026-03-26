@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/cache/hls_preload_coordinator.dart';
@@ -16,7 +18,7 @@ class _FakeVideoRepository extends VideoRepository {
 }
 
 class _RecordingResolver extends FeedPlaybackResolver {
-  _RecordingResolver() : super(_FakeVideoRepository());
+  _RecordingResolver() : super(_FakeVideoRepository(), 'viewer-test');
 
   @override
   Future<FeedVideo> resolveOne(String videoId) async {
@@ -25,6 +27,16 @@ class _RecordingResolver extends FeedPlaybackResolver {
 
   static const String hlsUrl =
       'https://media.vihi.neosenth.com/hls/video/master.m3u8';
+}
+
+class _DeferredResolver extends FeedPlaybackResolver {
+  _DeferredResolver(this.completer)
+    : super(_FakeVideoRepository(), 'viewer-test');
+
+  final Completer<FeedVideo> completer;
+
+  @override
+  Future<FeedVideo> resolveOne(String videoId) => completer.future;
 }
 
 class _RecordingCoordinator extends HlsPreloadCoordinator {
@@ -107,5 +119,33 @@ void main() {
       'neighbor:https://media.vihi.neosenth.com/hls/video/master.m3u8:false',
       'many:https://media.vihi.neosenth.com/hls/a.m3u8:false',
     ]);
+  });
+
+  test('reset drops stale resolver completions from enqueueing work', () async {
+    final coordinator = _RecordingCoordinator(unmetered: false);
+    final completer = Completer<FeedVideo>();
+    final service = VideoPlaybackPreloadService(
+      coordinator,
+      _DeferredResolver(completer),
+    );
+
+    await service.preloadByVideoIds(
+      const ['video-1'],
+      max: 1,
+      isUnmeteredOverride: false,
+    );
+    await service.reset(cancelCoordinator: false);
+
+    completer.complete(
+      const FeedVideo(
+        id: 'video-1',
+        hlsUrl: _RecordingResolver.hlsUrl,
+        isResolved: true,
+      ),
+    );
+
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(coordinator.calls, isEmpty);
   });
 }

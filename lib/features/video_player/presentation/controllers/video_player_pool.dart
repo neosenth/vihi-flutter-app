@@ -148,6 +148,44 @@ class VideoPlayerPool extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> reset() async {
+    _assignGeneration++;
+    _cancelPendingWarmups();
+    _resetFailedOpen();
+    _resetStartupMeasurement();
+    _ownerRegistry.reset();
+
+    final controllerEntries = <VideoPlayerController>[];
+    for (var i = 0; i < _entries.length; i++) {
+      final controller = _entries[i].controller;
+      if (controller != null) {
+        controllerEntries.add(controller);
+      }
+      _entries[i] = const _PoolEntry.empty();
+      _positionToEntryIndex[i] = i;
+    }
+
+    _unbindCurrentController();
+    _videos = const <FeedVideo>[];
+    _currentIndex = 0;
+    _windowStart = 0;
+    currentPosition.value = Duration.zero;
+    currentDuration.value = Duration.zero;
+
+    for (final controller in controllerEntries) {
+      try {
+        if (controller.value.isPlaying) {
+          await controller.pause();
+        }
+      } catch (_) {}
+      try {
+        await controller.dispose();
+      } catch (_) {}
+    }
+
+    notifyListeners();
+  }
+
   Future<void> seekTo(Duration position, {String? ownerId}) async {
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;

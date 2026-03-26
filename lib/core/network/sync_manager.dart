@@ -141,8 +141,8 @@ class SyncManager {
           final res = await _interactionRepo.reportVideo(
             action.videoId,
             reason:
-                iv1.ReportReason.valueOf(reasonIdx) ??
-                iv1.ReportReason.REPORT_REASON_OTHER,
+                iv1.ContentReportReason.valueOf(reasonIdx) ??
+                iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
             details: details,
           );
           return res.isSuccess;
@@ -154,8 +154,8 @@ class SyncManager {
           final res = await _interactionRepo.reportComment(
             commentId,
             reason:
-                iv1.ReportReason.valueOf(reasonIdx) ??
-                iv1.ReportReason.REPORT_REASON_OTHER,
+                iv1.ContentReportReason.valueOf(reasonIdx) ??
+                iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
             details: details,
           );
           return res.isSuccess;

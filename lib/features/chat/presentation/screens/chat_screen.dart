@@ -77,6 +77,7 @@ import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
 import '../../../job/data/repositories/job_repository.dart';
 import '../../../job/presentation/providers/job_providers.dart';
+import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../profile/presentation/providers/user_job_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
@@ -1672,46 +1673,46 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   color: Color(0xFF1A1A1A),
                 ),
               ),
-            const SizedBox(height: 24),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+              const SizedBox(height: 24),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  children: [
+                    _buildDocumentOption(
+                      title: 'Choose from files',
+                      icon: Iconsax.document_copy,
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pickAndSendFiles();
+                      },
+                    ),
+                    Divider(
+                      height: 1,
+                      indent: 20,
+                      endIndent: 20,
+                      color: Colors.grey.withValues(alpha: 0.1),
+                    ),
+                    _buildDocumentOption(
+                      title: 'Choose photo or video',
+                      icon: Iconsax.gallery_copy,
+                      onTap: () {
+                        Navigator.pop(context);
+                        _handleGallery();
+                      },
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                children: [
-                  _buildDocumentOption(
-                    title: 'Choose from files',
-                    icon: Iconsax.document_copy,
-                    onTap: () {
-                      Navigator.pop(context);
-                      _pickAndSendFiles();
-                    },
-                  ),
-                  Divider(
-                    height: 1,
-                    indent: 20,
-                    endIndent: 20,
-                    color: Colors.grey.withValues(alpha: 0.1),
-                  ),
-                  _buildDocumentOption(
-                    title: 'Choose photo or video',
-                    icon: Iconsax.gallery_copy,
-                    onTap: () {
-                      Navigator.pop(context);
-                      _handleGallery();
-                    },
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
-          ],
+              SizedBox(height: MediaQuery.of(context).padding.bottom + 8),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildDocumentOption({
     required String title,
@@ -2249,57 +2250,59 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       builder: (_) => SafeArea(
         top: false,
         child: CancelJobBottomSheet(
-        onCancelJob: (reason) {
-          final jid = effectiveJobId;
-          if (jid != null && jid.isNotEmpty) {
-            final repo = ref.read(jobRepositoryProvider);
-            final request = asWorker
-                ? repo.workerCancelAfterHire(jid, reason: reason)
-                : repo.cancelHiring(jid, reason: reason);
-            request.then((result) {
-              if (!mounted) return;
-              if (!rootContext.mounted) return;
-              if (result.isSuccess) {
-                final jobResult = ref.read(jobDetailProvider(jid)).value;
-                final job = jobResult?.data?.job;
-                if (job != null && job.posterId.isNotEmpty) {
-                  ref.invalidate(userJobPostedVideosListProvider(job.posterId));
+          onCancelJob: (reason) {
+            final jid = effectiveJobId;
+            if (jid != null && jid.isNotEmpty) {
+              final repo = ref.read(jobRepositoryProvider);
+              final request = asWorker
+                  ? repo.workerCancelAfterHire(jid, reason: reason)
+                  : repo.cancelHiring(jid, reason: reason);
+              request.then((result) {
+                if (!mounted) return;
+                if (!rootContext.mounted) return;
+                if (result.isSuccess) {
+                  final jobResult = ref.read(jobDetailProvider(jid)).value;
+                  final job = jobResult?.data?.job;
+                  if (job != null && job.posterId.isNotEmpty) {
+                    ref.invalidate(
+                      userJobPostedVideosListProvider(job.posterId),
+                    );
+                  }
+                  if (job != null && job.hiredUserId.isNotEmpty) {
+                    ref.invalidate(
+                      userJobDoneVideosListProvider(job.hiredUserId),
+                    );
+                  }
                 }
-                if (job != null && job.hiredUserId.isNotEmpty) {
-                  ref.invalidate(
-                    userJobDoneVideosListProvider(job.hiredUserId),
-                  );
-                }
-              }
-              ref.invalidate(jobDetailProvider(jid));
-              ref.invalidate(jobBidsProvider(jid));
-              ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
-              ref.invalidate(myBidsProvider);
-              ref.invalidate(bidQuotaProvider);
-              setState(() => _isHired = false);
+                ref.invalidate(jobDetailProvider(jid));
+                ref.invalidate(jobBidsProvider(jid));
+                ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
+                ref.invalidate(myBidsProvider);
+                ref.invalidate(bidQuotaProvider);
+                setState(() => _isHired = false);
+                AppSnackbar.show(
+                  rootContext,
+                  message: result.isSuccess
+                      ? (asWorker
+                            ? 'Left the job successfully'
+                            : 'Job cancelled successfully')
+                      : (result.error ??
+                            (asWorker
+                                ? 'Failed to leave the job'
+                                : 'Failed to cancel hiring')),
+                );
+              });
+            } else {
               AppSnackbar.show(
                 rootContext,
-                message: result.isSuccess
-                    ? (asWorker
-                          ? 'Left the job successfully'
-                          : 'Job cancelled successfully')
-                    : (result.error ??
-                          (asWorker
-                              ? 'Failed to leave the job'
-                              : 'Failed to cancel hiring')),
+                message: 'Unable to cancel: no job context',
               );
-            });
-          } else {
-            AppSnackbar.show(
-              rootContext,
-              message: 'Unable to cancel: no job context',
-            );
-          }
-        },
+            }
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   void _showReportDialog() {
     ReportDialog.show(
@@ -2500,709 +2503,730 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final showResolveLoading = session.resolveConversationInProgress;
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        toolbarHeight: 68,
-        titleSpacing: 0,
-        backgroundColor: const Color(0xFFF5F1EB),
-        elevation: 0,
-        bottom: (showResolveLoading || session.isLoadingMessagesInBackground)
-            ? const PreferredSize(
-                preferredSize: Size.fromHeight(3),
-                child: LinearProgressIndicator(
-                  backgroundColor: Colors.transparent,
-                ),
-              )
-            : null,
-        leadingWidth: 48,
-        leading: GestureDetector(
-          onTap: () {
-            ref.read(currentOpenChatNotifierProvider.notifier).clear();
-            context.pop();
-          },
-          child: Container(
-            width: 48,
-            height: 48,
-            padding: const EdgeInsets.all(12),
-            child: const Icon(
-              Iconsax.arrow_left_2_copy,
-              color: Color(0xFF292D32),
-              size: 24,
+    return PresenceWatchScope(
+      userIds: _peerUserId.isNotEmpty ? [_peerUserId] : const <String>[],
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundSecondary,
+        appBar: AppBar(
+          toolbarHeight: 68,
+          titleSpacing: 0,
+          backgroundColor: const Color(0xFFF5F1EB),
+          elevation: 0,
+          bottom: (showResolveLoading || session.isLoadingMessagesInBackground)
+              ? const PreferredSize(
+                  preferredSize: Size.fromHeight(3),
+                  child: LinearProgressIndicator(
+                    backgroundColor: Colors.transparent,
+                  ),
+                )
+              : null,
+          leadingWidth: 48,
+          leading: GestureDetector(
+            onTap: () {
+              ref.read(currentOpenChatNotifierProvider.notifier).clear();
+              context.pop();
+            },
+            child: Container(
+              width: 48,
+              height: 48,
+              padding: const EdgeInsets.all(12),
+              child: const Icon(
+                Iconsax.arrow_left_2_copy,
+                color: Color(0xFF292D32),
+                size: 24,
+              ),
             ),
           ),
-        ),
-        title: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(32),
-            onTap: () {
-              if (_peerUserId.isNotEmpty) {
-                context.push(AppRoutes.viewProfileWithUser(_peerUserId));
-              }
-            },
-            child: Row(
-              children: [
-                _peerAvatarUrl != null && _peerAvatarUrl!.isNotEmpty
-                    ? CircleAvatar(
-                        radius: 24,
-                        backgroundImage: VihiImage.provider(_peerAvatarUrl!),
-                      )
-                    : CircleAvatar(
-                        backgroundColor: AppColors.divider,
-                        radius: 24,
-                        child: Text(
-                          _peerDisplayName.isNotEmpty
-                              ? _peerDisplayName[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+          title: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(32),
+              onTap: () {
+                if (_peerUserId.isNotEmpty) {
+                  context.push(AppRoutes.viewProfileWithUser(_peerUserId));
+                }
+              },
+              child: Row(
+                children: [
+                  _peerAvatarUrl != null && _peerAvatarUrl!.isNotEmpty
+                      ? CircleAvatar(
+                          radius: 24,
+                          backgroundImage: VihiImage.provider(_peerAvatarUrl!),
+                        )
+                      : CircleAvatar(
+                          backgroundColor: AppColors.divider,
+                          radius: 24,
+                          child: Text(
+                            _peerDisplayName.isNotEmpty
+                                ? _peerDisplayName[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _peerDisplayName,
+                        style: const TextStyle(
+                          fontFamily: AppTypography.headingFontFamily,
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          height: 1.6,
+                          letterSpacing: 16 * 0.02,
+                        ),
                       ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      _peerDisplayName,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.headingFontFamily,
+                      _buildPresenceSubtitle(context, presence),
+                    ].whereType<Widget>().toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            PopupMenuButton<String>(
+              icon: const Icon(
+                Icons.more_vert,
+                color: Color(0xFF292D32),
+                size: 24,
+              ),
+              onSelected: (value) {
+                if (value == 'report') {
+                  _showReportDialog();
+                } else if (value == 'block') {
+                  _showBlockDialog();
+                }
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(
+                  value: 'report',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Iconsax.flag_copy,
                         color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        height: 1.6,
-                        letterSpacing: 16 * 0.02,
+                        size: 20,
                       ),
-                    ),
-                    _buildPresenceSubtitle(context, presence),
-                  ].whereType<Widget>().toList(),
+                      SizedBox(width: 8),
+                      Text('Report'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'block',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Iconsax.forbidden_2_copy,
+                        color: AppColors.error,
+                        size: 20,
+                      ),
+                      SizedBox(width: 8),
+                      Text('Block', style: TextStyle(color: AppColors.error)),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(
-              Icons.more_vert,
-              color: Color(0xFF292D32),
-              size: 24,
-            ),
-            onSelected: (value) {
-              if (value == 'report') {
-                _showReportDialog();
-              } else if (value == 'block') {
-                _showBlockDialog();
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'report',
-                child: Row(
-                  children: [
-                    Icon(
-                      Iconsax.flag_copy,
-                      color: AppColors.textPrimary,
-                      size: 20,
-                    ),
-                    SizedBox(width: 8),
-                    Text('Report'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'block',
-                child: Row(
-                  children: [
-                    Icon(
-                      Iconsax.forbidden_2_copy,
-                      color: AppColors.error,
-                      size: 20,
-                    ),
-                    SizedBox(width: 8),
-                    Text('Block', style: TextStyle(color: AppColors.error)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              if (showResolveError)
-                Material(
-                  color: AppColors.error.withValues(alpha: 0.15),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            session.resolveConversationError!,
-                            style: const TextStyle(
-                              color: AppColors.error,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            ref
-                                .read(
-                                  chatSessionNotifierProvider(
-                                    _sessionKey,
-                                  ).notifier,
-                                )
-                                .resolveConversationAndLoadMessages();
-                          },
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              Consumer(
-                builder: (context, ref, _) {
-                  final cid = _effectiveConversationId;
-                  final ribbonAsync = ref.watch(chatJobRibbonProvider(cid));
-                  return ribbonAsync.when(
-                    data: (items) {
-                      if (items.isEmpty) return const SizedBox.shrink();
-                      return JobRibbon(
-                        items: items,
-                        currentIndex: _ribbonIndex,
-                        onIndexChanged: (i) => setState(() => _ribbonIndex = i),
-                        onViewDetails: (item) => _showJobDetailsDialog(item),
-                      );
-                    },
-                    loading: () => const SizedBox.shrink(),
-                    error: (err, stack) => const SizedBox.shrink(),
-                  );
-                },
-              ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () {
-                        FocusScope.of(context).unfocus();
-                        if (_showAttributes) {
-                          setState(() {
-                            _showAttributes = false;
-                          });
-                        }
-                      },
-                      child: Container(
-                        color: AppColors.backgroundSecondary,
-                        child: !hasMessages
-                            ? const Center(
-                                child: Text(
-                                  'Start a conversation',
-                                  style: TextStyle(
-                                    color: AppColors.textTertiary,
-                                  ),
-                                ),
-                              )
-                            : Builder(
-                                builder: (context) {
-                                  if (!_listInitialized) {
-                                    _ensureInitialListPosition();
-                                  }
-                                  final unreadIdx = _firstUnreadIndex();
-
-                                  return NotificationListener<
-                                    UserScrollNotification
-                                  >(
-                                    onNotification: (n) {
-                                      // Close keyboard and attachment menu on user scroll (not programmatic).
-                                      if (n.direction != ScrollDirection.idle) {
-                                        if (_programmaticScrollSuppressionDepth >
-                                            0) {
-                                          return false;
-                                        }
-                                        _userScrolledManually = true;
-                                        FocusScope.of(context).unfocus();
-                                        if (_showAttributes) {
-                                          setState(() {
-                                            _showAttributes = false;
-                                          });
-                                        }
-                                      }
-                                      return false;
-                                    },
-                                    child: ScrollablePositionedList.builder(
-                                      itemScrollController:
-                                          _itemScrollController,
-                                      itemPositionsListener:
-                                          _itemPositionsListener,
-                                      initialScrollIndex: _initialItemIndex
-                                          .clamp(
-                                            0,
-                                            listItemCount > 0
-                                                ? listItemCount - 1
-                                                : 0,
-                                          ),
-                                      initialAlignment: _initialAlignment,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.md,
-                                        vertical: AppSpacing.md,
-                                      ),
-                                      itemCount: listItemCount,
-                                      itemBuilder: (context, index) {
-                                        if (index == 0) {
-                                          if (session.hasMoreOlder) {
-                                            return session.isLoadingOlder
-                                                ? const Padding(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                          vertical: 12,
-                                                        ),
-                                                    child: Center(
-                                                      child: SizedBox(
-                                                        width: 24,
-                                                        height: 24,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                              strokeWidth: 2,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                  )
-                                                : const SizedBox(height: 8);
-                                          }
-                                          return const SizedBox(height: 8);
-                                        }
-                                        if (index == listItemCount - 1) {
-                                          return const SizedBox(height: 1);
-                                        }
-
-                                        final virtual = index - _kHeaderItems;
-                                        final hasUnread = unreadIdx != null;
-                                        final dividerVirtualIndex = hasUnread
-                                            ? unreadIdx
-                                            : -1;
-                                        if (hasUnread &&
-                                            virtual == dividerVirtualIndex) {
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 16,
-                                            ),
-                                            child: Row(
-                                              children: const [
-                                                Expanded(
-                                                  child: Divider(thickness: 1),
-                                                ),
-                                                Padding(
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                  ),
-                                                  child: Text(
-                                                    'Unread messages',
-                                                    style: TextStyle(
-                                                      color: AppColors
-                                                          .textTertiary,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Divider(thickness: 1),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        }
-
-                                        final messageIndex =
-                                            hasUnread &&
-                                                virtual > dividerVirtualIndex
-                                            ? virtual - 1
-                                            : virtual;
-                                        if (messageIndex < 0 ||
-                                            messageIndex >= _msg.length) {
-                                          return const SizedBox.shrink();
-                                        }
-
-                                        final msg = _msg[messageIndex];
-                                        final bool isSystemMessage =
-                                            _isSystemMessage(msg.type);
-                                        final bubble = Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 24,
-                                          ),
-                                          child: Column(
-                                            crossAxisAlignment: isSystemMessage
-                                                ? CrossAxisAlignment.center
-                                                : msg.isMe
-                                                ? CrossAxisAlignment.end
-                                                : CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment:
-                                                    isSystemMessage
-                                                    ? MainAxisAlignment.center
-                                                    : msg.isMe
-                                                    ? MainAxisAlignment.end
-                                                    : MainAxisAlignment.start,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  if (!msg.isMe &&
-                                                      !isSystemMessage) ...[
-                                                    _peerAvatarUrl != null &&
-                                                            _peerAvatarUrl!
-                                                                .isNotEmpty
-                                                        ? CircleAvatar(
-                                                            radius: 16,
-                                                            backgroundImage:
-                                                                VihiImage.provider(
-                                                                  _peerAvatarUrl!,
-                                                                ),
-                                                          )
-                                                        : CircleAvatar(
-                                                            backgroundColor:
-                                                                AppColors
-                                                                    .divider,
-                                                            radius: 16,
-                                                            child: Text(
-                                                              _peerDisplayName
-                                                                      .isNotEmpty
-                                                                  ? _peerDisplayName[0]
-                                                                        .toUpperCase()
-                                                                  : '?',
-                                                              style: const TextStyle(
-                                                                fontSize: 10,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .bold,
-                                                                color: AppColors
-                                                                    .textPrimary,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                    const SizedBox(width: 8),
-                                                  ],
-                                                  Flexible(
-                                                    child: _buildMessageBubble(
-                                                      msg,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              if (!isSystemMessage)
-                                                Padding(
-                                                  padding: EdgeInsets.only(
-                                                    top: 4,
-                                                    left: msg.isMe ? 0 : 40,
-                                                    right: msg.isMe ? 8 : 0,
-                                                  ),
-                                                  child: Text(
-                                                    DateFormat(
-                                                      'h:mm a',
-                                                    ).format(msg.time),
-                                                    style: const TextStyle(
-                                                      fontSize: 10,
-                                                      color: AppColors
-                                                          .textTertiary,
-                                                    ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        );
-
-                                        final shouldAnimateEntrance =
-                                            _shouldAnimateMessageEntrance(msg);
-                                        final animatedBubble =
-                                            shouldAnimateEntrance
-                                            ? TweenAnimationBuilder<double>(
-                                                key: ValueKey<String>(
-                                                  'bubble_${_messageAnimationKey(msg)}',
-                                                ),
-                                                tween: Tween(begin: 0, end: 1),
-                                                duration: const Duration(
-                                                  milliseconds: 240,
-                                                ),
-                                                curve: Curves.easeOutCubic,
-                                                child: bubble,
-                                                builder: (context, value, child) {
-                                                  final slideFrom = msg.isMe
-                                                      ? 14 * (1 - value)
-                                                      : 10 * (1 - value);
-                                                  final scale =
-                                                      0.985 + (0.015 * value);
-                                                  return Opacity(
-                                                    opacity: value,
-                                                    child: Transform.translate(
-                                                      offset: Offset(
-                                                        0,
-                                                        slideFrom,
-                                                      ),
-                                                      child: Transform.scale(
-                                                        scale: scale,
-                                                        alignment: msg.isMe
-                                                            ? Alignment
-                                                                  .bottomRight
-                                                            : Alignment
-                                                                  .bottomLeft,
-                                                        child: child,
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              )
-                                            : bubble;
-
-                                        final shouldTrack =
-                                            !msg.isMe &&
-                                            msg.id != null &&
-                                            msg.id!.isNotEmpty &&
-                                            !msg.readByMe;
-                                        if (!shouldTrack) return animatedBubble;
-
-                                        return VisibilityDetector(
-                                          key: ValueKey<String>(
-                                            'msg_${msg.id}',
-                                          ),
-                                          onVisibilityChanged: (info) {
-                                            if (!mounted) return;
-                                            if (info.visibleFraction >= 0.6) {
-                                              _onUnreadMessageVisible(
-                                                messageIndex,
-                                                msg,
-                                              );
-                                              _preloadHlsForMessage(msg);
-                                            }
-                                          },
-                                          child: animatedBubble,
-                                        );
-                                      },
-                                    ),
-                                  );
-                                },
-                              ),
+        body: Stack(
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                if (showResolveError)
+                  Material(
+                    color: AppColors.error.withValues(alpha: 0.15),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
                       ),
-                    ),
-                    // Overlapping Attachment Menu
-                    Positioned(
-                      bottom: 10,
-                      left: 0,
-                      right: 0,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 240),
-                        layoutBuilder: (currentChild, previousChildren) {
-                          return Stack(
-                            alignment: Alignment.bottomCenter,
-                            children: [
-                              ...previousChildren,
-                              ...?currentChild == null ? null : [currentChild],
-                            ],
-                          );
-                        },
-                        transitionBuilder: (child, animation) {
-                          final curved = CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeOutCubic,
-                          );
-                          return SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0, 0.16),
-                              end: Offset.zero,
-                            ).animate(curved),
-                            child: FadeTransition(
-                              opacity: curved,
-                              child: ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.97,
-                                  end: 1,
-                                ).animate(curved),
-                                child: child,
-                              ),
-                            ),
-                          );
-                        },
-                        child: _showAttributes
-                            ? AttachmentMenu(
-                                onGalleryTap: _handleGallery,
-                                onCameraTap: _handleCamera,
-                                onLocationTap: _handleLocation,
-                                onFileTap: _handleFile,
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ),
-                    if (_pendingNewMessagesCount > 0 && !_showAttributes)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 16,
-                        child: Center(
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: _jumpToBottomFromPill,
-                              borderRadius: BorderRadius.circular(999),
-                              child: Ink(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF262A30),
-                                  borderRadius: BorderRadius.circular(999),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x24000000),
-                                      blurRadius: 18,
-                                      offset: Offset(0, 8),
-                                    ),
-                                  ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _pendingNewMessagesCount == 1
-                                            ? '1 new message'
-                                            : '$_pendingNewMessagesCount new messages',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-
-              // Action Sections & Input
-              if (!_isPickerOpen)
-                GestureDetector(
-                  onTap: () {
-                    if (_showAttributes) {
-                      setState(() => _showAttributes = false);
-                    }
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      keyboardOpen ? 8 : 10,
-                      12,
-                      keyboardOpen ? 6 : 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF4F4F4),
-                      border: const Border(
-                        top: BorderSide(color: Color(0xFFE7E2D9)),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(
-                            alpha: keyboardOpen ? 0.04 : 0.06,
-                          ),
-                          blurRadius: keyboardOpen ? 12 : 18,
-                          offset: const Offset(0, -6),
-                        ),
-                      ],
-                    ),
-                    child: SafeArea(
-                      top: false,
-                      minimum: EdgeInsets.only(bottom: keyboardOpen ? 0 : 4),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Row(
                         children: [
-                          if (!_isJobCompleted) ...[
-                            // Ribbon & Quick Chat temporarily disabled:
-                            // if (_isHired && !_isTyping) ...[
-                            //   ActionChipsSection(
-                            //     isJobSeeker: _isJobSeeker,
-                            //     onSendMessage: (text) => _sendMessage(text),
-                            //     onSendLocation: _handleLocation,
-                            //     onScheduleTiming: _showScheduleDialog,
-                            //   ),
-                            //   const SizedBox(height: AppSpacing.md),
-                            // ] else if (!hasMessages && !_isHired) ...[
-                            //   QuickChatSection(
-                            //     isJobSeeker: _isJobSeeker,
-                            //     onSendMessage: (text) => _sendMessage(text),
-                            //   ),
-                            //   const SizedBox(height: AppSpacing.md),
-                            // ],
-                          ],
-                          ChatInputField(
-                            controller: _textController,
-                            onSendMessage: (text) => _sendMessage(text),
-                            onToggleAttachments: () => setState(
-                              () => _showAttributes = !_showAttributes,
+                          Expanded(
+                            child: Text(
+                              session.resolveConversationError!,
+                              style: const TextStyle(
+                                color: AppColors.error,
+                                fontSize: 13,
+                              ),
                             ),
-                            onCameraTap: _handleCamera,
-                            isTyping: _isTyping,
-                            showAttachments: _showAttributes,
-                            onTap: () {
-                              if (_showAttributes) {
-                                setState(() => _showAttributes = false);
-                              }
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              ref
+                                  .read(
+                                    chatSessionNotifierProvider(
+                                      _sessionKey,
+                                    ).notifier,
+                                  )
+                                  .resolveConversationAndLoadMessages();
                             },
+                            child: const Text('Retry'),
                           ),
                         ],
                       ),
                     ),
                   ),
+                Consumer(
+                  builder: (context, ref, _) {
+                    final cid = _effectiveConversationId;
+                    final ribbonAsync = ref.watch(chatJobRibbonProvider(cid));
+                    return ribbonAsync.when(
+                      data: (items) {
+                        if (items.isEmpty) return const SizedBox.shrink();
+                        return JobRibbon(
+                          items: items,
+                          currentIndex: _ribbonIndex,
+                          onIndexChanged: (i) =>
+                              setState(() => _ribbonIndex = i),
+                          onViewDetails: (item) => _showJobDetailsDialog(item),
+                        );
+                      },
+                      loading: () => const SizedBox.shrink(),
+                      error: (err, stack) => const SizedBox.shrink(),
+                    );
+                  },
                 ),
-            ],
-          ),
-          if (_isSendingMedia)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Material(
-                color: Colors.black54,
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Center(
-                      child: Text(
-                        'Sending $_sendingMediaCurrent of $_sendingMediaTotal',
-                        style: const TextStyle(color: Colors.white),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () {
+                          FocusScope.of(context).unfocus();
+                          if (_showAttributes) {
+                            setState(() {
+                              _showAttributes = false;
+                            });
+                          }
+                        },
+                        child: Container(
+                          color: AppColors.backgroundSecondary,
+                          child: !hasMessages
+                              ? const Center(
+                                  child: Text(
+                                    'Start a conversation',
+                                    style: TextStyle(
+                                      color: AppColors.textTertiary,
+                                    ),
+                                  ),
+                                )
+                              : Builder(
+                                  builder: (context) {
+                                    if (!_listInitialized) {
+                                      _ensureInitialListPosition();
+                                    }
+                                    final unreadIdx = _firstUnreadIndex();
+
+                                    return NotificationListener<
+                                      UserScrollNotification
+                                    >(
+                                      onNotification: (n) {
+                                        // Close keyboard and attachment menu on user scroll (not programmatic).
+                                        if (n.direction !=
+                                            ScrollDirection.idle) {
+                                          if (_programmaticScrollSuppressionDepth >
+                                              0) {
+                                            return false;
+                                          }
+                                          _userScrolledManually = true;
+                                          FocusScope.of(context).unfocus();
+                                          if (_showAttributes) {
+                                            setState(() {
+                                              _showAttributes = false;
+                                            });
+                                          }
+                                        }
+                                        return false;
+                                      },
+                                      child: ScrollablePositionedList.builder(
+                                        itemScrollController:
+                                            _itemScrollController,
+                                        itemPositionsListener:
+                                            _itemPositionsListener,
+                                        initialScrollIndex: _initialItemIndex
+                                            .clamp(
+                                              0,
+                                              listItemCount > 0
+                                                  ? listItemCount - 1
+                                                  : 0,
+                                            ),
+                                        initialAlignment: _initialAlignment,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpacing.md,
+                                          vertical: AppSpacing.md,
+                                        ),
+                                        itemCount: listItemCount,
+                                        itemBuilder: (context, index) {
+                                          if (index == 0) {
+                                            if (session.hasMoreOlder) {
+                                              return session.isLoadingOlder
+                                                  ? const Padding(
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                            vertical: 12,
+                                                          ),
+                                                      child: Center(
+                                                        child: SizedBox(
+                                                          width: 24,
+                                                          height: 24,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : const SizedBox(height: 8);
+                                            }
+                                            return const SizedBox(height: 8);
+                                          }
+                                          if (index == listItemCount - 1) {
+                                            return const SizedBox(height: 1);
+                                          }
+
+                                          final virtual = index - _kHeaderItems;
+                                          final hasUnread = unreadIdx != null;
+                                          final dividerVirtualIndex = hasUnread
+                                              ? unreadIdx
+                                              : -1;
+                                          if (hasUnread &&
+                                              virtual == dividerVirtualIndex) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 16,
+                                              ),
+                                              child: Row(
+                                                children: const [
+                                                  Expanded(
+                                                    child: Divider(
+                                                      thickness: 1,
+                                                    ),
+                                                  ),
+                                                  Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal: 12,
+                                                        ),
+                                                    child: Text(
+                                                      'Unread messages',
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .textTertiary,
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Divider(
+                                                      thickness: 1,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          }
+
+                                          final messageIndex =
+                                              hasUnread &&
+                                                  virtual > dividerVirtualIndex
+                                              ? virtual - 1
+                                              : virtual;
+                                          if (messageIndex < 0 ||
+                                              messageIndex >= _msg.length) {
+                                            return const SizedBox.shrink();
+                                          }
+
+                                          final msg = _msg[messageIndex];
+                                          final bool isSystemMessage =
+                                              _isSystemMessage(msg.type);
+                                          final bubble = Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 24,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  isSystemMessage
+                                                  ? CrossAxisAlignment.center
+                                                  : msg.isMe
+                                                  ? CrossAxisAlignment.end
+                                                  : CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      isSystemMessage
+                                                      ? MainAxisAlignment.center
+                                                      : msg.isMe
+                                                      ? MainAxisAlignment.end
+                                                      : MainAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    if (!msg.isMe &&
+                                                        !isSystemMessage) ...[
+                                                      _peerAvatarUrl != null &&
+                                                              _peerAvatarUrl!
+                                                                  .isNotEmpty
+                                                          ? CircleAvatar(
+                                                              radius: 16,
+                                                              backgroundImage:
+                                                                  VihiImage.provider(
+                                                                    _peerAvatarUrl!,
+                                                                  ),
+                                                            )
+                                                          : CircleAvatar(
+                                                              backgroundColor:
+                                                                  AppColors
+                                                                      .divider,
+                                                              radius: 16,
+                                                              child: Text(
+                                                                _peerDisplayName
+                                                                        .isNotEmpty
+                                                                    ? _peerDisplayName[0]
+                                                                          .toUpperCase()
+                                                                    : '?',
+                                                                style: const TextStyle(
+                                                                  fontSize: 10,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  color: AppColors
+                                                                      .textPrimary,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                      const SizedBox(width: 8),
+                                                    ],
+                                                    Flexible(
+                                                      child:
+                                                          _buildMessageBubble(
+                                                            msg,
+                                                          ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                if (!isSystemMessage)
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      top: 4,
+                                                      left: msg.isMe ? 0 : 40,
+                                                      right: msg.isMe ? 8 : 0,
+                                                    ),
+                                                    child: Text(
+                                                      DateFormat(
+                                                        'h:mm a',
+                                                      ).format(msg.time),
+                                                      style: const TextStyle(
+                                                        fontSize: 10,
+                                                        color: AppColors
+                                                            .textTertiary,
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                          );
+
+                                          final shouldAnimateEntrance =
+                                              _shouldAnimateMessageEntrance(
+                                                msg,
+                                              );
+                                          final animatedBubble =
+                                              shouldAnimateEntrance
+                                              ? TweenAnimationBuilder<double>(
+                                                  key: ValueKey<String>(
+                                                    'bubble_${_messageAnimationKey(msg)}',
+                                                  ),
+                                                  tween: Tween(
+                                                    begin: 0,
+                                                    end: 1,
+                                                  ),
+                                                  duration: const Duration(
+                                                    milliseconds: 240,
+                                                  ),
+                                                  curve: Curves.easeOutCubic,
+                                                  child: bubble,
+                                                  builder: (context, value, child) {
+                                                    final slideFrom = msg.isMe
+                                                        ? 14 * (1 - value)
+                                                        : 10 * (1 - value);
+                                                    final scale =
+                                                        0.985 + (0.015 * value);
+                                                    return Opacity(
+                                                      opacity: value,
+                                                      child: Transform.translate(
+                                                        offset: Offset(
+                                                          0,
+                                                          slideFrom,
+                                                        ),
+                                                        child: Transform.scale(
+                                                          scale: scale,
+                                                          alignment: msg.isMe
+                                                              ? Alignment
+                                                                    .bottomRight
+                                                              : Alignment
+                                                                    .bottomLeft,
+                                                          child: child,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                )
+                                              : bubble;
+
+                                          final shouldTrack =
+                                              !msg.isMe &&
+                                              msg.id != null &&
+                                              msg.id!.isNotEmpty &&
+                                              !msg.readByMe;
+                                          if (!shouldTrack) {
+                                            return animatedBubble;
+                                          }
+
+                                          return VisibilityDetector(
+                                            key: ValueKey<String>(
+                                              'msg_${msg.id}',
+                                            ),
+                                            onVisibilityChanged: (info) {
+                                              if (!mounted) return;
+                                              if (info.visibleFraction >= 0.6) {
+                                                _onUnreadMessageVisible(
+                                                  messageIndex,
+                                                  msg,
+                                                );
+                                                _preloadHlsForMessage(msg);
+                                              }
+                                            },
+                                            child: animatedBubble,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ),
+                      // Overlapping Attachment Menu
+                      Positioned(
+                        bottom: 10,
+                        left: 0,
+                        right: 0,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 240),
+                          layoutBuilder: (currentChild, previousChildren) {
+                            return Stack(
+                              alignment: Alignment.bottomCenter,
+                              children: [
+                                ...previousChildren,
+                                ...?currentChild == null
+                                    ? null
+                                    : [currentChild],
+                              ],
+                            );
+                          },
+                          transitionBuilder: (child, animation) {
+                            final curved = CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            );
+                            return SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.16),
+                                end: Offset.zero,
+                              ).animate(curved),
+                              child: FadeTransition(
+                                opacity: curved,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: 0.97,
+                                    end: 1,
+                                  ).animate(curved),
+                                  child: child,
+                                ),
+                              ),
+                            );
+                          },
+                          child: _showAttributes
+                              ? AttachmentMenu(
+                                  onGalleryTap: _handleGallery,
+                                  onCameraTap: _handleCamera,
+                                  onLocationTap: _handleLocation,
+                                  onFileTap: _handleFile,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+                      if (_pendingNewMessagesCount > 0 && !_showAttributes)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 16,
+                          child: Center(
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: _jumpToBottomFromPill,
+                                borderRadius: BorderRadius.circular(999),
+                                child: Ink(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF262A30),
+                                    borderRadius: BorderRadius.circular(999),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x24000000),
+                                        blurRadius: 18,
+                                        offset: Offset(0, 8),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 10,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          color: Colors.white,
+                                          size: 18,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          _pendingNewMessagesCount == 1
+                                              ? '1 new message'
+                                              : '$_pendingNewMessagesCount new messages',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+
+                // Action Sections & Input
+                if (!_isPickerOpen)
+                  GestureDetector(
+                    onTap: () {
+                      if (_showAttributes) {
+                        setState(() => _showAttributes = false);
+                      }
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        keyboardOpen ? 8 : 10,
+                        12,
+                        keyboardOpen ? 6 : 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F4F4),
+                        border: const Border(
+                          top: BorderSide(color: Color(0xFFE7E2D9)),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(
+                              alpha: keyboardOpen ? 0.04 : 0.06,
+                            ),
+                            blurRadius: keyboardOpen ? 12 : 18,
+                            offset: const Offset(0, -6),
+                          ),
+                        ],
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        minimum: EdgeInsets.only(bottom: keyboardOpen ? 0 : 4),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!_isJobCompleted) ...[
+                              // Ribbon & Quick Chat temporarily disabled:
+                              // if (_isHired && !_isTyping) ...[
+                              //   ActionChipsSection(
+                              //     isJobSeeker: _isJobSeeker,
+                              //     onSendMessage: (text) => _sendMessage(text),
+                              //     onSendLocation: _handleLocation,
+                              //     onScheduleTiming: _showScheduleDialog,
+                              //   ),
+                              //   const SizedBox(height: AppSpacing.md),
+                              // ] else if (!hasMessages && !_isHired) ...[
+                              //   QuickChatSection(
+                              //     isJobSeeker: _isJobSeeker,
+                              //     onSendMessage: (text) => _sendMessage(text),
+                              //   ),
+                              //   const SizedBox(height: AppSpacing.md),
+                              // ],
+                            ],
+                            ChatInputField(
+                              controller: _textController,
+                              onSendMessage: (text) => _sendMessage(text),
+                              onToggleAttachments: () => setState(
+                                () => _showAttributes = !_showAttributes,
+                              ),
+                              onCameraTap: _handleCamera,
+                              isTyping: _isTyping,
+                              showAttachments: _showAttributes,
+                              onTap: () {
+                                if (_showAttributes) {
+                                  setState(() => _showAttributes = false);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (_isSendingMedia)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Material(
+                  color: Colors.black54,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: Text(
+                          'Sending $_sendingMediaCurrent of $_sendingMediaTotal',
+                          style: const TextStyle(color: Colors.white),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

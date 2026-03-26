@@ -1,0 +1,446 @@
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:vihi/core/network/media_token_provider.dart';
+import 'package:vihi/core/router/app_routes.dart';
+import 'package:vihi/core/router/chat_route_args.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
+import 'package:vihi/features/profile/presentation/providers/followers_following_provider.dart';
+import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
+import 'package:vihi_api/user/v1/user.pb.dart';
+
+import 'package:vihi/shared/providers/auth_state_provider.dart';
+
+class _StaticNotificationsNotifier extends NotificationsNotifier {
+  _StaticNotificationsNotifier(this.initialState);
+
+  final NotificationsState initialState;
+
+  @override
+  NotificationsState build() => initialState;
+
+  @override
+  Future<void> markAsRead(String alertId) async {}
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  Future<void> markSeenOnView() async {}
+}
+
+class _StaticMediaTokenNotifier extends MediaTokenNotifier {
+  _StaticMediaTokenNotifier(this.token);
+
+  final String? token;
+
+  @override
+  String? build() => token;
+}
+
+class _StaticAuthNotifier extends AuthStateNotifier {
+  _StaticAuthNotifier(this._state);
+
+  final AuthState _state;
+
+  @override
+  Future<AuthState> build() async => _state;
+}
+
+notification.NotificationActor _actor({
+  required String userId,
+  required String username,
+  required String displayName,
+  String avatarUrl = '',
+}) {
+  return notification.NotificationActor(
+    userId: userId,
+    username: username,
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+  );
+}
+
+notification.NotificationTarget _target(
+  notification.NotificationTargetType type,
+  String id, {
+  String parentId = '',
+}) {
+  return notification.NotificationTarget(
+    type: type,
+    id: id,
+    parentId: parentId,
+  );
+}
+
+notification.NotificationAction _action(
+  notification.NotificationActionType type,
+  String label, {
+  notification.NotificationActionStyle style = notification
+      .NotificationActionStyle
+      .NOTIFICATION_ACTION_STYLE_UNSPECIFIED,
+}) {
+  return notification.NotificationAction(
+    actionType: type,
+    label: label,
+    style: style,
+  );
+}
+
+notification.NotificationThread _thread({
+  required String id,
+  required notification.NotificationKind kind,
+  required notification.NotificationState state,
+  required String actorId,
+  required String actorName,
+  required String targetId,
+  required notification.NotificationTargetType targetType,
+  String title = '',
+  String body = '',
+  String conversationId = '',
+  String jobId = '',
+  String bidId = '',
+  String videoId = '',
+  String aggregateKey = '',
+  Map<String, String> metadata = const {},
+  notification.NotificationAction? primaryAction,
+  notification.NotificationAction? secondaryAction,
+}) {
+  return notification.NotificationThread(
+    id: id,
+    aggregateKey: aggregateKey.isEmpty ? id : aggregateKey,
+    kind: kind,
+    state: state,
+    title: title,
+    body: body,
+    metadata: metadata,
+    actor: _actor(
+      userId: actorId,
+      username: actorName.toLowerCase().replaceAll(' ', '.'),
+      displayName: actorName,
+    ),
+    target: _target(targetType, targetId),
+    primaryAction: primaryAction,
+    secondaryAction: secondaryAction,
+    conversationId: conversationId,
+    jobId: jobId,
+    bidId: bidId,
+    videoId: videoId,
+    isRead: false,
+    createdAt: Int64(1730000000),
+    updatedAt: Int64(1730000001),
+    threadVersion: Int64(1),
+  );
+}
+
+Widget _alertsHarness(
+  NotificationsState state, {
+  Set<String> followedUserIds = const {},
+  String? mediaToken,
+}) {
+  const currentUserId = 'viewer-1';
+  final followingUsers = followedUserIds
+      .map((userId) => PublicUser(id: userId, username: userId))
+      .toList(growable: false);
+  return ProviderScope(
+    overrides: [
+      notificationsNotifierProvider.overrideWith(
+        () => _StaticNotificationsNotifier(state),
+      ),
+      mediaTokenProvider.overrideWith(
+        () => _StaticMediaTokenNotifier(mediaToken),
+      ),
+      authStateProvider.overrideWith(
+        () => _StaticAuthNotifier(
+          AuthState(
+            status: AuthStatus.authenticated,
+            user: User(id: currentUserId, username: 'viewer'),
+          ),
+        ),
+      ),
+      followingProvider(
+        currentUserId,
+      ).overrideWith((ref) async => followingUsers),
+    ],
+    child: MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const NotificationsScreen(),
+    ),
+  );
+}
+
+Widget _alertsRouterHarness(
+  NotificationsState state, {
+  Set<String> followedUserIds = const {},
+}) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.chat,
+        builder: (_, routeState) {
+          final extra = routeState.extra;
+          final ChatRouteArgs args;
+          if (extra is ChatRouteArgs) {
+            args = extra;
+          } else if (extra is Map<String, Object?>) {
+            args = ChatRouteArgs(
+              conversationId: extra['conversationId'] as String?,
+              otherUserId: extra['otherUserId'] as String?,
+              hintDisplayName: extra['userName'] as String?,
+              hintAvatarUrl: extra['userAvatar'] as String?,
+            );
+          } else {
+            throw StateError('Expected ChatRouteArgs or Map extra');
+          }
+          return Scaffold(
+            body: Center(
+              child: Text(
+                'chat:${args.conversationId ?? ''}:${args.otherUserId ?? ''}',
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+          );
+        },
+      ),
+    ],
+  );
+
+  return ProviderScope(
+    overrides: [
+      notificationsNotifierProvider.overrideWith(
+        () => _StaticNotificationsNotifier(state),
+      ),
+      mediaTokenProvider.overrideWith(() => _StaticMediaTokenNotifier(null)),
+      for (final userId in followedUserIds)
+        doesCurrentUserFollowProvider(userId).overrideWith((ref) => true),
+    ],
+    child: MaterialApp.router(
+      routerConfig: router,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+    ),
+  );
+}
+
+void main() {
+  testWidgets('renders server-driven alert actions', (tester) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'alert-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'user-1',
+          actorName: 'Taylor Swift',
+          targetId: 'user-2',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
+          primaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE,
+            'View profile',
+            style: notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          ),
+          secondaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_DISMISS,
+            'Dismiss',
+            style: notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_SUBTLE,
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('View profile'), findsOneWidget);
+    expect(find.text('Dismiss'), findsOneWidget);
+  });
+
+  testWidgets('follower alert chip shows follow back when not followed', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'follow-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-1',
+          actorName: 'Maya Chen',
+          targetId: 'actor-1',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
+          primaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_FOLLOW_BACK,
+            'Follow back',
+            style: notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+    expect(find.text('Follow back'), findsOneWidget);
+    expect(find.text('Message'), findsNothing);
+  });
+
+  testWidgets('follower alert chip switches to message when followed', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'follow-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-1',
+          actorName: 'Maya Chen',
+          targetId: 'actor-1',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
+          primaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+            'Message',
+            style: notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(
+      _alertsHarness(state, followedUserIds: {'actor-1'}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Message'), findsOneWidget);
+  });
+
+  testWidgets('accepted bid chat routes by conversation id', (tester) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'bid-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME,
+          state: notification.NotificationState.NOTIFICATION_STATE_ACCEPTED,
+          actorId: 'freelancer-1',
+          actorName: 'Ava Patel',
+          targetId: 'job-1',
+          targetType: notification
+              .NotificationTargetType
+              .NOTIFICATION_TARGET_TYPE_CONVERSATION,
+          conversationId: 'conversation-123',
+          jobId: 'job-1',
+          bidId: 'bid-1',
+          primaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+            'Chat',
+            style: notification
+                .NotificationActionStyle
+                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsRouterHarness(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Chat'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('chat:conversation-123:freelancer-1'), findsOneWidget);
+  });
+
+  testWidgets(
+    'follow message routes by other user id when conversation is absent',
+    (tester) async {
+      final state = NotificationsState(
+        alerts: [
+          _thread(
+            id: 'follow-2',
+            kind:
+                notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            actorId: 'actor-2',
+            actorName: 'Savinay Kumar',
+            targetId: 'actor-2',
+            targetType: notification
+                .NotificationTargetType
+                .NOTIFICATION_TARGET_TYPE_USER,
+            primaryAction: _action(
+              notification
+                  .NotificationActionType
+                  .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+              'Message',
+              style: notification
+                  .NotificationActionStyle
+                  .NOTIFICATION_ACTION_STYLE_PRIMARY,
+            ),
+          ),
+        ],
+        unreadCount: 0,
+        isLoading: false,
+        hasMore: false,
+      );
+
+      await tester.pumpWidget(_alertsRouterHarness(state));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Message'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('chat::actor-2'), findsOneWidget);
+    },
+  );
+}

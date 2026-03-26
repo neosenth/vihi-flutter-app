@@ -11,6 +11,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
@@ -246,6 +247,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       0,
       (sum, count) => sum + count,
     );
+    final watchedUserIds = list
+        .map((item) => (item['otherUserId'] as String? ?? '').trim())
+        .where((userId) => userId.isNotEmpty)
+        .toSet();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -330,66 +335,69 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
           // Message List
           Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: onRefresh ?? () async {},
-                    child: list.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: [
-                              const SizedBox(height: 300),
-                              Center(child: Text(context.l10n.noChatsYet)),
-                            ],
-                          )
-                        : ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemCount: list.length,
-                            itemBuilder: (context, index) {
-                              final msg = list[index];
-                              final conversationId =
-                                  msg['conversationId'] as String?;
-                              final otherUserId =
-                                  msg['otherUserId'] as String? ?? '';
-                              final unreadCount = conversationId != null
-                                  ? (unreadCounts[conversationId] ?? 0)
-                                  : 0;
-                              return _InboxMessageItem(
-                                name: msg['name'] as String,
-                                message: msg['message'] as String,
-                                time: msg['time'] as String,
-                                avatarUrl: msg['avatarUrl'] as String,
-                                otherUserId: otherUserId,
-                                conversationId: conversationId,
-                                unreadCount: unreadCount,
-                                shareVideoId: shareVideoId,
-                                onTap: () async {
-                                  await context.push(
-                                    AppRoutes.chat,
-                                    extra: {
-                                      'userName': msg['name'],
-                                      'userAvatar': msg['avatarUrl'],
-                                      'conversationId': ?conversationId,
-                                      'otherUserId': otherUserId.isNotEmpty
-                                          ? otherUserId
-                                          : null,
-                                      if (shareVideoId != null &&
-                                          shareVideoId.isNotEmpty)
-                                        'shareVideoId': shareVideoId,
-                                    },
-                                  );
-                                  if (context.mounted) {
-                                    ref
-                                        .read(
-                                          inboxStateNotifierProvider.notifier,
-                                        )
-                                        .refresh();
-                                  }
-                                },
-                              );
-                            },
-                          ),
-                  ),
+            child: PresenceWatchScope(
+              userIds: watchedUserIds,
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : RefreshIndicator(
+                      onRefresh: onRefresh ?? () async {},
+                      child: list.isEmpty
+                          ? ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: [
+                                const SizedBox(height: 300),
+                                Center(child: Text(context.l10n.noChatsYet)),
+                              ],
+                            )
+                          : ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: list.length,
+                              itemBuilder: (context, index) {
+                                final msg = list[index];
+                                final conversationId =
+                                    msg['conversationId'] as String?;
+                                final otherUserId =
+                                    msg['otherUserId'] as String? ?? '';
+                                final unreadCount = conversationId != null
+                                    ? (unreadCounts[conversationId] ?? 0)
+                                    : 0;
+                                return _InboxMessageItem(
+                                  name: msg['name'] as String,
+                                  message: msg['message'] as String,
+                                  time: msg['time'] as String,
+                                  avatarUrl: msg['avatarUrl'] as String,
+                                  otherUserId: otherUserId,
+                                  conversationId: conversationId,
+                                  unreadCount: unreadCount,
+                                  shareVideoId: shareVideoId,
+                                  onTap: () async {
+                                    await context.push(
+                                      AppRoutes.chat,
+                                      extra: {
+                                        'userName': msg['name'],
+                                        'userAvatar': msg['avatarUrl'],
+                                        'conversationId': ?conversationId,
+                                        'otherUserId': otherUserId.isNotEmpty
+                                            ? otherUserId
+                                            : null,
+                                        if (shareVideoId != null &&
+                                            shareVideoId.isNotEmpty)
+                                          'shareVideoId': shareVideoId,
+                                      },
+                                    );
+                                    if (context.mounted) {
+                                      ref
+                                          .read(
+                                            inboxStateNotifierProvider.notifier,
+                                          )
+                                          .refresh();
+                                    }
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+            ),
           ),
         ],
       ),
