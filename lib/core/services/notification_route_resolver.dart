@@ -4,7 +4,12 @@ import '../util/route_id_sanitizer.dart';
 String? resolveNotificationRoute(Map<String, String> data) {
   if (data.isEmpty) return null;
 
-  final type = (data['type'] ?? data['notification_type'] ?? '').toLowerCase();
+  final type = _firstNonEmpty(
+    data['type'],
+    data['notification_type'],
+    data['kind'],
+    data['notification_kind'],
+  ).toLowerCase();
   switch (type) {
     case 'chat':
     case 'message':
@@ -27,13 +32,55 @@ String? resolveNotificationRoute(Map<String, String> data) {
         path = '$path?${Uri(queryParameters: params).query}';
       }
       return path;
-    case 'view_profile':
-    case 'viewprofile':
-    case 'profile':
-      final userId = sanitizeRouteId(data['userId']);
-      if (userId == null) return null;
-      return AppRoutes.viewProfileWithUser(userId);
+    case 'follow':
+    case 'follow_received':
+      final profileUserId =
+          sanitizeRouteId(
+            _firstNonEmpty(
+              data['actor_id'],
+              data['actorId'],
+              data['follower_id'],
+              data['followerId'],
+              data['userId'],
+            ),
+          ) ??
+          _profileUserIdFromDeepLink(
+            _firstNonEmpty(
+              data['action_deep_link'],
+              data['actionDeepLink'],
+              data['deep_link'],
+              data['deepLink'],
+            ),
+          );
+      if (profileUserId == null) {
+        return AppRoutes.notifications;
+      }
+      return AppRoutes.viewProfileWithUser(profileUserId);
     default:
-      return null;
+      return AppRoutes.notifications;
   }
+}
+
+String _firstNonEmpty(String? a, [String? b, String? c, String? d, String? e]) {
+  for (final candidate in [a, b, c, d, e]) {
+    final value = candidate?.trim() ?? '';
+    if (value.isNotEmpty) {
+      return value;
+    }
+  }
+  return '';
+}
+
+String? _profileUserIdFromDeepLink(String? rawLink) {
+  final link = rawLink?.trim();
+  if (link == null || link.isEmpty) return null;
+
+  final uri = Uri.tryParse(link);
+  if (uri == null || uri.scheme != 'vihi' || uri.host != 'profile') {
+    return null;
+  }
+
+  return sanitizeRouteId(
+    uri.pathSegments.isEmpty ? null : uri.pathSegments.last,
+  );
 }

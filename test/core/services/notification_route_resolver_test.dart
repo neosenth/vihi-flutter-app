@@ -53,22 +53,40 @@ void main() {
       expect(route, '/chat/sender-77?conversationId=conv-9');
     });
 
-    test('supports notification_type alias and lowercase view_profile', () {
+    test('routes follow payloads to the follower profile', () {
+      final route = resolveNotificationRoute({
+        'type': 'follow',
+        'follower_id': 'user-42',
+      });
+
+      expect(route, '/viewProfile/user-42');
+    });
+
+    test('routes follow_received payloads via profile deep link', () {
+      final route = resolveNotificationRoute({
+        'notification_kind': 'follow_received',
+        'action_deep_link': 'vihi://profile/user-99',
+      });
+
+      expect(route, '/viewProfile/user-99');
+    });
+
+    test('routes notification_type alias payloads to notifications page', () {
       final route = resolveNotificationRoute({
         'notification_type': 'view_profile',
         'userId': 'u88',
       });
 
-      expect(route, '/viewProfile/u88');
+      expect(route, '/notifications');
     });
 
-    test('returns null for unknown type', () {
+    test('routes unknown notification types to notifications page', () {
       final route = resolveNotificationRoute({
         'type': 'unknown_event',
         'userId': 'u1',
       });
 
-      expect(route, isNull);
+      expect(route, '/notifications');
     });
 
     test('returns null for malformed userId values', () {
