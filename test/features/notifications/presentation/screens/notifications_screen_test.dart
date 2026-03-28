@@ -278,6 +278,20 @@ Widget _alertsRouterHarness(
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.viewProfilePath,
+        builder: (_, routeState) {
+          final userId = routeState.pathParameters['userId'] ?? '';
+          return Scaffold(
+            body: Center(
+              child: Text(
+                'profile:$userId',
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+          );
+        },
+      ),
     ],
   );
 
@@ -534,4 +548,47 @@ void main() {
       expect(find.text('chat::actor-2'), findsOneWidget);
     },
   );
+
+  testWidgets('quote avatar routes to actor profile, not target id', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'quote-avatar-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'worker-42',
+          actorName: 'Riya Sharma',
+          targetId: 'gig-abc',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG,
+          gigId: 'gig-abc',
+          quoteId: 'quote-avatar-1',
+        ),
+      ],
+      quoteViews: {
+        'quote-avatar-1': _quoteView(
+          quoteId: 'quote-avatar-1',
+          gigId: 'gig-abc',
+          state: gigv1
+              .QuoteNotificationViewState
+              .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+          title: 'Quote alert',
+          body: 'A quote was placed on your gig',
+        ),
+      },
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsRouterHarness(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(CircleAvatar).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('profile:worker-42'), findsOneWidget);
+  });
 }

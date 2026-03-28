@@ -241,7 +241,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _avatar(state, item, radius: 30),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _openProfileFromAlert(item),
+              child: _avatar(state, item, radius: 30),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -457,7 +461,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _avatar(state, item, radius: _scaled(context, 22)),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _openProfileFromAlert(item),
+              child: _avatar(state, item, radius: _scaled(context, 22)),
+            ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Column(
@@ -990,9 +998,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _openProfileFromAlert(
     notification.NotificationThread item,
   ) async {
-    final userId = item.target.id.trim().isNotEmpty
-        ? item.target.id.trim()
-        : _actorIdFor(item);
+    final userId = _actorIdFor(item).isNotEmpty
+        ? _actorIdFor(item)
+        : item.target.id.trim();
     if (userId.isEmpty) return;
     context.push(AppRoutes.viewProfileWithUser(userId));
   }
