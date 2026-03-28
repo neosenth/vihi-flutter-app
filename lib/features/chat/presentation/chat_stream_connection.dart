@@ -230,6 +230,7 @@ class ChatStreamConnection {
   Timer? _staleInboundTimer;
   Timer? _stableConnectionTimer;
   bool _active = true;
+  bool _shouldEmitReconnectedSignal = false;
   int _backoffMs = 1000;
   static const int _maxBackoffMs = 30000;
   static const int _stableConnectionDelayMs = 5000;
@@ -273,6 +274,7 @@ class ChatStreamConnection {
     _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
+    _shouldEmitReconnectedSignal = false;
     _subscription?.cancel();
     _subscription = null;
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
@@ -347,6 +349,16 @@ class ChatStreamConnection {
     _setState(ChatStreamConnectionState.connected);
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
+    if (_shouldEmitReconnectedSignal && !_reconnectedController.isClosed) {
+      _shouldEmitReconnectedSignal = false;
+      try {
+        _reconnectedController.add(null);
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('ChatStream reconnect signal error: $e');
+        }
+      }
+    }
     _resetStaleInboundTimer();
   }
 
@@ -415,6 +427,7 @@ class ChatStreamConnection {
         );
         _resetStaleInboundTimer();
         _startHeartbeatLoop();
+        _sendHeartbeatPing();
         await _subscription!.asFuture();
       } catch (e, st) {
         if (kDebugMode) {
@@ -445,6 +458,7 @@ class ChatStreamConnection {
           'ChatStream reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)',
         );
       }
+      _shouldEmitReconnectedSignal = true;
       final connectivityRestored = await _waitForDelayOrConnectivityRestored(
         delayMs,
       );
@@ -455,15 +469,6 @@ class ChatStreamConnection {
           debugPrint(
             'ChatStream reconnecting immediately (connectivity restored)',
           );
-        }
-      }
-      if (!_reconnectedController.isClosed) {
-        try {
-          _reconnectedController.add(null);
-        } catch (e) {
-          if (kDebugMode) {
-            debugPrint('ChatStream reconnect signal error: $e');
-          }
         }
       }
       if (!connectivityRestored && _backoffMs < _maxBackoffMs) {
@@ -497,8 +502,16 @@ class ChatStreamConnection {
         _markInboundActivity();
         if (kDebugMode) {
           final nowMs = DateTime.now().millisecondsSinceEpoch;
-          final rttMs = nowMs - event.pong.clientTimeMs.toInt();
-          debugPrint('ChatStream pong RTT=${rttMs}ms');
+          final clientTimeMs = event.pong.clientTimeMs.toInt();
+          if (clientTimeMs > 0 &&
+              clientTimeMs <= nowMs &&
+              nowMs - clientTimeMs <
+                  const Duration(minutes: 5).inMilliseconds) {
+            final rttMs = nowMs - clientTimeMs;
+            debugPrint('ChatStream pong RTT=${rttMs}ms');
+          } else {
+            debugPrint('ChatStream pong received');
+          }
         }
         return;
       }
@@ -558,6 +571,7 @@ class ChatStreamConnection {
     _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();
     _stableConnectionTimer = null;
+    _shouldEmitReconnectedSignal = false;
     unawaited(_subscription?.cancel());
     _subscription = null;
     unawaited(_requestController?.close());

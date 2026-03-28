@@ -2,10 +2,13 @@ import 'dart:io' as io;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/video/v1/video.pbenum.dart';
 
 import '../../../../core/services/server_processing_hold.dart';
+import '../../../../core/util/server_convergence.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../data/repositories/content_repository.dart';
@@ -341,6 +344,16 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           );
         }
 
+        final currentUserId =
+            (ref.read(authStateProvider).value?.user?.id ?? '').trim();
+        if (isGig && currentUserId.isNotEmpty) {
+          state = state.copyWith(processingMessage: 'Syncing your gig...');
+          await _awaitGigProjectionVisibility(
+            creatorId: currentUserId,
+            contentId: contentId,
+          );
+        }
+
         // Final state: preserve partial-failure message if gig creation failed.
         final bool gigFailed = state.gigCreateFailed;
         state = state.copyWith(
@@ -546,6 +559,38 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return _maxReadyPollDelay;
     }
     return Duration(milliseconds: next);
+  }
+
+  Future<void> _awaitGigProjectionVisibility({
+    required String creatorId,
+    required String contentId,
+  }) async {
+    final feedRepository = ref.read(feedRepositoryProvider);
+    final convergence = await waitForServerConvergence<feedv1.FeedItem>(
+      timeout: const Duration(seconds: 6),
+      pollInterval: const Duration(milliseconds: 700),
+      fetch: () async {
+        final result = await feedRepository.getGigPostedFeed(
+          creatorId: creatorId,
+          page: 1,
+          pageSize: kGigPostedFeedPageSize,
+        );
+        if (!result.isSuccess || result.data == null) {
+          return null;
+        }
+        for (final item in result.data!.items) {
+          if (item.contentId == contentId) return item;
+        }
+        return null;
+      },
+      isConverged: (item) => item.contentId == contentId,
+    );
+    ref.invalidate(userGigPostedVideosListProvider(creatorId));
+    if (!convergence.converged) {
+      debugPrint(
+        'VideoPostNotifier: gig projection still catching up for contentId=$contentId',
+      );
+    }
   }
 }
 

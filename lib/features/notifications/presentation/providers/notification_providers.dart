@@ -9,6 +9,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
+import '../../../../core/util/server_convergence.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
@@ -263,13 +264,23 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   Future<void> refresh() async {
+    await refreshFromServer(showLoading: true, refreshUnreadCount: false);
+  }
+
+  Future<void> refreshFromServer({
+    bool showLoading = true,
+    bool refreshUnreadCount = false,
+  }) async {
     if (_currentUserId.isEmpty) return;
     state = state.copyWith(
-      isLoading: true,
+      isLoading: showLoading,
       isLoadingMore: false,
       clearError: true,
     );
     await _loadPage(cursor: '', replace: true);
+    if (refreshUnreadCount) {
+      await _fetchUnreadCount();
+    }
   }
 
   Future<void> syncAfterForegroundGap() async {
@@ -698,6 +709,62 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _upsertThread(thread);
   }
 
+  notification.NotificationThread? getThreadById(String notificationId) {
+    final trimmed = notificationId.trim();
+    if (trimmed.isEmpty) return null;
+    for (final thread in state.alerts) {
+      if (thread.id == trimmed) return thread;
+    }
+    return null;
+  }
+
+  Future<ServerConvergenceResult<notification.NotificationThread>>
+  waitForThreadConvergence({
+    required String notificationId,
+    required bool Function(notification.NotificationThread thread) isConverged,
+    Duration timeout = const Duration(seconds: 6),
+    Duration pollInterval = const Duration(milliseconds: 700),
+  }) async {
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    if (!_isSessionActive(userId: userId, generation: generation)) {
+      return const ServerConvergenceResult<notification.NotificationThread>(
+        value: null,
+        converged: false,
+        attempts: 0,
+      );
+    }
+
+    final current = getThreadById(notificationId);
+    if (current != null && isConverged(current)) {
+      return ServerConvergenceResult<notification.NotificationThread>(
+        value: current,
+        converged: true,
+        attempts: 0,
+      );
+    }
+
+    return waitForServerConvergence<notification.NotificationThread>(
+      timeout: timeout,
+      pollInterval: pollInterval,
+      fetch: () async {
+        if (!_isSessionActive(userId: userId, generation: generation)) {
+          return null;
+        }
+        final existing = getThreadById(notificationId);
+        if (existing != null && isConverged(existing)) {
+          return existing;
+        }
+        await refreshFromServer(showLoading: false, refreshUnreadCount: false);
+        if (!_isSessionActive(userId: userId, generation: generation)) {
+          return null;
+        }
+        return getThreadById(notificationId);
+      },
+      isConverged: isConverged,
+    );
+  }
+
   static notification.NotificationKind? _mapFilterToKind(
     NotificationsFilter filter,
   ) {
@@ -737,7 +804,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     }
     return thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
+            notification
+                .NotificationKind
+                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
         thread.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         thread.kind ==

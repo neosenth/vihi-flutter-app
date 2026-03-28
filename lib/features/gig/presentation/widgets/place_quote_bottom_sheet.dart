@@ -7,6 +7,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
+import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
 
 import '../../../../shared/widgets/vihi_text_field.dart';
@@ -47,10 +48,12 @@ class _PlaceQuoteSheetContent extends ConsumerStatefulWidget {
       _PlaceQuoteSheetContentState();
 }
 
-class _PlaceQuoteSheetContentState extends ConsumerState<_PlaceQuoteSheetContent> {
+class _PlaceQuoteSheetContentState
+    extends ConsumerState<_PlaceQuoteSheetContent> {
   static const int _maxPitchLength = 1000;
   final _amountController = TextEditingController();
   final _pitchController = TextEditingController();
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -175,10 +178,16 @@ class _PlaceQuoteSheetContentState extends ConsumerState<_PlaceQuoteSheetContent
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: remaining <= 0 || !isOpen
+                    onPressed: remaining <= 0 || !isOpen || _isSubmitting
                         ? null
-                        : () => _submitQuote(context),
-                    child: Text(context.l10n.submitQuoteAction),
+                        : _submitQuote,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(context.l10n.submitQuoteAction),
                   ),
                 ),
               ],
@@ -197,44 +206,30 @@ class _PlaceQuoteSheetContentState extends ConsumerState<_PlaceQuoteSheetContent
     );
   }
 
-  Future<void> _submitQuote(BuildContext context) async {
+  Future<void> _submitQuote() async {
+    if (_isSubmitting) return;
     final pitch = _pitchController.text.trim();
     final amount = int.tryParse(_amountController.text.trim());
     if (amount == null || amount <= 0) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.enterValidAmount)));
-      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.enterValidAmount)));
       return;
     }
     if (pitch.length > _maxPitchLength) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.pitchTooLong)));
-      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.pitchTooLong)));
       return;
     }
-    HapticFeedback.lightImpact();
-    Navigator.of(context).pop();
 
-    // Optimistic UI update
-    if (widget.contentId != null) {
-      final gigAsync = ref.read(gigDetailProvider(widget.gigId));
-      final currentQuoteCount = gigAsync.value?.data is gigv1.GetGigResponse
-          ? (gigAsync.value!.data as gigv1.GetGigResponse).gig.totalQuoteCount
-          : 0;
-      ref
-          .read(contentInteractionOverridesProvider.notifier)
-          .incrementQuoteCount(widget.contentId!, currentCount: currentQuoteCount);
-    }
+    setState(() => _isSubmitting = true);
+    HapticFeedback.lightImpact();
 
     final connectivity = await Connectivity().checkConnectivity();
     final isOnline = connectivity.any((r) => r != ConnectivityResult.none);
 
     if (!isOnline) {
-      // Offline: queue it
       await ref
           .read(actionQueueServiceProvider)
           .queueAction(
@@ -248,11 +243,10 @@ class _PlaceQuoteSheetContentState extends ConsumerState<_PlaceQuoteSheetContent
               'pitch': pitch.isEmpty ? null : pitch,
             },
           );
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.quoteQueuedOffline)));
-      }
+      if (!mounted) return;
+      await _showResultDialog(context.l10n.quoteQueuedOffline);
+      if (!mounted) return;
+      Navigator.of(context).pop();
       return;
     }
 
@@ -262,27 +256,90 @@ class _PlaceQuoteSheetContentState extends ConsumerState<_PlaceQuoteSheetContent
       amount: amount,
       pitch: pitch.isEmpty ? null : pitch,
     );
-    if (!context.mounted) return;
+    if (!mounted) return;
     if (res.isSuccess) {
+      final placedQuoteId = res.data is gigv1.PlaceQuoteResponse
+          ? (res.data as gigv1.PlaceQuoteResponse).quote.id.trim()
+          : '';
       ref.invalidate(gigDetailProvider(widget.gigId));
       ref.invalidate(gigQuotesProvider(widget.gigId));
       ref.invalidate(quoteQuotaProvider);
       ref.invalidate(myQuotesProvider);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.quotePlacedSuccess)));
-    } else {
-      final err = res.error ?? 'Failed to place quote';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            err.toLowerCase().contains('not found')
-                ? context.l10n.quoteSourceUnavailable
-                : context.l10n.quotePlaceError,
-          ),
-        ),
+      final convergence = placedQuoteId.isEmpty
+          ? const ServerConvergenceResult<gigv1.Quote>(
+              value: null,
+              converged: true,
+              attempts: 0,
+            )
+          : await _waitForQuoteVisibility(repo, placedQuoteId);
+      if (!mounted) return;
+      if (widget.contentId != null && convergence.converged) {
+        final gigAsync = ref.read(gigDetailProvider(widget.gigId));
+        final currentQuoteCount = gigAsync.value?.data is gigv1.GetGigResponse
+            ? (gigAsync.value!.data as gigv1.GetGigResponse).gig.totalQuoteCount
+            : 0;
+        ref
+            .read(contentInteractionOverridesProvider.notifier)
+            .incrementQuoteCount(
+              widget.contentId!,
+              currentCount: currentQuoteCount,
+            );
+      }
+      await _showResultDialog(
+        convergence.converged
+            ? context.l10n.quotePlacedSuccess
+            : '${context.l10n.quotePlacedSuccess}. It may take a moment to appear.',
       );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      return;
     }
+
+    final err = res.error ?? 'Failed to place quote';
+    await _showResultDialog(
+      err.toLowerCase().contains('not found')
+          ? context.l10n.quoteSourceUnavailable
+          : context.l10n.quotePlaceError,
+    );
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+  }
+
+  Future<ServerConvergenceResult<gigv1.Quote>> _waitForQuoteVisibility(
+    GigRepository repo,
+    String quoteId,
+  ) {
+    return waitForServerConvergence<gigv1.Quote>(
+      timeout: const Duration(seconds: 6),
+      pollInterval: const Duration(milliseconds: 700),
+      fetch: () async {
+        final result = await repo.getMyQuotes(page: 1, pageSize: 20);
+        if (!result.isSuccess || result.data == null) {
+          return null;
+        }
+        for (final quote in result.data!.quotes) {
+          if (quote.id == quoteId) return quote;
+        }
+        return null;
+      },
+      isConverged: (quote) => quote.id == quoteId,
+    );
+  }
+
+  Future<void> _showResultDialog(String message) {
+    return showDialog<void>(
+      context: context,
+      useRootNavigator: true,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(context.l10n.ok),
+          ),
+        ],
+      ),
+    );
   }
 }
 

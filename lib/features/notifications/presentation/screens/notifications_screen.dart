@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -201,7 +200,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) {
     final type = item.kind;
     if (type ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
+            notification
+                .NotificationKind
+                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
         type ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         type == notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED ||
@@ -771,7 +772,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ref.invalidate(currentUserProfileProvider);
       ref.invalidate(viewerProfileProvider(actorId));
       ref.invalidate(followersProvider(actorId));
-      _applyFollowBackLocally(item);
+      await ref
+          .read(notificationsNotifierProvider.notifier)
+          .waitForThreadConvergence(
+            notificationId: item.id,
+            timeout: const Duration(seconds: 5),
+            isConverged: _isFollowBackThreadConverged,
+          );
     } else {
       ScaffoldMessenger.of(
         context,
@@ -1311,84 +1318,88 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
     ref.invalidate(myQuotesProvider);
     ref.invalidate(quoteQuotaProvider);
-    _applyQuoteDecisionLocally(
-      item,
-      accept: accept,
-      conversationId: conversationId,
-    );
+    final convergence = await ref
+        .read(notificationsNotifierProvider.notifier)
+        .waitForThreadConvergence(
+          notificationId: item.id,
+          timeout: const Duration(seconds: 6),
+          isConverged: (thread) => _isQuoteDecisionThreadConverged(
+            thread,
+            accept: accept,
+            expectedConversationId: conversationId,
+          ),
+        );
+    if (!mounted) return;
+    final settledMessage = accept ? 'Quote accepted' : 'Quote denied';
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(accept ? 'Quote accepted' : 'Quote denied')),
+      SnackBar(
+        content: Text(
+          convergence.converged
+              ? settledMessage
+              : '$settledMessage. Updates may take a moment to appear.',
+        ),
+      ),
     );
   }
 
-  void _applyQuoteDecisionLocally(
-    notification.NotificationThread item, {
+  bool _isQuoteDecisionThreadConverged(
+    notification.NotificationThread thread, {
     required bool accept,
-    required String conversationId,
+    required String expectedConversationId,
   }) {
-    final updated = notification.NotificationThread()..mergeFromMessage(item);
-    updated.state = accept
-        ? notification.NotificationState.NOTIFICATION_STATE_ACCEPTED
-        : notification.NotificationState.NOTIFICATION_STATE_REJECTED;
-    updated.updatedAt = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
-    updated.threadVersion = Int64(updated.threadVersion.toInt() + 1);
-
     if (!accept) {
-      updated.clearPrimaryAction();
-      updated.clearSecondaryAction();
-      ref
-          .read(notificationsNotifierProvider.notifier)
-          .replaceThreadLocally(updated);
-      return;
+      return thread.state ==
+              notification.NotificationState.NOTIFICATION_STATE_REJECTED &&
+          thread.primaryAction.actionType !=
+              notification
+                  .NotificationActionType
+                  .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE &&
+          thread.primaryAction.actionType !=
+              notification
+                  .NotificationActionType
+                  .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE &&
+          thread.secondaryAction.actionType !=
+              notification
+                  .NotificationActionType
+                  .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE &&
+          thread.secondaryAction.actionType !=
+              notification
+                  .NotificationActionType
+                  .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE;
     }
 
-    final nextConversationId = conversationId.trim();
-    if (nextConversationId.isNotEmpty) {
-      updated.conversationId = nextConversationId;
-      updated.target = notification.NotificationTarget(
-        type: notification
-            .NotificationTargetType
-            .NOTIFICATION_TARGET_TYPE_CONVERSATION,
-        id: nextConversationId,
-      );
-      updated.primaryAction = notification.NotificationAction(
-        actionType: notification
-            .NotificationActionType
-            .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-        label: 'Chat',
-        style: notification
-            .NotificationActionStyle
-            .NOTIFICATION_ACTION_STYLE_PRIMARY,
-        deepLink: 'vihi://chat/$nextConversationId',
-        enabled: true,
-      );
-    } else {
-      updated.clearPrimaryAction();
+    if (thread.state !=
+        notification.NotificationState.NOTIFICATION_STATE_ACCEPTED) {
+      return false;
     }
-    updated.clearSecondaryAction();
-    ref
-        .read(notificationsNotifierProvider.notifier)
-        .replaceThreadLocally(updated);
+    if (thread.primaryAction.actionType !=
+        notification
+            .NotificationActionType
+            .NOTIFICATION_ACTION_TYPE_OPEN_CHAT) {
+      return false;
+    }
+    final nextConversationId = expectedConversationId.trim();
+    if (nextConversationId.isEmpty) {
+      return true;
+    }
+
+    final resolvedConversationId = thread.conversationId.trim().isNotEmpty
+        ? thread.conversationId.trim()
+        : (thread.target.type ==
+                  notification
+                      .NotificationTargetType
+                      .NOTIFICATION_TARGET_TYPE_CONVERSATION
+              ? thread.target.id.trim()
+              : '');
+    return resolvedConversationId == nextConversationId;
   }
 
-  void _applyFollowBackLocally(notification.NotificationThread item) {
-    final updated = notification.NotificationThread()..mergeFromMessage(item);
-    updated.updatedAt = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
-    updated.threadVersion = Int64(updated.threadVersion.toInt() + 1);
-    updated.primaryAction = notification.NotificationAction(
-      actionType: notification
-          .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-      label: 'Message',
-      style: notification
-          .NotificationActionStyle
-          .NOTIFICATION_ACTION_STYLE_PRIMARY,
-      enabled: true,
-    );
-    updated.metadata['viewer_follows_actor'] = 'true';
-    ref
-        .read(notificationsNotifierProvider.notifier)
-        .replaceThreadLocally(updated);
+  bool _isFollowBackThreadConverged(notification.NotificationThread thread) {
+    return thread.primaryAction.actionType ==
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT ||
+        thread.metadata['viewer_follows_actor'] == 'true';
   }
 
   ({Color background, Color text}) _actionColors(
