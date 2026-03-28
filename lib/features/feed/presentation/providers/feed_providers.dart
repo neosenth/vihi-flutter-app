@@ -82,7 +82,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         disposed = true;
       });
 
-      bool canUseRef() => !disposed && ref.mounted;
+      bool canContinue() => !disposed;
 
       if (contentId.isEmpty) {
         yield const [];
@@ -90,13 +90,14 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         return;
       }
 
-      final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+      ref.watch(sessionTeardownEpochProvider);
       final isSessionTeardownInProgress = ref.watch(
         sessionTeardownInProgressProvider,
       );
       final overrides = ref.watch(contentInteractionOverridesProvider);
       if (isSessionTeardownInProgress) {
         yield const [];
+        keepAliveLink.close();
         return;
       }
       final cache = ref.read(platformVideoSnapshotCacheProvider);
@@ -107,16 +108,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
           ? authState?.user?.id.trim() ?? ''
           : '';
 
-      bool isSessionCurrent() {
-        if (!canUseRef()) return false;
-        if (ref.read(sessionTeardownInProgressProvider)) return false;
-        if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) {
-          return false;
-        }
-        final activeAuthState = ref.read(authStateProvider).value;
-        if (activeAuthState?.status != AuthStatus.authenticated) return false;
-        return (activeAuthState?.user?.id.trim() ?? '') == viewerId;
-      }
+      bool isSessionCurrent() => canContinue();
 
       final cached = await cache.getSharedVideo(
         viewerId: viewerId,
