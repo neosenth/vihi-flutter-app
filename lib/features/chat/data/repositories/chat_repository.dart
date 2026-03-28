@@ -122,6 +122,22 @@ class ChatRepository {
     }
   }
 
+  /// Load the chat-owned workflow projections for a conversation.
+  Future<ChatResult<GetConversationWorkflowProjectionsResponse>>
+  getConversationWorkflowProjections(String conversationId) async {
+    try {
+      final req = GetConversationWorkflowProjectionsRequest(
+        conversationId: conversationId,
+      );
+      final response = await _client.getConversationWorkflowProjections(req);
+      return ChatResult.success(response);
+    } on ConnectException catch (e) {
+      return ChatResult.failure(e.message);
+    } catch (e) {
+      return ChatResult.failure(e.toString());
+    }
+  }
+
   /// List deduplicated shared content items in a conversation.
   Future<ChatResult<ListConversationSharedContentsResponse>>
   listConversationSharedContents({

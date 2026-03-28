@@ -26,7 +26,7 @@ class GigDetailsDialog extends ConsumerWidget {
   final VoidCallback onMarkAsDone;
 
   /// When provided, uses ribbon data for title, description, location, price, etc.
-  final gigv1.ChatGigRibbonItem? ribbonItem;
+  final gigv1.WorkflowRibbonItem? ribbonItem;
 
   /// When false, hides Cancel Gig and Mark as Done (e.g. when gigId is unknown).
   final bool hasValidGigContext;

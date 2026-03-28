@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
+import '../../../../core/util/server_convergence.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/chat_repository.dart';
@@ -31,6 +32,29 @@ String chatSessionFamilyKey(ChatRouteArgs args) {
   throw ArgumentError('Invalid chat session key: $key');
 }
 
+List<chatpb.ConversationWorkflowProjection> _sortWorkflowProjections(
+  Iterable<chatpb.ConversationWorkflowProjection> projections,
+) {
+  final sorted = projections.toList(growable: false);
+  sorted.sort((a, b) {
+    final attentionCompare =
+        (b.ribbonItem.requiresAttention ? 1 : 0) -
+        (a.ribbonItem.requiresAttention ? 1 : 0);
+    if (attentionCompare != 0) return attentionCompare;
+
+    final updatedCompare = b.updatedAt.toInt().compareTo(a.updatedAt.toInt());
+    if (updatedCompare != 0) return updatedCompare;
+
+    final versionCompare = b.workflowVersion.toInt().compareTo(
+      a.workflowVersion.toInt(),
+    );
+    if (versionCompare != 0) return versionCompare;
+
+    return a.workflowInstanceId.compareTo(b.workflowInstanceId);
+  });
+  return sorted;
+}
+
 /// Message list + load/resolve/stream state for one chat session (per [chatSessionFamilyKey]).
 class ChatSessionState {
   static const int kMaxMessagesInView = 500;
@@ -47,6 +71,9 @@ class ChatSessionState {
   final int olderPageLoaded;
   final bool hasMoreOlder;
   final bool isLoadingOlder;
+  final List<chatpb.ConversationWorkflowProjection> workflowProjections;
+  final bool workflowProjectionsLoaded;
+  final bool isLoadingWorkflowProjections;
 
   const ChatSessionState({
     this.messages = const [],
@@ -60,6 +87,9 @@ class ChatSessionState {
     this.olderPageLoaded = 1,
     this.hasMoreOlder = true,
     this.isLoadingOlder = false,
+    this.workflowProjections = const [],
+    this.workflowProjectionsLoaded = false,
+    this.isLoadingWorkflowProjections = false,
   });
 
   String? get effectiveConversationId =>
@@ -86,6 +116,9 @@ class ChatSessionState {
     int? olderPageLoaded,
     bool? hasMoreOlder,
     bool? isLoadingOlder,
+    List<chatpb.ConversationWorkflowProjection>? workflowProjections,
+    bool? workflowProjectionsLoaded,
+    bool? isLoadingWorkflowProjections,
   }) {
     return ChatSessionState(
       messages: messages ?? this.messages,
@@ -105,6 +138,11 @@ class ChatSessionState {
       olderPageLoaded: olderPageLoaded ?? this.olderPageLoaded,
       hasMoreOlder: hasMoreOlder ?? this.hasMoreOlder,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
+      workflowProjections: workflowProjections ?? this.workflowProjections,
+      workflowProjectionsLoaded:
+          workflowProjectionsLoaded ?? this.workflowProjectionsLoaded,
+      isLoadingWorkflowProjections:
+          isLoadingWorkflowProjections ?? this.isLoadingWorkflowProjections,
     );
   }
 }
@@ -120,6 +158,8 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     maxSize: 64,
   );
   StreamSubscription<ChatStreamMessageEvent>? _streamSub;
+  StreamSubscription<ChatStreamWorkflowProjectionEvent>? _projectionSub;
+  StreamSubscription<ChatStreamReceiptEvent>? _receiptSub;
   StreamSubscription<void>? _reconnectSub;
   bool _bootstrapped = false;
 
@@ -130,6 +170,8 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     final parts = _parseFamilyKey(_familyKey);
     ref.onDispose(() {
       _streamSub?.cancel();
+      _projectionSub?.cancel();
+      _receiptSub?.cancel();
       _reconnectSub?.cancel();
     });
 
@@ -179,6 +221,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       }
     }
     loadMessagesFromApi();
+    unawaited(loadWorkflowProjections());
   }
 
   Future<void> resolveConversationAndLoadMessages() async {
@@ -222,6 +265,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
           clearResolveConversationError: true,
         );
         loadMessagesFromApi();
+        unawaited(loadWorkflowProjections());
         return;
       }
     }
@@ -239,6 +283,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         clearResolveConversationError: true,
       );
       loadMessagesFromApi();
+      unawaited(loadWorkflowProjections());
     } else {
       state = state.copyWith(
         resolveConversationInProgress: false,
@@ -290,6 +335,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     if (state.effectiveConversationId == null) return;
     state = state.copyWith(loadedFromApi: false);
     loadMessagesFromApi();
+    unawaited(loadWorkflowProjections(force: true));
   }
 
   void reloadMessages() {
@@ -303,9 +349,76 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     loadMessagesFromApi();
   }
 
+  Future<void> loadWorkflowProjections({bool force = false}) async {
+    final cid = state.effectiveConversationId;
+    if (cid == null) return;
+    if (state.isLoadingWorkflowProjections) return;
+    if (state.workflowProjectionsLoaded && !force) return;
+
+    state = state.copyWith(isLoadingWorkflowProjections: true);
+    final repo = ref.read(chatRepositoryProvider);
+    final result = await repo.getConversationWorkflowProjections(cid);
+    if (!_mounted) return;
+
+    state = state.copyWith(
+      isLoadingWorkflowProjections: false,
+      workflowProjectionsLoaded: true,
+    );
+    if (!result.isSuccess || result.data == null) return;
+
+    state = state.copyWith(
+      workflowProjections: _sortWorkflowProjections(result.data!.projections),
+    );
+  }
+
+  Future<void> refreshWorkflowProjections() =>
+      loadWorkflowProjections(force: true);
+
+  Future<ServerConvergenceResult<chatpb.ConversationWorkflowProjection>>
+  waitForWorkflowProjectionConvergence({
+    required String workflowInstanceId,
+    required int previousVersion,
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    final cid = state.effectiveConversationId;
+    if (cid == null || workflowInstanceId.trim().isEmpty) {
+      return const ServerConvergenceResult<
+        chatpb.ConversationWorkflowProjection
+      >(value: null, converged: false, attempts: 0);
+    }
+
+    return waitForServerConvergence<chatpb.ConversationWorkflowProjection>(
+      timeout: timeout,
+      fetch: () async {
+        final result = await ref
+            .read(chatRepositoryProvider)
+            .getConversationWorkflowProjections(cid);
+        if (!result.isSuccess || result.data == null) {
+          return null;
+        }
+        final projections = _sortWorkflowProjections(result.data!.projections);
+        if (_mounted) {
+          state = state.copyWith(
+            workflowProjectionsLoaded: true,
+            workflowProjections: projections,
+          );
+        }
+        for (final projection in projections) {
+          if (projection.workflowInstanceId == workflowInstanceId) {
+            return projection;
+          }
+        }
+        return null;
+      },
+      isConverged: (projection) =>
+          projection.workflowVersion.toInt() > previousVersion,
+    );
+  }
+
   Future<void> syncAfterForegroundGap() async {
     if (state.effectiveConversationId != null) {
       reloadMessages();
+      await refreshWorkflowProjections();
       return;
     }
     final otherUserId = state.otherUserIdFromArgs?.trim() ?? '';
@@ -318,10 +431,18 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
   void _syncStreamConnection(ChatStreamConnection? connection) {
     _streamSub?.cancel();
     _streamSub = null;
+    _projectionSub?.cancel();
+    _projectionSub = null;
+    _receiptSub?.cancel();
+    _receiptSub = null;
     _reconnectSub?.cancel();
     _reconnectSub = null;
     if (connection == null) return;
     _streamSub = connection.events.listen(_dispatchStreamMessage);
+    _projectionSub = connection.workflowProjectionEvents.listen(
+      _dispatchWorkflowProjection,
+    );
+    _receiptSub = connection.receiptEvents.listen(_dispatchReceiptEvent);
     _reconnectSub = connection.reconnected.listen((_) {
       refetchMessagesAfterReconnect();
     });
@@ -349,6 +470,22 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
     if (event.conversationId != cid) return;
     _applyStreamMessageToChat(event);
+  }
+
+  void _dispatchWorkflowProjection(ChatStreamWorkflowProjectionEvent event) {
+    if (!_mounted) return;
+    final cid = state.effectiveConversationId;
+    if (cid == null) return;
+    if (event.projection.conversationId != cid) return;
+    _applyWorkflowProjectionToState(event.projection);
+  }
+
+  void _dispatchReceiptEvent(ChatStreamReceiptEvent event) {
+    if (!_mounted) return;
+    final cid = state.effectiveConversationId;
+    if (cid == null) return;
+    if (event.conversationId != cid) return;
+    _applyReceiptEvent(event);
   }
 
   void _replayPendingStreamBuffer(String resolvedCid) {
@@ -432,6 +569,73 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     }
     state = state.copyWith(messages: next);
     cacheNotifier.appendMessage(event.conversationId, msg);
+  }
+
+  void _applyWorkflowProjectionToState(
+    chatpb.ConversationWorkflowProjection projection,
+  ) {
+    final next = List<chatpb.ConversationWorkflowProjection>.from(
+      state.workflowProjections,
+    );
+    final index = next.indexWhere(
+      (candidate) =>
+          candidate.workflowInstanceId == projection.workflowInstanceId &&
+          candidate.viewerId == projection.viewerId,
+    );
+    if (index >= 0) {
+      next[index] = projection;
+    } else {
+      next.add(projection);
+    }
+    state = state.copyWith(
+      workflowProjectionsLoaded: true,
+      workflowProjections: _sortWorkflowProjections(next),
+    );
+  }
+
+  void _applyReceiptEvent(ChatStreamReceiptEvent event) {
+    final index = state.messages.indexWhere(
+      (message) => message.id == event.messageId,
+    );
+    if (index < 0) return;
+    final original = state.messages[index];
+    final deliveredBy = List<String>.from(original.deliveredByUserIds);
+    final readBy = List<String>.from(original.readByUserIds);
+    var changed = false;
+
+    if (event.kind == ChatStreamReceiptKind.delivered &&
+        !deliveredBy.contains(event.userId)) {
+      deliveredBy.add(event.userId);
+      changed = true;
+    }
+
+    if (event.kind == ChatStreamReceiptKind.seen) {
+      if (!deliveredBy.contains(event.userId)) {
+        deliveredBy.add(event.userId);
+        changed = true;
+      }
+      if (!readBy.contains(event.userId)) {
+        readBy.add(event.userId);
+        changed = true;
+      }
+    }
+
+    if (!changed) return;
+
+    final updated = original.copyWith(
+      deliveredByUserIds: deliveredBy,
+      readByUserIds: readBy,
+      readByMe: original.readByMe || readBy.contains(_currentUserId()),
+    );
+    final next = List<ChatMessage>.from(state.messages);
+    next[index] = updated;
+    state = state.copyWith(messages: next);
+    final cacheKey = state.effectiveCacheKey;
+    if (cacheKey != null) {
+      ref
+          .read(chatMessagesCacheProvider.notifier)
+          .setMessages(cacheKey, List<ChatMessage>.from(next));
+    }
   }
 
   Future<void> loadOlderMessages() async {
@@ -528,6 +732,11 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       if (id == null || id.isEmpty) continue;
       if (m.readByMe) continue;
       next[i] = m.copyWith(readByMe: true);
+      final readByUsers = List<String>.from(m.readByUserIds);
+      if (!readByUsers.contains(_currentUserId())) {
+        readByUsers.add(_currentUserId());
+        next[i] = next[i].copyWith(readByUserIds: readByUsers);
+      }
       changed = true;
     }
     if (!changed) return false;

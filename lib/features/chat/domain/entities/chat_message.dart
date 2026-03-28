@@ -21,6 +21,8 @@ class ChatMessage {
   final Map<String, dynamic>? data;
   final Map<String, String>? mediaMetadata;
   final bool readByMe;
+  final List<String> readByUserIds;
+  final List<String> deliveredByUserIds;
   final gigv1.WorkflowCard? smartCard;
   final String? workflowInstanceId;
   final String? smartProjectionKey;
@@ -35,6 +37,8 @@ class ChatMessage {
     this.data,
     this.mediaMetadata,
     this.readByMe = false,
+    this.readByUserIds = const [],
+    this.deliveredByUserIds = const [],
     this.smartCard,
     this.workflowInstanceId,
     this.smartProjectionKey,
@@ -56,6 +60,13 @@ class ChatMessage {
             )
           : null,
       readByMe: map['readByMe'] as bool? ?? false,
+      readByUserIds: (map['readByUserIds'] as List<dynamic>? ?? const [])
+          .map((value) => value.toString())
+          .toList(growable: false),
+      deliveredByUserIds:
+          (map['deliveredByUserIds'] as List<dynamic>? ?? const [])
+              .map((value) => value.toString())
+              .toList(growable: false),
       smartCard: map['smartCard'] as gigv1.WorkflowCard?,
       workflowInstanceId: map['workflowInstanceId'] as String?,
       smartProjectionKey: map['smartProjectionKey'] as String?,
@@ -74,6 +85,10 @@ class ChatMessage {
     Map<String, String>? mediaMetadata,
     bool clearMediaMetadata = false,
     bool? readByMe,
+    List<String>? readByUserIds,
+    bool clearReadByUserIds = false,
+    List<String>? deliveredByUserIds,
+    bool clearDeliveredByUserIds = false,
     gigv1.WorkflowCard? smartCard,
     bool clearSmartCard = false,
     String? workflowInstanceId,
@@ -94,6 +109,12 @@ class ChatMessage {
           ? null
           : (mediaMetadata ?? this.mediaMetadata),
       readByMe: readByMe ?? this.readByMe,
+      readByUserIds: clearReadByUserIds
+          ? const []
+          : List<String>.from(readByUserIds ?? this.readByUserIds),
+      deliveredByUserIds: clearDeliveredByUserIds
+          ? const []
+          : List<String>.from(deliveredByUserIds ?? this.deliveredByUserIds),
       smartCard: clearSmartCard ? null : (smartCard ?? this.smartCard),
       workflowInstanceId: clearWorkflowInstanceId
           ? null
@@ -106,6 +127,14 @@ class ChatMessage {
           : (smartVersion ?? this.smartVersion),
     );
   }
+
+  bool get isPersisted => id?.trim().isNotEmpty == true;
+
+  bool isDeliveredToPeer(String currentUserId) =>
+      deliveredByUserIds.any((userId) => userId != currentUserId);
+
+  bool isSeenByPeer(String currentUserId) =>
+      readByUserIds.any((userId) => userId != currentUserId);
 
   static MessageType _typeFromString(String? type) {
     switch (type) {

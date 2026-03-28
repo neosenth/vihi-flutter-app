@@ -36,6 +36,7 @@ import '../../../video_editor/domain/video_editor_composition.dart';
 import '../../../video_editor/domain/video_segment.dart';
 
 import '../../../../shared/widgets/app_snackbar.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
@@ -133,6 +134,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   ChatSessionNotifier get _chatSn =>
       ref.read(chatSessionNotifierProvider(_sessionKey).notifier);
+
+  String get _viewerUserId =>
+      ref.read(authStateProvider).value?.user?.id.trim() ?? '';
 
   /// Cached for use in stream callback and dispose (ref is unsafe after unmount).
   ChatMessagesCacheNotifier? _cacheNotifier;
@@ -1934,6 +1938,50 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  chatpb.ConversationWorkflowProjection? _workflowProjectionFor(
+    String workflowInstanceId,
+  ) {
+    final workflowId = workflowInstanceId.trim();
+    if (workflowId.isEmpty) return null;
+    for (final projection
+        in ref
+            .read(chatSessionNotifierProvider(_sessionKey))
+            .workflowProjections) {
+      if (projection.workflowInstanceId == workflowId) {
+        return projection;
+      }
+    }
+    return null;
+  }
+
+  gigv1.WorkflowRibbonItem _fallbackRibbonItemFromCard(
+    gigv1.WorkflowCard card,
+  ) {
+    final actions = card.actions.toList(growable: false);
+    final primaryAction = actions.isNotEmpty ? actions.first : null;
+    final secondaryActions = actions.length > 1
+        ? actions.sublist(1)
+        : const <gigv1.WorkflowAction>[];
+    return gigv1.WorkflowRibbonItem(
+      workflowInstanceId: card.workflowInstanceId,
+      gigId: card.gigId,
+      quoteId: card.quoteId,
+      conversationId: card.conversationId,
+      workflowState: card.workflowState,
+      version: card.version,
+      title: card.gigTitle.isNotEmpty ? card.gigTitle : card.title,
+      description: card.body,
+      truncatedDescription: card.body,
+      stateLabel: card.stateLabel,
+      price: card.price,
+      currency: card.currency,
+      primaryAction: primaryAction,
+      secondaryActions: secondaryActions,
+      requiresAttention: card.requiresAttention,
+      isTerminal: card.isTerminal,
+    );
+  }
+
   void _showGigDetailsDialog([gigv1.WorkflowRibbonItem? ribbonItem]) {
     final item = ribbonItem;
     if (item == null) return;
@@ -1949,6 +1997,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             : () => context.push(AppRoutes.gigDetailWith(item.gigId)),
       ),
     );
+  }
+
+  void _showGigDetailsDialogForCard(gigv1.WorkflowCard card) {
+    final projection = _workflowProjectionFor(card.workflowInstanceId);
+    final item = projection?.hasRibbonItem() == true
+        ? projection!.ribbonItem
+        : _fallbackRibbonItemFromCard(card);
+    _showGigDetailsDialog(item);
   }
 
   Future<void> _handleWorkflowRibbonAction(
@@ -2095,12 +2151,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (_shouldRefreshWorkflowContext(errorMessage)) {
         _invalidateWorkflowViews(gigId);
         _chatSn.reloadMessages();
+        unawaited(_chatSn.refreshWorkflowProjections());
       }
       AppSnackbar.show(context, message: errorMessage);
       return;
     }
 
     _invalidateWorkflowViews(gigId, result.data!.gig);
+    final convergence = await _chatSn.waitForWorkflowProjectionConvergence(
+      workflowInstanceId: workflowInstanceId,
+      previousVersion: expectedVersion,
+    );
+    if (!mounted) return;
+    if (!convergence.converged) {
+      unawaited(_chatSn.refreshWorkflowProjections());
+    }
     _chatSn.reloadMessages();
 
     final code = result.data!.snapshot.displayHappyCode.trim();
@@ -2175,11 +2240,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   void _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) {
-    ref.invalidate(chatGigRibbonProvider(_effectiveConversationId));
     ref.invalidate(gigDetailProvider(gigId));
     ref.invalidate(gigQuotesProvider(gigId));
     ref.invalidate(myQuotesProvider);
     ref.invalidate(quoteQuotaProvider);
+    unawaited(_chatSn.refreshWorkflowProjections());
 
     final updatedGig = gig;
     if (updatedGig != null) {
@@ -2310,7 +2375,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .executeWorkflowAction(
                   workflowInstanceId: workflowInstanceId,
                   gigId: gigId,
-                  quoteId: (quoteId?.trim().isNotEmpty ?? false) ? quoteId : null,
+                  quoteId: (quoteId?.trim().isNotEmpty ?? false)
+                      ? quoteId
+                      : null,
                   actionType: gigv1
                       .GigWorkflowActionType
                       .GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE,
@@ -2632,6 +2699,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
 
     final session = ref.watch(chatSessionNotifierProvider(_sessionKey));
+    final workflowProjections = ref.watch(
+      chatWorkflowProjectionsProvider(_sessionKey),
+    );
 
     ref.listen<ChatSessionState>(chatSessionNotifierProvider(_sessionKey), (
       prev,
@@ -2685,6 +2755,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         if (nl.isMe && pl.isMe && pl.id != nl.id) {
           _scheduleScrollToBottom();
         }
+      }
+      final maxRibbonIndex = next.workflowProjections.isEmpty
+          ? 0
+          : next.workflowProjections.length - 1;
+      if (_ribbonIndex > maxRibbonIndex) {
+        setState(() => _ribbonIndex = maxRibbonIndex);
       }
     });
 
@@ -2814,11 +2890,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   value: 'block',
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.block,
-                        color: AppColors.error,
-                        size: 20,
-                      ),
+                      Icon(Icons.block, color: AppColors.error, size: 20),
                       SizedBox(width: 8),
                       Text('Block', style: TextStyle(color: AppColors.error)),
                     ],
@@ -2868,26 +2940,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                   ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    final cid = _effectiveConversationId;
-                    final ribbonAsync = ref.watch(chatGigRibbonProvider(cid));
-                    return ribbonAsync.when(
-                      data: (items) {
-                        if (items.isEmpty) return const SizedBox.shrink();
-                        return GigRibbon(
-                          items: items,
-                          currentIndex: _ribbonIndex,
-                          onIndexChanged: (i) =>
-                              setState(() => _ribbonIndex = i),
-                          onPrimaryAction: (item, action) {
-                            _handleWorkflowRibbonAction(item, action);
-                          },
-                          onViewDetails: (item) => _showGigDetailsDialog(item),
-                        );
-                      },
-                      loading: () => const SizedBox.shrink(),
-                      error: (err, stack) => const SizedBox.shrink(),
+                Builder(
+                  builder: (context) {
+                    final items = workflowProjections
+                        .where((projection) => projection.hasRibbonItem())
+                        .map((projection) => projection.ribbonItem)
+                        .toList(growable: false);
+                    if (items.isEmpty) return const SizedBox.shrink();
+                    final ribbonIndex = _ribbonIndex.clamp(0, items.length - 1);
+                    return GigRibbon(
+                      items: items,
+                      currentIndex: ribbonIndex,
+                      onIndexChanged: (i) => setState(() => _ribbonIndex = i),
+                      onViewDetails: (item) => _showGigDetailsDialog(item),
                     );
                   },
                 ),
@@ -3119,9 +3184,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                       right: msg.isMe ? 8 : 0,
                                                     ),
                                                     child: Text(
-                                                      DateFormat(
-                                                        'h:mm a',
-                                                      ).format(msg.time),
+                                                      _messageMetaLabel(msg),
                                                       style: const TextStyle(
                                                         fontSize: 10,
                                                         color: AppColors
@@ -3479,6 +3542,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  String _messageMetaLabel(ChatMessage message) {
+    final timeLabel = DateFormat('h:mm a').format(message.time);
+    if (!message.isMe) return timeLabel;
+
+    final data = message.data;
+    final status = switch (true) {
+      _ when data?['sendFailed'] == true || data?['uploadFailed'] == true =>
+        'Failed',
+      _ when !message.isPersisted =>
+        (data?['uploading'] == true) ? 'Sending...' : 'Sending',
+      _ when message.isSeenByPeer(_viewerUserId) => 'Seen',
+      _ when message.isDeliveredToPeer(_viewerUserId) => 'Delivered',
+      _ => 'Sent',
+    };
+    return '$timeLabel · $status';
+  }
+
   Widget _buildMessageBubble(ChatMessage msg) {
     final mediaToken = ref.watch(mediaTokenProvider);
     switch (msg.type) {
@@ -3595,9 +3675,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       case MessageType.smart:
         return SmartMessageRenderer(
           message: msg,
+          activeProjection: msg.workflowInstanceId == null
+              ? null
+              : _workflowProjectionFor(msg.workflowInstanceId!),
           onWorkflowActionPressed: (card, action) {
             _handleWorkflowCardAction(card, action);
           },
+          onGigTitlePressed: _showGigDetailsDialogForCard,
         );
       default:
         return const SizedBox.shrink();

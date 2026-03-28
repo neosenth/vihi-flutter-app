@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_colors.dart';
@@ -9,32 +10,73 @@ class SmartMessageRenderer extends StatelessWidget {
   const SmartMessageRenderer({
     super.key,
     required this.message,
+    this.activeProjection,
     this.onWorkflowActionPressed,
+    this.onGigTitlePressed,
   });
 
   final ChatMessage message;
+  final chatv1.ConversationWorkflowProjection? activeProjection;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onWorkflowActionPressed;
+  final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
 
   @override
   Widget build(BuildContext context) {
-    final card = message.smartCard;
-    if (card == null) {
+    final originalCard = message.smartCard;
+    if (originalCard == null) {
       return const SizedBox.shrink();
     }
+
+    final projection = activeProjection;
+    final projectionCard = projection != null && projection.hasActiveCard()
+        ? projection.activeCard
+        : null;
+    final currentProjectionKey = projectionCard?.projectionKey.trim() ?? '';
+    final messageProjectionKey =
+        (message.smartProjectionKey ?? originalCard.projectionKey).trim();
+    final isCurrentActiveMessage =
+        projectionCard != null &&
+        projection?.workflowInstanceId == message.workflowInstanceId &&
+        ((currentProjectionKey.isNotEmpty &&
+                currentProjectionKey == messageProjectionKey) ||
+            (messageProjectionKey.contains(':viewer:') &&
+                currentProjectionKey.contains(':viewer:')));
+    final gigv1.WorkflowCard renderedCard;
+    if (isCurrentActiveMessage) {
+      renderedCard = projectionCard;
+    } else {
+      renderedCard = originalCard;
+    }
+    final canShowInlineActions =
+        isCurrentActiveMessage &&
+        projection != null &&
+        renderedCard.version.toInt() == projection.workflowVersion.toInt() &&
+        renderedCard.actions.isNotEmpty &&
+        !renderedCard.isTerminal;
+
     return _WorkflowCardRenderer(
-      card: card,
+      card: renderedCard,
+      showInlineActions: canShowInlineActions,
       onActionPressed: onWorkflowActionPressed,
+      onGigTitlePressed: onGigTitlePressed,
     );
   }
 }
 
 class _WorkflowCardRenderer extends StatelessWidget {
-  const _WorkflowCardRenderer({required this.card, this.onActionPressed});
+  const _WorkflowCardRenderer({
+    required this.card,
+    required this.showInlineActions,
+    this.onActionPressed,
+    this.onGigTitlePressed,
+  });
 
   final gigv1.WorkflowCard card;
+  final bool showInlineActions;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onActionPressed;
+  final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
 
   Color _background() {
     switch (card.workflowState) {
@@ -68,6 +110,13 @@ class _WorkflowCardRenderer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final gigTitle = card.gigTitle.trim().isNotEmpty
+        ? card.gigTitle.trim()
+        : card.title.trim();
+    final primaryTitle = card.title.trim();
+    final shouldShowPrimaryTitle =
+        primaryTitle.isNotEmpty && primaryTitle != gigTitle;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -84,41 +133,48 @@ class _WorkflowCardRenderer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      card.title.isNotEmpty ? card.title : card.gigTitle,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      card.stateLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: card.requiresAttention
-                            ? AppColors.primary
-                            : AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                child: _GigTitle(
+                  title: gigTitle,
+                  onTap: onGigTitlePressed == null
+                      ? null
+                      : () => onGigTitlePressed!(card),
                 ),
               ),
               if (card.price.toInt() > 0)
-                Text(
-                  '${card.currency.trim().toUpperCase() == 'INR' ? '₹' : '${card.currency} '}${card.price.toInt()}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    color: AppColors.textPrimary,
+                Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.sm),
+                  child: Text(
+                    '${card.currency.trim().toUpperCase() == 'INR' ? '₹' : '${card.currency} '}${card.price.toInt()}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
             ],
+          ),
+          if (shouldShowPrimaryTitle) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              primaryTitle,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            card.stateLabel,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: card.requiresAttention
+                  ? AppColors.primary
+                  : AppColors.textSecondary,
+            ),
           ),
           if (card.body.trim().isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
@@ -131,7 +187,7 @@ class _WorkflowCardRenderer extends StatelessWidget {
               ),
             ),
           ],
-          if (card.actions.isNotEmpty && !card.isTerminal) ...[
+          if (showInlineActions) ...[
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 8,
@@ -149,6 +205,38 @@ class _WorkflowCardRenderer extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _GigTitle extends StatelessWidget {
+  const _GigTitle({required this.title, this.onTap});
+
+  final String title;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        color: onTap == null ? AppColors.textSecondary : AppColors.primary,
+        decoration: onTap == null ? null : TextDecoration.underline,
+        decorationColor: onTap == null ? null : AppColors.primary,
+      ),
+    );
+    if (onTap == null) return text;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: text,
       ),
     );
   }

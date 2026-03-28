@@ -34,6 +34,30 @@ class ChatStreamMessageEvent {
   });
 }
 
+class ChatStreamWorkflowProjectionEvent {
+  const ChatStreamWorkflowProjectionEvent({required this.projection});
+
+  final chatv1.ConversationWorkflowProjection projection;
+}
+
+enum ChatStreamReceiptKind { delivered, seen }
+
+class ChatStreamReceiptEvent {
+  const ChatStreamReceiptEvent({
+    required this.conversationId,
+    required this.messageId,
+    required this.userId,
+    required this.atMs,
+    required this.kind,
+  });
+
+  final String conversationId;
+  final String messageId;
+  final String userId;
+  final int atMs;
+  final ChatStreamReceiptKind kind;
+}
+
 /// Event emitted when a UserPresence proto event arrives on the chat stream.
 class ChatStreamPresenceEvent {
   /// User whose presence changed.
@@ -167,6 +191,8 @@ ChatMessage chatMessageFromProto(
         ? Map<String, String>.from(m.mediaMetadata)
         : null,
     readByMe: m.readBy.contains(currentUserId),
+    readByUserIds: List<String>.from(m.readBy),
+    deliveredByUserIds: List<String>.from(m.deliveredBy),
     smartCard: smartCard,
     workflowInstanceId: m.workflowInstanceId.isEmpty
         ? null
@@ -219,6 +245,11 @@ class ChatStreamConnection {
   final Stream<void>? onConnectivityRestored;
   final StreamController<ChatStreamMessageEvent> _eventController =
       StreamController<ChatStreamMessageEvent>.broadcast();
+  final StreamController<ChatStreamWorkflowProjectionEvent>
+  _workflowProjectionController =
+      StreamController<ChatStreamWorkflowProjectionEvent>.broadcast();
+  final StreamController<ChatStreamReceiptEvent> _receiptController =
+      StreamController<ChatStreamReceiptEvent>.broadcast();
   final StreamController<void> _reconnectedController =
       StreamController<void>.broadcast();
   final StreamController<ChatStreamPresenceEvent> _presenceController =
@@ -244,6 +275,11 @@ class ChatStreamConnection {
 
   /// Stream of incoming message events (for the chat screen to subscribe by conversation).
   Stream<ChatStreamMessageEvent> get events => _eventController.stream;
+
+  Stream<ChatStreamWorkflowProjectionEvent> get workflowProjectionEvents =>
+      _workflowProjectionController.stream;
+
+  Stream<ChatStreamReceiptEvent> get receiptEvents => _receiptController.stream;
 
   /// Stream of incoming presence events (consumed by [PresenceStoreNotifier]).
   Stream<ChatStreamPresenceEvent> get presenceEvents =>
@@ -332,6 +368,30 @@ class ChatStreamConnection {
     } catch (e) {
       if (kDebugMode) {
         debugPrint('ChatStream ping send error: $e');
+      }
+    }
+  }
+
+  void _ackMessageDelivered({
+    required String conversationId,
+    required String messageId,
+  }) {
+    if (!_active) return;
+    if (conversationId.trim().isEmpty || messageId.trim().isEmpty) return;
+    final controller = _requestController;
+    if (controller == null || controller.isClosed) return;
+    try {
+      controller.add(
+        chatv1.ChatEvent(
+          messageDeliveredAck: chatv1.MessageDeliveredAck(
+            conversationId: conversationId,
+            messageId: messageId,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('ChatStream delivery ack send error: $e');
       }
     }
   }
@@ -520,6 +580,58 @@ class ChatStreamConnection {
         return;
       }
 
+      if (event.hasWorkflowProjectionUpdated()) {
+        final projection = event.workflowProjectionUpdated.projection;
+        if (projection.conversationId.isEmpty) return;
+        _markInboundActivity();
+        if (!_workflowProjectionController.isClosed) {
+          _workflowProjectionController.add(
+            ChatStreamWorkflowProjectionEvent(projection: projection),
+          );
+        }
+        return;
+      }
+
+      if (event.hasMessageDelivered()) {
+        final delivered = event.messageDelivered;
+        if (delivered.conversationId.isEmpty || delivered.messageId.isEmpty) {
+          return;
+        }
+        _markInboundActivity();
+        if (!_receiptController.isClosed) {
+          _receiptController.add(
+            ChatStreamReceiptEvent(
+              conversationId: delivered.conversationId,
+              messageId: delivered.messageId,
+              userId: delivered.userId,
+              atMs: delivered.deliveredAt.toInt(),
+              kind: ChatStreamReceiptKind.delivered,
+            ),
+          );
+        }
+        return;
+      }
+
+      if (event.hasMessageRead()) {
+        final read = event.messageRead;
+        if (read.conversationId.isEmpty || read.messageId.isEmpty) {
+          return;
+        }
+        _markInboundActivity();
+        if (!_receiptController.isClosed) {
+          _receiptController.add(
+            ChatStreamReceiptEvent(
+              conversationId: read.conversationId,
+              messageId: read.messageId,
+              userId: read.userId,
+              atMs: read.readAt.toInt(),
+              kind: ChatStreamReceiptKind.seen,
+            ),
+          );
+        }
+        return;
+      }
+
       // ── Message sent / updated ────────────────────────────────────────────
       chatv1.Message? message;
       var isPayloadUpdate = false;
@@ -543,6 +655,13 @@ class ChatStreamConnection {
             isFromMe: isFromMe,
             isPayloadUpdate: isPayloadUpdate,
           ),
+        );
+      }
+
+      if (!isPayloadUpdate && !isFromMe && message.id.isNotEmpty) {
+        _ackMessageDelivered(
+          conversationId: conversationId,
+          messageId: message.id,
         );
       }
 
@@ -578,6 +697,8 @@ class ChatStreamConnection {
     _requestController = null;
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
     _eventController.close();
+    _workflowProjectionController.close();
+    _receiptController.close();
     _presenceController.close();
     _reconnectedController.close();
   }
