@@ -472,6 +472,9 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       final sharedState = ref.watch(
         chatSharedFeedTimelineNotifierProvider(args),
       );
+      final initialSharedAsync = ref.watch(
+        singleVideoForShareProvider(args.contentId),
+      );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
       final overrides = ref.watch(contentInteractionOverridesProvider);
 
@@ -479,23 +482,33 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       // Always anchor the experience on the requested shared video first.
       // While hydration is pending, keep a placeholder at index 0 instead of
       // returning loading forever (which can show a stuck spinner).
-      if (sharedState.sharedVideos.isEmpty) {
+      if (sharedState.sharedVideos.isNotEmpty) {
+        merged.addAll(
+          sharedState.sharedVideos.map(
+            (v) => v.mergeWith(overrides[v.contentId]),
+          ),
+        );
+      } else if (initialSharedAsync.hasValue && initialSharedAsync.value!.isNotEmpty) {
+        merged.addAll(
+          initialSharedAsync.value!.map(
+            (v) => v.mergeWith(overrides[v.contentId]),
+          ),
+        );
+      } else {
         merged.add(
           FeedContent(
             id: '',
             contentId: args.contentId,
           ).mergeWith(overrides[args.contentId]),
         );
-      } else {
-        merged.addAll(
-          sharedState.sharedVideos.map(
-            (v) => v.mergeWith(overrides[v.contentId]),
-          ),
-        );
       }
       if (feedAsync.hasValue) {
         for (final v in feedAsync.value!) {
-          final existingIndex = merged.indexWhere((e) => e.id == v.id);
+          final existingIndex = merged.indexWhere(
+            (e) =>
+                e.contentId == v.contentId ||
+                (e.id.isNotEmpty && e.id == v.id),
+          );
           if (existingIndex == -1) {
             merged.add(v); // feedAsync already has overrides merged
             continue;
