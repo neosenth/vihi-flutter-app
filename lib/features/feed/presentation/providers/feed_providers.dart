@@ -76,8 +76,17 @@ final feedSnapshotCacheProvider = Provider<FeedSnapshotCache>((ref) {
 /// Uses cache-first + background refresh (SWR).
 final singleVideoForShareProvider = StreamProvider.autoDispose
     .family<List<FeedContent>, String>((ref, contentId) async* {
+      final keepAliveLink = ref.keepAlive();
+      var disposed = false;
+      ref.onDispose(() {
+        disposed = true;
+      });
+
+      bool canUseRef() => !disposed && ref.mounted;
+
       if (contentId.isEmpty) {
         yield const [];
+        keepAliveLink.close();
         return;
       }
 
@@ -92,12 +101,14 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
       }
       final cache = ref.read(platformVideoSnapshotCacheProvider);
       final feedRepo = ref.read(feedRepositoryProvider);
+      final resolver = ref.read(feedPlaybackResolverProvider);
       final authState = ref.watch(authStateProvider).value;
       final viewerId = authState?.status == AuthStatus.authenticated
           ? authState?.user?.id.trim() ?? ''
           : '';
 
       bool isSessionCurrent() {
+        if (!canUseRef()) return false;
         if (ref.read(sessionTeardownInProgressProvider)) return false;
         if (ref.read(sessionTeardownEpochProvider) != sessionEpoch) {
           return false;
@@ -112,13 +123,13 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         contentId: contentId,
       );
       if (!isSessionCurrent()) {
+        keepAliveLink.close();
         return;
       }
       if (cached != null) {
         yield [cached.mergeWith(overrides[cached.contentId])];
       }
 
-      final resolver = ref.read(feedPlaybackResolverProvider);
       FeedContent fresh;
       try {
         final feedResult = await feedRepo.getFeedItem(contentId);
@@ -138,6 +149,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         }
       } catch (e) {
         if (!isSessionCurrent()) {
+          keepAliveLink.close();
           return;
         }
         if (cached != null) {
@@ -157,15 +169,18 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
             error: 'Failed to load content',
           ),
         ];
+        keepAliveLink.close();
         return;
       }
 
       // Keep stale value on transient refresh failure when we already have usable cache.
       if (cached != null && fresh.error != null && !fresh.hasPlayableUrl) {
         if (!isSessionCurrent()) {
+          keepAliveLink.close();
           return;
         }
         yield [cached.mergeWith(overrides[cached.contentId])];
+        keepAliveLink.close();
         return;
       }
 
@@ -173,6 +188,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
           fresh.hasPlayableUrl ||
           fresh.thumbnailUrl != null) {
         if (!isSessionCurrent()) {
+          keepAliveLink.close();
           return;
         }
         await cache.putSharedVideo(
@@ -182,9 +198,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         );
       }
       if (!isSessionCurrent()) {
+        keepAliveLink.close();
         return;
       }
       yield [fresh.mergeWith(overrides[fresh.contentId])];
+      keepAliveLink.close();
     });
 
 class ChatSharedFeedTimelineArgs {
@@ -250,6 +268,10 @@ class ChatSharedFeedTimelineNotifier
   final ChatSharedFeedTimelineArgs args;
   static const int _sharedPageSize = 20;
   bool _bootstrapped = false;
+  bool _disposed = false;
+  bool _disposeRegistered = false;
+
+  bool get _canUseRef => !_disposed && ref.mounted;
 
   ChatRepository get _chatRepo => ref.read(chatRepositoryProvider);
   FeedPlaybackResolver get _resolver => ref.read(feedPlaybackResolverProvider);
@@ -259,6 +281,12 @@ class ChatSharedFeedTimelineNotifier
 
   @override
   ChatSharedFeedTimelineState build() {
+    if (!_disposeRegistered) {
+      _disposeRegistered = true;
+      ref.onDispose(() {
+        _disposed = true;
+      });
+    }
     if (!_bootstrapped) {
       _bootstrapped = true;
       // Defer async bootstrap until after initial state is established.
@@ -296,6 +324,7 @@ class ChatSharedFeedTimelineNotifier
       final fallbackVideos = await ref.read(
         singleVideoForShareProvider(args.contentId).future,
       );
+      if (!_canUseRef) return;
       state = state.copyWith(
         sharedVideos: fallbackVideos,
         sharedPage: 1,
@@ -313,11 +342,13 @@ class ChatSharedFeedTimelineNotifier
       pageSize: _sharedPageSize,
       pivotContentId: args.contentId,
     );
+    if (!_canUseRef) return;
 
     if (!result.isSuccess || result.data == null) {
       final fallbackVideos = await ref.read(
         singleVideoForShareProvider(args.contentId).future,
       );
+      if (!_canUseRef) return;
       state = state.copyWith(
         sharedVideos: fallbackVideos,
         sharedPage: 1,
@@ -337,6 +368,7 @@ class ChatSharedFeedTimelineNotifier
       ensureFirst: args.contentId,
     );
     final resolved = await _resolveVideos(ids);
+    if (!_canUseRef) return;
     state = state.copyWith(
       sharedVideos: resolved,
       sharedPage: 1,
@@ -362,6 +394,7 @@ class ChatSharedFeedTimelineNotifier
       page: nextPage,
       pageSize: _sharedPageSize,
     );
+    if (!_canUseRef) return;
 
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(isLoadingMore: false, error: result.error);
@@ -375,6 +408,7 @@ class ChatSharedFeedTimelineNotifier
           .toList(growable: false),
     );
     final resolved = await _resolveVideos(ids);
+    if (!_canUseRef) return;
     final merged = VideoHydrationPolicy.appendWithDedupe(
       state.sharedVideos,
       resolved,
