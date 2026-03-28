@@ -166,11 +166,22 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, dynamic result) {
+        final router = GoRouter.of(context);
+        final config = router.routerDelegate.currentConfiguration;
+        final routerPath = _normalizePath(config.uri.path);
         debugPrint(
           '[Shell PopScope] onPopInvokedWithResult didPop=$didPop, '
-          'currentPath=${ShellPathHolder.currentPath}',
+          'currentPath=${ShellPathHolder.currentPath}, routerPath=$routerPath',
         );
         if (didPop) return;
+        if (routerPath.isNotEmpty &&
+            routerPath != '/' &&
+            !_shellRootPaths.contains(routerPath)) {
+          debugPrint(
+            '[Shell PopScope] non-shell route "$routerPath" is on top, skipping',
+          );
+          return;
+        }
         final path = _normalizePath(ShellPathHolder.currentPath ?? '');
         if (path.isEmpty || !_shellRootPaths.contains(path)) {
           debugPrint(

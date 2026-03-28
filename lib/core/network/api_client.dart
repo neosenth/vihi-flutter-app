@@ -20,11 +20,25 @@ void setGlobalLogoutCallback(Future<void> Function() callback) {
   _globalLogoutCallback = callback;
 }
 
+const Duration _http2PingInterval = Duration(seconds: 30);
+const Duration _http2PingTimeout = Duration(seconds: 15);
+const Duration _http2IdleConnectionTimeout = Duration(minutes: 15);
+
+HttpClient _createConfiguredHttpClient() {
+  return createHttpClient(
+    transport: Http2ClientTransport(
+      pingInterval: _http2PingInterval,
+      pingTimeout: _http2PingTimeout,
+      idleConnectionTimeout: _http2IdleConnectionTimeout,
+    ),
+  );
+}
+
 /// Provider for base transport without auth (used for token refresh)
 final baseTransportProvider = Provider<Transport>((ref) {
   final config = ref.watch(appConfigProvider);
 
-  final httpClient = createHttpClient();
+  final httpClient = _createConfiguredHttpClient();
 
   return protocol.Transport(
     baseUrl: config.apiBaseUrl,
@@ -57,7 +71,7 @@ final transportProvider = Provider<Transport>((ref) {
   final tokenRefreshService = ref.watch(tokenRefreshServiceProvider);
 
   // Create HTTP/2 client (required for bidirectional streaming e.g. MessageStream)
-  final httpClient = createHttpClient();
+  final httpClient = _createConfiguredHttpClient();
 
   // Create interceptors (order: retry wraps auth wraps cookie wraps logging)
   final interceptors = <Interceptor>[

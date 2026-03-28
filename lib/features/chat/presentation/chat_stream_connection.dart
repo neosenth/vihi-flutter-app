@@ -77,6 +77,13 @@ class ChatStreamPresenceEvent {
   });
 }
 
+bool _isExpectedPeerStreamClose(Object error) {
+  final message = error.toString().toLowerCase();
+  return (message.contains('stream was terminated by peer') &&
+          message.contains('errorcode: 0')) ||
+      message.contains('http/2 stream closed with error code no_error');
+}
+
 /// Converts a stream Message to a domain ChatMessage.
 String? _normalizeMediaUrl(String? url) {
   if (url == null || url.isEmpty) return url;
@@ -453,8 +460,9 @@ class ChatStreamConnection {
       _stableConnectionTimer = null;
       // Keep request stream open so the server stays in Receive() loop. Using
       // Stream.empty() would close the request immediately and cause server EOF.
-      _requestController = StreamController<chatv1.ChatEvent>.broadcast();
+      _requestController = StreamController<chatv1.ChatEvent>();
       try {
+        final done = Completer<void>();
         final responseStream = repo.openMessageStream(
           _requestController!.stream,
         );
@@ -462,8 +470,13 @@ class ChatStreamConnection {
           _handleEvent,
           onError: (Object e, StackTrace st) {
             if (kDebugMode) {
-              debugPrint('ChatStream error: $e');
+              if (_isExpectedPeerStreamClose(e)) {
+                debugPrint('ChatStream peer closed gracefully: $e');
+              } else {
+                debugPrint('ChatStream error: $e');
+              }
             }
+            if (!done.isCompleted) done.complete();
           },
           onDone: () {
             if (_active) {
@@ -471,8 +484,9 @@ class ChatStreamConnection {
                 debugPrint('ChatStream done, reconnecting in ${_backoffMs}ms');
               }
             }
+            if (!done.isCompleted) done.complete();
           },
-          cancelOnError: false,
+          cancelOnError: true,
         );
         // Consider connection stable after a delay; reset backoff so next disconnect doesn't use long delay.
         _stableConnectionTimer = Timer(
@@ -488,10 +502,14 @@ class ChatStreamConnection {
         _resetStaleInboundTimer();
         _startHeartbeatLoop();
         _sendHeartbeatPing();
-        await _subscription!.asFuture();
+        await done.future;
       } catch (e, st) {
         if (kDebugMode) {
-          debugPrint('ChatStream exception: $e $st');
+          if (_isExpectedPeerStreamClose(e)) {
+            debugPrint('ChatStream reconnect trigger: $e');
+          } else {
+            debugPrint('ChatStream exception: $e $st');
+          }
         }
       }
       _heartbeatTimer?.cancel();

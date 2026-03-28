@@ -330,7 +330,26 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
   final route = resolveNotificationRoute(data);
   if (route != null && route.isNotEmpty) {
-    router.go(route);
+    final currentLocation = router.routerDelegate.currentConfiguration.uri
+        .toString();
+    if (currentLocation == route) {
+      return;
+    }
+
+    final path = Uri.parse(route).path;
+    const shellRoots = {
+      AppRoutes.feed,
+      AppRoutes.search,
+      AppRoutes.notifications,
+      AppRoutes.profile,
+    };
+
+    if (shellRoots.contains(path)) {
+      router.go(route);
+      return;
+    }
+
+    unawaited(router.push(route));
   }
 }
 
