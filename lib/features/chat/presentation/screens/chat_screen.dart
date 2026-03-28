@@ -2076,62 +2076,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (confirmed != true) return;
     }
 
-    String reason = '';
-    var reopenGig = false;
-    switch (action.actionType) {
-      case gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN:
-        reopenGig = true;
-        reason =
-            await _promptWorkflowText(
-              title: 'Cancel and reopen gig',
-              hint: 'Add a short reason',
-              submitLabel: 'Continue',
-            ) ??
-            '';
-        if (!mounted) return;
-        if (reason.isEmpty) return;
-        break;
-      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG:
-        reason =
-            await _promptWorkflowText(
-              title: 'Cancel this gig',
-              hint: 'Add a short reason',
-              submitLabel: 'Continue',
-            ) ??
-            '';
-        if (!mounted) return;
-        if (reason.isEmpty) return;
-        break;
-      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_BACK_OUT:
-        reason =
-            await _promptWorkflowText(
-              title: 'Back out of this gig',
-              hint: 'Add a short reason',
-              submitLabel: 'Continue',
-            ) ??
-            '';
-        if (!mounted) return;
-        if (reason.isEmpty) return;
-        break;
-      case gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION:
-        reason =
-            await _promptWorkflowText(
-              title: 'Request cancellation',
-              hint: 'Tell us why you need to cancel',
-              submitLabel: 'Request',
-            ) ??
-            '';
-        if (!mounted) return;
-        if (reason.isEmpty) return;
-        break;
-      default:
-        break;
-    }
-
     final result = await ref
         .read(gigRepositoryProvider)
         .executeWorkflowAction(
@@ -2141,8 +2085,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           actionType: action.actionType,
           expectedVersion: expectedVersion,
           happyCode: happyCode ?? '',
-          reason: reason,
-          reopenGig: reopenGig,
+          reason: '',
+          reopenGig: false,
         );
     if (!mounted) return;
 
@@ -2188,24 +2132,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             : 'Gig started',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION =>
         'Completion requested',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE =>
-        'Happy code issued',
       gigv1
           .GigWorkflowActionType
           .GIG_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE =>
         'Happy code regenerated',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE =>
         'Happy code resent',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN =>
-        'Gig cancelled and reopened',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG =>
-        'Gig cancelled',
-      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_BACK_OUT =>
-        'You left the gig',
-      gigv1
-          .GigWorkflowActionType
-          .GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION =>
-        'Cancellation requested',
       _ => action.label.trim().isEmpty ? 'Workflow updated' : action.label,
     };
     AppSnackbar.show(context, message: successMessage);
@@ -2262,76 +2194,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return normalized.contains('workflow state changed') ||
         normalized.contains('invalid workflow transition') ||
         normalized.contains('not found');
-  }
-
-  Future<String?> _promptWorkflowText({
-    required String title,
-    required String hint,
-    required String submitLabel,
-  }) async {
-    final controller = TextEditingController();
-    final result = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-          left: 20,
-          right: 20,
-          top: 20,
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                minLines: 3,
-                maxLines: 5,
-                decoration: InputDecoration(
-                  hintText: hint,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(
-                        sheetContext,
-                      ).pop(controller.text.trim()),
-                      child: Text(submitLabel),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    controller.dispose();
-    return result;
   }
 
   void _showHappyCodeValue(String code) {

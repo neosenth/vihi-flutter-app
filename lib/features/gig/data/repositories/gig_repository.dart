@@ -308,7 +308,9 @@ class GigRepository {
       }
       if (gigType != null) request.gigType = _parseGigType(gigType);
       if (urgency != null) request.urgency = _parseUrgency(urgency);
-      if (estimatedPrice != null) request.estimatedPrice = Int64(estimatedPrice);
+      if (estimatedPrice != null) {
+        request.estimatedPrice = Int64(estimatedPrice);
+      }
       if (currency != null) request.currency = currency;
       if (locationLat != null) request.locationLat = locationLat;
       if (locationLng != null) request.locationLng = locationLng;
@@ -317,24 +319,10 @@ class GigRepository {
       if (deadline != null) request.deadline = Int64(deadline);
       if (gigStartBy != null) request.gigStartBy = Int64(gigStartBy);
       if (gigEndBy != null) request.gigEndBy = Int64(gigEndBy);
-      if (estimatedDuration != null) request.estimatedDuration = estimatedDuration;
+      if (estimatedDuration != null) {
+        request.estimatedDuration = estimatedDuration;
+      }
       final response = await _client.updateGig(request);
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.ListActiveGigsForConversationResponse>>
-  listActiveGigsForConversation(String conversationId) async {
-    try {
-      final response = await _client.listActiveGigsForConversation(
-        gigv1.ListActiveGigsForConversationRequest(
-          conversationId: conversationId,
-        ),
-      );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
       return GigResult.failure(e.message);
@@ -377,30 +365,6 @@ class GigRepository {
           gigId: gigId,
           expectedVersion: Int64(expectedVersion),
           summary: summary,
-        ),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.RequestGigCancellationResponse>>
-  requestGigCancellation({
-    required String workflowInstanceId,
-    required String gigId,
-    required int expectedVersion,
-    String reason = '',
-  }) async {
-    try {
-      final response = await _client.requestGigCancellation(
-        gigv1.RequestGigCancellationRequest(
-          workflowInstanceId: workflowInstanceId,
-          gigId: gigId,
-          expectedVersion: Int64(expectedVersion),
-          reason: reason,
         ),
       );
       return GigResult.success(response);
@@ -508,21 +472,6 @@ class GigRepository {
     }
   }
 
-  Future<GigResult<gigv1.IssueHappyCodeResponse>> issueHappyCode(
-    String gigId,
-  ) async {
-    try {
-      final response = await _client.issueHappyCode(
-        gigv1.IssueHappyCodeRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
   Future<GigResult<gigv1.GetHappyCodeForPosterResponse>> getHappyCodeForPoster(
     String gigId,
   ) async {
@@ -581,43 +530,6 @@ class GigRepository {
           happyCode: happyCode,
           summary: summary ?? '',
         ),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.CancelHiringResponse>> cancelHiring(
-    String gigId, {
-    String? reason,
-    bool reopenGig = true,
-  }) async {
-    try {
-      final response = await _client.cancelHiring(
-        gigv1.CancelHiringRequest(
-          gigId: gigId,
-          reason: reason ?? '',
-          reopenGig: reopenGig,
-        ),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.WorkerCancelAfterHireResponse>> workerCancelAfterHire(
-    String gigId, {
-    String? reason,
-  }) async {
-    try {
-      final response = await _client.workerCancelAfterHire(
-        gigv1.WorkerCancelAfterHireRequest(gigId: gigId, reason: reason ?? ''),
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {
