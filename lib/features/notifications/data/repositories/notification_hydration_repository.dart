@@ -1,5 +1,7 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/content/v1/content.connect.client.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.connect.client.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/user/v1/user.connect.client.dart';
@@ -26,6 +28,7 @@ class NotificationHydrationRepository {
 
   final Transport _transport;
 
+  ContentServiceClient get _contentClient => ContentServiceClient(_transport);
   GigServiceClient get _gigClient => GigServiceClient(_transport);
   UserServiceClient get _userClient => UserServiceClient(_transport);
 
@@ -66,6 +69,28 @@ class NotificationHydrationRepository {
         userv1.BatchGetNotificationActorViewsRequest(userIds: ids),
       );
       return NotificationHydrationResult.success(response.views);
+    } on ConnectException catch (e) {
+      return NotificationHydrationResult.failure(e.message);
+    } catch (e) {
+      return NotificationHydrationResult.failure(e.toString());
+    }
+  }
+
+  Future<NotificationHydrationResult<List<contentv1.NotificationContentView>>>
+  batchGetNotificationContentViews(Iterable<String> contentIds) async {
+    final ids = contentIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty) {
+      return NotificationHydrationResult.success(const []);
+    }
+    try {
+      final response = await _contentClient.batchGetNotificationContentViews(
+        contentv1.BatchGetNotificationContentViewsRequest(contentIds: ids),
+      );
+      return NotificationHydrationResult.success(response.items);
     } on ConnectException catch (e) {
       return NotificationHydrationResult.failure(e.message);
     } catch (e) {

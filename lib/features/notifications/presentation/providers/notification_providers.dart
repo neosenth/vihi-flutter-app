@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
@@ -24,6 +25,7 @@ class NotificationsState {
     this.alerts = const [],
     this.quoteViews = const {},
     this.actorViews = const {},
+    this.contentViews = const {},
     this.nextCursor = '',
     this.hasMore = true,
     this.isLoading = false,
@@ -37,6 +39,7 @@ class NotificationsState {
   final List<notification.NotificationThread> alerts;
   final Map<String, gigv1.QuoteNotificationView> quoteViews;
   final Map<String, userv1.NotificationActorView> actorViews;
+  final Map<String, contentv1.NotificationContentView> contentViews;
   final String nextCursor;
   final bool hasMore;
   final bool isLoading;
@@ -50,6 +53,7 @@ class NotificationsState {
     List<notification.NotificationThread>? alerts,
     Map<String, gigv1.QuoteNotificationView>? quoteViews,
     Map<String, userv1.NotificationActorView>? actorViews,
+    Map<String, contentv1.NotificationContentView>? contentViews,
     String? nextCursor,
     bool? hasMore,
     bool? isLoading,
@@ -64,6 +68,7 @@ class NotificationsState {
       alerts: alerts ?? this.alerts,
       quoteViews: quoteViews ?? this.quoteViews,
       actorViews: actorViews ?? this.actorViews,
+      contentViews: contentViews ?? this.contentViews,
       nextCursor: nextCursor ?? this.nextCursor,
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
@@ -268,6 +273,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       alerts: const [],
       quoteViews: const {},
       actorViews: const {},
+      contentViews: const {},
       nextCursor: '',
       hasMore: true,
       isLoading: _currentUserId.isNotEmpty,
@@ -693,17 +699,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         return;
       case notification.NotificationStreamEvent_Payload.deleteThread:
         final id = event.deleteThread.notificationId.trim();
-        final aggregateKey = event.deleteThread.aggregateKey.trim();
-        if (id.isEmpty && aggregateKey.isEmpty) return;
-        final deleteVersion = event.deleteThread.threadVersion;
+        if (id.isEmpty) return;
         final remaining = state.alerts
-            .where(
-              (n) =>
-                  !((n.id == id ||
-                          (aggregateKey.isNotEmpty &&
-                              n.aggregateKey == aggregateKey)) &&
-                      deleteVersion >= n.threadVersion),
-            )
+            .where((n) => n.id != id)
             .toList(growable: false);
         state = state.copyWith(
           alerts: remaining,
@@ -714,6 +712,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           actorViews: _prunedActorViewsForAlerts(
             remaining,
             current: state.actorViews,
+          ),
+          contentViews: _prunedContentViewsForAlerts(
+            remaining,
+            current: state.contentViews,
           ),
         );
         return;
@@ -742,9 +744,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final current = List<notification.NotificationThread>.from(state.alerts);
     final existingIndex = current.indexWhere((n) => n.id == id);
     if (existingIndex >= 0) {
-      if (thread.threadVersion < current[existingIndex].threadVersion) {
-        return;
-      }
       current[existingIndex] = thread;
     } else {
       current.insert(0, thread);
@@ -754,6 +753,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       alerts: sorted,
       quoteViews: _prunedQuoteViewsForAlerts(sorted, current: state.quoteViews),
       actorViews: _prunedActorViewsForAlerts(sorted, current: state.actorViews),
+      contentViews: _prunedContentViewsForAlerts(
+        sorted,
+        current: state.contentViews,
+      ),
     );
   }
 
@@ -782,6 +785,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return state.actorViews[trimmed];
   }
 
+  contentv1.NotificationContentView? getContentView(String contentId) {
+    final trimmed = contentId.trim();
+    if (trimmed.isEmpty) return null;
+    return state.contentViews[trimmed];
+  }
+
   Future<void> refreshQuoteHydration(Iterable<String> quoteIds) async {
     await _hydrateQuoteIds(
       quoteIds,
@@ -794,6 +803,15 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   Future<void> refreshActorHydration(Iterable<String> actorIds) async {
     await _hydrateActorIds(
       actorIds,
+      userId: _currentUserId,
+      generation: _sessionGeneration,
+      pruneToCurrentState: true,
+    );
+  }
+
+  Future<void> refreshContentHydration(Iterable<String> contentIds) async {
+    await _hydrateContentIds(
+      contentIds,
       userId: _currentUserId,
       generation: _sessionGeneration,
       pruneToCurrentState: true,
@@ -873,8 +891,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (byUpdated != 0) return byUpdated;
       final byCreated = b.createdAt.compareTo(a.createdAt);
       if (byCreated != 0) return byCreated;
-      final byVersion = b.threadVersion.compareTo(a.threadVersion);
-      if (byVersion != 0) return byVersion;
       return b.id.compareTo(a.id);
     });
     return sorted;
@@ -896,6 +912,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       ),
       _hydrateActorIds(
         threads.map(_actorIdForThread),
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: pruneToCurrentState,
+      ),
+      _hydrateContentIds(
+        threads.map(_contentIdForThread),
         userId: userId,
         generation: generation,
         pruneToCurrentState: pruneToCurrentState,
@@ -999,6 +1021,54 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     );
   }
 
+  Future<void> _hydrateContentIds(
+    Iterable<String> contentIds, {
+    required String userId,
+    required int generation,
+    required bool pruneToCurrentState,
+  }) async {
+    final ids = contentIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty ||
+        !_isSessionActive(userId: userId, generation: generation)) {
+      if (pruneToCurrentState) {
+        state = state.copyWith(
+          contentViews: _prunedContentViewsForAlerts(
+            state.alerts,
+            current: state.contentViews,
+          ),
+        );
+      }
+      return;
+    }
+
+    final result = await _hydrationRepo.batchGetNotificationContentViews(ids);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    if (!result.isSuccess || result.data == null) {
+      if (kDebugMode) {
+        debugPrint('[Notifications] content hydration failed: ${result.error}');
+      }
+      return;
+    }
+
+    final nextViews = Map<String, contentv1.NotificationContentView>.from(
+      state.contentViews,
+    );
+    for (final view in result.data!) {
+      final contentId = view.contentId.trim();
+      if (contentId.isEmpty) continue;
+      nextViews[contentId] = view;
+    }
+    state = state.copyWith(
+      contentViews: pruneToCurrentState
+          ? _prunedContentViewsForAlerts(state.alerts, current: nextViews)
+          : nextViews,
+    );
+  }
+
   static bool _isQuoteThread(notification.NotificationThread thread) {
     return thread.kind ==
             notification
@@ -1032,6 +1102,18 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return thread.metadata['actor_user_id']?.trim() ?? '';
   }
 
+  static String _contentIdForThread(notification.NotificationThread thread) {
+    final contentId = thread.contentId.trim();
+    if (contentId.isNotEmpty) return contentId;
+    final metadataId = thread.metadata['content_id']?.trim() ?? '';
+    if (metadataId.isNotEmpty) return metadataId;
+    if (thread.target.type ==
+        notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_VIDEO) {
+      return thread.target.id.trim();
+    }
+    return '';
+  }
+
   static Map<String, gigv1.QuoteNotificationView> _prunedQuoteViewsForAlerts(
     Iterable<notification.NotificationThread> alerts, {
     required Map<String, gigv1.QuoteNotificationView> current,
@@ -1057,6 +1139,21 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         .toSet();
     if (activeIds.isEmpty) return const {};
     return Map<String, userv1.NotificationActorView>.fromEntries(
+      current.entries.where((entry) => activeIds.contains(entry.key)),
+    );
+  }
+
+  static Map<String, contentv1.NotificationContentView>
+  _prunedContentViewsForAlerts(
+    Iterable<notification.NotificationThread> alerts, {
+    required Map<String, contentv1.NotificationContentView> current,
+  }) {
+    final activeIds = alerts
+        .map(_contentIdForThread)
+        .where((id) => id.isNotEmpty)
+        .toSet();
+    if (activeIds.isEmpty) return const {};
+    return Map<String, contentv1.NotificationContentView>.fromEntries(
       current.entries.where((entry) => activeIds.contains(entry.key)),
     );
   }

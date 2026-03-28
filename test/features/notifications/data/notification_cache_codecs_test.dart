@@ -7,7 +7,7 @@ void main() {
   test('alert cache codec round-trip keeps core fields', () {
     final original = notification.NotificationThread(
       id: 'alert-1',
-      aggregateKey: 'alert-1',
+      sourceEventId: 'event-1',
       kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
       state: notification.NotificationState.NOTIFICATION_STATE_INFO,
       title: 'Title',
@@ -25,7 +25,6 @@ void main() {
       ),
       createdAt: Int64(1700000000),
       updatedAt: Int64(1700000001),
-      threadVersion: Int64(2),
     );
 
     final decoded = decodeNotificationFromCache(
@@ -33,6 +32,7 @@ void main() {
     );
 
     expect(decoded.id, original.id);
+    expect(decoded.sourceEventId, original.sourceEventId);
     expect(decoded.title, original.title);
     expect(decoded.kind, original.kind);
     expect(decoded.metadata['video_id'], 'v-1');

@@ -11,6 +11,7 @@ import 'package:vihi/features/notifications/presentation/providers/notification_
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vihi/features/profile/presentation/providers/followers_following_provider.dart';
 import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart';
@@ -107,14 +108,13 @@ notification.NotificationThread _thread({
   String gigId = '',
   String quoteId = '',
   String videoId = '',
-  String aggregateKey = '',
   Map<String, String> metadata = const {},
   notification.NotificationAction? primaryAction,
   notification.NotificationAction? secondaryAction,
 }) {
   return notification.NotificationThread(
     id: id,
-    aggregateKey: aggregateKey.isEmpty ? id : aggregateKey,
+    sourceEventId: 'event-$id',
     kind: kind,
     state: state,
     title: title,
@@ -135,7 +135,16 @@ notification.NotificationThread _thread({
     isRead: false,
     createdAt: Int64(1730000000),
     updatedAt: Int64(1730000001),
-    threadVersion: Int64(1),
+  );
+}
+
+contentv1.NotificationContentView _contentView({
+  required String contentId,
+  required String thumbnailUrl,
+}) {
+  return contentv1.NotificationContentView(
+    contentId: contentId,
+    thumbnailUrl: thumbnailUrl,
   );
 }
 
@@ -646,6 +655,13 @@ void main() {
           isFollowing: false,
         ),
       },
+      contentViews: {
+        'video-123': _contentView(
+          contentId: 'video-123',
+          thumbnailUrl:
+              'https://media.dev.vihi.neosenth.com/videos/test/hydrated-thumb.jpg',
+        ),
+      },
       unreadCount: 0,
       isLoading: false,
       hasMore: false,
@@ -687,6 +703,13 @@ void main() {
           userId: 'actor-77',
           displayName: 'Neha Kapoor',
           isFollowing: false,
+        ),
+      },
+      contentViews: {
+        'video-777': _contentView(
+          contentId: 'video-777',
+          thumbnailUrl:
+              'https://media.dev.vihi.neosenth.com/videos/test/reply-thumb.jpg',
         ),
       },
       unreadCount: 0,

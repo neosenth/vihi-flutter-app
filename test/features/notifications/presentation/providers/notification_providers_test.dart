@@ -56,7 +56,6 @@ void main() {
             isRead: false,
             createdAt: Int64(1730000000),
             updatedAt: Int64(1730000001),
-            threadVersion: Int64(1),
           ),
         ],
         unreadCount: 1,
@@ -78,5 +77,43 @@ void main() {
     expect(notifier.markAllCalls, 1);
     expect(state.unreadCount, 0);
     expect(state.alerts.every((thread) => thread.isRead), isTrue);
+  });
+
+  test('replaceThreadLocally keeps distinct immutable notifications by id', () {
+    final initialState = NotificationsState(
+      alerts: [
+        notification.NotificationThread(
+          id: 'comment-1',
+          sourceEventId: 'event-comment-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          createdAt: Int64(1730000000),
+          updatedAt: Int64(1730000001),
+        ),
+      ],
+      isLoading: false,
+      hasMore: false,
+    );
+    final notifier = _TestNotificationsNotifier(initialState);
+    final container = ProviderContainer(
+      overrides: [notificationsNotifierProvider.overrideWith(() => notifier)],
+    );
+    addTearDown(container.dispose);
+
+    container.read(notificationsNotifierProvider.notifier).replaceThreadLocally(
+      notification.NotificationThread(
+        id: 'like-1',
+        sourceEventId: 'event-like-1',
+        kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+        createdAt: Int64(1730000002),
+        updatedAt: Int64(1730000002),
+      ),
+    );
+
+    expect(
+      container.read(notificationsNotifierProvider).alerts.map((item) => item.id),
+      ['like-1', 'comment-1'],
+    );
   });
 }

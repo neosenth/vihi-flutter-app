@@ -11,6 +11,7 @@ import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/profile/presentation/providers/user_gig_done_videos_list_provider.dart';
 import 'package:vihi/features/profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
@@ -551,8 +552,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) {
     final mediaToken = ref.watch(mediaTokenProvider);
     final quoteView = _quoteViewFor(state, item);
+    final contentView = _contentViewFor(state, item, quoteView: quoteView);
     final rawThumb = quoteView?.mediaUrl.trim().isNotEmpty == true
         ? quoteView!.mediaUrl.trim()
+        : contentView?.thumbnailUrl.trim().isNotEmpty == true
+        ? contentView!.thumbnailUrl.trim()
         : _metadataValue(item, 'thumbnail_url').isNotEmpty
         ? _metadataValue(item, 'thumbnail_url')
         : _metadataValue(item, 'video_thumbnail').isNotEmpty
@@ -1598,6 +1602,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return state.quoteViews[quoteId];
   }
 
+  contentv1.NotificationContentView? _contentViewFor(
+    NotificationsState state,
+    notification.NotificationThread item, {
+    gigv1.QuoteNotificationView? quoteView,
+  }) {
+    final contentId = _contentIdFor(item, quoteView: quoteView);
+    if (contentId.isEmpty) return null;
+    return state.contentViews[contentId];
+  }
+
   userv1.NotificationActorView? _actorViewFor(
     NotificationsState state,
     notification.NotificationThread item,
@@ -1753,7 +1767,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (hydratedContentId.isNotEmpty) return hydratedContentId;
     final contentId = item.contentId.trim();
     if (contentId.isNotEmpty) return contentId;
-    return _metadataValue(item, 'content_id');
+    final metadataContentId = _metadataValue(item, 'content_id');
+    if (metadataContentId.isNotEmpty) return metadataContentId;
+    if (item.target.type ==
+        notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_VIDEO) {
+      return item.target.id.trim();
+    }
+    return '';
   }
 
   String _labelForQuoteAction(
