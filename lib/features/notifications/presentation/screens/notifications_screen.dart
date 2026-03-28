@@ -11,7 +11,9 @@ import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/profile/presentation/providers/user_gig_done_videos_list_provider.dart';
 import 'package:vihi/features/profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
+import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -45,7 +47,6 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   late final ScrollController _scrollController;
   final Set<String> _actionInFlight = <String>{};
-  final Set<String> _preloadedVideoIds = <String>{};
   bool _markSeenQueued = false;
 
   @override
@@ -74,13 +75,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final notifier = ref.read(notificationsNotifierProvider.notifier);
     final currentKeys = state.alerts.map(_actionKeyFor).toSet();
     _actionInFlight.removeWhere((key) => !currentKeys.contains(key));
-    final currentVideoIds = state.alerts
-        .map(_contentIdFor)
-        .where((contentId) => contentId.isNotEmpty)
-        .toSet();
-    _preloadedVideoIds.removeWhere(
-      (videoId) => !currentVideoIds.contains(videoId),
-    );
     if (!_markSeenQueued && !state.isLoading && state.unreadCount > 0) {
       _markSeenQueued = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -182,13 +176,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final item = state.alerts[index];
-        final contentId = _contentIdFor(item);
-        if (contentId.isNotEmpty) {
-          _preloadedVideoIds.add(contentId);
-        }
         return KeyedSubtree(
           key: ValueKey(item.id),
-          child: _buildCard(context, item),
+          child: _buildCard(context, state, item),
         );
       },
     );
@@ -196,6 +186,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _buildCard(
     BuildContext context,
+    NotificationsState state,
     notification.NotificationThread item,
   ) {
     final type = item.kind;
@@ -205,32 +196,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
         type ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED ||
         type ==
             notification
                 .NotificationKind
-                .NOTIFICATION_KIND_GIG_QUOTA_REFUNDED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING ||
-        type ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG) {
-      return _buildQuoteCard(context, item);
+                .NOTIFICATION_KIND_GIG_QUOTA_REFUNDED) {
+      return _buildQuoteCard(context, state, item);
     }
     if (type ==
         notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
-      return _buildFollowerCard(context, item);
+      return _buildFollowerCard(context, state, item);
     }
-    return _buildGenericCard(context, item);
+    return _buildGenericCard(context, state, item);
   }
 
   Widget _buildFollowerCard(
     BuildContext context,
+    NotificationsState state,
     notification.NotificationThread item,
   ) {
     final title = _titleFor(context, item);
-    final fullActor = _actorName(item);
+    final fullActor = _actorName(state, item);
     final actor = fullActor.split(' ').first;
     final subtitleText = actor.isEmpty
         ? context.l10n.alertSubtitleNewFollowerNoActor
@@ -256,7 +241,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _avatar(item, radius: 30),
+            _avatar(state, item, radius: 30),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -308,10 +293,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               ),
             ),
             const SizedBox(width: 16),
-            if (item.hasPrimaryAction() && _isActionEnabled(item.primaryAction))
+            if (_shouldShowFollowAction(state, item))
               Row(
                 mainAxisSize: MainAxisSize.min,
-                children: _buildActionWidgets(context, item),
+                children: _buildFollowerActionWidgets(context, state, item),
               ),
           ],
         ),
@@ -321,22 +306,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _buildQuoteCard(
     BuildContext context,
+    NotificationsState state,
     notification.NotificationThread item,
   ) {
-    final amount = _metadataValue(item, 'amount');
+    final quoteView = _quoteViewFor(state, item);
+    final amount = quoteView != null
+        ? quoteView.price.toInt().toString()
+        : _metadataValue(item, 'amount');
     final rupeeAmount = amount.isNotEmpty ? '₹$amount' : '₹0';
     final isBestMatch = _metadataValue(item, 'best_match') == 'true';
-    final isAccepted =
-        item.state ==
-        notification.NotificationState.NOTIFICATION_STATE_ACCEPTED;
-    final isRejected =
-        item.state ==
-            notification.NotificationState.NOTIFICATION_STATE_REJECTED ||
-        item.state ==
-            notification.NotificationState.NOTIFICATION_STATE_CANCELLED ||
-        item.state ==
-            notification.NotificationState.NOTIFICATION_STATE_FAILED ||
-        item.state == notification.NotificationState.NOTIFICATION_STATE_EXPIRED;
     final quoteTitleStyle = AppTypography.h4.copyWith(
       fontSize: _scaled(context, 18),
       fontWeight: FontWeight.w700,
@@ -378,7 +356,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             GestureDetector(
               onTap: () => _openProfileFromAlert(item),
-              child: _avatar(item, radius: 30),
+              child: _avatar(state, item, radius: 30),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
@@ -389,7 +367,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          context.l10n.alertTitleQuoteAlert,
+                          _quoteTitleFor(context, item, quoteView),
                           style: quoteTitleStyle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -423,7 +401,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _subtitleFor(context, item),
+                    _quoteBodyFor(context, state, item),
                     style: quoteBodyStyle,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
@@ -431,12 +409,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   const SizedBox(height: 2),
                   Text(_timeAgo(item.createdAt.toInt()), style: quoteTimeStyle),
                   const SizedBox(height: AppSpacing.sm),
-                  _buildQuoteActions(
-                    context,
-                    item,
-                    isAccepted: isAccepted,
-                    isRejected: isRejected,
-                  ),
+                  _buildQuoteActions(context, state, item),
                 ],
               ),
             ),
@@ -453,7 +426,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     child: _pricePill(rupeeAmount),
                   ),
                   const SizedBox(height: 8),
-                  _thumbnail(item),
+                  _thumbnail(state, item),
                 ],
               ),
             ),
@@ -465,10 +438,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _buildGenericCard(
     BuildContext context,
+    NotificationsState state,
     notification.NotificationThread item,
   ) {
     final title = _titleFor(context, item);
-    final subtitle = _subtitleFor(context, item);
+    final subtitle = _subtitleFor(context, state, item);
     final actionWidgets = _buildActionWidgets(context, item);
     return InkWell(
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
@@ -483,7 +457,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _avatar(item, radius: _scaled(context, 22)),
+            _avatar(state, item, radius: _scaled(context, 22)),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Column(
@@ -524,7 +498,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ],
               ),
             ),
-            _thumbnail(item),
+            _thumbnail(state, item),
           ],
         ),
       ),
@@ -532,11 +506,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _avatar(
+    NotificationsState state,
     notification.NotificationThread item, {
     required double radius,
   }) {
     final mediaToken = ref.watch(mediaTokenProvider);
-    final rawAvatarUrl = item.actor.avatarUrl.trim().isNotEmpty
+    final actorView = _actorViewFor(state, item);
+    final rawAvatarUrl = actorView?.avatarUrl.trim().isNotEmpty == true
+        ? actorView!.avatarUrl.trim()
+        : item.actor.avatarUrl.trim().isNotEmpty
         ? item.actor.avatarUrl.trim()
         : _metadataValue(item, 'actor_avatar_url');
     final sanitizedAvatarUrl = SafeUrl.sanitizeNetworkUrl(rawAvatarUrl);
@@ -557,9 +535,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _thumbnail(notification.NotificationThread item) {
+  Widget _thumbnail(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
     final mediaToken = ref.watch(mediaTokenProvider);
-    final rawThumb = _metadataValue(item, 'thumbnail_url').isNotEmpty
+    final quoteView = _quoteViewFor(state, item);
+    final rawThumb = quoteView?.mediaUrl.trim().isNotEmpty == true
+        ? quoteView!.mediaUrl.trim()
+        : _metadataValue(item, 'thumbnail_url').isNotEmpty
         ? _metadataValue(item, 'thumbnail_url')
         : _metadataValue(item, 'video_thumbnail').isNotEmpty
         ? _metadataValue(item, 'video_thumbnail')
@@ -568,8 +552,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final thumb = sanitizedThumb == null
         ? null
         : _resolveAlertMediaUrl(sanitizedThumb, mediaToken);
+    final hasOpenTarget =
+        _contentIdFor(item, quoteView: quoteView).isNotEmpty ||
+        item.gigId.trim().isNotEmpty;
     if (thumb == null) {
-      return ClipRRect(
+      final placeholder = ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
         child: Container(
           width: 58,
@@ -583,9 +570,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
       );
+      if (!hasOpenTarget) {
+        return placeholder;
+      }
+      return GestureDetector(
+        onTap: () => _openThumbnailTarget(item, quoteView: quoteView),
+        child: placeholder,
+      );
     }
     return GestureDetector(
-      onTap: () => _openVideoFromAlert(item),
+      onTap: () => _openThumbnailTarget(item, quoteView: quoteView),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
         child: SizedBox(
@@ -677,39 +671,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _fixedSizeActionButton({
-    required BuildContext context,
-    required String label,
-    required Color color,
-    Color textColor = Colors.white,
-    required VoidCallback onTap,
-    double width = 100,
-    double height = 32,
-  }) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Material(
-        color: color,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              label,
-              style: AppTypography.buttonMedium.copyWith(
-                color: textColor,
-                fontWeight: FontWeight.w700,
-                fontSize: _scaled(context, 14),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _handleAlertTap(notification.NotificationThread item) async {
     await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
@@ -750,7 +711,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _followActorFromAlert(
     notification.NotificationThread item,
   ) async {
-    final actorId = item.actor.userId.trim();
+    final actorId = _actorIdFor(item);
     if (actorId.isEmpty) return;
     final repo = ref.read(profileRepositoryProvider);
     final result = await repo.followUser(actorId);
@@ -774,11 +735,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ref.invalidate(followersProvider(actorId));
       await ref
           .read(notificationsNotifierProvider.notifier)
-          .waitForThreadConvergence(
-            notificationId: item.id,
-            timeout: const Duration(seconds: 5),
-            isConverged: _isFollowBackThreadConverged,
-          );
+          .refreshActorHydration([actorId]);
     } else {
       ScaffoldMessenger.of(
         context,
@@ -845,7 +802,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     await showDialog<void>(
       context: context,
       builder: (_) => RatingDialog(
-        engineerName: _actorName(item),
+        engineerName: _actorName(ref.read(notificationsNotifierProvider), item),
         onSubmit: (rating, review, attachments) async {
           await _submitAlertGigRating(
             item: item,
@@ -1006,7 +963,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Future<void> _openGigFromAlert(notification.NotificationThread item) async {
-    final gigId = item.gigId.trim().isNotEmpty
+    final quoteView = _quoteViewFor(
+      ref.read(notificationsNotifierProvider),
+      item,
+    );
+    final gigId = quoteView?.gigId.trim().isNotEmpty == true
+        ? quoteView!.gigId.trim()
+        : item.gigId.trim().isNotEmpty
         ? item.gigId.trim()
         : item.target.id.trim();
     if (gigId.isEmpty) return;
@@ -1014,9 +977,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Future<void> _openVideoFromAlert(notification.NotificationThread item) async {
-    final contentId = item.contentId.trim().isNotEmpty
-        ? item.contentId.trim()
-        : item.target.id.trim();
+    final contentId = _contentIdFor(
+      item,
+      quoteView: _quoteViewFor(ref.read(notificationsNotifierProvider), item),
+    );
     if (contentId.isEmpty) return;
     await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
@@ -1028,13 +992,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) async {
     final userId = item.target.id.trim().isNotEmpty
         ? item.target.id.trim()
-        : item.actor.userId.trim();
+        : _actorIdFor(item);
     if (userId.isEmpty) return;
     context.push(AppRoutes.viewProfileWithUser(userId));
   }
 
   Future<void> _openChatFromAlert(notification.NotificationThread item) async {
-    final conversationId = item.conversationId.trim().isNotEmpty
+    final quoteView = _quoteViewFor(
+      ref.read(notificationsNotifierProvider),
+      item,
+    );
+    final conversationId = quoteView?.conversationId.trim().isNotEmpty == true
+        ? quoteView!.conversationId.trim()
+        : item.conversationId.trim().isNotEmpty
         ? item.conversationId.trim()
         : item.target.type ==
               notification
@@ -1054,8 +1024,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         extra: ChatRouteArgs(
           conversationId: conversationId.isNotEmpty ? conversationId : null,
           otherUserId: otherUserId.isNotEmpty ? otherUserId : null,
-          hintDisplayName: _actorName(item),
-          hintAvatarUrl: item.actor.avatarUrl.trim().isNotEmpty
+          hintDisplayName: _actorName(
+            ref.read(notificationsNotifierProvider),
+            item,
+          ),
+          hintAvatarUrl:
+              (_actorViewFor(
+                    ref.read(notificationsNotifierProvider),
+                    item,
+                  )?.avatarUrl.trim().isNotEmpty ==
+                  true)
+              ? _actorViewFor(
+                  ref.read(notificationsNotifierProvider),
+                  item,
+                )!.avatarUrl.trim()
+              : item.actor.avatarUrl.trim().isNotEmpty
               ? item.actor.avatarUrl.trim()
               : null,
         ),
@@ -1121,20 +1104,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _buildQuoteActions(
     BuildContext context,
-    notification.NotificationThread item, {
-    required bool isAccepted,
-    required bool isRejected,
-  }) {
-    final actionButtons = _buildActionWidgets(context, item);
-    if (isAccepted && actionButtons.isEmpty && item.conversationId.isNotEmpty) {
-      return _fixedSizeActionButton(
-        context: context,
-        label: context.l10n.alertActionChat,
-        color: const Color(0xFFF16D34),
-        onTap: () => _openChatFromAlert(item),
-      );
-    }
-    if (isRejected) {
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final quoteView = _quoteViewFor(state, item);
+    final actionButtons = _buildQuoteActionWidgets(context, state, item);
+    if (quoteView?.state ==
+        gigv1
+            .QuoteNotificationViewState
+            .QUOTE_NOTIFICATION_VIEW_STATE_REJECTED) {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1147,10 +1125,93 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ],
       );
     }
+    if (quoteView?.state ==
+            gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_WITHDRAWN &&
+        actionButtons.isEmpty) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Iconsax.close_circle_copy, color: Color(0xFF6C757D)),
+          const SizedBox(width: 6),
+          Text(
+            'Withdrawn',
+            style: AppTypography.labelMedium.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      );
+    }
     if (actionButtons.isEmpty) {
       return const SizedBox.shrink();
     }
     return Row(mainAxisSize: MainAxisSize.min, children: actionButtons);
+  }
+
+  List<Widget> _buildQuoteActionWidgets(
+    BuildContext context,
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final quoteView = _quoteViewFor(state, item);
+    if (quoteView == null || quoteView.actions.isEmpty) {
+      return const <Widget>[];
+    }
+    final widgets = <Widget>[];
+    final actionKey = _actionKeyFor(item);
+    final isBusy = _actionInFlight.contains(actionKey);
+    for (final action in quoteView.actions) {
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
+      final colors = _quoteActionColors(action.style);
+      widgets.add(
+        _actionButton(
+          label: _labelForQuoteAction(context, action),
+          color: colors.background,
+          textColor: colors.text,
+          onTap: isBusy ? () {} : () => _handleQuoteActionTap(item, action),
+        ),
+      );
+    }
+    if (isBusy) {
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
+      widgets.add(
+        const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    return widgets;
+  }
+
+  List<Widget> _buildFollowerActionWidgets(
+    BuildContext context,
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final actorView = _actorViewFor(state, item);
+    if (actorView == null) {
+      return _buildActionWidgets(context, item);
+    }
+    return [
+      _actionButton(
+        label: actorView.isFollowing
+            ? context.l10n.alertActionMessage
+            : context.l10n.alertActionFollowBack,
+        color: const Color(0xFFF16D34),
+        onTap: () async {
+          if (actorView.isFollowing) {
+            await _openChatFromAlert(item);
+            return;
+          }
+          await _followActorFromAlert(item);
+        },
+      ),
+    ];
   }
 
   String _labelForAction(
@@ -1293,13 +1354,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       _actionInFlight.add(actionKey);
     });
     final gigRepo = ref.read(gigRepositoryProvider);
-    String conversationId = item.conversationId.trim();
     final result = accept
-        ? await gigRepo.acceptQuote(quoteId: quoteId).then((value) {
-            conversationId =
-                value.data?.conversationId.trim() ?? conversationId;
-            return value;
-          })
+        ? await gigRepo.acceptQuote(quoteId: quoteId)
         : await gigRepo.rejectQuote(quoteId: quoteId);
     if (!mounted) return;
     setState(() {
@@ -1318,88 +1374,48 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
     ref.invalidate(myQuotesProvider);
     ref.invalidate(quoteQuotaProvider);
-    final convergence = await ref
+    await ref
         .read(notificationsNotifierProvider.notifier)
-        .waitForThreadConvergence(
-          notificationId: item.id,
-          timeout: const Duration(seconds: 6),
-          isConverged: (thread) => _isQuoteDecisionThreadConverged(
-            thread,
-            accept: accept,
-            expectedConversationId: conversationId,
-          ),
-        );
+        .refreshQuoteHydration([_quoteIdFor(item)]);
     if (!mounted) return;
     final settledMessage = accept ? 'Quote accepted' : 'Quote denied';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          convergence.converged
-              ? settledMessage
-              : '$settledMessage. Updates may take a moment to appear.',
-        ),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(settledMessage)));
   }
 
-  bool _isQuoteDecisionThreadConverged(
-    notification.NotificationThread thread, {
-    required bool accept,
-    required String expectedConversationId,
-  }) {
-    if (!accept) {
-      return thread.state ==
-              notification.NotificationState.NOTIFICATION_STATE_REJECTED &&
-          thread.primaryAction.actionType !=
-              notification
-                  .NotificationActionType
-                  .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE &&
-          thread.primaryAction.actionType !=
-              notification
-                  .NotificationActionType
-                  .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE &&
-          thread.secondaryAction.actionType !=
-              notification
-                  .NotificationActionType
-                  .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE &&
-          thread.secondaryAction.actionType !=
-              notification
-                  .NotificationActionType
-                  .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE;
+  Future<void> _handleQuoteActionTap(
+    notification.NotificationThread item,
+    gigv1.QuoteNotificationAction action,
+  ) async {
+    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
+    if (!mounted) return;
+    switch (action.actionType) {
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
+        await _handleQuoteDecision(item, accept: true);
+        return;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
+        await _handleQuoteDecision(item, accept: false);
+        return;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
+        await _openChatFromAlert(item);
+        return;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_VIEW_GIG:
+        await _openGigFromAlert(item);
+        return;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_UNSPECIFIED:
+        return;
     }
-
-    if (thread.state !=
-        notification.NotificationState.NOTIFICATION_STATE_ACCEPTED) {
-      return false;
-    }
-    if (thread.primaryAction.actionType !=
-        notification
-            .NotificationActionType
-            .NOTIFICATION_ACTION_TYPE_OPEN_CHAT) {
-      return false;
-    }
-    final nextConversationId = expectedConversationId.trim();
-    if (nextConversationId.isEmpty) {
-      return true;
-    }
-
-    final resolvedConversationId = thread.conversationId.trim().isNotEmpty
-        ? thread.conversationId.trim()
-        : (thread.target.type ==
-                  notification
-                      .NotificationTargetType
-                      .NOTIFICATION_TARGET_TYPE_CONVERSATION
-              ? thread.target.id.trim()
-              : '');
-    return resolvedConversationId == nextConversationId;
-  }
-
-  bool _isFollowBackThreadConverged(notification.NotificationThread thread) {
-    return thread.primaryAction.actionType ==
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT ||
-        thread.metadata['viewer_follows_actor'] == 'true';
   }
 
   ({Color background, Color text}) _actionColors(
@@ -1438,6 +1454,36 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return (background: const Color(0xFFF16D34), text: Colors.white);
     }
     return (background: const Color(0xFFFFF4EC), text: const Color(0xFFB45309));
+  }
+
+  ({Color background, Color text}) _quoteActionColors(
+    gigv1.QuoteNotificationActionStyle style,
+  ) {
+    switch (style) {
+      case gigv1
+          .QuoteNotificationActionStyle
+          .QUOTE_NOTIFICATION_ACTION_STYLE_PRIMARY:
+        return (background: const Color(0xFFF16D34), text: Colors.white);
+      case gigv1
+          .QuoteNotificationActionStyle
+          .QUOTE_NOTIFICATION_ACTION_STYLE_DESTRUCTIVE:
+        return (
+          background: const Color(0xFFF8D7DA),
+          text: const Color(0xFFB02A37),
+        );
+      case gigv1
+          .QuoteNotificationActionStyle
+          .QUOTE_NOTIFICATION_ACTION_STYLE_SECONDARY:
+        return (
+          background: const Color(0xFFFFF4EC),
+          text: const Color(0xFFB45309),
+        );
+      case gigv1
+          .QuoteNotificationActionStyle
+          .QUOTE_NOTIFICATION_ACTION_STYLE_UNSPECIFIED:
+        return (background: const Color(0xFFF16D34), text: Colors.white);
+    }
+    return (background: const Color(0xFFF16D34), text: Colors.white);
   }
 
   bool _isPrimaryAction(notification.NotificationActionType actionType) {
@@ -1479,11 +1525,66 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return !action.hasEnabled() || action.enabled;
   }
 
+  bool _shouldShowFollowAction(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    return _actorViewFor(state, item) != null;
+  }
+
+  Future<void> _openThumbnailTarget(
+    notification.NotificationThread item, {
+    gigv1.QuoteNotificationView? quoteView,
+  }) async {
+    final contentId = _contentIdFor(item, quoteView: quoteView);
+    if (contentId.isNotEmpty) {
+      await _openVideoFromAlert(item);
+      return;
+    }
+    await _openGigFromAlert(item);
+  }
+
+  gigv1.QuoteNotificationView? _quoteViewFor(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final quoteId = _quoteIdFor(item);
+    if (quoteId.isEmpty) return null;
+    return state.quoteViews[quoteId];
+  }
+
+  userv1.NotificationActorView? _actorViewFor(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final actorId = _actorIdFor(item);
+    if (actorId.isEmpty) return null;
+    return state.actorViews[actorId];
+  }
+
+  String _quoteIdFor(notification.NotificationThread item) {
+    final quoteId = item.quoteId.trim();
+    if (quoteId.isNotEmpty) return quoteId;
+    return _metadataValue(item, 'quote_id');
+  }
+
+  String _actorIdFor(notification.NotificationThread item) {
+    final actorId = item.actor.userId.trim();
+    if (actorId.isNotEmpty) return actorId;
+    return _metadataValue(item, 'actor_user_id');
+  }
+
   String _metadataValue(notification.NotificationThread item, String key) {
     return item.metadata[key]?.trim() ?? '';
   }
 
-  String _actorName(notification.NotificationThread item) {
+  String _actorName(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final actorView = _actorViewFor(state, item);
+    final hydratedName = actorView?.displayName.trim() ?? '';
+    if (hydratedName.isNotEmpty) return hydratedName;
     final displayName = item.actor.displayName.trim();
     if (displayName.isNotEmpty) return displayName;
     final protoName = item.actor.username.trim();
@@ -1495,6 +1596,27 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final senderUsername = _metadataValue(item, 'sender_username');
     if (senderUsername.isNotEmpty) return senderUsername;
     return '';
+  }
+
+  String _quoteTitleFor(
+    BuildContext context,
+    notification.NotificationThread item,
+    gigv1.QuoteNotificationView? quoteView,
+  ) {
+    final hydratedTitle = quoteView?.title.trim() ?? '';
+    if (hydratedTitle.isNotEmpty) return hydratedTitle;
+    return _titleFor(context, item);
+  }
+
+  String _quoteBodyFor(
+    BuildContext context,
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final quoteView = _quoteViewFor(state, item);
+    final hydratedBody = quoteView?.body.trim() ?? '';
+    if (hydratedBody.isNotEmpty) return hydratedBody;
+    return _subtitleFor(context, state, item);
   }
 
   String _titleFor(BuildContext context, notification.NotificationThread item) {
@@ -1534,9 +1656,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   String _subtitleFor(
     BuildContext context,
+    NotificationsState state,
     notification.NotificationThread item,
   ) {
-    final actor = _actorName(item);
+    final actor = _actorName(state, item);
     final body = item.body.trim();
     if (body.isNotEmpty) {
       return body;
@@ -1577,10 +1700,46 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return base * factor;
   }
 
-  String _contentIdFor(notification.NotificationThread item) {
+  String _contentIdFor(
+    notification.NotificationThread item, {
+    gigv1.QuoteNotificationView? quoteView,
+  }) {
+    final hydratedContentId = quoteView?.contentId.trim() ?? '';
+    if (hydratedContentId.isNotEmpty) return hydratedContentId;
     final contentId = item.contentId.trim();
     if (contentId.isNotEmpty) return contentId;
     return _metadataValue(item, 'content_id');
+  }
+
+  String _labelForQuoteAction(
+    BuildContext context,
+    gigv1.QuoteNotificationAction action,
+  ) {
+    final label = action.label.trim();
+    if (label.isNotEmpty) return label;
+    switch (action.actionType) {
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
+        return context.l10n.alertActionAccept;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
+        return context.l10n.alertActionDeny;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
+        return context.l10n.alertActionChat;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_VIEW_GIG:
+        return context.l10n.alertActionOpen;
+      case gigv1
+          .QuoteNotificationActionType
+          .QUOTE_NOTIFICATION_ACTION_TYPE_UNSPECIFIED:
+        return context.l10n.alertActionDefault;
+    }
+    return context.l10n.alertActionDefault;
   }
 
   static bool _looksLikeVideoPath(String pathOrName) {

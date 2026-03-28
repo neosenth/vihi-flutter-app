@@ -11,6 +11,7 @@ import 'package:vihi/features/notifications/presentation/providers/notification_
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vihi/features/profile/presentation/providers/followers_following_provider.dart';
 import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart';
 
@@ -135,6 +136,65 @@ notification.NotificationThread _thread({
     createdAt: Int64(1730000000),
     updatedAt: Int64(1730000001),
     threadVersion: Int64(1),
+  );
+}
+
+NotificationActorView _actorView({
+  required String userId,
+  required String displayName,
+  required bool isFollowing,
+  String avatarUrl = '',
+}) {
+  return NotificationActorView(
+    userId: userId,
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+    isFollowing: isFollowing,
+  );
+}
+
+gigv1.QuoteNotificationAction _quoteAction(
+  gigv1.QuoteNotificationActionType type,
+  String label, {
+  gigv1.QuoteNotificationActionStyle style = gigv1
+      .QuoteNotificationActionStyle
+      .QUOTE_NOTIFICATION_ACTION_STYLE_UNSPECIFIED,
+}) {
+  return gigv1.QuoteNotificationAction(
+    actionType: type,
+    label: label,
+    style: style,
+    enabled: true,
+  );
+}
+
+gigv1.QuoteNotificationView _quoteView({
+  required String quoteId,
+  required String gigId,
+  required gigv1.QuoteNotificationViewState state,
+  String title = '',
+  String body = '',
+  String conversationId = '',
+  String gigTitle = '',
+  int price = 0,
+  List<gigv1.QuoteNotificationAction> actions = const [],
+  String contentId = '',
+  String mediaUrl = '',
+}) {
+  return gigv1.QuoteNotificationView(
+    quoteId: quoteId,
+    gigId: gigId,
+    viewerId: 'viewer-1',
+    conversationId: conversationId,
+    state: state,
+    title: title,
+    body: body,
+    gigTitle: gigTitle,
+    price: Int64(price),
+    currency: 'INR',
+    mediaUrl: mediaUrl,
+    actions: actions,
+    contentId: contentId,
   );
 }
 
@@ -276,6 +336,13 @@ void main() {
           ),
         ),
       ],
+      actorViews: {
+        'actor-1': _actorView(
+          userId: 'actor-1',
+          displayName: 'Maya Chen',
+          isFollowing: false,
+        ),
+      },
       unreadCount: 0,
       isLoading: false,
       hasMore: false,
@@ -313,6 +380,13 @@ void main() {
           ),
         ),
       ],
+      actorViews: {
+        'actor-1': _actorView(
+          userId: 'actor-1',
+          displayName: 'Maya Chen',
+          isFollowing: false,
+        ),
+      },
       unreadCount: 0,
       isLoading: false,
       hasMore: false,
@@ -349,14 +423,19 @@ void main() {
           ),
         ),
       ],
+      actorViews: {
+        'actor-1': _actorView(
+          userId: 'actor-1',
+          displayName: 'Maya Chen',
+          isFollowing: true,
+        ),
+      },
       unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(
-      _alertsHarness(state, followedUserIds: {'actor-1'}),
-    );
+    await tester.pumpWidget(_alertsHarness(state));
     await tester.pumpAndSettle();
     expect(find.text('Message'), findsOneWidget);
   });
@@ -377,17 +456,31 @@ void main() {
           conversationId: 'conversation-123',
           gigId: 'gig-1',
           quoteId: 'quote-1',
-          primaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-            'Chat',
-            style: notification
-                .NotificationActionStyle
-                .NOTIFICATION_ACTION_STYLE_PRIMARY,
-          ),
         ),
       ],
+      quoteViews: {
+        'quote-1': _quoteView(
+          quoteId: 'quote-1',
+          gigId: 'gig-1',
+          conversationId: 'conversation-123',
+          state: gigv1
+              .QuoteNotificationViewState
+              .QUOTE_NOTIFICATION_VIEW_STATE_ACCEPTED,
+          title: 'Quote accepted',
+          body: 'Open chat to continue.',
+          actions: [
+            _quoteAction(
+              gigv1
+                  .QuoteNotificationActionType
+                  .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
+              'Chat',
+              style: gigv1
+                  .QuoteNotificationActionStyle
+                  .QUOTE_NOTIFICATION_ACTION_STYLE_PRIMARY,
+            ),
+          ],
+        ),
+      },
       unreadCount: 0,
       isLoading: false,
       hasMore: false,
@@ -418,17 +511,15 @@ void main() {
             targetType: notification
                 .NotificationTargetType
                 .NOTIFICATION_TARGET_TYPE_USER,
-            primaryAction: _action(
-              notification
-                  .NotificationActionType
-                  .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-              'Message',
-              style: notification
-                  .NotificationActionStyle
-                  .NOTIFICATION_ACTION_STYLE_PRIMARY,
-            ),
           ),
         ],
+        actorViews: {
+          'actor-2': _actorView(
+            userId: 'actor-2',
+            displayName: 'Savinay Kumar',
+            isFollowing: true,
+          ),
+        },
         unreadCount: 0,
         isLoading: false,
         hasMore: false,
