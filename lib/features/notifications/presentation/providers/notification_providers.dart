@@ -895,7 +895,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         pruneToCurrentState: pruneToCurrentState,
       ),
       _hydrateActorIds(
-        threads.where(_isFollowThread).map(_actorIdForThread),
+        threads.map(_actorIdForThread),
         userId: userId,
         generation: generation,
         pruneToCurrentState: pruneToCurrentState,
@@ -1020,11 +1020,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         kind == notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG;
   }
 
-  static bool _isFollowThread(notification.NotificationThread thread) {
-    return thread.kind ==
-        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
-  }
-
   static String _quoteIdForThread(notification.NotificationThread thread) {
     final quoteId = thread.quoteId.trim();
     if (quoteId.isNotEmpty) return quoteId;
@@ -1057,7 +1052,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     required Map<String, userv1.NotificationActorView> current,
   }) {
     final activeIds = alerts
-        .where(_isFollowThread)
         .map(_actorIdForThread)
         .where((id) => id.isNotEmpty)
         .toSet();

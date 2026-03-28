@@ -447,7 +447,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) {
     final title = _titleFor(context, item);
     final subtitle = _subtitleFor(context, state, item);
-    final actionWidgets = _buildActionWidgets(context, item);
+    final actionWidgets = _shouldHideActionWidgets(item)
+        ? const <Widget>[]
+        : _buildActionWidgets(context, item);
     return InkWell(
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg + 2),
       onTap: () => _handleAlertTap(item),
@@ -682,6 +684,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _handleAlertTap(notification.NotificationThread item) async {
     await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
+
+    if (_shouldPreferVideoTarget(item) && _contentIdFor(item).isNotEmpty) {
+      await _openVideoFromAlert(item);
+      return;
+    }
 
     final targetType = item.target.type;
     switch (targetType) {
@@ -1157,6 +1164,36 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return const SizedBox.shrink();
     }
     return Row(mainAxisSize: MainAxisSize.min, children: actionButtons);
+  }
+
+  bool _shouldHideActionWidgets(notification.NotificationThread item) {
+    switch (item.kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
+      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  bool _shouldPreferVideoTarget(notification.NotificationThread item) {
+    switch (item.kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
+      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
+        return true;
+      default:
+        return false;
+    }
   }
 
   List<Widget> _buildQuoteActionWidgets(

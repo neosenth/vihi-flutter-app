@@ -292,6 +292,20 @@ Widget _alertsRouterHarness(
           );
         },
       ),
+      GoRoute(
+        path: AppRoutes.chatSharedVideoFeedPath,
+        builder: (_, routeState) {
+          final contentId = routeState.pathParameters['contentId'] ?? '';
+          return Scaffold(
+            body: Center(
+              child: Text(
+                'video:$contentId',
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+          );
+        },
+      ),
     ],
   );
 
@@ -323,7 +337,7 @@ void main() {
       alerts: [
         _thread(
           id: 'alert-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SYSTEM,
           state: notification.NotificationState.NOTIFICATION_STATE_INFO,
           actorId: 'user-1',
           actorName: 'Taylor Swift',
@@ -590,5 +604,102 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('profile:worker-42'), findsOneWidget);
+  });
+
+  testWidgets('social video notification hides actions and opens video', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'social-video-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'commenter-1',
+          actorName: 'Aarav Singh',
+          targetId: 'commenter-1',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
+          title: 'New comment',
+          body: 'Great work on this video',
+          videoId: 'video-123',
+          metadata: const {
+            'thumbnail_url':
+                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
+          },
+          primaryAction: _action(
+            notification
+                .NotificationActionType
+                .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE,
+            'View profile',
+          ),
+          secondaryAction: _action(
+            notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS,
+            'Dismiss',
+          ),
+        ),
+      ],
+      actorViews: {
+        'commenter-1': _actorView(
+          userId: 'commenter-1',
+          displayName: 'Aarav Singh',
+          isFollowing: false,
+        ),
+      },
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsRouterHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('View profile'), findsNothing);
+    expect(find.text('Dismiss'), findsNothing);
+
+    await tester.tap(find.text('New comment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('video:video-123'), findsOneWidget);
+  });
+
+  testWidgets('social video notification avatar routes to actor profile', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'social-avatar-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-77',
+          actorName: 'Neha Kapoor',
+          targetId: 'content-owner-1',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
+          title: 'New reply',
+          body: 'Thanks for sharing',
+          videoId: 'video-777',
+        ),
+      ],
+      actorViews: {
+        'actor-77': _actorView(
+          userId: 'actor-77',
+          displayName: 'Neha Kapoor',
+          isFollowing: false,
+        ),
+      },
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsRouterHarness(state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(CircleAvatar).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('profile:actor-77'), findsOneWidget);
   });
 }
