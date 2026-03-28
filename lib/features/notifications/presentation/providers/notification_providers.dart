@@ -13,7 +13,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_repository.dart';
 
-enum NotificationsFilter { all, bids, likes, comments, followers }
+enum NotificationsFilter { all, quotes, likes, comments, followers }
 
 class NotificationsState {
   const NotificationsState({
@@ -704,7 +704,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     switch (filter) {
       case NotificationsFilter.all:
         return null;
-      case NotificationsFilter.bids:
+      case NotificationsFilter.quotes:
         return null;
       case NotificationsFilter.likes:
         return notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
@@ -737,25 +737,25 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
           notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     }
     return thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED ||
         thread.kind ==
             notification
                 .NotificationKind
-                .NOTIFICATION_KIND_JOB_QUOTA_REFUNDED ||
+                .NOTIFICATION_KIND_GIG_QUOTA_REFUNDED ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE ||
         thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB;
+            notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG;
   }
 
   static Iterable<notification.NotificationThread> _mergeById(

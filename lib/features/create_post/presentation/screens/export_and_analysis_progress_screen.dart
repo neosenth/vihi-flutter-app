@@ -20,7 +20,7 @@ import '../providers/post_location_capture_provider.dart';
 import '../providers/video_export_provider.dart';
 import '../widgets/post_location_confirmation_sheet.dart';
 
-/// Job-post only: shows export + AI analysis progress.
+/// Gig-post only: shows export + AI analysis progress.
 ///
 /// On entry the screen reads the [VideoEditorComposition] from the draft and
 /// kicks off two parallel native exports:
@@ -37,7 +37,7 @@ class ExportAndAnalysisProgressScreen extends ConsumerStatefulWidget {
 
   AssetEntity get asset => args.asset;
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 
   @override
   ConsumerState<ExportAndAnalysisProgressScreen> createState() =>
@@ -63,7 +63,7 @@ class _ExportAndAnalysisProgressScreenState
       if (!widget.isTask) {
         ref.read(aiPostAnalysisProvider.notifier).reset();
         context.go(
-          AppRoutes.newJobPost,
+          AppRoutes.newGigPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
             flowKind: PostFlowKind.normal,
@@ -207,7 +207,7 @@ class _ExportAndAnalysisProgressScreenState
     _releaseHold();
     _cleanupAiPreview();
     context.pushReplacement(
-      AppRoutes.newJobPost,
+      AppRoutes.newGigPost,
       extra: PostDescriptionRouteArgs.descriptionFirst(
         asset: widget.asset,
         flowKind: widget.flowKind,
@@ -381,7 +381,7 @@ class _ExportAndAnalysisProgressScreenState
         _cleanupAiPreview();
         if (!mounted) return;
         context.pushReplacement(
-          AppRoutes.newJobPost,
+          AppRoutes.newGigPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
             flowKind: widget.flowKind,

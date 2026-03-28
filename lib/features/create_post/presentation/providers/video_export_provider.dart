@@ -23,7 +23,7 @@ class VideoExportState {
   final File? processedFile;
   final String? error;
 
-  // --- AI preview export (480p@2x, job posts only) ---
+  // --- AI preview export (480p@2x, gig posts only) ---
   final bool aiPreviewExporting;
   final double aiPreviewProgress;
   final File? aiPreviewFile;
@@ -217,7 +217,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     }
   }
 
-  /// Exports a 480p@2x preview for AI analysis (job posts).
+  /// Exports a 480p@2x preview for AI analysis (gig posts).
   ///
   /// Runs independently of the final 1080p export; both can execute in parallel.
   /// The result is stored in [aiPreviewFile] for upload to the AI service.

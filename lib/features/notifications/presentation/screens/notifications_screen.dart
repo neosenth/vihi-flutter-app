@@ -10,8 +10,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
-import 'package:vihi/features/profile/presentation/providers/user_job_done_videos_list_provider.dart';
-import 'package:vihi/features/profile/presentation/providers/user_job_posted_videos_list_provider.dart';
+import 'package:vihi/features/profile/presentation/providers/user_gig_done_videos_list_provider.dart';
+import 'package:vihi/features/profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
 import '../../../../app.dart';
@@ -27,9 +27,8 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/presentation/widgets/dialogs/happy_code_dialog.dart';
 import '../../../chat/presentation/widgets/dialogs/rating_dialog.dart';
-import '../../../job/data/repositories/job_repository.dart';
-import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
-import '../../../job/presentation/providers/job_providers.dart';
+import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 import '../../../profile/presentation/providers/followers_following_provider.dart';
@@ -77,8 +76,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final currentKeys = state.alerts.map(_actionKeyFor).toSet();
     _actionInFlight.removeWhere((key) => !currentKeys.contains(key));
     final currentVideoIds = state.alerts
-        .map(_videoIdFor)
-        .where((videoId) => videoId.isNotEmpty)
+        .map(_contentIdFor)
+        .where((contentId) => contentId.isNotEmpty)
         .toSet();
     _preloadedVideoIds.removeWhere(
       (videoId) => !currentVideoIds.contains(videoId),
@@ -123,9 +122,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
-                    label: context.l10n.alertsFilterBids,
-                    isSelected: state.filter == NotificationsFilter.bids,
-                    onTap: () => notifier.setFilter(NotificationsFilter.bids),
+                    label: context.l10n.alertsFilterQuotes,
+                    isSelected: state.filter == NotificationsFilter.quotes,
+                    onTap: () => notifier.setFilter(NotificationsFilter.quotes),
                   ),
                   const SizedBox(width: 8),
                   _FilterChipButton(
@@ -184,13 +183,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final item = state.alerts[index];
-        final videoId = _videoIdFor(item);
-        if (videoId.isNotEmpty && _preloadedVideoIds.add(videoId)) {
-          unawaited(
-            ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
-              videoId,
-            ], max: 1),
-          );
+        final contentId = _contentIdFor(item);
+        if (contentId.isNotEmpty) {
+          _preloadedVideoIds.add(contentId);
         }
         return KeyedSubtree(
           key: ValueKey(item.id),
@@ -206,21 +201,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) {
     final type = item.kind;
     if (type ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED ||
         type ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED ||
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED ||
         type ==
             notification
                 .NotificationKind
-                .NOTIFICATION_KIND_JOB_QUOTA_REFUNDED ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING ||
+                .NOTIFICATION_KIND_GIG_QUOTA_REFUNDED ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING ||
         type ==
-            notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE ||
-        type == notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB) {
-      return _buildBidCard(context, item);
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE ||
+        type == notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG) {
+      return _buildQuoteCard(context, item);
     }
     if (type ==
         notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
@@ -323,7 +318,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Widget _buildBidCard(
+  Widget _buildQuoteCard(
     BuildContext context,
     notification.NotificationThread item,
   ) {
@@ -341,18 +336,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         item.state ==
             notification.NotificationState.NOTIFICATION_STATE_FAILED ||
         item.state == notification.NotificationState.NOTIFICATION_STATE_EXPIRED;
-    final bidTitleStyle = AppTypography.h4.copyWith(
+    final quoteTitleStyle = AppTypography.h4.copyWith(
       fontSize: _scaled(context, 18),
       fontWeight: FontWeight.w700,
       height: 1.1,
       color: const Color(0xFF1D1B20),
     );
-    final bidBodyStyle = AppTypography.bodyLarge.copyWith(
+    final quoteBodyStyle = AppTypography.bodyLarge.copyWith(
       fontSize: _scaled(context, 15),
       color: AppColors.textPrimary,
       height: 1.2,
     );
-    final bidTimeStyle = AppTypography.bodySmall.copyWith(
+    final quoteTimeStyle = AppTypography.bodySmall.copyWith(
       fontSize: _scaled(context, 13),
       color: AppColors.textSecondary,
       height: 1.2,
@@ -393,8 +388,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          context.l10n.alertTitleBidAlert,
-                          style: bidTitleStyle,
+                          context.l10n.alertTitleQuoteAlert,
+                          style: quoteTitleStyle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -415,7 +410,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            context.l10n.alertBidBestMatch,
+                            context.l10n.alertQuoteBestMatch,
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -428,14 +423,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     _subtitleFor(context, item),
-                    style: bidBodyStyle,
+                    style: quoteBodyStyle,
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(_timeAgo(item.createdAt.toInt()), style: bidTimeStyle),
+                  Text(_timeAgo(item.createdAt.toInt()), style: quoteTimeStyle),
                   const SizedBox(height: AppSpacing.sm),
-                  _buildBidActions(
+                  _buildQuoteActions(
                     context,
                     item,
                     isAccepted: isAccepted,
@@ -720,8 +715,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     final targetType = item.target.type;
     switch (targetType) {
-      case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_JOB:
-        await _openJobFromAlert(item);
+      case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG:
+        await _openGigFromAlert(item);
         return;
       case notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER:
         await _openProfileFromAlert(item);
@@ -742,11 +737,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       await _openChatFromAlert(item);
       return;
     }
-    if (item.jobId.isNotEmpty) {
-      await _openJobFromAlert(item);
+    if (item.gigId.isNotEmpty) {
+      await _openGigFromAlert(item);
       return;
     }
-    if (item.videoId.isNotEmpty) {
+    if (item.contentId.isNotEmpty) {
       await _openVideoFromAlert(item);
     }
   }
@@ -784,29 +779,29 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
-  void _invalidateJobViews(String jobId) {
-    if (jobId.isEmpty) return;
-    ref.invalidate(jobDetailProvider(jobId));
-    ref.invalidate(jobBidsProvider(jobId));
-    ref.invalidate(myBidsProvider);
-    ref.invalidate(bidQuotaProvider);
+  void _invalidateGigViews(String gigId) {
+    if (gigId.isEmpty) return;
+    ref.invalidate(gigDetailProvider(gigId));
+    ref.invalidate(gigQuotesProvider(gigId));
+    ref.invalidate(myQuotesProvider);
+    ref.invalidate(quoteQuotaProvider);
   }
 
-  Future<void> _refreshAlertJobFeeds(String jobId) async {
-    final result = await ref.read(jobRepositoryProvider).getJob(jobId);
+  Future<void> _refreshAlertGigFeeds(String gigId) async {
+    final result = await ref.read(gigRepositoryProvider).getGig(gigId);
     if (!result.isSuccess || result.data == null) return;
-    final job = result.data!.job;
-    if (job.posterId.isNotEmpty) {
-      ref.invalidate(userJobPostedVideosListProvider(job.posterId));
+    final gig = result.data!.gig;
+    if (gig.posterId.isNotEmpty) {
+      ref.invalidate(userGigPostedVideosListProvider(gig.posterId));
     }
-    if (job.hiredUserId.isNotEmpty) {
-      ref.invalidate(userJobDoneVideosListProvider(job.hiredUserId));
+    if (gig.hiredUserId.isNotEmpty) {
+      ref.invalidate(userGigDoneVideosListProvider(gig.hiredUserId));
     }
   }
 
   Future<void> _showHappyCodeDialogForAlert(
     notification.NotificationThread item,
-    String jobId,
+    String gigId,
   ) async {
     final rootContext = context;
     await showDialog<void>(
@@ -814,23 +809,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       builder: (_) => HappyCodeDialog(
         onSubmit: (happyCode) async {
           final result = await ref
-              .read(jobRepositoryProvider)
-              .completeJobWithHappyCode(jobId, happyCode: happyCode);
+              .read(gigRepositoryProvider)
+              .completeGigWithHappyCode(gigId, happyCode: happyCode);
           if (!mounted || !rootContext.mounted) return;
           if (!result.isSuccess) {
             ScaffoldMessenger.of(rootContext).showSnackBar(
-              SnackBar(content: Text(result.error ?? 'Failed to complete job')),
+              SnackBar(content: Text(result.error ?? 'Failed to complete gig')),
             );
             return;
           }
 
-          await _refreshAlertJobFeeds(jobId);
-          _invalidateJobViews(jobId);
+          await _refreshAlertGigFeeds(gigId);
+          _invalidateGigViews(gigId);
           if (!mounted || !rootContext.mounted) return;
           ScaffoldMessenger.of(
             rootContext,
-          ).showSnackBar(const SnackBar(content: Text('Job completed')));
-          await _showRatingDialogForAlert(item, jobId);
+          ).showSnackBar(const SnackBar(content: Text('Gig completed')));
+          await _showRatingDialogForAlert(item, gigId);
         },
       ),
     );
@@ -838,16 +833,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Future<void> _showRatingDialogForAlert(
     notification.NotificationThread item, [
-    String? jobId,
+    String? gigId,
   ]) async {
     await showDialog<void>(
       context: context,
       builder: (_) => RatingDialog(
         engineerName: _actorName(item),
         onSubmit: (rating, review, attachments) async {
-          await _submitAlertJobRating(
+          await _submitAlertGigRating(
             item: item,
-            jobId: jobId,
+            gigId: gigId,
             rating: rating,
             review: review,
             attachments: attachments,
@@ -857,16 +852,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
-  Future<void> _submitAlertJobRating({
+  Future<void> _submitAlertGigRating({
     required notification.NotificationThread item,
-    String? jobId,
+    String? gigId,
     required int rating,
     required String review,
     required List<XFile> attachments,
   }) async {
-    final jid = (jobId ?? item.jobId.trim()).trim();
+    final jid = (gigId ?? item.gigId.trim()).trim();
     if (jid.isEmpty) {
-      throw Exception('No job context found for rating');
+      throw Exception('No gig context found for rating');
     }
     if (rating < 1 || rating > 5) {
       throw Exception('Please select a rating between 1 and 5');
@@ -898,9 +893,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     final result = await ref
-        .read(jobRepositoryProvider)
+        .read(gigRepositoryProvider)
         .submitRating(
-          jobId: jid,
+          gigId: jid,
           score: rating,
           reviewText: review,
           photoUrls: photoUrls,
@@ -910,7 +905,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       throw Exception(result.error ?? 'Failed to submit rating');
     }
 
-    _invalidateJobViews(jid);
+    _invalidateGigViews(jid);
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
@@ -929,7 +924,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
     }
     final fileSize = await file.length();
-    final repo = ref.read(jobRepositoryProvider);
+    final repo = ref.read(gigRepositoryProvider);
     final initResult = await repo.initiateReviewMediaUpload(
       filename: filename,
       fileSize: fileSize,
@@ -1003,22 +998,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
-  Future<void> _openJobFromAlert(notification.NotificationThread item) async {
-    final jobId = item.jobId.trim().isNotEmpty
-        ? item.jobId.trim()
+  Future<void> _openGigFromAlert(notification.NotificationThread item) async {
+    final gigId = item.gigId.trim().isNotEmpty
+        ? item.gigId.trim()
         : item.target.id.trim();
-    if (jobId.isEmpty) return;
-    context.push(AppRoutes.jobDetailWith(jobId));
+    if (gigId.isEmpty) return;
+    context.push(AppRoutes.gigDetailWith(gigId));
   }
 
   Future<void> _openVideoFromAlert(notification.NotificationThread item) async {
-    final videoId = item.videoId.trim().isNotEmpty
-        ? item.videoId.trim()
+    final contentId = item.contentId.trim().isNotEmpty
+        ? item.contentId.trim()
         : item.target.id.trim();
-    if (videoId.isEmpty) return;
+    if (contentId.isEmpty) return;
     await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
-    context.push(AppRoutes.chatSharedVideoFeedWith(videoId));
+    context.push(AppRoutes.chatSharedVideoFeedWith(contentId));
   }
 
   Future<void> _openProfileFromAlert(
@@ -1117,7 +1112,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return widgets;
   }
 
-  Widget _buildBidActions(
+  Widget _buildQuoteActions(
     BuildContext context,
     notification.NotificationThread item, {
     required bool isAccepted,
@@ -1139,7 +1134,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const Icon(Iconsax.close_circle_copy, color: Color(0xFFDC3545)),
           const SizedBox(width: 6),
           Text(
-            context.l10n.alertBidDenied,
+            context.l10n.alertQuoteDenied,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
@@ -1158,11 +1153,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     switch (actionType) {
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_ACCEPT_BID:
+          .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
         return context.l10n.alertActionAccept;
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_REJECT_BID:
+          .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
         return context.l10n.alertActionDeny;
       case notification
           .NotificationActionType
@@ -1170,7 +1165,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return context.l10n.alertActionChat;
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+          .NOTIFICATION_ACTION_TYPE_OPEN_GIG:
         return context.l10n.alertActionOpen;
       case notification
           .NotificationActionType
@@ -1198,8 +1193,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return 'Open';
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
-        return 'Bids';
+          .NOTIFICATION_ACTION_TYPE_OPEN_QUOTES:
+        return 'Quotes';
       case notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS:
         return 'Dismiss';
       default:
@@ -1217,13 +1212,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     switch (action.actionType) {
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_ACCEPT_BID:
-        await _handleBidDecision(item, accept: true);
+          .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
+        await _handleQuoteDecision(item, accept: true);
         return;
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_REJECT_BID:
-        await _handleBidDecision(item, accept: false);
+          .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
+        await _handleQuoteDecision(item, accept: false);
         return;
       case notification
           .NotificationActionType
@@ -1232,14 +1227,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return;
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+          .NOTIFICATION_ACTION_TYPE_OPEN_GIG:
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
+          .NOTIFICATION_ACTION_TYPE_OPEN_QUOTES:
       case notification
           .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
-        await _openJobFromAlert(item);
+        await _openGigFromAlert(item);
         return;
       case notification
           .NotificationActionType
@@ -1259,13 +1254,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       case notification
           .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
-        await _showRatingDialogForAlert(item, item.jobId);
+        await _showRatingDialogForAlert(item, item.gigId);
         return;
       case notification
           .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
-        if (item.jobId.isNotEmpty) {
-          await _showHappyCodeDialogForAlert(item, item.jobId);
+        if (item.gigId.isNotEmpty) {
+          await _showHappyCodeDialogForAlert(item, item.gigId);
         }
         return;
       case notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS:
@@ -1276,29 +1271,29 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
   }
 
-  Future<void> _handleBidDecision(
+  Future<void> _handleQuoteDecision(
     notification.NotificationThread item, {
     required bool accept,
   }) async {
     final actionKey = _actionKeyFor(item);
     if (_actionInFlight.contains(actionKey)) return;
-    final bidId = item.bidId.trim();
-    if (bidId.isEmpty) {
-      await _openJobFromAlert(item);
+    final quoteId = item.quoteId.trim();
+    if (quoteId.isEmpty) {
+      await _openGigFromAlert(item);
       return;
     }
     setState(() {
       _actionInFlight.add(actionKey);
     });
-    final jobRepo = ref.read(jobRepositoryProvider);
+    final gigRepo = ref.read(gigRepositoryProvider);
     String conversationId = item.conversationId.trim();
     final result = accept
-        ? await jobRepo.acceptBid(bidId: bidId).then((value) {
+        ? await gigRepo.acceptQuote(quoteId: quoteId).then((value) {
             conversationId =
                 value.data?.conversationId.trim() ?? conversationId;
             return value;
           })
-        : await jobRepo.rejectBid(bidId: bidId);
+        : await gigRepo.rejectQuote(quoteId: quoteId);
     if (!mounted) return;
     setState(() {
       _actionInFlight.remove(actionKey);
@@ -1309,24 +1304,24 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ).showSnackBar(SnackBar(content: Text(result.error ?? 'Action failed')));
       return;
     }
-    final jobId = item.jobId.trim();
-    if (jobId.isNotEmpty) {
-      ref.invalidate(jobDetailProvider(jobId));
-      ref.invalidate(jobBidsProvider(jobId));
+    final gigId = item.gigId.trim();
+    if (gigId.isNotEmpty) {
+      ref.invalidate(gigDetailProvider(gigId));
+      ref.invalidate(gigQuotesProvider(gigId));
     }
-    ref.invalidate(myBidsProvider);
-    ref.invalidate(bidQuotaProvider);
-    _applyBidDecisionLocally(
+    ref.invalidate(myQuotesProvider);
+    ref.invalidate(quoteQuotaProvider);
+    _applyQuoteDecisionLocally(
       item,
       accept: accept,
       conversationId: conversationId,
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(accept ? 'Bid accepted' : 'Bid denied')),
+      SnackBar(content: Text(accept ? 'Quote accepted' : 'Quote denied')),
     );
   }
 
-  void _applyBidDecisionLocally(
+  void _applyQuoteDecisionLocally(
     notification.NotificationThread item, {
     required bool accept,
     required String conversationId,
@@ -1412,7 +1407,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         actionType ==
             notification
                 .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_REJECT_BID) {
+                .NOTIFICATION_ACTION_TYPE_REJECT_QUOTE) {
       return (
         background: const Color(0xFFF8D7DA),
         text: const Color(0xFFB02A37),
@@ -1421,7 +1416,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (actionType ==
         notification
             .NotificationActionType
-            .NOTIFICATION_ACTION_TYPE_ACCEPT_BID) {
+            .NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE) {
       return (background: const Color(0xFF28A745), text: Colors.white);
     }
     if (style ==
@@ -1441,7 +1436,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_JOB:
+          .NOTIFICATION_ACTION_TYPE_OPEN_GIG:
       case notification
           .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_VIDEO:
@@ -1462,7 +1457,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_BIDS:
+          .NOTIFICATION_ACTION_TYPE_OPEN_QUOTES:
         return true;
       default:
         return false;
@@ -1507,18 +1502,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return context.l10n.alertTitleNewFollower;
       case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
         return context.l10n.alertTitleVideoReady;
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_COMPLETED:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_HIRED:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_RECEIVED:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_CANCELLED:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_RATING:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_HAPPY_CODE:
-      case notification.NotificationKind.NOTIFICATION_KIND_SMART_JOB:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG:
         return context.l10n.alertTitleAlert;
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
-      case notification.NotificationKind.NOTIFICATION_KIND_JOB_QUOTA_REFUNDED:
+      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED:
       case notification.NotificationKind.NOTIFICATION_KIND_SYSTEM:
       case notification.NotificationKind.NOTIFICATION_KIND_UNSPECIFIED:
         return context.l10n.alertTitleAlert;
@@ -1571,10 +1566,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return base * factor;
   }
 
-  String _videoIdFor(notification.NotificationThread item) {
-    final videoId = item.videoId.trim();
-    if (videoId.isNotEmpty) return videoId;
-    return _metadataValue(item, 'video_id');
+  String _contentIdFor(notification.NotificationThread item) {
+    final contentId = item.contentId.trim();
+    if (contentId.isNotEmpty) return contentId;
+    return _metadataValue(item, 'content_id');
   }
 
   static bool _looksLikeVideoPath(String pathOrName) {

@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../create_post/data/repositories/content_repository.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 
 class UserVideosState {
-  final List<feedv1.FeedVideo> videos;
+  final List<feedv1.FeedItem> videos;
   final bool isLoading;
   final String? error;
 
@@ -19,7 +20,7 @@ class UserVideosState {
   });
 
   UserVideosState copyWith({
-    List<feedv1.FeedVideo>? videos,
+    List<feedv1.FeedItem>? videos,
     bool? isLoading,
     String? error,
   }) {
@@ -39,6 +40,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
   String? get _userId => ref.read(authStateProvider).value?.user?.id;
   FeedRepository get _feedRepository => ref.read(feedRepositoryProvider);
+  ContentRepository get _contentRepository => ref.read(contentRepositoryProvider);
   VideoRepository get _videoRepository => ref.read(videoRepositoryProvider);
 
   static const Set<String> _pendingStatusTokens = {
@@ -49,10 +51,10 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   };
 
   /// True if any video is still processing or uploading.
-  static bool _hasPendingVideos(List<feedv1.FeedVideo> videos) {
+  static bool _hasPendingVideos(List<feedv1.FeedItem> videos) {
     for (final v in videos) {
-      if (!v.hasVideoStatus()) continue;
-      final status = v.videoStatus.trim().toUpperCase();
+      if (!v.hasHeroMediaStatus()) continue;
+      final status = v.heroMediaStatus.trim().toUpperCase();
       for (final token in _pendingStatusTokens) {
         if (status.contains(token)) {
           return true;
@@ -87,9 +89,9 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
     if (result.isSuccess && result.data != null) {
       debugPrint(
-        'DEBUG: Successfully fetched ${result.data!.videos.length} videos',
+        'DEBUG: Successfully fetched ${result.data!.items.length} videos',
       );
-      return UserVideosState(isLoading: false, videos: result.data!.videos);
+      return UserVideosState(isLoading: false, videos: result.data!.items);
     } else {
       debugPrint('DEBUG: Failed to fetch videos: ${result.error}');
       return UserVideosState(
@@ -134,20 +136,22 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     }
   }
 
-  Future<void> deleteVideo(String videoId) async {
-    debugPrint('DEBUG: Deleting video: $videoId');
+  Future<void> deleteVideo(String contentId) async {
+    debugPrint('DEBUG: Deleting content: $contentId');
     final current = state.value ?? const UserVideosState();
-    final currentVideos = List<feedv1.FeedVideo>.from(current.videos);
+    final currentVideos = List<feedv1.FeedItem>.from(current.videos);
     state = AsyncValue.data(
       current.copyWith(
-        videos: current.videos.where((v) => v.videoId != videoId).toList(),
+        videos: current.videos
+            .where((v) => v.contentId != contentId)
+            .toList(),
       ),
     );
 
-    final result = await _videoRepository.deleteVideo(videoId);
+    final result = await _contentRepository.archiveContent(contentId);
 
     if (result.isSuccess) {
-      debugPrint('DEBUG: Successfully deleted video: $videoId');
+      debugPrint('DEBUG: Successfully deleted content: $contentId');
       await fetchVideos();
     } else {
       final isNotFound =
@@ -168,9 +172,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
   Future<void> reconfirmVideo(String videoId) async {
     debugPrint('DEBUG: Reconfirming video: $videoId');
     final current = state.value ?? const UserVideosState();
-    state = AsyncValue.data(
-      current.copyWith(isLoading: true, error: null),
-    );
+    state = AsyncValue.data(current.copyWith(isLoading: true, error: null));
     final result = await _videoRepository.reConfirmVideo(videoId);
     if (result.isSuccess) {
       await fetchVideos();
@@ -189,13 +191,13 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     if (current.videos.isEmpty) return;
     state = AsyncValue.data(current.copyWith(isLoading: true));
     for (var video in current.videos) {
-      await _videoRepository.deleteVideo(video.videoId);
+      await _contentRepository.archiveContent(video.contentId);
     }
     await fetchVideos();
   }
 
   Future<void> deleteAllEmptyDescriptionVideos() async {
-    // FeedVideo from GetCreatorFeed has no description field; no-op.
+    // FeedContent from GetCreatorFeed has no description field; no-op.
     final current = state.value!;
     if (current.videos.isEmpty) return;
     await fetchVideos();

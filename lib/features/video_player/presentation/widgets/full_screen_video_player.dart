@@ -21,14 +21,14 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
-import '../../../feed/domain/feed_video.dart';
-import '../../../feed/domain/video_comment.dart';
+import '../../../feed/domain/feed_content.dart';
+import '../../../feed/domain/content_comment.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_playback_preload_provider.dart';
-import 'video_comments_bottom_sheet.dart'
-    show showVideoCommentsBottomSheet, isVideoCommentSheetOpen;
+import 'content_comments_bottom_sheet.dart'
+    show showContentCommentsBottomSheet, isContentCommentSheetOpen;
 import 'video_player_chrome.dart';
 import 'video_player_page.dart';
 import '../../../interaction/data/repositories/interaction_repository.dart'
@@ -78,16 +78,16 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
     this.startFromBeginningOnSurfaceOpen = true,
   });
 
-  final AsyncValue<List<FeedVideo>> videos;
+  final AsyncValue<List<FeedContent>> videos;
   final String poolOwnerId;
   final int initialIndex;
   final VoidCallback? onLoadMore;
-  final void Function(FeedVideo video)? onLike;
-  final void Function(FeedVideo video)? onShare;
-  final void Function(FeedVideo video)? onSave;
-  final void Function(FeedVideo video)? onMore;
+  final void Function(FeedContent video)? onLike;
+  final void Function(FeedContent video)? onShare;
+  final void Function(FeedContent video)? onSave;
+  final void Function(FeedContent video)? onMore;
   final Future<void> Function(
-    FeedVideo video, {
+    FeedContent video, {
     feedv1.ContentType? contentType,
     String? contentId,
     String? reason,
@@ -95,7 +95,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   onNotInterested;
   final Future<void> Function(
     BuildContext context,
-    FeedVideo video,
+    FeedContent video,
     iv1.ContentReportReason reason, {
     String? details,
   })?
@@ -109,10 +109,10 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   onReportComment;
 
   /// When set, comment sheet loads comments from API.
-  final Future<List<VideoComment>> Function(String videoId)? fetchComments;
+  final Future<List<ContentComment>> Function(String videoId)? fetchComments;
 
   /// When set, comment sheet loads replies from API.
-  final Future<List<VideoComment>> Function(String commentId)? fetchReplies;
+  final Future<List<ContentComment>> Function(String commentId)? fetchReplies;
 
   /// When set, comment sheet refreshes authoritative visible comment count.
   final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
@@ -146,17 +146,17 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   deleteComment;
 
   /// When set, comment sheet supports liking comments.
-  final Future<LikeResult?> Function(VideoComment comment)? onLikeComment;
+  final Future<LikeResult?> Function(ContentComment comment)? onLikeComment;
 
   /// When set, comment sheet shows Edit/Delete only for comments by this user.
   final String? currentUsername;
   final Widget? topBar;
   final Widget? bottomBar;
   final Widget? bottomLeadingOverlay;
-  final Widget Function(FeedVideo currentVideo)? bottomLeadingOverlayBuilder;
+  final Widget Function(FeedContent currentVideo)? bottomLeadingOverlayBuilder;
 
   /// When set (e.g. profile), shows a bottom comment bar; scrubber and overlay are positioned above it.
-  final Widget Function(FeedVideo video, VoidCallback openComments)?
+  final Widget Function(FeedContent video, VoidCallback openComments)?
   bottomCommentBarBuilder;
   final String? uploadHlsUrl;
   final String? uploadLocalPath;
@@ -168,8 +168,8 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
 
   /// When true (default), [AppLifecycleState.resumed] calls [VideoPlayerPool.playCurrent].
   /// Set to false for feed so playback is only started when feed is visible (router/visibility controller).
-  final void Function(FeedVideo video)? onDelete;
-  final void Function(FeedVideo video)? onEdit;
+  final void Function(FeedContent video)? onDelete;
+  final void Function(FeedContent video)? onEdit;
 
   final bool resumeOnAppLifecycleResumed;
 
@@ -196,9 +196,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   bool _ownsPool = false;
   int _currentPageIndex = 0;
   int _lastPreloadedIndex = -1;
-  List<FeedVideo> _latestVideos = const [];
+  List<FeedContent> _latestVideos = const [];
   bool _syncScheduled = false;
-  List<FeedVideo>? _pendingSyncVideos;
+  List<FeedContent>? _pendingSyncVideos;
   int _pendingSyncIndex = 0;
   bool _pendingSyncVisible = false;
   bool? _lastEffectiveVisibility;
@@ -234,7 +234,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       ownerId: widget.poolOwnerId,
       resumeOnForeground: widget.resumeOnAppLifecycleResumed,
       isOwnerVisible: _isSurfaceVisible(),
-      isCommentSheetOpen: isVideoCommentSheetOpen,
+      isCommentSheetOpen: isContentCommentSheetOpen,
     );
   }
 
@@ -272,7 +272,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     super.dispose();
   }
 
-  void _onScrollEnd(List<FeedVideo> videos) {
+  void _onScrollEnd(List<FeedContent> videos) {
     final page = _pageController.page;
     if (page == null || videos.isEmpty) return;
     final index = page.round().clamp(0, videos.length - 1);
@@ -298,7 +298,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   void _schedulePoolSync({
-    required List<FeedVideo>? videos,
+    required List<FeedContent>? videos,
     required int currentIndex,
     required bool isVisible,
   }) {
@@ -323,7 +323,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   void _syncPoolPlayback({
-    required List<FeedVideo>? videos,
+    required List<FeedContent>? videos,
     required int currentIndex,
     required bool isVisible,
   }) {
@@ -374,9 +374,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   void _openCommentsSheet(
-    FeedVideo video, {
-    Future<List<VideoComment>> Function(String)? fetchComments,
-    Future<List<VideoComment>> Function(String)? fetchReplies,
+    FeedContent video, {
+    Future<List<ContentComment>> Function(String)? fetchComments,
+    Future<List<ContentComment>> Function(String)? fetchReplies,
     Future<int?> Function(String)? fetchAuthoritativeCommentCount,
     Future<void> Function(
       BuildContext context,
@@ -407,15 +407,16 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       String? details,
     })?
     onReportComment,
-    Future<void> Function(VideoComment)? onLikeComment,
+    Future<void> Function(ContentComment)? onLikeComment,
     String? currentUsername,
   }) {
     final authState = ref.read(authStateProvider).value;
     final avatarUrl = authState?.avatarUrl;
     final userId = authState?.user?.id;
-    showVideoCommentsBottomSheet(
+    final contentId = video.contentId.trim();
+    showContentCommentsBottomSheet(
       context,
-      videoId: video.id,
+      videoId: contentId,
       initialCommentCount: video.commentCount,
       currentUsername: currentUsername ?? widget.currentUsername,
       currentUserId: userId,
@@ -439,7 +440,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           ? (cid, txt) => (updateComment ?? widget.updateComment)!(
               context,
               cid,
-              video.id,
+              contentId,
               txt,
             )
           : null,
@@ -484,7 +485,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  Widget _buildPageView(BuildContext context, List<FeedVideo> videos) {
+  Widget _buildPageView(BuildContext context, List<FeedContent> videos) {
     final previousVideos = _latestVideos;
     _latestVideos = videos;
     final itemCount = videos.isEmpty ? 1 : videos.length;
@@ -527,17 +528,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnLike =
         widget.onLike ??
         (interactionCallbacks != null
-            ? (FeedVideo v) => interactionCallbacks.onLike(context, v)
+            ? (FeedContent v) => interactionCallbacks.onLike(context, v)
             : null);
     final effectiveOnShare =
         widget.onShare ??
         (interactionCallbacks != null
-            ? (FeedVideo v) => interactionCallbacks.onShare(v)
+            ? (FeedContent v) => interactionCallbacks.onShare(v)
             : null);
     final effectiveOnSave =
         widget.onSave ??
         (interactionCallbacks != null
-            ? (FeedVideo v) => interactionCallbacks.onSave(context, v)
+            ? (FeedContent v) => interactionCallbacks.onSave(context, v)
             : null);
     final effectiveFetchComments =
         widget.fetchComments ?? interactionCallbacks?.fetchComments;
@@ -564,12 +565,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveOnReport = interactionCallbacks != null
         ? (
             BuildContext context,
-            FeedVideo video,
+            FeedContent video,
             iv1.ContentReportReason reason, {
             String? details,
-          }) => interactionCallbacks.onReportVideo(
+          }) => interactionCallbacks.onReportContent(
             context,
-            video.id,
+            video.contentId,
             reason: reason,
             details: details,
           )
@@ -604,7 +605,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         : widget.onReportComment;
     final effectiveOnNotInterested = interactionCallbacks != null
         ? (
-            FeedVideo v, {
+            FeedContent v, {
             feedv1.ContentType? contentType,
             String? contentId,
             String? reason,
@@ -712,7 +713,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     return videoStack;
   }
 
-  bool _listMatches(List<FeedVideo> a, List<FeedVideo> b) {
+  bool _listMatches(List<FeedContent> a, List<FeedContent> b) {
     if (identical(a, b)) return true;
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
@@ -728,15 +729,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   Widget _buildVideoPage(
     BuildContext context,
-    FeedVideo video,
+    FeedContent video,
     int pageIndex,
     int currentPageIndex, {
-    required void Function(FeedVideo)? effectiveOnLike,
-    required void Function(FeedVideo)? effectiveOnShare,
-    required void Function(FeedVideo)? effectiveOnSave,
-    required Future<List<VideoComment>> Function(String)?
+    required void Function(FeedContent)? effectiveOnLike,
+    required void Function(FeedContent)? effectiveOnShare,
+    required void Function(FeedContent)? effectiveOnSave,
+    required Future<List<ContentComment>> Function(String)?
     effectiveFetchComments,
-    required Future<List<VideoComment>> Function(String)? effectiveFetchReplies,
+    required Future<List<ContentComment>> Function(String)? effectiveFetchReplies,
     required Future<int?> Function(String)?
     effectiveFetchAuthoritativeCommentCount,
     required Future<void> Function(
@@ -768,17 +769,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       String? details,
     })?
     effectiveOnReportComment,
-    required Future<void> Function(VideoComment)? effectiveOnLikeComment,
+    required Future<void> Function(ContentComment)? effectiveOnLikeComment,
     required String? effectiveCurrentUsername,
     required Future<void> Function(
       BuildContext,
-      FeedVideo,
+      FeedContent,
       iv1.ContentReportReason, {
       String? details,
     })?
     effectiveOnReport,
     required Future<void> Function(
-      FeedVideo, {
+      FeedContent, {
       feedv1.ContentType? contentType,
       String? contentId,
       String? reason,
@@ -855,17 +856,17 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   void _showMoreOptions(
     BuildContext context,
-    FeedVideo video,
-    void Function(FeedVideo)? onMore, {
+    FeedContent video,
+    void Function(FeedContent)? onMore, {
     void Function(
       BuildContext,
-      FeedVideo,
+      FeedContent,
       iv1.ContentReportReason, {
       String? details,
     })?
     onReport,
     void Function(
-      FeedVideo, {
+      FeedContent, {
       feedv1.ContentType? contentType,
       String? contentId,
       String? reason,
@@ -1107,9 +1108,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   void _showNotInterestedReasonSheet(
     BuildContext context,
-    FeedVideo video,
+    FeedContent video,
     void Function(
-      FeedVideo, {
+      FeedContent, {
       feedv1.ContentType? contentType,
       String? contentId,
       String? reason,
@@ -1221,10 +1222,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   void _showReportReasonSheet(
     BuildContext context,
-    FeedVideo video,
+    FeedContent video,
     void Function(
       BuildContext,
-      FeedVideo,
+      FeedContent,
       iv1.ContentReportReason, {
       String? details,
     })?
@@ -1287,11 +1288,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   void _showShareOptions(
     BuildContext context,
-    FeedVideo video,
-    void Function(FeedVideo) onShareLink,
+    FeedContent video,
+    void Function(FeedContent) onShareLink,
   ) {
     final shareBase = ref.read(appConfigProvider).shareLinkBaseUrl;
-    final videoUrl = '$shareBase/v/${video.id}';
+    final videoUrl = '$shareBase/v/${video.contentId}';
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1306,7 +1307,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         },
         onSendToChat: () {
           Navigator.of(ctx).pop();
-          context.push('${AppRoutes.inbox}?shareVideoId=${video.id}');
+          context.push('${AppRoutes.inbox}?shareContentId=${video.contentId}');
         },
         onShareToApps: () async {
           await SharePlus.instance.share(ShareParams(uri: Uri.parse(videoUrl)));
@@ -1315,7 +1316,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  Widget _buildVideoPlaceholder(BuildContext context, FeedVideo video) {
+  Widget _buildVideoPlaceholder(BuildContext context, FeedContent video) {
     final showError = video.isResolved && video.error != null;
     return Container(
       decoration: BoxDecoration(
@@ -1483,7 +1484,7 @@ class _ShareSheet extends ConsumerStatefulWidget {
     required this.onShareToApps,
   });
 
-  final FeedVideo video;
+  final FeedContent video;
   final String videoUrl;
   final VoidCallback onCopyLink;
   final VoidCallback onSendToChat;
@@ -1647,7 +1648,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                             'otherUserId': otherUserId,
                             'userName': name,
                             'userAvatar': avatarUrl,
-                            'shareVideoId': widget.video.id,
+                            'shareContentId': widget.video.contentId,
                           },
                         );
                       },

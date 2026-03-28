@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../domain/feed_video.dart';
+import '../domain/feed_content.dart';
 import '../../create_post/data/repositories/video_repository.dart';
 import 'feed_playback_cache.dart';
 
-/// Resolves a list of video IDs to [FeedVideo] by calling [VideoRepository.getPlaybackURLs].
+/// Resolves a list of hero media asset IDs to playback-ready [FeedContent] patches
+/// by calling [VideoRepository.getPlaybackURLs].
 /// Uses [FeedPlaybackCache] when provided so returning to the same video does not refetch.
-/// Updates incrementally; per-item failure yields a [FeedVideo] with [FeedVideo.error] set.
+/// Updates incrementally; per-item failure yields a [FeedContent] with [FeedContent.error] set.
 class FeedPlaybackResolver {
   FeedPlaybackResolver(
     this._repository,
@@ -31,29 +32,31 @@ class FeedPlaybackResolver {
     return isSessionActive == null ? true : isSessionActive(viewerId);
   }
 
-  /// Resolves [videoIds] to [FeedVideo] list. Emits the current list after each
+  /// Resolves [mediaAssetIds] to [FeedContent] list. Emits the current list after each
   /// resolution (success or failure) so the UI can update incrementally.
   /// First emission is prefilled from cache when available so reopening is instant.
-  Stream<List<FeedVideo>> resolve(List<String> videoIds) async* {
-    if (videoIds.isEmpty) {
+  Stream<List<FeedContent>> resolve(List<String> mediaAssetIds) async* {
+    if (mediaAssetIds.isEmpty) {
       yield [];
       return;
     }
 
-    final results = <String, FeedVideo>{};
-    for (final id in videoIds) {
-      results[id] = FeedVideo(id: id);
+    final results = <String, FeedContent>{};
+    for (final id in mediaAssetIds) {
+      results[id] = FeedContent(id: '', contentId: '', heroMediaAssetId: id);
     }
 
     // Prefill from cache first so the first emission has URLs when cached (instant replay).
     if (_cache != null && _canUseCache) {
       final cachedList = await Future.wait(
-        videoIds.map((id) => _cache.get(viewerId: _viewerId, videoId: id)),
+        mediaAssetIds.map(
+          (id) => _cache.get(viewerId: _viewerId, mediaAssetId: id),
+        ),
       );
-      for (var i = 0; i < videoIds.length; i++) {
+      for (var i = 0; i < mediaAssetIds.length; i++) {
         final cached = cachedList[i];
         if (cached != null) {
-          final id = videoIds[i];
+          final id = mediaAssetIds[i];
           results[id] = results[id]!.copyWith(
             hlsUrl: cached.hlsUrl,
             playbackUrlSource: cached.playbackUrlSource,
@@ -63,20 +66,25 @@ class FeedPlaybackResolver {
           );
         }
       }
-      yield videoIds.map((id) => results[id]!).toList();
+      yield mediaAssetIds.map((id) => results[id]!).toList();
     } else {
-      yield videoIds.map((id) => results[id]!).toList();
+      yield mediaAssetIds.map((id) => results[id]!).toList();
     }
 
-    final queue = videoIds.where((id) => !(results[id]!.isResolved)).toList();
+    final queue = mediaAssetIds
+        .where((id) => !(results[id]!.isResolved))
+        .toList();
     final active = <Future<void>>{};
 
-    Future<void> processOne(String videoId) async {
-      final existing = results[videoId]!;
+    Future<void> processOne(String mediaAssetId) async {
+      final existing = results[mediaAssetId]!;
       if (_cache != null && _canUseCache) {
-        final cached = await _cache.get(viewerId: _viewerId, videoId: videoId);
+        final cached = await _cache.get(
+          viewerId: _viewerId,
+          mediaAssetId: mediaAssetId,
+        );
         if (cached != null) {
-          results[videoId] = existing.copyWith(
+          results[mediaAssetId] = existing.copyWith(
             hlsUrl: cached.hlsUrl,
             playbackUrlSource: cached.playbackUrlSource,
             thumbnailUrl: cached.thumbnailUrl,
@@ -86,9 +94,9 @@ class FeedPlaybackResolver {
           return;
         }
       }
-      final result = await _repository.getPlaybackURLs(videoId);
-      if (!results.containsKey(videoId)) return;
-      final current = results[videoId]!;
+      final result = await _repository.getPlaybackURLs(mediaAssetId);
+      if (!results.containsKey(mediaAssetId)) return;
+      final current = results[mediaAssetId]!;
       if (result.isSuccess && result.data != null) {
         final d = result.data!;
         final resolved = current.copyWith(
@@ -98,18 +106,18 @@ class FeedPlaybackResolver {
           isResolved: true,
           error: null,
         );
-        results[videoId] = resolved;
+        results[mediaAssetId] = resolved;
         if (_canUseCache) {
           await _cache?.put(viewerId: _viewerId, video: resolved);
         }
       } else {
         if (kDebugMode) {
           debugPrint(
-            '[FeedPlaybackResolver] getPlaybackURLs failed for $videoId: '
+            '[FeedPlaybackResolver] getPlaybackURLs failed for $mediaAssetId: '
             '${result.error ?? "unknown"}',
           );
         }
-        results[videoId] = current.copyWith(
+        results[mediaAssetId] = current.copyWith(
           isResolved: true,
           error: result.error ?? 'Failed to load',
         );
@@ -126,21 +134,26 @@ class FeedPlaybackResolver {
       if (active.isNotEmpty) {
         await Future.any(active);
       }
-      yield videoIds.map((id) => results[id]!).toList();
+      yield mediaAssetIds.map((id) => results[id]!).toList();
     }
   }
 
-  /// One-shot resolve for a single ID (e.g. for a single placeholder).
-  Future<FeedVideo> resolveOne(String videoId) async {
+  /// One-shot resolve for a single hero media asset ID.
+  Future<FeedContent> resolveOne(String mediaAssetId) async {
     if (_cache != null && _canUseCache) {
-      final cached = await _cache.get(viewerId: _viewerId, videoId: videoId);
+      final cached = await _cache.get(
+        viewerId: _viewerId,
+        mediaAssetId: mediaAssetId,
+      );
       if (cached != null) return cached;
     }
-    final result = await _repository.getPlaybackURLs(videoId);
+    final result = await _repository.getPlaybackURLs(mediaAssetId);
     if (result.isSuccess && result.data != null) {
       final d = result.data!;
-      final resolved = FeedVideo(
-        id: videoId,
+      final resolved = FeedContent(
+        id: '',
+        contentId: '',
+        heroMediaAssetId: mediaAssetId,
         hlsUrl: d.hlsUrl.isNotEmpty ? d.hlsUrl : null,
         playbackUrlSource: d.hlsUrl.isNotEmpty ? 'resolver_fallback' : null,
         thumbnailUrl: d.thumbnailUrl.isNotEmpty ? d.thumbnailUrl : null,
@@ -151,8 +164,10 @@ class FeedPlaybackResolver {
       }
       return resolved;
     }
-    return FeedVideo(
-      id: videoId,
+    return FeedContent(
+      id: '',
+      contentId: '',
+      heroMediaAssetId: mediaAssetId,
       isResolved: true,
       error: result.error ?? 'Failed to load',
     );

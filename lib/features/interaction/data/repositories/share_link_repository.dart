@@ -33,10 +33,10 @@ class ShareLinkRepository {
   final String? _createdByUserId;
   final Future<String?> Function()? _getAccessToken;
 
-  /// Creates a short link for [videoId]. Returns null on failure (e.g. video not public, rate limit).
-  Future<CreateShortLinkResult?> createShortLink(String videoId) async {
+  /// Creates a short link for a shareable post identity.
+  Future<CreateShortLinkResult?> createShortLink(String contentId) async {
     final uri = Uri.parse('${_baseUrl}api/short-links');
-    final body = <String, dynamic>{'video_id': videoId};
+    final body = <String, dynamic>{'content_id': contentId};
     if (_createdByUserId != null && _createdByUserId.isNotEmpty) {
       body['created_by_user_id'] = _createdByUserId;
     }

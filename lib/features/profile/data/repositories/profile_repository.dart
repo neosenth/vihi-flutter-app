@@ -10,8 +10,8 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/feed/v1/feed.connect.client.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
-import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
-import 'package:vihi_api/job/v1/job.connect.client.dart';
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+import 'package:vihi_api/gig/v1/gig.connect.client.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
@@ -19,7 +19,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 
 /// Result wrapper for profile operations
 class ProfileResult<T> {
@@ -35,8 +35,8 @@ class ProfileResult<T> {
 /// Notification preferences model used by the App Notifications screen.
 class NotificationPreferences {
   final bool pauseAll;
-  final bool newJobPostings;
-  final bool bidStatusUpdates;
+  final bool newGigPostings;
+  final bool quoteStatusUpdates;
   final bool directMessages;
   final bool comments;
   final bool mentions;
@@ -49,8 +49,8 @@ class NotificationPreferences {
 
   const NotificationPreferences({
     required this.pauseAll,
-    required this.newJobPostings,
-    required this.bidStatusUpdates,
+    required this.newGigPostings,
+    required this.quoteStatusUpdates,
     required this.directMessages,
     required this.comments,
     required this.mentions,
@@ -64,8 +64,8 @@ class NotificationPreferences {
 
   NotificationPreferences copyWith({
     bool? pauseAll,
-    bool? newJobPostings,
-    bool? bidStatusUpdates,
+    bool? newGigPostings,
+    bool? quoteStatusUpdates,
     bool? directMessages,
     bool? comments,
     bool? mentions,
@@ -78,8 +78,8 @@ class NotificationPreferences {
   }) {
     return NotificationPreferences(
       pauseAll: pauseAll ?? this.pauseAll,
-      newJobPostings: newJobPostings ?? this.newJobPostings,
-      bidStatusUpdates: bidStatusUpdates ?? this.bidStatusUpdates,
+      newGigPostings: newGigPostings ?? this.newGigPostings,
+      quoteStatusUpdates: quoteStatusUpdates ?? this.quoteStatusUpdates,
       directMessages: directMessages ?? this.directMessages,
       comments: comments ?? this.comments,
       mentions: mentions ?? this.mentions,
@@ -101,7 +101,7 @@ class ProfileRepository {
   ProfileRepository(this._transport, this._storage);
 
   UserServiceClient get _userService => UserServiceClient(_transport);
-  JobServiceClient get _jobService => JobServiceClient(_transport);
+  GigServiceClient get _gigService => GigServiceClient(_transport);
   FeedServiceClient get _feedService => FeedServiceClient(_transport);
   InteractionServiceClient get _interactionService =>
       InteractionServiceClient(_transport);
@@ -111,8 +111,8 @@ class ProfileRepository {
   NotificationPreferences get _defaultNotificationPreferences =>
       const NotificationPreferences(
         pauseAll: false,
-        newJobPostings: true,
-        bidStatusUpdates: true,
+        newGigPostings: true,
+        quoteStatusUpdates: true,
         directMessages: true,
         comments: true,
         mentions: true,
@@ -133,8 +133,8 @@ class ProfileRepository {
 
     return NotificationPreferences(
       pauseAll: prefs.pauseAll,
-      newJobPostings: prefs.newJobPostings,
-      bidStatusUpdates: prefs.bidStatusUpdates,
+      newGigPostings: prefs.newGigPostings,
+      quoteStatusUpdates: prefs.quoteStatusUpdates,
       directMessages: prefs.messages,
       comments: prefs.comments,
       mentions: prefs.mentions,
@@ -165,8 +165,8 @@ class ProfileRepository {
       quietHoursEnd: current.quietHoursEnd,
       locale: locale ?? current.locale,
       pauseAll: updated.pauseAll,
-      newJobPostings: updated.newJobPostings,
-      bidStatusUpdates: updated.bidStatusUpdates,
+      newGigPostings: updated.newGigPostings,
+      quoteStatusUpdates: updated.quoteStatusUpdates,
       newsletter: updated.newsletter,
     );
   }
@@ -700,8 +700,8 @@ class ProfileRepository {
     }
   }
 
-  /// Get job posted feed for a user (profile Jobs Posted tab). [userId] = current user for own profile, or viewed user for viewer.
-  Future<ProfileResult<feedv1.GetJobPostedFeedResponse>> getJobPostedFeed({
+  /// Get gig posted feed for a user (profile Gigs Posted tab). [userId] = current user for own profile, or viewed user for viewer.
+  Future<ProfileResult<feedv1.GetGigPostedFeedResponse>> getGigPostedFeed({
     required String userId,
     int page = 1,
     int pageSize = 20,
@@ -710,11 +710,11 @@ class ProfileRepository {
       return ProfileResult.failure('User ID is required');
     }
     try {
-      final request = feedv1.GetJobPostedFeedRequest(
+      final request = feedv1.GetGigPostedFeedRequest(
         creatorId: userId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
       );
-      final response = await _feedService.getJobPostedFeed(request);
+      final response = await _feedService.getGigPostedFeed(request);
       return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -723,8 +723,8 @@ class ProfileRepository {
     }
   }
 
-  /// Get job done feed for a user (profile Jobs Done tab). [userId] = current user for own profile, or viewed user for viewer.
-  Future<ProfileResult<feedv1.GetJobDoneFeedResponse>> getJobDoneFeed({
+  /// Get gig done feed for a user (profile Gigs Done tab). [userId] = current user for own profile, or viewed user for viewer.
+  Future<ProfileResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
     required String userId,
     int page = 1,
     int pageSize = 20,
@@ -733,11 +733,11 @@ class ProfileRepository {
       return ProfileResult.failure('User ID is required');
     }
     try {
-      final request = feedv1.GetJobDoneFeedRequest(
+      final request = feedv1.GetGigDoneFeedRequest(
         userId: userId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
       );
-      final response = await _feedService.getJobDoneFeed(request);
+      final response = await _feedService.getGigDoneFeed(request);
       return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
@@ -776,20 +776,20 @@ class ProfileRepository {
     try {
       final futures = await Future.wait([
         _userService.getUser(GetUserRequest(id: userId)),
-        _jobService.getUserRatingSummary(
-          jobv1.GetUserRatingSummaryRequest(userId: userId),
+        _gigService.getUserRatingSummary(
+          gigv1.GetUserRatingSummaryRequest(userId: userId),
         ),
       ]);
       final user = (futures[0] as GetUserResponse).user;
       final ratingSummary =
-          (futures[1] as jobv1.GetUserRatingSummaryResponse).summary;
+          (futures[1] as gigv1.GetUserRatingSummaryResponse).summary;
       final displayName = [
         user.firstName,
         user.lastName,
       ].where((s) => s.isNotEmpty).join(' ').trim();
-      final totalJobsDone =
-          ratingSummary.completedJobsAsWorker +
-          ratingSummary.completedJobsAsPoster;
+      final totalGigsDone =
+          ratingSummary.completedGigsAsWorker +
+          ratingSummary.completedGigsAsPoster;
       final data = ViewerProfileData(
         userId: user.id,
         username: user.username,
@@ -800,7 +800,7 @@ class ProfileRepository {
         postsCount:
             '0', // Not in PublicUser; can be wired from feed/video API later
         rating: ratingSummary.avgRating.toStringAsFixed(1),
-        jobsDone: totalJobsDone.toString(),
+        gigsDone: totalGigsDone.toString(),
         totalRatings: ratingSummary.totalRatings.toString(),
         isFollowing: user.isFollowing,
       );

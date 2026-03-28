@@ -28,26 +28,27 @@ class ChatRouteArgs {
   /// Non-authoritative avatar URL hint (e.g. from inbox row).
   final String? hintAvatarUrl;
 
-  /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE message on load.
-  final String? shareVideoId;
+  /// When set (e.g. from "Share to ViHi chat"), send one CONTENT_SHARE message on load.
+  final String? shareContentId;
 
-  /// When set (from job flow), enables job actions: Cancel hiring, Complete job.
-  final String? jobId;
+  /// When set (from gig flow), enables gig actions: Cancel hiring, Complete gig.
+  final String? gigId;
 
   const ChatRouteArgs({
     this.conversationId,
     this.otherUserId,
     this.hintDisplayName,
     this.hintAvatarUrl,
-    this.shareVideoId,
-    this.jobId,
+    this.shareContentId,
+    this.gigId,
   }) : assert(
-          conversationId != null || otherUserId != null,
-          'ChatRouteArgs requires at least one of conversationId or otherUserId',
-        );
+         conversationId != null || otherUserId != null,
+         'ChatRouteArgs requires at least one of conversationId or otherUserId',
+       );
 
   @override
-  String toString() => 'ChatRouteArgs('
+  String toString() =>
+      'ChatRouteArgs('
       'conversationId: $conversationId, '
       'otherUserId: $otherUserId, '
       'hintDisplayName: $hintDisplayName'

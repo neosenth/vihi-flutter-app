@@ -21,13 +21,13 @@ class AiPostAnalysisResult<T> {
   AiPostAnalysisResult.failure(this.error) : data = null, isSuccess = false;
 }
 
-class AiAnalysisJobResult {
-  final String jobId;
+class AiAnalysisGigResult {
+  final String gigId;
   final AiPostAnalysisData analysis;
   final bool deduplicated;
 
-  const AiAnalysisJobResult({
-    required this.jobId,
+  const AiAnalysisGigResult({
+    required this.gigId,
     required this.analysis,
     required this.deduplicated,
   });
@@ -40,7 +40,7 @@ class AiPostAnalysisRepository {
 
   AIServiceClient get _client => AIServiceClient(_transport);
 
-  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
+  Future<AiPostAnalysisResult<AiAnalysisGigResult>> analyzeVideo({
     required io.File file,
     String contentType = 'video/mp4',
     double? latitude,
@@ -63,8 +63,8 @@ class AiPostAnalysisRepository {
     try {
       final filename = file.path.split('/').last;
       final fileSize = await file.length();
-      final init = await _client.initiateJobPostVideoAnalysisUpload(
-        aiv1.InitiateJobPostVideoAnalysisUploadRequest(
+      final init = await _client.initiateGigPostVideoAnalysisUpload(
+        aiv1.InitiateGigPostVideoAnalysisUploadRequest(
           filename: filename,
           fileSize: Int64(fileSize),
           contentType: contentType,
@@ -136,7 +136,7 @@ class AiPostAnalysisRepository {
         }
       }
 
-      final submit = aiv1.SubmitJobPostVideoAnalysisRequest(
+      final submit = aiv1.SubmitGigPostVideoAnalysisRequest(
         s3Bucket: init.s3Bucket,
         s3Key: init.s3Key,
         uploadSessionId: init.uploadSessionId,
@@ -153,11 +153,11 @@ class AiPostAnalysisRepository {
       }
 
       onStageChanged?.call('Submitting AI analysis');
-      final submitResp = await _client.submitJobPostVideoAnalysis(submit);
-      final job = submitResp.job;
-      if (job.id.trim().isEmpty) {
+      final submitResp = await _client.submitGigPostVideoAnalysis(submit);
+      final gig = submitResp.gig;
+      if (gig.id.trim().isEmpty) {
         return AiPostAnalysisResult.failure(
-          'AI analysis submission failed: missing job id.',
+          'AI analysis submission failed: missing gig id.',
         );
       }
 
@@ -166,8 +166,8 @@ class AiPostAnalysisRepository {
         var deadline = lastPollTime.add(pollTimeout);
         while (DateTime.now().isBefore(deadline)) {
           onStageChanged?.call('Analyzing your video');
-          final poll = await _client.getJobPostVideoAnalysisJob(
-            aiv1.GetJobPostVideoAnalysisJobRequest(jobId: job.id),
+          final poll = await _client.getGigPostVideoAnalysisGig(
+            aiv1.GetGigPostVideoAnalysisGigRequest(gigId: gig.id),
           );
 
           // Extend deadline if app was backgrounded (Future.delayed freezes).
@@ -179,31 +179,31 @@ class AiPostAnalysisRepository {
           }
           lastPollTime = now;
 
-          final polled = poll.job;
+          final polled = poll.gig;
           switch (polled.status) {
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_SUCCEEDED:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED:
               if (!polled.hasResult()) {
                 return AiPostAnalysisResult.failure(
                   'AI analysis completed without usable result.',
                 );
               }
               return AiPostAnalysisResult.success(
-                AiAnalysisJobResult(
-                  jobId: polled.id,
+                AiAnalysisGigResult(
+                  gigId: polled.id,
                   deduplicated: submitResp.deduplicated,
                   analysis: _toAnalysisData(polled.result),
                 ),
               );
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_FAILED:
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_CANCELLED:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED:
               return AiPostAnalysisResult.failure(
                 polled.errorMessage.isNotEmpty
                     ? polled.errorMessage
                     : 'AI analysis failed.',
               );
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_QUEUED:
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_PROCESSING:
-            case JobPostVideoAnalysisJobStatus.JOB_POST_VIDEO_ANALYSIS_JOB_STATUS_UNSPECIFIED:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING:
+            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED:
               await Future.delayed(pollInterval);
               break;
           }
@@ -248,7 +248,7 @@ class AiPostAnalysisRepository {
 
   static String _toDisplayAmount(int smallestUnitValue) {
     if (smallestUnitValue <= 0) return '';
-    // Existing job-post amount UI is integer-only.
+    // Existing gig-post amount UI is integer-only.
     return (smallestUnitValue ~/ 100).toString();
   }
 

@@ -6,9 +6,11 @@ import 'package:vihi_api/video/v1/video.pbenum.dart';
 
 import '../../../../core/services/server_processing_hold.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
-import '../../../job/data/repositories/job_repository.dart';
-import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
+import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/video_repository.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 class VideoPostState {
   static const _unset = Object();
@@ -22,14 +24,15 @@ class VideoPostState {
   final String? uploadStage; // e.g. "Uploading cover", "Uploading video"
 
   final String? videoId;
+  final String? contentId;
   final String? hlsUrl;
   final String? thumbnailUrl;
 
-  /// When true, video uploaded but job creation or is_job update failed (partial failure).
-  final bool jobCreateFailed;
+  /// When true, media upload succeeded but gig creation failed afterward.
+  final bool gigCreateFailed;
 
-  /// User-safe message when jobCreateFailed is true (e.g. for snackbar).
-  final String? jobFailureMessage;
+  /// User-safe message when gigCreateFailed is true (e.g. for snackbar).
+  final String? gigFailureMessage;
 
   bool get isPostInProgress => isUploading || isProcessing;
 
@@ -42,10 +45,11 @@ class VideoPostState {
     this.uploadProgress,
     this.uploadStage,
     this.videoId,
+    this.contentId,
     this.hlsUrl,
     this.thumbnailUrl,
-    this.jobCreateFailed = false,
-    this.jobFailureMessage,
+    this.gigCreateFailed = false,
+    this.gigFailureMessage,
   });
 
   VideoPostState copyWith({
@@ -57,10 +61,11 @@ class VideoPostState {
     double? uploadProgress,
     String? uploadStage,
     String? videoId,
+    String? contentId,
     String? hlsUrl,
     String? thumbnailUrl,
-    bool? jobCreateFailed,
-    Object? jobFailureMessage = _unset,
+    bool? gigCreateFailed,
+    Object? gigFailureMessage = _unset,
   }) {
     return VideoPostState(
       isUploading: isUploading ?? this.isUploading,
@@ -71,12 +76,13 @@ class VideoPostState {
       uploadProgress: uploadProgress ?? this.uploadProgress,
       uploadStage: uploadStage ?? this.uploadStage,
       videoId: videoId ?? this.videoId,
+      contentId: contentId ?? this.contentId,
       hlsUrl: hlsUrl ?? this.hlsUrl,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
-      jobCreateFailed: jobCreateFailed ?? this.jobCreateFailed,
-      jobFailureMessage: jobFailureMessage == _unset
-          ? this.jobFailureMessage
-          : jobFailureMessage as String?,
+      gigCreateFailed: gigCreateFailed ?? this.gigCreateFailed,
+      gigFailureMessage: gigFailureMessage == _unset
+          ? this.gigFailureMessage
+          : gigFailureMessage as String?,
     );
   }
 }
@@ -104,7 +110,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? currency,
     String? urgency,
     String? estimatedDuration,
-    bool isJob = false,
+    bool isGig = false,
   }) async {
     state = state.copyWith(
       isUploading: true,
@@ -114,10 +120,11 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       uploadProgress: 0,
       uploadStage: 'Initiating upload...',
       videoId: null,
+      contentId: null,
       hlsUrl: null,
       thumbnailUrl: null,
-      jobCreateFailed: false,
-      jobFailureMessage: null,
+      gigCreateFailed: false,
+      gigFailureMessage: null,
     );
 
     try {
@@ -135,7 +142,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         currency: currency,
         urgency: urgency,
         estimatedDuration: estimatedDuration,
-        isJob: isJob,
+        isGig: isGig,
       );
     } catch (e) {
       state = state.copyWith(
@@ -161,7 +168,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? currency,
     String? urgency,
     String? estimatedDuration,
-    bool isJob = false,
+    bool isGig = false,
   }) async {
     if (latitude == null || longitude == null) {
       state = state.copyWith(
@@ -184,29 +191,30 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     }
 
     final repository = ref.read(videoRepositoryProvider);
-    final jobRepo = ref.read(jobRepositoryProvider);
+    final contentRepository = ref.read(contentRepositoryProvider);
+    final gigRepo = ref.read(gigRepositoryProvider);
     String? reservationId;
     bool reservationConsumed = false;
 
     Future<void> releaseReservationIfNeeded() async {
-      if (!isJob ||
+      if (!isGig ||
           reservationConsumed ||
           reservationId == null ||
           reservationId.isEmpty) {
         return;
       }
-      await jobRepo.releaseJobPostSlot(reservationId);
+      await gigRepo.releaseGigPostSlot(reservationId);
     }
 
-    if (isJob) {
-      final reserveResult = await jobRepo.reserveJobPostSlot();
+    if (isGig) {
+      final reserveResult = await gigRepo.reserveGigPostSlot();
       if (!reserveResult.isSuccess || reserveResult.data == null) {
         state = state.copyWith(
           isUploading: false,
           isProcessing: false,
           error:
               reserveResult.error ??
-              'Unable to reserve job posting slot right now.',
+              'Unable to reserve gig posting slot right now.',
         );
         return false;
       }
@@ -215,43 +223,57 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         state = state.copyWith(
           isUploading: false,
           isProcessing: false,
-          error: 'Daily job posting limit reached. Try again tomorrow.',
+          error: 'Daily gig posting limit reached. Try again tomorrow.',
         );
         return false;
       }
       reservationId = reserveResp.reservationId;
     }
 
-    final result = await repository.createVideoPost(
-      file: file,
-      thumbnailFile: thumbnailFile,
-      description: description,
+    final contentCaption = description;
+    final draftResult = await contentRepository.createDraft(
+      contentType: isGig
+          ? contentv1.ContentType.CONTENT_TYPE_GIG_POST
+          : contentv1.ContentType.CONTENT_TYPE_VIDEO_POST,
+      caption: contentCaption,
+      hashtags: hashtags,
+      mentions: mentions,
       locationName: locationName,
       latitude: latitude,
       longitude: longitude,
       placeId: placeId,
-      hashtags: hashtags,
-      mentions: mentions,
-      estimatedAmount: estimatedAmount,
-      urgency: urgency,
-      isJob: isJob,
-      jobPostReservationId: reservationId,
+    );
+    if (!draftResult.isSuccess || draftResult.data == null) {
+      await releaseReservationIfNeeded();
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: draftResult.error ?? 'Failed to create content draft',
+      );
+      return false;
+    }
+
+    final contentId = draftResult.data!.content.contentId.trim();
+    final result = await repository.createVideoPost(
+      file: file,
+      contentId: contentId,
+      thumbnailFile: thumbnailFile,
       onUploadProgress: (progress, stage) {
         state = state.copyWith(uploadProgress: progress, uploadStage: stage);
       },
     );
 
     if (result.isSuccess) {
-      final videoId = result.data!.video.id;
+      final video = result.data!.video;
+      final videoId = video.id;
       state = state.copyWith(
         isUploading: false,
         isProcessing: true,
         uploadProgress: 1,
         uploadStage: 'Upload complete',
         videoId: videoId,
-        thumbnailUrl: result.data!.video.thumbnailUrl.isNotEmpty
-            ? result.data!.video.thumbnailUrl
-            : null,
+        contentId: contentId,
+        thumbnailUrl: video.thumbnailUrl.isNotEmpty ? video.thumbnailUrl : null,
         processingMessage: 'Files uploaded! Processing your video...',
       );
 
@@ -264,11 +286,11 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         );
       }
 
-      // Job flow: run as soon as we have videoId (not gated on VIDEO_STATUS_READY).
-      // Ensures is_job is set and CreateJob is sent even if processing is slow.
-      if (isJob) {
-        final created = await _createJobWithReservation(
-          videoId: videoId,
+      // Gig flow: run as soon as we have canonical content identity.
+      // This keeps content/gig creation decoupled from media processing speed.
+      if (isGig) {
+        final created = await _createGigWithReservation(
+          contentId: contentId,
           reservationId: reservationId ?? '',
           description: description,
           hashtags: hashtags,
@@ -299,6 +321,16 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         }
         if (playbackResolution.hlsUrl != null &&
             playbackResolution.hlsUrl!.isNotEmpty) {
+          final publishResult = await contentRepository.publishContent(
+            contentId,
+          );
+          if (!publishResult.isSuccess) {
+            state = state.copyWith(
+              isProcessing: false,
+              error: publishResult.error ?? 'Failed to publish content.',
+            );
+            return false;
+          }
           state = state.copyWith(
             hlsUrl: playbackResolution.hlsUrl,
             thumbnailUrl:
@@ -309,13 +341,13 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           );
         }
 
-        // Final state: preserve partial-failure message if job creation failed.
-        final bool jobFailed = state.jobCreateFailed;
+        // Final state: preserve partial-failure message if gig creation failed.
+        final bool gigFailed = state.gigCreateFailed;
         state = state.copyWith(
           isProcessing: false,
           isSuccess: true,
-          processingMessage: jobFailed
-              ? state.jobFailureMessage
+          processingMessage: gigFailed
+              ? state.gigFailureMessage
               : (playbackResolution.hlsUrl != null &&
                         playbackResolution.hlsUrl!.isNotEmpty
                     ? 'Video is live!'
@@ -326,6 +358,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         holdLease?.release();
       }
     } else {
+      await contentRepository.archiveContent(contentId);
       await releaseReservationIfNeeded();
       state = state.copyWith(
         isUploading: false,
@@ -347,9 +380,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     Duration(seconds: 3),
   ];
 
-  /// Create job entry tied to a reserved slot. Uses bounded retry and releases reservation on terminal failure.
-  Future<bool> _createJobWithReservation({
-    required String videoId,
+  /// Create gig entry tied to a reserved slot. Uses bounded retry and releases reservation on terminal failure.
+  Future<bool> _createGigWithReservation({
+    required String contentId,
     required String reservationId,
     required String description,
     List<String>? hashtags,
@@ -361,34 +394,34 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     required double latitude,
     required double longitude,
   }) async {
-    final jobRepo = ref.read(jobRepositoryProvider);
+    final gigRepo = ref.read(gigRepositoryProvider);
 
-    // Create job entry (separate request per plan).
+    // Create gig entry (separate request per plan).
     final title = description.split('\n').first.trim();
     final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
     final estimatedPricePaisa = estimatedPriceRupees * 100;
     if (estimatedPricePaisa <= 0) {
-      await jobRepo.releaseJobPostSlot(reservationId);
+      await gigRepo.releaseGigPostSlot(reservationId);
       state = state.copyWith(
-        jobCreateFailed: true,
-        jobFailureMessage:
+        gigCreateFailed: true,
+        gigFailureMessage:
             'Estimated amount is required and must be greater than 0.',
       );
       return false;
     }
-    final jobUrgency = _mapUrgencyForJob(urgency);
+    final gigUrgency = _mapUrgencyForGig(urgency);
 
     for (var i = 0; i < _maxRetries; i++) {
       if (i > 0) await Future.delayed(_retryDelays[i]);
-      final createResult = await jobRepo.createJob(
-        videoId: videoId,
+      final createResult = await gigRepo.createGig(
+        contentId: contentId,
         reservationId: reservationId,
-        title: title.isNotEmpty ? title : 'Job',
+        title: title.isNotEmpty ? title : 'Gig',
         description: description,
         tags: hashtags ?? [],
         estimatedPrice: estimatedPricePaisa,
         currency: _normalizeCurrency(currency),
-        urgency: jobUrgency,
+        urgency: gigUrgency,
         locationLat: latitude,
         locationLng: longitude,
         locationName: locationName ?? '',
@@ -397,16 +430,16 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       if (createResult.isSuccess) {
         final userId = ref.read(authStateProvider).value?.user?.id;
         if (userId != null && userId.isNotEmpty) {
-          ref.invalidate(userJobPostedVideosListProvider(userId));
+          ref.invalidate(userGigPostedVideosListProvider(userId));
         }
         return true;
       }
       if (i == _maxRetries - 1) {
-        await jobRepo.releaseJobPostSlot(reservationId);
+        await gigRepo.releaseGigPostSlot(reservationId);
         state = state.copyWith(
-          jobCreateFailed: true,
-          jobFailureMessage:
-              'Video is live but job creation failed. You can retry from your post.',
+          gigCreateFailed: true,
+          gigFailureMessage:
+              'Video is live but gig creation failed. You can retry from your post.',
         );
       }
     }
@@ -424,8 +457,8 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         0;
   }
 
-  /// Map UI urgency to job service enum string.
-  static String? _mapUrgencyForJob(String? urgency) {
+  /// Map UI urgency to gig service enum string.
+  static String? _mapUrgencyForGig(String? urgency) {
     if (urgency == null || urgency.isEmpty) return null;
     switch (urgency.toLowerCase()) {
       case 'urgent':

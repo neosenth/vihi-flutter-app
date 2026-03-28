@@ -1,14 +1,14 @@
 import 'package:path/path.dart' as p;
 
 import '../../../core/cache/app_media_cache.dart';
-import '../../feed/domain/feed_video.dart';
+import '../../feed/domain/feed_content.dart';
 
-/// Resolves the best playable source for a [FeedVideo].
+/// Resolves the best playable source for a [FeedContent].
 ///
 /// Priority:
 /// 1) validated (and optionally proxied) HLS URL
 /// 2) local file URI fallback
-String? resolveVideoPlaybackSource(FeedVideo video) {
+String? resolveVideoPlaybackSource(FeedContent video) {
   final hls = video.hlsUrl;
   if (hls != null && hls.isNotEmpty) {
     final validated = resolveHlsPlaybackUrl(hls);

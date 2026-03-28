@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../job/data/repositories/job_repository.dart';
+import '../../../gig/data/repositories/gig_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 
 enum _SortOrder { newest, oldest }
@@ -88,12 +88,12 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
       return;
     }
 
-    final repo = ref.read(jobRepositoryProvider);
+    final repo = ref.read(gigRepositoryProvider);
     final result = await repo.getUserRatingSummary(userId);
     if (!mounted) return;
 
     if (result.isSuccess && result.data != null) {
-      final jobv1.GetUserRatingSummaryResponse response = result.data!;
+      final gigv1.GetUserRatingSummaryResponse response = result.data!;
       final summary = response.summary;
       setState(() {
         _averageRating = summary.avgRating;

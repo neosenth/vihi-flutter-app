@@ -202,10 +202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedFollowing => 'Following';
 
   @override
-  String get feedJobs => 'Jobs';
+  String get feedGigs => 'Gigs';
 
   @override
-  String get bid => 'Bid';
+  String get quote => 'Quote';
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
@@ -263,10 +263,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneNo => 'Phone no.';
 
   @override
-  String get jobHistory => 'Job History';
+  String get gigHistory => 'Gig History';
 
   @override
-  String get bidHistory => 'Bid History';
+  String get quoteHistory => 'Quote History';
 
   @override
   String get profilePosts => 'Posts';
@@ -278,7 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRatings => 'Ratings';
 
   @override
-  String get profileJobsDone => 'Jobs Done';
+  String get profileGigsDone => 'Gigs Done';
 
   @override
   String get postUploadedSuccess => 'Post uploaded successfully!';
@@ -446,7 +446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPost => 'New Post';
 
   @override
-  String get createJobPost => 'Create Job Post';
+  String get createGigPost => 'Create Gig Post';
 
   @override
   String get selectMedia => 'Select Media';
@@ -622,10 +622,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileTabVideos => 'Videos';
 
   @override
-  String get profileTabJobsPosted => 'Jobs Posted';
+  String get profileTabGigsPosted => 'Gigs Posted';
 
   @override
-  String get profileTabJobsDone => 'Jobs Done';
+  String get profileTabGigsDone => 'Gigs Done';
 
   @override
   String get profileTabSaved => 'Saved';
@@ -879,61 +879,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkCopied => 'Link copied to clipboard';
 
   @override
-  String get jobRibbonView => 'View';
+  String get gigRibbonView => 'View';
 
   @override
-  String get jobDetailsUrgent => 'Urgent';
+  String get gigDetailsUrgent => 'Urgent';
 
   @override
-  String get jobDetailsJobCompleted => 'Job Completed';
+  String get gigDetailsGigCompleted => 'Gig Completed';
 
   @override
-  String get jobDetailsJobInProgress => 'Job In Progress';
+  String get gigDetailsGigInProgress => 'Gig In Progress';
 
   @override
-  String get jobDetailsEngineerArriving => 'Engineer Arriving';
+  String get gigDetailsEngineerArriving => 'Engineer Arriving';
 
   @override
-  String get jobDetailsJobStartPending => 'Job Start Pending';
+  String get gigDetailsGigStartPending => 'Gig Start Pending';
 
   @override
-  String get jobDetailsCancelJob => 'Cancel Job';
+  String get gigDetailsCancelGig => 'Cancel Gig';
 
   @override
-  String get jobDetailsReject => 'Reject';
+  String get gigDetailsReject => 'Reject';
 
   @override
-  String get jobDetailsStart => 'Start';
+  String get gigDetailsStart => 'Start';
 
   @override
-  String get jobDetailsHire => 'Hire';
+  String get gigDetailsHire => 'Hire';
 
   @override
-  String get jobDetailsMarkAsDone => 'Mark as Done';
+  String get gigDetailsMarkAsDone => 'Mark as Done';
 
   @override
-  String get jobHistoryAll => 'All';
+  String get gigHistoryAll => 'All';
 
   @override
-  String get jobHistoryThisMonth => 'This month';
+  String get gigHistoryThisMonth => 'This month';
 
   @override
-  String get jobHistoryCompleted => 'Completed';
+  String get gigHistoryCompleted => 'Completed';
 
   @override
-  String get jobHistoryEmpty => 'No jobs yet.';
+  String get gigHistoryEmpty => 'No gigs yet.';
 
   @override
-  String get bidHistoryAll => 'All';
+  String get quoteHistoryAll => 'All';
 
   @override
-  String get bidHistoryHired => 'Hired';
+  String get quoteHistoryHired => 'Hired';
 
   @override
-  String get bidHistoryPending => 'Pending';
+  String get quoteHistoryPending => 'Pending';
 
   @override
-  String get bidHistoryRejected => 'Rejected';
+  String get quoteHistoryRejected => 'Rejected';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -956,10 +956,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsSocialSection => 'Social';
 
   @override
-  String get notificationsNewJobPostings => 'New Job Postings';
+  String get notificationsNewGigPostings => 'New Gig Postings';
 
   @override
-  String get notificationsBidStatusUpdates => 'Bid Status Updates';
+  String get notificationsQuoteStatusUpdates => 'Quote Status Updates';
 
   @override
   String get notificationsLikes => 'Likes';
@@ -1024,11 +1024,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpSupportContactSupportButton => 'Contact Support';
 
   @override
-  String get helpSupportFaqQ1 => 'How to post a job?';
+  String get helpSupportFaqQ1 => 'How to post a gig?';
 
   @override
   String get helpSupportFaqA1 =>
-      'Go to the Feed tab and tap the + button, or open the Jobs section and tap \"Post a job\". Fill in the details and publish.';
+      'Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.';
 
   @override
   String get helpSupportFaqQ2 => 'What payment methods are supported?';
@@ -1049,13 +1049,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSupportFaqA4 =>
-      'Yes. Open the job or bid details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.';
+      'Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.';
 
   @override
   String get reportProblemIssueTitleLabel => 'Issue Title';
 
   @override
-  String get reportProblemIssueTitleHint => 'eg. Unable to upload job video';
+  String get reportProblemIssueTitleHint => 'eg. Unable to upload gig video';
 
   @override
   String get reportProblemDescriptionLabel => 'Description';
@@ -1083,125 +1083,125 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customerReviews => 'Customer reviews';
 
   @override
-  String get jobDetailsAccept => 'Accept';
+  String get gigDetailsAccept => 'Accept';
 
   @override
-  String get jobBidUnavailable => 'BID (Unavailable)';
+  String get gigQuoteUnavailable => 'QUOTE (Unavailable)';
 
   @override
-  String get jobViewBid => 'VIEW BID';
+  String get gigViewQuote => 'VIEW QUOTE';
 
   @override
-  String get jobBidAction => 'BID';
+  String get gigQuoteAction => 'QUOTE';
 
   @override
   String get selectedDate => 'Selected Date';
 
   @override
-  String get myBidsTitle => 'My Bids';
+  String get myQuotesTitle => 'My Quotes';
 
   @override
-  String get bidsFilterAll => 'All';
+  String get quotesFilterAll => 'All';
 
   @override
-  String get bidsFilterHired => 'Hired';
+  String get quotesFilterHired => 'Hired';
 
   @override
-  String get bidsFilterPending => 'Pending';
+  String get quotesFilterPending => 'Pending';
 
   @override
-  String get bidsFilterRejected => 'Rejected';
+  String get quotesFilterRejected => 'Rejected';
 
   @override
-  String get bidsNoBids => 'No bids yet.';
+  String get quotesNoQuotes => 'No quotes yet.';
 
   @override
-  String get bidsCancelConfirmTitle => 'Cancel this Bid?';
+  String get quotesCancelConfirmTitle => 'Cancel this Quote?';
 
   @override
-  String get bidsCancelConfirmMessage =>
-      'Are you sure you want to cancel this bid? This action cannot be undone.';
+  String get quotesCancelConfirmMessage =>
+      'Are you sure you want to cancel this quote? This action cannot be undone.';
 
   @override
-  String get bidsKeepBid => 'Keep Bid';
+  String get quotesKeepQuote => 'Keep Quote';
 
   @override
-  String get bidsConfirmCancel => 'Confirm Cancel';
+  String get quotesConfirmCancel => 'Confirm Cancel';
 
   @override
-  String get bidsCancelSuccess => 'Bid cancelled successfully';
+  String get quotesCancelSuccess => 'Quote cancelled successfully';
 
   @override
-  String get bidsCancelError => 'Failed to cancel bid';
+  String get quotesCancelError => 'Failed to cancel quote';
 
   @override
-  String get bidsViewDetails => 'View Details';
+  String get quotesViewDetails => 'View Details';
 
   @override
-  String get bidsCancelling => 'Cancelling...';
+  String get quotesCancelling => 'Cancelling...';
 
   @override
-  String get bidsCancelBid => 'Cancel Bid';
+  String get quotesCancelQuote => 'Cancel Quote';
 
   @override
-  String get bidsStatusPending => 'PENDING';
+  String get quotesStatusPending => 'PENDING';
 
   @override
-  String get bidsStatusAccepted => 'ACCEPTED';
+  String get quotesStatusAccepted => 'ACCEPTED';
 
   @override
-  String get bidsStatusRejected => 'REJECTED';
+  String get quotesStatusRejected => 'REJECTED';
 
   @override
-  String get bidsStatusWithdrawn => 'WITHDRAWN';
+  String get quotesStatusWithdrawn => 'WITHDRAWN';
 
   @override
-  String get bidsStatusHired => 'HIRED';
+  String get quotesStatusHired => 'HIRED';
 
   @override
-  String get bidsStatusUnknown => 'UNKNOWN';
+  String get quotesStatusUnknown => 'UNKNOWN';
 
   @override
-  String get bidDetailsYourAmount => 'YOUR BID AMOUNT';
+  String get quoteDetailsYourAmount => 'YOUR QUOTE AMOUNT';
 
   @override
-  String get bidDetailsJobDescription => 'JOB DESCRIPTION';
+  String get quoteDetailsGigDescription => 'GIG DESCRIPTION';
 
   @override
-  String bidDetailsSubmittedAt(String time) {
+  String quoteDetailsSubmittedAt(String time) {
     return 'Submitted $time';
   }
 
   @override
-  String get bidDetailsEmployer => 'Employer';
+  String get quoteDetailsEmployer => 'Employer';
 
   @override
-  String get bidDetailsRejectedMessage =>
-      'This bid was not selected. Explore other jobs and keep applying.';
+  String get quoteDetailsRejectedMessage =>
+      'This quote was not selected. Explore other gigs and keep applying.';
 
   @override
-  String get bidDetailsChatWithClient => 'Chat with Client';
+  String get quoteDetailsChatWithClient => 'Chat with Client';
 
   @override
-  String get jobDetailTitle => 'Job';
+  String get gigDetailTitle => 'Gig';
 
   @override
-  String get bidsSectionTitle => 'Bids';
+  String get quotesSectionTitle => 'Quotes';
 
   @override
-  String get couldNotLoadBids => 'Could not load bids';
+  String get couldNotLoadQuotes => 'Could not load quotes';
 
   @override
-  String get bidAcceptedMessage => 'Bid accepted';
+  String get quoteAcceptedMessage => 'Quote accepted';
 
   @override
-  String get bidRejectedMessage => 'Bid rejected';
+  String get quoteRejectedMessage => 'Quote rejected';
 
   @override
-  String get failedToAcceptBid => 'Failed to accept bid';
+  String get failedToAcceptQuote => 'Failed to accept quote';
 
   @override
-  String get failedToRejectBid => 'Failed to reject bid';
+  String get failedToRejectQuote => 'Failed to reject quote';
 
   @override
   String get hiredSuccessMessage => 'Hired! You can chat in the conversation.';
@@ -1210,49 +1210,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failedToHire => 'Failed to hire';
 
   @override
-  String get bidderLabel => 'Bidder';
+  String get quoterLabel => 'Quoter';
 
   @override
   String get chatAction => 'Chat';
 
   @override
-  String get jobNotFound => 'Job not found';
+  String get gigNotFound => 'Gig not found';
 
   @override
-  String jobBidCount(int count) {
+  String gigQuoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bids',
-      one: '1 bid',
+      other: '$count quotes',
+      one: '1 quote',
     );
     return '$_temp0';
   }
 
   @override
-  String get jobPostedByYou =>
-      'You posted this job. View bids from the job detail.';
+  String get gigPostedByYou =>
+      'You posted this gig. View quotes from the gig detail.';
 
   @override
-  String get jobBiddingClosed => 'Bidding is closed for this job.';
+  String get gigQuotedingClosed => 'Quoteding is closed for this gig.';
 
   @override
-  String bidsLeftToday(int count) {
-    return 'Bids left today: $count';
+  String quotesLeftToday(int count) {
+    return 'Quotes left today: $count';
   }
 
   @override
-  String get noBidsLeftToday =>
-      'You have no bids left today. Try again tomorrow.';
+  String get noQuotesLeftToday =>
+      'You have no quotes left today. Try again tomorrow.';
 
   @override
-  String get bidAmountLabel => 'Amount (INR)';
+  String get quoteAmountLabel => 'Amount (INR)';
 
   @override
-  String get bidPitchLabel => 'Pitch (optional)';
+  String get quotePitchLabel => 'Pitch (optional)';
 
   @override
-  String get submitBidAction => 'Submit bid';
+  String get submitQuoteAction => 'Submit quote';
 
   @override
   String get enterValidAmount => 'Enter a valid amount';
@@ -1261,54 +1261,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pitchTooLong => 'Pitch is too long';
 
   @override
-  String get bidQueuedOffline => 'Bid will be placed when online';
+  String get quoteQueuedOffline => 'Quote will be placed when online';
 
   @override
-  String get bidPlacedSuccess => 'Bid placed successfully';
+  String get quotePlacedSuccess => 'Quote placed successfully';
 
   @override
-  String get bidSourceUnavailable =>
-      'Source video is unavailable. This job can no longer accept bids.';
+  String get quoteSourceUnavailable =>
+      'Source video is unavailable. This gig can no longer accept quotes.';
 
   @override
-  String get bidPlaceError => 'Failed to place bid';
+  String get quotePlaceError => 'Failed to place quote';
 
   @override
-  String get bidsQuotaUnavailable => 'Quota unavailable';
+  String get quotesQuotaUnavailable => 'Quota unavailable';
 
   @override
-  String get bidsTimeJustNow => 'Just now';
+  String get quotesTimeJustNow => 'Just now';
 
   @override
-  String bidsTimeMinsAgo(int minutes) {
+  String quotesTimeMinsAgo(int minutes) {
     return '$minutes mins ago';
   }
 
   @override
-  String bidsTimeHrsAgo(int hours) {
+  String quotesTimeHrsAgo(int hours) {
     return '$hours hrs ago';
   }
 
   @override
-  String bidsTimeDaysAgo(int days) {
+  String quotesTimeDaysAgo(int days) {
     return '$days days ago';
   }
 
   @override
-  String bidsLeft(int left, int total) {
+  String quotesLeft(int left, int total) {
     return '$left/$total Left';
   }
 
   @override
-  String get jobLabel => 'Job';
+  String get gigLabel => 'Gig';
 
   @override
-  String bidCountLabel(int count) {
+  String quoteCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bids',
-      one: '1 bid',
+      other: '$count quotes',
+      one: '1 quote',
     );
     return '$_temp0';
   }
@@ -1496,7 +1496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertsFilterAll => 'All';
 
   @override
-  String get alertsFilterBids => 'Bids';
+  String get alertsFilterQuotes => 'Quotes';
 
   @override
   String get alertsFilterLikes => 'Likes';
@@ -1535,7 +1535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTitleAlert => 'Alert';
 
   @override
-  String get alertTitleBidAlert => 'Bid alert';
+  String get alertTitleQuoteAlert => 'Quote alert';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'You have a new follower.';
@@ -1554,21 +1554,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alertBidBestMatch => 'Best match';
+  String get alertQuoteBestMatch => 'Best match';
 
   @override
-  String alertBidSubtitle(String actor) {
-    return '$actor has made a bid.';
+  String alertQuoteSubtitle(String actor) {
+    return '$actor has made a quote.';
   }
 
   @override
-  String get alertBidAccepted => 'Accepted';
+  String get alertQuoteAccepted => 'Accepted';
 
   @override
-  String get alertBidDenied => 'Denied';
+  String get alertQuoteDenied => 'Denied';
 
   @override
-  String get alertBidCompleted => 'Completed';
+  String get alertQuoteCompleted => 'Completed';
 
   @override
   String get alertActionAccept => 'Accept';
@@ -1615,8 +1615,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchJobsPeopleOrServices =>
-      'Search jobs, people, or services...';
+  String get searchGigsPeopleOrServices =>
+      'Search gigs, people, or services...';
 
   @override
   String get tryAgain => 'Try Again';
@@ -1635,7 +1635,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'Turn on notifications to stay on top of messages, bids, and activity that matters to you.';
+      'Turn on notifications to stay on top of messages, quotes, and activity that matters to you.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -1722,8 +1722,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPostNormalOptionSubtitle => 'Share a regular video';
 
   @override
-  String get createPostJobOptionTitle => 'Job Post';
+  String get createPostGigOptionTitle => 'Gig Post';
 
   @override
-  String get createPostJobOptionSubtitle => 'Share the job video';
+  String get createPostGigOptionSubtitle => 'Share the gig video';
 }

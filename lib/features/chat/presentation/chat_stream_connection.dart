@@ -3,9 +3,9 @@ import 'dart:math';
 
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
+import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
-import '../../../shared/models/smart_message_payload.dart';
 import '../data/repositories/chat_repository.dart';
 import '../domain/entities/chat_message.dart';
 
@@ -23,7 +23,7 @@ class ChatStreamMessageEvent {
   final chatv1.Message message;
   final bool isFromMe;
 
-  /// True when the server merged new fields into an existing message (e.g. SMART payload).
+  /// True when the server updated an existing smart-message row in place.
   final bool isPayloadUpdate;
 
   const ChatStreamMessageEvent({
@@ -72,13 +72,21 @@ String chatMessagePreviewFromProto(chatv1.Message m) {
     case chatv1.MessageType.MESSAGE_TYPE_IMAGE:
       return 'sent a photo';
     case chatv1.MessageType.MESSAGE_TYPE_VIDEO:
-    case chatv1.MessageType.MESSAGE_TYPE_VIDEO_SHARE:
+    case chatv1.MessageType.MESSAGE_TYPE_CONTENT_SHARE:
       return 'sent a video';
     case chatv1.MessageType.MESSAGE_TYPE_DOCUMENT:
       return 'sent a document';
     case chatv1.MessageType.MESSAGE_TYPE_LOCATION:
       return 'shared a location';
     case chatv1.MessageType.MESSAGE_TYPE_SMART:
+      if (m.hasSmartCard()) {
+        final title = m.smartCard.title.trim();
+        if (title.isNotEmpty) return title;
+        final body = m.smartCard.body.trim();
+        if (body.isNotEmpty) return body;
+        final stateLabel = m.smartCard.stateLabel.trim();
+        if (stateLabel.isNotEmpty) return stateLabel;
+      }
       return 'sent an update';
     default:
       return 'sent a message';
@@ -96,8 +104,8 @@ ChatMessage chatMessageFromProto(
     type = MessageType.image;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_VIDEO) {
     type = MessageType.video;
-  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_VIDEO_SHARE) {
-    type = MessageType.videoShare;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_CONTENT_SHARE) {
+    type = MessageType.contentShare;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_LOCATION) {
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
@@ -106,16 +114,16 @@ ChatMessage chatMessageFromProto(
     type = MessageType.smart;
   }
   Map<String, dynamic>? data;
+  final smartCard = m.hasSmartCard() ? m.smartCard.deepCopy() : null;
   if (type == MessageType.smart) {
-    final payload = parseSmartMessagePayload(m.smartMessagePayload);
     data = {
-      'smart_message_type': m.smartMessageType,
-      'smart_message_payload': m.smartMessagePayload,
-      'job_id': m.jobId,
-      ...payload,
+      'gig_id': m.gigId,
+      'workflow_instance_id': m.workflowInstanceId,
+      'smart_projection_key': m.smartProjectionKey,
+      'smart_version': m.smartVersion.toInt(),
     };
-  } else if (type == MessageType.videoShare && m.videoShareId.isNotEmpty) {
-    data = {'video_share_id': m.videoShareId};
+  } else if (type == MessageType.contentShare && m.contentShareId.isNotEmpty) {
+    data = {'content_share_id': m.contentShareId};
   } else if (type == MessageType.location) {
     final geo = _normalizeMediaUrl(m.mediaUrl);
     double? lat;
@@ -159,6 +167,14 @@ ChatMessage chatMessageFromProto(
         ? Map<String, String>.from(m.mediaMetadata)
         : null,
     readByMe: m.readBy.contains(currentUserId),
+    smartCard: smartCard,
+    workflowInstanceId: m.workflowInstanceId.isEmpty
+        ? null
+        : m.workflowInstanceId,
+    smartProjectionKey: m.smartProjectionKey.isEmpty
+        ? null
+        : m.smartProjectionKey,
+    smartVersion: m.smartVersion.toInt() == 0 ? null : m.smartVersion.toInt(),
   );
 }
 

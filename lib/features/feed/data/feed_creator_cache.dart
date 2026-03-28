@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
-import '../domain/feed_video.dart';
+import '../domain/feed_content.dart';
 
 /// Cached creator summary for one creator (GetUserSummaries result).
 class _CacheEntry {

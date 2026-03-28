@@ -1,0 +1,101 @@
+import '../../feed/domain/feed_content.dart';
+
+Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
+  return {
+    'id': v.id,
+    'contentId': v.contentId,
+    'contentType': v.contentType,
+    'heroMediaAssetId': v.heroMediaAssetId,
+    'creatorId': v.creatorId,
+    'hlsUrl': v.hlsUrl,
+    'playbackUrlSource': v.playbackUrlSource,
+    'localFilePath': v.localFilePath,
+    'thumbnailUrl': v.thumbnailUrl,
+    'username': v.username,
+    'displayName': v.displayName,
+    'creatorAvatarUrl': v.creatorAvatarUrl,
+    'caption': v.caption,
+    'likeCount': v.likeCount,
+    'commentCount': v.commentCount,
+    'shareCount': v.shareCount,
+    'saveCount': v.saveCount,
+    'isLiked': v.isLiked,
+    'isBookmarked': v.isBookmarked,
+    'isCommented': v.isCommented,
+    'isResolved': v.isResolved,
+    'error': v.error,
+    'visibility': v.visibility,
+    'videoStatus': v.videoStatus,
+    'gigSummary': v.gigSummary == null
+        ? null
+        : {
+            'gigId': v.gigSummary!.gigId,
+            'title': v.gigSummary!.title,
+            'tags': v.gigSummary!.tags,
+            'estimatedPrice': v.gigSummary!.estimatedPrice,
+            'acceptedPrice': v.gigSummary!.acceptedPrice,
+            'currency': v.gigSummary!.currency,
+            'gigStatus': v.gigSummary!.gigStatus,
+            'quoteCount': v.gigSummary!.quoteCount,
+            'gigType': v.gigSummary!.gigType,
+            'locationName': v.gigSummary!.locationName,
+            'deadline': v.gigSummary!.deadline,
+            'urgency': v.gigSummary!.urgency,
+            'hasQuote': v.gigSummary!.hasQuote,
+            'myQuoteId': v.gigSummary!.myQuoteId,
+            'canQuote': v.gigSummary!.canQuote,
+          },
+  };
+}
+
+FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
+  final gigJson = json['gigSummary'] as Map<String, dynamic>?;
+  final gig = gigJson == null
+      ? null
+      : FeedGigSummary(
+          gigId: (gigJson['gigId'] as String?) ?? '',
+          title: (gigJson['title'] as String?) ?? '',
+          tags: ((gigJson['tags'] as List<dynamic>?) ?? const [])
+              .map((e) => e.toString())
+              .toList(growable: false),
+          estimatedPrice: (gigJson['estimatedPrice'] as num?)?.toInt() ?? 0,
+          acceptedPrice: (gigJson['acceptedPrice'] as num?)?.toInt() ?? 0,
+          currency: (gigJson['currency'] as String?) ?? '',
+          gigStatus: (gigJson['gigStatus'] as String?) ?? '',
+          quoteCount: (gigJson['quoteCount'] as num?)?.toInt() ?? 0,
+          gigType: (gigJson['gigType'] as String?) ?? '',
+          locationName: (gigJson['locationName'] as String?) ?? '',
+          deadline: (gigJson['deadline'] as num?)?.toInt() ?? 0,
+          urgency: (gigJson['urgency'] as String?) ?? '',
+          hasQuote: (gigJson['hasQuote'] as bool?) ?? false,
+          myQuoteId: (gigJson['myQuoteId'] as String?) ?? '',
+          canQuote: (gigJson['canQuote'] as bool?) ?? true,
+        );
+  return FeedContent(
+    id: (json['id'] as String?) ?? '',
+    contentId: (json['contentId'] as String?) ?? (json['id'] as String?) ?? '',
+    contentType: (json['contentType'] as String?) ?? '',
+    heroMediaAssetId: (json['heroMediaAssetId'] as String?) ?? '',
+    creatorId: (json['creatorId'] as String?) ?? '',
+    hlsUrl: json['hlsUrl'] as String?,
+    playbackUrlSource: json['playbackUrlSource'] as String?,
+    localFilePath: json['localFilePath'] as String?,
+    thumbnailUrl: json['thumbnailUrl'] as String?,
+    username: (json['username'] as String?) ?? '',
+    displayName: json['displayName'] as String?,
+    creatorAvatarUrl: json['creatorAvatarUrl'] as String?,
+    caption: (json['caption'] as String?) ?? '',
+    likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+    commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
+    shareCount: (json['shareCount'] as num?)?.toInt() ?? 0,
+    saveCount: (json['saveCount'] as num?)?.toInt() ?? 0,
+    isLiked: json['isLiked'] as bool?,
+    isBookmarked: json['isBookmarked'] as bool?,
+    isCommented: json['isCommented'] as bool?,
+    isResolved: (json['isResolved'] as bool?) ?? false,
+    error: json['error'] as String?,
+    visibility: json['visibility'] as String?,
+    videoStatus: json['videoStatus'] as String?,
+    gigSummary: gig,
+  );
+}

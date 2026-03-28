@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
-import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/video_player/presentation/controllers/video_player_pool.dart';
 
 import '../../../../helpers/fake_video_player_platform.dart';
@@ -39,19 +39,19 @@ void main() {
 
       final feedFile = await _createTempVideoFile('feed');
       final profileFile = await _createTempVideoFile('profile');
-      final feedVideo = FeedVideo(
+      final feedVideo = FeedContent(
         id: 'feed-video',
         localFilePath: feedFile.path,
         isResolved: true,
       );
-      final profileVideo = FeedVideo(
+      final profileVideo = FeedContent(
         id: 'profile-video',
         localFilePath: profileFile.path,
         isResolved: true,
       );
 
       expect(pool.acquireOwner('feed'), isTrue);
-      pool.assign(<FeedVideo>[feedVideo], 0, ownerId: 'feed');
+      pool.assign(<FeedContent>[feedVideo], 0, ownerId: 'feed');
 
       await _waitUntil(() {
         final value = pool.getControllerValueForPageIndex(
@@ -82,7 +82,7 @@ void main() {
       );
 
       expect(pool.acquireOwner('profile'), isTrue);
-      pool.assign(<FeedVideo>[profileVideo], 0, ownerId: 'profile');
+      pool.assign(<FeedContent>[profileVideo], 0, ownerId: 'profile');
 
       await _waitUntil(() {
         final value = pool.getControllerValueForPageIndex(
@@ -139,7 +139,7 @@ void main() {
       );
 
       expect(pool.acquireOwner('feed'), isTrue);
-      pool.assign(<FeedVideo>[feedVideo], 0, ownerId: 'feed');
+      pool.assign(<FeedContent>[feedVideo], 0, ownerId: 'feed');
       await _waitUntil(() {
         final value = pool.getControllerValueForPageIndex(
           0,

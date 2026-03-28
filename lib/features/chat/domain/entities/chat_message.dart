@@ -1,13 +1,15 @@
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+
 enum MessageType {
   text,
   image,
   video,
-  videoShare,
+  contentShare,
   location,
   file,
   schedule,
   connectionRequest,
-  smart, // Job smart message (server-sent: hire confirmation, bid accepted, etc.)
+  smart, // Gig smart message (server-sent: hire confirmation, quote accepted, etc.)
 }
 
 class ChatMessage {
@@ -19,6 +21,10 @@ class ChatMessage {
   final Map<String, dynamic>? data;
   final Map<String, String>? mediaMetadata;
   final bool readByMe;
+  final gigv1.WorkflowCard? smartCard;
+  final String? workflowInstanceId;
+  final String? smartProjectionKey;
+  final int? smartVersion;
 
   ChatMessage({
     this.id,
@@ -29,6 +35,10 @@ class ChatMessage {
     this.data,
     this.mediaMetadata,
     this.readByMe = false,
+    this.smartCard,
+    this.workflowInstanceId,
+    this.smartProjectionKey,
+    this.smartVersion,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) {
@@ -46,6 +56,10 @@ class ChatMessage {
             )
           : null,
       readByMe: map['readByMe'] as bool? ?? false,
+      smartCard: map['smartCard'] as gigv1.WorkflowCard?,
+      workflowInstanceId: map['workflowInstanceId'] as String?,
+      smartProjectionKey: map['smartProjectionKey'] as String?,
+      smartVersion: map['smartVersion'] as int?,
     );
   }
 
@@ -60,6 +74,14 @@ class ChatMessage {
     Map<String, String>? mediaMetadata,
     bool clearMediaMetadata = false,
     bool? readByMe,
+    gigv1.WorkflowCard? smartCard,
+    bool clearSmartCard = false,
+    String? workflowInstanceId,
+    bool clearWorkflowInstanceId = false,
+    String? smartProjectionKey,
+    bool clearSmartProjectionKey = false,
+    int? smartVersion,
+    bool clearSmartVersion = false,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -72,6 +94,16 @@ class ChatMessage {
           ? null
           : (mediaMetadata ?? this.mediaMetadata),
       readByMe: readByMe ?? this.readByMe,
+      smartCard: clearSmartCard ? null : (smartCard ?? this.smartCard),
+      workflowInstanceId: clearWorkflowInstanceId
+          ? null
+          : (workflowInstanceId ?? this.workflowInstanceId),
+      smartProjectionKey: clearSmartProjectionKey
+          ? null
+          : (smartProjectionKey ?? this.smartProjectionKey),
+      smartVersion: clearSmartVersion
+          ? null
+          : (smartVersion ?? this.smartVersion),
     );
   }
 
@@ -81,8 +113,8 @@ class ChatMessage {
         return MessageType.image;
       case 'video':
         return MessageType.video;
-      case 'video_share':
-        return MessageType.videoShare;
+      case 'content_share':
+        return MessageType.contentShare;
       case 'location':
         return MessageType.location;
       case 'file':

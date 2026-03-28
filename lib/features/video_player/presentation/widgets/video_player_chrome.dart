@@ -4,15 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
-import '../../../feed/domain/feed_video.dart';
-import '../../../job/presentation/widgets/place_bid_bottom_sheet.dart';
+import '../../../feed/domain/feed_content.dart';
+import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
 import '../controllers/video_player_pool.dart';
 import 'video_actions_column.dart';
 import 'video_player_default_overlay.dart';
 import 'video_scrubber.dart';
 
 /// Shared player chrome for platform videos (feed/profile/shared).
-/// Includes right actions, bottom-left creator/caption overlay, optional job CTA,
+/// Includes right actions, bottom-left creator/caption overlay, optional gig CTA,
 /// and scrubber placement.
 class VideoPlayerChrome extends ConsumerWidget {
   const VideoPlayerChrome({
@@ -32,14 +32,14 @@ class VideoPlayerChrome extends ConsumerWidget {
     this.onMore,
   });
 
-  final FeedVideo video;
+  final FeedContent video;
   final VideoPlayerPool pool;
   final String poolOwnerId;
   final bool showOverlay;
   final bool showScrubber;
   final bool includeBottomSafeAreaPadding;
   final Widget? bottomLeadingOverlay;
-  final Widget Function(FeedVideo currentVideo)? bottomLeadingOverlayBuilder;
+  final Widget Function(FeedContent currentVideo)? bottomLeadingOverlayBuilder;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
   final VoidCallback? onShare;
@@ -53,20 +53,20 @@ class VideoPlayerChrome extends ConsumerWidget {
         : 0.0;
     const scrubberMaxHeight = 6.0;
     const chromeGapAboveScrubber = 16.0; // Replaced AppSpacing.md
-    const jobCtaHeightAllowance = 20.0;
+    const gigCtaHeightAllowance = 20.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
-    final hasJobCta = showOverlay && video.isJob;
-    final hasJobTarget =
-        video.jobSummary != null && video.jobSummary!.jobId.isNotEmpty;
-    final hasBid = hasJobTarget && video.jobSummary!.hasBid;
-    final canBid = hasJobTarget && video.jobSummary!.canBid;
+    final hasGigCta = showOverlay && video.isGigPost;
+    final hasGigTarget =
+        video.gigSummary != null && video.gigSummary!.gigId.isNotEmpty;
+    final hasQuote = hasGigTarget && video.gigSummary!.hasQuote;
+    final canQuote = hasGigTarget && video.gigSummary!.canQuote;
     final overlayBottomOffset =
         scrubberTopOffset +
         chromeGapAboveScrubber +
-        (hasJobCta
+        (hasGigCta
             ? (40.0 +
                   16.0 +
-                  jobCtaHeightAllowance) // Replaced AppSpacing.buttonHeight, AppSpacing.lg
+                  gigCtaHeightAllowance) // Replaced AppSpacing.buttonHeight, AppSpacing.lg
             : 0.0);
     final overlayChild =
         bottomLeadingOverlay ??
@@ -117,7 +117,7 @@ class VideoPlayerChrome extends ConsumerWidget {
             bottom: overlayBottomOffset,
             child: overlayChild,
           ),
-        if (hasJobCta)
+        if (hasGigCta)
           Positioned(
             left: 16.0, // Replaced AppSpacing.lg
             right: 16.0, // Replaced AppSpacing.lg
@@ -128,20 +128,20 @@ class VideoPlayerChrome extends ConsumerWidget {
             child: SizedBox(
               height: 48.0, // Updated to match spec
               child: FilledButton(
-                onPressed: !hasJobTarget
+                onPressed: !hasGigTarget
                     ? null
-                    : hasBid
-                    ? () => context.push(AppRoutes.bidHistory)
-                    : canBid
-                    ? () => showPlaceBidBottomSheet(
+                    : hasQuote
+                    ? () => context.push(AppRoutes.quoteHistory)
+                    : canQuote
+                    ? () => showPlaceQuoteBottomSheet(
                         context,
                         ref,
-                        video.jobSummary!.jobId,
-                        videoId: video.id,
+                        video.gigSummary!.gigId,
+                        contentId: video.contentId,
                       )
                     : null,
                 style: FilledButton.styleFrom(
-                  backgroundColor: (hasBid || canBid)
+                  backgroundColor: (hasQuote || canQuote)
                       ? Theme.of(context)
                             .primaryColor // Replaced AppColors.primary
                       : Colors.white.withValues(alpha: 0.24),
@@ -156,17 +156,19 @@ class VideoPlayerChrome extends ConsumerWidget {
                     vertical: 8.0, // Replaced AppSpacing.md
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(100.0), // Pill shape from spec
+                    borderRadius: BorderRadius.circular(
+                      100.0,
+                    ), // Pill shape from spec
                   ),
                 ),
                 child: Text(
-                  !hasJobTarget
-                      ? context.l10n.jobBidUnavailable
-                      : hasBid
-                      ? context.l10n.jobViewBid
-                      : canBid
-                      ? context.l10n.jobBidAction
-                      : context.l10n.jobBidUnavailable,
+                  !hasGigTarget
+                      ? context.l10n.gigQuoteUnavailable
+                      : hasQuote
+                      ? context.l10n.gigViewQuote
+                      : canQuote
+                      ? context.l10n.gigQuoteAction
+                      : context.l10n.gigQuoteUnavailable,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

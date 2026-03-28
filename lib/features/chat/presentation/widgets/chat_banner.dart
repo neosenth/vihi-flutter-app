@@ -3,15 +3,15 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 
 class ChatBanner extends StatelessWidget {
-  final bool isJobCompleted;
-  final bool jobInProgress;
+  final bool isGigCompleted;
+  final bool gigInProgress;
   final bool isHired;
   final VoidCallback onViewDetails;
 
   const ChatBanner({
     super.key,
-    required this.isJobCompleted,
-    required this.jobInProgress,
+    required this.isGigCompleted,
+    required this.gigInProgress,
     required this.isHired,
     required this.onViewDetails,
   });
@@ -23,9 +23,9 @@ class ChatBanner extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: 10,
       ),
-      color: isJobCompleted
+      color: isGigCompleted
           ? AppColors.primary
-          : jobInProgress
+          : gigInProgress
           ? const Color(0xFF00C853)
           : AppColors.primary,
       child: Row(
@@ -61,13 +61,13 @@ class ChatBanner extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  isJobCompleted
-                      ? 'Job Completed'
-                      : jobInProgress
-                      ? 'Job in progress'
+                  isGigCompleted
+                      ? 'Gig Completed'
+                      : gigInProgress
+                      ? 'Gig in progress'
                       : isHired
-                      ? 'Job start pending'
-                      : 'Sink Repair Job',
+                      ? 'Gig start pending'
+                      : 'Sink Repair Gig',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 15,
@@ -95,7 +95,7 @@ class ChatBanner extends StatelessWidget {
               child: Text(
                 'View',
                 style: TextStyle(
-                  color: jobInProgress
+                  color: gigInProgress
                       ? const Color(0xFF00C853)
                       : AppColors.primary,
                   fontSize: 12,

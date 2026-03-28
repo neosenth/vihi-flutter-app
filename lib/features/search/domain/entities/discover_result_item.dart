@@ -1,5 +1,5 @@
 import 'user_search_result.dart';
-import 'video_search_result.dart';
+import 'content_search_result.dart';
 import 'hashtag_search_result.dart';
 
 /// Union type for a single discover search result (user, video, or hashtag).
@@ -14,7 +14,7 @@ final class DiscoverResultUser extends DiscoverResultItem {
 }
 
 final class DiscoverResultVideo extends DiscoverResultItem {
-  final VideoSearchResult video;
+  final ContentSearchResult video;
 
   const DiscoverResultVideo(this.video);
 }

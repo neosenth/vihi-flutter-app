@@ -6,16 +6,16 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../job/presentation/screens/job_detail_screen.dart';
-import '../../../feed/domain/feed_video.dart';
+import '../../../gig/presentation/screens/gig_detail_screen.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../../../app.dart';
 
-/// Built-in overlay for the video player: creator avatar, username, and caption from [FeedVideo].
+/// Built-in overlay for the video player: creator avatar, username, and caption from [FeedContent].
 /// Caption is expandable: initially 2 lines with bold "more"; tap to expand, then bold "less" to shrink.
 class VideoPlayerDefaultOverlay extends StatefulWidget {
   const VideoPlayerDefaultOverlay({super.key, required this.video});
 
-  final FeedVideo video;
+  final FeedContent video;
 
   @override
   State<VideoPlayerDefaultOverlay> createState() =>
@@ -42,7 +42,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (video.isJob) ...[
+        if (video.isGigPost) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Container(
@@ -72,10 +72,10 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
                 child: InkWell(
-                  onTap: video.jobSummary?.jobId != null
-                      ? () => JobDetailScreen.showSheet(
+                  onTap: video.gigSummary?.gigId != null
+                      ? () => GigDetailScreen.showSheet(
                           context,
-                          video.jobSummary!.jobId,
+                          video.gigSummary!.gigId,
                           forceDarkMode: true,
                         )
                       : null,
@@ -86,9 +86,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       vertical: 4,
                     ),
                     child: Text(
-                      video.jobSummary != null && video.jobSummary!.bidCount > 0
-                          ? '${context.l10n.jobLabel} · ${context.l10n.bidCountLabel(video.jobSummary!.bidCount)}'
-                          : context.l10n.jobLabel,
+                      video.gigSummary != null && video.gigSummary!.quoteCount > 0
+                          ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
+                          : context.l10n.gigLabel,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -269,14 +269,14 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     );
   }
 
-  TextSpan _getRichCaption(BuildContext context, FeedVideo video) {
-    if (!video.isJob ||
-        video.jobSummary == null ||
-        video.jobSummary!.title.isEmpty) {
+  TextSpan _getRichCaption(BuildContext context, FeedContent video) {
+    if (!video.isGigPost ||
+        video.gigSummary == null ||
+        video.gigSummary!.title.isEmpty) {
       return TextSpan(text: video.caption);
     }
 
-    final title = video.jobSummary!.title.trim();
+    final title = video.gigSummary!.title.trim();
     final caption = video.caption.trim();
 
     if (caption.startsWith(title)) {

@@ -5,18 +5,18 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 class QuickChatSection extends StatelessWidget {
-  final bool isJobSeeker;
+  final bool isGigSeeker;
   final Function(String) onSendMessage;
 
   const QuickChatSection({
     super.key,
-    required this.isJobSeeker,
+    required this.isGigSeeker,
     required this.onSendMessage,
   });
 
   @override
   Widget build(BuildContext context) {
-    final questions = isJobSeeker
+    final questions = isGigSeeker
         ? [
             'I have reached the location',
             'When should I arrive?',
@@ -112,14 +112,14 @@ class QuickChatSection extends StatelessWidget {
 }
 
 class ActionChipsSection extends StatelessWidget {
-  final bool isJobSeeker;
+  final bool isGigSeeker;
   final Function(String) onSendMessage;
   final VoidCallback onSendLocation;
   final VoidCallback onScheduleTiming;
 
   const ActionChipsSection({
     super.key,
-    required this.isJobSeeker,
+    required this.isGigSeeker,
     required this.onSendMessage,
     required this.onSendLocation,
     required this.onScheduleTiming,
@@ -131,7 +131,7 @@ class ActionChipsSection extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Row(
-        children: isJobSeeker
+        children: isGigSeeker
             ? [
                 _buildActionChip(
                   'When should I arrive?',

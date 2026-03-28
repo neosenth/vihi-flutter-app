@@ -33,7 +33,7 @@ class AddPostScreen extends StatefulWidget {
     this.initialSelectedIds = const [],
   });
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 
   @override
   State<AddPostScreen> createState() => _AddPostScreenState();

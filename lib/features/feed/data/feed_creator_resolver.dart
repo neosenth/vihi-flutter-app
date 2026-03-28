@@ -1,4 +1,4 @@
-import '../domain/feed_video.dart';
+import '../domain/feed_content.dart';
 import '../../profile/data/repositories/profile_repository.dart';
 import 'feed_creator_cache.dart';
 

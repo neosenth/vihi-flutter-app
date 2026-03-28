@@ -26,7 +26,7 @@ class AiPostAnalysisState {
   final String stageMessage;
   final String? error;
   final String? warning;
-  final String? jobId;
+  final String? gigId;
   final AiPostAnalysisData? data;
   final bool started;
 
@@ -36,7 +36,7 @@ class AiPostAnalysisState {
     this.stageMessage = '',
     this.error,
     this.warning,
-    this.jobId,
+    this.gigId,
     this.data,
     this.started = false,
   });
@@ -52,7 +52,7 @@ class AiPostAnalysisState {
     String? stageMessage,
     Object? error = _unset,
     Object? warning = _unset,
-    Object? jobId = _unset,
+    Object? gigId = _unset,
     AiPostAnalysisData? data,
     bool? started,
   }) {
@@ -62,7 +62,7 @@ class AiPostAnalysisState {
       stageMessage: stageMessage ?? this.stageMessage,
       error: error == _unset ? this.error : error as String?,
       warning: warning == _unset ? this.warning : warning as String?,
-      jobId: jobId == _unset ? this.jobId : jobId as String?,
+      gigId: gigId == _unset ? this.gigId : gigId as String?,
       data: data ?? this.data,
       started: started ?? this.started,
     );
@@ -103,7 +103,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       stageMessage: 'Uploading AI video',
       error: null,
       warning: null,
-      jobId: null,
+      gigId: null,
       data: null,
     );
 
@@ -138,7 +138,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
       state = state.copyWith(
         phase: AiAnalysisPhase.succeeded,
         stageMessage: 'AI analysis complete',
-        jobId: result.data!.jobId,
+        gigId: result.data!.gigId,
         data: result.data!.analysis,
       );
     } else {
@@ -155,7 +155,7 @@ class AiPostAnalysisNotifier extends Notifier<AiPostAnalysisState> {
     if (!state.started || state.isTerminal) return;
     state = state.copyWith(
       phase: AiAnalysisPhase.submitting,
-      stageMessage: 'Submitting AI analysis job',
+      stageMessage: 'Submitting AI analysis gig',
     );
   }
 

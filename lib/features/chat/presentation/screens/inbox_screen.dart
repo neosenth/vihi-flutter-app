@@ -51,9 +51,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     return mergedAsync.when(
       data: (merged) {
-        final shareVideoId = GoRouterState.of(
+        final shareContentId = GoRouterState.of(
           context,
-        ).uri.queryParameters['shareVideoId'];
+        ).uri.queryParameters['shareContentId'];
         final unreadCounts = merged.unreadCounts;
         final List<Map<String, dynamic>> listItems;
         if (merged.restoredListItems != null &&
@@ -85,7 +85,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           isRefreshing: merged.isRefreshing,
           onRefresh: () =>
               ref.read(inboxStateNotifierProvider.notifier).refresh(),
-          shareVideoId: shareVideoId,
+          shareContentId: shareContentId,
         );
       },
       loading: () => _buildScaffold(context, [], isLoading: false),
@@ -241,7 +241,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     bool isRefreshing = false,
     Map<String, int> unreadCounts = const {},
     Future<void> Function()? onRefresh,
-    String? shareVideoId,
+    String? shareContentId,
   }) {
     final totalUnread = unreadCounts.values.fold<int>(
       0,
@@ -369,7 +369,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                   otherUserId: otherUserId,
                                   conversationId: conversationId,
                                   unreadCount: unreadCount,
-                                  shareVideoId: shareVideoId,
+                                  shareContentId: shareContentId,
                                   onTap: () async {
                                     await context.push(
                                       AppRoutes.chat,
@@ -380,9 +380,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                         'otherUserId': otherUserId.isNotEmpty
                                             ? otherUserId
                                             : null,
-                                        if (shareVideoId != null &&
-                                            shareVideoId.isNotEmpty)
-                                          'shareVideoId': shareVideoId,
+                                        if (shareContentId != null &&
+                                            shareContentId.isNotEmpty)
+                                          'shareContentId': shareContentId,
                                       },
                                     );
                                     if (context.mounted) {
@@ -418,7 +418,7 @@ Widget _buildInboxMessageItem(
   String? conversationId,
   String? otherUserId,
   int unreadCount = 0,
-  String? shareVideoId,
+  String? shareContentId,
   VoidCallback? onTap,
 }) {
   final hasUnread = unreadCount > 0;
@@ -426,9 +426,9 @@ Widget _buildInboxMessageItem(
     onTap:
         onTap ??
         () {
-          final shareVideoId = GoRouterState.of(
+          final shareContentId = GoRouterState.of(
             context,
-          ).uri.queryParameters['shareVideoId'];
+          ).uri.queryParameters['shareContentId'];
           context.push(
             AppRoutes.chat,
             extra: {
@@ -436,8 +436,8 @@ Widget _buildInboxMessageItem(
               'userAvatar': avatarUrl,
               'conversationId': ?conversationId,
               'otherUserId': ?otherUserId,
-              if (shareVideoId != null && shareVideoId.isNotEmpty)
-                'shareVideoId': shareVideoId,
+              if (shareContentId != null && shareContentId.isNotEmpty)
+                'shareContentId': shareContentId,
             },
           );
         },
@@ -616,7 +616,7 @@ class _InboxMessageItem extends ConsumerWidget {
   final String otherUserId;
   final String? conversationId;
   final int unreadCount;
-  final String? shareVideoId;
+  final String? shareContentId;
   final VoidCallback? onTap;
 
   const _InboxMessageItem({
@@ -627,7 +627,7 @@ class _InboxMessageItem extends ConsumerWidget {
     required this.otherUserId,
     this.conversationId,
     this.unreadCount = 0,
-    this.shareVideoId,
+    this.shareContentId,
     this.onTap,
   });
 
@@ -648,7 +648,7 @@ class _InboxMessageItem extends ConsumerWidget {
       conversationId: conversationId,
       otherUserId: otherUserId.isNotEmpty ? otherUserId : null,
       unreadCount: unreadCount,
-      shareVideoId: shareVideoId,
+      shareContentId: shareContentId,
       onTap: onTap,
     );
   }

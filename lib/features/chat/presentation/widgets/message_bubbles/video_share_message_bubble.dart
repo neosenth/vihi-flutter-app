@@ -7,11 +7,11 @@ import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
-import '../../../../feed/domain/feed_video.dart';
+import '../../../../feed/domain/feed_content.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../../domain/entities/chat_message.dart';
 
-/// Bubble for VIDEO_SHARE: ID-only shared feed message.
+/// Bubble for CONTENT_SHARE: ID-only shared feed message.
 /// Tap opens chat shared->feed full-screen playback route.
 class VideoShareMessageBubble extends ConsumerWidget {
   const VideoShareMessageBubble({
@@ -27,12 +27,12 @@ class VideoShareMessageBubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videoId = message.data?['video_share_id'] as String?;
-    final hasValidId = videoId != null && videoId.isNotEmpty;
+    final contentId = message.data?['content_share_id'] as String?;
+    final hasValidId = contentId != null && contentId.isNotEmpty;
     final caption = message.text?.trim() ?? '';
-    final AsyncValue<List<FeedVideo>> previewAsync = hasValidId
-        ? ref.watch(singleVideoForShareProvider(videoId))
-        : const AsyncValue.data(<FeedVideo>[]);
+    final AsyncValue<List<FeedContent>> previewAsync = hasValidId
+        ? ref.watch(singleVideoForShareProvider(contentId))
+        : const AsyncValue.data(<FeedContent>[]);
     final previewList = previewAsync.asData?.value;
     final thumbnailUrl = previewList != null && previewList.isNotEmpty
         ? SafeUrl.sanitizeNetworkUrl(previewList.first.thumbnailUrl)
@@ -46,7 +46,7 @@ class VideoShareMessageBubble extends ConsumerWidget {
               } else {
                 context.push(
                   AppRoutes.chatSharedVideoFeedWith(
-                    videoId,
+                    contentId,
                     conversationId: conversationId,
                   ),
                 );

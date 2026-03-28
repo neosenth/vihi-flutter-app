@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Right-side action column (like, comment, share, save) TikTok-style.
@@ -18,7 +18,7 @@ class VideoActionsColumn extends StatelessWidget {
     this.onMore,
   });
 
-  final FeedVideo video;
+  final FeedContent video;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
   final VoidCallback? onShare;

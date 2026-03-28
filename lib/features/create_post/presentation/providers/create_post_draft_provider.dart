@@ -54,7 +54,7 @@ class CreatePostDraftState {
     this.tempFilePaths = const [],
   });
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 
   CreatePostDraftState copyWith({
     String? draftId,

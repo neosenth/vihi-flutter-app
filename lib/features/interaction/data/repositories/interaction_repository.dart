@@ -5,7 +5,7 @@ import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
 
 import '../../../../core/network/api_client.dart';
-import '../../../feed/domain/video_comment.dart';
+import '../../../feed/domain/content_comment.dart';
 
 /// Result wrapper for interaction operations.
 class InteractionResult<T> {
@@ -34,19 +34,19 @@ class BookmarkResult {
   final int bookmarkCount;
 }
 
-/// Share result: success, share count, and canonical share URL for the video.
+/// Share result: success, share count, and canonical share URL for the content item.
 class ShareResult {
   const ShareResult({required this.success, this.shareCount, this.shareUrl});
   final bool success;
   final int? shareCount;
 
-  /// Canonical share link (e.g. https://vihi.neosenth.com/v/{videoId}).
+  /// Canonical share link (e.g. https://vihi.neosenth.com/v/{contentId}).
   final String? shareUrl;
 }
 
-/// Snapshot of aggregate counters/state for a video.
-class VideoInteractionStateResult {
-  const VideoInteractionStateResult({
+/// Snapshot of aggregate counters/state for a content item.
+class ContentInteractionStateResult {
+  const ContentInteractionStateResult({
     required this.commentCount,
     required this.hasCommented,
   });
@@ -74,11 +74,11 @@ class InteractionRepository {
 
   InteractionServiceClient get _client => InteractionServiceClient(_transport);
 
-  /// Like a video (idempotent toggle). Returns current isLiked and likeCount.
-  Future<InteractionResult<LikeResult>> likeVideo(String videoId) async {
+  /// Like a content item (idempotent toggle). Returns current isLiked and likeCount.
+  Future<InteractionResult<LikeResult>> likeContent(String contentId) async {
     try {
-      final response = await _client.likeVideo(
-        iv1.LikeVideoRequest(videoId: videoId),
+      final response = await _client.likeContent(
+        iv1.LikeContentRequest(contentId: contentId),
       );
       return InteractionResult.success(
         LikeResult(
@@ -93,13 +93,13 @@ class InteractionRepository {
     }
   }
 
-  /// Bookmark/save a video. Returns current isBookmarked and bookmarkCount.
-  Future<InteractionResult<BookmarkResult>> bookmarkVideo(
-    String videoId,
+  /// Bookmark/save a content item. Returns current isBookmarked and bookmarkCount.
+  Future<InteractionResult<BookmarkResult>> bookmarkContent(
+    String contentId,
   ) async {
     try {
-      final response = await _client.bookmarkVideo(
-        iv1.BookmarkVideoRequest(videoId: videoId),
+      final response = await _client.bookmarkContent(
+        iv1.BookmarkContentRequest(contentId: contentId),
       );
       return InteractionResult.success(
         BookmarkResult(
@@ -116,11 +116,11 @@ class InteractionRepository {
 
   /// Remove bookmark. Returns updated bookmarkCount.
   Future<InteractionResult<BookmarkResult>> removeBookmark(
-    String videoId,
+    String contentId,
   ) async {
     try {
       final response = await _client.removeBookmark(
-        iv1.RemoveBookmarkRequest(videoId: videoId),
+        iv1.RemoveBookmarkRequest(contentId: contentId),
       );
       return InteractionResult.success(
         BookmarkResult(
@@ -135,14 +135,14 @@ class InteractionRepository {
     }
   }
 
-  /// Record a video share. Optionally pass platform (e.g. SHARE_PLATFORM_COPY_LINK).
-  Future<InteractionResult<ShareResult>> shareVideo(
-    String videoId, {
+  /// Record a content share. Optionally pass platform (e.g. SHARE_PLATFORM_COPY_LINK).
+  Future<InteractionResult<ShareResult>> shareContent(
+    String contentId, {
     iv1.SharePlatform platform = iv1.SharePlatform.SHARE_PLATFORM_UNSPECIFIED,
   }) async {
     try {
-      final response = await _client.shareVideo(
-        iv1.ShareVideoRequest(videoId: videoId, platform: platform),
+      final response = await _client.shareContent(
+        iv1.ShareContentRequest(contentId: contentId, platform: platform),
       );
       final shareUrl = response.shareUrl.isNotEmpty ? response.shareUrl : null;
       return InteractionResult.success(
@@ -161,17 +161,17 @@ class InteractionRepository {
     }
   }
 
-  /// Get comments for a video. sortBy: "newest", "oldest", "popular".
-  Future<InteractionResult<List<VideoComment>>> getVideoComments(
-    String videoId, {
+  /// Get comments for a content item. sortBy: "newest", "oldest", "popular".
+  Future<InteractionResult<List<ContentComment>>> getContentComments(
+    String contentId, {
     int page = 1,
     int pageSize = 20,
     String sortBy = 'newest',
   }) async {
     try {
-      final response = await _client.getVideoComments(
-        iv1.GetVideoCommentsRequest(
-          videoId: videoId,
+      final response = await _client.getContentComments(
+        iv1.GetContentCommentsRequest(
+          contentId: contentId,
           sortBy: sortBy,
           pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         ),
@@ -186,7 +186,7 @@ class InteractionRepository {
   }
 
   /// Get replies for a comment.
-  Future<InteractionResult<List<VideoComment>>> getCommentReplies(
+  Future<InteractionResult<List<ContentComment>>> getCommentReplies(
     String commentId, {
     int page = 1,
     int pageSize = 100,
@@ -208,15 +208,15 @@ class InteractionRepository {
   }
 
   /// Create a comment. parentId optional for replies.
-  Future<InteractionResult<VideoComment>> createComment(
-    String videoId,
+  Future<InteractionResult<ContentComment>> createComment(
+    String contentId,
     String content, {
     String? parentId,
   }) async {
     try {
       final response = await _client.createComment(
         iv1.CreateCommentRequest(
-          videoId: videoId,
+          contentId: contentId,
           content: content,
           parentId: parentId ?? '',
         ),
@@ -268,7 +268,7 @@ class InteractionRepository {
   }
 
   /// Update a comment.
-  Future<InteractionResult<VideoComment>> updateComment(
+  Future<InteractionResult<ContentComment>> updateComment(
     String commentId,
     String content,
   ) async {
@@ -308,15 +308,15 @@ class InteractionRepository {
     }
   }
 
-  /// Fetch aggregate interaction state for one video.
-  Future<InteractionResult<VideoInteractionStateResult>>
-  getVideoInteractionState(String videoId) async {
+  /// Fetch aggregate interaction state for one content item.
+  Future<InteractionResult<ContentInteractionStateResult>>
+  getContentInteractionState(String contentId) async {
     try {
-      final response = await _client.getVideoInteractionState(
-        iv1.GetVideoInteractionStateRequest(videoId: videoId),
+      final response = await _client.getContentInteractionState(
+        iv1.GetContentInteractionStateRequest(contentId: contentId),
       );
       return InteractionResult.success(
-        VideoInteractionStateResult(
+        ContentInteractionStateResult(
           commentCount: response.commentCount.toInt(),
           hasCommented: response.hasCommented,
         ),
@@ -328,17 +328,17 @@ class InteractionRepository {
     }
   }
 
-  /// Report a video for policy violation.
-  Future<InteractionResult<bool>> reportVideo(
-    String videoId, {
+  /// Report a content item for policy violation.
+  Future<InteractionResult<bool>> reportContent(
+    String contentId, {
     iv1.ContentReportReason reason =
         iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
   }) async {
     try {
-      final response = await _client.reportVideo(
-        iv1.ReportVideoRequest(
-          videoId: videoId,
+      final response = await _client.reportContent(
+        iv1.ReportContentRequest(
+          contentId: contentId,
           reason: reason,
           details: details ?? '',
         ),
@@ -374,14 +374,14 @@ class InteractionRepository {
     }
   }
 
-  static VideoComment _commentProtoToDomain(iv1.Comment c) {
+  static ContentComment _commentProtoToDomain(iv1.Comment c) {
     final username = c.hasUser() && c.user.username.isNotEmpty
         ? c.user.username
         : (c.userId.isNotEmpty ? 'user' : '');
     final avatarUrl = c.hasUser() && c.user.avatarUrl.isNotEmpty
         ? c.user.avatarUrl
         : null;
-    return VideoComment(
+    return ContentComment(
       id: c.id,
       authorId: c.userId,
       authorUsername: username,

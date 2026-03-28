@@ -35,7 +35,7 @@ class ConnectionRequestBubble extends StatelessWidget {
       child: Column(
         children: [
           const Text(
-            'You and this user are not connected through any active job on the platform.',
+            'You and this user are not connected through any active gig on the platform.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.textPrimary,
@@ -52,7 +52,7 @@ class ConnectionRequestBubble extends StatelessWidget {
                 child: const Row(
                   children: [
                     Icon(
-                      Iconsax.forbidden_2_copy,
+                      Icons.block,
                       color: AppColors.error,
                       size: 20,
                     ),

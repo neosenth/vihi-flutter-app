@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:camera/camera.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
@@ -17,7 +17,7 @@ import '../network/network_recovery_notifier.dart';
 import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
-import '../../features/video_player/presentation/widgets/video_comments_bottom_sheet.dart';
+import '../../features/video_player/presentation/widgets/content_comments_bottom_sheet.dart';
 import '../services/telemetry_service.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
@@ -41,16 +41,16 @@ import '../../features/search/presentation/screens/discover_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
-import '../../features/profile/presentation/screens/job_history_screen.dart';
-import '../../features/profile/presentation/screens/bid_history_screen.dart';
-import '../../features/job/presentation/screens/job_detail_screen.dart';
+import '../../features/profile/presentation/screens/gig_history_screen.dart';
+import '../../features/profile/presentation/screens/quote_history_screen.dart';
+import '../../features/gig/presentation/screens/gig_detail_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
-import '../../features/profile/presentation/providers/user_feed_videos_provider.dart'
+import '../../features/profile/presentation/providers/user_feed_contents_provider.dart'
     show ProfileFeedType;
 import '../../features/profile/presentation/screens/profile_video_player_screen.dart';
 import '../../features/profile/presentation/screens/profile_saved_video_player_screen.dart';
-import '../../features/profile/presentation/screens/profile_jobs_posted_video_player_screen.dart';
-import '../../features/profile/presentation/screens/profile_jobs_done_video_player_screen.dart';
+import '../../features/profile/presentation/screens/profile_gigs_posted_video_player_screen.dart';
+import '../../features/profile/presentation/screens/profile_gigs_done_video_player_screen.dart';
 import '../../features/profile/presentation/screens/followers_following_screen.dart';
 import '../../features/profile/presentation/screens/help_and_support_screen.dart';
 import '../../features/profile/presentation/screens/contact_support_screen.dart';
@@ -331,7 +331,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   const playbackLifecycleCoordinator = PlaybackLifecycleCoordinator();
 
   late final GoRouter router;
-  final feedVideoPauseObserver = _FeedVideoPauseObserver(
+  final feedVideoPauseObserver = _FeedContentPauseObserver(
     ref: ref,
     lifecycleCoordinator: playbackLifecycleCoordinator,
     getPath: () {
@@ -572,21 +572,21 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
-        path: AppRoutes.jobHistory,
+        path: AppRoutes.gigHistory,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: JobHistoryScreen(returnTo: state.extra as String?),
+          child: GigHistoryScreen(returnTo: state.extra as String?),
         ),
       ),
       GoRoute(
-        path: AppRoutes.bidHistory,
+        path: AppRoutes.quoteHistory,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
           context: context,
           state: state,
-          child: const BidHistoryScreen(),
+          child: const QuoteHistoryScreen(),
         ),
       ),
       GoRoute(
@@ -759,7 +759,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.jobsPostedVideosPath,
+        path: AppRoutes.gigsPostedVideosPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final userId = state.pathParameters['userId'] ?? '';
@@ -769,7 +769,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ProfileJobsPostedVideoPlayerScreen(
+            child: ProfileGigsPostedVideoPlayerScreen(
               creatorId: userId,
               initialIndex: initialIndex,
               username: username,
@@ -778,7 +778,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.jobsDoneVideosPath,
+        path: AppRoutes.gigsDoneVideosPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           final userId = state.pathParameters['userId'] ?? '';
@@ -788,7 +788,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ProfileJobsDoneVideoPlayerScreen(
+            child: ProfileGigsDoneVideoPlayerScreen(
               userId: userId,
               initialIndex: initialIndex,
               username: username,
@@ -796,29 +796,29 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
-      // Deep link: single video from share link (/v/:videoId)
+      // Deep link: single content item from share link (/v/:contentId)
       GoRoute(
         path: AppRoutes.videoSharePath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          final videoId = state.pathParameters['videoId'] ?? '';
+          final contentId = state.pathParameters['contentId'] ?? '';
           return buildSlideTransition(
             context: context,
             state: state,
-            child: ChatSharedVideoFeedScreen(videoId: videoId),
+            child: ChatSharedVideoFeedScreen(contentId: contentId),
           );
         },
       ),
-      // Job detail (view job, place bid)
+      // Gig detail (view gig, place quote)
       GoRoute(
-        path: AppRoutes.jobDetailPath,
+        path: AppRoutes.gigDetailPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          final jobId = state.pathParameters['jobId'] ?? '';
+          final gigId = state.pathParameters['gigId'] ?? '';
           return buildSlideTransition(
             context: context,
             state: state,
-            child: JobDetailScreen(jobId: jobId),
+            child: GigDetailScreen(gigId: gigId),
           );
         },
       ),
@@ -924,13 +924,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.chatSharedVideoFeedPath,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
-          final videoId = state.pathParameters['videoId'] ?? '';
+          final contentId = state.pathParameters['contentId'] ?? '';
           final conversationId = state.uri.queryParameters['conversationId'];
           return buildSlideTransition(
             context: context,
             state: state,
             child: ChatSharedVideoFeedScreen(
-              videoId: videoId,
+              contentId: contentId,
               conversationId: conversationId,
             ),
           );
@@ -942,13 +942,13 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>? ?? {};
           final engineerName = extra['engineerName'] as String? ?? '';
-          final isJobSeeker = extra['isJobSeeker'] as bool? ?? false;
+          final isGigSeeker = extra['isGigSeeker'] as bool? ?? false;
           return buildSlideTransition(
             context: context,
             state: state,
             child: ConfirmHiringScreen(
               engineerName: engineerName,
-              isJobSeeker: isJobSeeker,
+              isGigSeeker: isGigSeeker,
             ),
           );
         },
@@ -1022,8 +1022,8 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
               otherUserId: uid?.isNotEmpty == true ? uid : null,
               hintDisplayName: extra['userName'] as String?,
               hintAvatarUrl: extra['userAvatar'] as String?,
-              shareVideoId: extra['shareVideoId'] as String?,
-              jobId: extra['jobId'] as String?,
+              shareContentId: extra['shareContentId'] as String?,
+              gigId: extra['gigId'] as String?,
             );
           } else {
             return buildSlideTransition(
@@ -1051,7 +1051,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             final map = state.extra as Map;
             args = AddPostRouteArgs(
               isPicker: map['isPicker'] ?? false,
-              flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+              flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
               allowMultiSelect: map['allowMultiSelect'] ?? false,
               title: map['title'] as String?,
               initialSelectedIds:
@@ -1094,7 +1094,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostEditorRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
               );
             }
           }
@@ -1118,7 +1118,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostThumbnailRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
                 fromDescription: map['fromDescription'] == true,
               );
             }
@@ -1148,7 +1148,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             if (asset != null) {
               args = PostExportAndAnalysisRouteArgs(
                 asset: asset,
-                flowKind: PostFlowKind.fromIsJob(map['isTask'] ?? false),
+                flowKind: PostFlowKind.fromIsGig(map['isTask'] ?? false),
               );
             }
           } else if (state.extra is AssetEntity) {
@@ -1181,7 +1181,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: AppRoutes.newJobPost,
+        path: AppRoutes.newGigPost,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) {
           PostDescriptionRouteArgs? args;
@@ -1189,17 +1189,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             args = state.extra as PostDescriptionRouteArgs;
           } else if (state.extra is Map) {
             final map = state.extra as Map;
-            final flowKind = PostFlowKind.fromIsJob(map['isTask'] ?? false);
+            final flowKind = PostFlowKind.fromIsGig(map['isTask'] ?? false);
             final extra = map['extra'] ?? map;
             if (extra is VideoEditMetadata) {
               args = PostDescriptionRouteArgs.submit(
                 metadata: extra,
                 flowKind: flowKind,
               );
-            } else if (extra is videov1.Video) {
+            } else if (extra is contentv1.Content) {
               args = PostDescriptionRouteArgs.editExisting(
-                video: extra,
-                flowKind: flowKind == PostFlowKind.job && !extra.isJob
+                content: extra,
+                flowKind:
+                    flowKind == PostFlowKind.gig &&
+                        extra.contentType !=
+                            contentv1.ContentType.CONTENT_TYPE_GIG_POST
                     ? PostFlowKind.normal
                     : flowKind,
               );
@@ -1209,9 +1212,9 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                 flowKind: flowKind,
               );
             }
-          } else if (state.extra is videov1.Video) {
+          } else if (state.extra is contentv1.Content) {
             args = PostDescriptionRouteArgs.editExisting(
-              video: state.extra as videov1.Video,
+              content: state.extra as contentv1.Content,
             );
           } else if (state.extra is AssetEntity) {
             args = PostDescriptionRouteArgs.descriptionFirst(
@@ -1271,7 +1274,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
   // the delegate so we see the top route even when pushed on the shell navigator.
   String? lastPath;
   void onRoutePathChanged() {
-    if (isVideoCommentSheetOpen) return;
+    if (isContentCommentSheetOpen) return;
     final config = router.routerDelegate.currentConfiguration;
     final topPath = config.lastOrNull?.matchedLocation ?? config.uri.path;
     if (lastPath == topPath) return;
@@ -1282,7 +1285,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       currentPath: topPath,
       ownerPath: AppRoutes.feed,
       previousPath: lastPath,
-      isCommentSheetOpen: isVideoCommentSheetOpen,
+      isCommentSheetOpen: isContentCommentSheetOpen,
       seekToStartOnOwnerResume: true,
     );
     lastPath = topPath;
@@ -1315,8 +1318,8 @@ final Provider<String> currentRoutePathProvider = Provider<String>((ref) {
 /// when popping back to feed. getPath must return the leaf route path (top of
 /// stack) so we only resume when the user is actually on feed, not when e.g.
 /// popping from Chat back to Inbox (uri.path can still be /feed in that case).
-class _FeedVideoPauseObserver extends NavigatorObserver {
-  _FeedVideoPauseObserver({
+class _FeedContentPauseObserver extends NavigatorObserver {
+  _FeedContentPauseObserver({
     required this.ref,
     required this.getPath,
     required this.lifecycleCoordinator,
@@ -1337,18 +1340,18 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (isVideoCommentSheetOpen) return;
+    if (isContentCommentSheetOpen) return;
     final path = _pathFromPushedRoute(route);
     if (path == null || path.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (isVideoCommentSheetOpen) return;
+        if (isContentCommentSheetOpen) return;
         final p = getPath();
         lifecycleCoordinator.onTopRouteChanged(
           pool: ref.read(globalVideoPlayerPoolProvider),
           ownerId: 'feed',
           currentPath: p,
           ownerPath: AppRoutes.feed,
-          isCommentSheetOpen: isVideoCommentSheetOpen,
+          isCommentSheetOpen: isContentCommentSheetOpen,
         );
       });
       return;
@@ -1358,7 +1361,7 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
       ownerId: 'feed',
       currentPath: path,
       ownerPath: AppRoutes.feed,
-      isCommentSheetOpen: isVideoCommentSheetOpen,
+      isCommentSheetOpen: isContentCommentSheetOpen,
     );
   }
 
@@ -1373,7 +1376,7 @@ class _FeedVideoPauseObserver extends NavigatorObserver {
       currentPath: topPath,
       ownerPath: AppRoutes.feed,
       previousPath: _pathFromPushedRoute(route),
-      isCommentSheetOpen: isVideoCommentSheetOpen,
+      isCommentSheetOpen: isContentCommentSheetOpen,
       seekToStartOnOwnerResume: true,
     );
   }
@@ -1474,7 +1477,7 @@ class _FeedVisibilityPauseControllerState
         ownerId: 'feed',
         wasVisible: wasVisible,
         isVisible: isVisible,
-        isCommentSheetOpen: isVideoCommentSheetOpen,
+        isCommentSheetOpen: isContentCommentSheetOpen,
         seekToStartOnResume: true,
       );
     });

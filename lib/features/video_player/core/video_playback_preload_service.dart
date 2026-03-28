@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/cache/hls_preload_coordinator.dart';
 import '../../feed/data/feed_playback_resolver.dart';
-import '../../feed/domain/feed_video.dart';
+import '../../feed/domain/feed_content.dart';
 import 'video_source_resolver.dart';
 
 /// Centralized cache-preload service for all video playback surfaces.
@@ -13,7 +13,7 @@ import 'video_source_resolver.dart';
 /// is likely to scroll to next. Wraps [HlsPreloadCoordinator] for the actual
 /// fetch work and [FeedPlaybackResolver] for video-ID → HLS-URL resolution.
 ///
-/// This service does NOT open [Player] instances — that is the pool's job.
+/// This service does NOT open [Player] instances — that is the pool's gig.
 /// The two layers are intentionally separated:
 /// • Pool: opens 5 players in a sliding window around the current video.
 /// • This service: does lightweight HTTP preloads BEYOND the pool window.
@@ -35,7 +35,7 @@ class VideoPlaybackPreloadService {
   /// The focused/current video always gets the full startup ladder.
   /// Neighbors use the coordinator's balanced network policy.
   Future<void> preloadAhead(
-    List<FeedVideo> videos,
+    List<FeedContent> videos,
     int currentIndex, {
     int count = 4,
     bool? isUnmeteredOverride,
@@ -148,7 +148,7 @@ class VideoPlaybackPreloadService {
 
   /// Remove queued preload tasks for videos well outside the current focus area.
   void _cancelOutsideFocus(
-    List<FeedVideo> videos,
+    List<FeedContent> videos,
     int currentIndex, {
     int keepAheadCount = 4,
   }) {

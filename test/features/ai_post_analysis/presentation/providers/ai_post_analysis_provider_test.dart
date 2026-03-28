@@ -8,7 +8,7 @@ import 'package:vihi/features/ai_post_analysis/presentation/providers/ai_post_an
 
 class _FakeSuccessRepo implements AiPostAnalysisRepository {
   @override
-  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
+  Future<AiPostAnalysisResult<AiAnalysisGigResult>> analyzeVideo({
     required File file,
     String contentType = 'video/mp4',
     double? latitude,
@@ -23,8 +23,8 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
     onUploadProgress?.call(0.5, 'Uploading AI video');
     onStageChanged?.call('Analyzing your video');
     return AiPostAnalysisResult.success(
-      const AiAnalysisJobResult(
-        jobId: 'job_1',
+      const AiAnalysisGigResult(
+        gigId: 'gig_1',
         deduplicated: false,
         analysis: AiPostAnalysisData(
           title: 'Fix leaking sink',
@@ -41,7 +41,7 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
 
 class _FakeFailureRepo implements AiPostAnalysisRepository {
   @override
-  Future<AiPostAnalysisResult<AiAnalysisJobResult>> analyzeVideo({
+  Future<AiPostAnalysisResult<AiAnalysisGigResult>> analyzeVideo({
     required File file,
     String contentType = 'video/mp4',
     double? latitude,
@@ -74,7 +74,7 @@ void main() {
 
     final state = container.read(aiPostAnalysisProvider);
     expect(state.phase, AiAnalysisPhase.succeeded);
-    expect(state.jobId, 'job_1');
+    expect(state.gigId, 'gig_1');
     expect(state.data?.title, 'Fix leaking sink');
   });
 

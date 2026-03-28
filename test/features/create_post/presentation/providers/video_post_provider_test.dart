@@ -4,10 +4,12 @@ import 'package:connectrpc/connect.dart' as connect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/services/server_processing_hold.dart';
+import 'package:vihi/features/create_post/data/repositories/content_repository.dart';
 import 'package:vihi/features/create_post/data/repositories/video_repository.dart';
 import 'package:vihi/features/create_post/presentation/providers/video_post_provider.dart';
-import 'package:vihi/features/job/data/repositories/job_repository.dart';
-import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
 
 class _NoopTransport implements connect.Transport {
@@ -15,23 +17,23 @@ class _NoopTransport implements connect.Transport {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _FakeJobRepository extends JobRepository {
-  _FakeJobRepository() : super(_NoopTransport());
+class _FakeGigRepository extends GigRepository {
+  _FakeGigRepository() : super(_NoopTransport());
 }
 
-class _TrackingJobRepository extends JobRepository {
-  _TrackingJobRepository({this.createJobShouldSucceed = true})
+class _TrackingGigRepository extends GigRepository {
+  _TrackingGigRepository({this.createGigShouldSucceed = true})
     : super(_NoopTransport());
 
-  final bool createJobShouldSucceed;
+  final bool createGigShouldSucceed;
   int releaseCount = 0;
   final List<String> releasedReservationIds = [];
 
   @override
-  Future<JobResult<jobv1.ReserveJobPostSlotResponse>>
-  reserveJobPostSlot() async {
-    return JobResult.success(
-      jobv1.ReserveJobPostSlotResponse(
+  Future<GigResult<gigv1.ReserveGigPostSlotResponse>>
+  reserveGigPostSlot() async {
+    return GigResult.success(
+      gigv1.ReserveGigPostSlotResponse(
         allowed: true,
         reservationId: 'reservation-1',
       ),
@@ -39,21 +41,21 @@ class _TrackingJobRepository extends JobRepository {
   }
 
   @override
-  Future<JobResult<jobv1.ReleaseJobPostSlotResponse>> releaseJobPostSlot(
+  Future<GigResult<gigv1.ReleaseGigPostSlotResponse>> releaseGigPostSlot(
     String reservationId,
   ) async {
     releaseCount += 1;
     releasedReservationIds.add(reservationId);
-    return JobResult.success(jobv1.ReleaseJobPostSlotResponse());
+    return GigResult.success(gigv1.ReleaseGigPostSlotResponse());
   }
 
   @override
-  Future<JobResult<jobv1.CreateJobResponse>> createJob({
-    required String videoId,
+  Future<GigResult<gigv1.CreateGigResponse>> createGig({
+    required String contentId,
     required String title,
     String? description,
     List<String>? tags,
-    String? jobType,
+    String? gigType,
     String? urgency,
     int? estimatedPrice,
     String? currency,
@@ -62,15 +64,15 @@ class _TrackingJobRepository extends JobRepository {
     String? locationName,
     double? serviceRadiusKm,
     int? deadline,
-    int? jobStartBy,
-    int? jobEndBy,
+    int? gigStartBy,
+    int? gigEndBy,
     String? estimatedDuration,
     String? reservationId,
   }) async {
-    if (!createJobShouldSucceed) {
-      return JobResult.failure('createJob failed');
+    if (!createGigShouldSucceed) {
+      return GigResult.failure('createGig failed');
     }
-    return JobResult.success(jobv1.CreateJobResponse());
+    return GigResult.success(gigv1.CreateGigResponse());
   }
 }
 
@@ -86,24 +88,54 @@ class _FakeHoldCoordinator implements ServerProcessingHoldCoordinator {
   }
 }
 
+class _FakeContentRepository extends ContentRepository {
+  _FakeContentRepository() : super(_NoopTransport());
+
+  @override
+  Future<ContentResult<contentv1.CreateContentDraftResponse>> createDraft({
+    required contentv1.ContentType contentType,
+    required String caption,
+    List<String>? hashtags,
+    List<String>? mentions,
+    String? locationName,
+    double? latitude,
+    double? longitude,
+    String? placeId,
+  }) async {
+    return ContentResult.success(
+      contentv1.CreateContentDraftResponse(
+        content: contentv1.Content(
+          contentId: 'content-1',
+          contentType: contentType,
+          caption: caption,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<ContentResult<contentv1.PublishContentResponse>> publishContent(
+    String contentId,
+  ) async {
+    return ContentResult.success(contentv1.PublishContentResponse());
+  }
+
+  @override
+  Future<ContentResult<contentv1.ArchiveContentResponse>> archiveContent(
+    String contentId,
+  ) async {
+    return ContentResult.success(contentv1.ArchiveContentResponse());
+  }
+}
+
 class _ReadyPlaybackVideoRepository extends VideoRepository {
   _ReadyPlaybackVideoRepository() : super(_NoopTransport());
 
   @override
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> createVideoPost({
     required io.File file,
+    required String contentId,
     io.File? thumbnailFile,
-    required String description,
-    String? locationName,
-    double? latitude,
-    double? longitude,
-    String? placeId,
-    List<String>? hashtags,
-    List<String>? mentions,
-    String? estimatedAmount,
-    String? urgency,
-    bool isJob = false,
-    String? jobPostReservationId,
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     onUploadProgress?.call(1.0, 'Upload complete');
@@ -111,6 +143,7 @@ class _ReadyPlaybackVideoRepository extends VideoRepository {
       videov1.ConfirmVideoUploadResponse(
         video: videov1.Video(
           id: 'video-ready-1',
+          contentId: contentId,
           thumbnailUrl: 'https://media.vihi.neosenth.com/thumb-init.jpg',
         ),
       ),
@@ -148,23 +181,13 @@ class _FailedVideoRepository extends VideoRepository {
   @override
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> createVideoPost({
     required io.File file,
+    required String contentId,
     io.File? thumbnailFile,
-    required String description,
-    String? locationName,
-    double? latitude,
-    double? longitude,
-    String? placeId,
-    List<String>? hashtags,
-    List<String>? mentions,
-    String? estimatedAmount,
-    String? urgency,
-    bool isJob = false,
-    String? jobPostReservationId,
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     return VideoResult.success(
       videov1.ConfirmVideoUploadResponse(
-        video: videov1.Video(id: 'video-failed-1'),
+        video: videov1.Video(id: 'video-failed-1', contentId: contentId),
       ),
     );
   }
@@ -189,8 +212,11 @@ void main() {
         videoRepositoryProvider.overrideWith((ref) {
           return _ReadyPlaybackVideoRepository();
         }),
-        jobRepositoryProvider.overrideWith((ref) {
-          return _FakeJobRepository();
+        contentRepositoryProvider.overrideWith((ref) {
+          return _FakeContentRepository();
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return _FakeGigRepository();
         }),
         serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
           return const _FakeHoldCoordinator();
@@ -211,6 +237,7 @@ void main() {
     expect(ok, isTrue);
     final state = container.read(videoPostProvider);
     expect(state.isSuccess, isTrue);
+    expect(state.contentId, 'content-1');
     expect(state.hlsUrl, contains('/master.m3u8'));
     expect(state.thumbnailUrl, contains('/thumb.jpg'));
     expect(state.processingMessage, 'Video is live!');
@@ -222,8 +249,11 @@ void main() {
         videoRepositoryProvider.overrideWith((ref) {
           return _FailedVideoRepository();
         }),
-        jobRepositoryProvider.overrideWith((ref) {
-          return _FakeJobRepository();
+        contentRepositoryProvider.overrideWith((ref) {
+          return _FakeContentRepository();
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return _FakeGigRepository();
         }),
         serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
           return const _FakeHoldCoordinator();
@@ -255,8 +285,11 @@ void main() {
           videoRepositoryProvider.overrideWith((ref) {
             return _ReadyPlaybackVideoRepository();
           }),
-          jobRepositoryProvider.overrideWith((ref) {
-            return _FakeJobRepository();
+          contentRepositoryProvider.overrideWith((ref) {
+            return _FakeContentRepository();
+          }),
+          gigRepositoryProvider.overrideWith((ref) {
+            return _FakeGigRepository();
           }),
           serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
             return const _FakeHoldCoordinator(returnLease: false);
@@ -283,16 +316,19 @@ void main() {
   );
 
   test(
-    'job post releases reservation when estimated amount is invalid',
+    'gig post releases reservation when estimated amount is invalid',
     () async {
-      final jobRepository = _TrackingJobRepository();
+      final gigRepository = _TrackingGigRepository();
       final container = ProviderContainer(
         overrides: [
           videoRepositoryProvider.overrideWith((ref) {
             return _ReadyPlaybackVideoRepository();
           }),
-          jobRepositoryProvider.overrideWith((ref) {
-            return jobRepository;
+          contentRepositoryProvider.overrideWith((ref) {
+            return _FakeContentRepository();
+          }),
+          gigRepositoryProvider.overrideWith((ref) {
+            return gigRepository;
           }),
           serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
             return const _FakeHoldCoordinator();
@@ -310,35 +346,38 @@ void main() {
             longitude: 77.6,
             estimatedAmount: '0',
             currency: 'USD',
-            isJob: true,
+            isGig: true,
           );
 
       expect(ok, isTrue);
-      expect(jobRepository.releaseCount, 1);
-      expect(jobRepository.releasedReservationIds, ['reservation-1']);
+      expect(gigRepository.releaseCount, 1);
+      expect(gigRepository.releasedReservationIds, ['reservation-1']);
       final state = container.read(videoPostProvider);
       expect(state.isSuccess, isTrue);
-      expect(state.jobCreateFailed, isTrue);
+      expect(state.gigCreateFailed, isTrue);
       expect(
-        state.jobFailureMessage,
+        state.gigFailureMessage,
         contains('Estimated amount is required and must be greater than 0'),
       );
     },
   );
 
   test(
-    'job post releases reservation when createJob fails after upload',
+    'gig post releases reservation when createGig fails after upload',
     () async {
-      final jobRepository = _TrackingJobRepository(
-        createJobShouldSucceed: false,
+      final gigRepository = _TrackingGigRepository(
+        createGigShouldSucceed: false,
       );
       final container = ProviderContainer(
         overrides: [
           videoRepositoryProvider.overrideWith((ref) {
             return _ReadyPlaybackVideoRepository();
           }),
-          jobRepositoryProvider.overrideWith((ref) {
-            return jobRepository;
+          contentRepositoryProvider.overrideWith((ref) {
+            return _FakeContentRepository();
+          }),
+          gigRepositoryProvider.overrideWith((ref) {
+            return gigRepository;
           }),
           serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
             return const _FakeHoldCoordinator();
@@ -356,17 +395,17 @@ void main() {
             longitude: 77.6,
             estimatedAmount: '1200',
             currency: 'USD',
-            isJob: true,
+            isGig: true,
           );
 
       expect(ok, isTrue);
-      expect(jobRepository.releaseCount, 1);
-      expect(jobRepository.releasedReservationIds, ['reservation-1']);
+      expect(gigRepository.releaseCount, 1);
+      expect(gigRepository.releasedReservationIds, ['reservation-1']);
       final state = container.read(videoPostProvider);
-      expect(state.jobCreateFailed, isTrue);
+      expect(state.gigCreateFailed, isTrue);
       expect(
-        state.jobFailureMessage,
-        'Video is live but job creation failed. You can retry from your post.',
+        state.gigFailureMessage,
+        'Video is live but gig creation failed. You can retry from your post.',
       );
       expect(state.isSuccess, isTrue);
     },

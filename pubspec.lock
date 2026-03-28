@@ -1510,7 +1510,7 @@ packages:
     source: hosted
     version: "1.6.1"
   protobuf:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: protobuf
       sha256: "68645b24e0716782e58948f8467fd42a880f255096a821f9e7d0ec625b00c84d"
@@ -2078,11 +2078,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.102"
-      resolved-ref: f0a7e57073976f941af6fb8c53ae83bc06372449
+      ref: "v0.0.118"
+      resolved-ref: "4a7d11fa352470b2bb394cb24b40ceb8883a1c9a"
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.102"
+    version: "0.0.118"
   visibility_detector:
     dependency: "direct main"
     description:

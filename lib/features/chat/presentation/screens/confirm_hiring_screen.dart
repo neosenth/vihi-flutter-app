@@ -9,12 +9,12 @@ import '../../../../core/constants/app_spacing.dart';
 
 class ConfirmHiringScreen extends StatefulWidget {
   final String engineerName;
-  final bool isJobSeeker;
+  final bool isGigSeeker;
 
   const ConfirmHiringScreen({
     super.key,
     required this.engineerName,
-    this.isJobSeeker = false,
+    this.isGigSeeker = false,
   });
 
   @override
@@ -142,7 +142,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                 child: Column(
                   children: [
                     Text(
-                      widget.isJobSeeker
+                      widget.isGigSeeker
                           ? context.l10n.youAreHired
                           : context.l10n.hiredExclamation,
                       style: const TextStyle(
@@ -153,7 +153,7 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      widget.isJobSeeker
+                      widget.isGigSeeker
                           ? context.l10n.youHaveBeenHiredBy(widget.engineerName)
                           : context.l10n.hiringOfConfirmed(widget.engineerName),
                       textAlign: TextAlign.center,

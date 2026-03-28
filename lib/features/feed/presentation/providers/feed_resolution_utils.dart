@@ -1,17 +1,17 @@
-import '../../domain/feed_video.dart';
+import '../../domain/feed_content.dart';
 
-Future<List<FeedVideo>> collectFinalResolvedVideos(
-  Stream<List<FeedVideo>> stream,
+Future<List<FeedContent>> collectFinalResolvedVideos(
+  Stream<List<FeedContent>> stream,
 ) async {
-  List<FeedVideo> latest = const [];
+  List<FeedContent> latest = const [];
   await for (final resolved in stream) {
     latest = resolved;
   }
   return latest;
 }
 
-Future<List<FeedVideo>> enrichFeedVideosWithCreators(
-  List<FeedVideo> videos,
+Future<List<FeedContent>> enrichFeedContentsWithCreators(
+  List<FeedContent> videos,
   Future<Map<String, CreatorSummary>> Function(List<String>) resolveCreators,
 ) async {
   final needCreatorIds = videos
@@ -47,7 +47,7 @@ Future<List<FeedVideo>> enrichFeedVideosWithCreators(
       .toList(growable: false);
 }
 
-bool _needsCreatorEnrichment(FeedVideo video) {
+bool _needsCreatorEnrichment(FeedContent video) {
   if (video.creatorId.isEmpty) {
     return false;
   }
@@ -56,20 +56,20 @@ bool _needsCreatorEnrichment(FeedVideo video) {
       (video.displayName ?? '').isEmpty;
 }
 
-Future<FeedVideo> hydrateReadyFeedVideo(
-  FeedVideo video, {
+Future<FeedContent> hydrateReadyFeedContent(
+  FeedContent video, {
   required Future<Map<String, CreatorSummary>> Function(List<String>)
   resolveCreators,
-  required Future<FeedVideo> Function(String videoId) resolvePlayback,
+  required Future<FeedContent> Function(String mediaAssetId) resolvePlayback,
 }) async {
-  final enriched = (await enrichFeedVideosWithCreators([
+  final enriched = (await enrichFeedContentsWithCreators([
     video,
   ], resolveCreators)).first;
   if (enriched.hasPlayableUrl) {
     return enriched.copyWith(isResolved: true, error: null);
   }
 
-  final playback = await resolvePlayback(enriched.id);
+  final playback = await resolvePlayback(enriched.playbackIdentity);
   return enriched.copyWith(
     hlsUrl: playback.hlsUrl ?? enriched.hlsUrl,
     playbackUrlSource: playback.playbackUrlSource ?? enriched.playbackUrlSource,
@@ -79,7 +79,7 @@ Future<FeedVideo> hydrateReadyFeedVideo(
   );
 }
 
-bool isNetworkReadyFeedVideo(FeedVideo video) {
+bool isNetworkReadyFeedContent(FeedContent video) {
   if (video.id.isEmpty || video.creatorId.isEmpty) {
     return false;
   }
@@ -89,7 +89,7 @@ bool isNetworkReadyFeedVideo(FeedVideo video) {
   if (!video.hasPlayableUrl) {
     return false;
   }
-  if (video.isJob && video.jobSummary == null) {
+  if (video.isGigPost && video.gigSummary == null) {
     return false;
   }
   return true;

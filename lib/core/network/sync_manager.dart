@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../db/app_database.dart';
 import '../db/daos/offline_actions_dao.dart';
 import '../../features/interaction/data/repositories/interaction_repository.dart';
-import '../../features/job/data/repositories/job_repository.dart';
+import '../../features/gig/data/repositories/gig_repository.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
 import '../../features/feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
@@ -16,13 +16,13 @@ class SyncManager {
   SyncManager({
     required OfflineActionsDao offlineActionsDao,
     required InteractionRepository interactionRepo,
-    required JobRepository jobRepo,
+    required GigRepository gigRepo,
     required ProfileRepository profileRepo,
     required FeedRepository feedRepo,
     Connectivity? connectivity,
   }) : _offlineActionsDao = offlineActionsDao,
        _interactionRepo = interactionRepo,
-       _jobRepo = jobRepo,
+       _gigRepo = gigRepo,
        _profileRepo = profileRepo,
        _feedRepo = feedRepo,
        _connectivity = connectivity ?? Connectivity() {
@@ -31,7 +31,7 @@ class SyncManager {
 
   final OfflineActionsDao _offlineActionsDao;
   final InteractionRepository _interactionRepo;
-  final JobRepository _jobRepo;
+  final GigRepository _gigRepo;
   final ProfileRepository _profileRepo;
   final FeedRepository _feedRepo;
   final Connectivity _connectivity;
@@ -88,29 +88,26 @@ class SyncManager {
     try {
       switch (action.actionType) {
         case 'like':
-          final res = await _interactionRepo.likeVideo(action.videoId);
+          final res = await _interactionRepo.likeContent(action.subjectId);
           return res.isSuccess;
         case 'unlike':
-          // InteractionRepository handles toggle in likeVideo for some cases,
-          // but we might need a specific unlike or another likeVideo call.
-          // Checking InteractionRepository, likeVideo is idempotent toggle.
-          final res = await _interactionRepo.likeVideo(action.videoId);
+          final res = await _interactionRepo.likeContent(action.subjectId);
           return res.isSuccess;
         case 'comment':
           final payload = jsonDecode(action.payload ?? '{}');
           final text = payload['text'] as String? ?? '';
           final parentId = payload['parentId'] as String?;
           final res = await _interactionRepo.createComment(
-            action.videoId,
+            action.subjectId,
             text,
             parentId: parentId,
           );
           return res.isSuccess;
         case 'save':
-          final res = await _interactionRepo.bookmarkVideo(action.videoId);
+          final res = await _interactionRepo.bookmarkContent(action.subjectId);
           return res.isSuccess;
         case 'unsave':
-          final res = await _interactionRepo.removeBookmark(action.videoId);
+          final res = await _interactionRepo.removeBookmark(action.subjectId);
           return res.isSuccess;
         case 'update_comment':
           final payload = jsonDecode(action.payload ?? '{}');
@@ -123,23 +120,23 @@ class SyncManager {
           final commentId = payload['commentId'] as String? ?? '';
           final res = await _interactionRepo.deleteComment(commentId);
           return res.isSuccess;
-        case 'place_bid':
+        case 'place_quote':
           final payload = jsonDecode(action.payload ?? '{}');
-          final jobId = payload['jobId'] as String? ?? '';
+          final gigId = payload['gigId'] as String? ?? '';
           final amount = payload['amount'] as int? ?? 0;
           final pitch = payload['pitch'] as String?;
-          final res = await _jobRepo.placeBid(
-            jobId: jobId,
+          final res = await _gigRepo.placeQuote(
+            gigId: gigId,
             amount: amount,
             pitch: pitch,
           );
           return res.isSuccess;
-        case 'report_video':
+        case 'report_content':
           final payload = jsonDecode(action.payload ?? '{}');
           final reasonIdx = payload['reason'] as int? ?? 0;
           final details = payload['details'] as String?;
-          final res = await _interactionRepo.reportVideo(
-            action.videoId,
+          final res = await _interactionRepo.reportContent(
+            action.subjectId,
             reason:
                 iv1.ContentReportReason.valueOf(reasonIdx) ??
                 iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
@@ -160,12 +157,10 @@ class SyncManager {
           );
           return res.isSuccess;
         case 'follow':
-          final res = await _profileRepo.followUser(
-            action.videoId,
-          ); // videoId is creatorId here
+          final res = await _profileRepo.followUser(action.subjectId);
           return res.isSuccess;
         case 'unfollow':
-          final res = await _profileRepo.unfollowUser(action.videoId);
+          final res = await _profileRepo.unfollowUser(action.subjectId);
           return res.isSuccess;
         case 'like_comment':
           final payload = jsonDecode(action.payload ?? '{}');
@@ -180,7 +175,8 @@ class SyncManager {
         case 'not_interested':
           final payload = jsonDecode(action.payload ?? '{}');
           final contentTypeIdx = payload['contentType'] as int? ?? 0;
-          final contentId = payload['contentId'] as String? ?? action.videoId;
+          final contentId = payload['contentId'] as String? ?? '';
+          if (contentId.isEmpty) return true;
           final reason = payload['reason'] as String?;
           final res = await _feedRepo.notInterested(
             contentType:
@@ -206,13 +202,13 @@ class SyncManager {
 final syncManagerProvider = Provider<SyncManager>((ref) {
   final dao = ref.watch(appDatabaseProvider).offlineActionsDao;
   final interactionRepo = ref.watch(interactionRepositoryProvider);
-  final jobRepo = ref.watch(jobRepositoryProvider);
+  final gigRepo = ref.watch(gigRepositoryProvider);
   final profileRepo = ref.watch(profileRepositoryProvider);
   final feedRepo = ref.watch(feedRepositoryProvider);
   final manager = SyncManager(
     offlineActionsDao: dao,
     interactionRepo: interactionRepo,
-    jobRepo: jobRepo,
+    gigRepo: gigRepo,
     profileRepo: profileRepo,
     feedRepo: feedRepo,
   );

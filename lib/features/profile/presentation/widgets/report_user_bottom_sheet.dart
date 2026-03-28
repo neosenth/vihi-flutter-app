@@ -279,7 +279,7 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           child: Row(
             children: [
               const Icon(
-                Iconsax.forbidden_2_copy,
+                Icons.block,
                 size: 24,
                 color: Color(0xFFDC3545),
               ),

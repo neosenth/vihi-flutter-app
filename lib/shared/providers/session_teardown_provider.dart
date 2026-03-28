@@ -30,7 +30,7 @@ import '../../features/create_post/presentation/providers/post_location_capture_
 import '../../features/create_post/presentation/providers/video_export_provider.dart';
 import '../../features/create_post/presentation/providers/video_post_provider.dart';
 import '../../features/feed/presentation/providers/feed_providers.dart';
-import '../../features/interaction/presentation/video_interaction_overrides.dart';
+import '../../features/interaction/presentation/content_interaction_overrides.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../features/video_player/presentation/providers/video_playback_preload_provider.dart';
 import 'auth_state_provider.dart';
@@ -157,7 +157,7 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
     });
 
     await _runStep('video interaction reset failed', () async {
-      ref.read(videoInteractionOverridesProvider.notifier).clearAll();
+      ref.read(contentInteractionOverridesProvider.notifier).clearAll();
     });
 
     await _runStep('video player pool reset failed', () async {

@@ -10,13 +10,13 @@ import '../../../../core/util/safe_url.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_feed_list_providers.dart';
-import '../providers/user_feed_videos_provider.dart';
+import '../providers/user_feed_contents_provider.dart';
 
-/// Type of profile feed tab (Jobs Posted, Jobs Done, Saved).
-enum ProfileFeedGridType { jobPosted, jobDone, bookmark }
+/// Type of profile feed tab (Gigs Posted, Gigs Done, Saved).
+enum ProfileFeedGridType { gigPosted, gigDone, bookmark }
 
-/// Grid of videos for profile Jobs Posted / Jobs Done / Saved tabs. Uses
-/// GetJobPostedFeed, GetJobDoneFeed, or GetBookmarkFeed per [feedType].
+/// Grid of videos for profile Gigs Posted / Gigs Done / Saved tabs. Uses
+/// GetGigPostedFeed, GetGigDoneFeed, or GetBookmarkFeed per [feedType].
 /// [userId] = current user for own profile, or viewed user for viewer.
 /// Tapping a cell opens the full-screen profile video player for that feed.
 class ProfileFeedGrid extends ConsumerWidget {
@@ -38,8 +38,8 @@ class ProfileFeedGrid extends ConsumerWidget {
   }
 
   ProfileFeedType get _profileFeedType => switch (feedType) {
-    ProfileFeedGridType.jobPosted => ProfileFeedType.jobPosted,
-    ProfileFeedGridType.jobDone => ProfileFeedType.jobDone,
+    ProfileFeedGridType.gigPosted => ProfileFeedType.gigPosted,
+    ProfileFeedGridType.gigDone => ProfileFeedType.gigDone,
     ProfileFeedGridType.bookmark => ProfileFeedType.bookmark,
   };
 
@@ -49,10 +49,10 @@ class ProfileFeedGrid extends ConsumerWidget {
       return const Center(child: Text('No user'));
     }
     final listState = switch (feedType) {
-      ProfileFeedGridType.jobPosted => ref.watch(
-        jobPostedFeedListProvider(userId),
+      ProfileFeedGridType.gigPosted => ref.watch(
+        gigPostedFeedListProvider(userId),
       ),
-      ProfileFeedGridType.jobDone => ref.watch(jobDoneFeedListProvider(userId)),
+      ProfileFeedGridType.gigDone => ref.watch(gigDoneFeedListProvider(userId)),
       ProfileFeedGridType.bookmark => ref.watch(
         bookmarkFeedListProvider(userId),
       ),
@@ -77,14 +77,14 @@ class ProfileFeedGrid extends ConsumerWidget {
             TextButton(
               onPressed: () {
                 switch (feedType) {
-                  case ProfileFeedGridType.jobPosted:
+                  case ProfileFeedGridType.gigPosted:
                     ref
-                        .read(jobPostedFeedListProvider(userId).notifier)
+                        .read(gigPostedFeedListProvider(userId).notifier)
                         .loadInitial();
                     break;
-                  case ProfileFeedGridType.jobDone:
+                  case ProfileFeedGridType.gigDone:
                     ref
-                        .read(jobDoneFeedListProvider(userId).notifier)
+                        .read(gigDoneFeedListProvider(userId).notifier)
                         .loadInitial();
                     break;
                   case ProfileFeedGridType.bookmark:
@@ -109,14 +109,14 @@ class ProfileFeedGrid extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         switch (feedType) {
-          case ProfileFeedGridType.jobPosted:
+          case ProfileFeedGridType.gigPosted:
             await ref
-                .read(jobPostedFeedListProvider(userId).notifier)
+                .read(gigPostedFeedListProvider(userId).notifier)
                 .loadInitial();
             break;
-          case ProfileFeedGridType.jobDone:
+          case ProfileFeedGridType.gigDone:
             await ref
-                .read(jobDoneFeedListProvider(userId).notifier)
+                .read(gigDoneFeedListProvider(userId).notifier)
                 .loadInitial();
             break;
           case ProfileFeedGridType.bookmark:
@@ -155,11 +155,11 @@ class ProfileFeedGrid extends ConsumerWidget {
                       .read(videoPlaybackPreloadServiceProvider)
                       .preloadResolvedUrls([video.hlsUrl], max: 1),
                 );
-              } else if (video.videoId.isNotEmpty) {
+              } else if (video.heroMediaAssetId.isNotEmpty) {
                 unawaited(
                   ref
                       .read(videoPlaybackPreloadServiceProvider)
-                      .preloadByVideoIds([video.videoId], max: 1),
+                      .preloadByVideoIds([video.heroMediaAssetId], max: 1),
                 );
               }
               context.push(

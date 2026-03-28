@@ -103,8 +103,8 @@ notification.NotificationThread _thread({
   String title = '',
   String body = '',
   String conversationId = '',
-  String jobId = '',
-  String bidId = '',
+  String gigId = '',
+  String quoteId = '',
   String videoId = '',
   String aggregateKey = '',
   Map<String, String> metadata = const {},
@@ -128,9 +128,9 @@ notification.NotificationThread _thread({
     primaryAction: primaryAction,
     secondaryAction: secondaryAction,
     conversationId: conversationId,
-    jobId: jobId,
-    bidId: bidId,
-    videoId: videoId,
+    gigId: gigId,
+    quoteId: quoteId,
+    contentId: videoId,
     isRead: false,
     createdAt: Int64(1730000000),
     updatedAt: Int64(1730000001),
@@ -361,22 +361,22 @@ void main() {
     expect(find.text('Message'), findsOneWidget);
   });
 
-  testWidgets('accepted bid chat routes by conversation id', (tester) async {
+  testWidgets('accepted quote chat routes by conversation id', (tester) async {
     final state = NotificationsState(
       alerts: [
         _thread(
-          id: 'bid-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_JOB_BID_OUTCOME,
+          id: 'quote-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME,
           state: notification.NotificationState.NOTIFICATION_STATE_ACCEPTED,
           actorId: 'freelancer-1',
           actorName: 'Ava Patel',
-          targetId: 'job-1',
+          targetId: 'gig-1',
           targetType: notification
               .NotificationTargetType
               .NOTIFICATION_TARGET_TYPE_CONVERSATION,
           conversationId: 'conversation-123',
-          jobId: 'job-1',
-          bidId: 'bid-1',
+          gigId: 'gig-1',
+          quoteId: 'quote-1',
           primaryAction: _action(
             notification
                 .NotificationActionType

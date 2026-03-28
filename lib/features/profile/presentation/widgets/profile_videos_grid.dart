@@ -34,7 +34,7 @@ class ProfileVideosGrid extends ConsumerWidget {
   /// Shared formatter for view count. Used by profile grids.
   static String formatViewCount(int n) => _formatViewCount(n);
 
-  /// Shared video grid cell. Used by ProfileSavedGrid, ProfileJobsPostedGrid, ProfileJobsDoneGrid.
+  /// Shared video grid cell. Used by ProfileSavedGrid, ProfileGigsPostedGrid, ProfileGigsDoneGrid.
   static Widget buildVideoGridCell({
     required String? thumbnailUrl,
     required String viewCountLabel,
@@ -117,11 +117,11 @@ class ProfileVideosGrid extends ConsumerWidget {
                       .read(videoPlaybackPreloadServiceProvider)
                       .preloadResolvedUrls([video.hlsUrl], max: 1),
                 );
-              } else if (video.videoId.isNotEmpty) {
+              } else if (video.heroMediaAssetId.isNotEmpty) {
                 unawaited(
                   ref
                       .read(videoPlaybackPreloadServiceProvider)
-                      .preloadByVideoIds([video.videoId], max: 1),
+                      .preloadByVideoIds([video.heroMediaAssetId], max: 1),
                 );
               }
               context.push(

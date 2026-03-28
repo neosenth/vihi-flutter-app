@@ -4,21 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
-import '../../../video_player/presentation/widgets/video_comment_bar.dart';
-import '../../../create_post/data/repositories/video_repository.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
+import '../../../create_post/data/repositories/content_repository.dart';
 import '../../../../core/router/app_routes.dart';
 import '../providers/profile_feed_list_providers.dart';
 import '../providers/profile_video_player_pool_provider.dart';
-import '../providers/user_feed_videos_provider.dart';
+import '../providers/user_feed_contents_provider.dart';
 import '../providers/user_videos_list_provider.dart';
 
 /// Full-screen vertical video player for a user's videos (profile tabs).
 /// When [feedType] is null, uses creator feed (Videos tab). Otherwise uses
-/// Jobs Posted / Jobs Done / Saved feed. Like/comment/share/save are shown but disabled.
+/// Gigs Posted / Gigs Done / Saved feed. Like/comment/share/save are shown but disabled.
 class ProfileVideoPlayerScreen extends ConsumerWidget {
   const ProfileVideoPlayerScreen({
     super.key,
@@ -32,13 +32,13 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
   final int initialIndex;
   final String username;
 
-  /// When non-null, uses Jobs Posted / Jobs Done / Saved feed instead of creator feed.
+  /// When non-null, uses Gigs Posted / Gigs Done / Saved feed instead of creator feed.
   final ProfileFeedType? feedType;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final videosAsync = ref.watch(
-      profileFeedVideosProvider((userId: userId, feedType: feedType)),
+      profileFeedContentsProvider((userId: userId, feedType: feedType)),
     );
 
     void loadMore() {
@@ -46,11 +46,11 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         ref.read(userVideosListProvider(userId).notifier).loadMore();
       } else {
         switch (feedType!) {
-          case ProfileFeedType.jobPosted:
-            ref.read(jobPostedFeedListProvider(userId).notifier).loadMore();
+          case ProfileFeedType.gigPosted:
+            ref.read(gigPostedFeedListProvider(userId).notifier).loadMore();
             break;
-          case ProfileFeedType.jobDone:
-            ref.read(jobDoneFeedListProvider(userId).notifier).loadMore();
+          case ProfileFeedType.gigDone:
+            ref.read(gigDoneFeedListProvider(userId).notifier).loadMore();
             break;
           case ProfileFeedType.bookmark:
             ref.read(bookmarkFeedListProvider(userId).notifier).loadMore();
@@ -64,11 +64,11 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
         ref.read(userVideosListProvider(userId).notifier).loadInitial();
       } else {
         switch (feedType!) {
-          case ProfileFeedType.jobPosted:
-            ref.read(jobPostedFeedListProvider(userId).notifier).loadInitial();
+          case ProfileFeedType.gigPosted:
+            ref.read(gigPostedFeedListProvider(userId).notifier).loadInitial();
             break;
-          case ProfileFeedType.jobDone:
-            ref.read(jobDoneFeedListProvider(userId).notifier).loadInitial();
+          case ProfileFeedType.gigDone:
+            ref.read(gigDoneFeedListProvider(userId).notifier).loadInitial();
             break;
           case ProfileFeedType.bookmark:
             ref.read(bookmarkFeedListProvider(userId).notifier).loadInitial();
@@ -89,9 +89,9 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           onLoadMore: loadMore,
           onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(
+              .onReportContent(
                 context,
-                video.id,
+                video.contentId,
                 reason: reason,
                 details: details,
               ),
@@ -105,14 +105,14 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
               ),
           onDelete: (video) async {
             final result = await ref
-                .read(videoRepositoryProvider)
-                .deleteVideo(video.id);
+                .read(contentRepositoryProvider)
+                .archiveContent(video.contentId);
             if (result.isSuccess) {
               refreshList();
               if (context.mounted) {
                 ScaffoldMessenger.of(
                   context,
-                ).showSnackBar(const SnackBar(content: Text('Video deleted')));
+                ).showSnackBar(const SnackBar(content: Text('Post deleted')));
               }
             } else {
               if (context.mounted) {
@@ -127,13 +127,13 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           },
           onEdit: (video) async {
             final result = await ref
-                .read(videoRepositoryProvider)
-                .getVideo(video.id);
+                .read(contentRepositoryProvider)
+                .getContent(video.contentId);
             if (result.isSuccess && result.data != null && context.mounted) {
               context.push(
-                AppRoutes.newJobPost,
+                AppRoutes.newGigPost,
                 extra: PostDescriptionRouteArgs.editExisting(
-                  video: result.data!.video,
+                  content: result.data!.content,
                 ),
               );
             } else if (context.mounted) {
@@ -162,11 +162,12 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
           ),
           placeholderPage: _profilePlaceholder(context, videosAsync),
           bottomCommentBarBuilder:
-              (FeedVideo video, VoidCallback openComments) => VideoCommentBar(
-                video: video,
-                username: username.isEmpty ? 'user' : username,
-                onTap: openComments,
-              ),
+              (FeedContent content, VoidCallback openComments) =>
+                  ContentCommentBar(
+                    content: content,
+                    username: username.isEmpty ? 'user' : username,
+                    onTap: openComments,
+                  ),
         ),
       ),
     );
@@ -182,7 +183,7 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
 
   static Widget _profilePlaceholder(
     BuildContext context,
-    AsyncValue<List<FeedVideo>> videosAsync,
+    AsyncValue<List<FeedContent>> videosAsync,
   ) {
     return videosAsync.when(
       data: (videos) => Center(

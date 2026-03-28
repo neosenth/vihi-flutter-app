@@ -65,7 +65,7 @@ class HireDialog extends StatelessWidget {
                   Navigator.pop(context); // Close confirm dialog
                   final result = await context.push<bool>(
                     AppRoutes.confirmHiring,
-                    extra: {'engineerName': engineerName, 'isJobSeeker': false},
+                    extra: {'engineerName': engineerName, 'isGigSeeker': false},
                   );
 
                   if (result == true) {

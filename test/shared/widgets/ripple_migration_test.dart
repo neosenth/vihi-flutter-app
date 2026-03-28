@@ -8,10 +8,10 @@ import 'package:vihi/features/chat/presentation/widgets/chat_action_sections.dar
 import 'package:vihi/features/chat/presentation/widgets/message_bubbles/file_message_bubble.dart';
 import 'package:vihi/features/create_post/presentation/widgets/urgency_selection_widgets.dart';
 import 'package:vihi/features/feed/presentation/providers/feed_providers.dart';
-import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/feed/presentation/widgets/inbox_icon_badge.dart';
 import 'package:vihi/features/video_player/presentation/widgets/video_actions_column.dart';
-import 'package:vihi/features/video_player/presentation/widgets/video_comment_bar.dart';
+import 'package:vihi/features/video_player/presentation/widgets/content_comment_bar.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/widgets/bottom_nav_bar.dart';
 
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpWidget(
       _harness(
         QuickChatSection(
-          isJobSeeker: true,
+          isGigSeeker: true,
           onSendMessage: (value) => sentMessage = value,
         ),
       ),
@@ -106,7 +106,7 @@ void main() {
         Container(
           color: Colors.black,
           child: VideoActionsColumn(
-            video: const FeedVideo(id: 'video-1'),
+            video: const FeedContent(id: 'video-1'),
             onLike: () => liked = true,
           ),
         ),
@@ -119,15 +119,15 @@ void main() {
     expect(liked, isTrue);
   });
 
-  testWidgets('VideoCommentBar keeps dark overlay comment row tappable', (
+  testWidgets('ContentCommentBar keeps dark overlay comment row tappable', (
     tester,
   ) async {
     var opened = false;
 
     await tester.pumpWidget(
       _harness(
-        VideoCommentBar(
-          video: const FeedVideo(id: 'video-2'),
+        ContentCommentBar(
+          content: const FeedContent(id: 'video-2'),
           username: 'user',
           onTap: () => opened = true,
         ),

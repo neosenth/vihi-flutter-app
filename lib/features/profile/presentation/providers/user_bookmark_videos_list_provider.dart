@@ -5,13 +5,14 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
+import 'feed_content_identity.dart';
 
 /// Page size for paginated bookmark feed.
 const int kBookmarkFeedPageSize = 10;
 
 /// State for paginated bookmark videos (Saved tab).
 class UserBookmarkVideosListState {
-  final List<feedv1.FeedVideo> videos;
+  final List<feedv1.FeedItem> videos;
   final int page;
   final bool hasMore;
   final bool isLoading;
@@ -28,7 +29,7 @@ class UserBookmarkVideosListState {
   });
 
   UserBookmarkVideosListState copyWith({
-    List<feedv1.FeedVideo>? videos,
+    List<feedv1.FeedItem>? videos,
     int? page,
     bool? hasMore,
     bool? isLoading,
@@ -47,7 +48,8 @@ class UserBookmarkVideosListState {
 }
 
 /// Notifier for paginated bookmark feed (Saved tab). No family – always current user.
-class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListState> {
+class UserBookmarkVideosListNotifier
+    extends Notifier<UserBookmarkVideosListState> {
   bool _bootstrapped = false;
   bool _disposed = false;
   bool _disposeRegistered = false;
@@ -69,10 +71,10 @@ class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListStat
         .read(networkRecoveryServiceProvider)
         .onConnectivityRestored
         .listen((_) {
-      if (_canUseRef && state.error != null) {
-        loadInitial();
-      }
-    });
+          if (_canUseRef && state.error != null) {
+            loadInitial();
+          }
+        });
     if (!_bootstrapped) {
       _bootstrapped = true;
       _bootstrap();
@@ -93,7 +95,7 @@ class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListStat
     if (!_canUseRef) return;
 
     if (result.isSuccess && result.data != null) {
-      final list = result.data!.videos;
+      final list = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
       state = UserBookmarkVideosListState(
@@ -130,7 +132,7 @@ class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListStat
     if (!_canUseRef) return;
 
     if (result.isSuccess && result.data != null) {
-      final newVideos = result.data!.videos;
+      final newVideos = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
       final merged = _appendWithDedupe(state.videos, newVideos);
@@ -148,19 +150,21 @@ class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListStat
     }
   }
 
-  static List<feedv1.FeedVideo> _appendWithDedupe(
-    List<feedv1.FeedVideo> existing,
-    List<feedv1.FeedVideo> incoming,
+  static List<feedv1.FeedItem> _appendWithDedupe(
+    List<feedv1.FeedItem> existing,
+    List<feedv1.FeedItem> incoming,
   ) {
     if (existing.isEmpty) return incoming;
     final seen = <String>{};
-    final out = <feedv1.FeedVideo>[];
+    final out = <feedv1.FeedItem>[];
     for (final v in existing) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     for (final v in incoming) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     return out;
@@ -169,6 +173,7 @@ class UserBookmarkVideosListNotifier extends Notifier<UserBookmarkVideosListStat
 
 /// Provider for bookmark feed (Saved tab). No family – always current user.
 final userBookmarkVideosListProvider =
-    NotifierProvider.autoDispose<UserBookmarkVideosListNotifier, UserBookmarkVideosListState>(
-  UserBookmarkVideosListNotifier.new,
-);
+    NotifierProvider.autoDispose<
+      UserBookmarkVideosListNotifier,
+      UserBookmarkVideosListState
+    >(UserBookmarkVideosListNotifier.new);

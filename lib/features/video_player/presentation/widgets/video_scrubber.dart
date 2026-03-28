@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../controllers/video_player_pool.dart';
 
 bool shouldUseScrubberProgress({
-  required List<FeedVideo> videos,
+  required List<FeedContent> videos,
   required int currentIndex,
   required String? activeOwnerId,
   required String poolOwnerId,
-  required FeedVideo video,
+  required FeedContent video,
 }) {
   if (activeOwnerId != poolOwnerId) return false;
   if (currentIndex < 0 || currentIndex >= videos.length) return false;
@@ -28,7 +28,7 @@ class VideoScrubber extends StatefulWidget {
 
   final VideoPlayerPool pool;
   final String poolOwnerId;
-  final FeedVideo video;
+  final FeedContent video;
 
   /// When false, no bottom padding is added so the scrubber sticks to a bottom element.
   final bool includeBottomSafeAreaPadding;

@@ -15,7 +15,7 @@ When the user taps a notification (e.g. "Someone messaged you"), the app should 
 |----------|-------------|----------------------------|-----------------------------------|
 | Chat     | `/chat` + extra | `/chat/:userId` or `/chat?userId=xyz` | `userId` (required); optional `userName`, `userAvatar` in query for display |
 | View profile | `/viewProfile` + extra | `/viewProfile/:userId` or `?userId=xyz` | Same idea for "view this user" |
-| (Future) Post / job / alert | - | `/feed`, `/feed/post/:id`, etc. | As you add more notification types |
+| (Future) Post / gig / alert | - | `/feed`, `/feed/post/:id`, etc. | As you add more notification types |
 
 **Recommendation:** Use **path params** for primary identifier so URLs are clean and shareable, e.g.:
 - `/chat/:userId` → open chat with user

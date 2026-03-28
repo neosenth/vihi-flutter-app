@@ -15,8 +15,8 @@ void main() {
     final repository = _FakeProfileRepository(
       initialPreferences: const NotificationPreferences(
         pauseAll: false,
-        newJobPostings: true,
-        bidStatusUpdates: true,
+        newGigPostings: true,
+        quoteStatusUpdates: true,
         directMessages: true,
         comments: true,
         mentions: true,

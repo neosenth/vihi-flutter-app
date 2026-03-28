@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../core/video_source_resolver.dart';
 import '../controllers/video_player_pool.dart';
 
@@ -46,7 +46,7 @@ class VideoPlayerPage extends StatefulWidget {
     this.onDoubleTap,
   });
 
-  final FeedVideo video;
+  final FeedContent video;
   final VideoPlayerPool pool;
   final String poolOwnerId;
   final int pageIndex;

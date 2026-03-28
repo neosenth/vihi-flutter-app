@@ -18,7 +18,7 @@ import '../../../presence/presentation/widgets/presence_status_text.dart';
 import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
-import '../../domain/entities/video_search_result.dart';
+import '../../domain/entities/content_search_result.dart';
 import '../../domain/entities/hashtag_search_result.dart';
 import '../providers/user_search_provider.dart';
 
@@ -101,7 +101,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             child: VihiSearchBar(
               controller: _searchController,
               focusNode: _focusNode,
-              hintText: context.l10n.searchJobsPeopleOrServices,
+              hintText: context.l10n.searchGigsPeopleOrServices,
               onChanged: _onQueryChanged,
               textInputAction: TextInputAction.search,
             ),
@@ -179,7 +179,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     if (!searchState.hasSearched && searchState.results.isEmpty) {
       return Center(
         child: Text(
-          context.l10n.searchJobsPeopleOrServices,
+          context.l10n.searchGigsPeopleOrServices,
           style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
         ),
       );
@@ -358,12 +358,12 @@ class _UserTile extends ConsumerWidget {
 }
 
 class _VideoTile extends StatelessWidget {
-  final VideoSearchResult video;
+  final ContentSearchResult video;
   final VoidCallback onTap;
 
   const _VideoTile({required this.video, required this.onTap});
 
-  static String _videoStatsLine(VideoSearchResult v) {
+  static String _videoStatsLine(ContentSearchResult v) {
     final parts = <String>['${v.viewCount} views', '${v.likeCount} likes'];
     if (v.commentCount > 0) parts.add('${v.commentCount} comments');
     return parts.join(' · ');

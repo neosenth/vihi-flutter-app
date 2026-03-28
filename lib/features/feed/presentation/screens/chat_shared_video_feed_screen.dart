@@ -9,7 +9,7 @@ import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/controllers/video_player_pool.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
-import '../../../video_player/presentation/widgets/video_comment_bar.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../providers/feed_providers.dart';
 
@@ -18,11 +18,11 @@ import '../providers/feed_providers.dart';
 class ChatSharedVideoFeedScreen extends ConsumerStatefulWidget {
   const ChatSharedVideoFeedScreen({
     super.key,
-    required this.videoId,
+    required this.contentId,
     this.conversationId,
   });
 
-  final String videoId;
+  final String contentId;
   final String? conversationId;
 
   static const SystemUiOverlayStyle _overlayStyle = SystemUiOverlayStyle(
@@ -45,7 +45,7 @@ class _ChatSharedVideoFeedScreenState
   @override
   Widget build(BuildContext context) {
     final args = ChatSharedFeedTimelineArgs(
-      videoId: widget.videoId,
+      contentId: widget.contentId,
       conversationId: widget.conversationId,
     );
     final videosAsync = ref.watch(chatSharedFeedTimelineProvider(args));
@@ -73,18 +73,27 @@ class _ChatSharedVideoFeedScreenState
           onNotInterested: (video, {contentId, contentType, reason}) => ref
               .read(feedFeedNotifierProvider(FeedMode.forYou).notifier)
               .markNotInterested(
-                videoId: video.id,
+                contentId: contentId ?? video.contentId,
                 contentType:
                     contentType ?? feedv1.ContentType.CONTENT_TYPE_VIDEO,
-                contentId: contentId,
                 reason: reason,
               ),
           onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason, details: details),
+              .onReportContent(
+                context,
+                video.contentId,
+                reason: reason,
+                details: details,
+              ),
           onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason, details: details),
+              .onReportComment(
+                context,
+                commentId,
+                reason: reason,
+                details: details,
+              ),
           onRetry: timelineNotifier.refresh,
           reusePool: pool,
           topBar: _ChatSharedTopBar(
@@ -93,9 +102,9 @@ class _ChatSharedVideoFeedScreenState
             onRetry: timelineNotifier.retrySharedLoad,
             onBack: () => context.pop(),
           ),
-          bottomCommentBarBuilder: (video, openComments) => VideoCommentBar(
-            video: video,
-            username: video.username.isNotEmpty ? video.username : 'user',
+          bottomCommentBarBuilder: (content, openComments) => ContentCommentBar(
+            content: content,
+            username: content.username.isNotEmpty ? content.username : 'user',
             onTap: openComments,
           ),
         ),
@@ -113,7 +122,7 @@ class _ChatSharedVideoFeedScreenState
     if (kDebugMode) {
       debugPrint(
         '[ChatSharedFeed] transition shared->feed '
-        'videoId=${widget.videoId} conversationId=${widget.conversationId ?? ""} '
+        'contentId=${widget.contentId} conversationId=${widget.conversationId ?? ""} '
         'index=${pool.currentIndex} sharedCount=$sharedCount',
       );
     }

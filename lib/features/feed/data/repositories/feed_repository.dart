@@ -111,9 +111,9 @@ class FeedRepository {
     }
   }
 
-  /// Get job posted feed (Jobs Posted tab). Auth required.
-  /// [creatorId] = whose jobs to show (own or viewed user).
-  Future<FeedResult<feedv1.GetJobPostedFeedResponse>> getJobPostedFeed({
+  /// Get gig posted feed (Gigs Posted tab). Auth required.
+  /// [creatorId] = whose gigs to show (own or viewed user).
+  Future<FeedResult<feedv1.GetGigPostedFeedResponse>> getGigPostedFeed({
     required String creatorId,
     int page = 1,
     int pageSize = 20,
@@ -123,12 +123,12 @@ class FeedRepository {
       return FeedResult.failure('creator_id is required');
     }
     try {
-      final request = feedv1.GetJobPostedFeedRequest(
+      final request = feedv1.GetGigPostedFeedRequest(
         creatorId: creatorId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         statusFilter: statusFilter,
       );
-      final response = await _client.getJobPostedFeed(request);
+      final response = await _client.getGigPostedFeed(request);
       return FeedResult.success(response);
     } on ConnectException catch (e) {
       return FeedResult.failure(e.message);
@@ -137,9 +137,9 @@ class FeedRepository {
     }
   }
 
-  /// Get job done feed (Jobs Done tab). Auth required.
-  /// [userId] = whose completed jobs to show (own or viewed user).
-  Future<FeedResult<feedv1.GetJobDoneFeedResponse>> getJobDoneFeed({
+  /// Get gig done feed (Gigs Done tab). Auth required.
+  /// [userId] = whose completed gigs to show (own or viewed user).
+  Future<FeedResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
     required String userId,
     int page = 1,
     int pageSize = 20,
@@ -149,12 +149,12 @@ class FeedRepository {
       return FeedResult.failure('user_id is required');
     }
     try {
-      final request = feedv1.GetJobDoneFeedRequest(
+      final request = feedv1.GetGigDoneFeedRequest(
         userId: userId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         statusFilter: statusFilter,
       );
-      final response = await _client.getJobDoneFeed(request);
+      final response = await _client.getGigDoneFeed(request);
       return FeedResult.success(response);
     } on ConnectException catch (e) {
       return FeedResult.failure(e.message);
@@ -163,15 +163,15 @@ class FeedRepository {
     }
   }
 
-  Future<FeedResult<feedv1.GetFeedVideoResponse>> getFeedVideo(
-    String videoId,
+  Future<FeedResult<feedv1.GetFeedItemResponse>> getFeedItem(
+    String contentId,
   ) async {
-    if (videoId.isEmpty) {
-      return FeedResult.failure('video_id is required');
+    if (contentId.isEmpty) {
+      return FeedResult.failure('content_id is required');
     }
     try {
-      final response = await _client.getFeedVideo(
-        feedv1.GetFeedVideoRequest(videoId: videoId),
+      final response = await _client.getFeedItem(
+        feedv1.GetFeedItemRequest(contentId: contentId),
       );
       return FeedResult.success(response);
     } on ConnectException catch (e) {

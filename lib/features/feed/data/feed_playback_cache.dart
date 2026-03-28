@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/db/app_database.dart';
-import '../domain/feed_video.dart';
+import '../domain/feed_content.dart';
 
 /// Cached playback metadata for one video (getPlaybackURLs result).
 class _CacheEntry {
@@ -56,18 +56,18 @@ class FeedPlaybackCache {
     return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
   }
 
-  /// Returns cached [FeedVideo] for [videoId] if present and not expired.
+  /// Returns cached playback data for [mediaAssetId] if present and not expired.
   /// Only playback URLs are from cache; other fields (username, caption, etc.)
-  /// must be merged by the caller from the existing [FeedVideo] if needed.
-  Future<FeedVideo?> get({
+  /// must be merged by the caller from the existing [FeedContent] if needed.
+  Future<FeedContent?> get({
     required String viewerId,
-    required String videoId,
+    required String mediaAssetId,
   }) async {
     final normalizedViewerId = viewerId.trim();
-    if (normalizedViewerId.isEmpty || videoId.isEmpty) return null;
+    if (normalizedViewerId.isEmpty || mediaAssetId.isEmpty) return null;
     final row = await _database.featureCacheDao.getEntry(
       namespace: _namespaceForViewer(normalizedViewerId),
-      entryKey: videoId,
+      entryKey: mediaAssetId,
     );
     if (row == null || row.payload.isEmpty) return null;
     final entry = _CacheEntry.fromJson(
@@ -79,17 +79,19 @@ class FeedPlaybackCache {
     if (age > ttl.inMilliseconds) {
       await _database.featureCacheDao.deleteEntry(
         namespace: _namespaceForViewer(normalizedViewerId),
-        entryKey: videoId,
+        entryKey: mediaAssetId,
       );
       return null;
     }
     await _database.featureCacheDao.touch(
       namespace: _namespaceForViewer(normalizedViewerId),
-      entryKey: videoId,
+      entryKey: mediaAssetId,
       nowMs: DateTime.now().millisecondsSinceEpoch,
     );
-    return FeedVideo(
-      id: videoId,
+    return FeedContent(
+      id: '',
+      contentId: '',
+      heroMediaAssetId: mediaAssetId,
       hlsUrl: entry.hlsUrl,
       playbackUrlSource: entry.playbackUrlSource,
       thumbnailUrl: entry.thumbnailUrl,
@@ -97,10 +99,13 @@ class FeedPlaybackCache {
     );
   }
 
-  /// Stores playback URLs for [videoId]. Evicts oldest entries if over [maxEntries].
-  Future<void> put({required String viewerId, required FeedVideo video}) async {
+  /// Stores playback URLs for [video.heroMediaAssetId]. Evicts oldest entries if over [maxEntries].
+  Future<void> put({required String viewerId, required FeedContent video}) async {
     final normalizedViewerId = viewerId.trim();
-    if (normalizedViewerId.isEmpty || !video.isResolved) return;
+    final mediaAssetId = video.playbackIdentity;
+    if (normalizedViewerId.isEmpty || !video.isResolved || mediaAssetId.isEmpty) {
+      return;
+    }
     final entry = _CacheEntry(
       hlsUrl: video.hlsUrl,
       playbackUrlSource: video.playbackUrlSource,
@@ -109,7 +114,7 @@ class FeedPlaybackCache {
     );
     await _database.featureCacheDao.putEntry(
       namespace: _namespaceForViewer(normalizedViewerId),
-      entryKey: video.id,
+      entryKey: mediaAssetId,
       payload: jsonEncode(entry.toJson()),
       savedAtMs: entry.tsMs,
       ttlMs: ttl.inMilliseconds,

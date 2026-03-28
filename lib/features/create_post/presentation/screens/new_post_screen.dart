@@ -21,9 +21,10 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
+import '../../../gig/data/repositories/gig_repository.dart';
 import '../providers/video_post_provider.dart';
-import '../../data/repositories/video_repository.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import '../../data/repositories/content_repository.dart';
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../../domain/entities/post_location.dart';
@@ -45,12 +46,12 @@ class NewPostScreen extends ConsumerStatefulWidget {
 
   VideoEditMetadata? get metadata => args.metadata;
 
-  videov1.Video? get video => args.video;
+  contentv1.Content? get content => args.content;
 
   AssetEntity? get asset => args.asset ?? args.metadata?.asset;
 
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 
   /// True when this screen is the description step (Edit → Description → Cover → Submit).
   bool get isDescriptionFirstMode =>
@@ -85,6 +86,42 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     return result;
   }
 
+  static int _parseEstimatedPriceRupees(String? estimatedAmount) {
+    if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
+      return 0;
+    }
+    return int.tryParse(
+          estimatedAmount.trim().replaceAll(RegExp(r'[^\d]'), ''),
+        ) ??
+        0;
+  }
+
+  static String? _mapUrgencyForGig(String? urgency) {
+    if (urgency == null || urgency.isEmpty) return null;
+    switch (urgency.toLowerCase()) {
+      case 'urgent':
+        return 'urgent';
+      case 'high_priority':
+        return 'urgent';
+      case 'custom':
+        return 'flexible';
+      default:
+        return 'normal';
+    }
+  }
+
+  static String _normalizeCurrency(String? currency) {
+    final normalized = (currency ?? '').trim().toUpperCase();
+    switch (normalized) {
+      case 'USD':
+        return 'USD';
+      case 'INR':
+        return 'INR';
+      default:
+        return 'INR';
+    }
+  }
+
   late final MentionTextEditingController _descriptionController;
   late final ScrollController _descriptionScrollController;
   final TextEditingController _titleController = TextEditingController();
@@ -111,7 +148,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   PostLocation? _selectedLocation;
 
-  // Job post fields
+  // Gig post fields
   String _selectedUrgency = ''; // 'urgent', 'high_priority', or 'custom'
   bool _allowPop = false;
   bool _aiFillStarted = false;
@@ -242,8 +279,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      if (widget.video != null) {
-        final v = widget.video!;
+      if (widget.content != null) {
+        final v = widget.content!;
         if (_descriptionController.text.isEmpty) {
           _descriptionController.text = v.caption;
         }
@@ -259,6 +296,20 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         if (_tagsController.text.isEmpty && v.hashtags.isNotEmpty) {
           _tagsController.text = v.hashtags.join(', ');
         }
+        if (widget.isTask && v.hasGig() && _titleController.text.isEmpty) {
+          _titleController.text = v.gig.title;
+          if (_estimatedAmountController.text.isEmpty &&
+              v.gig.estimatedPrice > 0) {
+            _estimatedAmountController.text =
+                (v.gig.estimatedPrice ~/ 100).toString();
+          }
+          if (_currencyController.text.isEmpty && v.gig.currency.isNotEmpty) {
+            _currencyController.text = v.gig.currency;
+          }
+          if (_selectedUrgency.isEmpty && v.gig.urgency.isNotEmpty) {
+            _selectedUrgency = v.gig.urgency;
+          }
+        }
       }
 
       final draft = ref.read(createPostDraftProvider);
@@ -273,7 +324,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           draft.locationText.isNotEmpty) {
         _locationController.text = draft.locationText;
       }
-      if (widget.video == null) {
+      if (widget.content == null) {
         final captureState = ref.read(postLocationCaptureProvider);
         if (draft.location?.source == PostLocationSource.manualPick &&
             !captureState.hasManualOverride) {
@@ -335,7 +386,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   /// and no export is already running or complete.
   ///
   /// For **normal posts** this is the only export (triggered here on entry).
-  /// For **job posts** the 1080p export was already started on the progress
+  /// For **gig posts** the 1080p export was already started on the progress
   /// screen; this method detects that and does nothing.
   void _startFinalExportIfNeeded(CreatePostDraftState draft) {
     final export = ref.read(videoExportProvider);
@@ -740,7 +791,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   String _displayLocationText(PostLocationCaptureState captureState) {
-    if (widget.video != null && _selectedLocation != null) {
+    if (widget.content != null && _selectedLocation != null) {
       return _selectedLocation!.displayLabel;
     }
     if (_locationController.text.trim().isNotEmpty) {
@@ -757,7 +808,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   String? _locationHelperText(PostLocationCaptureState captureState) {
-    if (widget.video != null) return null;
+    if (widget.content != null) return null;
     if (captureState.error != null && !captureState.hasLocation) {
       return captureState.error;
     }
@@ -784,7 +835,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   Future<bool> _ensureLocationReadyForSubmission({
     required String contextLabel,
   }) async {
-    if (widget.video != null) {
+    if (widget.content != null) {
       return _selectedLocation != null;
     }
 
@@ -898,7 +949,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final isExporting = ref.watch(videoExportProvider).isExporting;
     final isDescriptionFirst = widget.isDescriptionFirstMode;
     final aiState = ref.watch(aiPostAnalysisProvider);
-    final captureState = widget.video == null
+    final captureState = widget.content == null
         ? ref.watch(postLocationCaptureProvider)
         : const PostLocationCaptureState();
 
@@ -946,7 +997,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       previous,
       next,
     ) {
-      if (!mounted || widget.video != null) return;
+      if (!mounted || widget.content != null) return;
       final location = next.location;
       if (location == null) return;
       final prevLocation = previous?.location;
@@ -974,7 +1025,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             onPressed: _backCleanupIfExporting,
           ),
           title: Text(
-            widget.isTask ? 'New Job Post' : 'New Post',
+            widget.isTask ? 'New Gig Post' : 'New Post',
             style: const TextStyle(
               color: Colors.black,
               fontSize: 18,
@@ -1011,7 +1062,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                             aiState.phase == AiAnalysisPhase.succeeded
                                 ? 'AI suggestions applied. You can edit everything before posting.'
                                 : (aiState.warning ??
-                                      'AI is preparing suggestions for this job post.'),
+                                      'AI is preparing suggestions for this gig post.'),
                             style: TextStyle(
                               fontSize: 12,
                               color: aiState.phase == AiAnalysisPhase.succeeded
@@ -1140,10 +1191,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           draft.previewThumbnailFile!,
                                           fit: BoxFit.cover,
                                         )
-                                      else if (widget.video != null &&
-                                          widget.video!.thumbnailUrl.isNotEmpty)
+                                      else if (widget.content != null &&
+                                          widget.content!.hasHeroMedia() &&
+                                          widget.content!.heroMedia.thumbnailUrl.isNotEmpty)
                                         VihiImage(
-                                          url: widget.video!.thumbnailUrl,
+                                          url: widget.content!.heroMedia.thumbnailUrl,
                                           fit: BoxFit.cover,
                                         )
                                       else if (widget.asset != null)
@@ -1354,7 +1406,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         const SizedBox(height: 12),
                       ],
                       VihiLabeledField(
-                        label: 'JOB TITLE',
+                        label: 'GIG TITLE',
                         leftInset: 0,
                         labelStyle: const TextStyle(
                           fontSize: 12,
@@ -1489,7 +1541,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
                     const SizedBox(height: 24),
 
-                    // Estimated Amount (Only for Job Posts)
+                    // Estimated Amount (Only for Gig Posts)
                     if (widget.isTask) ...[
                       Row(
                         children: [
@@ -1828,7 +1880,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         child: ElevatedButton(
                           onPressed:
                               isUploading ||
-                                  (isExporting && widget.video == null)
+                                  (isExporting && widget.content == null)
                               ? null
                               : () => _handlePost(authState?.username ?? ''),
                           style: ElevatedButton.styleFrom(
@@ -1866,7 +1918,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                   ],
                                 )
                               : Text(
-                                  widget.video != null ? 'Update' : 'Post',
+                                  widget.content != null ? 'Update' : 'Post',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
@@ -1910,7 +1962,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (widget.isTask && title.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Please add a job title.')));
+      ).showSnackBar(const SnackBar(content: Text('Please add a gig title.')));
       return;
     }
     if (widget.isTask) {
@@ -1921,7 +1973,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (estimatedAmountValue == null || estimatedAmountValue <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Please enter a valid estimated amount for the job.'),
+            content: Text('Please enter a valid estimated amount for the gig.'),
           ),
         );
         return;
@@ -1947,18 +1999,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
 
-    // IF EDITING EXISTING VIDEO: Skip export/file checks and call updateVideo
-    if (widget.video != null) {
+    // IF EDITING EXISTING CONTENT: skip media upload and update canonical content metadata.
+    if (widget.content != null) {
       final ready = await _ensureLocationReadyForSubmission(
         contextLabel: 'this post update',
       );
       if (!ready || !mounted) return;
-      final repository = ref.read(videoRepositoryProvider);
-      final result = await repository.updateVideo(
-        widget.video!.id,
-        caption: widget.isTask && title.isNotEmpty
-            ? '$title\n$description'
-            : description,
+      final contentRepository = ref.read(contentRepositoryProvider);
+      final contentResult = await contentRepository.updateContent(
+        contentId: widget.content!.contentId,
+        caption: description,
         hashtags: allTags,
         mentions: _selectedMentions,
         locationName: _selectedLocation?.displayLabel,
@@ -1967,22 +2017,58 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         placeId: _selectedLocation?.placeId,
       );
 
-      if (result.isSuccess) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Post updated successfully')),
-          );
-          context.pop();
-        }
-      } else {
+      if (!contentResult.isSuccess) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Update failed: ${result.error}'),
+              content: Text('Update failed: ${contentResult.error}'),
               backgroundColor: Colors.red,
             ),
           );
         }
+        return;
+      }
+
+      if (widget.isTask && widget.content!.hasGig()) {
+        final gigRepo = ref.read(gigRepositoryProvider);
+        final estimatedPriceRupees = _parseEstimatedPriceRupees(
+          _estimatedAmountController.text.trim(),
+        );
+        final gigResult = await gigRepo.updateGig(
+          gigId: widget.content!.gig.gigId,
+          title: title.isNotEmpty ? title : 'Gig',
+          description: description,
+          tags: allTags,
+          estimatedPrice: estimatedPriceRupees > 0
+              ? estimatedPriceRupees * 100
+              : 0,
+          currency: _normalizeCurrency(_currencyController.text.trim()),
+          urgency: _mapUrgencyForGig(_selectedUrgency),
+          locationLat: _selectedLocation?.latitude,
+          locationLng: _selectedLocation?.longitude,
+          locationName: _selectedLocation?.displayLabel,
+          estimatedDuration: _estimatedDurationController.text.trim().isNotEmpty
+              ? _estimatedDurationController.text.trim()
+              : null,
+        );
+        if (!gigResult.isSuccess) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Update failed: ${gigResult.error}'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          return;
+        }
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Post updated successfully')),
+        );
+        context.pop();
       }
       return;
     }
@@ -2051,7 +2137,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           estimatedDuration: widget.isTask
               ? _estimatedDurationController.text.trim()
               : null,
-          isJob: widget.isTask,
+          isGig: widget.isTask,
         );
 
     // Navigate to feed immediately

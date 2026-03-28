@@ -13,7 +13,7 @@ import '../../../../l10n/app_localizations.dart';
 
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
-import 'package:vihi_api/job/v1/job.pb.dart' as jobv1;
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi/features/chat/domain/media_export_tracker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
@@ -42,12 +42,10 @@ import '../../../profile/data/repositories/profile_repository.dart';
 import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_input_widgets.dart';
 import 'media_preview_screen.dart';
-import '../widgets/dialogs/cancel_job_bottom_sheet.dart';
-import '../widgets/job_ribbon.dart';
+import '../widgets/gig_ribbon.dart';
 import '../widgets/dialogs/happy_code_dialog.dart';
-import '../widgets/dialogs/hire_dialog.dart';
-import '../widgets/dialogs/job_details_dialog.dart';
-import '../widgets/dialogs/job_offer_dialog.dart';
+import '../widgets/dialogs/gig_offer_dialog.dart';
+import '../widgets/dialogs/workflow_details_dialog.dart';
 
 import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/report_block_dialogs.dart';
@@ -58,11 +56,10 @@ import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
-import '../providers/chat_job_ribbon_provider.dart';
+import '../providers/chat_gig_ribbon_provider.dart';
 import '../providers/chat_peer_resolver.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_session_notifier.dart';
-import '../smart_message_action_registry.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
@@ -75,13 +72,12 @@ import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../widgets/message_bubbles/video_share_message_bubble.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
-import '../../../job/data/repositories/job_repository.dart';
-import '../../../job/presentation/providers/job_providers.dart';
+import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
-import '../../../profile/presentation/providers/user_job_done_videos_list_provider.dart';
-import '../../../profile/presentation/providers/user_job_posted_videos_list_provider.dart';
-import '../../../../shared/models/smart_message_payload.dart';
+import '../../../profile/presentation/providers/user_gig_done_videos_list_provider.dart';
+import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -233,7 +229,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   /// When set (e.g. from "Share to ViHi chat"), send one VIDEO_SHARE once conversation is ready.
-  String? _pendingShareVideoId;
+  String? _pendingShareContentId;
 
   /// Display name, userId, and avatar of the other participant — set in build() via ref.watch.
   /// All methods that need the peer details access these instead of calling ref.read.
@@ -243,20 +239,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   bool _showAttributes = false;
   bool _isTyping = false;
-  bool _isHired = false;
-  bool _jobInProgress = false;
-  final bool _isJobSeeker = false;
-  bool _isJobCompleted = false;
+  final bool _isGigSeeker = false;
+  bool _isGigCompleted = false;
   bool _isPickerOpen = false;
 
-  /// Index for job ribbon carousel when multiple items.
+  /// Index for gig ribbon carousel when multiple items.
   int _ribbonIndex = 0;
 
   /// True while one or more media uploads are in progress.
   bool _isSendingMedia = false;
   int _sendingMediaCurrent = 0;
   int _sendingMediaTotal = 0;
-  final Set<String> _preloadedVideoIds = <String>{};
+  final Set<String> _preloadedContentIds = <String>{};
 
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
@@ -279,9 +273,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ], max: 1),
       );
     }
-    final sharedId = (msg.data?['video_share_id'] as String?)?.trim() ?? '';
-    if (sharedId.isEmpty || _preloadedVideoIds.contains(sharedId)) return;
-    _preloadedVideoIds.add(sharedId);
+    final sharedId = (msg.data?['content_share_id'] as String?)?.trim() ?? '';
+    if (sharedId.isEmpty || _preloadedContentIds.contains(sharedId)) return;
+    _preloadedContentIds.add(sharedId);
     unawaited(
       ref.read(videoPlaybackPreloadServiceProvider).preloadByVideoIds([
         sharedId,
@@ -298,15 +292,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void initState() {
     super.initState();
     _sessionKey = chatSessionFamilyKey(widget.args);
-    final shareId = widget.args.shareVideoId?.trim();
-    _pendingShareVideoId = shareId != null && shareId.isNotEmpty
+    final shareId = widget.args.shareContentId?.trim();
+    _pendingShareContentId = shareId != null && shareId.isNotEmpty
         ? shareId
         : null;
-    // Job flow: when jobId is present, job ribbons are shown.
-    if (widget.args.jobId != null && widget.args.jobId!.trim().isNotEmpty) {
-      _isHired = true;
-    }
-
     _textController.addListener(_onTextChanged);
     _itemPositionsListener.itemPositions.addListener(_handleViewportChange);
 
@@ -338,17 +327,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (widget.args.conversationId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _flushPendingShareVideo();
+        _flushPendingShareContent();
       });
     }
   }
 
-  void _flushPendingShareVideo() {
-    final videoId = _pendingShareVideoId;
-    if (videoId == null || videoId.isEmpty) return;
+  void _flushPendingShareContent() {
+    final contentId = _pendingShareContentId;
+    if (contentId == null || contentId.isEmpty) return;
     if (_effectiveConversationId == null) return;
-    _pendingShareVideoId = null;
-    _sendMessage('', type: MessageType.videoShare, videoShareId: videoId);
+    _pendingShareContentId = null;
+    _sendMessage('', type: MessageType.contentShare, contentShareId: contentId);
   }
 
   void _onTextChanged() {
@@ -457,8 +446,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return chatpb.MessageType.MESSAGE_TYPE_IMAGE;
       case MessageType.video:
         return chatpb.MessageType.MESSAGE_TYPE_VIDEO;
-      case MessageType.videoShare:
-        return chatpb.MessageType.MESSAGE_TYPE_VIDEO_SHARE;
+      case MessageType.contentShare:
+        return chatpb.MessageType.MESSAGE_TYPE_CONTENT_SHARE;
       case MessageType.file:
         return chatpb.MessageType.MESSAGE_TYPE_DOCUMENT;
       case MessageType.location:
@@ -468,22 +457,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  bool _isBlockedConversationError(String? message) {
+    final normalized = message?.toLowerCase().trim() ?? '';
+    return normalized.contains('conversation is blocked') ||
+        normalized.contains('blocked user relationship') ||
+        normalized.contains('permission denied');
+  }
+
+  bool _isBlockRestrictedByWorkflowError(String? message) {
+    final normalized = message?.toLowerCase().trim() ?? '';
+    return normalized.contains(
+          'cannot block while an active hired gig exists',
+        ) ||
+        normalized.contains('active hired gig') ||
+        normalized.contains('failed_precondition');
+  }
+
   void _sendMessage(
     String text, {
     MessageType type = MessageType.text,
     Map<String, dynamic>? data,
     String? mediaUrl,
     String? mediaThumbnailUrl,
-    String? videoShareId,
+    String? contentShareId,
   }) {
-    final isVideoShare = type == MessageType.videoShare;
-    if (!isVideoShare &&
+    final isContentShare = type == MessageType.contentShare;
+    if (!isContentShare &&
         text.trim().isEmpty &&
         data == null &&
         mediaUrl == null) {
       return;
     }
-    if (isVideoShare && (videoShareId == null || videoShareId.isEmpty)) {
+    if (isContentShare && (contentShareId == null || contentShareId.isEmpty)) {
       return;
     }
 
@@ -491,8 +496,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final conversationId = _effectiveConversationId;
     final normalizedMediaUrl = _normalizeMediaUrl(mediaUrl);
     final normalizedThumbUrl = _normalizeMediaUrl(mediaThumbnailUrl);
-    final messageData = isVideoShare
-        ? (data ?? {'video_share_id': videoShareId})
+    final messageData = isContentShare
+        ? (data ?? {'content_share_id': contentShareId})
         : (data ??
               (normalizedMediaUrl != null
                   ? {
@@ -526,18 +531,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             messageType: _toProtoMessageType(type),
             mediaUrl: normalizedMediaUrl,
             mediaThumbnailUrl: normalizedThumbUrl,
-            videoShareId: isVideoShare ? videoShareId : null,
+            contentShareId: isContentShare ? contentShareId : null,
           )
           .then((result) {
             if (!result.isSuccess && mounted) {
+              _chatSn.reloadMessages();
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(result.error ?? 'Failed to send')),
+                SnackBar(
+                  content: Text(
+                    _isBlockedConversationError(result.error)
+                        ? 'You can no longer send messages in this conversation.'
+                        : (result.error ?? 'Failed to send'),
+                  ),
+                ),
               );
             }
           });
     }
 
-    if (conversationId == null && isFirstMessageSent && _isJobSeeker) {
+    if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
       _showAcceptOfferDialog();
     }
   }
@@ -794,7 +806,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
     }
     final fileSize = await file.length();
-    final repo = ref.read(jobRepositoryProvider);
+    final repo = ref.read(gigRepositoryProvider);
     final initResult = await repo.initiateReviewMediaUpload(
       filename: filename,
       fileSize: fileSize,
@@ -1922,197 +1934,437 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  void _showJobDetailsDialog([jobv1.ChatJobRibbonItem? ribbonItem]) {
+  void _showGigDetailsDialog([gigv1.WorkflowRibbonItem? ribbonItem]) {
     final item = ribbonItem;
-    final isJobCompleted = item != null
-        ? item.statusLabel.contains('Completed')
-        : _isJobCompleted;
-    final jobInProgress = item != null
-        ? item.statusLabel.contains('progress')
-        : _jobInProgress;
-    final isHired = item != null
-        ? item.statusLabel.contains('start pending') ||
-              item.statusLabel.contains('progress')
-        : _isHired;
-    final isJobSeeker = item != null ? !item.isPoster : _isJobSeeker;
-    final jobId = item?.jobId ?? widget.args.jobId;
-
-    final hasValidJobContext = jobId != null && jobId.trim().isNotEmpty;
-    final hasValidBidContext = (item?.bidId ?? '').trim().isNotEmpty;
+    if (item == null) return;
     showDialog(
       context: context,
-      builder: (context) => JobDetailsDialog(
-        isJobCompleted: isJobCompleted,
-        jobInProgress: jobInProgress,
-        isHired: isHired,
-        isJobSeeker: isJobSeeker,
-        ribbonItem: item,
-        hasValidJobContext: hasValidJobContext,
-        hasValidBidContext: hasValidBidContext,
-        conversationId: _effectiveConversationId,
-        onCancelJob: () =>
-            _showCancelJobBottomSheet(jobId, asWorker: isJobSeeker && isHired),
-        onReject: () {
-          Navigator.pop(context);
-          if (item != null) _rejectBid(item.bidId);
+      builder: (_) => WorkflowDetailsDialog(
+        item: item,
+        onActionPressed: (action) {
+          _handleWorkflowRibbonAction(item, action);
         },
-        onStart: () {
-          Navigator.pop(context);
-          _continueWithSmartChatFlow();
-        },
-        onHire: () {
-          Navigator.pop(context);
-          _showHireDialog(item?.bidId);
-        },
-        onMarkAsDone: () {
-          Navigator.pop(context);
-          _showHappyCodeDialog(jobId ?? '');
-        },
+        onOpenGig: item.gigId.trim().isEmpty
+            ? null
+            : () => context.push(AppRoutes.gigDetailWith(item.gigId)),
       ),
     );
   }
 
-  void _rejectBid(String bidId) async {
+  Future<void> _handleWorkflowRibbonAction(
+    gigv1.WorkflowRibbonItem item,
+    gigv1.WorkflowAction action,
+  ) async {
+    await _executeWorkflowAction(
+      workflowInstanceId: item.workflowInstanceId,
+      gigId: item.gigId,
+      quoteId: item.quoteId,
+      expectedVersion: item.version.toInt(),
+      action: action,
+    );
+  }
+
+  Future<void> _handleWorkflowCardAction(
+    gigv1.WorkflowCard card,
+    gigv1.WorkflowAction action,
+  ) async {
+    await _executeWorkflowAction(
+      workflowInstanceId: card.workflowInstanceId,
+      gigId: card.gigId,
+      quoteId: card.quoteId,
+      expectedVersion: card.version.toInt(),
+      action: action,
+    );
+  }
+
+  Future<void> _executeWorkflowAction({
+    required String workflowInstanceId,
+    required String gigId,
+    required String quoteId,
+    required int expectedVersion,
+    required gigv1.WorkflowAction action,
+    String? happyCode,
+  }) async {
+    if (workflowInstanceId.trim().isEmpty || gigId.trim().isEmpty) {
+      if (mounted) {
+        AppSnackbar.show(context, message: 'Workflow context is unavailable');
+      }
+      return;
+    }
+
+    switch (action.actionType) {
+      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_NOW:
+        await _showRatingDialog(gigId);
+        return;
+      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_OPEN_GIG:
+        if (mounted) {
+          context.push(AppRoutes.gigDetailWith(gigId));
+        }
+        return;
+      case gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE:
+        await _showHappyCodeDialog(
+          gigId,
+          workflowInstanceId: workflowInstanceId,
+          quoteId: quoteId,
+          expectedVersion: expectedVersion,
+        );
+        return;
+      default:
+        break;
+    }
+
+    if (action.requiresConfirmation) {
+      final confirmed = await _confirmWorkflowAction(action);
+      if (confirmed != true) return;
+    }
+
+    String reason = '';
+    var reopenGig = false;
+    switch (action.actionType) {
+      case gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN:
+        reopenGig = true;
+        reason =
+            await _promptWorkflowText(
+              title: 'Cancel and reopen gig',
+              hint: 'Add a short reason',
+              submitLabel: 'Continue',
+            ) ??
+            '';
+        if (!mounted) return;
+        if (reason.isEmpty) return;
+        break;
+      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG:
+        reason =
+            await _promptWorkflowText(
+              title: 'Cancel this gig',
+              hint: 'Add a short reason',
+              submitLabel: 'Continue',
+            ) ??
+            '';
+        if (!mounted) return;
+        if (reason.isEmpty) return;
+        break;
+      case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_BACK_OUT:
+        reason =
+            await _promptWorkflowText(
+              title: 'Back out of this gig',
+              hint: 'Add a short reason',
+              submitLabel: 'Continue',
+            ) ??
+            '';
+        if (!mounted) return;
+        if (reason.isEmpty) return;
+        break;
+      case gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION:
+        reason =
+            await _promptWorkflowText(
+              title: 'Request cancellation',
+              hint: 'Tell us why you need to cancel',
+              submitLabel: 'Request',
+            ) ??
+            '';
+        if (!mounted) return;
+        if (reason.isEmpty) return;
+        break;
+      default:
+        break;
+    }
+
     final result = await ref
-        .read(jobRepositoryProvider)
-        .rejectBid(bidId: bidId);
+        .read(gigRepositoryProvider)
+        .executeWorkflowAction(
+          workflowInstanceId: workflowInstanceId,
+          gigId: gigId,
+          quoteId: quoteId.trim().isEmpty ? null : quoteId,
+          actionType: action.actionType,
+          expectedVersion: expectedVersion,
+          happyCode: happyCode ?? '',
+          reason: reason,
+          reopenGig: reopenGig,
+        );
     if (!mounted) return;
-    if (result.isSuccess) {
-      ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
-      AppSnackbar.show(context, message: 'Bid rejected');
-    } else {
-      AppSnackbar.show(
-        context,
-        message: result.error ?? 'Failed to reject bid',
-      );
+
+    if (!result.isSuccess || result.data == null) {
+      final errorMessage = result.error ?? 'Failed to update workflow';
+      if (_shouldRefreshWorkflowContext(errorMessage)) {
+        _invalidateWorkflowViews(gigId);
+        _chatSn.reloadMessages();
+      }
+      AppSnackbar.show(context, message: errorMessage);
+      return;
     }
-  }
 
-  void _handleSmartMessageAction(ChatMessage msg, String actionId) async {
-    final payload = SmartMessagePayloadV1.fromJsonString(
-      msg.data?['smart_message_payload'] as String? ?? '',
-    );
-    final handled = await SmartMessageActionRegistry.dispatch(
-      actionId,
-      SmartMessageActionContext(
-        context: context,
-        ref: ref,
-        message: msg,
-        payload: payload,
-        peerDisplayName: _peerDisplayName,
-        conversationId: _effectiveConversationId,
-        showHireDialog: _showHireDialog,
-        showRatingDialog: _showRatingDialog,
-        showHappyCodeDialog: _showHappyCodeDialog,
-        reloadMessagesCallback: () async {
-          _chatSn.reloadMessages();
-        },
-      ),
-    );
-    if (!handled && mounted) {
-      AppSnackbar.show(context, message: 'Unsupported action');
+    _invalidateWorkflowViews(gigId, result.data!.gig);
+    _chatSn.reloadMessages();
+
+    final code = result.data!.snapshot.displayHappyCode.trim();
+    if (code.isNotEmpty) {
+      _showHappyCodeValue(code);
+      return;
     }
+
+    final successMessage = switch (action.actionType) {
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE =>
+        'Worker hired',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REJECT =>
+        'Quote rejected',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_START_GIG =>
+        result.data!.snapshot.ribbonItem.workflowState ==
+                gigv1
+                    .GigWorkflowState
+                    .GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL
+            ? 'Start request sent'
+            : 'Gig started',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REQUEST_COMPLETION =>
+        'Completion requested',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ISSUE_HAPPY_CODE =>
+        'Happy code issued',
+      gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_REGENERATE_HAPPY_CODE =>
+        'Happy code regenerated',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RESEND_HAPPY_CODE =>
+        'Happy code resent',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_AND_REOPEN =>
+        'Gig cancelled and reopened',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_CANCEL_GIG =>
+        'Gig cancelled',
+      gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_BACK_OUT =>
+        'You left the gig',
+      gigv1
+          .GigWorkflowActionType
+          .GIG_WORKFLOW_ACTION_TYPE_REQUEST_CANCELLATION =>
+        'Cancellation requested',
+      _ => action.label.trim().isEmpty ? 'Workflow updated' : action.label,
+    };
+    AppSnackbar.show(context, message: successMessage);
   }
 
-  void _continueWithSmartChatFlow() {
-    _scheduleScrollToBottom();
-    if (!mounted) return;
-    AppSnackbar.show(
-      context,
-      message: AppLocalizations.of(context)!.continueToChat,
-    );
-  }
-
-  Future<void> _showHireDialog([String? bidId]) async {
-    final rootContext = context;
-    await showDialog(
+  Future<bool?> _confirmWorkflowAction(gigv1.WorkflowAction action) {
+    return showDialog<bool>(
       context: context,
-      builder: (context) => HireDialog(
-        engineerName: _peerDisplayName,
-        onHiringConfirmed: (confirmed) async {
-          if (confirmed && bidId != null && bidId.isNotEmpty) {
-            final result = await ref
-                .read(jobRepositoryProvider)
-                .hireBidder(bidId: bidId);
-            if (!mounted) return;
-            if (!rootContext.mounted) return;
-            if (result.isSuccess) {
-              ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
-              ref.invalidate(jobDetailProvider(result.data!.job.id));
-              ref.invalidate(jobBidsProvider(result.data!.job.id));
-              ref.invalidate(myBidsProvider);
-              ref.invalidate(bidQuotaProvider);
-              setState(() {
-                _isHired = true;
-                // Remove local message insertion
-              });
-              _scheduleScrollToBottom();
-            } else {
-              AppSnackbar.show(
-                rootContext,
-                message: result.error ?? 'Failed to hire',
-              );
-            }
-          } else if (confirmed) {
-            // Remove local message insertion to rely on SmartMessage
-          }
-        },
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          action.confirmationTitle.trim().isEmpty
+              ? action.label
+              : action.confirmationTitle,
+        ),
+        content: Text(
+          action.confirmationBody.trim().isEmpty
+              ? 'Do you want to continue?'
+              : action.confirmationBody,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Continue'),
+          ),
+        ],
       ),
     );
   }
 
-  Future<void> _showHappyCodeDialog(String jobId) async {
+  void _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) {
+    ref.invalidate(chatGigRibbonProvider(_effectiveConversationId));
+    ref.invalidate(gigDetailProvider(gigId));
+    ref.invalidate(gigQuotesProvider(gigId));
+    ref.invalidate(myQuotesProvider);
+    ref.invalidate(quoteQuotaProvider);
+
+    final updatedGig = gig;
+    if (updatedGig != null) {
+      if (updatedGig.posterId.isNotEmpty) {
+        ref.invalidate(userGigPostedVideosListProvider(updatedGig.posterId));
+      }
+      if (updatedGig.hiredUserId.isNotEmpty) {
+        ref.invalidate(userGigDoneVideosListProvider(updatedGig.hiredUserId));
+      }
+    }
+  }
+
+  bool _shouldRefreshWorkflowContext(String errorMessage) {
+    final normalized = errorMessage.toLowerCase();
+    return normalized.contains('workflow state changed') ||
+        normalized.contains('invalid workflow transition') ||
+        normalized.contains('not found');
+  }
+
+  Future<String?> _promptWorkflowText({
+    required String title,
+    required String hint,
+    required String submitLabel,
+  }) async {
+    final controller = TextEditingController();
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                minLines: 3,
+                maxLines: 5,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(
+                        sheetContext,
+                      ).pop(controller.text.trim()),
+                      child: Text(submitLabel),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
+  void _showHappyCodeValue(String code) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Happy Code'),
+        content: Text(
+          code,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.bold,
+            letterSpacing: 4,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showHappyCodeDialog(
+    String gigId, {
+    String? workflowInstanceId,
+    String? quoteId,
+    int? expectedVersion,
+  }) async {
     final rootContext = context;
     await showDialog(
       context: context,
       builder: (_) => HappyCodeDialog(
         onSubmit: (happyCode) async {
-          final result = await ref
-              .read(jobRepositoryProvider)
-              .completeJobWithHappyCode(jobId, happyCode: happyCode);
+          gigv1.Gig? updatedGig;
+          String? errorMessage;
+          var success = false;
+
+          if (workflowInstanceId != null &&
+              workflowInstanceId.trim().isNotEmpty &&
+              expectedVersion != null) {
+            final result = await ref
+                .read(gigRepositoryProvider)
+                .executeWorkflowAction(
+                  workflowInstanceId: workflowInstanceId,
+                  gigId: gigId,
+                  quoteId: (quoteId?.trim().isNotEmpty ?? false) ? quoteId : null,
+                  actionType: gigv1
+                      .GigWorkflowActionType
+                      .GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE,
+                  expectedVersion: expectedVersion,
+                  happyCode: happyCode,
+                );
+            success = result.isSuccess;
+            errorMessage = result.error;
+            updatedGig = result.data?.gig;
+          } else {
+            final result = await ref
+                .read(gigRepositoryProvider)
+                .completeGigWithHappyCode(gigId, happyCode: happyCode);
+            success = result.isSuccess;
+            errorMessage = result.error;
+          }
           if (!mounted) return;
           if (!rootContext.mounted) return;
-          if (!result.isSuccess) {
+          if (!success) {
             ScaffoldMessenger.of(rootContext).showSnackBar(
-              SnackBar(content: Text(result.error ?? 'Failed to complete job')),
+              SnackBar(content: Text(errorMessage ?? 'Failed to complete gig')),
             );
             return;
           }
-          final jobResult = ref.read(jobDetailProvider(jobId)).value;
-          final job = jobResult?.data?.job;
-          if (job != null) {
-            if (job.posterId.isNotEmpty) {
-              ref.invalidate(userJobPostedVideosListProvider(job.posterId));
+          final gigResult = ref.read(gigDetailProvider(gigId)).value;
+          final gig = gigResult?.data?.gig;
+          if (gig != null) {
+            if (gig.posterId.isNotEmpty) {
+              ref.invalidate(userGigPostedVideosListProvider(gig.posterId));
             }
-            if (job.hiredUserId.isNotEmpty) {
-              ref.invalidate(userJobDoneVideosListProvider(job.hiredUserId));
+            if (gig.hiredUserId.isNotEmpty) {
+              ref.invalidate(userGigDoneVideosListProvider(gig.hiredUserId));
             }
           }
-          ref.invalidate(jobDetailProvider(jobId));
-          ref.invalidate(jobBidsProvider(jobId));
-          ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
-          ref.invalidate(myBidsProvider);
-          ref.invalidate(bidQuotaProvider);
+          _invalidateWorkflowViews(gigId, updatedGig);
           _chatSn.reloadMessages();
           setState(() {
-            _isJobCompleted = true;
-            _jobInProgress = false;
+            _isGigCompleted = true;
           });
           _scheduleScrollToBottom();
-          _showRatingDialog(jobId);
+          _showRatingDialog(gigId);
         },
       ),
     );
   }
 
-  Future<void> _showRatingDialog([String? jobId]) async {
+  Future<void> _showRatingDialog([String? gigId]) async {
     await showDialog(
       context: context,
       builder: (context) => RatingDialog(
         engineerName: _peerDisplayName,
         onSubmit: (rating, review, attachments) async {
-          await _submitJobRating(
-            jobId: jobId ?? widget.args.jobId,
+          await _submitGigRating(
+            gigId: gigId ?? widget.args.gigId,
             rating: rating,
             review: review,
             attachments: attachments,
@@ -2122,16 +2374,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  Future<void> _submitJobRating({
-    String? jobId,
+  Future<void> _submitGigRating({
+    String? gigId,
     required int rating,
     required String review,
     required List<XFile> attachments,
   }) async {
-    final jid = jobId ?? widget.args.jobId;
+    final jid = gigId ?? widget.args.gigId;
     if (jid == null || jid.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No job context found for rating')),
+        const SnackBar(content: Text('No gig context found for rating')),
       );
       return;
     }
@@ -2175,9 +2427,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     final result = await ref
-        .read(jobRepositoryProvider)
+        .read(gigRepositoryProvider)
         .submitRating(
-          jobId: jid,
+          gigId: jid,
           score: rating,
           reviewText: review,
           photoUrls: photoUrls,
@@ -2193,6 +2445,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Thanks for your feedback!')));
+    _invalidateWorkflowViews(jid);
+    _chatSn.reloadMessages();
   }
 
   void _showScheduleDialog() {
@@ -2215,91 +2469,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _showAcceptOfferDialog() {
     showDialog(
       context: context,
-      builder: (context) => JobOfferDialog(
-        jobTitle: 'Sink Repair Job',
+      builder: (context) => GigOfferDialog(
+        gigTitle: 'Sink Repair Gig',
         budget: '₹1000',
         onAccept: () async {
           Navigator.pop(context); // Close offer dialog
 
           final confirmed = await context.push<bool>(
             AppRoutes.confirmHiring,
-            extra: {'engineerName': _peerDisplayName, 'isJobSeeker': true},
+            extra: {'engineerName': _peerDisplayName, 'isGigSeeker': true},
           );
 
           if (confirmed == true && mounted) {
-            setState(() {
-              _isHired = true;
-            });
             _scheduleScrollToBottom();
           }
         },
         onDecline: () {
           Navigator.pop(context);
         },
-      ),
-    );
-  }
-
-  void _showCancelJobBottomSheet(String? jobId, {bool asWorker = false}) {
-    final rootContext = context;
-    final effectiveJobId = jobId ?? widget.args.jobId;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => SafeArea(
-        top: false,
-        child: CancelJobBottomSheet(
-          onCancelJob: (reason) {
-            final jid = effectiveJobId;
-            if (jid != null && jid.isNotEmpty) {
-              final repo = ref.read(jobRepositoryProvider);
-              final request = asWorker
-                  ? repo.workerCancelAfterHire(jid, reason: reason)
-                  : repo.cancelHiring(jid, reason: reason);
-              request.then((result) {
-                if (!mounted) return;
-                if (!rootContext.mounted) return;
-                if (result.isSuccess) {
-                  final jobResult = ref.read(jobDetailProvider(jid)).value;
-                  final job = jobResult?.data?.job;
-                  if (job != null && job.posterId.isNotEmpty) {
-                    ref.invalidate(
-                      userJobPostedVideosListProvider(job.posterId),
-                    );
-                  }
-                  if (job != null && job.hiredUserId.isNotEmpty) {
-                    ref.invalidate(
-                      userJobDoneVideosListProvider(job.hiredUserId),
-                    );
-                  }
-                }
-                ref.invalidate(jobDetailProvider(jid));
-                ref.invalidate(jobBidsProvider(jid));
-                ref.invalidate(chatJobRibbonProvider(_effectiveConversationId));
-                ref.invalidate(myBidsProvider);
-                ref.invalidate(bidQuotaProvider);
-                setState(() => _isHired = false);
-                AppSnackbar.show(
-                  rootContext,
-                  message: result.isSuccess
-                      ? (asWorker
-                            ? 'Left the job successfully'
-                            : 'Job cancelled successfully')
-                      : (result.error ??
-                            (asWorker
-                                ? 'Failed to leave the job'
-                                : 'Failed to cancel hiring')),
-                );
-              });
-            } else {
-              AppSnackbar.show(
-                rootContext,
-                message: 'Unable to cancel: no job context',
-              );
-            }
-          },
-        ),
       ),
     );
   }
@@ -2325,13 +2512,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         }
         ref.read(profileRepositoryProvider).blockUser(otherId).then((result) {
           if (!blockContext.mounted) return;
-          ref.read(inboxStateNotifierProvider.notifier).refresh();
-          blockContext.pop(); // Go back from chat
+          if (result.isSuccess) {
+            ref.read(inboxStateNotifierProvider.notifier).refresh();
+            blockContext.pop(); // Go back from chat
+          }
           AppSnackbar.show(
             blockContext,
             message: result.isSuccess
                 ? 'User blocked'
-                : (result.error ?? 'Failed to block user'),
+                : (_isBlockRestrictedByWorkflowError(result.error)
+                      ? 'You can’t block this user while there is an active hired gig between you.'
+                      : (result.error ?? 'Failed to block user')),
           );
         });
       },
@@ -2401,7 +2592,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   String _messageAnimationKey(ChatMessage msg) {
     final dataKey = [
       msg.data?['uploadKey'],
-      msg.data?['video_share_id'],
+      msg.data?['content_share_id'],
       msg.data?['path'],
       msg.data?['geo'],
       msg.mediaMetadata?['original_filename'],
@@ -2458,7 +2649,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ? widget.args.otherUserId!.trim()
                   : null,
             );
-        _flushPendingShareVideo();
+        _flushPendingShareContent();
       }
       if (prev != null && next.messages.length > prev.messages.length) {
         if (prev.messages.isNotEmpty &&
@@ -2624,7 +2815,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   child: Row(
                     children: [
                       Icon(
-                        Iconsax.forbidden_2_copy,
+                        Icons.block,
                         color: AppColors.error,
                         size: 20,
                       ),
@@ -2680,16 +2871,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 Consumer(
                   builder: (context, ref, _) {
                     final cid = _effectiveConversationId;
-                    final ribbonAsync = ref.watch(chatJobRibbonProvider(cid));
+                    final ribbonAsync = ref.watch(chatGigRibbonProvider(cid));
                     return ribbonAsync.when(
                       data: (items) {
                         if (items.isEmpty) return const SizedBox.shrink();
-                        return JobRibbon(
+                        return GigRibbon(
                           items: items,
                           currentIndex: _ribbonIndex,
                           onIndexChanged: (i) =>
                               setState(() => _ribbonIndex = i),
-                          onViewDetails: (item) => _showJobDetailsDialog(item),
+                          onPrimaryAction: (item, action) {
+                            _handleWorkflowRibbonAction(item, action);
+                          },
+                          onViewDetails: (item) => _showGigDetailsDialog(item),
                         );
                       },
                       loading: () => const SizedBox.shrink(),
@@ -3165,11 +3359,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (!_isJobCompleted) ...[
+                            if (!_isGigCompleted) ...[
                               // Ribbon & Quick Chat temporarily disabled:
                               // if (_isHired && !_isTyping) ...[
                               //   ActionChipsSection(
-                              //     isJobSeeker: _isJobSeeker,
+                              //     isGigSeeker: _isGigSeeker,
                               //     onSendMessage: (text) => _sendMessage(text),
                               //     onSendLocation: _handleLocation,
                               //     onScheduleTiming: _showScheduleDialog,
@@ -3177,7 +3371,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               //   const SizedBox(height: AppSpacing.md),
                               // ] else if (!hasMessages && !_isHired) ...[
                               //   QuickChatSection(
-                              //     isJobSeeker: _isJobSeeker,
+                              //     isGigSeeker: _isGigSeeker,
                               //     onSendMessage: (text) => _sendMessage(text),
                               //   ),
                               //   const SizedBox(height: AppSpacing.md),
@@ -3350,7 +3544,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               : null,
           mediaToken: mediaToken,
         );
-      case MessageType.videoShare:
+      case MessageType.contentShare:
         _preloadHlsForMessage(msg);
         return VideoShareMessageBubble(
           message: msg,
@@ -3401,8 +3595,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       case MessageType.smart:
         return SmartMessageRenderer(
           message: msg,
-          onActionPressed: (actionId) =>
-              _handleSmartMessageAction(msg, actionId),
+          onWorkflowActionPressed: (card, action) {
+            _handleWorkflowCardAction(card, action);
+          },
         );
       default:
         return const SizedBox.shrink();

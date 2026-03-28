@@ -17,8 +17,8 @@ void main() {
           (message) => notif.GetPreferencesResponse(
             preferences: notif.NotificationPreferences(
               pauseAll: true,
-              newJobPostings: false,
-              bidStatusUpdates: true,
+              newGigPostings: false,
+              quoteStatusUpdates: true,
               messages: false,
               comments: true,
               mentions: false,
@@ -39,8 +39,8 @@ void main() {
       expect(result.isSuccess, isTrue);
       expect(result.data, isNotNull);
       expect(result.data!.pauseAll, isTrue);
-      expect(result.data!.newJobPostings, isFalse);
-      expect(result.data!.bidStatusUpdates, isTrue);
+      expect(result.data!.newGigPostings, isFalse);
+      expect(result.data!.quoteStatusUpdates, isTrue);
       expect(result.data!.directMessages, isFalse);
       expect(result.data!.comments, isTrue);
       expect(result.data!.mentions, isFalse);
@@ -67,8 +67,8 @@ void main() {
         quietHoursEnd: '07:00',
         locale: 'hi',
         pauseAll: false,
-        newJobPostings: true,
-        bidStatusUpdates: true,
+        newGigPostings: true,
+        quoteStatusUpdates: true,
         newsletter: false,
       );
 
@@ -92,8 +92,8 @@ void main() {
       final result = await repository.updateNotificationPreferences(
         const NotificationPreferences(
           pauseAll: true,
-          newJobPostings: false,
-          bidStatusUpdates: false,
+          newGigPostings: false,
+          quoteStatusUpdates: false,
           directMessages: false,
           comments: true,
           mentions: true,
@@ -116,8 +116,8 @@ void main() {
       expect(request.preferences.quietHoursEnd, '07:00');
       expect(request.preferences.locale, 'hi');
       expect(request.preferences.pauseAll, isTrue);
-      expect(request.preferences.newJobPostings, isFalse);
-      expect(request.preferences.bidStatusUpdates, isFalse);
+      expect(request.preferences.newGigPostings, isFalse);
+      expect(request.preferences.quoteStatusUpdates, isFalse);
       expect(request.preferences.messages, isFalse);
       expect(request.preferences.marketing, isTrue);
       expect(request.preferences.newsletter, isTrue);

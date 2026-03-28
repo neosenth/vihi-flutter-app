@@ -48,7 +48,7 @@ class _ScheduleDialogState extends State<ScheduleDialog> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Choose a suitable time and date for the job',
+              'Choose a suitable time and date for the gig',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
             ),

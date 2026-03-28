@@ -23,8 +23,8 @@ class _AppNotificationsScreenState
     extends ConsumerState<AppNotificationsScreen> {
   bool _pauseAll = false;
 
-  bool? _newJobPostings;
-  bool? _bidStatusUpdates;
+  bool? _newGigPostings;
+  bool? _quoteStatusUpdates;
 
   bool? _likes;
   bool? _follows;
@@ -65,8 +65,8 @@ class _AppNotificationsScreenState
       _loadingPrefs = false;
       _loadError = null;
       _pauseAll = prefs.pauseAll;
-      _newJobPostings = prefs.newJobPostings;
-      _bidStatusUpdates = prefs.bidStatusUpdates;
+      _newGigPostings = prefs.newGigPostings;
+      _quoteStatusUpdates = prefs.quoteStatusUpdates;
       _likes = prefs.likes;
       _follows = prefs.follows;
       _directMessages = prefs.directMessages;
@@ -83,8 +83,8 @@ class _AppNotificationsScreenState
     final repo = ref.read(profileRepositoryProvider);
     final prefs = NotificationPreferences(
       pauseAll: _pauseAll,
-      newJobPostings: _newJobPostings ?? true,
-      bidStatusUpdates: _bidStatusUpdates ?? true,
+      newGigPostings: _newGigPostings ?? true,
+      quoteStatusUpdates: _quoteStatusUpdates ?? true,
       likes: _likes ?? true,
       follows: _follows ?? true,
       directMessages: _directMessages ?? true,
@@ -193,22 +193,22 @@ class _AppNotificationsScreenState
               _buildCard(
                 children: [
                   _NotificationRow(
-                    title: l10n.notificationsNewJobPostings,
-                    value: _newJobPostings ?? true,
+                    title: l10n.notificationsNewGigPostings,
+                    value: _newGigPostings ?? true,
                     onChanged: _pauseAll
                         ? null
                         : (v) => _updatePreference(() {
-                            _newJobPostings = v;
+                            _newGigPostings = v;
                           }),
                   ),
                   const _SectionDivider(),
                   _NotificationRow(
-                    title: l10n.notificationsBidStatusUpdates,
-                    value: _bidStatusUpdates ?? true,
+                    title: l10n.notificationsQuoteStatusUpdates,
+                    value: _quoteStatusUpdates ?? true,
                     onChanged: _pauseAll
                         ? null
                         : (v) => _updatePreference(() {
-                            _bidStatusUpdates = v;
+                            _quoteStatusUpdates = v;
                           }),
                   ),
                 ],

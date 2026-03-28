@@ -20,7 +20,7 @@ import '../providers/video_export_provider.dart';
 /// Wraps the custom [VideoEditorScreen] for the create-post flow.
 ///
 /// On export:
-/// - **Job posts** (`isTask`): saves composition to draft, navigates to
+/// - **Gig posts** (`isTask`): saves composition to draft, navigates to
 ///   [ExportAndAnalysisProgressScreen] which triggers both the 480p AI preview
 ///   export and the 1080p final export.
 /// - **Normal posts**: saves composition to draft, navigates directly to
@@ -39,7 +39,7 @@ class CreatePostVideoEditorScreen extends ConsumerStatefulWidget {
 
   AssetEntity get asset => args.asset;
   PostFlowKind get flowKind => args.flowKind;
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 
   @override
   ConsumerState<CreatePostVideoEditorScreen> createState() =>
@@ -105,7 +105,7 @@ class _CreatePostVideoEditorScreenState
   }
 
   /// Stores composition + thumbnails in the draft, then navigates to the
-  /// appropriate next screen based on whether this is a job or normal post.
+  /// appropriate next screen based on whether this is a gig or normal post.
   /// Using `context.go()` removes this screen from the stack so the editor's
   /// internal export is skipped (it checks `mounted` after this returns).
   Future<void> _onExportRequested(
@@ -144,7 +144,7 @@ class _CreatePostVideoEditorScreenState
         );
       } else {
         context.go(
-          AppRoutes.newJobPost,
+          AppRoutes.newGigPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
             flowKind: widget.flowKind,
@@ -175,7 +175,7 @@ class _CreatePostVideoEditorScreenState
       );
     } else {
       context.go(
-        AppRoutes.newJobPost,
+        AppRoutes.newGigPost,
         extra: PostDescriptionRouteArgs.descriptionFirst(
           asset: widget.asset,
           flowKind: widget.flowKind,

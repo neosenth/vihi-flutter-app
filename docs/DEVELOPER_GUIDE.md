@@ -33,9 +33,9 @@ lib/
 │   ├── feed/                # Feed screen
 │   ├── search/              # User search
 │   ├── alerts/              # Alerts screen
-│   ├── profile/             # Own profile, viewer, settings, edit, job/bid history, blocked
+│   ├── profile/             # Own profile, viewer, settings, edit, gig/quote history, blocked
 │   ├── chat/                # Inbox, chat, confirm hiring, dialogs
-│   └── create_post/         # Add/edit post, new job post, video/audio pickers
+│   └── create_post/         # Add/edit post, new gig post, video/audio pickers
 ├── l10n/                    # app_en.arb, app_hi.arb, generated app_localizations*.dart
 └── shared/                  # Cross-feature widgets and providers
     ├── providers/           # auth_state_provider
@@ -102,9 +102,9 @@ flutter gen-l10n
 - Auth: `splash`, `language`, `phone`, `otp`
 - Onboarding: `onboardingName`, `onboardingDob`, `onboardingProfile`, `onboardingPermissions`
 - Main tabs: `feed`, `search`, `alerts`, `profile` (shell uses `StatefulShellRoute.indexedStack`)
-- Profile: `settings`, `viewProfile`, `viewProfilePath` (`/viewProfile/:userId`), `viewProfileWithUser(userId)`, `editProfile`, `jobHistory`, `bidHistory`, `blockedAccounts`
+- Profile: `settings`, `viewProfile`, `viewProfilePath` (`/viewProfile/:userId`), `viewProfileWithUser(userId)`, `editProfile`, `gigHistory`, `quoteHistory`, `blockedAccounts`
 - Chat: `chat`, `chatPath` (`/chat/:userId`), `chatWithUser(userId)`, `inbox`, `confirmHiring`
-- Create post: `addPost`, `editPost`, `newJobPost`
+- Create post: `addPost`, `editPost`, `newGigPost`
 
 **Adding a new route:**
 

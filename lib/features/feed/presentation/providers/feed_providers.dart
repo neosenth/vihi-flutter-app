@@ -14,16 +14,16 @@ import '../../data/feed_playback_cache.dart';
 import '../../data/feed_playback_resolver.dart';
 import '../../data/feed_snapshot_cache.dart';
 import '../../data/repositories/feed_repository.dart';
-import '../../domain/feed_video.dart';
+import '../../domain/feed_content.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
 import '../../../chat/data/repositories/chat_repository.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
-import '../../../interaction/presentation/video_interaction_overrides.dart';
+import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../video_player/core/video_hydration_policy.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
-import '../../../video_player/core/feed_video_snapshot_codec.dart';
-import '../../../video_player/domain/feed_video_mappers.dart';
+import '../../../video_player/core/feed_content_snapshot_codec.dart';
+import '../../../video_player/domain/feed_content_mappers.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import 'feed_resolution_utils.dart';
@@ -72,11 +72,11 @@ final feedSnapshotCacheProvider = Provider<FeedSnapshotCache>((ref) {
   return FeedSnapshotCache(ttl: const Duration(minutes: 20));
 });
 
-/// Single-video hydration path for share-link deep links (/v/:videoId).
+/// Single-content hydration path for share-link deep links (/v/:contentId).
 /// Uses cache-first + background refresh (SWR).
 final singleVideoForShareProvider = StreamProvider.autoDispose
-    .family<List<FeedVideo>, String>((ref, videoId) async* {
-      if (videoId.isEmpty) {
+    .family<List<FeedContent>, String>((ref, contentId) async* {
+      if (contentId.isEmpty) {
         yield const [];
         return;
       }
@@ -85,12 +85,13 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
       final isSessionTeardownInProgress = ref.watch(
         sessionTeardownInProgressProvider,
       );
-      final overrides = ref.watch(videoInteractionOverridesProvider);
+      final overrides = ref.watch(contentInteractionOverridesProvider);
       if (isSessionTeardownInProgress) {
         yield const [];
         return;
       }
       final cache = ref.read(platformVideoSnapshotCacheProvider);
+      final feedRepo = ref.read(feedRepositoryProvider);
       final authState = ref.watch(authStateProvider).value;
       final viewerId = authState?.status == AuthStatus.authenticated
           ? authState?.user?.id.trim() ?? ''
@@ -108,19 +109,33 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
 
       final cached = await cache.getSharedVideo(
         viewerId: viewerId,
-        videoId: videoId,
+        contentId: contentId,
       );
       if (!isSessionCurrent()) {
         return;
       }
       if (cached != null) {
-        yield [cached.mergeWith(overrides[videoId])];
+        yield [cached.mergeWith(overrides[cached.contentId])];
       }
 
       final resolver = ref.read(feedPlaybackResolverProvider);
-      FeedVideo fresh;
+      FeedContent fresh;
       try {
-        fresh = await resolver.resolveOne(videoId);
+        final feedResult = await feedRepo.getFeedItem(contentId);
+        if (!feedResult.isSuccess || feedResult.data == null) {
+          throw Exception(feedResult.error ?? 'Failed to load content');
+        }
+        fresh = feedProtoToDomain(feedResult.data!.item);
+        if (!fresh.isResolved && fresh.heroMediaAssetId.isNotEmpty) {
+          final playback = await resolver.resolveOne(fresh.heroMediaAssetId);
+          fresh = fresh.copyWith(
+            hlsUrl: playback.hlsUrl,
+            playbackUrlSource: playback.playbackUrlSource,
+            thumbnailUrl: playback.thumbnailUrl ?? fresh.thumbnailUrl,
+            isResolved: playback.isResolved,
+            error: playback.error,
+          );
+        }
       } catch (e) {
         if (!isSessionCurrent()) {
           return;
@@ -128,17 +143,18 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         if (cached != null) {
           if (kDebugMode) {
             debugPrint(
-              '[ShareVideo] resolver exception videoId=$videoId using cached: $e',
+              '[ShareVideo] resolver exception contentId=$contentId using cached: $e',
             );
           }
-          yield [cached.mergeWith(overrides[videoId])];
+          yield [cached.mergeWith(overrides[cached.contentId])];
           return;
         }
         yield [
-          FeedVideo(
-            id: videoId,
+          FeedContent(
+            id: '',
+            contentId: contentId,
             isResolved: true,
-            error: 'Failed to load video',
+            error: 'Failed to load content',
           ),
         ];
         return;
@@ -149,7 +165,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         if (!isSessionCurrent()) {
           return;
         }
-        yield [cached.mergeWith(overrides[videoId])];
+        yield [cached.mergeWith(overrides[cached.contentId])];
         return;
       }
 
@@ -161,34 +177,34 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         }
         await cache.putSharedVideo(
           viewerId: viewerId,
-          videoId: videoId,
+          contentId: contentId,
           video: fresh,
         );
       }
       if (!isSessionCurrent()) {
         return;
       }
-      yield [fresh.mergeWith(overrides[videoId])];
+      yield [fresh.mergeWith(overrides[fresh.contentId])];
     });
 
 class ChatSharedFeedTimelineArgs {
   const ChatSharedFeedTimelineArgs({
-    required this.videoId,
+    required this.contentId,
     this.conversationId,
   });
 
-  final String videoId;
+  final String contentId;
   final String? conversationId;
 
   @override
   bool operator ==(Object other) {
     return other is ChatSharedFeedTimelineArgs &&
-        other.videoId == videoId &&
+        other.contentId == contentId &&
         other.conversationId == conversationId;
   }
 
   @override
-  int get hashCode => Object.hash(videoId, conversationId);
+  int get hashCode => Object.hash(contentId, conversationId);
 }
 
 class ChatSharedFeedTimelineState {
@@ -201,7 +217,7 @@ class ChatSharedFeedTimelineState {
     this.error,
   });
 
-  final List<FeedVideo> sharedVideos;
+  final List<FeedContent> sharedVideos;
   final int sharedPage;
   final bool hasMoreShared;
   final bool isLoading;
@@ -209,7 +225,7 @@ class ChatSharedFeedTimelineState {
   final String? error;
 
   ChatSharedFeedTimelineState copyWith({
-    List<FeedVideo>? sharedVideos,
+    List<FeedContent>? sharedVideos,
     int? sharedPage,
     bool? hasMoreShared,
     bool? isLoading,
@@ -239,6 +255,7 @@ class ChatSharedFeedTimelineNotifier
   FeedPlaybackResolver get _resolver => ref.read(feedPlaybackResolverProvider);
   FeedFeedNotifier get _feedNotifier =>
       ref.read(feedFeedNotifierProvider(FeedMode.forYou).notifier);
+  FeedRepository get _feedRepo => ref.read(feedRepositoryProvider);
 
   @override
   ChatSharedFeedTimelineState build() {
@@ -276,9 +293,11 @@ class ChatSharedFeedTimelineNotifier
     state = state.copyWith(isLoading: true, error: null);
     final conversationId = (args.conversationId ?? '').trim();
     if (conversationId.isEmpty) {
-      final fallback = await _resolver.resolveOne(args.videoId);
+      final fallbackVideos = await ref.read(
+        singleVideoForShareProvider(args.contentId).future,
+      );
       state = state.copyWith(
-        sharedVideos: [fallback],
+        sharedVideos: fallbackVideos,
         sharedPage: 1,
         hasMoreShared: false,
         isLoading: false,
@@ -288,17 +307,19 @@ class ChatSharedFeedTimelineNotifier
       return;
     }
 
-    final result = await _chatRepo.listConversationSharedVideos(
+    final result = await _chatRepo.listConversationSharedContents(
       conversationId: conversationId,
       page: 1,
       pageSize: _sharedPageSize,
-      pivotVideoId: args.videoId,
+      pivotContentId: args.contentId,
     );
 
     if (!result.isSuccess || result.data == null) {
-      final fallback = await _resolver.resolveOne(args.videoId);
+      final fallbackVideos = await ref.read(
+        singleVideoForShareProvider(args.contentId).future,
+      );
       state = state.copyWith(
-        sharedVideos: [fallback],
+        sharedVideos: fallbackVideos,
         sharedPage: 1,
         hasMoreShared: false,
         isLoading: false,
@@ -310,10 +331,10 @@ class ChatSharedFeedTimelineNotifier
 
     final ids = _normalizeIdList(
       result.data!.items
-          .map((item) => item.videoId)
+          .map((item) => item.contentId)
           .where((id) => id.isNotEmpty)
           .toList(growable: false),
-      ensureFirst: args.videoId,
+      ensureFirst: args.contentId,
     );
     final resolved = await _resolveVideos(ids);
     state = state.copyWith(
@@ -336,7 +357,7 @@ class ChatSharedFeedTimelineNotifier
     state = state.copyWith(isLoadingMore: true);
     final nextPage = state.sharedPage + 1;
 
-    final result = await _chatRepo.listConversationSharedVideos(
+    final result = await _chatRepo.listConversationSharedContents(
       conversationId: conversationId,
       page: nextPage,
       pageSize: _sharedPageSize,
@@ -349,7 +370,7 @@ class ChatSharedFeedTimelineNotifier
 
     final ids = _normalizeIdList(
       result.data!.items
-          .map((item) => item.videoId)
+          .map((item) => item.contentId)
           .where((id) => id.isNotEmpty)
           .toList(growable: false),
     );
@@ -368,13 +389,28 @@ class ChatSharedFeedTimelineNotifier
     );
   }
 
-  Future<List<FeedVideo>> _resolveVideos(List<String> ids) async {
-    if (ids.isEmpty) return const [];
-    List<FeedVideo> latest = const [];
-    await for (final chunk in _resolver.resolve(ids)) {
-      latest = chunk;
+  Future<List<FeedContent>> _resolveVideos(List<String> contentIds) async {
+    if (contentIds.isEmpty) return const [];
+    final fetched = await Future.wait(
+      contentIds.map((contentId) => _feedRepo.getFeedItem(contentId)),
+    );
+    final videos = <FeedContent>[];
+    for (final result in fetched) {
+      if (!result.isSuccess || result.data == null) continue;
+      var video = feedProtoToDomain(result.data!.item);
+      if (!video.isResolved && video.heroMediaAssetId.isNotEmpty) {
+        final playback = await _resolver.resolveOne(video.heroMediaAssetId);
+        video = video.copyWith(
+          hlsUrl: playback.hlsUrl,
+          playbackUrlSource: playback.playbackUrlSource,
+          thumbnailUrl: playback.thumbnailUrl ?? video.thumbnailUrl,
+          isResolved: playback.isResolved,
+          error: playback.error,
+        );
+      }
+      videos.add(video);
     }
-    return latest;
+    return videos;
   }
 
   List<String> _normalizeIdList(List<String> ids, {String? ensureFirst}) {
@@ -403,7 +439,7 @@ final chatSharedFeedTimelineNotifierProvider = NotifierProvider.autoDispose
 /// Timeline used when opening a shared video from chat:
 /// API-backed shared queue first, then deduped feed videos.
 final chatSharedFeedTimelineProvider = Provider.autoDispose
-    .family<AsyncValue<List<FeedVideo>>, ChatSharedFeedTimelineArgs>((
+    .family<AsyncValue<List<FeedContent>>, ChatSharedFeedTimelineArgs>((
       ref,
       args,
     ) {
@@ -411,19 +447,24 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
         chatSharedFeedTimelineNotifierProvider(args),
       );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
-      final overrides = ref.watch(videoInteractionOverridesProvider);
+      final overrides = ref.watch(contentInteractionOverridesProvider);
 
-      final merged = <FeedVideo>[];
+      final merged = <FeedContent>[];
       // Always anchor the experience on the requested shared video first.
       // While hydration is pending, keep a placeholder at index 0 instead of
       // returning loading forever (which can show a stuck spinner).
       if (sharedState.sharedVideos.isEmpty) {
         merged.add(
-          FeedVideo(id: args.videoId).mergeWith(overrides[args.videoId]),
+          FeedContent(
+            id: '',
+            contentId: args.contentId,
+          ).mergeWith(overrides[args.contentId]),
         );
       } else {
         merged.addAll(
-          sharedState.sharedVideos.map((v) => v.mergeWith(overrides[v.id])),
+          sharedState.sharedVideos.map(
+            (v) => v.mergeWith(overrides[v.contentId]),
+          ),
         );
       }
       if (feedAsync.hasValue) {
@@ -452,15 +493,15 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       return const AsyncValue.loading();
     });
 
-FeedVideo _preferRicherVideo(FeedVideo current, FeedVideo incoming) {
-  int richness(FeedVideo v) {
+FeedContent _preferRicherVideo(FeedContent current, FeedContent incoming) {
+  int richness(FeedContent v) {
     var score = 0;
     if (v.creatorId.isNotEmpty) score += 2;
     if (v.username.isNotEmpty) score += 2;
     if ((v.creatorAvatarUrl ?? '').isNotEmpty) score += 2;
     if (v.caption.isNotEmpty) score += 1;
     if (v.likeCount > 0 || v.commentCount > 0 || v.shareCount > 0) score += 2;
-    if (v.isJob || v.jobSummary != null) score += 2;
+    if (v.isGigPost) score += 2;
     if (v.hasPlayableUrl) score += 1;
     if (v.isResolved) score += 1;
     if ((v.error ?? '').isNotEmpty) score -= 2;
@@ -502,7 +543,7 @@ final creatorSummariesForIdsProvider = FutureProvider.autoDispose
 
 /// State for the main feed (For You / Following).
 class FeedFeedState {
-  final List<FeedVideo> videos;
+  final List<FeedContent> videos;
   final int page;
   final bool hasMore;
   final bool isLoading;
@@ -519,7 +560,7 @@ class FeedFeedState {
   });
 
   FeedFeedState copyWith({
-    List<FeedVideo>? videos,
+    List<FeedContent>? videos,
     int? page,
     bool? hasMore,
     bool? isLoading,
@@ -613,10 +654,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
   String get _viewerId =>
       ref.read(authStateProvider).value?.user?.id.trim() ?? '';
 
-  bool _isSessionCurrent({
-    required int generation,
-    required String viewerId,
-  }) {
+  bool _isSessionCurrent({required int generation, required String viewerId}) {
     if (generation != _generation) return false;
     if (viewerId.isEmpty) return false;
     if (ref.read(sessionTeardownInProgressProvider)) return false;
@@ -693,14 +731,14 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       args: {'mode': mode.name, 'page': 1},
     );
     final cache = ref.read(sqliteApiCacheServiceProvider);
-    final cached = await cache.get<List<FeedVideo>>(
+    final cached = await cache.get<List<FeedContent>>(
       cacheKey: cacheKey,
       namespace: policy.namespace,
       userScope: userScope,
       decode: (json) {
         final videos = (json['videos'] as List<dynamic>? ?? const [])
             .whereType<Map>()
-            .map((e) => decodeFeedVideoSnapshot(e.cast<String, dynamic>()))
+            .map((e) => decodeFeedContentSnapshot(e.cast<String, dynamic>()))
             .where((v) => v.id.isNotEmpty)
             .toList(growable: false);
         return videos;
@@ -727,7 +765,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
   Future<void> _persistSqlite({
     required String viewerId,
     required int generation,
-    required List<FeedVideo> videos,
+    required List<FeedContent> videos,
   }) async {
     final userScope = viewerId;
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
@@ -750,7 +788,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           payload: {
             'videos': videos
                 .take(300)
-                .map(encodeFeedVideoSnapshot)
+                .map(encodeFeedContentSnapshot)
                 .toList(growable: false),
           },
         );
@@ -774,14 +812,14 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     );
   }
 
-  Future<void> upsertVideo(FeedVideo video) async {
+  Future<void> upsertVideo(FeedContent video) async {
     if (video.id.isEmpty) return;
     final generation = _generation;
     final viewerId = _viewerId;
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    final enrichedVideos = await enrichFeedVideosWithCreators([
+    final enrichedVideos = await enrichFeedContentsWithCreators([
       video,
     ], _creatorResolver.resolve);
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
@@ -829,7 +867,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     );
 
     try {
-      List<feedv1.FeedVideo> protos;
+      List<feedv1.FeedItem> protos;
       bool hasNext;
       if (mode == FeedMode.forYou) {
         if (kDebugMode) debugPrint('[Feed] Calling getForYouFeed...');
@@ -853,7 +891,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           return;
         }
         final response = result.data!;
-        protos = response.videos;
+        protos = response.items;
         hasNext = response.pagination.hasNext || (protos.length >= _pageSize);
         if (kDebugMode) {
           debugPrint('[Feed] GetForYouFeed success: ${protos.length} videos');
@@ -880,7 +918,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
           return;
         }
         final response = result.data!;
-        protos = response.videos;
+        protos = response.items;
         hasNext = response.pagination.hasNext || (protos.length >= _pageSize);
         if (kDebugMode) {
           debugPrint(
@@ -890,7 +928,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       }
 
       final baseVideos = protos.map(feedProtoToDomain).toList();
-      final baseVideosWithCreators = await enrichFeedVideosWithCreators(
+      final baseVideosWithCreators = await enrichFeedContentsWithCreators(
         baseVideos,
         _creatorResolver.resolve,
       );
@@ -925,7 +963,8 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
       final unresolvedIds = baseVideosWithCreators
           .where((v) => !v.isResolved)
-          .map((v) => v.id)
+          .map((v) => v.heroMediaAssetId)
+          .where((id) => id.isNotEmpty)
           .toList(growable: false);
       if (unresolvedIds.isEmpty) {
         return;
@@ -935,17 +974,17 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
       await for (final resolvedList
           in _resolver
               .resolve(unresolvedIds)
-              .handleError((_) => <FeedVideo>[])) {
+              .handleError((_) => <FeedContent>[])) {
         if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
           return;
         }
         final resolvedById = {
-          for (final video in resolvedList) video.id: video,
+          for (final video in resolvedList) video.heroMediaAssetId: video,
         };
-        final merged = <FeedVideo>[];
+        final merged = <FeedContent>[];
         for (var i = 0; i < state.videos.length; i++) {
           final base = state.videos[i];
-          final resolved = resolvedById[base.id];
+          final resolved = resolvedById[base.heroMediaAssetId];
           if (resolved == null) {
             merged.add(base);
             continue;
@@ -999,7 +1038,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
     state = state.copyWith(isLoadingMore: true, error: null);
 
-    List<feedv1.FeedVideo> protos;
+    List<feedv1.FeedItem> protos;
     bool hasNext;
     if (mode == FeedMode.forYou) {
       final result = await _feedRepo.getForYouFeed(
@@ -1017,7 +1056,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         return;
       }
       final response = result.data!;
-      protos = response.videos;
+      protos = response.items;
       hasNext = response.pagination.hasNext || (protos.length >= _pageSize);
     } else {
       final result = await _feedRepo.getFollowingFeed(
@@ -1035,7 +1074,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         return;
       }
       final response = result.data!;
-      protos = response.videos;
+      protos = response.items;
       hasNext = response.pagination.hasNext || (protos.length >= _pageSize);
     }
 
@@ -1052,7 +1091,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     }
 
     // Resolve creator only for videos that don't have it from proto.
-    final newBaseWithCreators = await enrichFeedVideosWithCreators(
+    final newBaseWithCreators = await enrichFeedContentsWithCreators(
       newBase,
       _creatorResolver.resolve,
     );
@@ -1069,22 +1108,27 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
 
     final unresolvedIds = newBaseWithCreators
         .where((v) => !v.isResolved)
-        .map((v) => v.id)
+        .map((v) => v.heroMediaAssetId)
+        .where((id) => id.isNotEmpty)
         .toList(growable: false);
 
-    final mergedNew = <FeedVideo>[];
+    final mergedNew = <FeedContent>[];
     final resolvedList = unresolvedIds.isEmpty
-        ? const <FeedVideo>[]
+        ? const <FeedContent>[]
         : await collectFinalResolvedVideos(
-            _resolver.resolve(unresolvedIds).handleError((_) => <FeedVideo>[]),
+            _resolver
+                .resolve(unresolvedIds)
+                .handleError((_) => <FeedContent>[]),
           );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    final resolvedById = {for (final video in resolvedList) video.id: video};
+    final resolvedById = {
+      for (final video in resolvedList) video.heroMediaAssetId: video,
+    };
     for (var i = 0; i < newBaseWithCreators.length; i++) {
       final base = newBaseWithCreators[i];
-      final resolved = resolvedById[base.id];
+      final resolved = resolvedById[base.heroMediaAssetId];
       if (resolved == null) {
         mergedNew.add(base);
         continue;
@@ -1114,19 +1158,14 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
         );
       }
       unawaited(
-        _persistSqlite(
-          viewerId: viewerId,
-          generation: generation,
-          videos: all,
-        ),
+        _persistSqlite(viewerId: viewerId, generation: generation, videos: all),
       );
     }
   }
 
   Future<void> markNotInterested({
-    required String videoId,
+    required String contentId,
     feedv1.ContentType contentType = feedv1.ContentType.CONTENT_TYPE_VIDEO,
-    String? contentId,
     String? reason,
   }) async {
     final generation = _generation;
@@ -1136,7 +1175,7 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     }
     // Remove from local list immediately for better UX
     state = state.copyWith(
-      videos: state.videos.where((v) => v.id != videoId).toList(),
+      videos: state.videos.where((v) => v.id != contentId).toList(),
     );
     if (_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       unawaited(
@@ -1156,13 +1195,15 @@ class FeedFeedNotifier extends Notifier<FeedFeedState> {
     );
 
     // Call API (fire and forget for now, as video is already removed from UI)
-    unawaited(
-      _feedRepo.notInterested(
-        contentType: contentType,
-        contentId: contentId ?? videoId,
-        reason: reason,
-      ),
-    );
+    if (contentId.isNotEmpty) {
+      unawaited(
+        _feedRepo.notInterested(
+          contentType: contentType,
+          contentId: contentId,
+          reason: reason,
+        ),
+      );
+    }
   }
 }
 
@@ -1173,15 +1214,15 @@ final feedFeedNotifierProvider =
       FeedFeedNotifier.new,
     );
 
-/// List of [FeedVideo] for the current feed mode from GetForYouFeed / GetFollowingFeed.
-/// Resolves playback URLs via [VideoRepository.getPlaybackURLs]. Merges [videoInteractionOverridesProvider] for local like/bookmark/comment/share.
+/// List of [FeedContent] for the current feed mode from GetForYouFeed / GetFollowingFeed.
+/// Resolves playback URLs via [VideoRepository.getPlaybackURLs]. Merges [contentInteractionOverridesProvider] for local like/bookmark/comment/share.
 final feedVideosProvider =
-    Provider.family<AsyncValue<List<FeedVideo>>, FeedMode>((ref, mode) {
+    Provider.family<AsyncValue<List<FeedContent>>, FeedMode>((ref, mode) {
       if (kDebugMode) {
         debugPrint('[Feed] feedVideosProvider built mode=${mode.name}');
       }
       final state = ref.watch(feedFeedNotifierProvider(mode));
-      final overrides = ref.watch(videoInteractionOverridesProvider);
+      final overrides = ref.watch(contentInteractionOverridesProvider);
       if (state.isLoading && state.videos.isEmpty) {
         return const AsyncValue.loading();
       }
@@ -1189,7 +1230,7 @@ final feedVideosProvider =
         return AsyncValue.error(state.error!, StackTrace.current);
       }
       final merged = state.videos
-          .map((v) => v.mergeWith(overrides[v.id]))
+          .map((v) => v.mergeWith(overrides[v.contentId]))
           .toList();
       return AsyncValue.data(merged);
     });

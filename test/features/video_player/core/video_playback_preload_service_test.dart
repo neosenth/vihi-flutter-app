@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/cache/hls_preload_coordinator.dart';
 import 'package:vihi/features/create_post/data/repositories/video_repository.dart';
 import 'package:vihi/features/feed/data/feed_playback_resolver.dart';
-import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/video_player/core/video_playback_preload_service.dart';
 
 class _NoopTransport implements connect.Transport {
@@ -21,8 +21,8 @@ class _RecordingResolver extends FeedPlaybackResolver {
   _RecordingResolver() : super(_FakeVideoRepository(), 'viewer-test');
 
   @override
-  Future<FeedVideo> resolveOne(String videoId) async {
-    return FeedVideo(id: videoId, hlsUrl: hlsUrl, isResolved: true);
+  Future<FeedContent> resolveOne(String videoId) async {
+    return FeedContent(id: videoId, hlsUrl: hlsUrl, isResolved: true);
   }
 
   static const String hlsUrl =
@@ -33,10 +33,10 @@ class _DeferredResolver extends FeedPlaybackResolver {
   _DeferredResolver(this.completer)
     : super(_FakeVideoRepository(), 'viewer-test');
 
-  final Completer<FeedVideo> completer;
+  final Completer<FeedContent> completer;
 
   @override
-  Future<FeedVideo> resolveOne(String videoId) => completer.future;
+  Future<FeedContent> resolveOne(String videoId) => completer.future;
 }
 
 class _RecordingCoordinator extends HlsPreloadCoordinator {
@@ -84,10 +84,10 @@ void main() {
       coordinator,
       _RecordingResolver(),
     );
-    final videos = <FeedVideo>[
-      const FeedVideo(id: 'a', localFilePath: '/tmp/a.mp4'),
-      const FeedVideo(id: 'b', localFilePath: '/tmp/b.mp4'),
-      const FeedVideo(id: 'c', localFilePath: '/tmp/c.mp4'),
+    final videos = <FeedContent>[
+      const FeedContent(id: 'a', localFilePath: '/tmp/a.mp4'),
+      const FeedContent(id: 'b', localFilePath: '/tmp/b.mp4'),
+      const FeedContent(id: 'c', localFilePath: '/tmp/c.mp4'),
     ];
 
     await service.preloadAhead(videos, 1, count: 4, isUnmeteredOverride: true);
@@ -123,7 +123,7 @@ void main() {
 
   test('reset drops stale resolver completions from enqueueing work', () async {
     final coordinator = _RecordingCoordinator(unmetered: false);
-    final completer = Completer<FeedVideo>();
+    final completer = Completer<FeedContent>();
     final service = VideoPlaybackPreloadService(
       coordinator,
       _DeferredResolver(completer),
@@ -137,7 +137,7 @@ void main() {
     await service.reset(cancelCoordinator: false);
 
     completer.complete(
-      const FeedVideo(
+      const FeedContent(
         id: 'video-1',
         hlsUrl: _RecordingResolver.hlsUrl,
         isResolved: true,

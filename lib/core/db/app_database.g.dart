@@ -1392,12 +1392,12 @@ class $OfflineActionsTable extends OfflineActions
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _videoIdMeta = const VerificationMeta(
-    'videoId',
+  static const VerificationMeta _subjectIdMeta = const VerificationMeta(
+    'subjectId',
   );
   @override
-  late final GeneratedColumn<String> videoId = GeneratedColumn<String>(
-    'video_id',
+  late final GeneratedColumn<String> subjectId = GeneratedColumn<String>(
+    'subject_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -1440,7 +1440,7 @@ class $OfflineActionsTable extends OfflineActions
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    videoId,
+    subjectId,
     actionType,
     payload,
     createdAt,
@@ -1460,13 +1460,13 @@ class $OfflineActionsTable extends OfflineActions
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('video_id')) {
+    if (data.containsKey('subject_id')) {
       context.handle(
-        _videoIdMeta,
-        videoId.isAcceptableOrUnknown(data['video_id']!, _videoIdMeta),
+        _subjectIdMeta,
+        subjectId.isAcceptableOrUnknown(data['subject_id']!, _subjectIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_videoIdMeta);
+      context.missing(_subjectIdMeta);
     }
     if (data.containsKey('action_type')) {
       context.handle(
@@ -1501,9 +1501,9 @@ class $OfflineActionsTable extends OfflineActions
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      videoId: attachedDatabase.typeMapping.read(
+      subjectId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}video_id'],
+        data['${effectivePrefix}subject_id'],
       )!,
       actionType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1528,13 +1528,13 @@ class $OfflineActionsTable extends OfflineActions
 
 class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   final int id;
-  final String videoId;
+  final String subjectId;
   final String actionType;
   final String? payload;
   final DateTime createdAt;
   const OfflineAction({
     required this.id,
-    required this.videoId,
+    required this.subjectId,
     required this.actionType,
     this.payload,
     required this.createdAt,
@@ -1543,7 +1543,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['video_id'] = Variable<String>(videoId);
+    map['subject_id'] = Variable<String>(subjectId);
     map['action_type'] = Variable<String>(actionType);
     if (!nullToAbsent || payload != null) {
       map['payload'] = Variable<String>(payload);
@@ -1555,7 +1555,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   OfflineActionsCompanion toCompanion(bool nullToAbsent) {
     return OfflineActionsCompanion(
       id: Value(id),
-      videoId: Value(videoId),
+      subjectId: Value(subjectId),
       actionType: Value(actionType),
       payload: payload == null && nullToAbsent
           ? const Value.absent()
@@ -1571,7 +1571,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OfflineAction(
       id: serializer.fromJson<int>(json['id']),
-      videoId: serializer.fromJson<String>(json['videoId']),
+      subjectId: serializer.fromJson<String>(json['subjectId']),
       actionType: serializer.fromJson<String>(json['actionType']),
       payload: serializer.fromJson<String?>(json['payload']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1582,7 +1582,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'videoId': serializer.toJson<String>(videoId),
+      'subjectId': serializer.toJson<String>(subjectId),
       'actionType': serializer.toJson<String>(actionType),
       'payload': serializer.toJson<String?>(payload),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1591,13 +1591,13 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
 
   OfflineAction copyWith({
     int? id,
-    String? videoId,
+    String? subjectId,
     String? actionType,
     Value<String?> payload = const Value.absent(),
     DateTime? createdAt,
   }) => OfflineAction(
     id: id ?? this.id,
-    videoId: videoId ?? this.videoId,
+    subjectId: subjectId ?? this.subjectId,
     actionType: actionType ?? this.actionType,
     payload: payload.present ? payload.value : this.payload,
     createdAt: createdAt ?? this.createdAt,
@@ -1605,7 +1605,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   OfflineAction copyWithCompanion(OfflineActionsCompanion data) {
     return OfflineAction(
       id: data.id.present ? data.id.value : this.id,
-      videoId: data.videoId.present ? data.videoId.value : this.videoId,
+      subjectId: data.subjectId.present ? data.subjectId.value : this.subjectId,
       actionType: data.actionType.present
           ? data.actionType.value
           : this.actionType,
@@ -1618,7 +1618,7 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   String toString() {
     return (StringBuffer('OfflineAction(')
           ..write('id: $id, ')
-          ..write('videoId: $videoId, ')
+          ..write('subjectId: $subjectId, ')
           ..write('actionType: $actionType, ')
           ..write('payload: $payload, ')
           ..write('createdAt: $createdAt')
@@ -1627,13 +1627,14 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
   }
 
   @override
-  int get hashCode => Object.hash(id, videoId, actionType, payload, createdAt);
+  int get hashCode =>
+      Object.hash(id, subjectId, actionType, payload, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is OfflineAction &&
           other.id == this.id &&
-          other.videoId == this.videoId &&
+          other.subjectId == this.subjectId &&
           other.actionType == this.actionType &&
           other.payload == this.payload &&
           other.createdAt == this.createdAt);
@@ -1641,35 +1642,35 @@ class OfflineAction extends DataClass implements Insertable<OfflineAction> {
 
 class OfflineActionsCompanion extends UpdateCompanion<OfflineAction> {
   final Value<int> id;
-  final Value<String> videoId;
+  final Value<String> subjectId;
   final Value<String> actionType;
   final Value<String?> payload;
   final Value<DateTime> createdAt;
   const OfflineActionsCompanion({
     this.id = const Value.absent(),
-    this.videoId = const Value.absent(),
+    this.subjectId = const Value.absent(),
     this.actionType = const Value.absent(),
     this.payload = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   OfflineActionsCompanion.insert({
     this.id = const Value.absent(),
-    required String videoId,
+    required String subjectId,
     required String actionType,
     this.payload = const Value.absent(),
     this.createdAt = const Value.absent(),
-  }) : videoId = Value(videoId),
+  }) : subjectId = Value(subjectId),
        actionType = Value(actionType);
   static Insertable<OfflineAction> custom({
     Expression<int>? id,
-    Expression<String>? videoId,
+    Expression<String>? subjectId,
     Expression<String>? actionType,
     Expression<String>? payload,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (videoId != null) 'video_id': videoId,
+      if (subjectId != null) 'subject_id': subjectId,
       if (actionType != null) 'action_type': actionType,
       if (payload != null) 'payload': payload,
       if (createdAt != null) 'created_at': createdAt,
@@ -1678,14 +1679,14 @@ class OfflineActionsCompanion extends UpdateCompanion<OfflineAction> {
 
   OfflineActionsCompanion copyWith({
     Value<int>? id,
-    Value<String>? videoId,
+    Value<String>? subjectId,
     Value<String>? actionType,
     Value<String?>? payload,
     Value<DateTime>? createdAt,
   }) {
     return OfflineActionsCompanion(
       id: id ?? this.id,
-      videoId: videoId ?? this.videoId,
+      subjectId: subjectId ?? this.subjectId,
       actionType: actionType ?? this.actionType,
       payload: payload ?? this.payload,
       createdAt: createdAt ?? this.createdAt,
@@ -1698,8 +1699,8 @@ class OfflineActionsCompanion extends UpdateCompanion<OfflineAction> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (videoId.present) {
-      map['video_id'] = Variable<String>(videoId.value);
+    if (subjectId.present) {
+      map['subject_id'] = Variable<String>(subjectId.value);
     }
     if (actionType.present) {
       map['action_type'] = Variable<String>(actionType.value);
@@ -1717,7 +1718,7 @@ class OfflineActionsCompanion extends UpdateCompanion<OfflineAction> {
   String toString() {
     return (StringBuffer('OfflineActionsCompanion(')
           ..write('id: $id, ')
-          ..write('videoId: $videoId, ')
+          ..write('subjectId: $subjectId, ')
           ..write('actionType: $actionType, ')
           ..write('payload: $payload, ')
           ..write('createdAt: $createdAt')
@@ -2490,7 +2491,7 @@ typedef $$PreferenceEntriesTableProcessedTableManager =
 typedef $$OfflineActionsTableCreateCompanionBuilder =
     OfflineActionsCompanion Function({
       Value<int> id,
-      required String videoId,
+      required String subjectId,
       required String actionType,
       Value<String?> payload,
       Value<DateTime> createdAt,
@@ -2498,7 +2499,7 @@ typedef $$OfflineActionsTableCreateCompanionBuilder =
 typedef $$OfflineActionsTableUpdateCompanionBuilder =
     OfflineActionsCompanion Function({
       Value<int> id,
-      Value<String> videoId,
+      Value<String> subjectId,
       Value<String> actionType,
       Value<String?> payload,
       Value<DateTime> createdAt,
@@ -2518,8 +2519,8 @@ class $$OfflineActionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get videoId => $composableBuilder(
-    column: $table.videoId,
+  ColumnFilters<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2553,8 +2554,8 @@ class $$OfflineActionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get videoId => $composableBuilder(
-    column: $table.videoId,
+  ColumnOrderings<String> get subjectId => $composableBuilder(
+    column: $table.subjectId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2586,8 +2587,8 @@ class $$OfflineActionsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get videoId =>
-      $composableBuilder(column: $table.videoId, builder: (column) => column);
+  GeneratedColumn<String> get subjectId =>
+      $composableBuilder(column: $table.subjectId, builder: (column) => column);
 
   GeneratedColumn<String> get actionType => $composableBuilder(
     column: $table.actionType,
@@ -2635,13 +2636,13 @@ class $$OfflineActionsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> videoId = const Value.absent(),
+                Value<String> subjectId = const Value.absent(),
                 Value<String> actionType = const Value.absent(),
                 Value<String?> payload = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => OfflineActionsCompanion(
                 id: id,
-                videoId: videoId,
+                subjectId: subjectId,
                 actionType: actionType,
                 payload: payload,
                 createdAt: createdAt,
@@ -2649,13 +2650,13 @@ class $$OfflineActionsTableTableManager
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required String videoId,
+                required String subjectId,
                 required String actionType,
                 Value<String?> payload = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => OfflineActionsCompanion.insert(
                 id: id,
-                videoId: videoId,
+                subjectId: subjectId,
                 actionType: actionType,
                 payload: payload,
                 createdAt: createdAt,

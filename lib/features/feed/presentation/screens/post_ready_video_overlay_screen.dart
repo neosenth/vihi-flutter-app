@@ -6,12 +6,12 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
-import '../../domain/feed_video.dart';
+import '../../domain/feed_content.dart';
 
 class PostReadyVideoOverlayArgs {
   const PostReadyVideoOverlayArgs({required this.video});
 
-  final FeedVideo video;
+  final FeedContent video;
 }
 
 class PostReadyVideoOverlayScreen extends ConsumerWidget {

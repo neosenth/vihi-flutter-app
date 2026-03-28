@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vihi/features/feed/domain/feed_video.dart';
+import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/feed/presentation/providers/feed_resolution_utils.dart';
 
 void main() {
@@ -7,23 +7,23 @@ void main() {
     'collectFinalResolvedVideos returns the final resolver emission',
     () async {
       final finalVideos = await collectFinalResolvedVideos(
-        Stream<List<FeedVideo>>.fromIterable([
-          const [FeedVideo(id: 'video-1'), FeedVideo(id: 'video-2')],
+        Stream<List<FeedContent>>.fromIterable([
+          const [FeedContent(id: 'video-1'), FeedContent(id: 'video-2')],
           const [
-            FeedVideo(
+            FeedContent(
               id: 'video-1',
               hlsUrl: 'https://cdn/a.m3u8',
               isResolved: true,
             ),
-            FeedVideo(id: 'video-2'),
+            FeedContent(id: 'video-2'),
           ],
           const [
-            FeedVideo(
+            FeedContent(
               id: 'video-1',
               hlsUrl: 'https://cdn/a.m3u8',
               isResolved: true,
             ),
-            FeedVideo(
+            FeedContent(
               id: 'video-2',
               hlsUrl: 'https://cdn/b.m3u8',
               isResolved: true,
@@ -43,16 +43,16 @@ void main() {
     'collectFinalResolvedVideos returns empty when the stream has no items',
     () async {
       final finalVideos = await collectFinalResolvedVideos(
-        const Stream<List<FeedVideo>>.empty(),
+        const Stream<List<FeedContent>>.empty(),
       );
 
       expect(finalVideos, isEmpty);
     },
   );
 
-  test('enrichFeedVideosWithCreators fills missing creator fields', () async {
-    final enriched = await enrichFeedVideosWithCreators(
-      [const FeedVideo(id: 'video-1', creatorId: 'creator-1', username: '')],
+  test('enrichFeedContentsWithCreators fills missing creator fields', () async {
+    final enriched = await enrichFeedContentsWithCreators(
+      [const FeedContent(id: 'video-1', creatorId: 'creator-1', username: '')],
       (creatorIds) async {
         expect(creatorIds, ['creator-1']);
         return const {
@@ -73,10 +73,10 @@ void main() {
   });
 
   test(
-    'enrichFeedVideosWithCreators preserves existing creator fields when resolver is empty',
+    'enrichFeedContentsWithCreators preserves existing creator fields when resolver is empty',
     () async {
-      final enriched = await enrichFeedVideosWithCreators([
-        const FeedVideo(
+      final enriched = await enrichFeedContentsWithCreators([
+        const FeedContent(
           id: 'video-1',
           creatorId: 'creator-1',
           username: 'fallback-user',
@@ -89,19 +89,19 @@ void main() {
   );
 
   test(
-    'hydrateReadyFeedVideo resolves playback when feed video has no playable URL',
+    'hydrateReadyFeedContent resolves playback when feed video has no playable URL',
     () async {
-      final hydrated = await hydrateReadyFeedVideo(
-        const FeedVideo(
+      final hydrated = await hydrateReadyFeedContent(
+        const FeedContent(
           id: 'video-1',
           creatorId: 'creator-1',
-          isJob: true,
-          jobSummary: FeedJobSummary(jobId: 'job-1'),
+          contentType: 'gig_post',
+          gigSummary: FeedGigSummary(gigId: 'gig-1'),
         ),
         resolveCreators: (_) async => const {
           'creator-1': CreatorSummary(id: 'creator-1', username: 'alice'),
         },
-        resolvePlayback: (_) async => const FeedVideo(
+        resolvePlayback: (_) async => const FeedContent(
           id: 'video-1',
           hlsUrl: 'https://cdn/video-1.m3u8',
           playbackUrlSource: 'resolver_fallback',
@@ -116,10 +116,10 @@ void main() {
     },
   );
 
-  test('isNetworkReadyFeedVideo requires complete network data', () {
+  test('isNetworkReadyFeedContent requires complete network data', () {
     expect(
-      isNetworkReadyFeedVideo(
-        const FeedVideo(
+      isNetworkReadyFeedContent(
+        const FeedContent(
           id: 'video-1',
           creatorId: 'creator-1',
           username: 'alice',
@@ -131,8 +131,8 @@ void main() {
     );
 
     expect(
-      isNetworkReadyFeedVideo(
-        const FeedVideo(
+      isNetworkReadyFeedContent(
+        const FeedContent(
           id: 'video-1',
           creatorId: 'creator-1',
           hlsUrl: 'https://cdn/video-1.m3u8',

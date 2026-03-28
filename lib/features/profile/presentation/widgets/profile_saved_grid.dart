@@ -72,8 +72,8 @@ class ProfileSavedGrid extends ConsumerWidget {
           final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
           final thumbnailUrl =
               video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
-                  ? video.thumbnailUrl
-                  : null;
+              ? video.thumbnailUrl
+              : null;
           return ProfileVideosGrid.buildVideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
@@ -86,11 +86,11 @@ class ProfileSavedGrid extends ConsumerWidget {
                       .read(videoPlaybackPreloadServiceProvider)
                       .preloadResolvedUrls([video.hlsUrl], max: 1),
                 );
-              } else if (video.videoId.isNotEmpty) {
+              } else if (video.heroMediaAssetId.isNotEmpty) {
                 unawaited(
                   ref
                       .read(videoPlaybackPreloadServiceProvider)
-                      .preloadByVideoIds([video.videoId], max: 1),
+                      .preloadByVideoIds([video.heroMediaAssetId], max: 1),
                 );
               }
               context.push(

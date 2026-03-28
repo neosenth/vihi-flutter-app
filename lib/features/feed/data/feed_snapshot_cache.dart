@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/db/app_database.dart';
-import '../../video_player/core/feed_video_snapshot_codec.dart';
-import '../domain/feed_video.dart';
+import '../../video_player/core/feed_content_snapshot_codec.dart';
+import '../domain/feed_content.dart';
 
 /// Disk snapshot cache for first-page feed list.
 /// Used for fast app resume/restart (stale-while-revalidate).
@@ -39,7 +39,7 @@ class FeedSnapshotCache {
     return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
   }
 
-  Future<List<FeedVideo>> get({
+  Future<List<FeedContent>> get({
     required String viewerId,
     required String modeKey,
   }) async {
@@ -83,7 +83,7 @@ class FeedSnapshotCache {
       final videos = list
           .take(_maxDecodedVideos)
           .whereType<Map>()
-          .map((e) => decodeFeedVideoSnapshot(e.cast<String, dynamic>()))
+          .map((e) => decodeFeedContentSnapshot(e.cast<String, dynamic>()))
           .where((v) => v.id.isNotEmpty)
           .toList(growable: false);
       _hitCount++;
@@ -102,14 +102,14 @@ class FeedSnapshotCache {
   Future<void> put({
     required String viewerId,
     required String modeKey,
-    required List<FeedVideo> videos,
+    required List<FeedContent> videos,
   }) async {
     final normalizedViewerId = viewerId.trim();
     if (normalizedViewerId.isEmpty) return;
     try {
       final payload = jsonEncode({
         'savedAt': DateTime.now().millisecondsSinceEpoch,
-        'videos': videos.map(encodeFeedVideoSnapshot).toList(growable: false),
+        'videos': videos.map(encodeFeedContentSnapshot).toList(growable: false),
       });
       await _database.featureCacheDao.putEntry(
         namespace: _namespaceForViewer(normalizedViewerId),

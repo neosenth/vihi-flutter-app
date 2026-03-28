@@ -4,26 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
-import '../../../video_player/presentation/widgets/video_comment_bar.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_bookmark_videos_list_provider.dart';
-import '../providers/user_feed_videos_provider.dart';
+import '../providers/user_feed_contents_provider.dart';
 
 /// Full-screen vertical video player for saved (bookmarked) videos.
 class ProfileSavedVideoPlayerScreen extends ConsumerWidget {
-  const ProfileSavedVideoPlayerScreen({
-    super.key,
-    this.initialIndex = 0,
-  });
+  const ProfileSavedVideoPlayerScreen({super.key, this.initialIndex = 0});
 
   final int initialIndex;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final videosAsync = ref.watch(userBookmarkFeedVideosProvider);
+    final videosAsync = ref.watch(userBookmarkFeedContentsProvider);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _overlayStyle,
@@ -38,10 +35,20 @@ class ProfileSavedVideoPlayerScreen extends ConsumerWidget {
               ref.read(userBookmarkVideosListProvider.notifier).loadMore(),
           onReport: (context, video, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportVideo(context, video.id, reason: reason, details: details),
+              .onReportContent(
+                context,
+                video.contentId,
+                reason: reason,
+                details: details,
+              ),
           onReportComment: (context, commentId, reason, {details}) => ref
               .read(videoInteractionCallbacksProvider)
-              .onReportComment(context, commentId, reason: reason, details: details),
+              .onReportComment(
+                context,
+                commentId,
+                reason: reason,
+                details: details,
+              ),
           topBar: SafeArea(
             child: Padding(
               padding: const EdgeInsets.only(top: 12, left: 8),
@@ -59,11 +66,14 @@ class ProfileSavedVideoPlayerScreen extends ConsumerWidget {
           ),
           placeholderPage: _placeholder(context, videosAsync),
           bottomCommentBarBuilder:
-              (FeedVideo video, VoidCallback openComments) => VideoCommentBar(
-                video: video,
-                username: video.username.isNotEmpty ? video.username : 'user',
-                onTap: openComments,
-              ),
+              (FeedContent content, VoidCallback openComments) =>
+                  ContentCommentBar(
+                    content: content,
+                    username: content.username.isNotEmpty
+                        ? content.username
+                        : 'user',
+                    onTap: openComments,
+                  ),
         ),
       ),
     );
@@ -79,7 +89,7 @@ class ProfileSavedVideoPlayerScreen extends ConsumerWidget {
 
   static Widget _placeholder(
     BuildContext context,
-    AsyncValue<List<FeedVideo>> videosAsync,
+    AsyncValue<List<FeedContent>> videosAsync,
   ) {
     return videosAsync.when(
       data: (videos) => Center(

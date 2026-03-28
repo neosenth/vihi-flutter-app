@@ -189,8 +189,8 @@ class _VerificationDialogState extends State<VerificationDialog>
             const SizedBox(height: 18),
             Text(
               isVerifiedLocal
-                  ? 'Worker has been successfully verified! Starting the job now.'
-                  : 'Please verify the worker before starting the job. This helps ensure safety and confirms the right person is present.',
+                  ? 'Worker has been successfully verified! Starting the gig now.'
+                  : 'Please verify the worker before starting the gig. This helps ensure safety and confirms the right person is present.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: isVerifiedLocal

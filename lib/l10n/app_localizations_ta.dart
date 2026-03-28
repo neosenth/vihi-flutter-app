@@ -209,10 +209,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get feedFollowing => 'பின்தொடர்கிறீர்கள்';
 
   @override
-  String get feedJobs => 'பணிகள்';
+  String get feedGigs => 'பணிகள்';
 
   @override
-  String get bid => 'ஏலம்';
+  String get quote => 'ஏலம்';
 
   @override
   String get errorGeneric => 'ஏதோ தவறு நடந்துவிட்டது. மீண்டும் முயற்சிக்கவும்.';
@@ -270,10 +270,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get phoneNo => 'தொலைபேசி எண்.';
 
   @override
-  String get jobHistory => 'பணி வரலாறு';
+  String get gigHistory => 'பணி வரலாறு';
 
   @override
-  String get bidHistory => 'ஏல வரலாறு';
+  String get quoteHistory => 'ஏல வரலாறு';
 
   @override
   String get profilePosts => 'பதிவுகள்';
@@ -285,7 +285,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileRatings => 'மதிப்பீடுகள்';
 
   @override
-  String get profileJobsDone => 'முடித்த பணிகள்';
+  String get profileGigsDone => 'முடித்த பணிகள்';
 
   @override
   String get postUploadedSuccess => 'பதிவு வெற்றிகரமாக பதிவேற்றப்பட்டது!';
@@ -457,7 +457,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get newPost => 'புதிய பதிவு';
 
   @override
-  String get createJobPost => 'பணிப் பதிவை உருவாக்கு';
+  String get createGigPost => 'பணிப் பதிவை உருவாக்கு';
 
   @override
   String get selectMedia => 'மீடியாவைத் தேர்ந்தெடு';
@@ -635,10 +635,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileTabVideos => 'வீடியோக்கள்';
 
   @override
-  String get profileTabJobsPosted => 'வெளியிடப்பட்ட வேலைகள்';
+  String get profileTabGigsPosted => 'வெளியிடப்பட்ட வேலைகள்';
 
   @override
-  String get profileTabJobsDone => 'நிறைவு செய்த வேலைகள்';
+  String get profileTabGigsDone => 'நிறைவு செய்த வேலைகள்';
 
   @override
   String get profileTabSaved => 'சேமிக்கப்பட்டவை';
@@ -894,61 +894,61 @@ class AppLocalizationsTa extends AppLocalizations {
   String get linkCopied => 'இணைப்பு கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது';
 
   @override
-  String get jobRibbonView => 'காண்க';
+  String get gigRibbonView => 'காண்க';
 
   @override
-  String get jobDetailsUrgent => 'அவசரம்';
+  String get gigDetailsUrgent => 'அவசரம்';
 
   @override
-  String get jobDetailsJobCompleted => 'வேலை முடிந்தது';
+  String get gigDetailsGigCompleted => 'வேலை முடிந்தது';
 
   @override
-  String get jobDetailsJobInProgress => 'வேலை நடக்கிறது';
+  String get gigDetailsGigInProgress => 'வேலை நடக்கிறது';
 
   @override
-  String get jobDetailsEngineerArriving => 'பொறியாளர் வருகிறார்';
+  String get gigDetailsEngineerArriving => 'பொறியாளர் வருகிறார்';
 
   @override
-  String get jobDetailsJobStartPending => 'வேலை தொடங்குவதற்கு காத்திருக்கிறது';
+  String get gigDetailsGigStartPending => 'வேலை தொடங்குவதற்கு காத்திருக்கிறது';
 
   @override
-  String get jobDetailsCancelJob => 'வேலையை ரத்து செய்';
+  String get gigDetailsCancelGig => 'வேலையை ரத்து செய்';
 
   @override
-  String get jobDetailsReject => 'நிராகரி';
+  String get gigDetailsReject => 'நிராகரி';
 
   @override
-  String get jobDetailsStart => 'தொடங்கு';
+  String get gigDetailsStart => 'தொடங்கு';
 
   @override
-  String get jobDetailsHire => 'நியமி';
+  String get gigDetailsHire => 'நியமி';
 
   @override
-  String get jobDetailsMarkAsDone => 'முடிந்ததாகக் குறி';
+  String get gigDetailsMarkAsDone => 'முடிந்ததாகக் குறி';
 
   @override
-  String get jobHistoryAll => 'அனைத்தும்';
+  String get gigHistoryAll => 'அனைத்தும்';
 
   @override
-  String get jobHistoryThisMonth => 'இந்த மாதம்';
+  String get gigHistoryThisMonth => 'இந்த மாதம்';
 
   @override
-  String get jobHistoryCompleted => 'முடிந்தது';
+  String get gigHistoryCompleted => 'முடிந்தது';
 
   @override
-  String get jobHistoryEmpty => 'இன்னும் வேலைகள் இல்லை.';
+  String get gigHistoryEmpty => 'இன்னும் வேலைகள் இல்லை.';
 
   @override
-  String get bidHistoryAll => 'அனைத்தும்';
+  String get quoteHistoryAll => 'அனைத்தும்';
 
   @override
-  String get bidHistoryHired => 'நியமிக்கப்பட்டது';
+  String get quoteHistoryHired => 'நியமிக்கப்பட்டது';
 
   @override
-  String get bidHistoryPending => 'நிலுவையில்';
+  String get quoteHistoryPending => 'நிலுவையில்';
 
   @override
-  String get bidHistoryRejected => 'நிராகரிக்கப்பட்டது';
+  String get quoteHistoryRejected => 'நிராகரிக்கப்பட்டது';
 
   @override
   String get notificationsTitle => 'அறிவிப்புகள்';
@@ -971,10 +971,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get notificationsSocialSection => 'Social';
 
   @override
-  String get notificationsNewJobPostings => 'புதிய வேலை அறிவிப்புகள்';
+  String get notificationsNewGigPostings => 'புதிய வேலை அறிவிப்புகள்';
 
   @override
-  String get notificationsBidStatusUpdates => 'பிட் நிலை புதுப்பிப்புகள்';
+  String get notificationsQuoteStatusUpdates => 'பிட் நிலை புதுப்பிப்புகள்';
 
   @override
   String get notificationsLikes => 'Likes';
@@ -1102,125 +1102,125 @@ class AppLocalizationsTa extends AppLocalizations {
   String get customerReviews => 'வாடிக்கையாளர் மதிப்புரைகள்';
 
   @override
-  String get jobDetailsAccept => 'ஏற்றுக்கொள்';
+  String get gigDetailsAccept => 'ஏற்றுக்கொள்';
 
   @override
-  String get jobBidUnavailable => 'ஏலம் (கிடைக்கவில்லை)';
+  String get gigQuoteUnavailable => 'ஏலம் (கிடைக்கவில்லை)';
 
   @override
-  String get jobViewBid => 'ஏலத்தைப் பார்க்கவும்';
+  String get gigViewQuote => 'ஏலத்தைப் பார்க்கவும்';
 
   @override
-  String get jobBidAction => 'ஏலம்';
+  String get gigQuoteAction => 'ஏலம்';
 
   @override
   String get selectedDate => 'தேர்ந்தெடுக்கப்பட்ட தேதி';
 
   @override
-  String get myBidsTitle => 'எனது ஏலங்கள்';
+  String get myQuotesTitle => 'எனது ஏலங்கள்';
 
   @override
-  String get bidsFilterAll => 'அனைத்தும்';
+  String get quotesFilterAll => 'அனைத்தும்';
 
   @override
-  String get bidsFilterHired => 'பணியமர்த்தப்பட்டார்';
+  String get quotesFilterHired => 'பணியமர்த்தப்பட்டார்';
 
   @override
-  String get bidsFilterPending => 'நிலுவையில் உள்ளது';
+  String get quotesFilterPending => 'நிலுவையில் உள்ளது';
 
   @override
-  String get bidsFilterRejected => 'நிராகரிக்கப்பட்டது';
+  String get quotesFilterRejected => 'நிராகரிக்கப்பட்டது';
 
   @override
-  String get bidsNoBids => 'இன்னும் ஏலங்கள் இல்லை.';
+  String get quotesNoQuotes => 'இன்னும் ஏலங்கள் இல்லை.';
 
   @override
-  String get bidsCancelConfirmTitle => 'இந்த ஏலத்தை ரத்து செய்யவா?';
+  String get quotesCancelConfirmTitle => 'இந்த ஏலத்தை ரத்து செய்யவா?';
 
   @override
-  String get bidsCancelConfirmMessage =>
+  String get quotesCancelConfirmMessage =>
       'நிச்சயமாக இந்த ஏலத்தை ரத்து செய்ய விரும்புகிறீர்களா? இந்தச் செயலை மாற்ற முடியாது.';
 
   @override
-  String get bidsKeepBid => 'ஏலத்தை வைத்திருங்கள்';
+  String get quotesKeepQuote => 'ஏலத்தை வைத்திருங்கள்';
 
   @override
-  String get bidsConfirmCancel => 'ரத்து செய்வதை உறுதிப்படுத்தவும்';
+  String get quotesConfirmCancel => 'ரத்து செய்வதை உறுதிப்படுத்தவும்';
 
   @override
-  String get bidsCancelSuccess => 'ஏலம் வெற்றிகரமாக ரத்து செய்யப்பட்டது';
+  String get quotesCancelSuccess => 'ஏலம் வெற்றிகரமாக ரத்து செய்யப்பட்டது';
 
   @override
-  String get bidsCancelError => 'ஏலத்தை ரத்து செய்ய முடியவில்லை';
+  String get quotesCancelError => 'ஏலத்தை ரத்து செய்ய முடியவில்லை';
 
   @override
-  String get bidsViewDetails => 'விவரங்களைக் காண்க';
+  String get quotesViewDetails => 'விவரங்களைக் காண்க';
 
   @override
-  String get bidsCancelling => 'ரத்து செய்யப்படுகிறது...';
+  String get quotesCancelling => 'ரத்து செய்யப்படுகிறது...';
 
   @override
-  String get bidsCancelBid => 'ஏலத்தை ரத்து செய்';
+  String get quotesCancelQuote => 'ஏலத்தை ரத்து செய்';
 
   @override
-  String get bidsStatusPending => 'நிலுவையில் உள்ளது';
+  String get quotesStatusPending => 'நிலுவையில் உள்ளது';
 
   @override
-  String get bidsStatusAccepted => 'ஏற்கப்பட்டது';
+  String get quotesStatusAccepted => 'ஏற்கப்பட்டது';
 
   @override
-  String get bidsStatusRejected => 'நிராகரிக்கப்பட்டது';
+  String get quotesStatusRejected => 'நிராகரிக்கப்பட்டது';
 
   @override
-  String get bidsStatusWithdrawn => 'திரும்பப் பெறப்பட்டது';
+  String get quotesStatusWithdrawn => 'திரும்பப் பெறப்பட்டது';
 
   @override
-  String get bidsStatusHired => 'பணியமர்த்தப்பட்டார்';
+  String get quotesStatusHired => 'பணியமர்த்தப்பட்டார்';
 
   @override
-  String get bidsStatusUnknown => 'தெரியவில்லை';
+  String get quotesStatusUnknown => 'தெரியவில்லை';
 
   @override
-  String get bidDetailsYourAmount => 'உங்கள் ஏலத் தொகை';
+  String get quoteDetailsYourAmount => 'உங்கள் ஏலத் தொகை';
 
   @override
-  String get bidDetailsJobDescription => 'பணி விளக்கம்';
+  String get quoteDetailsGigDescription => 'பணி விளக்கம்';
 
   @override
-  String bidDetailsSubmittedAt(String time) {
+  String quoteDetailsSubmittedAt(String time) {
     return '$time முன்பு சமர்ப்பிக்கப்பட்டது';
   }
 
   @override
-  String get bidDetailsEmployer => 'வேலை வழங்குபவர்';
+  String get quoteDetailsEmployer => 'வேலை வழங்குபவர்';
 
   @override
-  String get bidDetailsRejectedMessage =>
+  String get quoteDetailsRejectedMessage =>
       'இந்த ஏலம் தேர்ந்தெடுக்கப்படவில்லை. மற்ற வேலைகளை ஆராய்ந்து தொடர்ந்து விண்ணப்பிக்கவும்.';
 
   @override
-  String get bidDetailsChatWithClient => 'வாடிக்கையாளருடன் அரட்டை அடிக்கவும்';
+  String get quoteDetailsChatWithClient => 'வாடிக்கையாளருடன் அரட்டை அடிக்கவும்';
 
   @override
-  String get jobDetailTitle => 'வேலை';
+  String get gigDetailTitle => 'வேலை';
 
   @override
-  String get bidsSectionTitle => 'ஏலங்கள்';
+  String get quotesSectionTitle => 'ஏலங்கள்';
 
   @override
-  String get couldNotLoadBids => 'ஏலங்களை ஏற்ற முடியவில்லை';
+  String get couldNotLoadQuotes => 'ஏலங்களை ஏற்ற முடியவில்லை';
 
   @override
-  String get bidAcceptedMessage => 'ஏலம் ஏற்றுக்கொள்ளப்பட்டது';
+  String get quoteAcceptedMessage => 'ஏலம் ஏற்றுக்கொள்ளப்பட்டது';
 
   @override
-  String get bidRejectedMessage => 'ஏலம் நிராகரிக்கப்பட்டது';
+  String get quoteRejectedMessage => 'ஏலம் நிராகரிக்கப்பட்டது';
 
   @override
-  String get failedToAcceptBid => 'ஏலத்தை ஏற்பதில் தோல்வி';
+  String get failedToAcceptQuote => 'ஏலத்தை ஏற்பதில் தோல்வி';
 
   @override
-  String get failedToRejectBid => 'ஏலத்தை நிராகரிப்பதில் தோல்வி';
+  String get failedToRejectQuote => 'ஏலத்தை நிராகரிப்பதில் தோல்வி';
 
   @override
   String get hiredSuccessMessage =>
@@ -1230,16 +1230,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get failedToHire => 'பணியமர்த்துவதில் தோல்வி';
 
   @override
-  String get bidderLabel => 'ஏலதாரர்';
+  String get quoterLabel => 'ஏலதாரர்';
 
   @override
   String get chatAction => 'அரட்டை';
 
   @override
-  String get jobNotFound => 'வேலை காணப்படவில்லை';
+  String get gigNotFound => 'வேலை காணப்படவில்லை';
 
   @override
-  String jobBidCount(int count) {
+  String gigQuoteCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -1250,29 +1250,29 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get jobPostedByYou =>
+  String get gigPostedByYou =>
       'இந்த வேலையை நீங்கள் பதிவிட்டுள்ளீர்கள். வேலை விவரங்களிலிருந்து பிட்களைக் காணவும்.';
 
   @override
-  String get jobBiddingClosed => 'இந்த வேலைக்கான பிடிங் முடிவடைந்தது.';
+  String get gigQuotedingClosed => 'இந்த வேலைக்கான பிடிங் முடிவடைந்தது.';
 
   @override
-  String bidsLeftToday(int count) {
+  String quotesLeftToday(int count) {
     return 'இன்று மீதமுள்ள பிட்கள்: $count';
   }
 
   @override
-  String get noBidsLeftToday =>
+  String get noQuotesLeftToday =>
       'இன்று உங்களுக்கு பிட்கள் எதுவும் மீதமில்லை. நாளை மீண்டும் முயற்சிக்கவும்.';
 
   @override
-  String get bidAmountLabel => 'தொகை (INR)';
+  String get quoteAmountLabel => 'தொகை (INR)';
 
   @override
-  String get bidPitchLabel => 'பிட்ச் (விருப்பமானது)';
+  String get quotePitchLabel => 'பிட்ச் (விருப்பமானது)';
 
   @override
-  String get submitBidAction => 'பிட் சமர்ப்பி';
+  String get submitQuoteAction => 'பிட் சமர்ப்பி';
 
   @override
   String get enterValidAmount => 'சரியான தொகையை உள்ளிடவும்';
@@ -1281,49 +1281,50 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pitchTooLong => 'பிட்ச் மிகவும் நீளமாக உள்ளது';
 
   @override
-  String get bidQueuedOffline => 'ஆன்லைனில் வரும்போது பிட் சமர்ப்பிக்கப்படும்';
+  String get quoteQueuedOffline =>
+      'ஆன்லைனில் வரும்போது பிட் சமர்ப்பிக்கப்படும்';
 
   @override
-  String get bidPlacedSuccess => 'பிட் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது';
+  String get quotePlacedSuccess => 'பிட் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது';
 
   @override
-  String get bidSourceUnavailable =>
+  String get quoteSourceUnavailable =>
       'ஆதார வீடியோ கிடைக்கவில்லை. இந்த வேலைக்கு இனி பிட்களை ஏற்க முடியாது.';
 
   @override
-  String get bidPlaceError => 'பிட் சமர்ப்பிப்பதில் தோல்வி';
+  String get quotePlaceError => 'பிட் சமர்ப்பிப்பதில் தோல்வி';
 
   @override
-  String get bidsQuotaUnavailable => 'கோட்டா கிடைக்கவில்லை';
+  String get quotesQuotaUnavailable => 'கோட்டா கிடைக்கவில்லை';
 
   @override
-  String get bidsTimeJustNow => 'இப்பொழுது';
+  String get quotesTimeJustNow => 'இப்பொழுது';
 
   @override
-  String bidsTimeMinsAgo(int minutes) {
+  String quotesTimeMinsAgo(int minutes) {
     return '$minutes நிமிடங்களுக்கு முன்';
   }
 
   @override
-  String bidsTimeHrsAgo(int hours) {
+  String quotesTimeHrsAgo(int hours) {
     return '$hours மணிநேரங்களுக்கு முன்';
   }
 
   @override
-  String bidsTimeDaysAgo(int days) {
+  String quotesTimeDaysAgo(int days) {
     return '$days நாட்களுக்கு முன்';
   }
 
   @override
-  String bidsLeft(int left, int total) {
+  String quotesLeft(int left, int total) {
     return '$left/$total மீதமுள்ளது';
   }
 
   @override
-  String get jobLabel => 'பணி';
+  String get gigLabel => 'பணி';
 
   @override
-  String bidCountLabel(int count) {
+  String quoteCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -1519,7 +1520,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get alertsFilterAll => 'அனைத்தும்';
 
   @override
-  String get alertsFilterBids => 'ஏலங்கள்';
+  String get alertsFilterQuotes => 'ஏலங்கள்';
 
   @override
   String get alertsFilterLikes => 'விருப்பங்கள்';
@@ -1558,7 +1559,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get alertTitleAlert => 'எச்சரிக்கை';
 
   @override
-  String get alertTitleBidAlert => 'ஏல எச்சரிக்கை';
+  String get alertTitleQuoteAlert => 'ஏல எச்சரிக்கை';
 
   @override
   String get alertSubtitleNewFollowerNoActor =>
@@ -1578,21 +1579,21 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get alertBidBestMatch => 'சிறந்த பொருத்தம்';
+  String get alertQuoteBestMatch => 'சிறந்த பொருத்தம்';
 
   @override
-  String alertBidSubtitle(String actor) {
+  String alertQuoteSubtitle(String actor) {
     return '$actor ஏலம் கேட்டுள்ளார்.';
   }
 
   @override
-  String get alertBidAccepted => 'ஏற்கப்பட்டது';
+  String get alertQuoteAccepted => 'ஏற்கப்பட்டது';
 
   @override
-  String get alertBidDenied => 'மறுக்கப்பட்டது';
+  String get alertQuoteDenied => 'மறுக்கப்பட்டது';
 
   @override
-  String get alertBidCompleted => 'முடிந்தது';
+  String get alertQuoteCompleted => 'முடிந்தது';
 
   @override
   String get alertActionAccept => 'ஏற்க';
@@ -1639,7 +1640,7 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get searchJobsPeopleOrServices =>
+  String get searchGigsPeopleOrServices =>
       'வேலைகள், நபர்கள் அல்லது சேவைகளைத் தேடுங்கள்...';
 
   @override
@@ -1659,7 +1660,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'Turn on notifications to stay on top of messages, bids, and activity that matters to you.';
+      'Turn on notifications to stay on top of messages, quotes, and activity that matters to you.';
 
   @override
   String get permissionNotificationPrimerFooter =>
@@ -1746,8 +1747,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get createPostNormalOptionSubtitle => 'Share a regular video';
 
   @override
-  String get createPostJobOptionTitle => 'Job Post';
+  String get createPostGigOptionTitle => 'Gig Post';
 
   @override
-  String get createPostJobOptionSubtitle => 'Share the job video';
+  String get createPostGigOptionSubtitle => 'Share the gig video';
 }

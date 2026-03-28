@@ -24,8 +24,8 @@ import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../providers/followers_following_provider.dart';
-import '../widgets/profile_jobs_done_grid.dart';
-import '../widgets/profile_jobs_posted_grid.dart';
+import '../widgets/profile_gigs_done_grid.dart';
+import '../widgets/profile_gigs_posted_grid.dart';
 import '../widgets/profile_saved_grid.dart';
 import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
@@ -371,10 +371,10 @@ class _OwnProfileContent extends StatelessWidget {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () =>
-                          context.push(AppRoutes.jobHistory, extra: 'profile'),
+                          context.push(AppRoutes.gigHistory, extra: 'profile'),
                       child: _ProfileStat(
                         value: '0',
-                        label: context.l10n.profileJobsDone,
+                        label: context.l10n.profileGigsDone,
                         showStar: false,
                       ),
                     ),
@@ -507,8 +507,8 @@ class _OwnProfileContent extends StatelessWidget {
                         tabAlignment: TabAlignment.center,
                         tabs: [
                           Tab(text: context.l10n.profileTabVideos),
-                          Tab(text: context.l10n.profileTabJobsPosted),
-                          Tab(text: context.l10n.profileTabJobsDone),
+                          Tab(text: context.l10n.profileTabGigsPosted),
+                          Tab(text: context.l10n.profileTabGigsDone),
                           Tab(text: context.l10n.profileTabSaved),
                         ],
                       ),
@@ -519,11 +519,11 @@ class _OwnProfileContent extends StatelessWidget {
               body: TabBarView(
                 children: [
                   ProfileVideosGrid(userId: user.id, username: user.username),
-                  ProfileJobsPostedGrid(
+                  ProfileGigsPostedGrid(
                     creatorId: user.id,
                     username: user.username,
                   ),
-                  ProfileJobsDoneGrid(userId: user.id, username: user.username),
+                  ProfileGigsDoneGrid(userId: user.id, username: user.username),
                   const ProfileSavedGrid(),
                 ],
               ),
@@ -715,10 +715,10 @@ class _ViewerProfileContent extends StatelessWidget {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () =>
-                          context.push(AppRoutes.jobHistory, extra: 'profile'),
+                          context.push(AppRoutes.gigHistory, extra: 'profile'),
                       child: _ProfileStat(
-                        value: profile.jobsDone,
-                        label: context.l10n.profileJobsDone,
+                        value: profile.gigsDone,
+                        label: context.l10n.profileGigsDone,
                         showStar: false,
                       ),
                     ),
@@ -892,8 +892,8 @@ class _ViewerProfileContent extends StatelessWidget {
                         tabAlignment: TabAlignment.center,
                         tabs: [
                           Tab(text: context.l10n.profileTabVideos),
-                          Tab(text: context.l10n.profileTabJobsPosted),
-                          Tab(text: context.l10n.profileTabJobsDone),
+                          Tab(text: context.l10n.profileTabGigsPosted),
+                          Tab(text: context.l10n.profileTabGigsDone),
                         ],
                       ),
                     ),
@@ -906,11 +906,11 @@ class _ViewerProfileContent extends StatelessWidget {
                     userId: profile.userId,
                     username: profile.displayName,
                   ),
-                  ProfileJobsPostedGrid(
+                  ProfileGigsPostedGrid(
                     creatorId: profile.userId,
                     username: profile.displayName,
                   ),
-                  ProfileJobsDoneGrid(
+                  ProfileGigsDoneGrid(
                     userId: profile.userId,
                     username: profile.displayName,
                   ),
@@ -1099,8 +1099,8 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       rating: 4,
       text:
           '“Arrived on time and fixed the issue quickly. Very professional. They diagnosed the issue with my ceiling fan within minutes and had it spinning silently again in no time. Highly recommended!”',
-      jobTitle: 'Switchboard Repair',
-      jobDescription:
+      gigTitle: 'Switchboard Repair',
+      gigDescription:
           'My sink is broken and causing leak due\nto which whole floor is getting wet.',
     ),
     _Review(
@@ -1109,8 +1109,8 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       rating: 5,
       text:
           '“Great experience! Explained the problem well and shared useful tips. Fixed things quickly and left everything neat and clean after completing the work.”',
-      jobTitle: 'Kitchen Sink Fix',
-      jobDescription:
+      gigTitle: 'Kitchen Sink Fix',
+      gigDescription:
           'Need urgent sink leak repair and drain\ncleaning in kitchen area.',
     ),
     _Review(
@@ -1119,8 +1119,8 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
       rating: 4,
       text:
           '“Smooth installation and clean setup. Happy with the overall service. Clear communication and punctual arrival.”',
-      jobTitle: 'Ceiling Fan Service',
-      jobDescription:
+      gigTitle: 'Ceiling Fan Service',
+      gigDescription:
           'Fan making noise and rotating slowly.\nNeed inspection and repair.',
     ),
   ];
@@ -1481,7 +1481,7 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          review.jobTitle,
+                          review.gigTitle,
                           style: const TextStyle(
                             color: Color(0xFF1D1B20),
                             fontSize: 16,
@@ -1494,7 +1494,7 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          review.jobDescription,
+                          review.gigDescription,
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
@@ -1524,16 +1524,16 @@ class _Review {
   final String date;
   final int rating;
   final String text;
-  final String jobTitle;
-  final String jobDescription;
+  final String gigTitle;
+  final String gigDescription;
 
   const _Review({
     required this.name,
     required this.date,
     required this.rating,
     required this.text,
-    required this.jobTitle,
-    required this.jobDescription,
+    required this.gigTitle,
+    required this.gigDescription,
   });
 }
 

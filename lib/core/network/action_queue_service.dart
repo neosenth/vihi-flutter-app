@@ -20,13 +20,13 @@ class ActionQueueService {
   final Connectivity _connectivity;
 
   Future<void> queueAction({
-    required String videoId,
+    required String subjectId,
     required String actionType,
     Map<String, dynamic>? payload,
   }) async {
     await _offlineActionsDao.insertAction(
       OfflineActionsCompanion.insert(
-        videoId: videoId,
+        subjectId: subjectId,
         actionType: actionType,
         payload: Value(payload != null ? jsonEncode(payload) : null),
       ),

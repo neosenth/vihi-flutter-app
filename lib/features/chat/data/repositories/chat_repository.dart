@@ -122,21 +122,21 @@ class ChatRepository {
     }
   }
 
-  /// List deduplicated platform shared videos in a conversation.
-  Future<ChatResult<ListConversationSharedVideosResponse>>
-  listConversationSharedVideos({
+  /// List deduplicated shared content items in a conversation.
+  Future<ChatResult<ListConversationSharedContentsResponse>>
+  listConversationSharedContents({
     required String conversationId,
     int page = 1,
     int pageSize = 20,
-    String? pivotVideoId,
+    String? pivotContentId,
   }) async {
     try {
-      final req = ListConversationSharedVideosRequest(
+      final req = ListConversationSharedContentsRequest(
         conversationId: conversationId,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
-        pivotVideoId: pivotVideoId ?? '',
+        pivotContentId: pivotContentId ?? '',
       );
-      final response = await _client.listConversationSharedVideos(req);
+      final response = await _client.listConversationSharedContents(req);
       return ChatResult.success(response);
     } on ConnectException catch (e) {
       return ChatResult.failure(e.message);
@@ -147,14 +147,14 @@ class ChatRepository {
 
   static const int maxMessageContentLength = 4000;
 
-  /// Send a message. For video share use [messageType] MESSAGE_TYPE_VIDEO_SHARE and [videoShareId].
+  /// Send a message. For shared content use [messageType] MESSAGE_TYPE_CONTENT_SHARE and [contentShareId].
   Future<ChatResult<SendMessageResponse>> sendMessage({
     required String conversationId,
     required String content,
     MessageType messageType = MessageType.MESSAGE_TYPE_TEXT,
     String? mediaUrl,
     String? mediaThumbnailUrl,
-    String? videoShareId,
+    String? contentShareId,
     Map<String, String>? mediaMetadata,
   }) async {
     try {
@@ -168,7 +168,7 @@ class ChatRepository {
         mediaUrl: mediaUrl ?? '',
         mediaThumbnailUrl: mediaThumbnailUrl ?? '',
         mediaMetadata: mediaMetadata ?? const {},
-        videoShareId: videoShareId ?? '',
+        contentShareId: contentShareId ?? '',
       );
       final response = await _client.sendMessage(req);
       return ChatResult.success(response);

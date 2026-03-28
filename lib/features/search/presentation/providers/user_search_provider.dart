@@ -15,7 +15,7 @@ import '../../data/repositories/search_repository.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
-import '../../domain/entities/video_search_result.dart';
+import '../../domain/entities/content_search_result.dart';
 
 /// State for the discover screen (mixed user, video, hashtag results).
 class UserSearchState {
@@ -411,6 +411,7 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       return {
         'type': 'video',
         'id': item.video.id,
+        'heroMediaAssetId': item.video.heroMediaAssetId,
         'userId': item.video.userId,
         'caption': item.video.caption,
         'thumbnailUrl': item.video.thumbnailUrl,
@@ -445,8 +446,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
         );
       case 'video':
         return DiscoverResultVideo(
-          VideoSearchResult(
+          ContentSearchResult(
             id: json['id'] as String? ?? '',
+            heroMediaAssetId: json['heroMediaAssetId'] as String? ?? '',
             userId: json['userId'] as String? ?? '',
             caption: json['caption'] as String? ?? '',
             thumbnailUrl: json['thumbnailUrl'] as String?,

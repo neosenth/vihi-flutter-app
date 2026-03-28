@@ -56,7 +56,7 @@ final transportProvider = Provider<Transport>((ref) {
   final storage = ref.watch(authStorageProvider);
   final tokenRefreshService = ref.watch(tokenRefreshServiceProvider);
 
-  // Create HTTP/2 client (required for bidi streaming e.g. MessageStream)
+  // Create HTTP/2 client (required for bidirectional streaming e.g. MessageStream)
   final httpClient = createHttpClient();
 
   // Create interceptors (order: retry wraps auth wraps cookie wraps logging)

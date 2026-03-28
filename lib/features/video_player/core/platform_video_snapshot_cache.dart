@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../../core/db/app_database.dart';
-import '../../feed/domain/feed_video.dart';
-import 'feed_video_snapshot_codec.dart';
+import '../../feed/domain/feed_content.dart';
+import 'feed_content_snapshot_codec.dart';
 
 /// Snapshot cache for platform-video surfaces outside main feed:
 /// - profile creator-video list snapshots
@@ -47,7 +47,7 @@ class PlatformVideoSnapshotCache {
     return '$_namespace|viewer:${Uri.encodeComponent(normalizedViewerId)}';
   }
 
-  Future<List<feedv1.FeedVideo>> getProfileVideos({
+  Future<List<feedv1.FeedItem>> getProfileVideos({
     required String viewerId,
     required String userId,
   }) async {
@@ -62,13 +62,16 @@ class PlatformVideoSnapshotCache {
     );
     if (payload == null) return const [];
     final encoded = payload['videos'] as List<dynamic>? ?? const [];
-    final out = <feedv1.FeedVideo>[];
+    final out = <feedv1.FeedItem>[];
     for (final item in encoded.take(_maxProfileDecodedVideos)) {
       if (item is! String || item.isEmpty) continue;
       try {
         final bytes = base64Decode(item);
-        final decoded = feedv1.FeedVideo.fromBuffer(bytes);
-        if (!decoded.hasVideoId() || decoded.videoId.isEmpty) continue;
+        final decoded = feedv1.FeedItem.fromBuffer(bytes);
+        if (!decoded.hasHeroMediaAssetId() ||
+            decoded.heroMediaAssetId.isEmpty) {
+          continue;
+        }
         out.add(decoded);
       } catch (_) {
         // Ignore malformed entry, keep best-effort behavior.
@@ -90,7 +93,7 @@ class PlatformVideoSnapshotCache {
   Future<void> putProfileVideos({
     required String viewerId,
     required String userId,
-    required List<feedv1.FeedVideo> videos,
+    required List<feedv1.FeedItem> videos,
   }) async {
     final normalizedViewerId = viewerId.trim();
     if (normalizedViewerId.isEmpty || userId.isEmpty) return;
@@ -102,46 +105,48 @@ class PlatformVideoSnapshotCache {
     );
   }
 
-  Future<FeedVideo?> getSharedVideo({
+  Future<FeedContent?> getSharedVideo({
     required String viewerId,
-    required String videoId,
+    required String contentId,
   }) async {
     final normalizedViewerId = viewerId.trim();
-    if (normalizedViewerId.isEmpty || videoId.isEmpty) return null;
+    if (normalizedViewerId.isEmpty || contentId.isEmpty) return null;
     final payload = await _readPayload(
       viewerId: normalizedViewerId,
-      key: '$_sharedPrefix$videoId',
+      key: '$_sharedPrefix$contentId',
       onMiss: () => _sharedMissCount++,
       onStale: () => _sharedStaleCount++,
-      debugLabel: 'shared:$videoId',
+      debugLabel: 'shared:$contentId',
     );
     if (payload == null) return null;
     final rawJson = payload['video'];
     final json = rawJson is Map ? rawJson.cast<String, dynamic>() : null;
     if (json == null) return null;
-    final video = decodeFeedVideoSnapshot(json);
+    final video = decodeFeedContentSnapshot(json);
     if (video.id.isEmpty) {
       _sharedMissCount++;
       return null;
     }
     _sharedHitCount++;
     if (kDebugMode) {
-      debugPrint('[PlatformVideoSnapshotCache] shared hit videoId=$videoId');
+      debugPrint(
+        '[PlatformVideoSnapshotCache] shared hit contentId=$contentId',
+      );
     }
     return video;
   }
 
   Future<void> putSharedVideo({
     required String viewerId,
-    required String videoId,
-    required FeedVideo video,
+    required String contentId,
+    required FeedContent video,
   }) async {
     final normalizedViewerId = viewerId.trim();
-    if (normalizedViewerId.isEmpty || videoId.isEmpty) return;
+    if (normalizedViewerId.isEmpty || contentId.isEmpty) return;
     await _writePayload(
       viewerId: normalizedViewerId,
-      key: '$_sharedPrefix$videoId',
-      payload: {'video': encodeFeedVideoSnapshot(video)},
+      key: '$_sharedPrefix$contentId',
+      payload: {'video': encodeFeedContentSnapshot(video)},
     );
   }
 

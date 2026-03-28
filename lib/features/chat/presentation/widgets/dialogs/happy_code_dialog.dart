@@ -132,7 +132,7 @@ class _HappyCodeDialogState extends State<HappyCodeDialog> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Happy code is required to complete the job.',
+            'Happy code is required to complete the gig.',
             style: TextStyle(fontSize: 12, color: AppColors.error),
           ),
           const SizedBox(height: 24),

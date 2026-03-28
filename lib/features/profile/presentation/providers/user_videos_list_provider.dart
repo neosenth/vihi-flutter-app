@@ -8,14 +8,15 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
+import 'feed_content_identity.dart';
 
 /// Page size for paginated user videos (grid + player load-more).
 const int kUserVideosPageSize = 10;
 
 /// State for paginated user videos list (profile Videos tab + full-screen player).
-/// Uses [feedv1.FeedVideo] from GetCreatorFeed (engagement + owner visibility/status when viewer == creator).
+/// Uses [feedv1.FeedItem] from GetCreatorFeed (engagement + owner visibility/status when viewer == creator).
 class UserVideosListState {
-  final List<feedv1.FeedVideo> videos;
+  final List<feedv1.FeedItem> videos;
   final int page;
   final bool hasMore;
   final bool isLoading;
@@ -32,7 +33,7 @@ class UserVideosListState {
   });
 
   UserVideosListState copyWith({
-    List<feedv1.FeedVideo>? videos,
+    List<feedv1.FeedItem>? videos,
     int? page,
     bool? hasMore,
     bool? isLoading,
@@ -114,17 +115,12 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
         });
     if (!_bootstrapped) {
       _bootstrapped = true;
-      unawaited(
-        _bootstrap(generation: _generation, viewerId: currentViewerId),
-      );
+      unawaited(_bootstrap(generation: _generation, viewerId: currentViewerId));
     }
     return const UserVideosListState(isLoading: true);
   }
 
-  bool _isSessionCurrent({
-    required int generation,
-    required String viewerId,
-  }) {
+  bool _isSessionCurrent({required int generation, required String viewerId}) {
     if (!_canUseRef) return false;
     if (generation != _generation) return false;
     if (viewerId.isEmpty) return false;
@@ -185,7 +181,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     }
 
     if (result.isSuccess && result.data != null) {
-      final list = result.data!.videos;
+      final list = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
       state = UserVideosListState(
@@ -254,7 +250,7 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     }
 
     if (result.isSuccess && result.data != null) {
-      final newVideos = result.data!.videos;
+      final newVideos = result.data!.items;
       final pagination = result.data!.pagination;
       final hasNext = pagination.hasNext;
       final merged = _appendWithDedupe(state.videos, newVideos);
@@ -281,19 +277,21 @@ class UserVideosListNotifier extends Notifier<UserVideosListState> {
     }
   }
 
-  static List<feedv1.FeedVideo> _appendWithDedupe(
-    List<feedv1.FeedVideo> existing,
-    List<feedv1.FeedVideo> incoming,
+  static List<feedv1.FeedItem> _appendWithDedupe(
+    List<feedv1.FeedItem> existing,
+    List<feedv1.FeedItem> incoming,
   ) {
     if (existing.isEmpty) return incoming;
     final seen = <String>{};
-    final out = <feedv1.FeedVideo>[];
+    final out = <feedv1.FeedItem>[];
     for (final v in existing) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     for (final v in incoming) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     return out;

@@ -1,17 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:vihi_api/video/v1/video.pb.dart' as videov1;
+import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 
 import 'post_metadata.dart';
 
 enum PostFlowKind {
   normal,
-  job;
+  gig;
 
-  bool get isJob => this == PostFlowKind.job;
+  bool get isGig => this == PostFlowKind.gig;
 
-  static PostFlowKind fromIsJob(bool isJob) {
-    return isJob ? PostFlowKind.job : PostFlowKind.normal;
+  static PostFlowKind fromIsGig(bool isGig) {
+    return isGig ? PostFlowKind.gig : PostFlowKind.normal;
   }
 }
 
@@ -33,7 +33,7 @@ class AddPostRouteArgs {
   final String? title;
   final List<String> initialSelectedIds;
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -43,7 +43,7 @@ class PostEditorRouteArgs {
   final AssetEntity asset;
   final PostFlowKind flowKind;
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -58,7 +58,7 @@ class PostThumbnailRouteArgs {
   final PostFlowKind flowKind;
   final bool fromDescription;
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -71,7 +71,7 @@ class PostExportAndAnalysisRouteArgs {
   final AssetEntity asset;
   final PostFlowKind flowKind;
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 }
 
 @immutable
@@ -80,7 +80,7 @@ class PostDescriptionRouteArgs {
     required this.flowKind,
     required this.entryMode,
     this.asset,
-    this.video,
+    this.content,
     this.metadata,
   });
 
@@ -103,19 +103,24 @@ class PostDescriptionRouteArgs {
        );
 
   PostDescriptionRouteArgs.editExisting({
-    required videov1.Video video,
+    required contentv1.Content content,
     PostFlowKind? flowKind,
   }) : this._(
-         flowKind: flowKind ?? PostFlowKind.fromIsJob(video.isJob),
+         flowKind:
+             flowKind ??
+             PostFlowKind.fromIsGig(
+               content.contentType ==
+                   contentv1.ContentType.CONTENT_TYPE_GIG_POST,
+             ),
          entryMode: CreatePostEntryMode.editExisting,
-         video: video,
+         content: content,
        );
 
   final PostFlowKind flowKind;
   final CreatePostEntryMode entryMode;
   final AssetEntity? asset;
-  final videov1.Video? video;
+  final contentv1.Content? content;
   final VideoEditMetadata? metadata;
 
-  bool get isTask => flowKind.isJob;
+  bool get isTask => flowKind.isGig;
 }

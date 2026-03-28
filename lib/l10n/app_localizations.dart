@@ -484,17 +484,17 @@ abstract class AppLocalizations {
   /// **'Following'**
   String get feedFollowing;
 
-  /// No description provided for @feedJobs.
+  /// No description provided for @feedGigs.
   ///
   /// In en, this message translates to:
-  /// **'Jobs'**
-  String get feedJobs;
+  /// **'Gigs'**
+  String get feedGigs;
 
-  /// No description provided for @bid.
+  /// No description provided for @quote.
   ///
   /// In en, this message translates to:
-  /// **'Bid'**
-  String get bid;
+  /// **'Quote'**
+  String get quote;
 
   /// No description provided for @errorGeneric.
   ///
@@ -604,17 +604,17 @@ abstract class AppLocalizations {
   /// **'Phone no.'**
   String get phoneNo;
 
-  /// No description provided for @jobHistory.
+  /// No description provided for @gigHistory.
   ///
   /// In en, this message translates to:
-  /// **'Job History'**
-  String get jobHistory;
+  /// **'Gig History'**
+  String get gigHistory;
 
-  /// No description provided for @bidHistory.
+  /// No description provided for @quoteHistory.
   ///
   /// In en, this message translates to:
-  /// **'Bid History'**
-  String get bidHistory;
+  /// **'Quote History'**
+  String get quoteHistory;
 
   /// No description provided for @profilePosts.
   ///
@@ -634,11 +634,11 @@ abstract class AppLocalizations {
   /// **'Ratings'**
   String get profileRatings;
 
-  /// No description provided for @profileJobsDone.
+  /// No description provided for @profileGigsDone.
   ///
   /// In en, this message translates to:
-  /// **'Jobs Done'**
-  String get profileJobsDone;
+  /// **'Gigs Done'**
+  String get profileGigsDone;
 
   /// No description provided for @postUploadedSuccess.
   ///
@@ -958,11 +958,11 @@ abstract class AppLocalizations {
   /// **'New Post'**
   String get newPost;
 
-  /// No description provided for @createJobPost.
+  /// No description provided for @createGigPost.
   ///
   /// In en, this message translates to:
-  /// **'Create Job Post'**
-  String get createJobPost;
+  /// **'Create Gig Post'**
+  String get createGigPost;
 
   /// No description provided for @selectMedia.
   ///
@@ -1276,17 +1276,17 @@ abstract class AppLocalizations {
   /// **'Videos'**
   String get profileTabVideos;
 
-  /// No description provided for @profileTabJobsPosted.
+  /// No description provided for @profileTabGigsPosted.
   ///
   /// In en, this message translates to:
-  /// **'Jobs Posted'**
-  String get profileTabJobsPosted;
+  /// **'Gigs Posted'**
+  String get profileTabGigsPosted;
 
-  /// No description provided for @profileTabJobsDone.
+  /// No description provided for @profileTabGigsDone.
   ///
   /// In en, this message translates to:
-  /// **'Jobs Done'**
-  String get profileTabJobsDone;
+  /// **'Gigs Done'**
+  String get profileTabGigsDone;
 
   /// No description provided for @profileTabSaved.
   ///
@@ -1738,119 +1738,119 @@ abstract class AppLocalizations {
   /// **'Link copied to clipboard'**
   String get linkCopied;
 
-  /// No description provided for @jobRibbonView.
+  /// No description provided for @gigRibbonView.
   ///
   /// In en, this message translates to:
   /// **'View'**
-  String get jobRibbonView;
+  String get gigRibbonView;
 
-  /// No description provided for @jobDetailsUrgent.
+  /// No description provided for @gigDetailsUrgent.
   ///
   /// In en, this message translates to:
   /// **'Urgent'**
-  String get jobDetailsUrgent;
+  String get gigDetailsUrgent;
 
-  /// No description provided for @jobDetailsJobCompleted.
+  /// No description provided for @gigDetailsGigCompleted.
   ///
   /// In en, this message translates to:
-  /// **'Job Completed'**
-  String get jobDetailsJobCompleted;
+  /// **'Gig Completed'**
+  String get gigDetailsGigCompleted;
 
-  /// No description provided for @jobDetailsJobInProgress.
+  /// No description provided for @gigDetailsGigInProgress.
   ///
   /// In en, this message translates to:
-  /// **'Job In Progress'**
-  String get jobDetailsJobInProgress;
+  /// **'Gig In Progress'**
+  String get gigDetailsGigInProgress;
 
-  /// No description provided for @jobDetailsEngineerArriving.
+  /// No description provided for @gigDetailsEngineerArriving.
   ///
   /// In en, this message translates to:
   /// **'Engineer Arriving'**
-  String get jobDetailsEngineerArriving;
+  String get gigDetailsEngineerArriving;
 
-  /// No description provided for @jobDetailsJobStartPending.
+  /// No description provided for @gigDetailsGigStartPending.
   ///
   /// In en, this message translates to:
-  /// **'Job Start Pending'**
-  String get jobDetailsJobStartPending;
+  /// **'Gig Start Pending'**
+  String get gigDetailsGigStartPending;
 
-  /// No description provided for @jobDetailsCancelJob.
+  /// No description provided for @gigDetailsCancelGig.
   ///
   /// In en, this message translates to:
-  /// **'Cancel Job'**
-  String get jobDetailsCancelJob;
+  /// **'Cancel Gig'**
+  String get gigDetailsCancelGig;
 
-  /// No description provided for @jobDetailsReject.
+  /// No description provided for @gigDetailsReject.
   ///
   /// In en, this message translates to:
   /// **'Reject'**
-  String get jobDetailsReject;
+  String get gigDetailsReject;
 
-  /// No description provided for @jobDetailsStart.
+  /// No description provided for @gigDetailsStart.
   ///
   /// In en, this message translates to:
   /// **'Start'**
-  String get jobDetailsStart;
+  String get gigDetailsStart;
 
-  /// No description provided for @jobDetailsHire.
+  /// No description provided for @gigDetailsHire.
   ///
   /// In en, this message translates to:
   /// **'Hire'**
-  String get jobDetailsHire;
+  String get gigDetailsHire;
 
-  /// No description provided for @jobDetailsMarkAsDone.
+  /// No description provided for @gigDetailsMarkAsDone.
   ///
   /// In en, this message translates to:
   /// **'Mark as Done'**
-  String get jobDetailsMarkAsDone;
+  String get gigDetailsMarkAsDone;
 
-  /// No description provided for @jobHistoryAll.
+  /// No description provided for @gigHistoryAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
-  String get jobHistoryAll;
+  String get gigHistoryAll;
 
-  /// No description provided for @jobHistoryThisMonth.
+  /// No description provided for @gigHistoryThisMonth.
   ///
   /// In en, this message translates to:
   /// **'This month'**
-  String get jobHistoryThisMonth;
+  String get gigHistoryThisMonth;
 
-  /// No description provided for @jobHistoryCompleted.
+  /// No description provided for @gigHistoryCompleted.
   ///
   /// In en, this message translates to:
   /// **'Completed'**
-  String get jobHistoryCompleted;
+  String get gigHistoryCompleted;
 
-  /// No description provided for @jobHistoryEmpty.
+  /// No description provided for @gigHistoryEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No jobs yet.'**
-  String get jobHistoryEmpty;
+  /// **'No gigs yet.'**
+  String get gigHistoryEmpty;
 
-  /// No description provided for @bidHistoryAll.
+  /// No description provided for @quoteHistoryAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
-  String get bidHistoryAll;
+  String get quoteHistoryAll;
 
-  /// No description provided for @bidHistoryHired.
+  /// No description provided for @quoteHistoryHired.
   ///
   /// In en, this message translates to:
   /// **'Hired'**
-  String get bidHistoryHired;
+  String get quoteHistoryHired;
 
-  /// No description provided for @bidHistoryPending.
+  /// No description provided for @quoteHistoryPending.
   ///
   /// In en, this message translates to:
   /// **'Pending'**
-  String get bidHistoryPending;
+  String get quoteHistoryPending;
 
-  /// No description provided for @bidHistoryRejected.
+  /// No description provided for @quoteHistoryRejected.
   ///
   /// In en, this message translates to:
   /// **'Rejected'**
-  String get bidHistoryRejected;
+  String get quoteHistoryRejected;
 
   /// No description provided for @notificationsTitle.
   ///
@@ -1888,17 +1888,17 @@ abstract class AppLocalizations {
   /// **'Social'**
   String get notificationsSocialSection;
 
-  /// No description provided for @notificationsNewJobPostings.
+  /// No description provided for @notificationsNewGigPostings.
   ///
   /// In en, this message translates to:
-  /// **'New Job Postings'**
-  String get notificationsNewJobPostings;
+  /// **'New Gig Postings'**
+  String get notificationsNewGigPostings;
 
-  /// No description provided for @notificationsBidStatusUpdates.
+  /// No description provided for @notificationsQuoteStatusUpdates.
   ///
   /// In en, this message translates to:
-  /// **'Bid Status Updates'**
-  String get notificationsBidStatusUpdates;
+  /// **'Quote Status Updates'**
+  String get notificationsQuoteStatusUpdates;
 
   /// No description provided for @notificationsLikes.
   ///
@@ -2023,13 +2023,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportFaqQ1.
   ///
   /// In en, this message translates to:
-  /// **'How to post a job?'**
+  /// **'How to post a gig?'**
   String get helpSupportFaqQ1;
 
   /// No description provided for @helpSupportFaqA1.
   ///
   /// In en, this message translates to:
-  /// **'Go to the Feed tab and tap the + button, or open the Jobs section and tap \"Post a job\". Fill in the details and publish.'**
+  /// **'Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.'**
   String get helpSupportFaqA1;
 
   /// No description provided for @helpSupportFaqQ2.
@@ -2065,7 +2065,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpSupportFaqA4.
   ///
   /// In en, this message translates to:
-  /// **'Yes. Open the job or bid details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.'**
+  /// **'Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.'**
   String get helpSupportFaqA4;
 
   /// No description provided for @reportProblemIssueTitleLabel.
@@ -2077,7 +2077,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportProblemIssueTitleHint.
   ///
   /// In en, this message translates to:
-  /// **'eg. Unable to upload job video'**
+  /// **'eg. Unable to upload gig video'**
   String get reportProblemIssueTitleHint;
 
   /// No description provided for @reportProblemDescriptionLabel.
@@ -2128,29 +2128,29 @@ abstract class AppLocalizations {
   /// **'Customer reviews'**
   String get customerReviews;
 
-  /// No description provided for @jobDetailsAccept.
+  /// No description provided for @gigDetailsAccept.
   ///
   /// In en, this message translates to:
   /// **'Accept'**
-  String get jobDetailsAccept;
+  String get gigDetailsAccept;
 
-  /// No description provided for @jobBidUnavailable.
+  /// No description provided for @gigQuoteUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'BID (Unavailable)'**
-  String get jobBidUnavailable;
+  /// **'QUOTE (Unavailable)'**
+  String get gigQuoteUnavailable;
 
-  /// No description provided for @jobViewBid.
+  /// No description provided for @gigViewQuote.
   ///
   /// In en, this message translates to:
-  /// **'VIEW BID'**
-  String get jobViewBid;
+  /// **'VIEW QUOTE'**
+  String get gigViewQuote;
 
-  /// No description provided for @jobBidAction.
+  /// No description provided for @gigQuoteAction.
   ///
   /// In en, this message translates to:
-  /// **'BID'**
-  String get jobBidAction;
+  /// **'QUOTE'**
+  String get gigQuoteAction;
 
   /// No description provided for @selectedDate.
   ///
@@ -2158,209 +2158,209 @@ abstract class AppLocalizations {
   /// **'Selected Date'**
   String get selectedDate;
 
-  /// No description provided for @myBidsTitle.
+  /// No description provided for @myQuotesTitle.
   ///
   /// In en, this message translates to:
-  /// **'My Bids'**
-  String get myBidsTitle;
+  /// **'My Quotes'**
+  String get myQuotesTitle;
 
-  /// No description provided for @bidsFilterAll.
+  /// No description provided for @quotesFilterAll.
   ///
   /// In en, this message translates to:
   /// **'All'**
-  String get bidsFilterAll;
+  String get quotesFilterAll;
 
-  /// No description provided for @bidsFilterHired.
+  /// No description provided for @quotesFilterHired.
   ///
   /// In en, this message translates to:
   /// **'Hired'**
-  String get bidsFilterHired;
+  String get quotesFilterHired;
 
-  /// No description provided for @bidsFilterPending.
+  /// No description provided for @quotesFilterPending.
   ///
   /// In en, this message translates to:
   /// **'Pending'**
-  String get bidsFilterPending;
+  String get quotesFilterPending;
 
-  /// No description provided for @bidsFilterRejected.
+  /// No description provided for @quotesFilterRejected.
   ///
   /// In en, this message translates to:
   /// **'Rejected'**
-  String get bidsFilterRejected;
+  String get quotesFilterRejected;
 
-  /// No description provided for @bidsNoBids.
+  /// No description provided for @quotesNoQuotes.
   ///
   /// In en, this message translates to:
-  /// **'No bids yet.'**
-  String get bidsNoBids;
+  /// **'No quotes yet.'**
+  String get quotesNoQuotes;
 
-  /// No description provided for @bidsCancelConfirmTitle.
+  /// No description provided for @quotesCancelConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Cancel this Bid?'**
-  String get bidsCancelConfirmTitle;
+  /// **'Cancel this Quote?'**
+  String get quotesCancelConfirmTitle;
 
-  /// No description provided for @bidsCancelConfirmMessage.
+  /// No description provided for @quotesCancelConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to cancel this bid? This action cannot be undone.'**
-  String get bidsCancelConfirmMessage;
+  /// **'Are you sure you want to cancel this quote? This action cannot be undone.'**
+  String get quotesCancelConfirmMessage;
 
-  /// No description provided for @bidsKeepBid.
+  /// No description provided for @quotesKeepQuote.
   ///
   /// In en, this message translates to:
-  /// **'Keep Bid'**
-  String get bidsKeepBid;
+  /// **'Keep Quote'**
+  String get quotesKeepQuote;
 
-  /// No description provided for @bidsConfirmCancel.
+  /// No description provided for @quotesConfirmCancel.
   ///
   /// In en, this message translates to:
   /// **'Confirm Cancel'**
-  String get bidsConfirmCancel;
+  String get quotesConfirmCancel;
 
-  /// No description provided for @bidsCancelSuccess.
+  /// No description provided for @quotesCancelSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Bid cancelled successfully'**
-  String get bidsCancelSuccess;
+  /// **'Quote cancelled successfully'**
+  String get quotesCancelSuccess;
 
-  /// No description provided for @bidsCancelError.
+  /// No description provided for @quotesCancelError.
   ///
   /// In en, this message translates to:
-  /// **'Failed to cancel bid'**
-  String get bidsCancelError;
+  /// **'Failed to cancel quote'**
+  String get quotesCancelError;
 
-  /// No description provided for @bidsViewDetails.
+  /// No description provided for @quotesViewDetails.
   ///
   /// In en, this message translates to:
   /// **'View Details'**
-  String get bidsViewDetails;
+  String get quotesViewDetails;
 
-  /// No description provided for @bidsCancelling.
+  /// No description provided for @quotesCancelling.
   ///
   /// In en, this message translates to:
   /// **'Cancelling...'**
-  String get bidsCancelling;
+  String get quotesCancelling;
 
-  /// No description provided for @bidsCancelBid.
+  /// No description provided for @quotesCancelQuote.
   ///
   /// In en, this message translates to:
-  /// **'Cancel Bid'**
-  String get bidsCancelBid;
+  /// **'Cancel Quote'**
+  String get quotesCancelQuote;
 
-  /// No description provided for @bidsStatusPending.
+  /// No description provided for @quotesStatusPending.
   ///
   /// In en, this message translates to:
   /// **'PENDING'**
-  String get bidsStatusPending;
+  String get quotesStatusPending;
 
-  /// No description provided for @bidsStatusAccepted.
+  /// No description provided for @quotesStatusAccepted.
   ///
   /// In en, this message translates to:
   /// **'ACCEPTED'**
-  String get bidsStatusAccepted;
+  String get quotesStatusAccepted;
 
-  /// No description provided for @bidsStatusRejected.
+  /// No description provided for @quotesStatusRejected.
   ///
   /// In en, this message translates to:
   /// **'REJECTED'**
-  String get bidsStatusRejected;
+  String get quotesStatusRejected;
 
-  /// No description provided for @bidsStatusWithdrawn.
+  /// No description provided for @quotesStatusWithdrawn.
   ///
   /// In en, this message translates to:
   /// **'WITHDRAWN'**
-  String get bidsStatusWithdrawn;
+  String get quotesStatusWithdrawn;
 
-  /// No description provided for @bidsStatusHired.
+  /// No description provided for @quotesStatusHired.
   ///
   /// In en, this message translates to:
   /// **'HIRED'**
-  String get bidsStatusHired;
+  String get quotesStatusHired;
 
-  /// No description provided for @bidsStatusUnknown.
+  /// No description provided for @quotesStatusUnknown.
   ///
   /// In en, this message translates to:
   /// **'UNKNOWN'**
-  String get bidsStatusUnknown;
+  String get quotesStatusUnknown;
 
-  /// No description provided for @bidDetailsYourAmount.
+  /// No description provided for @quoteDetailsYourAmount.
   ///
   /// In en, this message translates to:
-  /// **'YOUR BID AMOUNT'**
-  String get bidDetailsYourAmount;
+  /// **'YOUR QUOTE AMOUNT'**
+  String get quoteDetailsYourAmount;
 
-  /// No description provided for @bidDetailsJobDescription.
+  /// No description provided for @quoteDetailsGigDescription.
   ///
   /// In en, this message translates to:
-  /// **'JOB DESCRIPTION'**
-  String get bidDetailsJobDescription;
+  /// **'GIG DESCRIPTION'**
+  String get quoteDetailsGigDescription;
 
-  /// No description provided for @bidDetailsSubmittedAt.
+  /// No description provided for @quoteDetailsSubmittedAt.
   ///
   /// In en, this message translates to:
   /// **'Submitted {time}'**
-  String bidDetailsSubmittedAt(String time);
+  String quoteDetailsSubmittedAt(String time);
 
-  /// No description provided for @bidDetailsEmployer.
+  /// No description provided for @quoteDetailsEmployer.
   ///
   /// In en, this message translates to:
   /// **'Employer'**
-  String get bidDetailsEmployer;
+  String get quoteDetailsEmployer;
 
-  /// No description provided for @bidDetailsRejectedMessage.
+  /// No description provided for @quoteDetailsRejectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'This bid was not selected. Explore other jobs and keep applying.'**
-  String get bidDetailsRejectedMessage;
+  /// **'This quote was not selected. Explore other gigs and keep applying.'**
+  String get quoteDetailsRejectedMessage;
 
-  /// No description provided for @bidDetailsChatWithClient.
+  /// No description provided for @quoteDetailsChatWithClient.
   ///
   /// In en, this message translates to:
   /// **'Chat with Client'**
-  String get bidDetailsChatWithClient;
+  String get quoteDetailsChatWithClient;
 
-  /// No description provided for @jobDetailTitle.
+  /// No description provided for @gigDetailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Job'**
-  String get jobDetailTitle;
+  /// **'Gig'**
+  String get gigDetailTitle;
 
-  /// No description provided for @bidsSectionTitle.
+  /// No description provided for @quotesSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bids'**
-  String get bidsSectionTitle;
+  /// **'Quotes'**
+  String get quotesSectionTitle;
 
-  /// No description provided for @couldNotLoadBids.
+  /// No description provided for @couldNotLoadQuotes.
   ///
   /// In en, this message translates to:
-  /// **'Could not load bids'**
-  String get couldNotLoadBids;
+  /// **'Could not load quotes'**
+  String get couldNotLoadQuotes;
 
-  /// No description provided for @bidAcceptedMessage.
+  /// No description provided for @quoteAcceptedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Bid accepted'**
-  String get bidAcceptedMessage;
+  /// **'Quote accepted'**
+  String get quoteAcceptedMessage;
 
-  /// No description provided for @bidRejectedMessage.
+  /// No description provided for @quoteRejectedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Bid rejected'**
-  String get bidRejectedMessage;
+  /// **'Quote rejected'**
+  String get quoteRejectedMessage;
 
-  /// No description provided for @failedToAcceptBid.
+  /// No description provided for @failedToAcceptQuote.
   ///
   /// In en, this message translates to:
-  /// **'Failed to accept bid'**
-  String get failedToAcceptBid;
+  /// **'Failed to accept quote'**
+  String get failedToAcceptQuote;
 
-  /// No description provided for @failedToRejectBid.
+  /// No description provided for @failedToRejectQuote.
   ///
   /// In en, this message translates to:
-  /// **'Failed to reject bid'**
-  String get failedToRejectBid;
+  /// **'Failed to reject quote'**
+  String get failedToRejectQuote;
 
   /// No description provided for @hiredSuccessMessage.
   ///
@@ -2374,11 +2374,11 @@ abstract class AppLocalizations {
   /// **'Failed to hire'**
   String get failedToHire;
 
-  /// No description provided for @bidderLabel.
+  /// No description provided for @quoterLabel.
   ///
   /// In en, this message translates to:
-  /// **'Bidder'**
-  String get bidderLabel;
+  /// **'Quoter'**
+  String get quoterLabel;
 
   /// No description provided for @chatAction.
   ///
@@ -2386,59 +2386,59 @@ abstract class AppLocalizations {
   /// **'Chat'**
   String get chatAction;
 
-  /// No description provided for @jobNotFound.
+  /// No description provided for @gigNotFound.
   ///
   /// In en, this message translates to:
-  /// **'Job not found'**
-  String get jobNotFound;
+  /// **'Gig not found'**
+  String get gigNotFound;
 
-  /// No description provided for @jobBidCount.
+  /// No description provided for @gigQuoteCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
-  String jobBidCount(int count);
+  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
+  String gigQuoteCount(int count);
 
-  /// No description provided for @jobPostedByYou.
+  /// No description provided for @gigPostedByYou.
   ///
   /// In en, this message translates to:
-  /// **'You posted this job. View bids from the job detail.'**
-  String get jobPostedByYou;
+  /// **'You posted this gig. View quotes from the gig detail.'**
+  String get gigPostedByYou;
 
-  /// No description provided for @jobBiddingClosed.
+  /// No description provided for @gigQuotedingClosed.
   ///
   /// In en, this message translates to:
-  /// **'Bidding is closed for this job.'**
-  String get jobBiddingClosed;
+  /// **'Quoteding is closed for this gig.'**
+  String get gigQuotedingClosed;
 
-  /// No description provided for @bidsLeftToday.
+  /// No description provided for @quotesLeftToday.
   ///
   /// In en, this message translates to:
-  /// **'Bids left today: {count}'**
-  String bidsLeftToday(int count);
+  /// **'Quotes left today: {count}'**
+  String quotesLeftToday(int count);
 
-  /// No description provided for @noBidsLeftToday.
+  /// No description provided for @noQuotesLeftToday.
   ///
   /// In en, this message translates to:
-  /// **'You have no bids left today. Try again tomorrow.'**
-  String get noBidsLeftToday;
+  /// **'You have no quotes left today. Try again tomorrow.'**
+  String get noQuotesLeftToday;
 
-  /// No description provided for @bidAmountLabel.
+  /// No description provided for @quoteAmountLabel.
   ///
   /// In en, this message translates to:
   /// **'Amount (INR)'**
-  String get bidAmountLabel;
+  String get quoteAmountLabel;
 
-  /// No description provided for @bidPitchLabel.
+  /// No description provided for @quotePitchLabel.
   ///
   /// In en, this message translates to:
   /// **'Pitch (optional)'**
-  String get bidPitchLabel;
+  String get quotePitchLabel;
 
-  /// No description provided for @submitBidAction.
+  /// No description provided for @submitQuoteAction.
   ///
   /// In en, this message translates to:
-  /// **'Submit bid'**
-  String get submitBidAction;
+  /// **'Submit quote'**
+  String get submitQuoteAction;
 
   /// No description provided for @enterValidAmount.
   ///
@@ -2452,77 +2452,77 @@ abstract class AppLocalizations {
   /// **'Pitch is too long'**
   String get pitchTooLong;
 
-  /// No description provided for @bidQueuedOffline.
+  /// No description provided for @quoteQueuedOffline.
   ///
   /// In en, this message translates to:
-  /// **'Bid will be placed when online'**
-  String get bidQueuedOffline;
+  /// **'Quote will be placed when online'**
+  String get quoteQueuedOffline;
 
-  /// No description provided for @bidPlacedSuccess.
+  /// No description provided for @quotePlacedSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Bid placed successfully'**
-  String get bidPlacedSuccess;
+  /// **'Quote placed successfully'**
+  String get quotePlacedSuccess;
 
-  /// No description provided for @bidSourceUnavailable.
+  /// No description provided for @quoteSourceUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Source video is unavailable. This job can no longer accept bids.'**
-  String get bidSourceUnavailable;
+  /// **'Source video is unavailable. This gig can no longer accept quotes.'**
+  String get quoteSourceUnavailable;
 
-  /// No description provided for @bidPlaceError.
+  /// No description provided for @quotePlaceError.
   ///
   /// In en, this message translates to:
-  /// **'Failed to place bid'**
-  String get bidPlaceError;
+  /// **'Failed to place quote'**
+  String get quotePlaceError;
 
-  /// No description provided for @bidsQuotaUnavailable.
+  /// No description provided for @quotesQuotaUnavailable.
   ///
   /// In en, this message translates to:
   /// **'Quota unavailable'**
-  String get bidsQuotaUnavailable;
+  String get quotesQuotaUnavailable;
 
-  /// No description provided for @bidsTimeJustNow.
+  /// No description provided for @quotesTimeJustNow.
   ///
   /// In en, this message translates to:
   /// **'Just now'**
-  String get bidsTimeJustNow;
+  String get quotesTimeJustNow;
 
-  /// No description provided for @bidsTimeMinsAgo.
+  /// No description provided for @quotesTimeMinsAgo.
   ///
   /// In en, this message translates to:
   /// **'{minutes} mins ago'**
-  String bidsTimeMinsAgo(int minutes);
+  String quotesTimeMinsAgo(int minutes);
 
-  /// No description provided for @bidsTimeHrsAgo.
+  /// No description provided for @quotesTimeHrsAgo.
   ///
   /// In en, this message translates to:
   /// **'{hours} hrs ago'**
-  String bidsTimeHrsAgo(int hours);
+  String quotesTimeHrsAgo(int hours);
 
-  /// No description provided for @bidsTimeDaysAgo.
+  /// No description provided for @quotesTimeDaysAgo.
   ///
   /// In en, this message translates to:
   /// **'{days} days ago'**
-  String bidsTimeDaysAgo(int days);
+  String quotesTimeDaysAgo(int days);
 
-  /// No description provided for @bidsLeft.
+  /// No description provided for @quotesLeft.
   ///
   /// In en, this message translates to:
   /// **'{left}/{total} Left'**
-  String bidsLeft(int left, int total);
+  String quotesLeft(int left, int total);
 
-  /// No description provided for @jobLabel.
+  /// No description provided for @gigLabel.
   ///
   /// In en, this message translates to:
-  /// **'Job'**
-  String get jobLabel;
+  /// **'Gig'**
+  String get gigLabel;
 
-  /// No description provided for @bidCountLabel.
+  /// No description provided for @quoteCountLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 bid} other{{count} bids}}'**
-  String bidCountLabel(int count);
+  /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
+  String quoteCountLabel(int count);
 
   /// No description provided for @moreLabel.
   ///
@@ -2854,11 +2854,11 @@ abstract class AppLocalizations {
   /// **'All'**
   String get alertsFilterAll;
 
-  /// No description provided for @alertsFilterBids.
+  /// No description provided for @alertsFilterQuotes.
   ///
   /// In en, this message translates to:
-  /// **'Bids'**
-  String get alertsFilterBids;
+  /// **'Quotes'**
+  String get alertsFilterQuotes;
 
   /// No description provided for @alertsFilterLikes.
   ///
@@ -2932,11 +2932,11 @@ abstract class AppLocalizations {
   /// **'Alert'**
   String get alertTitleAlert;
 
-  /// No description provided for @alertTitleBidAlert.
+  /// No description provided for @alertTitleQuoteAlert.
   ///
   /// In en, this message translates to:
-  /// **'Bid alert'**
-  String get alertTitleBidAlert;
+  /// **'Quote alert'**
+  String get alertTitleQuoteAlert;
 
   /// No description provided for @alertSubtitleNewFollowerNoActor.
   ///
@@ -2962,35 +2962,35 @@ abstract class AppLocalizations {
   /// **'{actor} sent an update.'**
   String alertSubtitleDefaultActor(String actor);
 
-  /// No description provided for @alertBidBestMatch.
+  /// No description provided for @alertQuoteBestMatch.
   ///
   /// In en, this message translates to:
   /// **'Best match'**
-  String get alertBidBestMatch;
+  String get alertQuoteBestMatch;
 
-  /// No description provided for @alertBidSubtitle.
+  /// No description provided for @alertQuoteSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{actor} has made a bid.'**
-  String alertBidSubtitle(String actor);
+  /// **'{actor} has made a quote.'**
+  String alertQuoteSubtitle(String actor);
 
-  /// No description provided for @alertBidAccepted.
+  /// No description provided for @alertQuoteAccepted.
   ///
   /// In en, this message translates to:
   /// **'Accepted'**
-  String get alertBidAccepted;
+  String get alertQuoteAccepted;
 
-  /// No description provided for @alertBidDenied.
+  /// No description provided for @alertQuoteDenied.
   ///
   /// In en, this message translates to:
   /// **'Denied'**
-  String get alertBidDenied;
+  String get alertQuoteDenied;
 
-  /// No description provided for @alertBidCompleted.
+  /// No description provided for @alertQuoteCompleted.
   ///
   /// In en, this message translates to:
   /// **'Completed'**
-  String get alertBidCompleted;
+  String get alertQuoteCompleted;
 
   /// No description provided for @alertActionAccept.
   ///
@@ -3076,11 +3076,11 @@ abstract class AppLocalizations {
   /// **'Last seen {time}'**
   String chatPeerLastSeen(String time);
 
-  /// No description provided for @searchJobsPeopleOrServices.
+  /// No description provided for @searchGigsPeopleOrServices.
   ///
   /// In en, this message translates to:
-  /// **'Search jobs, people, or services...'**
-  String get searchJobsPeopleOrServices;
+  /// **'Search gigs, people, or services...'**
+  String get searchGigsPeopleOrServices;
 
   /// No description provided for @tryAgain.
   ///
@@ -3115,7 +3115,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionNotificationPrimerMessage.
   ///
   /// In en, this message translates to:
-  /// **'Turn on notifications to stay on top of messages, bids, and activity that matters to you.'**
+  /// **'Turn on notifications to stay on top of messages, quotes, and activity that matters to you.'**
   String get permissionNotificationPrimerMessage;
 
   /// No description provided for @permissionNotificationPrimerFooter.
@@ -3256,17 +3256,17 @@ abstract class AppLocalizations {
   /// **'Share a regular video'**
   String get createPostNormalOptionSubtitle;
 
-  /// No description provided for @createPostJobOptionTitle.
+  /// No description provided for @createPostGigOptionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Job Post'**
-  String get createPostJobOptionTitle;
+  /// **'Gig Post'**
+  String get createPostGigOptionTitle;
 
-  /// No description provided for @createPostJobOptionSubtitle.
+  /// No description provided for @createPostGigOptionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Share the job video'**
-  String get createPostJobOptionSubtitle;
+  /// **'Share the gig video'**
+  String get createPostGigOptionSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -2,20 +2,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../data/repositories/profile_repository.dart';
+import 'feed_content_identity.dart';
 
-/// Page size for profile tab feeds (Jobs Posted, Jobs Done, Saved).
+/// Page size for profile tab feeds (Gigs Posted, Gigs Done, Saved).
 const int kProfileFeedPageSize = 10;
 
 /// Result of loading one page of a profile feed.
 class ProfileFeedPageResult {
   const ProfileFeedPageResult({required this.videos, required this.hasNext});
-  final List<feedv1.FeedVideo> videos;
+  final List<feedv1.FeedItem> videos;
   final bool hasNext;
 }
 
-/// State for a profile feed list (job posted, job done, or bookmark). Uses [feedv1.FeedVideo].
+/// State for a profile feed list (gig posted, gig done, or bookmark). Uses [feedv1.FeedItem].
 class ProfileFeedListState {
-  final List<feedv1.FeedVideo> videos;
+  final List<feedv1.FeedItem> videos;
   final int page;
   final bool hasMore;
   final bool isLoading;
@@ -32,7 +33,7 @@ class ProfileFeedListState {
   });
 
   ProfileFeedListState copyWith({
-    List<feedv1.FeedVideo>? videos,
+    List<feedv1.FeedItem>? videos,
     int? page,
     bool? hasMore,
     bool? isLoading,
@@ -63,11 +64,7 @@ abstract class ProfileFeedListNotifier extends Notifier<ProfileFeedListState> {
   ProfileRepository get _repo => ref.read(profileRepositoryProvider);
 
   /// Fetch one page; returns list of videos and hasNext.
-  Future<ProfileFeedPageResult> loadPage(
-    String userId,
-    int page,
-    int pageSize,
-  );
+  Future<ProfileFeedPageResult> loadPage(String userId, int page, int pageSize);
 
   @override
   ProfileFeedListState build() {
@@ -128,28 +125,30 @@ abstract class ProfileFeedListNotifier extends Notifier<ProfileFeedListState> {
     );
   }
 
-  static List<feedv1.FeedVideo> _appendWithDedupe(
-    List<feedv1.FeedVideo> existing,
-    List<feedv1.FeedVideo> incoming,
+  static List<feedv1.FeedItem> _appendWithDedupe(
+    List<feedv1.FeedItem> existing,
+    List<feedv1.FeedItem> incoming,
   ) {
     if (existing.isEmpty) return incoming;
     final seen = <String>{};
-    final out = <feedv1.FeedVideo>[];
+    final out = <feedv1.FeedItem>[];
     for (final v in existing) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     for (final v in incoming) {
-      if (v.videoId.isEmpty || !seen.add(v.videoId)) continue;
+      final identity = feedVideoIdentity(v);
+      if (identity.isEmpty || !seen.add(identity)) continue;
       out.add(v);
     }
     return out;
   }
 }
 
-/// Jobs Posted feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
-class JobPostedFeedListNotifier extends ProfileFeedListNotifier {
-  JobPostedFeedListNotifier(super.userId);
+/// Gigs Posted feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
+class GigPostedFeedListNotifier extends ProfileFeedListNotifier {
+  GigPostedFeedListNotifier(super.userId);
 
   @override
   Future<ProfileFeedPageResult> loadPage(
@@ -157,7 +156,7 @@ class JobPostedFeedListNotifier extends ProfileFeedListNotifier {
     int page,
     int pageSize,
   ) async {
-    final result = await _repo.getJobPostedFeed(
+    final result = await _repo.getGigPostedFeed(
       userId: userId,
       page: page,
       pageSize: pageSize,
@@ -173,18 +172,16 @@ class JobPostedFeedListNotifier extends ProfileFeedListNotifier {
       return const ProfileFeedPageResult(videos: [], hasNext: false);
     }
     final res = result.data!;
-    final list =
-        (res.videos as Iterable).map((e) => e as feedv1.FeedVideo).toList();
-    return ProfileFeedPageResult(
-      videos: list,
-      hasNext: res.pagination.hasNext,
-    );
+    final list = (res.items as Iterable)
+        .map((e) => e as feedv1.FeedItem)
+        .toList();
+    return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
   }
 }
 
-/// Jobs Done feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
-class JobDoneFeedListNotifier extends ProfileFeedListNotifier {
-  JobDoneFeedListNotifier(super.userId);
+/// Gigs Done feed (profile tab). [userId] = current user for own profile, or viewed user for viewer.
+class GigDoneFeedListNotifier extends ProfileFeedListNotifier {
+  GigDoneFeedListNotifier(super.userId);
 
   @override
   Future<ProfileFeedPageResult> loadPage(
@@ -192,7 +189,7 @@ class JobDoneFeedListNotifier extends ProfileFeedListNotifier {
     int page,
     int pageSize,
   ) async {
-    final result = await _repo.getJobDoneFeed(
+    final result = await _repo.getGigDoneFeed(
       userId: userId,
       page: page,
       pageSize: pageSize,
@@ -208,12 +205,10 @@ class JobDoneFeedListNotifier extends ProfileFeedListNotifier {
       return const ProfileFeedPageResult(videos: [], hasNext: false);
     }
     final res = result.data!;
-    final list =
-        (res.videos as Iterable).map((e) => e as feedv1.FeedVideo).toList();
-    return ProfileFeedPageResult(
-      videos: list,
-      hasNext: res.pagination.hasNext,
-    );
+    final list = (res.items as Iterable)
+        .map((e) => e as feedv1.FeedItem)
+        .toList();
+    return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
   }
 }
 
@@ -243,26 +238,24 @@ class BookmarkFeedListNotifier extends ProfileFeedListNotifier {
       return const ProfileFeedPageResult(videos: [], hasNext: false);
     }
     final res = result.data!;
-    final list =
-        (res.videos as Iterable).map((e) => e as feedv1.FeedVideo).toList();
-    return ProfileFeedPageResult(
-      videos: list,
-      hasNext: res.pagination.hasNext,
-    );
+    final list = (res.items as Iterable)
+        .map((e) => e as feedv1.FeedItem)
+        .toList();
+    return ProfileFeedPageResult(videos: list, hasNext: res.pagination.hasNext);
   }
 }
 
-final jobPostedFeedListProvider = NotifierProvider.autoDispose
-    .family<JobPostedFeedListNotifier, ProfileFeedListState, String>(
-  JobPostedFeedListNotifier.new,
-);
+final gigPostedFeedListProvider = NotifierProvider.autoDispose
+    .family<GigPostedFeedListNotifier, ProfileFeedListState, String>(
+      GigPostedFeedListNotifier.new,
+    );
 
-final jobDoneFeedListProvider = NotifierProvider.autoDispose
-    .family<JobDoneFeedListNotifier, ProfileFeedListState, String>(
-  JobDoneFeedListNotifier.new,
-);
+final gigDoneFeedListProvider = NotifierProvider.autoDispose
+    .family<GigDoneFeedListNotifier, ProfileFeedListState, String>(
+      GigDoneFeedListNotifier.new,
+    );
 
 final bookmarkFeedListProvider = NotifierProvider.autoDispose
     .family<BookmarkFeedListNotifier, ProfileFeedListState, String>(
-  BookmarkFeedListNotifier.new,
-);
+      BookmarkFeedListNotifier.new,
+    );

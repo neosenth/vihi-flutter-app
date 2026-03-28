@@ -8,7 +8,7 @@ import '../../../../core/network/api_client.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
-import '../../domain/entities/video_search_result.dart';
+import '../../domain/entities/content_search_result.dart';
 
 /// Result wrapper for search operations.
 class SearchResult<T> {
@@ -64,12 +64,13 @@ class SearchRepository {
               ),
             ),
           );
-        } else if (r.hasVideo()) {
-          final v = r.video;
+        } else if (r.hasContent()) {
+          final v = r.content;
           items.add(
             DiscoverResultVideo(
-              VideoSearchResult(
-                id: v.id,
+              ContentSearchResult(
+                id: v.contentId,
+                heroMediaAssetId: v.heroMediaAssetId,
                 userId: v.userId,
                 caption: v.caption,
                 thumbnailUrl: v.thumbnailUrl.isNotEmpty ? v.thumbnailUrl : null,
@@ -80,9 +81,6 @@ class SearchRepository {
                     ? v.creatorAvatarUrl
                     : null,
                 publishedAtMs: v.publishedAt.toInt(),
-                // When vihi_api VideoResult has FeedVideo-shaped fields, set:
-                // commentCount: v.commentCount.toInt(), shareCount: v.shareCount.toInt(),
-                // bookmarkCount: v.bookmarkCount.toInt(), isLiked: v.isLiked, isBookmarked: v.isBookmarked,
               ),
             ),
           );

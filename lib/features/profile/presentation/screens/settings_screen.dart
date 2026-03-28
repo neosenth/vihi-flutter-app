@@ -71,14 +71,14 @@ class SettingsScreen extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Iconsax.clock_copy,
-                    label: l10n.jobHistory,
-                    onTap: () => context.push(AppRoutes.jobHistory),
+                    label: l10n.gigHistory,
+                    onTap: () => context.push(AppRoutes.gigHistory),
                   ),
                   const _RowDivider(),
                   _SettingsRow(
                     icon: Iconsax.money_3_copy,
-                    label: l10n.bidHistory,
-                    onTap: () => context.push(AppRoutes.bidHistory),
+                    label: l10n.quoteHistory,
+                    onTap: () => context.push(AppRoutes.quoteHistory),
                   ),
                   const _RowDivider(),
                   _SettingsRow(

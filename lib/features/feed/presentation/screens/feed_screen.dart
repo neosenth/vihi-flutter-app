@@ -17,17 +17,18 @@ import '../../../video_player/presentation/widgets/full_screen_video_player.dart
 import '../../../create_post/presentation/providers/video_post_provider.dart';
 import '../../../create_post/presentation/providers/create_post_draft_provider.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
+import '../../../create_post/data/repositories/content_repository.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
-import '../../domain/feed_video.dart';
+import '../../domain/feed_content.dart';
 import '../../data/repositories/feed_repository.dart';
 import '../providers/feed_providers.dart';
 import '../providers/feed_resolution_utils.dart';
 import 'post_ready_video_overlay_screen.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
-import '../../../video_player/domain/feed_video_mappers.dart';
-import '../widgets/bids_icon_badge.dart';
+import '../../../video_player/domain/feed_content_mappers.dart';
+import '../widgets/quotes_icon_badge.dart';
 import '../widgets/feed_top_toggle.dart';
 import '../widgets/inbox_icon_badge.dart';
 
@@ -90,29 +91,35 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     return isFeedTabVisible && appVisible;
   }
 
-  Future<FeedVideo?> _fetchReadyVideoFromNetwork(String videoId) async {
+  Future<FeedContent?> _fetchReadyVideoFromNetwork(String contentId) async {
     final feedRepository = ref.read(feedRepositoryProvider);
     final creatorResolver = ref.read(feedCreatorResolverProvider);
     final videoRepository = ref.read(videoRepositoryProvider);
 
     for (var attempt = 0; attempt < _readyVideoFetchAttempts; attempt++) {
-      final result = await feedRepository.getFeedVideo(videoId);
+      final result = await feedRepository.getFeedItem(contentId);
       if (result.isSuccess && result.data != null) {
-        final hydrated = await hydrateReadyFeedVideo(
-          feedProtoToDomain(result.data!.video),
+        final hydrated = await hydrateReadyFeedContent(
+          feedProtoToDomain(result.data!.item),
           resolveCreators: creatorResolver.resolve,
-          resolvePlayback: (id) async {
-            final playbackResult = await videoRepository.getPlaybackURLs(id);
+          resolvePlayback: (mediaAssetId) async {
+            final playbackResult = await videoRepository.getPlaybackURLs(
+              mediaAssetId,
+            );
             if (!playbackResult.isSuccess || playbackResult.data == null) {
-              return FeedVideo(
-                id: id,
+              return FeedContent(
+                id: '',
+                contentId: '',
+                heroMediaAssetId: mediaAssetId,
                 isResolved: true,
                 error: playbackResult.error ?? 'Failed to load video',
               );
             }
             final playback = playbackResult.data!;
-            return FeedVideo(
-              id: id,
+            return FeedContent(
+              id: '',
+              contentId: '',
+              heroMediaAssetId: mediaAssetId,
               hlsUrl: playback.hlsUrl.isNotEmpty ? playback.hlsUrl : null,
               playbackUrlSource: playback.hlsUrl.isNotEmpty
                   ? 'resolver_fallback'
@@ -124,19 +131,19 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             );
           },
         );
-        if (isNetworkReadyFeedVideo(hydrated)) {
+        if (isNetworkReadyFeedContent(hydrated)) {
           return hydrated;
         }
         if (kDebugMode) {
           debugPrint(
             '[Feed] post-ready video not fully hydrated yet '
-            'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts',
+            'contentId=$contentId attempt=${attempt + 1}/$_readyVideoFetchAttempts',
           );
         }
       } else if (kDebugMode) {
         debugPrint(
-          '[Feed] getFeedVideo failed for post-ready video '
-          'videoId=$videoId attempt=${attempt + 1}/$_readyVideoFetchAttempts '
+          '[Feed] getFeedItem failed for post-ready video '
+          'contentId=$contentId attempt=${attempt + 1}/$_readyVideoFetchAttempts '
           'error=${result.error ?? "unknown"}',
         );
       }
@@ -154,15 +161,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     required VideoPostState postState,
   }) async {
     if (_openingReadyOverlay) return;
-    final videoId = (postState.videoId ?? '').trim();
-    if (videoId.isEmpty) {
+    final contentId = (postState.contentId ?? '').trim();
+    if (contentId.isEmpty) {
       ref.read(videoPostProvider.notifier).reset();
       return;
     }
 
     _openingReadyOverlay = true;
     try {
-      final readyVideo = await _fetchReadyVideoFromNetwork(videoId);
+      final readyVideo = await _fetchReadyVideoFromNetwork(contentId);
       if (readyVideo == null) {
         unawaited(ref.read(feedFeedNotifierProvider(mode).notifier).refresh());
         return;
@@ -241,11 +248,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             );
           }
           if (isFeedTabVisible &&
-              next.jobCreateFailed &&
-              next.jobFailureMessage != null) {
+              next.gigCreateFailed &&
+              next.gigFailureMessage != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(next.jobFailureMessage!),
+                content: Text(next.gigFailureMessage!),
                 backgroundColor: Colors.orange,
               ),
             );
@@ -284,17 +291,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               onLoadMore: feedNotifier.loadMore,
               onNotInterested: (video, {contentId, contentType, reason}) =>
                   feedNotifier.markNotInterested(
-                    videoId: video.id,
+                    contentId: contentId ?? video.contentId,
                     contentType:
                         contentType ?? feedv1.ContentType.CONTENT_TYPE_VIDEO,
-                    contentId: contentId,
                     reason: reason,
                   ),
               onReport: (context, video, reason, {details}) => ref
                   .read(videoInteractionCallbacksProvider)
-                  .onReportVideo(
+                  .onReportContent(
                     context,
-                    video.id,
+                    video.contentId,
                     reason: reason,
                     details: details,
                   ),
@@ -309,13 +315,13 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               onRetry: () => feedNotifier.refresh(),
               onDelete: (video) async {
                 final result = await ref
-                    .read(videoRepositoryProvider)
-                    .deleteVideo(video.id);
+                    .read(contentRepositoryProvider)
+                    .archiveContent(video.contentId);
                 if (result.isSuccess) {
                   feedNotifier.refresh();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Video deleted')),
+                      const SnackBar(content: Text('Post deleted')),
                     );
                   }
                 } else {
@@ -330,18 +336,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 }
               },
               onEdit: (video) async {
-                // Fetch full video details to edit
                 final result = await ref
-                    .read(videoRepositoryProvider)
-                    .getVideo(video.id);
+                    .read(contentRepositoryProvider)
+                    .getContent(video.contentId);
                 if (result.isSuccess &&
                     result.data != null &&
                     context.mounted) {
                   context.push(
-                    AppRoutes.newJobPost,
+                    AppRoutes.newGigPost,
                     extra: PostDescriptionRouteArgs.editExisting(
-                      video: result.data!.video,
-                      flowKind: PostFlowKind.fromIsJob(video.isJob),
+                      content: result.data!.content,
+                      flowKind: PostFlowKind.fromIsGig(video.isGigPost),
                     ),
                   );
                 } else if (context.mounted) {
@@ -389,7 +394,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     clipBehavior: Clip.none,
                     children: [
                       const Center(child: FeedTopToggle()),
-                      Positioned(left: 8, child: const BidsIconBadge()),
+                      Positioned(left: 8, child: const QuotesIconBadge()),
                       Positioned(right: 8, child: const InboxIconBadge()),
                     ],
                   ),

@@ -69,8 +69,8 @@
   "logoutConfirmMessage": "Are you sure you want to logout?",
   "feedForYou": "For You",
   "feedFollowing": "Following",
-  "feedJobs": "Jobs",
-  "bid": "Bid",
+  "feedGigs": "Gigs",
+  "quote": "Quote",
   "errorGeneric": "Something went wrong. Please try again.",
   "errorNetwork": "Connection error. Please check your internet.",
   "offlineBannerMessage": "You're offline. Some features may be limited.",
@@ -89,12 +89,12 @@
   "gender": "Gender",
   "bioAbout": "Bio / About",
   "phoneNo": "Phone no.",
-  "jobHistory": "Job History",
-  "bidHistory": "Bid History",
+  "gigHistory": "Gig History",
+  "quoteHistory": "Quote History",
   "profilePosts": "Posts",
   "profileFollowers": "Followers",
   "profileRatings": "Ratings",
-  "profileJobsDone": "Jobs Done",
+  "profileGigsDone": "Gigs Done",
   "postUploadedSuccess": "Post uploaded successfully!",
   "videoFeedComingSoon": "Video Feed Coming Soon",
   "connectBackendToLoadVideos": "Connect to backend to load videos",
@@ -148,7 +148,7 @@
   "confirmHiringTitle": "You're about to hire",
   "addPost": "Add Post",
   "newPost": "New Post",
-  "createJobPost": "Create Job Post",
+  "createGigPost": "Create Gig Post",
   "selectMedia": "Select Media",
   "nextStep": "Next",
   "alerts": "Alerts",
@@ -229,8 +229,8 @@
   "block": "Block",
   "shareProfile": "Share profile",
   "profileTabVideos": "Videos",
-  "profileTabJobsPosted": "Jobs Posted",
-  "profileTabJobsDone": "Jobs Done",
+  "profileTabGigsPosted": "Gigs Posted",
+  "profileTabGigsDone": "Gigs Done",
   "profileTabSaved": "Saved",
   "genderMale": "Male",
   "genderFemale": "Female",
@@ -348,33 +348,33 @@
   "share": "Share",
   "send": "Send",
   "linkCopied": "Link copied to clipboard",
-  "jobRibbonView": "View",
-  "jobDetailsUrgent": "Urgent",
-  "jobDetailsJobCompleted": "Job Completed",
-  "jobDetailsJobInProgress": "Job In Progress",
-  "jobDetailsEngineerArriving": "Engineer Arriving",
-  "jobDetailsJobStartPending": "Job Start Pending",
-  "jobDetailsCancelJob": "Cancel Job",
-  "jobDetailsReject": "Reject",
-  "jobDetailsStart": "Start",
-  "jobDetailsHire": "Hire",
-  "jobDetailsMarkAsDone": "Mark as Done",
-  "jobHistoryAll": "All",
-  "jobHistoryThisMonth": "This month",
-  "jobHistoryCompleted": "Completed",
-  "jobHistoryEmpty": "No jobs yet.",
-  "bidHistoryAll": "All",
-  "bidHistoryHired": "Hired",
-  "bidHistoryPending": "Pending",
-  "bidHistoryRejected": "Rejected",
+  "gigRibbonView": "View",
+  "gigDetailsUrgent": "Urgent",
+  "gigDetailsGigCompleted": "Gig Completed",
+  "gigDetailsGigInProgress": "Gig In Progress",
+  "gigDetailsEngineerArriving": "Engineer Arriving",
+  "gigDetailsGigStartPending": "Gig Start Pending",
+  "gigDetailsCancelGig": "Cancel Gig",
+  "gigDetailsReject": "Reject",
+  "gigDetailsStart": "Start",
+  "gigDetailsHire": "Hire",
+  "gigDetailsMarkAsDone": "Mark as Done",
+  "gigHistoryAll": "All",
+  "gigHistoryThisMonth": "This month",
+  "gigHistoryCompleted": "Completed",
+  "gigHistoryEmpty": "No gigs yet.",
+  "quoteHistoryAll": "All",
+  "quoteHistoryHired": "Hired",
+  "quoteHistoryPending": "Pending",
+  "quoteHistoryRejected": "Rejected",
   "notificationsTitle": "Notifications",
   "notificationsPauseAllTitle": "Pause all",
   "notificationsPauseAllSubtitle": "Temporarily pause all notifications",
   "notificationsPushOnlyInfo": "These settings affect push notifications only. In-app alerts and chat banners will still appear.",
   "notificationsSystemAlerts": "System Alerts",
   "notificationsSocialSection": "Social",
-  "notificationsNewJobPostings": "New Job Postings",
-  "notificationsBidStatusUpdates": "Bid Status Updates",
+  "notificationsNewGigPostings": "New Gig Postings",
+  "notificationsQuoteStatusUpdates": "Quote Status Updates",
   "notificationsLikes": "Likes",
   "notificationsFollows": "Follows",
   "notificationsMessagesSection": "Messages",
@@ -395,16 +395,16 @@
   "helpSupportSectionContactUs": "Contact Us",
   "helpSupportSectionFaq": "Frequently Asked Questions",
   "helpSupportContactSupportButton": "Contact Support",
-  "helpSupportFaqQ1": "How to post a job?",
-  "helpSupportFaqA1": "Go to the Feed tab and tap the + button, or open the Jobs section and tap \"Post a job\". Fill in the details and publish.",
+  "helpSupportFaqQ1": "How to post a gig?",
+  "helpSupportFaqA1": "Go to the Feed tab and tap the + button, or open the Gigs section and tap \"Post a gig\". Fill in the details and publish.",
   "helpSupportFaqQ2": "What payment methods are supported?",
   "helpSupportFaqA2": "We support card payments, UPI, and wallet. You can add or change payment methods in Settings.",
   "helpSupportFaqQ3": "How do I verify my account?",
   "helpSupportFaqA3": "Complete your profile and add a phone number. We may send a verification code or link to verify your identity.",
   "helpSupportFaqQ4": "Can I cancel a hired service?",
-  "helpSupportFaqA4": "Yes. Open the job or bid details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.",
+  "helpSupportFaqA4": "Yes. Open the gig or quote details and use \"Cancel\" before work starts. Refunds follow our cancellation policy.",
   "reportProblemIssueTitleLabel": "Issue Title",
-  "reportProblemIssueTitleHint": "eg. Unable to upload job video",
+  "reportProblemIssueTitleHint": "eg. Unable to upload gig video",
   "reportProblemDescriptionLabel": "Description",
   "reportProblemDescriptionHint": "Describe your problem here",
   "reportProblemSupportingText": "Supporting text",
@@ -413,113 +413,113 @@
   "reportProblemUploadButtonSubtitle": "Upto 3 files (Max 100MB each)",
   "reportProblemSubmitButton": "Submit",
   "customerReviews": "Customer reviews",
-  "jobDetailsAccept": "Accept",
-  "jobBidUnavailable": "BID (Unavailable)",
-  "jobViewBid": "VIEW BID",
-  "jobBidAction": "BID",
+  "gigDetailsAccept": "Accept",
+  "gigQuoteUnavailable": "QUOTE (Unavailable)",
+  "gigViewQuote": "VIEW QUOTE",
+  "gigQuoteAction": "QUOTE",
   "selectedDate": "Selected Date",
-  "myBidsTitle": "My Bids",
-  "bidsFilterAll": "All",
-  "bidsFilterHired": "Hired",
-  "bidsFilterPending": "Pending",
-  "bidsFilterRejected": "Rejected",
-  "bidsNoBids": "No bids yet.",
-  "bidsCancelConfirmTitle": "Cancel this Bid?",
-  "bidsCancelConfirmMessage": "Are you sure you want to cancel this bid? This action cannot be undone.",
-  "bidsKeepBid": "Keep Bid",
-  "bidsConfirmCancel": "Confirm Cancel",
-  "bidsCancelSuccess": "Bid cancelled successfully",
-  "bidsCancelError": "Failed to cancel bid",
-  "bidsViewDetails": "View Details",
-  "bidsCancelling": "Cancelling...",
-  "bidsCancelBid": "Cancel Bid",
-  "bidsStatusPending": "PENDING",
-  "bidsStatusAccepted": "ACCEPTED",
-  "bidsStatusRejected": "REJECTED",
-  "bidsStatusWithdrawn": "WITHDRAWN",
-  "bidsStatusHired": "HIRED",
-  "bidsStatusUnknown": "UNKNOWN",
-  "bidDetailsYourAmount": "YOUR BID AMOUNT",
-  "bidDetailsJobDescription": "JOB DESCRIPTION",
-  "bidDetailsSubmittedAt": "Submitted {time}",
-  "@bidDetailsSubmittedAt": {
+  "myQuotesTitle": "My Quotes",
+  "quotesFilterAll": "All",
+  "quotesFilterHired": "Hired",
+  "quotesFilterPending": "Pending",
+  "quotesFilterRejected": "Rejected",
+  "quotesNoQuotes": "No quotes yet.",
+  "quotesCancelConfirmTitle": "Cancel this Quote?",
+  "quotesCancelConfirmMessage": "Are you sure you want to cancel this quote? This action cannot be undone.",
+  "quotesKeepQuote": "Keep Quote",
+  "quotesConfirmCancel": "Confirm Cancel",
+  "quotesCancelSuccess": "Quote cancelled successfully",
+  "quotesCancelError": "Failed to cancel quote",
+  "quotesViewDetails": "View Details",
+  "quotesCancelling": "Cancelling...",
+  "quotesCancelQuote": "Cancel Quote",
+  "quotesStatusPending": "PENDING",
+  "quotesStatusAccepted": "ACCEPTED",
+  "quotesStatusRejected": "REJECTED",
+  "quotesStatusWithdrawn": "WITHDRAWN",
+  "quotesStatusHired": "HIRED",
+  "quotesStatusUnknown": "UNKNOWN",
+  "quoteDetailsYourAmount": "YOUR QUOTE AMOUNT",
+  "quoteDetailsGigDescription": "GIG DESCRIPTION",
+  "quoteDetailsSubmittedAt": "Submitted {time}",
+  "@quoteDetailsSubmittedAt": {
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "bidDetailsEmployer": "Employer",
-  "bidDetailsRejectedMessage": "This bid was not selected. Explore other jobs and keep applying.",
-  "bidDetailsChatWithClient": "Chat with Client",
-  "jobDetailTitle": "Job",
-  "bidsSectionTitle": "Bids",
-  "couldNotLoadBids": "Could not load bids",
-  "bidAcceptedMessage": "Bid accepted",
-  "bidRejectedMessage": "Bid rejected",
-  "failedToAcceptBid": "Failed to accept bid",
-  "failedToRejectBid": "Failed to reject bid",
+  "quoteDetailsEmployer": "Employer",
+  "quoteDetailsRejectedMessage": "This quote was not selected. Explore other gigs and keep applying.",
+  "quoteDetailsChatWithClient": "Chat with Client",
+  "gigDetailTitle": "Gig",
+  "quotesSectionTitle": "Quotes",
+  "couldNotLoadQuotes": "Could not load quotes",
+  "quoteAcceptedMessage": "Quote accepted",
+  "quoteRejectedMessage": "Quote rejected",
+  "failedToAcceptQuote": "Failed to accept quote",
+  "failedToRejectQuote": "Failed to reject quote",
   "hiredSuccessMessage": "Hired! You can chat in the conversation.",
   "failedToHire": "Failed to hire",
-  "bidderLabel": "Bidder",
+  "quoterLabel": "Quoter",
   "chatAction": "Chat",
-  "jobNotFound": "Job not found",
-  "jobBidCount": "{count, plural, =1{1 bid} other{{count} bids}}",
-  "@jobBidCount": {
+  "gigNotFound": "Gig not found",
+  "gigQuoteCount": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "@gigQuoteCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "jobPostedByYou": "You posted this job. View bids from the job detail.",
-  "jobBiddingClosed": "Bidding is closed for this job.",
-  "bidsLeftToday": "Bids left today: {count}",
-  "@bidsLeftToday": {
+  "gigPostedByYou": "You posted this gig. View quotes from the gig detail.",
+  "gigQuotedingClosed": "Quoteding is closed for this gig.",
+  "quotesLeftToday": "Quotes left today: {count}",
+  "@quotesLeftToday": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "noBidsLeftToday": "You have no bids left today. Try again tomorrow.",
-  "bidAmountLabel": "Amount (INR)",
-  "bidPitchLabel": "Pitch (optional)",
-  "submitBidAction": "Submit bid",
+  "noQuotesLeftToday": "You have no quotes left today. Try again tomorrow.",
+  "quoteAmountLabel": "Amount (INR)",
+  "quotePitchLabel": "Pitch (optional)",
+  "submitQuoteAction": "Submit quote",
   "enterValidAmount": "Enter a valid amount",
   "pitchTooLong": "Pitch is too long",
-  "bidQueuedOffline": "Bid will be placed when online",
-  "bidPlacedSuccess": "Bid placed successfully",
-  "bidSourceUnavailable": "Source video is unavailable. This job can no longer accept bids.",
-  "bidPlaceError": "Failed to place bid",
-  "bidsQuotaUnavailable": "Quota unavailable",
-  "bidsTimeJustNow": "Just now",
-  "bidsTimeMinsAgo": "{minutes} mins ago",
-  "@bidsTimeMinsAgo": {
+  "quoteQueuedOffline": "Quote will be placed when online",
+  "quotePlacedSuccess": "Quote placed successfully",
+  "quoteSourceUnavailable": "Source video is unavailable. This gig can no longer accept quotes.",
+  "quotePlaceError": "Failed to place quote",
+  "quotesQuotaUnavailable": "Quota unavailable",
+  "quotesTimeJustNow": "Just now",
+  "quotesTimeMinsAgo": "{minutes} mins ago",
+  "@quotesTimeMinsAgo": {
     "placeholders": {
       "minutes": {
         "type": "int"
       }
     }
   },
-  "bidsTimeHrsAgo": "{hours} hrs ago",
-  "@bidsTimeHrsAgo": {
+  "quotesTimeHrsAgo": "{hours} hrs ago",
+  "@quotesTimeHrsAgo": {
     "placeholders": {
       "hours": {
         "type": "int"
       }
     }
   },
-  "bidsTimeDaysAgo": "{days} days ago",
-  "@bidsTimeDaysAgo": {
+  "quotesTimeDaysAgo": "{days} days ago",
+  "@quotesTimeDaysAgo": {
     "placeholders": {
       "days": {
         "type": "int"
       }
     }
   },
-  "bidsLeft": "{left}/{total} Left",
-  "@bidsLeft": {
+  "quotesLeft": "{left}/{total} Left",
+  "@quotesLeft": {
     "placeholders": {
       "left": {
         "type": "int"
@@ -529,9 +529,9 @@
       }
     }
   },
-  "jobLabel": "Job",
-  "bidCountLabel": "{count, plural, =1{1 bid} other{{count} bids}}",
-  "@bidCountLabel": {
+  "gigLabel": "Gig",
+  "quoteCountLabel": "{count, plural, =1{1 quote} other{{count} quotes}}",
+  "@quoteCountLabel": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -621,7 +621,7 @@
   },
   "editingCommentLabel": "Editing comment",
   "alertsFilterAll": "All",
-  "alertsFilterBids": "Bids",
+  "alertsFilterQuotes": "Quotes",
   "alertsFilterLikes": "Likes",
   "alertsFilterComments": "Comments",
   "alertsFilterFollowers": "Followers",
@@ -634,7 +634,7 @@
   "alertTitleVideoReady": "Video Ready",
   "alertTitleMilestone": "Milestone",
   "alertTitleAlert": "Alert",
-  "alertTitleBidAlert": "Bid alert",
+  "alertTitleQuoteAlert": "Quote alert",
   "alertSubtitleNewFollowerNoActor": "You have a new follower.",
   "alertSubtitleNewFollowerActor": "{actor} started following you.",
   "@alertSubtitleNewFollowerActor": {
@@ -653,18 +653,18 @@
       }
     }
   },
-  "alertBidBestMatch": "Best match",
-  "alertBidSubtitle": "{actor} has made a bid.",
-  "@alertBidSubtitle": {
+  "alertQuoteBestMatch": "Best match",
+  "alertQuoteSubtitle": "{actor} has made a quote.",
+  "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
         "type": "String"
       }
     }
   },
-  "alertBidAccepted": "Accepted",
-  "alertBidDenied": "Denied",
-  "alertBidCompleted": "Completed",
+  "alertQuoteAccepted": "Accepted",
+  "alertQuoteDenied": "Denied",
+  "alertQuoteCompleted": "Completed",
   "alertActionAccept": "Accept",
   "alertActionDeny": "Deny",
   "alertActionChat": "Chat",
@@ -686,13 +686,13 @@
       }
     }
   },
-  "searchJobsPeopleOrServices": "Search jobs, people, or services...",
+  "searchGigsPeopleOrServices": "Search gigs, people, or services...",
   "tryAgain": "Try Again",
   "useCamera": "Use Camera",
   "useGallery": "Use Gallery",
   "photosTab": "Photos",
   "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, bids, and activity that matters to you.",
+  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
   "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
   "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
   "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
@@ -723,6 +723,6 @@
   "createPostDialogTitle": "What would you like to\npost?",
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostJobOptionTitle": "Job Post",
-  "createPostJobOptionSubtitle": "Share the job video"
+  "createPostGigOptionTitle": "Gig Post",
+  "createPostGigOptionSubtitle": "Share the gig video"
 }

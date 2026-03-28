@@ -72,7 +72,7 @@ class CreatePostDialog extends StatelessWidget {
         return;
       }
       final isTask = result['isTask'] ?? false;
-      final flowKind = PostFlowKind.fromIsJob(isTask);
+      final flowKind = PostFlowKind.fromIsGig(isTask);
       context.push(
         AppRoutes.addPost,
         extra: AddPostRouteArgs(isPicker: true, flowKind: flowKind),
@@ -129,8 +129,8 @@ class CreatePostDialog extends StatelessWidget {
                 icon: Iconsax.bag_2,
                 iconColor: AppColors.primary,
                 iconBgColor: AppColors.primary.withValues(alpha: 0.2),
-                title: l10n.createPostJobOptionTitle,
-                subtitle: l10n.createPostJobOptionSubtitle,
+                title: l10n.createPostGigOptionTitle,
+                subtitle: l10n.createPostGigOptionSubtitle,
                 onTap: () => _handlePostSelection(context, true),
               ),
               const SizedBox(height: 24),

@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 
-import '../../feed/domain/feed_video.dart';
-import '../../feed/domain/video_comment.dart';
-import 'video_interaction_overrides.dart';
+import '../../feed/domain/feed_content.dart';
+import '../../feed/domain/content_comment.dart';
+import 'content_interaction_overrides.dart';
 import '../data/repositories/interaction_repository.dart';
 import '../data/repositories/share_link_repository.dart';
 import '../../../core/network/action_queue_service.dart';
@@ -19,11 +19,11 @@ import '../../profile/data/repositories/profile_repository.dart';
 import '../../profile/presentation/providers/user_bookmark_videos_list_provider.dart';
 
 /// Shared callbacks for like, save, share, and comments used by feed and profile.
-/// Call repository and update [VideoInteractionOverridesNotifier] so UI updates without refetch.
+/// Call repository and update [ContentInteractionOverridesNotifier] so UI updates without refetch.
 class VideoInteractionCallbacks {
   VideoInteractionCallbacks({
     required InteractionRepository repo,
-    required VideoInteractionOverridesNotifier overrides,
+    required ContentInteractionOverridesNotifier overrides,
     required ActionQueueService queueService,
     Connectivity? connectivity,
     ShareLinkRepository? shareLinkRepo,
@@ -40,7 +40,7 @@ class VideoInteractionCallbacks {
        _onBookmarkChanged = onBookmarkChanged;
 
   final InteractionRepository _repo;
-  final VideoInteractionOverridesNotifier _overrides;
+  final ContentInteractionOverridesNotifier _overrides;
   final ActionQueueService _queueService;
   final Connectivity _connectivity;
   final ShareLinkRepository? _shareLinkRepo;
@@ -48,8 +48,10 @@ class VideoInteractionCallbacks {
   final ProfileRepository? _profileRepo;
   final void Function()? _onBookmarkChanged;
 
+  String _contentIdOf(FeedContent video) => video.contentId.trim();
+
   /// Toggle like. Updates overrides with new isLiked and likeCount.
-  Future<void> onLike(BuildContext context, FeedVideo video) async {
+  Future<void> onLike(BuildContext context, FeedContent video) async {
     HapticFeedback.lightImpact();
     final oldIsLiked = video.isLiked ?? false;
     final oldLikeCount = video.likeCount;
@@ -60,7 +62,10 @@ class VideoInteractionCallbacks {
         ? oldLikeCount + 1
         : (oldLikeCount > 0 ? oldLikeCount - 1 : 0);
 
-    _overrides.setLike(video.id, isLiked: newIsLiked, likeCount: newLikeCount);
+    final contentId = _contentIdOf(video);
+    if (contentId.isEmpty) return;
+
+    _overrides.setLike(contentId, isLiked: newIsLiked, likeCount: newLikeCount);
 
     // 2. Connectivity check
     final connectivityResult = await _connectivity.checkConnectivity();
@@ -69,11 +74,11 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      final result = await _repo.likeVideo(video.id);
+      final result = await _repo.likeContent(contentId);
       if (!result.isSuccess) {
         // 3. Revert on failure
         _overrides.setLike(
-          video.id,
+          contentId,
           isLiked: oldIsLiked,
           likeCount: oldLikeCount,
         );
@@ -86,14 +91,14 @@ class VideoInteractionCallbacks {
     } else {
       // 4. Offline: Queue it
       await _queueService.queueAction(
-        videoId: video.id,
+        subjectId: contentId,
         actionType: newIsLiked ? 'like' : 'unlike',
       );
     }
   }
 
   /// Toggle bookmark/save. Updates overrides with new isBookmarked and saveCount.
-  Future<void> onSave(BuildContext context, FeedVideo video) async {
+  Future<void> onSave(BuildContext context, FeedContent video) async {
     HapticFeedback.lightImpact();
     final oldIsBookmarked = video.isBookmarked ?? false;
     final oldSaveCount = video.saveCount;
@@ -104,8 +109,11 @@ class VideoInteractionCallbacks {
         ? oldSaveCount + 1
         : (oldSaveCount > 0 ? oldSaveCount - 1 : 0);
 
+    final contentId = _contentIdOf(video);
+    if (contentId.isEmpty) return;
+
     _overrides.setBookmark(
-      video.id,
+      contentId,
       isBookmarked: newIsBookmarked,
       saveCount: newSaveCount,
     );
@@ -118,12 +126,12 @@ class VideoInteractionCallbacks {
 
     if (isOnline) {
       final result = newIsBookmarked
-          ? await _repo.bookmarkVideo(video.id)
-          : await _repo.removeBookmark(video.id);
+          ? await _repo.bookmarkContent(contentId)
+          : await _repo.removeBookmark(contentId);
       if (!result.isSuccess) {
         // 3. Revert on failure
         _overrides.setBookmark(
-          video.id,
+          contentId,
           isBookmarked: oldIsBookmarked,
           saveCount: oldSaveCount,
         );
@@ -140,30 +148,33 @@ class VideoInteractionCallbacks {
     } else {
       // 4. Offline: Queue it
       await _queueService.queueAction(
-        videoId: video.id,
+        subjectId: contentId,
         actionType: newIsBookmarked ? 'save' : 'unsave',
       );
     }
   }
 
   /// Record share, open system share sheet with link (short URL if available, else canonical).
-  Future<void> onShare(FeedVideo video) async {
+  Future<void> onShare(FeedContent video) async {
     HapticFeedback.lightImpact();
     // 1. Optimistic share count
-    _overrides.setShareCount(video.id, video.shareCount + 1);
+    final contentId = _contentIdOf(video);
+    if (contentId.isEmpty) return;
 
-    final result = await _repo.shareVideo(
-      video.id,
+    _overrides.setShareCount(contentId, video.shareCount + 1);
+
+    final result = await _repo.shareContent(
+      contentId,
       platform: iv1.SharePlatform.SHARE_PLATFORM_COPY_LINK,
     );
     if (result.isSuccess && result.data != null) {
       if (result.data!.shareCount != null) {
         // 2. Reconcile with server count
-        _overrides.setShareCount(video.id, result.data!.shareCount!);
+        _overrides.setShareCount(contentId, result.data!.shareCount!);
       }
       String? urlToShare = result.data!.shareUrl;
       if (_shareLinkRepo != null) {
-        final short = await _shareLinkRepo.createShortLink(video.id);
+        final short = await _shareLinkRepo.createShortLink(contentId);
         if (short != null && short.shortUrl.isNotEmpty) {
           urlToShare = short.shortUrl;
         }
@@ -173,19 +184,19 @@ class VideoInteractionCallbacks {
       }
     } else {
       // Revert or keep guessed count? Revert to be safe.
-      _overrides.setShareCount(video.id, video.shareCount);
+      _overrides.setShareCount(contentId, video.shareCount);
     }
   }
 
   /// Fetch comments for the comment sheet.
-  Future<List<VideoComment>> fetchComments(String videoId) async {
-    final result = await _repo.getVideoComments(videoId);
+  Future<List<ContentComment>> fetchComments(String videoId) async {
+    final result = await _repo.getContentComments(videoId);
     if (result.isSuccess && result.data != null) return result.data!;
     return [];
   }
 
   /// Fetch replies for a comment.
-  Future<List<VideoComment>> fetchReplies(String commentId) async {
+  Future<List<ContentComment>> fetchReplies(String commentId) async {
     final result = await _repo.getCommentReplies(commentId);
     if (result.isSuccess && result.data != null) return result.data!;
     return [];
@@ -193,7 +204,7 @@ class VideoInteractionCallbacks {
 
   /// Fetch authoritative visible comment count for a video.
   Future<int?> fetchAuthoritativeCommentCount(String videoId) async {
-    final state = await _repo.getVideoInteractionState(videoId);
+    final state = await _repo.getContentInteractionState(videoId);
     if (state.isSuccess && state.data != null) {
       return state.data!.commentCount;
     }
@@ -229,7 +240,7 @@ class VideoInteractionCallbacks {
         parentId: parentId,
       );
       if (result.isSuccess) {
-        final reconciled = await _repo.getVideoInteractionState(videoId);
+        final reconciled = await _repo.getContentInteractionState(videoId);
         if (reconciled.isSuccess && reconciled.data != null) {
           _overrides.setCommentCount(videoId, reconciled.data!.commentCount);
           _overrides.setCommented(
@@ -253,7 +264,7 @@ class VideoInteractionCallbacks {
     } else {
       // 4. Offline: Queue it
       await _queueService.queueAction(
-        videoId: videoId,
+        subjectId: videoId,
         actionType: 'comment',
         payload: {'text': text, 'parentId': parentId},
       );
@@ -288,7 +299,7 @@ class VideoInteractionCallbacks {
     } else {
       // 2. Offline: Queue it
       await _queueService.queueAction(
-        videoId: videoId,
+        subjectId: videoId,
         actionType: 'update_comment',
         payload: {'commentId': commentId, 'text': text},
       );
@@ -342,7 +353,7 @@ class VideoInteractionCallbacks {
     } else {
       // 4. Offline: Queue it
       await _queueService.queueAction(
-        videoId: videoId ?? 'unknown',
+        subjectId: videoId ?? 'unknown',
         actionType: 'delete_comment',
         payload: {'commentId': commentId},
       );
@@ -350,9 +361,9 @@ class VideoInteractionCallbacks {
   }
 
   /// Report a video. Optimistically provides feedback and queues if offline.
-  Future<void> onReportVideo(
+  Future<void> onReportContent(
     BuildContext context,
-    String videoId, {
+    String contentId, {
     iv1.ContentReportReason reason =
         iv1.ContentReportReason.CONTENT_REPORT_REASON_OTHER,
     String? details,
@@ -378,12 +389,12 @@ class VideoInteractionCallbacks {
     if (isOnline) {
       // Background request
       unawaited(
-        _repo.reportVideo(videoId, reason: reason, details: details).then((
+        _repo.reportContent(contentId, reason: reason, details: details).then((
           result,
         ) {
           if (!result.isSuccess && kDebugMode) {
             debugPrint(
-              '[Report] Failed to report video $videoId: ${result.error}',
+              '[Report] Failed to report content $contentId: ${result.error}',
             );
           }
         }),
@@ -391,8 +402,8 @@ class VideoInteractionCallbacks {
     } else {
       // 3. Offline: Queue it
       await _queueService.queueAction(
-        videoId: videoId,
-        actionType: 'report_video',
+        subjectId: contentId,
+        actionType: 'report_content',
         payload: {'reason': reason.value, 'details': details},
       );
     }
@@ -436,7 +447,7 @@ class VideoInteractionCallbacks {
       );
     } else {
       await _queueService.queueAction(
-        videoId: 'comment_$commentId',
+        subjectId: 'comment_$commentId',
         actionType: 'report_comment',
         payload: {
           'commentId': commentId,
@@ -469,21 +480,27 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline && _feedRepo != null) {
+      if (contentId == null || contentId.isEmpty) {
+        return;
+      }
       unawaited(
         _feedRepo.notInterested(
           contentType: contentType,
-          contentId: contentId ?? videoId,
+          contentId: contentId,
           reason: reason,
         ),
       );
     } else {
+      if (contentId == null || contentId.isEmpty) {
+        return;
+      }
       // Queue it
       await _queueService.queueAction(
-        videoId: videoId,
+        subjectId: videoId,
         actionType: 'not_interested',
         payload: {
           'contentType': contentType.value,
-          'contentId': contentId ?? videoId,
+          'contentId': contentId,
           'reason': reason,
         },
       );
@@ -512,7 +529,7 @@ class VideoInteractionCallbacks {
       }
     } else {
       await _queueService.queueAction(
-        videoId: 'user_$creatorId',
+        subjectId: 'user_$creatorId',
         actionType: 'follow',
         payload: {'followingId': creatorId},
       );
@@ -541,7 +558,7 @@ class VideoInteractionCallbacks {
       }
     } else {
       await _queueService.queueAction(
-        videoId: 'user_$creatorId',
+        subjectId: 'user_$creatorId',
         actionType: 'unfollow',
         payload: {'followingId': creatorId},
       );
@@ -549,7 +566,7 @@ class VideoInteractionCallbacks {
   }
 
   /// Like/unlike a comment. Optimistically providing instant haptics and queueing if offline.
-  Future<void> onLikeComment(VideoComment comment) async {
+  Future<void> onLikeComment(ContentComment comment) async {
     HapticFeedback.lightImpact();
 
     final connectivityResult = await _connectivity.checkConnectivity();
@@ -568,7 +585,7 @@ class VideoInteractionCallbacks {
     } else {
       // Offline: Queue it
       await _queueService.queueAction(
-        videoId: 'comment_${comment.id}',
+        subjectId: 'comment_${comment.id}',
         actionType: comment.isLiked ? 'unlike_comment' : 'like_comment',
         payload: {'commentId': comment.id},
       );
@@ -580,7 +597,7 @@ final videoInteractionCallbacksProvider = Provider<VideoInteractionCallbacks>((
   ref,
 ) {
   final repo = ref.watch(interactionRepositoryProvider);
-  final overrides = ref.read(videoInteractionOverridesProvider.notifier);
+  final overrides = ref.read(contentInteractionOverridesProvider.notifier);
   final queueService = ref.watch(actionQueueServiceProvider);
   final shareLinkRepo = ref.watch(shareLinkRepositoryProvider);
   final feedRepo = ref.watch(feedRepositoryProvider);

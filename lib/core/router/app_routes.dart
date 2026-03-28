@@ -28,12 +28,12 @@ class AppRoutes {
   static String viewProfileWithUser(String userId) => '/viewProfile/$userId';
   static const String editProfile = '/editProfile';
   static const String updateUsername = '/profile/updateUsername';
-  static const String jobHistory = '/jobHistory';
-  static const String bidHistory = '/bidHistory';
+  static const String gigHistory = '/gigHistory';
+  static const String quoteHistory = '/quoteHistory';
 
-  /// Job detail (view job, place bid). Use [jobDetailWith] to build.
-  static const String jobDetailPath = '/job/:jobId';
-  static String jobDetailWith(String jobId) => '/job/$jobId';
+  /// Gig detail (view gig, place quote). Use [gigDetailWith] to build.
+  static const String gigDetailPath = '/gig/:gigId';
+  static String gigDetailWith(String gigId) => '/gig/$gigId';
   static const String blockedAccounts = '/blockedAccounts';
   static const String appLanguage = '/appLanguage';
   static const String appUpdate = '/appUpdate';
@@ -49,12 +49,12 @@ class AppRoutes {
 
   // Chat
   static const String chat = '/chat';
-  static const String chatSharedVideoFeedPath = '/chat/shared-video/:videoId';
+  static const String chatSharedVideoFeedPath = '/chat/shared-video/:contentId';
   static String chatSharedVideoFeedWith(
-    String videoId, {
+    String contentId, {
     String? conversationId,
   }) {
-    final base = '/chat/shared-video/$videoId';
+    final base = '/chat/shared-video/$contentId';
     if (conversationId == null || conversationId.isEmpty) return base;
     final encoded = Uri.encodeQueryComponent(conversationId);
     return '$base?conversationId=$encoded';
@@ -78,15 +78,15 @@ class AppRoutes {
   static const String chooseThumbnail = '/chooseThumbnail';
   static const String exportAndAnalysisProgress = '/exportAndAnalysisProgress';
   static const String postLocationPicker = '/postLocationPicker';
-  static const String newJobPost = '/newJobPost';
+  static const String newGigPost = '/newGigPost';
   static const String postReadyOverlay = '/postReadyOverlay';
 
   /// Full-screen video preview (e.g. exported post video). Extra: path (String).
   static const String videoPreview = '/videoPreview';
 
-  /// Deep link: single video by ID (e.g. from share link https://vihi.neosenth.com/v/:videoId).
-  static const String videoSharePath = '/v/:videoId';
-  static String videoShareWith(String videoId) => '/v/$videoId';
+  /// Deep link: single content item by ID (e.g. from share link https://vihi.neosenth.com/v/:contentId).
+  static const String videoSharePath = '/v/:contentId';
+  static String videoShareWith(String contentId) => '/v/$contentId';
 
   /// User profile videos full-screen player. Pass [userId] and [initialIndex] via [userVideosWith].
   /// Extra: {'initialIndex': int}.
@@ -97,12 +97,12 @@ class AppRoutes {
   static const String savedVideosPath = '/saved/videos';
   static const String savedVideos = '/saved/videos';
 
-  /// Jobs posted full-screen player. Extra: {'initialIndex': int, 'username': String}.
-  static const String jobsPostedVideosPath = '/user/:userId/jobsPosted';
-  static String jobsPostedVideosWith(String userId) =>
-      '/user/$userId/jobsPosted';
+  /// Gigs posted full-screen player. Extra: {'initialIndex': int, 'username': String}.
+  static const String gigsPostedVideosPath = '/user/:userId/gigsPosted';
+  static String gigsPostedVideosWith(String userId) =>
+      '/user/$userId/gigsPosted';
 
-  /// Jobs done full-screen player. Extra: {'initialIndex': int, 'username': String}.
-  static const String jobsDoneVideosPath = '/user/:userId/jobsDone';
-  static String jobsDoneVideosWith(String userId) => '/user/$userId/jobsDone';
+  /// Gigs done full-screen player. Extra: {'initialIndex': int, 'username': String}.
+  static const String gigsDoneVideosPath = '/user/:userId/gigsDone';
+  static String gigsDoneVideosWith(String userId) => '/user/$userId/gigsDone';
 }

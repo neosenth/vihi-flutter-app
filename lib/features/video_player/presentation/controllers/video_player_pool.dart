@@ -7,7 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/cache/hls_proxy_cache.dart';
 import '../../../../core/services/telemetry_service.dart';
-import '../../../feed/domain/feed_video.dart';
+import '../../../feed/domain/feed_content.dart';
 import '../../core/video_source_resolver.dart';
 import 'video_player_pool_support.dart';
 
@@ -51,7 +51,7 @@ class VideoPlayerPool extends ChangeNotifier {
   String? _failedOpenOwnerId;
   int? _failedOpenOwnerEpoch;
 
-  List<FeedVideo> _videos = const <FeedVideo>[];
+  List<FeedContent> _videos = const <FeedContent>[];
   int _currentIndex = 0;
   int _windowStart = 0;
 
@@ -65,7 +65,7 @@ class VideoPlayerPool extends ChangeNotifier {
   String? _startupProxyCacheState;
   bool _didLogFirstFrame = false;
 
-  List<FeedVideo> get videos => List.unmodifiable(_videos);
+  List<FeedContent> get videos => List.unmodifiable(_videos);
   int get currentIndex => _currentIndex;
   String? get activeOwnerId => _ownerRegistry.activeOwnerId;
 
@@ -82,7 +82,7 @@ class VideoPlayerPool extends ChangeNotifier {
 
   VideoPlayerController? getControllerForPageIndex(
     int pageIndex, {
-    FeedVideo? expectedVideo,
+    FeedContent? expectedVideo,
     String? ownerId,
   }) {
     if (ownerId != null && !_ownerRegistry.isActiveOwner(ownerId)) {
@@ -105,7 +105,7 @@ class VideoPlayerPool extends ChangeNotifier {
 
   VideoPlayerValue? getControllerValueForPageIndex(
     int pageIndex, {
-    FeedVideo? expectedVideo,
+    FeedContent? expectedVideo,
     String? ownerId,
   }) {
     final controller = getControllerForPageIndex(
@@ -166,7 +166,7 @@ class VideoPlayerPool extends ChangeNotifier {
     }
 
     _unbindCurrentController();
-    _videos = const <FeedVideo>[];
+    _videos = const <FeedContent>[];
     _currentIndex = 0;
     _windowStart = 0;
     currentPosition.value = Duration.zero;
@@ -196,7 +196,7 @@ class VideoPlayerPool extends ChangeNotifier {
     _updateCurrentValues(controller);
   }
 
-  void assign(List<FeedVideo> videos, int currentIndex, {String? ownerId}) {
+  void assign(List<FeedContent> videos, int currentIndex, {String? ownerId}) {
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
@@ -460,11 +460,11 @@ class VideoPlayerPool extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? _resolvePlaybackSource(FeedVideo video) {
+  String? _resolvePlaybackSource(FeedContent video) {
     return resolveVideoPlaybackSource(video);
   }
 
-  String _buildPlaybackKey(FeedVideo video, String source) {
+  String _buildPlaybackKey(FeedContent video, String source) {
     final kind = source.startsWith('file://') ? 'local' : 'remote';
     if (video.id.isNotEmpty) {
       return '$kind:${video.id}';
@@ -768,7 +768,7 @@ class VideoPlayerPool extends ChangeNotifier {
     return _entries[entryIndex].controller;
   }
 
-  FeedVideo? get _currentVideo {
+  FeedContent? get _currentVideo {
     if (_currentIndex < 0 || _currentIndex >= _videos.length) return null;
     return _videos[_currentIndex];
   }
@@ -838,7 +838,7 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void _beginStartupMeasurement({
-    required FeedVideo video,
+    required FeedContent video,
     required String source,
     required String? ownerId,
   }) {
@@ -885,7 +885,7 @@ class VideoPlayerPool extends ChangeNotifier {
     }
   }
 
-  String _proxyCacheState(FeedVideo video, String source) {
+  String _proxyCacheState(FeedContent video, String source) {
     if (source.startsWith('file://')) return 'not_applicable';
     final rawHls = video.hlsUrl?.trim();
     if (rawHls == null || rawHls.isEmpty) return 'not_applicable';
@@ -1027,7 +1027,7 @@ class _SlotAssignment {
 
   final int slot;
   final int pageIndex;
-  final FeedVideo video;
+  final FeedContent video;
   final String source;
   final String playbackKey;
 }

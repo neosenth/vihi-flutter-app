@@ -44,77 +44,22 @@ class VideoRepository {
 
   Future<VideoResult<videov1.ConfirmVideoUploadResponse>> createVideoPost({
     required io.File file,
+    required String contentId,
     io.File? thumbnailFile,
-    required String description,
-    String? locationName,
-    double? latitude,
-    double? longitude,
-    String? placeId,
-    List<String>? hashtags,
-    List<String>? mentions,
-    String? estimatedAmount,
-    String? urgency,
-    bool isJob = false,
-    String? jobPostReservationId,
     void Function(double progress, String stage)? onUploadProgress,
   }) async {
     try {
-      if (latitude == null || longitude == null) {
-        return VideoResult.failure('Location is required to create a post.');
-      }
-      if (latitude < -90 ||
-          latitude > 90 ||
-          longitude < -180 ||
-          longitude > 180) {
-        return VideoResult.failure('Invalid location coordinates.');
-      }
-
       _safeProgress(onUploadProgress, 0, 'Initiating upload...');
       final String filename = file.path.split('/').last;
       final length = await file.length();
       final mimeType = _getMimeType(filename);
 
-      // For job posts, job metadata (budget, urgency, tags) is sent via CreateJob; keep caption clean.
-      String finalDescription = description;
-      if (!isJob) {
-        if (estimatedAmount != null && estimatedAmount.isNotEmpty) {
-          finalDescription += '\n\n💰 Estimated Amount: $estimatedAmount';
-        }
-        if (urgency != null && urgency.isNotEmpty) {
-          String urgencyLabel = urgency;
-          if (urgency == 'urgent') {
-            urgencyLabel = '🔴 Urgent';
-          } else if (urgency == 'high_priority') {
-            urgencyLabel = '⚡ High Priority';
-          } else if (urgency == 'custom') {
-            urgencyLabel = '✏️ Custom';
-          }
-          finalDescription += '\n🚨 Urgency: $urgencyLabel';
-        }
-      }
-
-      // 1. Initiate Upload (API uses caption; UI still calls it "description")
+      // 1. Initiate media upload for an existing content draft.
       final initReq = videov1.InitiateVideoUploadRequest(
         filename: filename,
         fileSize: Int64(length),
         contentType: mimeType,
-        caption: finalDescription,
-        visibility: videov1.VideoVisibility.VIDEO_VISIBILITY_PUBLIC,
-        hashtags: hashtags ?? [],
-        mentions: mentions ?? [],
-      );
-      if (isJob) {
-        initReq.isJob = true;
-        if (jobPostReservationId != null && jobPostReservationId.isNotEmpty) {
-          initReq.jobPostReservationId = jobPostReservationId;
-        }
-      }
-
-      initReq.location = videov1.Location(
-        placeName: locationName ?? '',
-        latitude: latitude,
-        longitude: longitude,
-        placeId: placeId ?? '',
+        contentId: contentId,
       );
 
       // Using the latest Client from v0.0.45. Timeout so we don't stay stuck at "Initiating upload...".
@@ -349,49 +294,6 @@ class VideoRepository {
     }
   }
 
-  /// Update video metadata (e.g. set is_job for job postings).
-  Future<VideoResult<videov1.UpdateVideoResponse>> updateVideo(
-    String videoId, {
-    String? caption,
-    List<String>? hashtags,
-    List<String>? mentions,
-    bool? isJob,
-    String? locationName,
-    double? latitude,
-    double? longitude,
-    String? placeId,
-  }) async {
-    try {
-      final request = videov1.UpdateVideoRequest(id: videoId);
-      if (caption != null) request.caption = caption;
-      if (hashtags != null) {
-        request.hashtags.clear();
-        request.hashtags.addAll(hashtags);
-      }
-      if (mentions != null) {
-        request.mentions.clear();
-        request.mentions.addAll(mentions);
-      }
-      if (isJob != null) {
-        request.isJob = isJob;
-      }
-      if (locationName != null || latitude != null || longitude != null) {
-        request.location = videov1.Location(
-          placeName: locationName ?? '',
-          latitude: latitude ?? 0,
-          longitude: longitude ?? 0,
-          placeId: placeId ?? '',
-        );
-      }
-      final response = await _videoClient.updateVideo(request);
-      return VideoResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return VideoResult.failure(e.message);
-    } catch (e) {
-      return VideoResult.failure(e.toString());
-    }
-  }
-
   /// Get a single video by ID
   Future<VideoResult<videov1.GetVideoResponse>> getVideo(String videoId) async {
     try {
@@ -413,19 +315,6 @@ class VideoRepository {
       final request = videov1.ConfirmVideoUploadRequest(videoId: videoId);
       final response = await _videoClient.confirmVideoUpload(request);
       return VideoResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return VideoResult.failure(e.message);
-    } catch (e) {
-      return VideoResult.failure(e.toString());
-    }
-  }
-
-  /// Delete a video by ID
-  Future<VideoResult<void>> deleteVideo(String videoId) async {
-    try {
-      final request = videov1.DeleteVideoRequest(id: videoId);
-      await _videoClient.deleteVideo(request);
-      return VideoResult.success(null);
     } on connect.ConnectException catch (e) {
       return VideoResult.failure(e.message);
     } catch (e) {
