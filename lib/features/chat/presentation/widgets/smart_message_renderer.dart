@@ -11,6 +11,7 @@ class SmartMessageRenderer extends StatelessWidget {
     super.key,
     required this.message,
     this.activeView,
+    this.isLatestWorkflowCard = false,
     this.actionsLocked = false,
     this.onWorkflowActionPressed,
     this.onGigTitlePressed,
@@ -18,6 +19,7 @@ class SmartMessageRenderer extends StatelessWidget {
 
   final ChatMessage message;
   final chatv1.ConversationWorkflowView? activeView;
+  final bool isLatestWorkflowCard;
   final bool actionsLocked;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onWorkflowActionPressed;
@@ -26,9 +28,7 @@ class SmartMessageRenderer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gigv1.WorkflowCard? renderedCard = switch (message.type) {
-      MessageType.workflowLiveAnchor =>
-        activeView?.hasDetailCard() == true ? activeView!.detailCard : null,
-      MessageType.workflowEvent => message.workflowCardSnapshot,
+      MessageType.workflowEvent => _resolveWorkflowCard(),
       _ => null,
     };
     if (renderedCard == null) {
@@ -36,11 +36,10 @@ class SmartMessageRenderer extends StatelessWidget {
     }
 
     final canShowInlineActions =
-        message.type == MessageType.workflowLiveAnchor &&
+        isLatestWorkflowCard &&
         activeView != null &&
         renderedCard.version.toInt() == activeView!.workflowVersion.toInt() &&
         renderedCard.actions.isNotEmpty &&
-        !renderedCard.isTerminal &&
         !actionsLocked;
 
     return _WorkflowCardRenderer(
@@ -49,6 +48,29 @@ class SmartMessageRenderer extends StatelessWidget {
       onActionPressed: onWorkflowActionPressed,
       onGigTitlePressed: onGigTitlePressed,
     );
+  }
+
+  gigv1.WorkflowCard? _resolveWorkflowCard() {
+    final snapshot = message.workflowCardSnapshot;
+    if (snapshot == null) return null;
+    if (activeView == null || !isLatestWorkflowCard || !activeView!.hasDetailCard()) {
+      return snapshot;
+    }
+    final detailCard = activeView!.detailCard;
+    if (detailCard.version.toInt() != snapshot.version.toInt()) {
+      return snapshot;
+    }
+    return (gigv1.WorkflowCard()..mergeFromMessage(snapshot))
+      ..workflowState = detailCard.workflowState
+      ..version = detailCard.version
+      ..cardKind = detailCard.cardKind
+      ..body = detailCard.body
+      ..stateLabel = detailCard.stateLabel
+      ..requiresAttention = detailCard.requiresAttention
+      ..actions.clear()
+      ..actions.addAll(detailCard.actions)
+      ..updatedAt = detailCard.updatedAt
+      ..isTerminal = detailCard.isTerminal;
   }
 }
 
@@ -74,8 +96,6 @@ class _WorkflowCardRenderer extends StatelessWidget {
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER:
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_SUPERSEDED:
         return const Color(0xFFFFF1F2);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_HAPPY_CODE_ISSUED:
-        return const Color(0xFFFFF5EC);
       default:
         return AppColors.primary.withValues(alpha: 0.08);
     }
@@ -89,8 +109,6 @@ class _WorkflowCardRenderer extends StatelessWidget {
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER:
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_SUPERSEDED:
         return const Color(0xFFFECACA);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_HAPPY_CODE_ISSUED:
-        return const Color(0xFFFBD5A5);
       default:
         return AppColors.primary.withValues(alpha: 0.22);
     }

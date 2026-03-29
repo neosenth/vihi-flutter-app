@@ -119,8 +119,6 @@ String chatMessagePreviewFromProto(chatv1.Message m) {
         if (stateLabel.isNotEmpty) return stateLabel;
       }
       return 'sent an update';
-    case chatv1.MessageType.MESSAGE_TYPE_WORKFLOW_LIVE_ANCHOR:
-      return 'sent an update';
     default:
       return 'sent a message';
   }
@@ -143,9 +141,6 @@ ChatMessage chatMessageFromProto(
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
     type = MessageType.file;
-  } else if (m.messageType ==
-      chatv1.MessageType.MESSAGE_TYPE_WORKFLOW_LIVE_ANCHOR) {
-    type = MessageType.workflowLiveAnchor;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_WORKFLOW_EVENT) {
     type = MessageType.workflowEvent;
   }
@@ -208,11 +203,12 @@ ChatMessage chatMessageFromProto(
     workflowVersion: m.workflowVersion.toInt() == 0
         ? null
         : m.workflowVersion.toInt(),
-    workflowEventType: m.workflowEventType.isEmpty ? null : m.workflowEventType,
-    workflowAnchorKey: m.workflowAnchorKey.isEmpty ? null : m.workflowAnchorKey,
-    workflowAnchorKind: m.workflowAnchorKind.isEmpty
+    workflowEventType: m.workflowEventType.isEmpty
         ? null
-        : m.workflowAnchorKind,
+        : m.workflowEventType,
+    conversationSeq: m.conversationSeq.toInt() == 0
+        ? null
+        : m.conversationSeq.toInt(),
   );
 }
 

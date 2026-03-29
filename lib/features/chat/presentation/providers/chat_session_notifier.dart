@@ -61,28 +61,11 @@ List<chatpb.ConversationWorkflowView> _sortWorkflowViews(
 
 bool _isActiveWorkflowView(chatpb.ConversationWorkflowView view) {
   if (!view.hasRibbonItem() || !view.hasDetailCard()) return false;
-  return !view.ribbonItem.isTerminal && !view.detailCard.isTerminal;
-}
-
-ChatMessage _syntheticWorkflowAnchorMessage(
-  chatpb.ConversationWorkflowView view,
-) {
-  final updatedAtMs = view.updatedAt.toInt();
-  final fallbackTime = view.workflowVersion.toInt() <= 0
-      ? 1
-      : view.workflowVersion.toInt();
-  return ChatMessage(
-    isMe: false,
-    time: DateTime.fromMillisecondsSinceEpoch(
-      updatedAtMs > 0 ? updatedAtMs : fallbackTime,
-    ),
-    type: MessageType.workflowLiveAnchor,
-    data: const <String, dynamic>{'syntheticWorkflowAnchor': true},
-    workflowInstanceId: view.workflowInstanceId,
-    workflowVersion: view.workflowVersion.toInt(),
-    workflowAnchorKey: 'synthetic:${view.workflowInstanceId}',
-    workflowAnchorKind: 'workflow_live_view_synthetic',
-  );
+  final hasActions =
+      view.detailCard.actions.isNotEmpty ||
+      view.ribbonItem.hasPrimaryAction() ||
+      view.ribbonItem.secondaryActions.isNotEmpty;
+  return !view.ribbonItem.isTerminal || hasActions;
 }
 
 /// Message list + load/resolve/stream state for one chat session (per [chatSessionFamilyKey]).
@@ -137,22 +120,6 @@ class ChatSessionState {
 
   List<chatpb.ConversationWorkflowView> get activeWorkflowViews =>
       workflowViews.where(_isActiveWorkflowView).toList(growable: false);
-
-  List<ChatMessage> get syntheticWorkflowMessages {
-    if (activeWorkflowViews.isEmpty) return const [];
-    final persistedAnchorWorkflowIds = messages
-        .where((message) => message.type == MessageType.workflowLiveAnchor)
-        .map((message) => message.workflowInstanceId?.trim() ?? '')
-        .where((workflowId) => workflowId.isNotEmpty)
-        .toSet();
-    return activeWorkflowViews
-        .where(
-          (view) =>
-              !persistedAnchorWorkflowIds.contains(view.workflowInstanceId),
-        )
-        .map(_syntheticWorkflowAnchorMessage)
-        .toList(growable: false);
-  }
 
   ChatSessionState copyWith({
     List<ChatMessage>? messages,
@@ -728,6 +695,32 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     }
   }
 
+  int _messageSortKey(ChatMessage message) {
+    return message.conversationSeq ?? message.time.microsecondsSinceEpoch;
+  }
+
+  List<ChatMessage> _insertMessageInCanonicalOrder(
+    List<ChatMessage> messages,
+    ChatMessage incoming,
+  ) {
+    final next = List<ChatMessage>.from(messages);
+    final incomingKey = _messageSortKey(incoming);
+    var insertAt = next.length;
+    for (var index = next.length - 1; index >= 0; index--) {
+      final candidate = next[index];
+      if (_messageSortKey(candidate) <= incomingKey) {
+        insertAt = index + 1;
+        break;
+      }
+      insertAt = index;
+    }
+    next.insert(insertAt, incoming);
+    if (next.length > ChatSessionState.kMaxMessagesInView) {
+      return next.sublist(next.length - ChatSessionState.kMaxMessagesInView);
+    }
+    return next;
+  }
+
   void _applyStreamMessageToChat(ChatStreamMessageEvent event) {
     if (!_mounted) return;
     final currentUserId = _currentUserId();
@@ -798,20 +791,16 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       }
     }
 
-    var next = List<ChatMessage>.from(state.messages)..add(msg);
-    if (next.length > ChatSessionState.kMaxMessagesInView) {
-      next = next.sublist(next.length - ChatSessionState.kMaxMessagesInView);
-    }
+    final next = _insertMessageInCanonicalOrder(state.messages, msg);
     state = state.copyWith(messages: next);
-    cacheNotifier.appendMessage(event.conversationId, msg);
+    cacheNotifier.setMessages(event.conversationId, List<ChatMessage>.from(next));
     if (_isWorkflowMessage(msg)) {
       unawaited(_selfHealWorkflowViewsFromMessages([msg]));
     }
   }
 
   bool _isWorkflowMessage(ChatMessage message) {
-    return message.type == MessageType.workflowLiveAnchor ||
-        message.type == MessageType.workflowEvent;
+    return message.type == MessageType.workflowEvent;
   }
 
   Future<void> _selfHealWorkflowViewsFromMessages(

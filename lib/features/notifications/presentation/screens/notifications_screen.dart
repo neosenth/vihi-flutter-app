@@ -9,8 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
-import 'package:vihi/features/profile/presentation/providers/user_gig_done_videos_list_provider.dart';
-import 'package:vihi/features/profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
@@ -27,7 +25,6 @@ import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
-import '../../../chat/presentation/widgets/dialogs/happy_code_dialog.dart';
 import '../../../chat/presentation/widgets/dialogs/rating_dialog.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
@@ -770,50 +767,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     ref.invalidate(quoteQuotaProvider);
   }
 
-  Future<void> _refreshAlertGigFeeds(String gigId) async {
-    final result = await ref.read(gigRepositoryProvider).getGig(gigId);
-    if (!result.isSuccess || result.data == null) return;
-    final gig = result.data!.gig;
-    if (gig.posterId.isNotEmpty) {
-      ref.invalidate(userGigPostedVideosListProvider(gig.posterId));
-    }
-    if (gig.hiredUserId.isNotEmpty) {
-      ref.invalidate(userGigDoneVideosListProvider(gig.hiredUserId));
-    }
-  }
-
-  Future<void> _showHappyCodeDialogForAlert(
-    notification.NotificationThread item,
-    String gigId,
-  ) async {
-    final rootContext = context;
-    await showDialog<void>(
-      context: context,
-      builder: (_) => HappyCodeDialog(
-        onSubmit: (happyCode) async {
-          final result = await ref
-              .read(gigRepositoryProvider)
-              .completeGigWithHappyCode(gigId, happyCode: happyCode);
-          if (!mounted || !rootContext.mounted) return;
-          if (!result.isSuccess) {
-            ScaffoldMessenger.of(rootContext).showSnackBar(
-              SnackBar(content: Text(result.error ?? 'Failed to complete gig')),
-            );
-            return;
-          }
-
-          await _refreshAlertGigFeeds(gigId);
-          _invalidateGigViews(gigId);
-          if (!mounted || !rootContext.mounted) return;
-          ScaffoldMessenger.of(
-            rootContext,
-          ).showSnackBar(const SnackBar(content: Text('Gig completed')));
-          await _showRatingDialogForAlert(item, gigId);
-        },
-      ),
-    );
-  }
-
   Future<void> _showRatingDialogForAlert(
     notification.NotificationThread item, [
     String? gigId,
@@ -1302,10 +1255,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         return 'Rate';
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
-        return 'Enter Code';
-      case notification
-          .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
         return 'Open';
       case notification
@@ -1372,13 +1321,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
         await _showRatingDialogForAlert(item, item.gigId);
-        return;
-      case notification
-          .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
-        if (item.gigId.isNotEmpty) {
-          await _showHappyCodeDialogForAlert(item, item.gigId);
-        }
         return;
       case notification.NotificationActionType.NOTIFICATION_ACTION_TYPE_DISMISS:
       case notification
@@ -1557,9 +1499,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           .NOTIFICATION_ACTION_TYPE_OPEN_RATING:
       case notification
           .NotificationActionType
-          .NOTIFICATION_ACTION_TYPE_OPEN_HAPPY_CODE:
-      case notification
-          .NotificationActionType
           .NOTIFICATION_ACTION_TYPE_OPEN_ORDER:
       case notification
           .NotificationActionType
@@ -1700,7 +1639,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME:
       case notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED:
       case notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE:
       case notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG:
         return context.l10n.alertTitleAlert;
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:

@@ -354,7 +354,6 @@ class GigRepository {
     String? quoteId,
     required gigv1.GigWorkflowActionType actionType,
     required int expectedVersion,
-    String happyCode = '',
     String reason = '',
     bool reopenGig = false,
   }) async {
@@ -366,7 +365,6 @@ class GigRepository {
           quoteId: quoteId ?? '',
           actionType: actionType,
           expectedVersion: Int64(expectedVersion),
-          happyCode: happyCode,
           reason: reason,
           reopenGig: reopenGig,
         ),
@@ -404,104 +402,6 @@ class GigRepository {
     try {
       final response = await _client.cancelGig(
         gigv1.CancelGigRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.CompleteGigResponse>> completeGig(
-    String gigId, {
-    String? summary,
-  }) async {
-    try {
-      final response = await _client.completeGig(
-        gigv1.CompleteGigRequest(gigId: gigId, summary: summary ?? ''),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.AcknowledgeHireResponse>> acknowledgeHire(
-    String gigId,
-  ) async {
-    try {
-      final response = await _client.acknowledgeHire(
-        gigv1.AcknowledgeHireRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.GetHappyCodeForPosterResponse>> getHappyCodeForPoster(
-    String gigId,
-  ) async {
-    try {
-      final response = await _client.getHappyCodeForPoster(
-        gigv1.GetHappyCodeForPosterRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.ResendHappyCodeResponse>> resendHappyCode(
-    String gigId,
-  ) async {
-    try {
-      final response = await _client.resendHappyCode(
-        gigv1.ResendHappyCodeRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.RegenerateHappyCodeResponse>> regenerateHappyCode(
-    String gigId,
-  ) async {
-    try {
-      final response = await _client.regenerateHappyCode(
-        gigv1.RegenerateHappyCodeRequest(gigId: gigId),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.CompleteGigWithHappyCodeResponse>>
-  completeGigWithHappyCode(
-    String gigId, {
-    required String happyCode,
-    String? summary,
-  }) async {
-    try {
-      final response = await _client.completeGigWithHappyCode(
-        gigv1.CompleteGigWithHappyCodeRequest(
-          gigId: gigId,
-          happyCode: happyCode,
-          summary: summary ?? '',
-        ),
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {

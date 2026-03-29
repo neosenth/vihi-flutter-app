@@ -1085,8 +1085,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED ||
         kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED ||
         kind == notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING ||
-        kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_GIG_HAPPY_CODE ||
         kind == notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG;
   }
 

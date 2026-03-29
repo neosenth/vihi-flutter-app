@@ -62,7 +62,6 @@ class _GigRibbonState extends State<GigRibbon> {
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS:
         return const Color(0xFF0B8F55);
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_HAPPY_CODE_ISSUED:
         return const Color(0xFFE65100);
       case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED:
         return AppColors.success;

@@ -9,7 +9,6 @@ enum MessageType {
   file,
   schedule,
   connectionRequest,
-  workflowLiveAnchor,
   workflowEvent,
 }
 
@@ -29,8 +28,7 @@ class ChatMessage {
   final String? workflowEventId;
   final int? workflowVersion;
   final String? workflowEventType;
-  final String? workflowAnchorKey;
-  final String? workflowAnchorKind;
+  final int? conversationSeq;
 
   ChatMessage({
     this.id,
@@ -48,8 +46,7 @@ class ChatMessage {
     this.workflowEventId,
     this.workflowVersion,
     this.workflowEventType,
-    this.workflowAnchorKey,
-    this.workflowAnchorKind,
+    this.conversationSeq,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) {
@@ -79,8 +76,7 @@ class ChatMessage {
       workflowEventId: map['workflowEventId'] as String?,
       workflowVersion: map['workflowVersion'] as int?,
       workflowEventType: map['workflowEventType'] as String?,
-      workflowAnchorKey: map['workflowAnchorKey'] as String?,
-      workflowAnchorKind: map['workflowAnchorKind'] as String?,
+      conversationSeq: map['conversationSeq'] as int?,
     );
   }
 
@@ -109,10 +105,8 @@ class ChatMessage {
     bool clearWorkflowVersion = false,
     String? workflowEventType,
     bool clearWorkflowEventType = false,
-    String? workflowAnchorKey,
-    bool clearWorkflowAnchorKey = false,
-    String? workflowAnchorKind,
-    bool clearWorkflowAnchorKind = false,
+    int? conversationSeq,
+    bool clearConversationSeq = false,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -146,12 +140,9 @@ class ChatMessage {
       workflowEventType: clearWorkflowEventType
           ? null
           : (workflowEventType ?? this.workflowEventType),
-      workflowAnchorKey: clearWorkflowAnchorKey
+      conversationSeq: clearConversationSeq
           ? null
-          : (workflowAnchorKey ?? this.workflowAnchorKey),
-      workflowAnchorKind: clearWorkflowAnchorKind
-          ? null
-          : (workflowAnchorKind ?? this.workflowAnchorKind),
+          : (conversationSeq ?? this.conversationSeq),
     );
   }
 
@@ -179,8 +170,6 @@ class ChatMessage {
         return MessageType.schedule;
       case 'connection_request':
         return MessageType.connectionRequest;
-      case 'workflow_live_anchor':
-        return MessageType.workflowLiveAnchor;
       case 'workflow_event':
         return MessageType.workflowEvent;
       default:

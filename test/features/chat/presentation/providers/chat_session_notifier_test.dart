@@ -5,9 +5,8 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
-import 'package:vihi/features/chat/domain/entities/chat_message.dart';
-import 'package:vihi/features/chat/presentation/providers/chat_session_notifier.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_providers.dart';
+import 'package:vihi/features/chat/presentation/providers/chat_session_notifier.dart';
 import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
@@ -31,27 +30,106 @@ chatpb.ConversationWorkflowView _activeWorkflowView(String workflowId) {
     detailCard: gigpb.WorkflowCard(
       workflowInstanceId: workflowId,
       title: 'Awaiting worker start',
-      body: 'Worker can request start from the live bubble.',
+      body: 'Worker can request start from the latest card.',
       stateLabel: 'Awaiting worker start',
       version: Int64(3),
       isTerminal: false,
+      actions: [
+        gigpb.WorkflowAction(
+          actionType: gigpb
+              .GigWorkflowActionType
+              .GIG_WORKFLOW_ACTION_TYPE_REQUEST_START,
+          label: 'Request Start',
+        ),
+      ],
     ),
   );
 }
 
-chatpb.Message _workflowAnchorMessage(String workflowId) {
+chatpb.ConversationWorkflowView _completedReviewPendingView(String workflowId) {
+  return chatpb.ConversationWorkflowView(
+    conversationId: 'conv-1',
+    workflowInstanceId: workflowId,
+    viewerId: 'viewer-1',
+    workflowVersion: Int64(8),
+    updatedAt: Int64(1700000005000),
+    ribbonItem: gigpb.WorkflowRibbonItem(
+      workflowInstanceId: workflowId,
+      stateLabel: 'Completed',
+      title: 'Balcony cleanup',
+      requiresAttention: true,
+      isTerminal: true,
+      primaryAction: gigpb.WorkflowAction(
+        actionType: gigpb
+            .GigWorkflowActionType
+            .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
+        label: 'Rate and Review',
+      ),
+    ),
+    detailCard: gigpb.WorkflowCard(
+      workflowInstanceId: workflowId,
+      title: 'Gig completed',
+      body: 'This gig was completed successfully. Add your rating and review.',
+      stateLabel: 'Completed',
+      version: Int64(8),
+      isTerminal: true,
+      actions: [
+        gigpb.WorkflowAction(
+          actionType: gigpb
+              .GigWorkflowActionType
+              .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
+          label: 'Rate and Review',
+        ),
+      ],
+    ),
+  );
+}
+
+chatpb.ConversationWorkflowView _completedInformationalView(String workflowId) {
+  return chatpb.ConversationWorkflowView(
+    conversationId: 'conv-1',
+    workflowInstanceId: workflowId,
+    viewerId: 'viewer-1',
+    workflowVersion: Int64(9),
+    updatedAt: Int64(1700000006000),
+    ribbonItem: gigpb.WorkflowRibbonItem(
+      workflowInstanceId: workflowId,
+      stateLabel: 'Completed',
+      title: 'Finished job',
+      isTerminal: true,
+    ),
+    detailCard: gigpb.WorkflowCard(
+      workflowInstanceId: workflowId,
+      title: 'Gig completed',
+      stateLabel: 'Completed',
+      version: Int64(9),
+      isTerminal: true,
+    ),
+  );
+}
+
+chatpb.Message _workflowEventMessage(String workflowId) {
   return chatpb.Message(
-    id: 'anchor-$workflowId',
+    id: 'event-$workflowId',
     conversationId: 'conv-1',
     senderId: 'poster-1',
-    messageType: chatpb.MessageType.MESSAGE_TYPE_WORKFLOW_LIVE_ANCHOR,
+    messageType: chatpb.MessageType.MESSAGE_TYPE_WORKFLOW_EVENT,
     workflowInstanceId: workflowId,
+    workflowEventId: 'evt-$workflowId',
     workflowVersion: Int64(3),
-    workflowAnchorKey: 'workflow:$workflowId:viewer:viewer-1:active',
-    workflowAnchorKind: 'workflow_live_view',
+    workflowEventType: 'workflow.worker_hired',
+    conversationSeq: Int64(11),
     visibleToUserId: 'viewer-1',
     createdAt: Int64(1700000004000),
     updatedAt: Int64(1700000004000),
+    workflowCardSnapshot: gigpb.WorkflowCard(
+      workflowInstanceId: workflowId,
+      title: 'Worker hired',
+      body: 'The poster hired this quoter for the gig.',
+      stateLabel: 'Awaiting worker start',
+      version: Int64(3),
+      gigTitle: 'MacBook repair',
+    ),
   );
 }
 
@@ -85,6 +163,14 @@ gigpb.GetWorkflowSnapshotResponse _workflowSnapshotResponse(String workflowId) {
           title: 'MacBook repair',
           body: 'Request start when you are ready.',
           stateLabel: 'Awaiting worker start',
+          actions: [
+            gigpb.WorkflowAction(
+              actionType: gigpb
+                  .GigWorkflowActionType
+                  .GIG_WORKFLOW_ACTION_TYPE_REQUEST_START,
+              label: 'Request Start',
+            ),
+          ],
           isTerminal: false,
         ),
       ],
@@ -210,84 +296,20 @@ Future<void> _drainAsyncWork() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-    'creates synthetic live anchors for active workflows without anchors',
-    () {
-      final state = ChatSessionState(
-        messages: [
-          ChatMessage(
-            id: 'msg-1',
-            text: 'Hello',
-            isMe: false,
-            time: DateTime.fromMillisecondsSinceEpoch(1700000001000),
-          ),
-        ],
-        workflowViews: [_activeWorkflowView('wf-1')],
-      );
+  test('keeps active and review-pending workflow views in ribbon state', () {
+    final state = ChatSessionState(
+      workflowViews: [
+        _activeWorkflowView('wf-1'),
+        _completedReviewPendingView('wf-2'),
+        _completedInformationalView('wf-3'),
+      ],
+    );
 
-      expect(state.activeWorkflowViews, hasLength(1));
-      expect(state.syntheticWorkflowMessages, hasLength(1));
-      expect(
-        state.syntheticWorkflowMessages.single.workflowInstanceId,
-        equals('wf-1'),
-      );
-      expect(
-        state.syntheticWorkflowMessages.single.type,
-        equals(MessageType.workflowLiveAnchor),
-      );
-      expect(state.syntheticWorkflowMessages.single.isPersisted, isFalse);
-    },
-  );
-
-  test(
-    'does not create synthetic anchors when a persisted live anchor exists',
-    () {
-      final state = ChatSessionState(
-        messages: [
-          ChatMessage(
-            id: 'anchor-1',
-            isMe: false,
-            time: DateTime.fromMillisecondsSinceEpoch(1700000002000),
-            type: MessageType.workflowLiveAnchor,
-            workflowInstanceId: 'wf-1',
-          ),
-        ],
-        workflowViews: [_activeWorkflowView('wf-1')],
-      );
-
-      expect(state.syntheticWorkflowMessages, isEmpty);
-    },
-  );
-
-  test(
-    'filters terminal workflow views out of active ribbon and synthetic rows',
-    () {
-      final terminalView = chatpb.ConversationWorkflowView(
-        conversationId: 'conv-1',
-        workflowInstanceId: 'wf-2',
-        viewerId: 'viewer-1',
-        workflowVersion: Int64(5),
-        updatedAt: Int64(1700000003000),
-        ribbonItem: gigpb.WorkflowRibbonItem(
-          workflowInstanceId: 'wf-2',
-          stateLabel: 'Completed',
-          title: 'Finished job',
-          isTerminal: true,
-        ),
-        detailCard: gigpb.WorkflowCard(
-          workflowInstanceId: 'wf-2',
-          title: 'Completed',
-          stateLabel: 'Completed',
-          version: Int64(5),
-          isTerminal: true,
-        ),
-      );
-      final state = ChatSessionState(workflowViews: [terminalView]);
-
-      expect(state.activeWorkflowViews, isEmpty);
-      expect(state.syntheticWorkflowMessages, isEmpty);
-    },
-  );
+    expect(
+      state.activeWorkflowViews.map((view) => view.workflowInstanceId),
+      unorderedEquals(['wf-1', 'wf-2']),
+    );
+  });
 
   test(
     'loadWorkflowViews keeps locally recovered workflow views when revalidation is empty',
@@ -320,13 +342,11 @@ void main() {
   );
 
   test(
-    'missing workflow views self-heal from workflow messages via snapshot fallback',
+    'missing workflow views self-heal from workflow event messages via snapshot fallback',
     () async {
       final chatRepository = _FakeChatRepository(
         messagesResult: ChatResult.success(
-          chatpb.GetMessagesResponse(
-            messages: [_workflowAnchorMessage('wf-1')],
-          ),
+          chatpb.GetMessagesResponse(messages: [_workflowEventMessage('wf-1')]),
         ),
       );
       final gigRepository = _FakeGigRepository(
