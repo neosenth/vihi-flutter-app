@@ -331,17 +331,13 @@ class GigRepository {
     }
   }
 
-  Future<GigResult<gigv1.StartGigResponse>> startGig({
-    required String workflowInstanceId,
-    required String gigId,
-    required int expectedVersion,
-  }) async {
+  Future<GigResult<gigv1.GetWorkflowSnapshotResponse>> getWorkflowSnapshot(
+    String workflowInstanceId,
+  ) async {
     try {
-      final response = await _client.startGig(
-        gigv1.StartGigRequest(
+      final response = await _client.getWorkflowSnapshot(
+        gigv1.GetWorkflowSnapshotRequest(
           workflowInstanceId: workflowInstanceId,
-          gigId: gigId,
-          expectedVersion: Int64(expectedVersion),
         ),
       );
       return GigResult.success(response);
@@ -352,31 +348,7 @@ class GigRepository {
     }
   }
 
-  Future<GigResult<gigv1.RequestGigCompletionResponse>> requestGigCompletion({
-    required String workflowInstanceId,
-    required String gigId,
-    required int expectedVersion,
-    String summary = '',
-  }) async {
-    try {
-      final response = await _client.requestGigCompletion(
-        gigv1.RequestGigCompletionRequest(
-          workflowInstanceId: workflowInstanceId,
-          gigId: gigId,
-          expectedVersion: Int64(expectedVersion),
-          summary: summary,
-        ),
-      );
-      return GigResult.success(response);
-    } on connect.ConnectException catch (e) {
-      return GigResult.failure(e.message);
-    } catch (e) {
-      return GigResult.failure(e.toString());
-    }
-  }
-
-  Future<GigResult<gigv1.ExecuteGigWorkflowActionResponse>>
-  executeWorkflowAction({
+  Future<GigResult<gigv1.ExecuteWorkflowActionResponse>> executeWorkflowAction({
     required String workflowInstanceId,
     required String gigId,
     String? quoteId,
@@ -387,8 +359,8 @@ class GigRepository {
     bool reopenGig = false,
   }) async {
     try {
-      final response = await _client.executeGigWorkflowAction(
-        gigv1.ExecuteGigWorkflowActionRequest(
+      final response = await _client.executeWorkflowAction(
+        gigv1.ExecuteWorkflowActionRequest(
           workflowInstanceId: workflowInstanceId,
           gigId: gigId,
           quoteId: quoteId ?? '',

@@ -139,6 +139,59 @@ final chatMessagesCacheProvider =
       ChatMessagesCacheNotifier.new,
     );
 
+/// In-memory cache of workflow views per conversation.
+/// Survives navigation so workflow ribbon/live-bubble state can render
+/// immediately while the chat workflow projection revalidates in background.
+class ChatWorkflowViewsCacheNotifier
+    extends Notifier<Map<String, List<chatpb.ConversationWorkflowView>>> {
+  final List<String> _keyOrder = [];
+
+  @override
+  Map<String, List<chatpb.ConversationWorkflowView>> build() => {};
+
+  String? _touchKey(String key) {
+    _keyOrder.remove(key);
+    _keyOrder.add(key);
+    if (_keyOrder.length <= _kMaxCachedConversations) return null;
+    return _keyOrder.removeAt(0);
+  }
+
+  void setViews(String key, List<chatpb.ConversationWorkflowView> views) {
+    final normalizedKey = key.trim();
+    if (normalizedKey.isEmpty) return;
+    final evict = _touchKey(normalizedKey);
+    state = Map<String, List<chatpb.ConversationWorkflowView>>.from(state)
+      ..remove(evict)
+      ..[normalizedKey] = List<chatpb.ConversationWorkflowView>.from(views);
+  }
+
+  void clearKey(String key) {
+    final normalizedKey = key.trim();
+    if (normalizedKey.isEmpty || !state.containsKey(normalizedKey)) return;
+    _keyOrder.remove(normalizedKey);
+    state = Map<String, List<chatpb.ConversationWorkflowView>>.from(state)
+      ..remove(normalizedKey);
+  }
+
+  void clearAll() {
+    if (state.isEmpty) return;
+    _keyOrder.clear();
+    state = {};
+  }
+}
+
+final chatWorkflowViewsCacheProvider =
+    NotifierProvider<
+      ChatWorkflowViewsCacheNotifier,
+      Map<String, List<chatpb.ConversationWorkflowView>>
+    >(ChatWorkflowViewsCacheNotifier.new);
+
+final conversationWorkflowViewsCacheProvider = Provider.autoDispose
+    .family<List<chatpb.ConversationWorkflowView>, String>((ref, key) {
+      final cache = ref.watch(chatWorkflowViewsCacheProvider);
+      return cache[key] ?? const <chatpb.ConversationWorkflowView>[];
+    });
+
 /// Cached messages for a conversation (or "user:$otherUserId"). Empty until loaded or cached.
 final conversationMessagesProvider = Provider.autoDispose
     .family<List<ChatMessage>, String>((ref, key) {

@@ -132,6 +132,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   List<ChatMessage> get _msg =>
       ref.read(chatSessionNotifierProvider(_sessionKey)).messages;
 
+  List<ChatMessage> get _syntheticWorkflowMsg => ref
+      .read(chatSessionNotifierProvider(_sessionKey))
+      .syntheticWorkflowMessages;
+
   ChatSessionNotifier get _chatSn =>
       ref.read(chatSessionNotifierProvider(_sessionKey).notifier);
 
@@ -175,7 +179,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   int _totalListItemCount() {
     final dividerIdx = _firstUnreadIndex();
+    final syntheticCount = _syntheticWorkflowMsg.length;
     return _kHeaderItems +
+        syntheticCount +
         _msg.length +
         (dividerIdx != null ? 1 : 0) +
         _kFooterItems;
@@ -183,13 +189,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   int _virtualIndexForMessageIndex(int messageIndex) {
     final dividerIdx = _firstUnreadIndex();
+    final syntheticCount = _syntheticWorkflowMsg.length;
     final shift = (dividerIdx != null && messageIndex >= dividerIdx) ? 1 : 0;
-    return _kHeaderItems + messageIndex + shift;
+    return _kHeaderItems + syntheticCount + messageIndex + shift;
   }
 
   int? _messageIndexForVirtualIndex(int virtualIndex) {
     if (virtualIndex >= _totalListItemCount() - _kFooterItems) return null;
-    final idx = virtualIndex - _kHeaderItems;
+    final idx = virtualIndex - _kHeaderItems - _syntheticWorkflowMsg.length;
     if (idx < 0) return null;
     final dividerIdx = _firstUnreadIndex();
     if (dividerIdx == null) {
@@ -222,8 +229,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       return;
     }
     final unreadIdx = _firstUnreadIndex();
+    final syntheticCount = _syntheticWorkflowMsg.length;
     if (unreadIdx != null) {
-      _initialItemIndex = _kHeaderItems + unreadIdx; // divider row index
+      _initialItemIndex =
+          _kHeaderItems + syntheticCount + unreadIdx; // divider row index
       _initialAlignment = 0.15;
     } else {
       _initialItemIndex = _totalListItemCount() - 1; // footer anchor
@@ -326,6 +335,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ref.read(inAppChatNotificationNotifierProvider.notifier).clear();
         }
       }
+      unawaited(_chatSn.ensureFreshSessionOnOpen());
     });
 
     if (widget.args.conversationId != null) {
@@ -1938,20 +1948,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  chatpb.ConversationWorkflowProjection? _workflowProjectionFor(
+  chatpb.ConversationWorkflowView? _workflowViewFor(
     String workflowInstanceId,
-  ) {
+  ) => _chatSn.workflowViewFor(workflowInstanceId);
+
+  bool _isWorkflowActionLocked(String workflowInstanceId) {
     final workflowId = workflowInstanceId.trim();
-    if (workflowId.isEmpty) return null;
-    for (final projection
-        in ref
-            .read(chatSessionNotifierProvider(_sessionKey))
-            .workflowProjections) {
-      if (projection.workflowInstanceId == workflowId) {
-        return projection;
-      }
-    }
-    return null;
+    if (workflowId.isEmpty) return false;
+    return ref
+        .read(workflowActionLocksProvider(_sessionKey))
+        .contains(workflowId);
+  }
+
+  void _setWorkflowActionLocked(String workflowInstanceId, bool locked) {
+    final workflowId = workflowInstanceId.trim();
+    if (workflowId.isEmpty) return;
+    _chatSn.setWorkflowActionLocked(workflowId, locked);
   }
 
   gigv1.WorkflowRibbonItem _fallbackRibbonItemFromCard(
@@ -1982,29 +1994,49 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showGigDetailsDialog([gigv1.WorkflowRibbonItem? ribbonItem]) {
+  Future<void> _showGigDetailsDialog([
+    gigv1.WorkflowRibbonItem? ribbonItem,
+  ]) async {
     final item = ribbonItem;
     if (item == null) return;
-    showDialog(
+    final workflowId = item.workflowInstanceId.trim();
+    if (workflowId.isEmpty) return;
+    unawaited(
+      _refreshWorkflowViewFromSnapshot(
+        workflowId,
+        fallbackGigId: item.gigId,
+        invalidateGigProviders: false,
+      ),
+    );
+    await showDialog(
       context: context,
       builder: (_) => WorkflowDetailsDialog(
-        item: item,
-        onActionPressed: (action) {
-          _handleWorkflowRibbonAction(item, action);
+        sessionKey: _sessionKey,
+        workflowInstanceId: workflowId,
+        fallbackItem: item,
+        onActionPressed: (currentItem, action) {
+          _handleWorkflowRibbonAction(currentItem, action);
         },
         onOpenGig: item.gigId.trim().isEmpty
             ? null
-            : () => context.push(AppRoutes.gigDetailWith(item.gigId)),
+            : (currentItem) {
+                final gigId = currentItem.gigId.trim().isNotEmpty
+                    ? currentItem.gigId
+                    : item.gigId;
+                if (gigId.trim().isNotEmpty) {
+                  context.push(AppRoutes.gigDetailWith(gigId));
+                }
+              },
       ),
     );
   }
 
   void _showGigDetailsDialogForCard(gigv1.WorkflowCard card) {
-    final projection = _workflowProjectionFor(card.workflowInstanceId);
-    final item = projection?.hasRibbonItem() == true
-        ? projection!.ribbonItem
+    final view = _workflowViewFor(card.workflowInstanceId);
+    final item = view?.hasRibbonItem() == true
+        ? view!.ribbonItem
         : _fallbackRibbonItemFromCard(card);
-    _showGigDetailsDialog(item);
+    unawaited(_showGigDetailsDialog(item));
   }
 
   Future<void> _handleWorkflowRibbonAction(
@@ -2047,6 +2079,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
       return;
     }
+    if (_isWorkflowActionLocked(workflowInstanceId)) {
+      return;
+    }
 
     switch (action.actionType) {
       case gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_NOW:
@@ -2076,43 +2111,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (confirmed != true) return;
     }
 
-    final result = await ref
-        .read(gigRepositoryProvider)
-        .executeWorkflowAction(
-          workflowInstanceId: workflowInstanceId,
-          gigId: gigId,
-          quoteId: quoteId.trim().isEmpty ? null : quoteId,
-          actionType: action.actionType,
-          expectedVersion: expectedVersion,
-          happyCode: happyCode ?? '',
-          reason: '',
-          reopenGig: false,
-        );
-    if (!mounted) return;
-
-    if (!result.isSuccess || result.data == null) {
-      final errorMessage = result.error ?? 'Failed to update workflow';
-      if (_shouldRefreshWorkflowContext(errorMessage)) {
-        _invalidateWorkflowViews(gigId);
-        _chatSn.reloadMessages();
-        unawaited(_chatSn.refreshWorkflowProjections());
-      }
-      AppSnackbar.show(context, message: errorMessage);
-      return;
-    }
-
-    _invalidateWorkflowViews(gigId, result.data!.gig);
-    final convergence = await _chatSn.waitForWorkflowProjectionConvergence(
+    final response = await _submitWorkflowActionRequest(
       workflowInstanceId: workflowInstanceId,
-      previousVersion: expectedVersion,
+      gigId: gigId,
+      quoteId: quoteId,
+      expectedVersion: expectedVersion,
+      actionType: action.actionType,
+      happyCode: happyCode ?? '',
     );
-    if (!mounted) return;
-    if (!convergence.converged) {
-      unawaited(_chatSn.refreshWorkflowProjections());
-    }
-    _chatSn.reloadMessages();
+    if (!mounted || response == null) return;
 
-    final code = result.data!.snapshot.displayHappyCode.trim();
+    final code = response.snapshot.displayHappyCode.trim();
     if (code.isNotEmpty) {
       _showHappyCodeValue(code);
       return;
@@ -2124,7 +2133,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REJECT =>
         'Quote rejected',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_START_GIG =>
-        result.data!.snapshot.ribbonItem.workflowState ==
+        response.snapshot.ribbonItem.workflowState ==
                 gigv1
                     .GigWorkflowState
                     .GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL
@@ -2171,12 +2180,154 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  void _applyWorkflowActionSuccess({
+    required String workflowInstanceId,
+    required gigv1.ExecuteWorkflowActionResponse response,
+  }) {
+    final resolvedGigId = response.gig.id.trim().isNotEmpty
+        ? response.gig.id
+        : (response.snapshot.hasRibbonItem()
+              ? response.snapshot.ribbonItem.gigId
+              : '');
+    final resolvedQuoteId = response.quote.id.trim().isNotEmpty
+        ? response.quote.id
+        : (response.snapshot.hasRibbonItem()
+              ? response.snapshot.ribbonItem.quoteId
+              : '');
+    if (resolvedGigId.isNotEmpty) {
+      _invalidateWorkflowViews(
+        resolvedGigId,
+        response.gig.id.trim().isNotEmpty ? response.gig : null,
+      );
+    }
+    _chatSn.mergeWorkflowViewFromSnapshot(
+      workflowInstanceId: workflowInstanceId,
+      snapshot: response.snapshot,
+      conversationId: response.conversationId,
+      gigId: resolvedGigId,
+      quoteId: resolvedQuoteId,
+    );
+  }
+
+  Future<void> _refreshWorkflowViewFromSnapshot(
+    String workflowInstanceId, {
+    String? fallbackGigId,
+    bool invalidateGigProviders = true,
+  }) async {
+    final workflowId = workflowInstanceId.trim();
+    if (workflowId.isEmpty) return;
+
+    final result = await ref
+        .read(gigRepositoryProvider)
+        .getWorkflowSnapshot(workflowId);
+    if (!mounted) return;
+    if (!result.isSuccess || result.data == null) {
+      await _chatSn.refreshWorkflowViews();
+      return;
+    }
+
+    final response = result.data!;
+    final resolvedGigId = response.gig.id.trim().isNotEmpty
+        ? response.gig.id
+        : (response.snapshot.hasRibbonItem()
+              ? response.snapshot.ribbonItem.gigId
+              : (fallbackGigId ?? ''));
+    final resolvedQuoteId = response.quote.id.trim().isNotEmpty
+        ? response.quote.id
+        : (response.snapshot.hasRibbonItem()
+              ? response.snapshot.ribbonItem.quoteId
+              : '');
+    _chatSn.mergeWorkflowViewFromSnapshot(
+      workflowInstanceId: workflowId,
+      snapshot: response.snapshot,
+      conversationId: response.conversationId,
+      gigId: resolvedGigId,
+      quoteId: resolvedQuoteId,
+    );
+    if (invalidateGigProviders && resolvedGigId.isNotEmpty) {
+      _invalidateWorkflowViews(
+        resolvedGigId,
+        response.gig.id.trim().isNotEmpty ? response.gig : null,
+      );
+    }
+  }
+
+  Future<gigv1.ExecuteWorkflowActionResponse?> _submitWorkflowActionRequest({
+    required String workflowInstanceId,
+    required String gigId,
+    required String quoteId,
+    required int expectedVersion,
+    required gigv1.GigWorkflowActionType actionType,
+    String happyCode = '',
+  }) async {
+    final workflowId = workflowInstanceId.trim();
+    if (workflowId.isEmpty || gigId.trim().isEmpty) {
+      return null;
+    }
+    if (_isWorkflowActionLocked(workflowId)) {
+      return null;
+    }
+
+    _setWorkflowActionLocked(workflowId, true);
+    try {
+      final result = await ref
+          .read(gigRepositoryProvider)
+          .executeWorkflowAction(
+            workflowInstanceId: workflowId,
+            gigId: gigId,
+            quoteId: quoteId.trim().isEmpty ? null : quoteId,
+            actionType: actionType,
+            expectedVersion: expectedVersion,
+            happyCode: happyCode,
+            reason: '',
+            reopenGig: false,
+          );
+      if (!mounted) return null;
+
+      if (!result.isSuccess || result.data == null) {
+        final errorMessage = result.error ?? 'Failed to update workflow';
+        if (_shouldRefreshWorkflowContext(errorMessage)) {
+          await _refreshWorkflowViewFromSnapshot(
+            workflowId,
+            fallbackGigId: gigId,
+          );
+        }
+        if (mounted) {
+          AppSnackbar.show(context, message: errorMessage);
+        }
+        return null;
+      }
+
+      final response = result.data!;
+      _applyWorkflowActionSuccess(
+        workflowInstanceId: workflowId,
+        response: response,
+      );
+      final convergence = await _chatSn.waitForWorkflowViewConvergence(
+        workflowInstanceId: workflowId,
+        previousVersion: expectedVersion,
+      );
+      if (!mounted) return response;
+      if (!convergence.converged) {
+        await _refreshWorkflowViewFromSnapshot(
+          workflowId,
+          fallbackGigId: gigId,
+          invalidateGigProviders: false,
+        );
+      }
+      return response;
+    } finally {
+      if (mounted) {
+        _setWorkflowActionLocked(workflowId, false);
+      }
+    }
+  }
+
   void _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) {
     ref.invalidate(gigDetailProvider(gigId));
     ref.invalidate(gigQuotesProvider(gigId));
     ref.invalidate(myQuotesProvider);
     ref.invalidate(quoteQuotaProvider);
-    unawaited(_chatSn.refreshWorkflowProjections());
 
     final updatedGig = gig;
     if (updatedGig != null) {
@@ -2220,62 +2371,31 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     String? quoteId,
     int? expectedVersion,
   }) async {
-    final rootContext = context;
     await showDialog(
       context: context,
       builder: (_) => HappyCodeDialog(
         onSubmit: (happyCode) async {
-          gigv1.Gig? updatedGig;
-          String? errorMessage;
-          var success = false;
-
-          if (workflowInstanceId != null &&
-              workflowInstanceId.trim().isNotEmpty &&
-              expectedVersion != null) {
-            final result = await ref
-                .read(gigRepositoryProvider)
-                .executeWorkflowAction(
-                  workflowInstanceId: workflowInstanceId,
-                  gigId: gigId,
-                  quoteId: (quoteId?.trim().isNotEmpty ?? false)
-                      ? quoteId
-                      : null,
-                  actionType: gigv1
-                      .GigWorkflowActionType
-                      .GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE,
-                  expectedVersion: expectedVersion,
-                  happyCode: happyCode,
-                );
-            success = result.isSuccess;
-            errorMessage = result.error;
-            updatedGig = result.data?.gig;
-          } else {
-            final result = await ref
-                .read(gigRepositoryProvider)
-                .completeGigWithHappyCode(gigId, happyCode: happyCode);
-            success = result.isSuccess;
-            errorMessage = result.error;
-          }
-          if (!mounted) return;
-          if (!rootContext.mounted) return;
-          if (!success) {
-            ScaffoldMessenger.of(rootContext).showSnackBar(
-              SnackBar(content: Text(errorMessage ?? 'Failed to complete gig')),
-            );
+          final workflowId = workflowInstanceId?.trim() ?? '';
+          if (workflowId.isEmpty || expectedVersion == null) {
+            if (mounted) {
+              AppSnackbar.show(
+                context,
+                message: 'Workflow context is unavailable',
+              );
+            }
             return;
           }
-          final gigResult = ref.read(gigDetailProvider(gigId)).value;
-          final gig = gigResult?.data?.gig;
-          if (gig != null) {
-            if (gig.posterId.isNotEmpty) {
-              ref.invalidate(userGigPostedVideosListProvider(gig.posterId));
-            }
-            if (gig.hiredUserId.isNotEmpty) {
-              ref.invalidate(userGigDoneVideosListProvider(gig.hiredUserId));
-            }
-          }
-          _invalidateWorkflowViews(gigId, updatedGig);
-          _chatSn.reloadMessages();
+          final response = await _submitWorkflowActionRequest(
+            workflowInstanceId: workflowId,
+            gigId: gigId,
+            quoteId: quoteId ?? '',
+            expectedVersion: expectedVersion,
+            actionType: gigv1
+                .GigWorkflowActionType
+                .GIG_WORKFLOW_ACTION_TYPE_ENTER_HAPPY_CODE,
+            happyCode: happyCode,
+          );
+          if (!mounted || response == null) return;
           setState(() {
             _isGigCompleted = true;
           });
@@ -2375,7 +2495,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       context,
     ).showSnackBar(const SnackBar(content: Text('Thanks for your feedback!')));
     _invalidateWorkflowViews(jid);
-    _chatSn.reloadMessages();
+    await _chatSn.refreshWorkflowViews();
   }
 
   void _showScheduleDialog() {
@@ -2561,9 +2681,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _openChatNotifier ??= ref.read(currentOpenChatNotifierProvider.notifier);
 
     final session = ref.watch(chatSessionNotifierProvider(_sessionKey));
-    final workflowProjections = ref.watch(
-      chatWorkflowProjectionsProvider(_sessionKey),
-    );
+    final activeWorkflowViews = session.activeWorkflowViews;
+    final syntheticWorkflowMessages = session.syntheticWorkflowMessages;
 
     ref.listen<ChatSessionState>(chatSessionNotifierProvider(_sessionKey), (
       prev,
@@ -2618,15 +2737,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           _scheduleScrollToBottom();
         }
       }
-      final maxRibbonIndex = next.workflowProjections.isEmpty
+      final maxRibbonIndex = next.activeWorkflowViews.isEmpty
           ? 0
-          : next.workflowProjections.length - 1;
+          : next.activeWorkflowViews.length - 1;
       if (_ribbonIndex > maxRibbonIndex) {
         setState(() => _ribbonIndex = maxRibbonIndex);
       }
     });
 
-    final bool hasMessages = session.messages.isNotEmpty;
+    final bool hasMessages =
+        session.messages.isNotEmpty || syntheticWorkflowMessages.isNotEmpty;
     final int listItemCount = hasMessages ? _totalListItemCount() : 0;
     final showResolveError = session.resolveConversationError != null;
     final showResolveLoading = session.resolveConversationInProgress;
@@ -2804,9 +2924,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                 Builder(
                   builder: (context) {
-                    final items = workflowProjections
-                        .where((projection) => projection.hasRibbonItem())
-                        .map((projection) => projection.ribbonItem)
+                    final items = activeWorkflowViews
+                        .where((view) => view.hasRibbonItem())
+                        .map((view) => view.ribbonItem)
                         .toList(growable: false);
                     if (items.isEmpty) return const SizedBox.shrink();
                     final ribbonIndex = _ribbonIndex.clamp(0, items.length - 1);
@@ -2916,7 +3036,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                             return const SizedBox(height: 1);
                                           }
 
-                                          final virtual = index - _kHeaderItems;
+                                          final syntheticCount =
+                                              syntheticWorkflowMessages.length;
+                                          final syntheticIndex =
+                                              index - _kHeaderItems;
+                                          if (syntheticIndex >= 0 &&
+                                              syntheticIndex < syntheticCount) {
+                                            final msg =
+                                                syntheticWorkflowMessages[syntheticIndex];
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 24,
+                                              ),
+                                              child: Center(
+                                                child: ConstrainedBox(
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                        maxWidth: 420,
+                                                      ),
+                                                  child: _buildMessageBubble(
+                                                    msg,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }
+
+                                          final virtual =
+                                              index -
+                                              _kHeaderItems -
+                                              syntheticCount;
                                           final hasUnread = unreadIdx != null;
                                           final dividerVirtualIndex = hasUnread
                                               ? unreadIdx
@@ -3351,7 +3500,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   bool _isSystemMessage(MessageType type) {
-    return type == MessageType.smart;
+    return type == MessageType.workflowLiveAnchor ||
+        type == MessageType.workflowEvent;
   }
 
   /// Returns a presence subtitle widget, or null when presence is unknown
@@ -3534,12 +3684,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ).showSnackBar(const SnackBar(content: Text('Confirmed!'))),
           onChangeTime: _showScheduleDialog,
         );
-      case MessageType.smart:
+      case MessageType.workflowLiveAnchor:
+      case MessageType.workflowEvent:
         return SmartMessageRenderer(
           message: msg,
-          activeProjection: msg.workflowInstanceId == null
+          activeView: msg.workflowInstanceId == null
               ? null
-              : _workflowProjectionFor(msg.workflowInstanceId!),
+              : _workflowViewFor(msg.workflowInstanceId!),
+          actionsLocked:
+              msg.workflowInstanceId != null &&
+              _isWorkflowActionLocked(msg.workflowInstanceId!),
           onWorkflowActionPressed: (card, action) {
             _handleWorkflowCardAction(card, action);
           },

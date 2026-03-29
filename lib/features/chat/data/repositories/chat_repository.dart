@@ -122,14 +122,14 @@ class ChatRepository {
     }
   }
 
-  /// Load the chat-owned workflow projections for a conversation.
-  Future<ChatResult<GetConversationWorkflowProjectionsResponse>>
-  getConversationWorkflowProjections(String conversationId) async {
+  /// Load the chat-owned workflow views for a conversation.
+  Future<ChatResult<GetConversationWorkflowViewsResponse>>
+  getConversationWorkflowViews(String conversationId) async {
     try {
-      final req = GetConversationWorkflowProjectionsRequest(
+      final req = GetConversationWorkflowViewsRequest(
         conversationId: conversationId,
       );
-      final response = await _client.getConversationWorkflowProjections(req);
+      final response = await _client.getConversationWorkflowViews(req);
       return ChatResult.success(response);
     } on ConnectException catch (e) {
       return ChatResult.failure(e.message);

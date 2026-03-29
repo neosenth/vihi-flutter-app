@@ -19,6 +19,7 @@ class PresenceWatchScope extends ConsumerStatefulWidget {
 
 class _PresenceWatchScopeState extends ConsumerState<PresenceWatchScope> {
   late final String _token = 'presence-watch-${identityHashCode(this)}';
+  late final PresenceWatchRegistryNotifier _registryNotifier;
   bool _syncScheduled = false;
   bool _disposed = false;
 
@@ -33,15 +34,14 @@ class _PresenceWatchScopeState extends ConsumerState<PresenceWatchScope> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _syncScheduled = false;
       if (!mounted || _disposed) return;
-      ref
-          .read(presenceWatchRegistryProvider.notifier)
-          .register(_token, _normalizedUserIds);
+      _registryNotifier.register(_token, _normalizedUserIds);
     });
   }
 
   @override
   void initState() {
     super.initState();
+    _registryNotifier = ref.read(presenceWatchRegistryProvider.notifier);
     _scheduleRegistrationSync();
   }
 
@@ -54,9 +54,8 @@ class _PresenceWatchScopeState extends ConsumerState<PresenceWatchScope> {
   @override
   void dispose() {
     _disposed = true;
-    final notifier = ref.read(presenceWatchRegistryProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      notifier.unregister(_token);
+      _registryNotifier.unregister(_token);
     });
     super.dispose();
   }

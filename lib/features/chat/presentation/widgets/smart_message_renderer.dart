@@ -10,50 +10,38 @@ class SmartMessageRenderer extends StatelessWidget {
   const SmartMessageRenderer({
     super.key,
     required this.message,
-    this.activeProjection,
+    this.activeView,
+    this.actionsLocked = false,
     this.onWorkflowActionPressed,
     this.onGigTitlePressed,
   });
 
   final ChatMessage message;
-  final chatv1.ConversationWorkflowProjection? activeProjection;
+  final chatv1.ConversationWorkflowView? activeView;
+  final bool actionsLocked;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onWorkflowActionPressed;
   final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
 
   @override
   Widget build(BuildContext context) {
-    final originalCard = message.smartCard;
-    if (originalCard == null) {
+    final gigv1.WorkflowCard? renderedCard = switch (message.type) {
+      MessageType.workflowLiveAnchor =>
+        activeView?.hasDetailCard() == true ? activeView!.detailCard : null,
+      MessageType.workflowEvent => message.workflowCardSnapshot,
+      _ => null,
+    };
+    if (renderedCard == null) {
       return const SizedBox.shrink();
     }
 
-    final projection = activeProjection;
-    final projectionCard = projection != null && projection.hasActiveCard()
-        ? projection.activeCard
-        : null;
-    final currentProjectionKey = projectionCard?.projectionKey.trim() ?? '';
-    final messageProjectionKey =
-        (message.smartProjectionKey ?? originalCard.projectionKey).trim();
-    final isCurrentActiveMessage =
-        projectionCard != null &&
-        projection?.workflowInstanceId == message.workflowInstanceId &&
-        ((currentProjectionKey.isNotEmpty &&
-                currentProjectionKey == messageProjectionKey) ||
-            (messageProjectionKey.contains(':viewer:') &&
-                currentProjectionKey.contains(':viewer:')));
-    final gigv1.WorkflowCard renderedCard;
-    if (isCurrentActiveMessage) {
-      renderedCard = projectionCard;
-    } else {
-      renderedCard = originalCard;
-    }
     final canShowInlineActions =
-        isCurrentActiveMessage &&
-        projection != null &&
-        renderedCard.version.toInt() == projection.workflowVersion.toInt() &&
+        message.type == MessageType.workflowLiveAnchor &&
+        activeView != null &&
+        renderedCard.version.toInt() == activeView!.workflowVersion.toInt() &&
         renderedCard.actions.isNotEmpty &&
-        !renderedCard.isTerminal;
+        !renderedCard.isTerminal &&
+        !actionsLocked;
 
     return _WorkflowCardRenderer(
       card: renderedCard,

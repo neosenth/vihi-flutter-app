@@ -9,7 +9,8 @@ enum MessageType {
   file,
   schedule,
   connectionRequest,
-  smart, // Gig smart message (server-sent: hire confirmation, quote accepted, etc.)
+  workflowLiveAnchor,
+  workflowEvent,
 }
 
 class ChatMessage {
@@ -23,10 +24,13 @@ class ChatMessage {
   final bool readByMe;
   final List<String> readByUserIds;
   final List<String> deliveredByUserIds;
-  final gigv1.WorkflowCard? smartCard;
+  final gigv1.WorkflowCard? workflowCardSnapshot;
   final String? workflowInstanceId;
-  final String? smartProjectionKey;
-  final int? smartVersion;
+  final String? workflowEventId;
+  final int? workflowVersion;
+  final String? workflowEventType;
+  final String? workflowAnchorKey;
+  final String? workflowAnchorKind;
 
   ChatMessage({
     this.id,
@@ -39,10 +43,13 @@ class ChatMessage {
     this.readByMe = false,
     this.readByUserIds = const [],
     this.deliveredByUserIds = const [],
-    this.smartCard,
+    this.workflowCardSnapshot,
     this.workflowInstanceId,
-    this.smartProjectionKey,
-    this.smartVersion,
+    this.workflowEventId,
+    this.workflowVersion,
+    this.workflowEventType,
+    this.workflowAnchorKey,
+    this.workflowAnchorKind,
   });
 
   factory ChatMessage.fromMap(Map<String, dynamic> map) {
@@ -67,10 +74,13 @@ class ChatMessage {
           (map['deliveredByUserIds'] as List<dynamic>? ?? const [])
               .map((value) => value.toString())
               .toList(growable: false),
-      smartCard: map['smartCard'] as gigv1.WorkflowCard?,
+      workflowCardSnapshot: map['workflowCardSnapshot'] as gigv1.WorkflowCard?,
       workflowInstanceId: map['workflowInstanceId'] as String?,
-      smartProjectionKey: map['smartProjectionKey'] as String?,
-      smartVersion: map['smartVersion'] as int?,
+      workflowEventId: map['workflowEventId'] as String?,
+      workflowVersion: map['workflowVersion'] as int?,
+      workflowEventType: map['workflowEventType'] as String?,
+      workflowAnchorKey: map['workflowAnchorKey'] as String?,
+      workflowAnchorKind: map['workflowAnchorKind'] as String?,
     );
   }
 
@@ -89,14 +99,20 @@ class ChatMessage {
     bool clearReadByUserIds = false,
     List<String>? deliveredByUserIds,
     bool clearDeliveredByUserIds = false,
-    gigv1.WorkflowCard? smartCard,
-    bool clearSmartCard = false,
+    gigv1.WorkflowCard? workflowCardSnapshot,
+    bool clearWorkflowCardSnapshot = false,
     String? workflowInstanceId,
     bool clearWorkflowInstanceId = false,
-    String? smartProjectionKey,
-    bool clearSmartProjectionKey = false,
-    int? smartVersion,
-    bool clearSmartVersion = false,
+    String? workflowEventId,
+    bool clearWorkflowEventId = false,
+    int? workflowVersion,
+    bool clearWorkflowVersion = false,
+    String? workflowEventType,
+    bool clearWorkflowEventType = false,
+    String? workflowAnchorKey,
+    bool clearWorkflowAnchorKey = false,
+    String? workflowAnchorKind,
+    bool clearWorkflowAnchorKind = false,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -115,16 +131,27 @@ class ChatMessage {
       deliveredByUserIds: clearDeliveredByUserIds
           ? const []
           : List<String>.from(deliveredByUserIds ?? this.deliveredByUserIds),
-      smartCard: clearSmartCard ? null : (smartCard ?? this.smartCard),
+      workflowCardSnapshot: clearWorkflowCardSnapshot
+          ? null
+          : (workflowCardSnapshot ?? this.workflowCardSnapshot),
       workflowInstanceId: clearWorkflowInstanceId
           ? null
           : (workflowInstanceId ?? this.workflowInstanceId),
-      smartProjectionKey: clearSmartProjectionKey
+      workflowEventId: clearWorkflowEventId
           ? null
-          : (smartProjectionKey ?? this.smartProjectionKey),
-      smartVersion: clearSmartVersion
+          : (workflowEventId ?? this.workflowEventId),
+      workflowVersion: clearWorkflowVersion
           ? null
-          : (smartVersion ?? this.smartVersion),
+          : (workflowVersion ?? this.workflowVersion),
+      workflowEventType: clearWorkflowEventType
+          ? null
+          : (workflowEventType ?? this.workflowEventType),
+      workflowAnchorKey: clearWorkflowAnchorKey
+          ? null
+          : (workflowAnchorKey ?? this.workflowAnchorKey),
+      workflowAnchorKind: clearWorkflowAnchorKind
+          ? null
+          : (workflowAnchorKind ?? this.workflowAnchorKind),
     );
   }
 
@@ -152,8 +179,10 @@ class ChatMessage {
         return MessageType.schedule;
       case 'connection_request':
         return MessageType.connectionRequest;
-      case 'smart':
-        return MessageType.smart;
+      case 'workflow_live_anchor':
+        return MessageType.workflowLiveAnchor;
+      case 'workflow_event':
+        return MessageType.workflowEvent;
       default:
         return MessageType.text;
     }

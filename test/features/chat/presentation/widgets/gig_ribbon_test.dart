@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:vihi/features/chat/presentation/widgets/gig_ribbon.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
@@ -68,5 +69,33 @@ void main() {
 
     expect(find.text('Home cleaning'), findsOneWidget);
     expect(currentIndex, 1);
+  });
+
+  testWidgets('does not overflow on small-screen layouts', (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(320, 640)),
+        child: _harness(
+          SizedBox(
+            width: 320,
+            child: GigRibbon(
+              items: [
+                gigv1.WorkflowRibbonItem(
+                  workflowInstanceId: 'wf-1',
+                  title: 'MacBook Performance Troubleshooting and Optimization',
+                  stateLabel: 'Awaiting worker start',
+                  price: Int64(100),
+                  currency: 'INR',
+                ),
+              ],
+              onViewDetails: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
   });
 }

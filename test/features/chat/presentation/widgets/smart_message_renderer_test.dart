@@ -8,7 +8,8 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(
   ChatMessage message, {
-  chatv1.ConversationWorkflowProjection? activeProjection,
+  chatv1.ConversationWorkflowView? activeView,
+  bool actionsLocked = false,
   void Function(gigv1.WorkflowCard, gigv1.WorkflowAction)?
   onWorkflowActionPressed,
   void Function(gigv1.WorkflowCard)? onGigTitlePressed,
@@ -18,7 +19,8 @@ Widget _harness(
       body: Center(
         child: SmartMessageRenderer(
           message: message,
-          activeProjection: activeProjection,
+          activeView: activeView,
+          actionsLocked: actionsLocked,
           onWorkflowActionPressed: onWorkflowActionPressed,
           onGigTitlePressed: onGigTitlePressed,
         ),
@@ -29,7 +31,7 @@ Widget _harness(
 
 void main() {
   testWidgets(
-    'renders gig title separately and dispatches title tap plus active actions',
+    'renders live anchor from current workflow view and dispatches actions',
     (tester) async {
       gigv1.WorkflowAction? tappedAction;
       gigv1.WorkflowCard? tappedTitleCard;
@@ -38,26 +40,15 @@ void main() {
         text: '',
         isMe: false,
         time: DateTime.now(),
-        type: MessageType.smart,
-        smartCard: gigv1.WorkflowCard(
-          workflowInstanceId: 'wf-1',
-          gigId: 'gig-1',
-          quoteId: 'quote-1',
-          conversationId: 'conv-1',
-          projectionKey: 'workflow:wf-1:viewer:user-1:active',
-          version: Int64(1),
-          gigTitle: 'MacBook repair and diagnostics',
-          title: 'Quote accepted',
-          body: 'You were hired. Start the gig when you are ready.',
-          stateLabel: 'Awaiting worker start',
-        ),
+        type: MessageType.workflowLiveAnchor,
         workflowInstanceId: 'wf-1',
-        smartProjectionKey: 'workflow:wf-1:viewer:user-1:active',
-        smartVersion: 1,
+        workflowAnchorKey: 'workflow:wf-1:viewer:user-1:anchor',
+        workflowVersion: 2,
       );
-      final activeProjection = chatv1.ConversationWorkflowProjection(
+      final activeView = chatv1.ConversationWorkflowView(
         conversationId: 'conv-1',
         workflowInstanceId: 'wf-1',
+        viewerId: 'user-1',
         workflowVersion: Int64(2),
         ribbonItem: gigv1.WorkflowRibbonItem(
           workflowInstanceId: 'wf-1',
@@ -66,12 +57,11 @@ void main() {
           title: 'MacBook repair and diagnostics',
           stateLabel: 'Awaiting worker start',
         ),
-        activeCard: gigv1.WorkflowCard(
+        detailCard: gigv1.WorkflowCard(
           workflowInstanceId: 'wf-1',
           gigId: 'gig-1',
           quoteId: 'quote-1',
           conversationId: 'conv-1',
-          projectionKey: 'workflow:wf-1:viewer:user-1:active',
           version: Int64(2),
           gigTitle: 'MacBook repair and diagnostics',
           title: 'Start requested',
@@ -92,7 +82,7 @@ void main() {
       await tester.pumpWidget(
         _harness(
           message,
-          activeProjection: activeProjection,
+          activeView: activeView,
           onWorkflowActionPressed: (_, action) => tappedAction = action,
           onGigTitlePressed: (card) => tappedTitleCard = card,
         ),
@@ -115,75 +105,100 @@ void main() {
     },
   );
 
-  testWidgets('hides inline actions for stale milestone cards', (tester) async {
+  testWidgets(
+    'renders immutable workflow event snapshot without live actions',
+    (tester) async {
+      final message = ChatMessage(
+        id: 'workflow-2',
+        text: '',
+        isMe: false,
+        time: DateTime.now(),
+        type: MessageType.workflowEvent,
+        workflowCardSnapshot: gigv1.WorkflowCard(
+          workflowInstanceId: 'wf-2',
+          gigId: 'gig-2',
+          quoteId: 'quote-2',
+          conversationId: 'conv-2',
+          version: Int64(1),
+          gigTitle: 'Home cleaning',
+          title: 'Quote accepted',
+          body: 'The quote was accepted.',
+          stateLabel: 'Accepted',
+          actions: [
+            gigv1.WorkflowAction(
+              actionType:
+                  gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE,
+              label: 'Hire',
+            ),
+          ],
+        ),
+        workflowInstanceId: 'wf-2',
+        workflowEventId: 'evt-1',
+        workflowVersion: 1,
+      );
+      final activeView = chatv1.ConversationWorkflowView(
+        conversationId: 'conv-2',
+        workflowInstanceId: 'wf-2',
+        viewerId: 'user-1',
+        workflowVersion: Int64(3),
+        detailCard: gigv1.WorkflowCard(
+          workflowInstanceId: 'wf-2',
+          gigId: 'gig-2',
+          quoteId: 'quote-2',
+          conversationId: 'conv-2',
+          version: Int64(3),
+          gigTitle: 'Home cleaning',
+          title: 'In progress',
+          body: 'Work has started.',
+          stateLabel: 'In progress',
+        ),
+      );
+
+      await tester.pumpWidget(_harness(message, activeView: activeView));
+
+      expect(find.text('Home cleaning'), findsOneWidget);
+      expect(find.text('Hire'), findsNothing);
+      expect(find.text('Quote accepted'), findsOneWidget);
+    },
+  );
+
+  testWidgets('hides live anchor actions when locked', (tester) async {
     final message = ChatMessage(
-      id: 'workflow-2',
+      id: 'workflow-3',
       text: '',
       isMe: false,
       time: DateTime.now(),
-      type: MessageType.smart,
-      smartCard: gigv1.WorkflowCard(
-        workflowInstanceId: 'wf-2',
-        gigId: 'gig-2',
-        quoteId: 'quote-2',
-        conversationId: 'conv-2',
-        projectionKey: 'workflow:wf-2:milestone:1',
-        version: Int64(1),
-        gigTitle: 'Home cleaning',
-        title: 'Quote accepted',
-        body: 'The quote was accepted.',
-        stateLabel: 'Accepted',
+      type: MessageType.workflowLiveAnchor,
+      workflowInstanceId: 'wf-3',
+    );
+    final activeView = chatv1.ConversationWorkflowView(
+      conversationId: 'conv-3',
+      workflowInstanceId: 'wf-3',
+      viewerId: 'user-1',
+      workflowVersion: Int64(5),
+      detailCard: gigv1.WorkflowCard(
+        workflowInstanceId: 'wf-3',
+        gigId: 'gig-3',
+        quoteId: 'quote-3',
+        conversationId: 'conv-3',
+        version: Int64(5),
+        gigTitle: 'AC service',
+        title: 'Awaiting approval',
+        stateLabel: 'Awaiting approval',
         actions: [
           gigv1.WorkflowAction(
             actionType:
-                gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE,
-            label: 'Hire',
+                gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_START_GIG,
+            label: 'Approve start',
           ),
         ],
-      ),
-      workflowInstanceId: 'wf-2',
-      smartProjectionKey: 'workflow:wf-2:milestone:1',
-      smartVersion: 1,
-    );
-    final activeProjection = chatv1.ConversationWorkflowProjection(
-      conversationId: 'conv-2',
-      workflowInstanceId: 'wf-2',
-      workflowVersion: Int64(3),
-      activeCard: gigv1.WorkflowCard(
-        workflowInstanceId: 'wf-2',
-        gigId: 'gig-2',
-        quoteId: 'quote-2',
-        conversationId: 'conv-2',
-        projectionKey: 'workflow:wf-2:viewer:user-1:active',
-        version: Int64(3),
-        gigTitle: 'Home cleaning',
-        title: 'In progress',
-        body: 'Work has started.',
-        stateLabel: 'In progress',
       ),
     );
 
     await tester.pumpWidget(
-      _harness(message, activeProjection: activeProjection),
+      _harness(message, activeView: activeView, actionsLocked: true),
     );
 
-    expect(find.text('Home cleaning'), findsOneWidget);
-    expect(find.text('Hire'), findsNothing);
-    expect(find.text('Quote accepted'), findsOneWidget);
-  });
-
-  testWidgets('ignores smart messages without a workflow card', (tester) async {
-    final message = ChatMessage(
-      id: 'legacy-smart',
-      text: '',
-      isMe: false,
-      time: DateTime.now(),
-      type: MessageType.smart,
-    );
-
-    await tester.pumpWidget(_harness(message));
-
-    expect(find.byType(InkWell), findsNothing);
-    expect(find.text('Start Gig'), findsNothing);
+    expect(find.text('Approve start'), findsNothing);
   });
 }

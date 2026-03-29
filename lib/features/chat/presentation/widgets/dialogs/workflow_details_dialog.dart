@@ -1,25 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
+import '../../providers/chat_gig_ribbon_provider.dart';
 
-class WorkflowDetailsDialog extends StatelessWidget {
+class WorkflowDetailsDialog extends ConsumerWidget {
   const WorkflowDetailsDialog({
     super.key,
-    required this.item,
+    required this.sessionKey,
+    required this.workflowInstanceId,
+    required this.fallbackItem,
     required this.onActionPressed,
     this.onOpenGig,
   });
 
-  final gigv1.WorkflowRibbonItem item;
-  final void Function(gigv1.WorkflowAction action) onActionPressed;
-  final VoidCallback? onOpenGig;
+  final String sessionKey;
+  final String workflowInstanceId;
+  final gigv1.WorkflowRibbonItem fallbackItem;
+  final void Function(
+    gigv1.WorkflowRibbonItem item,
+    gigv1.WorkflowAction action,
+  )
+  onActionPressed;
+  final void Function(gigv1.WorkflowRibbonItem item)? onOpenGig;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(
+      chatWorkflowViewProvider((
+        sessionKey: sessionKey,
+        workflowInstanceId: workflowInstanceId,
+      )),
+    );
+    final item = view?.hasRibbonItem() == true
+        ? view!.ribbonItem
+        : fallbackItem;
+    final actionsLocked = ref.watch(
+      workflowActionLockedProvider((
+        sessionKey: sessionKey,
+        workflowInstanceId: workflowInstanceId,
+      )),
+    );
     final actions = <gigv1.WorkflowAction>[
       if (item.hasPrimaryAction()) item.primaryAction,
       ...item.secondaryActions,
@@ -135,10 +160,12 @@ class WorkflowDetailsDialog extends StatelessWidget {
                     .map(
                       (action) => _ActionButton(
                         action: action,
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                          onActionPressed(action);
-                        },
+                        onPressed: actionsLocked
+                            ? null
+                            : () {
+                                Navigator.of(context).pop();
+                                onActionPressed(item, action);
+                              },
                       ),
                     )
                     .toList(growable: false),
@@ -148,7 +175,7 @@ class WorkflowDetailsDialog extends StatelessWidget {
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
-                  onOpenGig?.call();
+                  onOpenGig?.call(item);
                 },
                 child: const Text('View Gig'),
               ),
@@ -192,7 +219,7 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({required this.action, required this.onPressed});
 
   final gigv1.WorkflowAction action;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +237,7 @@ class _ActionButton extends StatelessWidget {
     final border = isDestructive
         ? const Color(0xFFFECACA)
         : (isPrimary ? AppColors.primary : const Color(0xFFE4E4E7));
+    final disabled = onPressed == null;
 
     return InkWell(
       onTap: onPressed,
@@ -217,14 +245,16 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: background,
+          color: disabled ? background.withValues(alpha: 0.5) : background,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: border),
+          border: Border.all(
+            color: disabled ? border.withValues(alpha: 0.5) : border,
+          ),
         ),
         child: Text(
           action.label,
           style: TextStyle(
-            color: foreground,
+            color: disabled ? foreground.withValues(alpha: 0.55) : foreground,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
