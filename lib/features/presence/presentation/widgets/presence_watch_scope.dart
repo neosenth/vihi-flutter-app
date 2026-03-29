@@ -54,9 +54,7 @@ class _PresenceWatchScopeState extends ConsumerState<PresenceWatchScope> {
   @override
   void dispose() {
     _disposed = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _registryNotifier.unregister(_token);
-    });
+    _registryNotifier.unregister(_token);
     super.dispose();
   }
 

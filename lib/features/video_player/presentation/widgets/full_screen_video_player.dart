@@ -737,7 +737,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     required void Function(FeedContent)? effectiveOnSave,
     required Future<List<ContentComment>> Function(String)?
     effectiveFetchComments,
-    required Future<List<ContentComment>> Function(String)? effectiveFetchReplies,
+    required Future<List<ContentComment>> Function(String)?
+    effectiveFetchReplies,
     required Future<int?> Function(String)?
     effectiveFetchAuthoritativeCommentCount,
     required Future<void> Function(
@@ -1319,13 +1320,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   Widget _buildVideoPlaceholder(BuildContext context, FeedContent video) {
     final showError = video.isResolved && video.error != null;
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
+      color: Colors.black,
       child: showError
           ? Center(
               child: Text(
@@ -1339,13 +1334,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   Widget _defaultLoadingPlaceholder(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
+      color: Colors.black,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1377,13 +1366,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
   Widget _defaultEmptyPlaceholder(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
+      color: Colors.black,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1419,13 +1402,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     VoidCallback? onRetry,
   ) {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.brown.shade300, Colors.brown.shade600],
-        ),
-      ),
+      color: Colors.black,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
