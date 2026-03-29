@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
 import '../../../../app.dart';
@@ -11,7 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../presence/presentation/widgets/presence_watch_scope.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
 import '../../domain/presence_state.dart';
@@ -28,6 +29,9 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   // Search state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  static const String _presenceScopeId = 'inbox';
+  List<String> _pendingPresenceUserIds = const <String>[];
+  bool _presenceSyncScheduled = false;
 
   @override
   void initState() {
@@ -43,6 +47,20 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
+    _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
+    if (_presenceSyncScheduled) return;
+    _presenceSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _presenceSyncScheduled = false;
+      if (!mounted) return;
+      ref
+          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
+          .setOrderedUserIds(_pendingPresenceUserIds);
+    });
   }
 
   @override
@@ -247,10 +265,18 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       0,
       (sum, count) => sum + count,
     );
-    final watchedUserIds = list
-        .map((item) => (item['otherUserId'] as String? ?? '').trim())
-        .where((userId) => userId.isNotEmpty)
-        .toSet();
+    final watchedUserIds = <String>[];
+    for (final item in list) {
+      final userId = (item['otherUserId'] as String? ?? '').trim();
+      if (userId.isEmpty || watchedUserIds.contains(userId)) continue;
+      watchedUserIds.add(userId);
+    }
+    final presenceIndexByUserId = <String, int>{
+      for (var i = 0; i < watchedUserIds.length; i++) watchedUserIds[i]: i,
+    };
+
+    ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+    _schedulePresenceDemandSync(watchedUserIds);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -335,33 +361,50 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
           // Message List
           Expanded(
-            child: PresenceWatchScope(
-              userIds: watchedUserIds,
-              child: isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : RefreshIndicator(
-                      onRefresh: onRefresh ?? () async {},
-                      child: list.isEmpty
-                          ? ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              children: [
-                                const SizedBox(height: 300),
-                                Center(child: Text(context.l10n.noChatsYet)),
-                              ],
-                            )
-                          : ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemCount: list.length,
-                              itemBuilder: (context, index) {
-                                final msg = list[index];
-                                final conversationId =
-                                    msg['conversationId'] as String?;
-                                final otherUserId =
-                                    msg['otherUserId'] as String? ?? '';
-                                final unreadCount = conversationId != null
-                                    ? (unreadCounts[conversationId] ?? 0)
-                                    : 0;
-                                return _InboxMessageItem(
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: onRefresh ?? () async {},
+                    child: list.isEmpty
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              const SizedBox(height: 300),
+                              Center(child: Text(context.l10n.noChatsYet)),
+                            ],
+                          )
+                        : ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemCount: list.length,
+                            itemBuilder: (context, index) {
+                              final msg = list[index];
+                              final conversationId =
+                                  msg['conversationId'] as String?;
+                              final otherUserId =
+                                  msg['otherUserId'] as String? ?? '';
+                              final unreadCount = conversationId != null
+                                  ? (unreadCounts[conversationId] ?? 0)
+                                  : 0;
+                              final presenceIndex =
+                                  presenceIndexByUserId[otherUserId];
+                              return VisibilityDetector(
+                                key: ValueKey(
+                                  'inbox-presence-${conversationId ?? otherUserId}',
+                                ),
+                                onVisibilityChanged: (info) {
+                                  if (presenceIndex == null) return;
+                                  ref
+                                      .read(
+                                        presenceViewportDemandProvider(
+                                          _presenceScopeId,
+                                        ).notifier,
+                                      )
+                                      .setIndexVisible(
+                                        presenceIndex,
+                                        info.visibleFraction > 0.01,
+                                      );
+                                },
+                                child: _InboxMessageItem(
                                   name: msg['name'] as String,
                                   message: msg['message'] as String,
                                   time: msg['time'] as String,
@@ -393,11 +436,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                           .refresh();
                                     }
                                   },
-                                );
-                              },
-                            ),
-                    ),
-            ),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
           ),
         ],
       ),

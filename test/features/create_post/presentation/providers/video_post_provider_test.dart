@@ -128,6 +128,22 @@ class _FakeContentRepository extends ContentRepository {
   }
 }
 
+class _AlreadyLiveContentRepository extends _FakeContentRepository {
+  @override
+  Future<ContentResult<contentv1.PublishContentResponse>> publishContent(
+    String contentId,
+  ) async {
+    return ContentResult.success(
+      contentv1.PublishContentResponse(
+        content: contentv1.Content(
+          contentId: contentId,
+          state: contentv1.ContentState.CONTENT_STATE_LIVE,
+        ),
+      ),
+    );
+  }
+}
+
 class _ReadyPlaybackVideoRepository extends VideoRepository {
   _ReadyPlaybackVideoRepository() : super(_NoopTransport());
 
@@ -242,6 +258,44 @@ void main() {
     expect(state.thumbnailUrl, contains('/thumb.jpg'));
     expect(state.processingMessage, 'Video is live!');
   });
+
+  test(
+    'createPost succeeds when publishContent returns already-live content',
+    () async {
+      final container = ProviderContainer(
+        overrides: [
+          videoRepositoryProvider.overrideWith((ref) {
+            return _ReadyPlaybackVideoRepository();
+          }),
+          contentRepositoryProvider.overrideWith((ref) {
+            return _AlreadyLiveContentRepository();
+          }),
+          gigRepositoryProvider.overrideWith((ref) {
+            return _FakeGigRepository();
+          }),
+          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+            return const _FakeHoldCoordinator();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ok = await container
+          .read(videoPostProvider.notifier)
+          .createPost(
+            file: io.File('/tmp/fake.mp4'),
+            description: 'Test post',
+            latitude: 12.9,
+            longitude: 77.6,
+          );
+
+      expect(ok, isTrue);
+      final state = container.read(videoPostProvider);
+      expect(state.isSuccess, isTrue);
+      expect(state.error, isNull);
+      expect(state.hlsUrl, contains('/master.m3u8'));
+    },
+  );
 
   test('createPost fails when backend reports VIDEO_STATUS_FAILED', () async {
     final container = ProviderContainer(

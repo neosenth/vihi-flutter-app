@@ -3,6 +3,25 @@ import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../../domain/presence_state.dart';
 
+PresenceState _presenceStateFromProto(userv1.PresenceEntry entry) {
+  switch (entry.state) {
+    case userv1.PresenceState.PRESENCE_STATE_ONLINE:
+      return const PresenceOnline();
+    case userv1.PresenceState.PRESENCE_STATE_OFFLINE:
+      if (entry.lastActiveAtMs.toInt() > 0) {
+        return PresenceLastSeen(
+          DateTime.fromMillisecondsSinceEpoch(entry.lastActiveAtMs.toInt()),
+        );
+      }
+      return const PresenceUnknown();
+    case userv1.PresenceState.PRESENCE_STATE_UNKNOWN:
+    case userv1.PresenceState.PRESENCE_STATE_UNSPECIFIED:
+      return const PresenceUnknown();
+  }
+
+  return const PresenceUnknown();
+}
+
 /// In-memory store for the global activity status of watched users.
 ///
 /// Updated by the app-wide presence stream in `features/presence`, not by the
@@ -39,30 +58,47 @@ class PresenceStoreNotifier extends Notifier<Map<String, PresenceState>> {
 
   /// Merge a visibility-authorized presence snapshot from the global stream.
   void applyEntries(Iterable<userv1.PresenceEntry> entries) {
-    if (entries.isEmpty) return;
+    applyDeltaUpserts(entries);
+  }
+
+  void applySnapshot(Iterable<userv1.PresenceEntry> entries) {
+    final next = <String, PresenceState>{};
+    for (final entry in entries) {
+      final userId = entry.userId.trim();
+      if (userId.isEmpty) continue;
+      next[userId] = _presenceStateFromProto(entry);
+    }
+    if (next.length == state.length &&
+        next.entries.every((entry) => state[entry.key] == entry.value)) {
+      return;
+    }
+    state = next;
+  }
+
+  void applyDeltaUpserts(Iterable<userv1.PresenceEntry> entries) {
+    bool changed = false;
     final next = Map<String, PresenceState>.from(state);
     for (final entry in entries) {
       final userId = entry.userId.trim();
       if (userId.isEmpty) continue;
-      switch (entry.state) {
-        case userv1.PresenceState.PRESENCE_STATE_ONLINE:
-          next[userId] = const PresenceOnline();
-          break;
-        case userv1.PresenceState.PRESENCE_STATE_OFFLINE:
-          if (entry.lastActiveAtMs.toInt() > 0) {
-            next[userId] = PresenceLastSeen(
-              DateTime.fromMillisecondsSinceEpoch(entry.lastActiveAtMs.toInt()),
-            );
-          } else {
-            next[userId] = const PresenceUnknown();
-          }
-          break;
-        case userv1.PresenceState.PRESENCE_STATE_UNKNOWN:
-        case userv1.PresenceState.PRESENCE_STATE_UNSPECIFIED:
-          next[userId] = const PresenceUnknown();
-          break;
+      final resolved = _presenceStateFromProto(entry);
+      if (next[userId] == resolved) continue;
+      next[userId] = resolved;
+      changed = true;
+    }
+    if (!changed) return;
+    state = next;
+  }
+
+  void removeUsers(Iterable<String> userIds) {
+    final next = Map<String, PresenceState>.from(state);
+    bool changed = false;
+    for (final userId in userIds.map((id) => id.trim()).where((id) => id.isNotEmpty)) {
+      if (next.remove(userId) != null) {
+        changed = true;
       }
     }
+    if (!changed) return;
     state = next;
   }
 

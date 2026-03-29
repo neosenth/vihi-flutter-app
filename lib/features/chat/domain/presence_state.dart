@@ -17,6 +17,13 @@ final class PresenceOnline extends PresenceState {
   const PresenceOnline();
 
   @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is PresenceOnline;
+
+  @override
+  int get hashCode => 0;
+
+  @override
   String toString() => 'PresenceOnline';
 }
 
@@ -48,6 +55,13 @@ final class PresenceLastSeen extends PresenceState {
 /// whenever the global presence stream reconnects (to avoid stale "Online" state).
 final class PresenceUnknown extends PresenceState {
   const PresenceUnknown();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || other is PresenceUnknown;
+
+  @override
+  int get hashCode => 1;
 
   @override
   String toString() => 'PresenceUnknown';

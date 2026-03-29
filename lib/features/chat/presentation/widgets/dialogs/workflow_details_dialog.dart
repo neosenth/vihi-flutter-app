@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
+import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
+import '../../../../feed/domain/feed_content.dart';
+import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../providers/chat_gig_ribbon_provider.dart';
 
 class WorkflowDetailsDialog extends ConsumerWidget {
@@ -85,15 +90,11 @@ class WorkflowDetailsDialog extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (item.mediaUrl.isNotEmpty) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: VihiImage(
-                      url: item.mediaUrl,
-                      width: 84,
-                      height: 84,
-                      fit: BoxFit.cover,
-                    ),
+                if (item.mediaUrl.isNotEmpty || item.contentId.isNotEmpty) ...[
+                  _WorkflowMediaThumbnail(
+                    contentId: item.contentId,
+                    mediaUrl: item.mediaUrl,
+                    conversationId: item.conversationId,
                   ),
                   const SizedBox(width: AppSpacing.md),
                 ],
@@ -271,4 +272,101 @@ String _formatPrice(int amount, String currency) {
     _ => '₹',
   };
   return '$symbol$amount';
+}
+
+class _WorkflowMediaThumbnail extends ConsumerWidget {
+  const _WorkflowMediaThumbnail({
+    required this.contentId,
+    required this.mediaUrl,
+    required this.conversationId,
+  });
+
+  final String contentId;
+  final String mediaUrl;
+  final String conversationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final normalizedContentId = contentId.trim();
+    final hasVideo = normalizedContentId.isNotEmpty;
+    final AsyncValue<List<FeedContent>> previewAsync = hasVideo
+        ? ref.watch(singleVideoForShareProvider(normalizedContentId))
+        : const AsyncValue.data(<FeedContent>[]);
+    final previewThumbnail = previewAsync.maybeWhen(
+      data: (videos) {
+        if (videos.isEmpty) return null;
+        final thumbnailUrl = videos.first.thumbnailUrl;
+        if (thumbnailUrl == null || thumbnailUrl.isEmpty) return null;
+        return SafeUrl.sanitizeNetworkUrl(thumbnailUrl);
+      },
+      orElse: () => null,
+    );
+    final fallbackUrl = mediaUrl.trim().isEmpty ? null : mediaUrl.trim();
+    final displayUrl = previewThumbnail ?? fallbackUrl;
+
+    final child = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 80,
+        height: 104,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (displayUrl != null)
+              VihiImage(
+                url: displayUrl,
+                fit: BoxFit.cover,
+                errorWidget: (context, url, error) => _placeholder(),
+              )
+            else
+              _placeholder(),
+            if (hasVideo)
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (!hasVideo) return child;
+
+    return GestureDetector(
+      onTap: () {
+        final router = GoRouter.of(context);
+        Navigator.of(context).pop();
+        router.push(
+          AppRoutes.chatSharedVideoFeedWith(
+            normalizedContentId,
+            conversationId: conversationId.trim().isEmpty
+                ? null
+                : conversationId.trim(),
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      color: const Color(0xFFF3F4F6),
+      child: Icon(
+        contentId.trim().isNotEmpty ? Icons.play_circle_outline : Icons.image,
+        color: AppColors.textSecondary,
+        size: 28,
+      ),
+    );
+  }
 }

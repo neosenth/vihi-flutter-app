@@ -18,8 +18,8 @@ import '../../data/repositories/profile_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../presence/presentation/widgets/presence_status_text.dart';
-import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
@@ -122,6 +122,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (data == null) {
               return _buildViewerErrorContent(context, theme);
             }
+            ref.watch(
+              presenceStaticDemandProvider(
+                PresenceStaticDemandArgs(
+                  scopeId: 'profile:${data.userId}',
+                  userIds: [data.userId],
+                ),
+              ),
+            );
             final presence = ref.watch(presenceForUserProvider(data.userId));
             // Follow state and follower count are per viewed profile only (do not affect others).
             _followStateCache[viewingUserId] ??= data.isFollowing;
@@ -132,20 +140,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             final apiFollowersCount = int.tryParse(data.followersCount) ?? 0;
             _followersCountCache[viewingUserId] ??= apiFollowersCount;
             _viewerFollowersCount = _followersCountCache[viewingUserId] ?? 0;
-            return PresenceWatchScope(
-              userIds: [data.userId],
-              child: _ViewerProfileContent(
-                profile: data,
-                presence: presence,
-                isFollowing: isFollowing,
-                followLoading: _followLoading,
-                followersCount: _viewerFollowersCount ?? 0,
-                onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
-                onConfirmUnfollow: () => _toggleFollow(
-                  data.userId,
-                  true,
-                ), // unfollow API → button "Follow"
-              ),
+            return _ViewerProfileContent(
+              profile: data,
+              presence: presence,
+              isFollowing: isFollowing,
+              followLoading: _followLoading,
+              followersCount: _viewerFollowersCount ?? 0,
+              onToggleFollow: () => _toggleFollow(data.userId, isFollowing),
+              onConfirmUnfollow: () => _toggleFollow(
+                data.userId,
+                true,
+              ), // unfollow API → button "Follow"
             );
           },
         ),

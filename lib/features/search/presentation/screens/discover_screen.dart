@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -14,8 +16,8 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../presence/presentation/widgets/presence_status_text.dart';
-import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../../domain/entities/user_search_result.dart';
 import '../../domain/entities/content_search_result.dart';
@@ -34,6 +36,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   final FocusNode _focusNode = FocusNode();
   Timer? _searchDebounce;
   Timer? _autocompleteDebounce;
+  static const String _presenceScopeId = 'discover';
+  List<String> _pendingPresenceUserIds = const <String>[];
+  bool _presenceSyncScheduled = false;
 
   static const _searchDebounceMs = 400;
   static const _autocompleteDebounceMs = 250;
@@ -77,6 +82,20 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     ref.read(userSearchProvider.notifier).clearSuggestions();
     ref.read(userSearchProvider.notifier).search('#${hashtag.name}');
     setState(() {});
+  }
+
+  void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
+    _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
+    if (_presenceSyncScheduled) return;
+    _presenceSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _presenceSyncScheduled = false;
+      if (!mounted) return;
+      ref
+          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
+          .setOrderedUserIds(_pendingPresenceUserIds);
+    });
   }
 
   @override
@@ -210,35 +229,52 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       );
     }
 
-    final watchedUserIds = <String>{
-      for (final item in searchState.results)
-        switch (item) {
-          DiscoverResultUser(:final user) => user.id.trim(),
-          _ => '',
-        },
-    }..remove('');
+    final orderedUserIds = <String>[];
+    final seenUserIds = <String>{};
+    for (final item in searchState.results) {
+      switch (item) {
+        case DiscoverResultUser(:final user):
+          final userId = user.id.trim();
+          if (userId.isEmpty || !seenUserIds.add(userId)) continue;
+          orderedUserIds.add(userId);
+        default:
+          continue;
+      }
+    }
+    final presenceIndexByUserId = <String, int>{
+      for (var i = 0; i < orderedUserIds.length; i++) orderedUserIds[i]: i,
+    };
 
-    return PresenceWatchScope(
-      userIds: watchedUserIds,
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: searchState.results.length,
-        itemBuilder: (context, index) {
-          final item = searchState.results[index];
-          return switch (item) {
-            DiscoverResultUser(:final user) => _UserTile(user: user),
-            DiscoverResultVideo(:final video) => _VideoTile(
-              video: video,
-              onTap: () =>
-                  context.push(AppRoutes.viewProfileWithUser(video.userId)),
-            ),
-            DiscoverResultHashtag(:final hashtag) => _HashtagTile(
-              hashtag: hashtag,
-              onTap: () => _onHashtagTap(hashtag),
-            ),
-          };
-        },
-      ),
+    ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+    _schedulePresenceDemandSync(orderedUserIds);
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: searchState.results.length,
+      itemBuilder: (context, index) {
+        final item = searchState.results[index];
+        return switch (item) {
+          DiscoverResultUser(:final user) => VisibilityDetector(
+            key: ValueKey('discover-presence-${user.id}'),
+            onVisibilityChanged: (info) {
+              final presenceIndex = presenceIndexByUserId[user.id];
+              if (presenceIndex == null) return;
+              ref
+                  .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
+                  .setIndexVisible(presenceIndex, info.visibleFraction > 0.01);
+            },
+            child: _UserTile(user: user),
+          ),
+          DiscoverResultVideo(:final video) => _VideoTile(
+            video: video,
+            onTap: () => context.push(AppRoutes.viewProfileWithUser(video.userId)),
+          ),
+          DiscoverResultHashtag(:final hashtag) => _HashtagTile(
+            hashtag: hashtag,
+            onTap: () => _onHashtagTap(hashtag),
+          ),
+        };
+      },
     );
   }
 }

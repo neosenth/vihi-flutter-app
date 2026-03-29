@@ -5,6 +5,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
+import 'package:vihi/features/chat/domain/entities/chat_message.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_session_notifier.dart';
 import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
@@ -370,6 +371,47 @@ void main() {
       expect(gigRepository.snapshotRequests, equals(['wf-1']));
       expect(state.workflowViews, hasLength(1));
       expect(state.workflowViews.single.workflowInstanceId, equals('wf-1'));
+    },
+  );
+
+  test(
+    'reconcileOutgoingMessageWithServerMessage replaces optimistic outgoing message with persisted server message',
+    () async {
+      final chatRepository = _FakeChatRepository();
+      final container = _buildContainer(chatRepository: chatRepository);
+      addTearDown(container.dispose);
+      final provider = chatSessionNotifierProvider('c:conv-1');
+      final subscription = container.listen(provider, (previous, next) {});
+      addTearDown(subscription.close);
+
+      final notifier = container.read(provider.notifier);
+      final optimistic = ChatMessage(
+        text: 'hello there',
+        isMe: true,
+        time: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+        type: MessageType.text,
+      );
+      notifier.appendOutgoingMessage(optimistic);
+
+      notifier.reconcileOutgoingMessageWithServerMessage(
+        optimistic: optimistic,
+        serverMessage: chatpb.Message(
+          id: 'msg-1',
+          conversationId: 'conv-1',
+          senderId: 'viewer-1',
+          content: 'hello there',
+          messageType: chatpb.MessageType.MESSAGE_TYPE_TEXT,
+          createdAt: Int64(1700000000100),
+          updatedAt: Int64(1700000000100),
+          conversationSeq: Int64(42),
+        ),
+      );
+
+      final state = container.read(provider);
+      expect(state.messages, hasLength(1));
+      expect(state.messages.single.id, equals('msg-1'));
+      expect(state.messages.single.isPersisted, isTrue);
+      expect(state.messages.single.conversationSeq, equals(42));
     },
   );
 }

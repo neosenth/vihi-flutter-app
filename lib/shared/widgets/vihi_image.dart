@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cache/app_media_cache_keys.dart';
 import '../../core/cache/app_media_cache_manager.dart';
+import '../../core/network/media_token_provider.dart';
+import '../../core/network/media_url.dart';
 
 /// Standard widget for loading any network image in the app.
 ///
@@ -15,7 +18,7 @@ import '../../core/cache/app_media_cache_manager.dart';
 /// VihiImage(url: avatarUrl)
 /// VihiImage(url: thumbnailUrl, fit: BoxFit.cover)
 /// ```
-class VihiImage extends StatelessWidget {
+class VihiImage extends ConsumerWidget {
   const VihiImage({
     super.key,
     required this.url,
@@ -50,10 +53,16 @@ class VihiImage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cacheKey = mediaCacheKey(url);
+    final mediaToken = isMediaCdnUrl(url)
+        ? ref.watch(mediaTokenProvider)
+        : null;
+
     return CachedNetworkImage(
+      key: ValueKey<Object>(Object.hash(cacheKey, mediaToken)),
       imageUrl: url,
-      cacheKey: mediaCacheKey(url),
+      cacheKey: cacheKey,
       cacheManager: AppMediaCacheManager.instance,
       width: width,
       height: height,

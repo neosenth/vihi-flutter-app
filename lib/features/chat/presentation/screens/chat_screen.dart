@@ -74,7 +74,7 @@ import '../../data/repositories/chat_repository.dart';
 import '../../../../core/network/media_token_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
-import '../../../presence/presentation/widgets/presence_watch_scope.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../../../profile/presentation/providers/user_gig_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
@@ -538,7 +538,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             contentShareId: isContentShare ? contentShareId : null,
           )
           .then((result) {
-            if (!result.isSuccess && mounted) {
+            if (!mounted) return;
+            if (result.isSuccess &&
+                result.data != null &&
+                result.data!.hasMessage()) {
+              _chatSn.reconcileOutgoingMessageWithServerMessage(
+                optimistic: sentMessage,
+                serverMessage: result.data!.message,
+              );
+              return;
+            }
+            if (!result.isSuccess) {
               _chatSn.reloadMessages();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -653,7 +663,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           mediaMetadata: msg.mediaMetadata,
         )
         .then((result) {
-          if (!mounted || idx >= _msg.length) return;
+          if (!mounted) return;
+          if (result.isSuccess &&
+              result.data != null &&
+              result.data!.hasMessage()) {
+            _chatSn.reconcileOutgoingMessageWithServerMessage(
+              optimistic: msg,
+              serverMessage: result.data!.message,
+            );
+            return;
+          }
+          if (idx >= _msg.length) return;
           if (result.isSuccess) {
             final existing = _msg[idx];
             final updated = existing.copyWith(
@@ -664,7 +684,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ..remove('sendFailed'),
             );
             _chatSn.updateMessageAt(idx, updated);
-          } else if (mounted) {
+          } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(result.error ?? 'Failed to send')),
             );
@@ -1400,6 +1420,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               )
               .then((sendResult) {
                 if (!mounted) return;
+                if (sendResult.isSuccess &&
+                    sendResult.data != null &&
+                    sendResult.data!.hasMessage()) {
+                  _chatSn.reconcileOutgoingMessageWithServerMessage(
+                    optimistic: updated,
+                    serverMessage: sendResult.data!.message,
+                  );
+                  return;
+                }
                 if (!sendResult.isSuccess && idx < _msg.length) {
                   final existing = _msg[idx];
                   final updated = existing.copyWith(
@@ -2680,12 +2709,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final showResolveError = session.resolveConversationError != null;
     final showResolveLoading = session.resolveConversationInProgress;
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    ref.watch(
+      presenceStaticDemandProvider(
+        PresenceStaticDemandArgs(
+          scopeId: 'chat:$_peerUserId',
+          userIds: _peerUserId.isNotEmpty ? [_peerUserId] : const <String>[],
+        ),
+      ),
+    );
 
-    return PresenceWatchScope(
-      userIds: _peerUserId.isNotEmpty ? [_peerUserId] : const <String>[],
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundSecondary,
-        appBar: AppBar(
+    return Scaffold(
+      backgroundColor: AppColors.backgroundSecondary,
+      appBar: AppBar(
           toolbarHeight: 68,
           titleSpacing: 0,
           backgroundColor: const Color(0xFFF5F1EB),
@@ -3393,7 +3428,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
           ],
         ),
-      ),
     );
   }
 

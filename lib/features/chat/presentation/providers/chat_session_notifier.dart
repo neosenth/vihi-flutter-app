@@ -687,6 +687,16 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     _applyReceiptEvent(event);
   }
 
+  void _setMessagesAndPersist(List<ChatMessage> messages) {
+    state = state.copyWith(messages: messages);
+    final cacheKey = state.effectiveCacheKey;
+    if (cacheKey != null) {
+      ref
+          .read(chatMessagesCacheProvider.notifier)
+          .setMessages(cacheKey, List<ChatMessage>.from(messages));
+    }
+  }
+
   void _replayPendingStreamBuffer(String resolvedCid) {
     final matching = _pendingStreamBuffer.drainMatching(resolvedCid);
     for (final e in matching) {
@@ -721,6 +731,97 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     return next;
   }
 
+  bool _matchesOptimisticTextMessage(ChatMessage candidate, ChatMessage server) {
+    return (candidate.text ?? '') == (server.text ?? '');
+  }
+
+  bool _matchesOptimisticMediaMessage(ChatMessage candidate, ChatMessage server) {
+    final candidatePath = candidate.data?['path'] as String?;
+    final serverPath = server.data?['path'] as String?;
+    if (candidatePath != null &&
+        candidatePath.isNotEmpty &&
+        serverPath != null &&
+        serverPath.isNotEmpty &&
+        candidatePath == serverPath) {
+      return true;
+    }
+    final uploadKey = candidate.data?['uploadKey'] as String?;
+    if (uploadKey != null && uploadKey.isNotEmpty) {
+      return true;
+    }
+    return _matchesOptimisticTextMessage(candidate, server);
+  }
+
+  int _findMatchingOptimisticOutgoingIndex(
+    List<ChatMessage> messages, {
+    ChatMessage? optimistic,
+    required ChatMessage server,
+  }) {
+    for (int i = messages.length - 1; i >= 0; i--) {
+      final candidate = messages[i];
+      if (!candidate.isMe || candidate.isPersisted) continue;
+      if (optimistic != null && identical(candidate, optimistic)) {
+        return i;
+      }
+      if (candidate.type != server.type) continue;
+      final candidateTimeMs = candidate.time.millisecondsSinceEpoch;
+      final serverTimeMs = server.time.millisecondsSinceEpoch;
+      if ((serverTimeMs - candidateTimeMs).abs() > _kStreamEchoTimeWindowMs) {
+        continue;
+      }
+      final matches = switch (server.type) {
+        MessageType.image || MessageType.video || MessageType.file =>
+          _matchesOptimisticMediaMessage(candidate, server),
+        _ => _matchesOptimisticTextMessage(candidate, server),
+      };
+      if (matches) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  void reconcileOutgoingMessageWithServerMessage({
+    required ChatMessage optimistic,
+    required chatpb.Message serverMessage,
+  }) {
+    final currentUserId = _currentUserId();
+    final persisted = chatMessageFromProto(
+      serverMessage,
+      true,
+      currentUserId: currentUserId,
+    );
+    final persistedId = persisted.id?.trim() ?? '';
+    var next = List<ChatMessage>.from(state.messages);
+    final optimisticIndex = _findMatchingOptimisticOutgoingIndex(
+      next,
+      optimistic: optimistic,
+      server: persisted,
+    );
+    final existingPersistedIndex = persistedId.isEmpty
+        ? -1
+        : next.indexWhere((message) => message.id == persistedId);
+
+    if (existingPersistedIndex >= 0) {
+      next[existingPersistedIndex] = persisted;
+      if (optimisticIndex >= 0 && optimisticIndex != existingPersistedIndex) {
+        next.removeAt(optimisticIndex);
+      }
+      _setMessagesAndPersist(next);
+      return;
+    }
+
+    if (optimisticIndex >= 0) {
+      next.removeAt(optimisticIndex);
+      next = _insertMessageInCanonicalOrder(next, persisted);
+      _setMessagesAndPersist(next);
+      return;
+    }
+
+    next = _insertMessageInCanonicalOrder(next, persisted);
+    _setMessagesAndPersist(next);
+  }
+
   void _applyStreamMessageToChat(ChatStreamMessageEvent event) {
     if (!_mounted) return;
     final currentUserId = _currentUserId();
@@ -735,13 +836,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         );
         final list = List<ChatMessage>.from(state.messages);
         list[idx] = updated;
-        state = state.copyWith(messages: list);
-        final cacheKey = state.effectiveCacheKey;
-        if (cacheKey != null) {
-          ref
-              .read(chatMessagesCacheProvider.notifier)
-              .setMessages(cacheKey, List<ChatMessage>.from(list));
-        }
+        _setMessagesAndPersist(list);
         if (_isWorkflowMessage(updated)) {
           unawaited(_selfHealWorkflowViewsFromMessages([updated]));
         }
@@ -759,35 +854,18 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       event.isFromMe,
       currentUserId: currentUserId,
     );
-    final cacheKey = state.effectiveCacheKey;
 
     if (event.isFromMe) {
-      final proto = event.message;
-      final serverTimeMs = proto.createdAt.toInt();
-      final list = List<ChatMessage>.from(state.messages);
-      for (int i = list.length - 1; i >= 0; i--) {
-        final m = list[i];
-        if (!m.isMe || m.id != null) continue;
-        if (m.type != msg.type) continue;
-        final mTimeMs = m.time.millisecondsSinceEpoch;
-        if ((serverTimeMs - mTimeMs).abs() > _kStreamEchoTimeWindowMs) {
-          continue;
-        }
-        final contentMatch = proto.content == (m.text ?? '');
-        final mediaMatch =
-            proto.mediaUrl.isNotEmpty &&
-            (m.data?['path'] == proto.mediaUrl ||
-                (m.text ?? '') == proto.content);
-        if (msg.type == MessageType.text
-            ? contentMatch
-            : (mediaMatch || contentMatch)) {
-          list[i] = msg;
-          state = state.copyWith(messages: list);
-          if (cacheKey != null) {
-            cacheNotifier.setMessages(cacheKey, List<ChatMessage>.from(list));
-          }
-          return;
-        }
+      final optimisticIndex = _findMatchingOptimisticOutgoingIndex(
+        state.messages,
+        server: msg,
+      );
+      if (optimisticIndex >= 0) {
+        final list = List<ChatMessage>.from(state.messages)
+          ..removeAt(optimisticIndex);
+        final next = _insertMessageInCanonicalOrder(list, msg);
+        _setMessagesAndPersist(next);
+        return;
       }
     }
 
@@ -921,13 +999,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     );
     final next = List<ChatMessage>.from(state.messages);
     next[index] = updated;
-    state = state.copyWith(messages: next);
-    final cacheKey = state.effectiveCacheKey;
-    if (cacheKey != null) {
-      ref
-          .read(chatMessagesCacheProvider.notifier)
-          .setMessages(cacheKey, List<ChatMessage>.from(next));
-    }
+    _setMessagesAndPersist(next);
   }
 
   Future<void> loadOlderMessages() async {
@@ -992,26 +1064,14 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
   }
 
   void setMessagesReplacingList(List<ChatMessage> next) {
-    state = state.copyWith(messages: List<ChatMessage>.from(next));
-    final cacheKey = state.effectiveCacheKey;
-    if (cacheKey != null) {
-      ref
-          .read(chatMessagesCacheProvider.notifier)
-          .setMessages(cacheKey, List<ChatMessage>.from(next));
-    }
+    _setMessagesAndPersist(List<ChatMessage>.from(next));
   }
 
   void updateMessageAt(int index, ChatMessage message) {
     if (index < 0 || index >= state.messages.length) return;
     final next = List<ChatMessage>.from(state.messages);
     next[index] = message;
-    state = state.copyWith(messages: next);
-    final cacheKey = state.effectiveCacheKey;
-    if (cacheKey != null) {
-      ref
-          .read(chatMessagesCacheProvider.notifier)
-          .setMessages(cacheKey, List<ChatMessage>.from(next));
-    }
+    _setMessagesAndPersist(next);
   }
 
   /// Returns whether any message was updated.
@@ -1033,13 +1093,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       changed = true;
     }
     if (!changed) return false;
-    state = state.copyWith(messages: next);
-    final cacheKey = state.effectiveCacheKey;
-    if (cacheKey != null) {
-      ref
-          .read(chatMessagesCacheProvider.notifier)
-          .setMessages(cacheKey, List<ChatMessage>.from(next));
-    }
+    _setMessagesAndPersist(next);
     return true;
   }
 }

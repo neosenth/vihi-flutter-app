@@ -137,7 +137,7 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
 
     await _runStep('global presence dispose failed', () async {
       ref.invalidate(globalPresenceConnectionProvider);
-      ref.invalidate(presenceWatchRegistryProvider);
+      ref.invalidate(presenceDemandControllerProvider);
       ref.invalidate(activityStatusSettingsProvider);
     });
 

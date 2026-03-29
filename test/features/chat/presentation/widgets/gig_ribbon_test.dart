@@ -28,7 +28,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Tap for gig details and actions'));
+    await tester.tap(find.text('Awaiting worker start'));
     await tester.pump();
 
     expect(opened?.workflowInstanceId, 'wf-1');

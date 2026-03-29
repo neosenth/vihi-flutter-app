@@ -9,7 +9,6 @@ import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -28,9 +27,7 @@ import '../providers/feed_resolution_utils.dart';
 import 'post_ready_video_overlay_screen.dart';
 import '../../../create_post/data/repositories/video_repository.dart';
 import '../../../video_player/domain/feed_content_mappers.dart';
-import '../widgets/quotes_icon_badge.dart';
-import '../widgets/feed_top_toggle.dart';
-import '../widgets/inbox_icon_badge.dart';
+import '../widgets/feed_upload_status_banner.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -169,10 +166,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
     _openingReadyOverlay = true;
     try {
-      final readyVideo = await _fetchReadyVideoFromNetwork(contentId);
+      final readyVideo =
+          await _fetchReadyVideoFromNetwork(contentId) ??
+          _buildReadyOverlayFallback(postState);
       if (readyVideo == null) {
         unawaited(ref.read(feedFeedNotifierProvider(mode).notifier).refresh());
         return;
+      }
+
+      if (readyVideo.playbackUrlSource == 'post_upload_fallback') {
+        unawaited(ref.read(feedFeedNotifierProvider(mode).notifier).refresh());
       }
 
       await ref
@@ -190,6 +193,35 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         ref.read(videoPostProvider.notifier).reset();
       }
     }
+  }
+
+  FeedContent? _buildReadyOverlayFallback(VideoPostState postState) {
+    final contentId = (postState.contentId ?? '').trim();
+    final videoId = (postState.videoId ?? '').trim();
+    final hlsUrl = (postState.hlsUrl ?? '').trim();
+    if (contentId.isEmpty || hlsUrl.isEmpty) {
+      return null;
+    }
+
+    final authState = ref.read(authStateProvider).value;
+    final userId = authState?.user?.id.trim() ?? '';
+
+    return FeedContent(
+      id: contentId,
+      contentId: contentId,
+      heroMediaAssetId: videoId.isNotEmpty ? videoId : contentId,
+      creatorId: userId,
+      username: authState?.username ?? '',
+      displayName: authState?.displayName,
+      creatorAvatarUrl: authState?.avatarUrl,
+      hlsUrl: hlsUrl,
+      playbackUrlSource: 'post_upload_fallback',
+      thumbnailUrl: (postState.thumbnailUrl ?? '').trim().isNotEmpty
+          ? postState.thumbnailUrl!.trim()
+          : null,
+      isResolved: true,
+      videoStatus: 'ready',
+    );
   }
 
   @override
@@ -367,7 +399,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               top: 0,
               left: 0,
               right: 0,
-              height: 180,
+              height: uploadState.isUploading || uploadState.isProcessing
+                  ? 220
+                  : 180,
               child: IgnorePointer(
                 child: Container(
                   decoration: BoxDecoration(
@@ -385,111 +419,19 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 ),
               ),
             ),
-            SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 34),
-                  Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Center(child: FeedTopToggle()),
-                      Positioned(left: 8, child: const QuotesIconBadge()),
-                      Positioned(right: 8, child: const InboxIconBadge()),
-                    ],
-                  ),
-                ],
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: FeedHeaderOverlay(
+                showStatusBanner:
+                    uploadState.isUploading || uploadState.isProcessing,
+                isUploading: uploadState.isUploading,
+                isProcessing: uploadState.isProcessing,
+                stage: uploadState.uploadStage ?? uploadState.processingMessage,
+                progress: uploadState.uploadProgress,
               ),
             ),
-            if (uploadState.isUploading || uploadState.isProcessing)
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 52,
-                left: 12,
-                right: 12,
-                child: _UploadBanner(
-                  username: authState?.username ?? 'user',
-                  isUploading: uploadState.isUploading,
-                  isProcessing: uploadState.isProcessing,
-                  stage:
-                      uploadState.uploadStage ?? uploadState.processingMessage,
-                  progress: uploadState.isUploading
-                      ? (uploadState.uploadProgress ?? 0)
-                      : null,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _UploadBanner extends StatelessWidget {
-  final String username;
-  final bool isUploading;
-  final bool isProcessing;
-  final String? stage;
-  final double? progress;
-
-  const _UploadBanner({
-    required this.username,
-    required this.isUploading,
-    required this.isProcessing,
-    required this.stage,
-    required this.progress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final title = isUploading
-        ? 'Uploading…'
-        : (isProcessing ? 'Processing…' : 'Posting…');
-    final subtitle =
-        stage ??
-        (isUploading ? 'Uploading your video' : 'Processing your video');
-
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '$title @$username',
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-            if (isUploading) ...[
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress?.clamp(0.0, 1.0) ?? 0,
-                  minHeight: 6,
-                  backgroundColor: Colors.white12,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${(((progress ?? 0).clamp(0.0, 1.0)) * 100).toStringAsFixed(0)}%',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/vihi_image.dart';
 
 class GigRibbon extends StatefulWidget {
   const GigRibbon({
@@ -80,20 +81,15 @@ class _GigRibbonState extends State<GigRibbon> {
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
 
-    final item = widget.items[_effectiveIndex];
-    final background = _backgroundFor(item);
+    final activeItem = widget.items[_effectiveIndex];
+    final background = _backgroundFor(activeItem);
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final pageHeight = textScale > 1.15 ? 118.0 : 102.0;
+    final pageHeight = textScale > 1.15 ? 78.0 : 66.0;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       color: background,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -154,31 +150,36 @@ class _RibbonPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final showHint = constraints.maxHeight >= 96;
+            final thumbnailWidth = constraints.maxHeight * 0.68;
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+              padding: EdgeInsets.zero,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.34),
-                          Colors.white.withValues(alpha: 0.14),
-                        ],
+                      child: SizedBox(
+                        width: thumbnailWidth,
+                        height: constraints.maxHeight - 8,
+                        child: item.mediaUrl.isNotEmpty
+                            ? VihiImage(
+                                url: item.mediaUrl,
+                                fit: BoxFit.cover,
+                                placeholder: (context, url) =>
+                                    _RibbonThumbnailShell(
+                                      child: _buildFallbackIcon(),
+                                    ),
+                                errorWidget: (context, url, error) =>
+                                    _RibbonThumbnailShell(
+                                      child: _buildFallbackIcon(),
+                                    ),
+                              )
+                            : _RibbonThumbnailShell(
+                                child: _buildFallbackIcon(),
+                              ),
                       ),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.work_outline,
-                      color: Colors.white,
-                      size: 20,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -194,13 +195,14 @@ class _RibbonPage extends StatelessWidget {
                               : item.title,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w800,
+                            height: 1.05,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           item.title.isNotEmpty
                               ? item.title
@@ -209,26 +211,13 @@ class _RibbonPage extends StatelessWidget {
                                     : item.description),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            height: 1.25,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            height: 1.08,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        if (showHint) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            'Tap for gig details and actions',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -239,8 +228,9 @@ class _RibbonPage extends StatelessWidget {
                         _formatPrice(item.price.toInt(), item.currency),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
+                          fontSize: 14,
                           fontWeight: FontWeight.w800,
+                          height: 1,
                         ),
                       ),
                     ),
@@ -252,6 +242,36 @@ class _RibbonPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _RibbonThumbnailShell extends StatelessWidget {
+  const _RibbonThumbnailShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.34),
+            Colors.white.withValues(alpha: 0.14),
+          ],
+        ),
+      ),
+      child: ColoredBox(
+        color: Colors.white.withValues(alpha: 0.08),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+Widget _buildFallbackIcon() {
+  return const Icon(Icons.work_outline, color: Colors.white, size: 24);
 }
 
 String _formatPrice(int amount, String currency) {

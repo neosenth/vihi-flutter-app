@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
@@ -14,8 +16,8 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
+import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../presence/presentation/widgets/presence_status_text.dart';
-import '../../../presence/presentation/widgets/presence_watch_scope.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -186,9 +188,14 @@ class _FollowersList extends ConsumerStatefulWidget {
 
 class _FollowersListState extends ConsumerState<_FollowersList> {
   final Set<String> _loadingIds = <String>{};
+  List<String> _pendingPresenceUserIds = const <String>[];
+  bool _presenceSyncScheduled = false;
 
   /// IDs we followed in this session so we show Message without waiting for refetch.
   final Set<String> _justFollowedIds = <String>{};
+
+  String get _presenceScopeId =>
+      'followers:${widget.listUserId}:${widget.mode.name}';
 
   /// Builds one row. Three labels: Message (I follow them), Follow back (they follow me, I don't), Follow (not my follower).
   static _FollowerItem _userToItem(
@@ -290,6 +297,20 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
     );
   }
 
+  void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
+    _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
+    if (_presenceSyncScheduled) return;
+    _presenceSyncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _presenceSyncScheduled = false;
+      if (!mounted) return;
+      ref
+          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
+          .setOrderedUserIds(_pendingPresenceUserIds);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -324,6 +345,15 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
               ),
             )
             .toList();
+        final watchedUserIds = items
+            .map((item) => item.userId.trim())
+            .where((userId) => userId.isNotEmpty)
+            .toList(growable: false);
+        final presenceIndexByUserId = <String, int>{
+          for (var i = 0; i < watchedUserIds.length; i++) watchedUserIds[i]: i,
+        };
+        ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+        _schedulePresenceDemandSync(watchedUserIds);
 
         if (me == null && items.isEmpty) {
           return Center(
@@ -339,24 +369,31 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             ),
           );
         }
-        return PresenceWatchScope(
-          userIds: items.map((item) => item.userId),
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.pagePaddingHorizontal,
-              vertical: AppSpacing.md,
-            ),
-            itemCount: (me != null ? 1 : 0) + items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) {
-              // If current user is in the list, show them first without button.
-              if (me != null && index == 0) {
-                return _SelfFollowerRow(user: me);
-              }
-              final itemIndex = me != null ? index - 1 : index;
-              final item = items[itemIndex];
-              final isLoading = _loadingIds.contains(item.userId);
-              return _FollowerRow(
+        return ListView.separated(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.pagePaddingHorizontal,
+            vertical: AppSpacing.md,
+          ),
+          itemCount: (me != null ? 1 : 0) + items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          itemBuilder: (context, index) {
+            // If current user is in the list, show them first without button.
+            if (me != null && index == 0) {
+              return _SelfFollowerRow(user: me);
+            }
+            final itemIndex = me != null ? index - 1 : index;
+            final item = items[itemIndex];
+            final isLoading = _loadingIds.contains(item.userId);
+            final presenceIndex = presenceIndexByUserId[item.userId];
+            return VisibilityDetector(
+              key: ValueKey('followers-presence-${widget.mode.name}-${item.userId}'),
+              onVisibilityChanged: (info) {
+                if (presenceIndex == null) return;
+                ref
+                    .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
+                    .setIndexVisible(presenceIndex, info.visibleFraction > 0.01);
+              },
+              child: _FollowerRow(
                 item: item,
                 colorScheme: colorScheme,
                 isLoading: isLoading,
@@ -366,9 +403,9 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
                     ? () => _handleRemove(context, item)
                     : null,
                 canRemove: canRemove && widget.mode == FollowersTab.following,
-              );
-            },
-          ),
+              ),
+            );
+          },
         );
       },
       loading: () => const Center(

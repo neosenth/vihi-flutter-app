@@ -330,7 +330,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           if (!publishResult.isSuccess) {
             state = state.copyWith(
               isProcessing: false,
-              error: publishResult.error ?? 'Failed to publish content.',
+              error: _safePublishFailureMessage(publishResult.error),
             );
             return false;
           }
@@ -559,6 +559,22 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return _maxReadyPollDelay;
     }
     return Duration(milliseconds: next);
+  }
+
+  String _safePublishFailureMessage(String? rawError) {
+    final message = (rawError ?? '').trim();
+    if (message.isEmpty) {
+      return 'We could not finish publishing your post. Please try again.';
+    }
+
+    final normalized = message.toLowerCase();
+    if (normalized.contains('sql:') ||
+        normalized.contains('no row in result set') ||
+        normalized.contains('internal')) {
+      return 'We could not finish publishing your post. Please try again.';
+    }
+
+    return message;
   }
 
   Future<void> _awaitGigProjectionVisibility({
