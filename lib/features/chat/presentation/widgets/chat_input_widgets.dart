@@ -29,7 +29,7 @@ class ChatInputField extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -41,25 +41,25 @@ class ChatInputField extends StatelessWidget {
                 : const Color(0xFF292D32),
             turns: showAttachments ? -0.05 : -0.125,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: 40),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: showAttachments
                       ? AppColors.primary.withValues(alpha: 0.22)
-                      : const Color(0xFFE7E2D9),
+                      : const Color(0xFFE4E4E4),
                 ),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x0F000000),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
+                    color: Color(0x07000000),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
                   ),
                 ],
               ),
@@ -81,22 +81,22 @@ class ChatInputField extends StatelessWidget {
                   focusedBorder: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 11,
+                    horizontal: 13,
+                    vertical: 8,
                   ),
                   suffixIconConstraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 32,
+                    minWidth: 38,
+                    minHeight: 28,
                   ),
                   suffixIcon: AnimatedOpacity(
                     duration: const Duration(milliseconds: 160),
                     opacity: isTyping ? 0 : 1,
                     child: const Padding(
-                      padding: EdgeInsets.only(right: 10),
+                      padding: EdgeInsets.only(right: 8),
                       child: Icon(
                         Iconsax.send_2_copy,
                         color: AppColors.textTertiary,
-                        size: 21,
+                        size: 20,
                       ),
                     ),
                   ),
@@ -106,10 +106,10 @@ class ChatInputField extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           SizedBox(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             child: Center(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
@@ -131,13 +131,13 @@ class ChatInputField extends StatelessWidget {
                         onTap: () => onSendMessage(controller.text),
                         backgroundColor: AppColors.primary,
                         borderColor: AppColors.primary,
-                        size: 38,
+                        size: 34,
                         child: Transform.rotate(
                           angle: 0.7854,
                           child: const Icon(
                             Iconsax.send_2_copy,
                             color: Colors.white,
-                            size: 24,
+                            size: 20,
                           ),
                         ),
                       )
@@ -273,12 +273,12 @@ class _ComposerFlatIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return VihiIconPressable(
       onTap: onTap,
-      size: 40,
+      size: 36,
       child: AnimatedRotation(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         turns: turns,
-        child: Icon(icon, color: iconColor, size: 28),
+        child: Icon(icon, color: iconColor, size: 25),
       ),
     );
   }

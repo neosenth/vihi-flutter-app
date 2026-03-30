@@ -192,4 +192,88 @@ void main() {
       expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
     },
   );
+
+  testWidgets('BottomNavBar keeps all five slots evenly spaced', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BottomNavBar(
+              currentIndex: 0,
+              useLightStyle: true,
+              onTabTap: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+
+    final rowRect = tester.getRect(find.byType(Row).first);
+    final homeRect = tester.getRect(
+      find.ancestor(of: find.text('Home'), matching: find.byType(Ink)).first,
+    );
+    final discoverRect = tester.getRect(
+      find
+          .ancestor(of: find.text('Discover'), matching: find.byType(Ink))
+          .first,
+    );
+    final addRect = tester.getRect(
+      find
+          .ancestor(
+            of: find.byIcon(Iconsax.add_copy),
+            matching: find.byType(Ink),
+          )
+          .first,
+    );
+    final notificationsRect = tester.getRect(
+      find
+          .ancestor(of: find.text('Notifications'), matching: find.byType(Ink))
+          .first,
+    );
+    final profileRect = tester.getRect(
+      find.ancestor(of: find.text('Profile'), matching: find.byType(Ink)).first,
+    );
+
+    final centers = [
+      homeRect.center.dx,
+      discoverRect.center.dx,
+      addRect.center.dx,
+      notificationsRect.center.dx,
+      profileRect.center.dx,
+    ];
+    final expectedSpacing = rowRect.width / 5;
+
+    expect(
+      addRect.center.dx,
+      moreOrLessEquals(rowRect.center.dx, epsilon: 0.1),
+    );
+    expect(
+      centers[1] - centers[0],
+      moreOrLessEquals(expectedSpacing, epsilon: 0.1),
+    );
+    expect(
+      centers[2] - centers[1],
+      moreOrLessEquals(expectedSpacing, epsilon: 0.1),
+    );
+    expect(
+      centers[3] - centers[2],
+      moreOrLessEquals(expectedSpacing, epsilon: 0.1),
+    );
+    expect(
+      centers[4] - centers[3],
+      moreOrLessEquals(expectedSpacing, epsilon: 0.1),
+    );
+  });
 }

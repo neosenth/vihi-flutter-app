@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
@@ -203,9 +202,7 @@ ChatMessage chatMessageFromProto(
     workflowVersion: m.workflowVersion.toInt() == 0
         ? null
         : m.workflowVersion.toInt(),
-    workflowEventType: m.workflowEventType.isEmpty
-        ? null
-        : m.workflowEventType,
+    workflowEventType: m.workflowEventType.isEmpty ? null : m.workflowEventType,
     conversationSeq: m.conversationSeq.toInt() == 0
         ? null
         : m.conversationSeq.toInt(),
@@ -264,7 +261,6 @@ class ChatStreamConnection {
 
   StreamSubscription<chatv1.ChatEvent>? _subscription;
   StreamController<chatv1.ChatEvent>? _requestController;
-  Timer? _heartbeatTimer;
   Timer? _staleInboundTimer;
   Timer? _stableConnectionTimer;
   bool _active = true;
@@ -273,8 +269,7 @@ class ChatStreamConnection {
   static const int _maxBackoffMs = 30000;
   static const int _stableConnectionDelayMs = 5000;
   static const double _backoffJitterFraction = 0.2;
-  static const Duration _heartbeatInterval = Duration(seconds: 20);
-  static const Duration _staleInboundThreshold = Duration(seconds: 45);
+  static const Duration _staleInboundThreshold = Duration(seconds: 180);
   ChatRepository? _repo;
 
   final ValueNotifier<ChatStreamConnectionState> _connectionStateNotifier =
@@ -311,8 +306,6 @@ class ChatStreamConnection {
   /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
   void pause() {
     _active = false;
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = null;
     _staleInboundTimer?.cancel();
     _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();
@@ -360,25 +353,6 @@ class ChatStreamConnection {
     });
   }
 
-  void _sendHeartbeatPing() {
-    if (!_active) return;
-    final controller = _requestController;
-    if (controller == null || controller.isClosed) return;
-    try {
-      controller.add(
-        chatv1.ChatEvent(
-          ping: chatv1.Ping(
-            clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
-          ),
-        ),
-      );
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('ChatStream ping send error: $e');
-      }
-    }
-  }
-
   void _ackMessageDelivered({
     required String conversationId,
     required String messageId,
@@ -401,14 +375,6 @@ class ChatStreamConnection {
         debugPrint('ChatStream delivery ack send error: $e');
       }
     }
-  }
-
-  void _startHeartbeatLoop() {
-    _heartbeatTimer?.cancel();
-    if (!_active) return;
-    _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
-      _sendHeartbeatPing();
-    });
   }
 
   void _markInboundActivity() {
@@ -500,8 +466,6 @@ class ChatStreamConnection {
           },
         );
         _resetStaleInboundTimer();
-        _startHeartbeatLoop();
-        _sendHeartbeatPing();
         await done.future;
       } catch (e, st) {
         if (kDebugMode) {
@@ -512,8 +476,6 @@ class ChatStreamConnection {
           }
         }
       }
-      _heartbeatTimer?.cancel();
-      _heartbeatTimer = null;
       _staleInboundTimer?.cancel();
       _staleInboundTimer = null;
       _stableConnectionTimer?.cancel();
@@ -700,8 +662,6 @@ class ChatStreamConnection {
 
   void dispose() {
     _active = false;
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = null;
     _staleInboundTimer?.cancel();
     _staleInboundTimer = null;
     _stableConnectionTimer?.cancel();

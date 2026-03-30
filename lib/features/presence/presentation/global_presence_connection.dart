@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:fixnum/fixnum.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 import '../data/repositories/presence_repository.dart';
@@ -23,8 +22,7 @@ class GlobalPresenceConnection {
     this.onConnectivityRestored,
   });
 
-  static const Duration _heartbeatInterval = Duration(seconds: 20);
-  static const Duration _staleInboundThreshold = Duration(seconds: 45);
+  static const Duration _staleInboundThreshold = Duration(seconds: 180);
   static const Duration _watchSyncDebounce = Duration(milliseconds: 150);
   static const Duration _idleDisconnectGrace = Duration(seconds: 10);
   static const int _baseBackoffMs = 1000;
@@ -43,7 +41,6 @@ class GlobalPresenceConnection {
 
   StreamSubscription<userv1.PresenceEvent>? _subscription;
   StreamController<userv1.PresenceCommand>? _requestController;
-  Timer? _heartbeatTimer;
   Timer? _staleInboundTimer;
   Timer? _watchSyncTimer;
   Timer? _idleDisconnectTimer;
@@ -144,8 +141,6 @@ class GlobalPresenceConnection {
   void _cancelLiveWork() {
     _subscription?.cancel();
     _subscription = null;
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = null;
     _staleInboundTimer?.cancel();
     _staleInboundTimer = null;
     final controller = _requestController;
@@ -203,28 +198,6 @@ class GlobalPresenceConnection {
         debugPrint('[GlobalPresence] watch sync failed: $e');
       }
     }
-  }
-
-  void _startHeartbeatLoop() {
-    _heartbeatTimer?.cancel();
-    if (!_running) return;
-    _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
-      final controller = _requestController;
-      if (!_running || controller == null || controller.isClosed) return;
-      try {
-        controller.add(
-          userv1.PresenceCommand(
-            heartbeat: userv1.Heartbeat(
-              clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
-            ),
-          ),
-        );
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('[GlobalPresence] heartbeat failed: $e');
-        }
-      }
-    });
   }
 
   void _resetStaleInboundTimer() {
@@ -306,42 +279,43 @@ class GlobalPresenceConnection {
       final done = Completer<void>();
 
       try {
-        _subscription = repo.presenceStream(requestController.stream).listen(
-          (event) {
-            _markInboundActivity();
-            switch (event.whichEvent()) {
-              case userv1.PresenceEvent_Event.ready:
-                _ready = true;
-                _hasConnectedOnce = true;
-                _flushWatchSet(forceBootstrap: true);
-                break;
-              case userv1.PresenceEvent_Event.snapshot:
-                onSnapshotReceived(event.snapshot.entries);
-                break;
-              case userv1.PresenceEvent_Event.delta:
-                onDeltaReceived(
-                  event.delta.upserts,
-                  event.delta.removedUserIds,
-                );
-                break;
-              case userv1.PresenceEvent_Event.keepalive:
-              case userv1.PresenceEvent_Event.notSet:
-                break;
-            }
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            if (kDebugMode) {
-              debugPrint('[GlobalPresence] stream error: $error');
-            }
-            if (!done.isCompleted) done.complete();
-          },
-          onDone: () {
-            if (!done.isCompleted) done.complete();
-          },
-          cancelOnError: true,
-        );
+        _subscription = repo
+            .presenceStream(requestController.stream)
+            .listen(
+              (event) {
+                _markInboundActivity();
+                switch (event.whichEvent()) {
+                  case userv1.PresenceEvent_Event.ready:
+                    _ready = true;
+                    _hasConnectedOnce = true;
+                    _flushWatchSet(forceBootstrap: true);
+                    break;
+                  case userv1.PresenceEvent_Event.snapshot:
+                    onSnapshotReceived(event.snapshot.entries);
+                    break;
+                  case userv1.PresenceEvent_Event.delta:
+                    onDeltaReceived(
+                      event.delta.upserts,
+                      event.delta.removedUserIds,
+                    );
+                    break;
+                  case userv1.PresenceEvent_Event.pong:
+                  case userv1.PresenceEvent_Event.notSet:
+                    break;
+                }
+              },
+              onError: (Object error, StackTrace stackTrace) {
+                if (kDebugMode) {
+                  debugPrint('[GlobalPresence] stream error: $error');
+                }
+                if (!done.isCompleted) done.complete();
+              },
+              onDone: () {
+                if (!done.isCompleted) done.complete();
+              },
+              cancelOnError: true,
+            );
 
-        _startHeartbeatLoop();
         _resetStaleInboundTimer();
 
         await done.future;

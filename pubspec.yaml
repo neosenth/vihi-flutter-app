@@ -17,7 +17,7 @@ dependencies:
   vihi_api:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
-      ref: v0.0.126
+      ref: v0.0.128
 
   # State Management (Riverpod 3, no code gen)
   flutter_riverpod: ^3.2.1
@@ -78,6 +78,8 @@ dependencies:
   photo_manager: ^3.8.3
   path: ^1.9.1
   video_player: ^2.10.1
+
+dependency_overrides:
   path_provider: ^2.1.5
   just_audio: ^0.10.5
   pro_video_editor: ^1.4.1

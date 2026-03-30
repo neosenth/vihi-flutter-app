@@ -91,10 +91,10 @@ class NotificationRepository {
     }
   }
 
-  Stream<notification.StreamNotificationsResponse> streamNotifications() {
-    return _client.streamNotifications(
-      notification.StreamNotificationsRequest(),
-    );
+  Stream<notification.StreamNotificationsResponse> notificationStream(
+    Stream<notification.NotificationStreamCommand> input,
+  ) {
+    return _client.notificationStream(input);
   }
 }
 

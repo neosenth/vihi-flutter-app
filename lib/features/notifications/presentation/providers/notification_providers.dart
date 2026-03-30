@@ -82,19 +82,26 @@ class NotificationsState {
 
 class NotificationsNotifier extends Notifier<NotificationsState> {
   static const int _pageSize = 20;
-  static const Duration _staleStreamThreshold = Duration(seconds: 45);
+  static const Duration _staleStreamThreshold = Duration(seconds: 180);
+  static const Duration _fallbackPollInterval = Duration(seconds: 60);
+  static const int _fallbackPollFailureThreshold = 5;
   static const int _baseStreamBackoffMs = 1000;
   static const int _maxStreamBackoffMs = 30000;
   static const double _streamBackoffJitterFraction = 0.2;
 
   StreamSubscription<notification.StreamNotificationsResponse>? _streamSub;
+  StreamController<notification.NotificationStreamCommand>?
+  _streamRequestController;
   StreamSubscription<void>? _connectivityRestoredSub;
   int _streamRetryCount = 0;
+  bool _streamRetryScheduled = false;
   Timer? _streamRetryTimer;
   Timer? _streamStaleTimer;
+  Timer? _fallbackPollTimer;
   bool _markSeenInFlight = false;
   String _currentUserId = '';
   int _sessionGeneration = 0;
+  Object? _streamToken;
 
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
   NotificationHydrationRepository get _hydrationRepo =>
@@ -147,25 +154,45 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   void _dispose() {
-    _streamSub?.cancel();
+    _cancelLiveWork();
     _connectivityRestoredSub?.cancel();
-    _streamRetryTimer?.cancel();
+  }
+
+  void _cancelActiveStream() {
+    _streamToken = Object();
+    _streamSub?.cancel();
+    _streamSub = null;
+    final requestController = _streamRequestController;
+    _streamRequestController = null;
+    if (requestController != null && !requestController.isClosed) {
+      unawaited(requestController.close());
+    }
     _streamStaleTimer?.cancel();
+    _streamStaleTimer = null;
   }
 
   void _cancelLiveWork() {
-    _streamSub?.cancel();
-    _streamSub = null;
+    _cancelActiveStream();
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
-    _streamStaleTimer?.cancel();
-    _streamStaleTimer = null;
+    _streamRetryScheduled = false;
+    _fallbackPollTimer?.cancel();
+    _fallbackPollTimer = null;
   }
 
   bool _isSessionActive({required String userId, required int generation}) {
     return userId.isNotEmpty &&
         _currentUserId == userId &&
         _sessionGeneration == generation;
+  }
+
+  bool _isStreamAttemptActive({
+    required String userId,
+    required int generation,
+    required Object token,
+  }) {
+    return _isSessionActive(userId: userId, generation: generation) &&
+        identical(_streamToken, token);
   }
 
   void _startSession(String userId) {
@@ -179,6 +206,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _currentUserId = normalizedUserId;
     _sessionGeneration++;
     _streamRetryCount = 0;
+    _streamRetryScheduled = false;
     _markSeenInFlight = false;
     state = NotificationsState(filter: state.filter, isLoading: true);
 
@@ -193,6 +221,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _currentUserId = '';
     _sessionGeneration++;
     _streamRetryCount = 0;
+    _streamRetryScheduled = false;
     _markSeenInFlight = false;
     state = const NotificationsState();
   }
@@ -492,6 +521,38 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     state = state.copyWith(unreadCount: res.data!.count);
   }
 
+  Future<void> _refreshFirstPageAndUnread({
+    required String userId,
+    required int generation,
+  }) async {
+    await _loadPage(cursor: '', replace: true);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    await _fetchUnreadCount(userId: userId, generation: generation);
+  }
+
+  void _stopFallbackPolling() {
+    _fallbackPollTimer?.cancel();
+    _fallbackPollTimer = null;
+  }
+
+  void _startFallbackPolling({
+    required String userId,
+    required int generation,
+  }) {
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    if (_fallbackPollTimer != null) return;
+    if (kDebugMode) {
+      debugPrint('[NotificationsStream] enabling foreground fallback polling');
+    }
+    _fallbackPollTimer = Timer.periodic(_fallbackPollInterval, (_) async {
+      if (!_isSessionActive(userId: userId, generation: generation)) {
+        _stopFallbackPolling();
+        return;
+      }
+      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
+    });
+  }
+
   int _streamRetryDelayMs() {
     final exponent = (_streamRetryCount - 1).clamp(0, 5);
     final baseMs = (_baseStreamBackoffMs * (1 << exponent)).clamp(
@@ -516,77 +577,102 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         );
       }
       state = state.copyWith(streamConnected: false);
-      _streamSub?.cancel();
-      _streamSub = null;
+      _cancelActiveStream();
       _scheduleStreamRetry(userId: userId, generation: generation);
     });
   }
 
   void _startStream({required String userId, required int generation}) {
     if (!_isSessionActive(userId: userId, generation: generation)) return;
-    _streamSub?.cancel();
+    _cancelActiveStream();
     _streamRetryTimer?.cancel();
-    _streamStaleTimer?.cancel();
+    _streamRetryTimer = null;
+    _streamRetryScheduled = false;
+    final token = Object();
+    _streamToken = token;
+    final requestController =
+        StreamController<notification.NotificationStreamCommand>();
+    _streamRequestController = requestController;
     _armStaleStreamTimer(userId: userId, generation: generation);
     try {
-      _streamSub = _repo.streamNotifications().listen(
-        (streamItem) {
-          if (!_isSessionActive(userId: userId, generation: generation)) {
-            return;
-          }
-          _streamRetryCount = 0;
-          _armStaleStreamTimer(userId: userId, generation: generation);
-          state = state.copyWith(
-            streamConnected: true,
-            unreadCount: streamItem.unreadCount,
+      _streamSub = _repo
+          .notificationStream(requestController.stream)
+          .listen(
+            (streamItem) {
+              if (!_isStreamAttemptActive(
+                userId: userId,
+                generation: generation,
+                token: token,
+              )) {
+                return;
+              }
+              _streamRetryCount = 0;
+              _streamRetryScheduled = false;
+              _stopFallbackPolling();
+              _armStaleStreamTimer(userId: userId, generation: generation);
+              state = state.copyWith(
+                streamConnected: true,
+                unreadCount: streamItem.unreadCount,
+              );
+              try {
+                _applyStreamEvent(streamItem.event);
+              } catch (e) {
+                if (kDebugMode) {
+                  debugPrint('[NotificationsStream] apply error: $e');
+                }
+              }
+            },
+            onError: (Object e, StackTrace st) {
+              if (!_isStreamAttemptActive(
+                userId: userId,
+                generation: generation,
+                token: token,
+              )) {
+                return;
+              }
+              if (kDebugMode) {
+                debugPrint('[NotificationsStream] error: $e');
+              }
+              state = state.copyWith(streamConnected: false);
+              _cancelActiveStream();
+              _scheduleStreamRetry(userId: userId, generation: generation);
+            },
+            onDone: () {
+              if (!_isStreamAttemptActive(
+                userId: userId,
+                generation: generation,
+                token: token,
+              )) {
+                return;
+              }
+              state = state.copyWith(streamConnected: false);
+              _cancelActiveStream();
+              _scheduleStreamRetry(userId: userId, generation: generation);
+            },
+            cancelOnError: false,
           );
-          try {
-            _applyStreamEvent(streamItem.event);
-          } catch (e) {
-            if (kDebugMode) {
-              debugPrint('[NotificationsStream] apply error: $e');
-            }
-          }
-        },
-        onError: (Object e, StackTrace st) {
-          if (!_isSessionActive(userId: userId, generation: generation)) {
-            return;
-          }
-          if (kDebugMode) {
-            debugPrint('[NotificationsStream] error: $e');
-          }
-          _streamStaleTimer?.cancel();
-          state = state.copyWith(streamConnected: false);
-          _scheduleStreamRetry(userId: userId, generation: generation);
-        },
-        onDone: () {
-          if (!_isSessionActive(userId: userId, generation: generation)) {
-            return;
-          }
-          _streamStaleTimer?.cancel();
-          state = state.copyWith(streamConnected: false);
-          _scheduleStreamRetry(userId: userId, generation: generation);
-        },
-        cancelOnError: false,
-      );
     } catch (e) {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
         debugPrint('[NotificationsStream] start error: $e');
       }
-      _streamStaleTimer?.cancel();
       state = state.copyWith(streamConnected: false);
+      _cancelActiveStream();
       _scheduleStreamRetry(userId: userId, generation: generation);
     }
   }
 
   void _scheduleStreamRetry({required String userId, required int generation}) {
     if (!_isSessionActive(userId: userId, generation: generation)) return;
-    _streamSub?.cancel();
-    _streamSub = null;
+    if (_streamRetryScheduled) return;
+    _streamRetryScheduled = true;
+    _cancelActiveStream();
     _streamRetryTimer?.cancel();
-    _streamStaleTimer?.cancel();
+    _streamRetryTimer = null;
     _streamRetryCount++;
+    if (_streamRetryCount >= _fallbackPollFailureThreshold) {
+      _startFallbackPolling(userId: userId, generation: generation);
+    }
     final delayMs = _streamRetryDelayMs();
     if (kDebugMode) {
       debugPrint(
@@ -596,25 +682,30 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _streamRetryTimer = Timer(Duration(milliseconds: delayMs), () async {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       try {
-        await _fetchUnreadCount(userId: userId, generation: generation);
+        _streamRetryScheduled = false;
+        await _refreshFirstPageAndUnread(
+          userId: userId,
+          generation: generation,
+        );
         if (!_isSessionActive(userId: userId, generation: generation)) return;
         _startStream(userId: userId, generation: generation);
       } catch (e) {
         if (!_isSessionActive(userId: userId, generation: generation)) return;
+        _streamRetryScheduled = false;
         if (kDebugMode) {
           debugPrint('[NotificationsStream] retry error: $e');
         }
+        _scheduleStreamRetry(userId: userId, generation: generation);
       }
     });
   }
 
   void onAppPaused() {
-    _streamSub?.cancel();
-    _streamSub = null;
+    _cancelActiveStream();
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
-    _streamStaleTimer?.cancel();
-    _streamStaleTimer = null;
+    _streamRetryScheduled = false;
+    _stopFallbackPolling();
     if (_currentUserId.isNotEmpty) {
       state = state.copyWith(streamConnected: false);
     }
@@ -635,10 +726,14 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
     if (_currentUserId.isEmpty) return;
     _streamRetryCount = 0;
+    _streamRetryScheduled = false;
     final userId = _currentUserId;
     final generation = _sessionGeneration;
-    unawaited(_fetchUnreadCount(userId: userId, generation: generation));
-    _startStream(userId: userId, generation: generation);
+    unawaited(() async {
+      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
+      _startStream(userId: userId, generation: generation);
+    }());
   }
 
   void _onConnectivityRestored() {
@@ -658,10 +753,14 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _streamRetryTimer?.cancel();
     _streamRetryTimer = null;
     _streamRetryCount = 0;
+    _streamRetryScheduled = false;
     final userId = _currentUserId;
     final generation = _sessionGeneration;
-    unawaited(_fetchUnreadCount(userId: userId, generation: generation));
-    _startStream(userId: userId, generation: generation);
+    unawaited(() async {
+      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
+      if (!_isSessionActive(userId: userId, generation: generation)) return;
+      _startStream(userId: userId, generation: generation);
+    }());
   }
 
   void _applyStreamEvent(notification.NotificationStreamEvent? event) {
@@ -731,7 +830,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             .toList(growable: false);
         state = state.copyWith(alerts: _sortThreads(allRead), unreadCount: 0);
         return;
-      case notification.NotificationStreamEvent_Payload.keepalive:
+      case notification.NotificationStreamEvent_Payload.pong:
         return;
       case notification.NotificationStreamEvent_Payload.notSet:
         return;

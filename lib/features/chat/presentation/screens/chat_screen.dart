@@ -2707,7 +2707,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final bool hasMessages = session.messages.isNotEmpty;
     final int listItemCount = hasMessages ? _totalListItemCount() : 0;
     final showResolveError = session.resolveConversationError != null;
-    final showResolveLoading = session.resolveConversationInProgress;
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     ref.watch(
       presenceStaticDemandProvider(
@@ -2721,20 +2720,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
-          toolbarHeight: 68,
-          titleSpacing: 0,
-          backgroundColor: const Color(0xFFF5F1EB),
-          elevation: 0,
-          bottom: (showResolveLoading || session.isLoadingMessagesInBackground)
-              ? const PreferredSize(
-                  preferredSize: Size.fromHeight(3),
-                  child: LinearProgressIndicator(
-                    backgroundColor: Colors.transparent,
-                  ),
-                )
-              : null,
-          leadingWidth: 48,
-          leading: GestureDetector(
+        toolbarHeight: 68,
+        titleSpacing: 0,
+        backgroundColor: const Color(0xFFF5F1EB),
+        elevation: 0,
+        leadingWidth: 48,
+        leading: GestureDetector(
             onTap: () {
               ref.read(currentOpenChatNotifierProvider.notifier).clear();
               context.pop();
@@ -3342,29 +3333,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
                       padding: EdgeInsets.fromLTRB(
-                        12,
-                        keyboardOpen ? 8 : 10,
-                        12,
-                        keyboardOpen ? 6 : 10,
+                        10,
+                        keyboardOpen ? 4 : 8,
+                        10,
+                        keyboardOpen ? 4 : 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F4F4),
-                        border: const Border(
-                          top: BorderSide(color: Color(0xFFE7E2D9)),
-                        ),
+                        color: const Color(0xFFF8F8F8),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(
-                              alpha: keyboardOpen ? 0.04 : 0.06,
+                              alpha: keyboardOpen ? 0.02 : 0.03,
                             ),
-                            blurRadius: keyboardOpen ? 12 : 18,
-                            offset: const Offset(0, -6),
+                            blurRadius: keyboardOpen ? 8 : 10,
+                            offset: const Offset(0, -2),
                           ),
                         ],
                       ),
                       child: SafeArea(
                         top: false,
-                        minimum: EdgeInsets.only(bottom: keyboardOpen ? 0 : 4),
+                        minimum: EdgeInsets.only(bottom: keyboardOpen ? 0 : 1),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

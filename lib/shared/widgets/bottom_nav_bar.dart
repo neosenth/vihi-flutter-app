@@ -21,6 +21,20 @@ const List<({IconData unselected, IconData selected})> _navIconConfig = [
   (unselected: Iconsax.user_copy, selected: Iconsax.user),
 ];
 
+const double _kNavItemVerticalPadding = 6;
+const double _kNavItemHorizontalPadding = 4;
+const double _kNavIconBoxWidth = 34;
+const double _kNavIconBoxHeight = 28;
+const double _kNavLabelGap = 2;
+const double _kNavLabelSlotHeight = 14;
+const double _kNavAddButtonWidth = 54;
+const double _kNavAddButtonHeight = 40;
+const double _kNavAddBottomSpacer =
+    _kNavIconBoxHeight +
+    _kNavLabelGap +
+    _kNavLabelSlotHeight -
+    _kNavAddButtonHeight;
+
 class BottomNavBar extends ConsumerWidget {
   final int currentIndex;
 
@@ -64,80 +78,74 @@ class BottomNavBar extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _BottomNavItem(
-                iconUnselected: _navIconConfig[0].unselected,
-                iconSelected: _navIconConfig[0].selected,
-                label: l10n.home,
-                isSelected: currentIndex == 0,
-                useLightStyle: useLightStyle,
-                onTap: () =>
-                    onTabTap != null ? _onTap(0) : context.go(AppRoutes.feed),
+              Expanded(
+                child: _BottomNavItem(
+                  iconUnselected: _navIconConfig[0].unselected,
+                  iconSelected: _navIconConfig[0].selected,
+                  label: l10n.home,
+                  isSelected: currentIndex == 0,
+                  useLightStyle: useLightStyle,
+                  onTap: () =>
+                      onTabTap != null ? _onTap(0) : context.go(AppRoutes.feed),
+                ),
               ),
-              _BottomNavItem(
-                iconUnselected: _navIconConfig[1].unselected,
-                iconSelected: _navIconConfig[1].selected,
-                label: l10n.discover,
-                isSelected: currentIndex == 1,
-                useLightStyle: useLightStyle,
-                onTap: () =>
-                    onTabTap != null ? _onTap(1) : context.go(AppRoutes.search),
+              Expanded(
+                child: _BottomNavItem(
+                  iconUnselected: _navIconConfig[1].unselected,
+                  iconSelected: _navIconConfig[1].selected,
+                  label: l10n.discover,
+                  isSelected: currentIndex == 1,
+                  useLightStyle: useLightStyle,
+                  onTap: () => onTabTap != null
+                      ? _onTap(1)
+                      : context.go(AppRoutes.search),
+                ),
               ),
-              VihiPressable(
-                semanticLabel: l10n.addPost,
-                onTap: () {
-                  if (isPostInProgress) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Please wait for current post to finish.',
+              Expanded(
+                child: _BottomNavAddItem(
+                  semanticLabel: l10n.addPost,
+                  useLightStyle: useLightStyle,
+                  onTap: () {
+                    if (isPostInProgress) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please wait for current post to finish.',
+                          ),
                         ),
-                      ),
-                    );
-                    return;
-                  }
-                  HapticFeedback.lightImpact();
-                  CreatePostDialog.show(context);
-                },
-                borderRadius: BorderRadius.circular(16),
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.primary, width: 1.5),
-                ),
-                child: const SizedBox(
-                  width: 54,
-                  height: 40,
-                  child: Center(
-                    child: Icon(
-                      Iconsax.add_copy,
-                      color: AppColors.primary,
-                      size: 24,
-                    ),
-                  ),
+                      );
+                      return;
+                    }
+                    HapticFeedback.lightImpact();
+                    CreatePostDialog.show(context);
+                  },
                 ),
               ),
-              _BottomNavItem(
-                iconUnselected: _navIconConfig[2].unselected,
-                iconSelected: _navIconConfig[2].selected,
-                label: l10n.notificationsTitle,
-                isSelected: currentIndex == 3,
-                useLightStyle: useLightStyle,
-                badgeCount: notificationsUnread,
-                onTap: () => onTabTap != null
-                    ? _onTap(3)
-                    : context.go(AppRoutes.notifications),
+              Expanded(
+                child: _BottomNavItem(
+                  iconUnselected: _navIconConfig[2].unselected,
+                  iconSelected: _navIconConfig[2].selected,
+                  label: l10n.notificationsTitle,
+                  isSelected: currentIndex == 3,
+                  useLightStyle: useLightStyle,
+                  badgeCount: notificationsUnread,
+                  onTap: () => onTabTap != null
+                      ? _onTap(3)
+                      : context.go(AppRoutes.notifications),
+                ),
               ),
-              _BottomNavItem(
-                iconUnselected: _navIconConfig[3].unselected,
-                iconSelected: _navIconConfig[3].selected,
-                label: l10n.profileTitle,
-                isSelected: currentIndex == 4,
-                useLightStyle: useLightStyle,
-                onTap: () => onTabTap != null
-                    ? _onTap(4)
-                    : context.go(AppRoutes.profile),
+              Expanded(
+                child: _BottomNavItem(
+                  iconUnselected: _navIconConfig[3].unselected,
+                  iconSelected: _navIconConfig[3].selected,
+                  label: l10n.profileTitle,
+                  isSelected: currentIndex == 4,
+                  useLightStyle: useLightStyle,
+                  onTap: () => onTabTap != null
+                      ? _onTap(4)
+                      : context.go(AppRoutes.profile),
+                ),
               ),
             ],
           ),
@@ -183,70 +191,140 @@ class _BottomNavItem extends StatelessWidget {
           ? VihiPressableTone.surface
           : VihiPressableTone.inverse,
       borderRadius: BorderRadius.circular(24),
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-      child: AnimatedScale(
-        scale: isSelected ? 1.1 : 1.0,
-        duration: AppAnimations.microInteraction,
-        curve: AppAnimations.dialogCurve,
-        child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(begin: unselectedColor, end: targetColor),
+      padding: const EdgeInsets.symmetric(
+        vertical: _kNavItemVerticalPadding,
+        horizontal: _kNavItemHorizontalPadding,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: AnimatedScale(
+          scale: isSelected ? 1.1 : 1.0,
           duration: AppAnimations.microInteraction,
           curve: AppAnimations.dialogCurve,
-          builder: (context, color, child) {
-            final c = color ?? unselectedColor;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 34,
-                  height: 28,
-                  child: Stack(
-                    children: [
-                      Align(
-                        alignment: Alignment.center,
-                        child: Icon(icon, color: c, size: 26),
-                      ),
-                      if (badgeCount > 0)
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: Container(
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.error,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              badgeCount > 99 ? '99+' : '$badgeCount',
-                              textAlign: TextAlign.center,
-                              style: AppTypography.caption.copyWith(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w700,
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(begin: unselectedColor, end: targetColor),
+            duration: AppAnimations.microInteraction,
+            curve: AppAnimations.dialogCurve,
+            builder: (context, color, child) {
+              final c = color ?? unselectedColor;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: _kNavIconBoxWidth,
+                    height: _kNavIconBoxHeight,
+                    child: Stack(
+                      children: [
+                        Align(
+                          alignment: Alignment.center,
+                          child: Icon(icon, color: c, size: 26),
+                        ),
+                        if (badgeCount > 0)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: Container(
+                              constraints: const BoxConstraints(
+                                minWidth: 16,
+                                minHeight: 16,
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.error,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                badgeCount > 99 ? '99+' : '$badgeCount',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.caption.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: _kNavLabelGap),
+                  SizedBox(
+                    height: _kNavLabelSlotHeight,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          style: AppTypography.caption.copyWith(
+                            color: c,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                    ],
+                      ),
+                    ),
                   ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavAddItem extends StatelessWidget {
+  const _BottomNavAddItem({
+    required this.semanticLabel,
+    required this.useLightStyle,
+    required this.onTap,
+  });
+
+  final String semanticLabel;
+  final bool useLightStyle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      semanticLabel: semanticLabel,
+      onTap: onTap,
+      tone: useLightStyle
+          ? VihiPressableTone.surface
+          : VihiPressableTone.inverse,
+      borderRadius: BorderRadius.circular(24),
+      padding: const EdgeInsets.symmetric(
+        vertical: _kNavItemVerticalPadding,
+        horizontal: _kNavItemHorizontalPadding,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: _kNavAddButtonWidth,
+              height: _kNavAddButtonHeight,
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.primary, width: 1.5),
+              ),
+              child: const Center(
+                child: Icon(
+                  Iconsax.add_copy,
+                  color: AppColors.primary,
+                  size: 24,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  label,
-                  style: AppTypography.caption.copyWith(
-                    color: c,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            );
-          },
+              ),
+            ),
+            const SizedBox(height: _kNavAddBottomSpacer),
+          ],
         ),
       ),
     );
