@@ -54,7 +54,7 @@ class VideoPlayerChrome extends ConsumerWidget {
         ? MediaQuery.of(context).padding.bottom
         : 0.0;
     const scrubberMaxHeight = 6.0;
-    const chromeGapAboveScrubber = 8.0; 
+    const chromeGapAboveScrubber = 8.0;
     const gigCtaHeightAllowance = 20.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
     final hasGigCta = showOverlay && video.isGigPost;
@@ -129,25 +129,26 @@ class VideoPlayerChrome extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CaptionDisplayOverlay(
-                  pool: pool,
-                  videoText: video.caption,
-                ),
+                _CaptionDisplayOverlay(pool: pool, videoText: video.caption),
                 const SizedBox(height: 12),
                 overlayChild,
               ],
             ),
           ),
-        
+
         // Urgent Bubble (Conditional)
-        if (video.isGigPost && video.gigSummary?.urgency.toLowerCase() == 'urgent')
+        if (video.isGigPost &&
+            video.gigSummary?.urgency.toLowerCase() == 'urgent')
           Positioned(
             top: MediaQuery.of(context).padding.top + 50,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEF3C3C),
                   borderRadius: BorderRadius.circular(24),
@@ -177,7 +178,7 @@ class VideoPlayerChrome extends ConsumerWidget {
               ),
             ),
           ),
-        
+
         // See Original Button
         Positioned(
           top: 138,
@@ -188,9 +189,7 @@ class VideoPlayerChrome extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.horizontal(
-                left: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.horizontal(left: Radius.circular(20)),
             ),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -213,10 +212,7 @@ class VideoPlayerChrome extends ConsumerWidget {
           Positioned(
             left: 16.0, // Replaced AppSpacing.lg
             right: 16.0, // Replaced AppSpacing.lg
-            bottom:
-                scrubberTopOffset +
-                chromeGapAboveScrubber +
-                2.0, 
+            bottom: scrubberTopOffset + chromeGapAboveScrubber + 2.0,
             child: SizedBox(
               height: 44.0,
               child: FilledButton(
@@ -322,10 +318,7 @@ class _CaptionDisplayOverlay extends ConsumerWidget {
   final VideoPlayerPool pool;
   final String videoText;
 
-  const _CaptionDisplayOverlay({
-    required this.pool,
-    required this.videoText,
-  });
+  const _CaptionDisplayOverlay({required this.pool, required this.videoText});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -336,11 +329,13 @@ class _CaptionDisplayOverlay extends ConsumerWidget {
       valueListenable: pool.currentPosition,
       builder: (context, position, _) {
         final duration = pool.currentDuration.value;
-        final progress = duration.inMilliseconds > 0 
-            ? position.inMilliseconds / duration.inMilliseconds 
-            : 0.0;
-        
-        final buildingText = getBuildingCaption(videoText, progress);
+        final buildingText = getBuildingCaption(
+          videoText,
+          position,
+          duration,
+          captionsState.selectedLanguage,
+        );
+
         if (buildingText.isEmpty) return const SizedBox.shrink();
 
         return AnimatedOpacity(

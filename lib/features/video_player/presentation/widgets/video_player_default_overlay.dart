@@ -87,7 +87,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       vertical: 4,
                     ),
                     child: Text(
-                      video.gigSummary != null && video.gigSummary!.quoteCount > 0
+                      video.gigSummary != null &&
+                              video.gigSummary!.quoteCount > 0
                           ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
                           : context.l10n.gigLabel,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -254,19 +255,16 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
     final title = video.isGigPost ? video.gigSummary?.title.trim() ?? '' : '';
     final caption = video.caption.trim();
     String combinedText = caption;
-    
+
     if (title.isNotEmpty && !caption.startsWith(title)) {
-      combinedText = '$title $caption';
+      combinedText = '$title\n$caption';
     }
 
     final toggleSpan = TextSpan(
       text: _captionExpanded
           ? '  ${context.l10n.lessLabel}'
           : ' ${context.l10n.moreLabel}',
-      style: const TextStyle(
-        fontWeight: FontWeight.w400,
-        color: Colors.white,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.w400, color: Colors.white),
       recognizer: TapGestureRecognizer()
         ..onTap = () {
           HapticFeedback.lightImpact();
@@ -274,9 +272,9 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         },
     );
 
-    if (!_captionExpanded && combinedText.length > 70) {
-      final truncated = combinedText.substring(0, 67);
-      
+    if (!_captionExpanded && combinedText.length > 55) {
+      final truncated = combinedText.substring(0, 50);
+
       return TextSpan(
         children: [
           // If the truncated text starts with the title, bold the title part
@@ -285,15 +283,16 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
               text: title,
               style: const TextStyle(fontWeight: FontWeight.w900),
             ),
-            TextSpan(
-               text: '${combinedText.substring(title.length, 67)}...',
-            ),
+            TextSpan(text: '${combinedText.substring(title.length, 50)}...'),
           ] else ...[
             TextSpan(text: '$truncated...'),
           ],
           TextSpan(
             text: ' ${context.l10n.moreLabel}',
-            style: const TextStyle(fontWeight: FontWeight.w400, color: Colors.white),
+            style: const TextStyle(
+              fontWeight: FontWeight.w400,
+              color: Colors.white,
+            ),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
                 HapticFeedback.lightImpact();
@@ -310,7 +309,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       return TextSpan(
         children: [
           TextSpan(text: video.caption),
-          if (video.caption.length > 70 || _captionExpanded) toggleSpan,
+          if (video.caption.length > 55 || _captionExpanded) toggleSpan,
         ],
       );
     }
@@ -322,8 +321,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             text: title,
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-          TextSpan(text: ' ${caption.substring(title.length).trim()}'),
-          if (combinedText.length > 70 || _captionExpanded) toggleSpan,
+          TextSpan(text: '\n${caption.substring(title.length).trim()}'),
+          if (combinedText.length > 55 || _captionExpanded) toggleSpan,
         ],
       );
     } else {
@@ -333,8 +332,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             text: title,
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-          if (caption.isNotEmpty) TextSpan(text: ' $caption'),
-          if (combinedText.length > 70 || _captionExpanded) toggleSpan,
+          if (caption.isNotEmpty) TextSpan(text: '\n$caption'),
+          if (combinedText.length > 55 || _captionExpanded) toggleSpan,
         ],
       );
     }

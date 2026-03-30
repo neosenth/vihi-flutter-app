@@ -17,10 +17,12 @@ class _ClosedCaptionSheetContent extends ConsumerStatefulWidget {
   const _ClosedCaptionSheetContent();
 
   @override
-  ConsumerState<_ClosedCaptionSheetContent> createState() => _ClosedCaptionSheetContentState();
+  ConsumerState<_ClosedCaptionSheetContent> createState() =>
+      _ClosedCaptionSheetContentState();
 }
 
-class _ClosedCaptionSheetContentState extends ConsumerState<_ClosedCaptionSheetContent> {
+class _ClosedCaptionSheetContentState
+    extends ConsumerState<_ClosedCaptionSheetContent> {
   final List<String> _languages = [
     'English (Default)',
     'Auto-translate',
@@ -38,7 +40,7 @@ class _ClosedCaptionSheetContentState extends ConsumerState<_ClosedCaptionSheetC
   Widget build(BuildContext context) {
     final captionsState = ref.watch(videoCaptionsProvider);
     final captionsNotifier = ref.read(videoCaptionsProvider.notifier);
-    
+
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFF1E1E1E),
@@ -50,77 +52,82 @@ class _ClosedCaptionSheetContentState extends ConsumerState<_ClosedCaptionSheetC
       child: SafeArea(
         top: false,
         child: Container(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, 40 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            0,
+            16,
+            40 + MediaQuery.of(context).padding.bottom,
+          ),
           child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Handle
-          _buildDragHandle(),
-          const SizedBox(height: 12),
-          
-          // Header with Toggle
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Handle
+              _buildDragHandle(),
+              const SizedBox(height: 12),
+
+              // Header with Toggle
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Turn on Captions',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        height: 1.5,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Turn on Captions',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Nunito Sans',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            height: 1.5,
+                          ),
+                        ),
+                        Text(
+                          'Show captions while watching videos',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6),
+                            fontFamily: 'Nunito Sans',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      'Show captions while watching videos',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        fontFamily: 'Nunito Sans',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        height: 1.5,
-                      ),
+                    Switch(
+                      value: captionsState.isEnabled,
+                      onChanged: (val) {
+                        captionsNotifier.toggleEnabled(val);
+                      },
+                      activeColor: Colors.white,
+                      activeTrackColor: AppColors.primary,
                     ),
                   ],
                 ),
-                Switch(
-                  value: captionsState.isEnabled,
-                  onChanged: (val) {
-                    captionsNotifier.toggleEnabled(val);
-                  },
-                  activeColor: Colors.white,
-                  activeTrackColor: AppColors.primary,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
-          
-          // Language List
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                children: _languages.map((lang) {
-                  final isSelected = captionsState.selectedLanguage == lang;
-                  return _LanguageItem(
-                    language: lang,
-                    isSelected: isSelected,
-                    onTap: () {
-                      captionsNotifier.setLanguage(lang);
-                    },
-                  );
-                }).toList(),
               ),
-            ),
-          ),
-        const SizedBox(height: 12),
-        ],
+              const SizedBox(height: 32),
+
+              // Language List
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: _languages.map((lang) {
+                      final isSelected = captionsState.selectedLanguage == lang;
+                      return _LanguageItem(
+                        language: lang,
+                        isSelected: isSelected,
+                        onTap: () {
+                          captionsNotifier.setLanguage(lang);
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
           ),
         ),
       ),
@@ -172,16 +179,26 @@ class _LanguageItem extends StatelessWidget {
                   child: Text(
                     language,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                      color: isSelected
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.7),
                       fontFamily: 'Nunito Sans',
                       fontSize: 16,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       height: 1.5,
                     ),
                   ),
                 ),
               ],
             ),
+          ),
+          Divider(
+            color: Colors.white.withValues(alpha: 0.1),
+            height: 1,
+            indent: 24,
+            endIndent: 24,
           ),
         ],
       ),
@@ -208,10 +225,7 @@ class _LanguageItem extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.primary,
-          width: 1.8,
-        ),
+        border: Border.all(color: AppColors.primary, width: 1.8),
         color: Colors.white,
       ),
       child: Center(

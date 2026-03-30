@@ -25,9 +25,20 @@ class InboxIconBadge extends ConsumerWidget {
       expandChild: true,
       child: Stack(
         children: [
-          const Align(
+          Align(
             alignment: Alignment.center,
-            child: Icon(Iconsax.send_2_copy, color: Colors.white, size: 28),
+            child: Icon(
+              Iconsax.send_2_copy,
+              color: Colors.white,
+              size: 28,
+              shadows: [
+                Shadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  offset: const Offset(0, 1),
+                  blurRadius: 4,
+                ),
+              ],
+            ),
           ),
           if (display != null)
             Positioned(

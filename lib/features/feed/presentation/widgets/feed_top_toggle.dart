@@ -61,6 +61,13 @@ class _ToggleChip extends StatelessWidget {
               color: isSelected ? Colors.white : Colors.white70,
               fontSize: 16,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              shadows: [
+                Shadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  offset: const Offset(0, 1),
+                  blurRadius: 4,
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 4),
