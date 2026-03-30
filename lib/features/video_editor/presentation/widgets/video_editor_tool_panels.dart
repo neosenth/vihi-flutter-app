@@ -10,6 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:uuid/uuid.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:just_audio/just_audio.dart';
+import 'dart:async';
 
 import '../../../../app.dart';
 import '../../../../core/services/permission_service.dart';
@@ -1754,69 +1757,340 @@ class _VoiceRecordSheetContent extends StatefulWidget {
 
 class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
   bool _isRecording = false;
-  String? _path;
-  DateTime? _recordStartTime;
-  Duration? _recordDuration;
+  String? _recordedPath;
+  Duration _duration = Duration.zero;
+  Timer? _timer;
+  final List<double> _amplitudes = List.generate(35, (index) => 4.0);
+  AudioPlayer? _previewPlayer;
+  bool _isPlaying = false;
 
-  Future<void> _toggleRecord() async {
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _previewPlayer?.dispose();
+    super.dispose();
+  }
+
+  void _onTimer(Timer timer) {
+    if (!mounted) return;
+    setState(() {
+      _duration += const Duration(milliseconds: 100);
+    });
+    
+    // Update amplitudes for waveform animation
+    _updateAmplitudes();
+  }
+
+  void _updateAmplitudes() {
     if (_isRecording) {
-      _path = await widget.recorder.stop();
-      if (_recordStartTime != null) {
-        _recordDuration = DateTime.now().difference(_recordStartTime!);
-      }
-      setState(() => _isRecording = false);
+      widget.recorder.getAmplitude().then((amp) {
+        if (!mounted) return;
+        setState(() {
+          _amplitudes.removeAt(0);
+          double normalized = (amp.current + 40).clamp(0, 40) / 40.0;
+          _amplitudes.add(4.0 + normalized * 36.0);
+        });
+      });
+    } else if (_isPlaying) {
+      setState(() {
+        _amplitudes.removeAt(0);
+        _amplitudes.add(4.0 + math.Random().nextDouble() * 20.0);
+      });
+    }
+  }
+
+  Future<void> _toggleRecording() async {
+    if (_isRecording) {
+      final path = await widget.recorder.stop();
+      _timer?.cancel();
+      setState(() {
+        _isRecording = false;
+        _recordedPath = path;
+      });
     } else {
+      // Clear previous recording
+      if (_recordedPath != null) {
+        try {
+          File(_recordedPath!).deleteSync();
+        } catch (_) {}
+      }
+      
       final dir = await getTemporaryDirectory();
-      final p =
-          '${dir.path}/voiceover_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final path = '${dir.path}/vo_rec_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      
       await widget.recorder.start(
         const RecordConfig(
           encoder: AudioEncoder.aacLc,
           sampleRate: 44100,
-          numChannels: 1, // mono is sufficient for voice and uses less memory
+          numChannels: 1,
           bitRate: 128000,
         ),
-        path: p,
+        path: path,
       );
-      _recordStartTime = DateTime.now();
-      setState(() => _isRecording = true);
+      
+      _timer = Timer.periodic(const Duration(milliseconds: 100), _onTimer);
+      setState(() {
+        _isRecording = true;
+        _recordedPath = null;
+        _duration = Duration.zero;
+        _amplitudes.fillRange(0, _amplitudes.length, 4.0);
+      });
     }
+  }
+
+  void _resetRecording() {
+    if (_isRecording) return;
+    setState(() {
+      _recordedPath = null;
+      _duration = Duration.zero;
+      _amplitudes.fillRange(0, _amplitudes.length, 4.0);
+    });
+  }
+
+  Future<void> _togglePreview() async {
+    if (_recordedPath == null) return;
+    
+    if (_isPlaying) {
+      await _previewPlayer?.stop();
+      setState(() => _isPlaying = false);
+    } else {
+      _previewPlayer ??= AudioPlayer();
+      await _previewPlayer!.setFilePath(_recordedPath!);
+      setState(() => _isPlaying = true);
+      _timer?.cancel();
+      _timer = Timer.periodic(const Duration(milliseconds: 100), (t) {
+        _updateAmplitudes();
+      });
+      _previewPlayer!.play().then((_) {
+        if (mounted) {
+          setState(() {
+            _isPlaying = false;
+            _timer?.cancel();
+          });
+        }
+      });
+    }
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, "0");
+    String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
+    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
+    return "$twoDigitMinutes:$twoDigitSeconds";
   }
 
   @override
   Widget build(BuildContext context) {
+    bool hasRecording = _recordedPath != null;
+    
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: Container(
+        constraints: const BoxConstraints(
+          minHeight: 375,
+          maxHeight: 375,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        decoration: const BoxDecoration(
+          color: Color(0xFF1E2122),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(28),
+            topRight: Radius.circular(28),
+          ),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Record voiceover',
-              style: TextStyle(color: Colors.white, fontSize: 18),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _toggleRecord,
-              child: Text(_isRecording ? 'Stop' : 'Record'),
-            ),
-            if (_path != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Recording saved',
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+            // Handle
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(2),
               ),
-              const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () => widget.onUseRecording(_path, _recordDuration),
-                child: const Text('Use recording'),
+            ),
+          const SizedBox(height: 32),
+          
+          // Waveform and Controls
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              GestureDetector(
+                onTap: hasRecording ? _togglePreview : null,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: hasRecording ? 0.1 : 0.05),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _isPlaying ? Iconsax.pause : Iconsax.play,
+                    color: hasRecording ? Colors.white : Colors.white38,
+                    size: 20,
+                  ),
+                ),
               ),
+              
+              Expanded(
+                child: SizedBox(
+                  width: 148,
+                  height: 96,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: _amplitudes.map((h) {
+                      // Rescale h to the new 96px height area
+                      // If h was max 40 in previous code, now it should be roughly max 80
+                      double scaledH = h * 2.0; 
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 100),
+                        margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                        width: 2.5,
+                        height: scaledH,
+                        decoration: BoxDecoration(
+                          color: (hasRecording || _isRecording) 
+                            ? const Color(0xFFFF6A2B) 
+                            : Colors.white10,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+                  
+                  Text(
+                    _formatDuration(_duration),
+                    style: TextStyle(
+                      color: (hasRecording || _isRecording) 
+                        ? Colors.white 
+                        : Colors.white38,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Poppins',
+                      height: 1.5,
+                      letterSpacing: 20 * 0.01,
+                    ),
+                  ),
             ],
-          ],
-        ),
+          ),
+          
+              const SizedBox(height: 27),
+          
+          // Microphone Button
+          GestureDetector(
+            onTap: _toggleRecording,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF6A2B), // Using the specific orange
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  width: 6,
+                ),
+                boxShadow: _isRecording ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    spreadRadius: 2,
+                    blurRadius: 4,
+                  )
+                ] : null,
+              ),
+              child: Center(
+                child: Icon(
+                  _isRecording ? Iconsax.pause : Iconsax.microphone_2,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ),
+            ),
+          ),
+          
+              const SizedBox(height: 27),
+          
+          // Bottom Buttons
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.2),
+                    end: Offset.zero,
+                  ).animate(CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  )),
+                  child: child,
+                ),
+              );
+            },
+            child: Row(
+                  key: const ValueKey('bottom_buttons_always_on'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 54,
+                        child: TextButton(
+                          onPressed: hasRecording ? _resetRecording : null,
+                          style: TextButton.styleFrom(
+                            backgroundColor: const Color(0xFFD1D1D1).withValues(alpha: hasRecording ? 1.0 : 0.5),
+                            foregroundColor: const Color(0xFF212529).withValues(alpha: hasRecording ? 1.0 : 0.4),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          child: const Text(
+                            'Redo',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SizedBox(
+                        height: 54,
+                        child: TextButton(
+                          onPressed: hasRecording ? () => widget.onUseRecording(_recordedPath!, _duration) : null,
+                          style: TextButton.styleFrom(
+                            backgroundColor: hasRecording 
+                                ? const Color(0xFFFF6A2B) 
+                                : const Color(0xFFD1D1D1).withValues(alpha: 0.5),
+                            foregroundColor: hasRecording 
+                                ? Colors.white 
+                                : const Color(0xFF212529).withValues(alpha: 0.4),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          child: const Text(
+                            'Use recording',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+ }
 }
 
 /// Adj tool: brightness/contrast sliders with live preview and apply/cancel.

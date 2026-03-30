@@ -7,6 +7,8 @@ import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
 import '../controllers/video_player_pool.dart';
+import '../providers/video_captions_provider.dart';
+import 'closed_caption_bottom_sheet.dart';
 import 'video_actions_column.dart';
 import 'video_player_default_overlay.dart';
 import 'video_scrubber.dart';
@@ -52,7 +54,7 @@ class VideoPlayerChrome extends ConsumerWidget {
         ? MediaQuery.of(context).padding.bottom
         : 0.0;
     const scrubberMaxHeight = 6.0;
-    const chromeGapAboveScrubber = 16.0; // Replaced AppSpacing.md
+    const chromeGapAboveScrubber = 8.0; 
     const gigCtaHeightAllowance = 20.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
     final hasGigCta = showOverlay && video.isGigPost;
@@ -65,7 +67,7 @@ class VideoPlayerChrome extends ConsumerWidget {
         chromeGapAboveScrubber +
         (hasGigCta
             ? (40.0 +
-                  16.0 +
+                  8.0 +
                   gigCtaHeightAllowance) // Replaced AppSpacing.buttonHeight, AppSpacing.lg
             : 0.0);
     final overlayChild =
@@ -100,14 +102,22 @@ class VideoPlayerChrome extends ConsumerWidget {
         ),
         Positioned(
           right: 0,
-          bottom: overlayBottomOffset + 58,
-          child: VideoActionsColumn(
-            video: video,
-            onLike: onLike,
-            onComment: onComment,
-            onShare: onShare,
-            onSave: onSave,
-            onMore: onMore,
+          bottom: overlayBottomOffset + 30,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              VideoActionsColumn(
+                video: video,
+                onLike: onLike,
+                onComment: onComment,
+                onShare: onShare,
+                onSave: onSave,
+                onMore: onMore,
+              ),
+              const SizedBox(height: 12),
+              _CCButton(onTap: () => showClosedCaptionBottomSheet(context)),
+              const SizedBox(height: 10),
+            ],
           ),
         ),
         if (showOverlay)
@@ -115,8 +125,90 @@ class VideoPlayerChrome extends ConsumerWidget {
             left: 16,
             right: 80,
             bottom: overlayBottomOffset,
-            child: overlayChild,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CaptionDisplayOverlay(
+                  pool: pool,
+                  videoText: video.caption,
+                ),
+                const SizedBox(height: 12),
+                overlayChild,
+              ],
+            ),
           ),
+        
+        // Urgent Bubble (Conditional)
+        if (video.isGigPost && video.gigSummary?.urgency.toLowerCase() == 'urgent')
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 50,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF3C3C),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.error_outline, color: Colors.white, size: 20),
+                    SizedBox(width: 4),
+                    Text(
+                      'Urgent',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        
+        // See Original Button
+        Positioned(
+          top: 138,
+          right: 0,
+          child: Container(
+            width: 110,
+            height: 29,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.horizontal(
+                left: Radius.circular(20),
+              ),
+            ),
+            child: const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.translate, color: Colors.black, size: 12),
+                SizedBox(width: 4),
+                Text(
+                  'See original',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         if (hasGigCta)
           Positioned(
             left: 16.0, // Replaced AppSpacing.lg
@@ -124,9 +216,9 @@ class VideoPlayerChrome extends ConsumerWidget {
             bottom:
                 scrubberTopOffset +
                 chromeGapAboveScrubber +
-                8.0, // Replaced AppSpacing.sm
+                2.0, 
             child: SizedBox(
-              height: 48.0, // Updated to match spec
+              height: 44.0,
               child: FilledButton(
                 onPressed: !hasGigTarget
                     ? null
@@ -191,6 +283,93 @@ class VideoPlayerChrome extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _CCButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _CCButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          border: Border.all(color: Colors.white, width: 1.5),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        alignment: Alignment.center,
+        child: const Text(
+          'CC',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CaptionDisplayOverlay extends ConsumerWidget {
+  final VideoPlayerPool pool;
+  final String videoText;
+
+  const _CaptionDisplayOverlay({
+    required this.pool,
+    required this.videoText,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final captionsState = ref.watch(videoCaptionsProvider);
+    if (!captionsState.isEnabled) return const SizedBox.shrink();
+
+    return ValueListenableBuilder<Duration>(
+      valueListenable: pool.currentPosition,
+      builder: (context, position, _) {
+        final duration = pool.currentDuration.value;
+        final progress = duration.inMilliseconds > 0 
+            ? position.inMilliseconds / duration.inMilliseconds 
+            : 0.0;
+        
+        final buildingText = getBuildingCaption(videoText, progress);
+        if (buildingText.isEmpty) return const SizedBox.shrink();
+
+        return AnimatedOpacity(
+          duration: const Duration(milliseconds: 200),
+          opacity: 1.0,
+          child: SafeArea(
+            top: false,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 285),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                buildingText,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.5,
+                  letterSpacing: 0.42,
+                  fontWeight: FontWeight.w400,
+                ),
+                textAlign: TextAlign.left,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -82,7 +83,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 12,
                       vertical: 4,
                     ),
                     child: Text(
@@ -118,7 +119,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                 }
               },
               child: CircleAvatar(
-                radius: 22,
+                radius: 16,
                 backgroundColor: Colors.white24,
                 backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
                     ? VihiImage.provider(avatarUrl)
@@ -130,7 +131,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                             : '?',
                         style: Theme.of(
                           context,
-                        ).textTheme.displaySmall?.copyWith(color: Colors.white),
+                        ).textTheme.titleMedium?.copyWith(color: Colors.white),
                       )
                     : null,
               ),
@@ -152,6 +153,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       username,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Colors.white,
+                        fontSize: 16.0,
                         height: 1.4,
                         letterSpacing: 0.18,
                         fontWeight: FontWeight.w900,
@@ -213,6 +215,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       _getRichCaption(context, video),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.white,
+                        fontSize: 14.0,
                         height: 1.6,
                         letterSpacing: 0.32,
                         shadows: [
@@ -229,6 +232,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                     _getRichCaption(context, video),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.white,
+                      fontSize: 14.0,
                       height: 1.6,
                       letterSpacing: 0.32,
                       shadows: [
@@ -239,30 +243,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                         ),
                       ],
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
-          ),
-          GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              setState(() => _captionExpanded = !_captionExpanded);
-            },
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                _captionExpanded
-                    ? context.l10n.lessLabel
-                    : context.l10n.moreLabel,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  height: 1.5,
-                  letterSpacing: 0.42,
-                ),
-              ),
-            ),
           ),
         ],
       ],
@@ -270,24 +251,79 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   }
 
   TextSpan _getRichCaption(BuildContext context, FeedContent video) {
+    final title = video.isGigPost ? video.gigSummary?.title.trim() ?? '' : '';
+    final caption = video.caption.trim();
+    String combinedText = caption;
+    
+    if (title.isNotEmpty && !caption.startsWith(title)) {
+      combinedText = '$title $caption';
+    }
+
+    final toggleSpan = TextSpan(
+      text: _captionExpanded
+          ? '  ${context.l10n.lessLabel}'
+          : ' ${context.l10n.moreLabel}',
+      style: const TextStyle(
+        fontWeight: FontWeight.w400,
+        color: Colors.white,
+      ),
+      recognizer: TapGestureRecognizer()
+        ..onTap = () {
+          HapticFeedback.lightImpact();
+          setState(() => _captionExpanded = !_captionExpanded);
+        },
+    );
+
+    if (!_captionExpanded && combinedText.length > 70) {
+      final truncated = combinedText.substring(0, 67);
+      
+      return TextSpan(
+        children: [
+          // If the truncated text starts with the title, bold the title part
+          if (title.isNotEmpty && truncated.startsWith(title)) ...[
+            TextSpan(
+              text: title,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+            TextSpan(
+               text: '${combinedText.substring(title.length, 67)}...',
+            ),
+          ] else ...[
+            TextSpan(text: '$truncated...'),
+          ],
+          TextSpan(
+            text: ' ${context.l10n.moreLabel}',
+            style: const TextStyle(fontWeight: FontWeight.w400, color: Colors.white),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () {
+                HapticFeedback.lightImpact();
+                setState(() => _captionExpanded = !_captionExpanded);
+              },
+          ),
+        ],
+      );
+    }
+
     if (!video.isGigPost ||
         video.gigSummary == null ||
         video.gigSummary!.title.isEmpty) {
-      return TextSpan(text: video.caption);
+      return TextSpan(
+        children: [
+          TextSpan(text: video.caption),
+          if (video.caption.length > 70 || _captionExpanded) toggleSpan,
+        ],
+      );
     }
 
-    final title = video.gigSummary!.title.trim();
-    final caption = video.caption.trim();
-
     if (caption.startsWith(title)) {
-      final rest = caption.substring(title.length).trim();
       return TextSpan(
         children: [
           TextSpan(
             text: title,
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-          if (rest.isNotEmpty) TextSpan(text: '\n$rest'),
+          TextSpan(text: ' ${caption.substring(title.length).trim()}'),
+          if (combinedText.length > 70 || _captionExpanded) toggleSpan,
         ],
       );
     } else {
@@ -297,7 +333,8 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
             text: title,
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-          if (caption.isNotEmpty) TextSpan(text: '\n$caption'),
+          if (caption.isNotEmpty) TextSpan(text: ' $caption'),
+          if (combinedText.length > 70 || _captionExpanded) toggleSpan,
         ],
       );
     }
