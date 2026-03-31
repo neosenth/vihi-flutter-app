@@ -214,8 +214,12 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                               _fontSize,
                               Color(_textColor),
                               stylePresetId: _stylePresetId,
-                              fontWeight: _isBold ? FontWeight.bold : FontWeight.normal,
-                              fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal,
+                              fontWeight: _isBold
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              fontStyle: _isItalic
+                                  ? FontStyle.italic
+                                  : FontStyle.normal,
                             ).copyWith(backgroundColor: Colors.transparent),
                             decoration: InputDecoration(
                               hintText: 'Type something...',
@@ -1776,7 +1780,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
     setState(() {
       _duration += const Duration(milliseconds: 100);
     });
-    
+
     // Update amplitudes for waveform animation
     _updateAmplitudes();
   }
@@ -1814,10 +1818,11 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
           File(_recordedPath!).deleteSync();
         } catch (_) {}
       }
-      
+
       final dir = await getTemporaryDirectory();
-      final path = '${dir.path}/vo_rec_${DateTime.now().millisecondsSinceEpoch}.m4a';
-      
+      final path =
+          '${dir.path}/vo_rec_${DateTime.now().millisecondsSinceEpoch}.m4a';
+
       await widget.recorder.start(
         const RecordConfig(
           encoder: AudioEncoder.aacLc,
@@ -1827,7 +1832,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
         ),
         path: path,
       );
-      
+
       _timer = Timer.periodic(const Duration(milliseconds: 100), _onTimer);
       setState(() {
         _isRecording = true;
@@ -1849,7 +1854,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
 
   Future<void> _togglePreview() async {
     if (_recordedPath == null) return;
-    
+
     if (_isPlaying) {
       await _previewPlayer?.stop();
       setState(() => _isPlaying = false);
@@ -1882,13 +1887,10 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
   @override
   Widget build(BuildContext context) {
     bool hasRecording = _recordedPath != null;
-    
+
     return SafeArea(
       child: Container(
-        constraints: const BoxConstraints(
-          minHeight: 375,
-          maxHeight: 375,
-        ),
+        constraints: const BoxConstraints(minHeight: 375, maxHeight: 375),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         decoration: const BoxDecoration(
           color: Color(0xFF1E2122),
@@ -1909,188 +1911,204 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-          const SizedBox(height: 32),
-          
-          // Waveform and Controls
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              GestureDetector(
-                onTap: hasRecording ? _togglePreview : null,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: hasRecording ? 0.1 : 0.05),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _isPlaying ? Iconsax.pause : Iconsax.play,
-                    color: hasRecording ? Colors.white : Colors.white38,
-                    size: 20,
-                  ),
-                ),
-              ),
-              
-              Expanded(
-                child: SizedBox(
-                  width: 148,
-                  height: 96,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: _amplitudes.map((h) {
-                      // Rescale h to the new 96px height area
-                      // If h was max 40 in previous code, now it should be roughly max 80
-                      double scaledH = h * 2.0; 
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 100),
-                        margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                        width: 2.5,
-                        height: scaledH,
-                        decoration: BoxDecoration(
-                          color: (hasRecording || _isRecording) 
-                            ? const Color(0xFFFF6A2B) 
-                            : Colors.white10,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-                  
-                  Text(
-                    _formatDuration(_duration),
-                    style: TextStyle(
-                      color: (hasRecording || _isRecording) 
-                        ? Colors.white 
-                        : Colors.white38,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'Poppins',
-                      height: 1.5,
-                      letterSpacing: 20 * 0.01,
+            const SizedBox(height: 32),
+
+            // Waveform and Controls
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: hasRecording ? _togglePreview : null,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(
+                        alpha: hasRecording ? 0.1 : 0.05,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isPlaying ? Iconsax.pause : Iconsax.play,
+                      color: hasRecording ? Colors.white : Colors.white38,
+                      size: 20,
                     ),
                   ),
-            ],
-          ),
-          
-              const SizedBox(height: 27),
-          
-          // Microphone Button
-          GestureDetector(
-            onTap: _toggleRecording,
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF6A2B), // Using the specific orange
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  width: 6,
                 ),
-                boxShadow: _isRecording ? [
-                  BoxShadow(
+
+                Expanded(
+                  child: SizedBox(
+                    width: 148,
+                    height: 96,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: _amplitudes.map((h) {
+                        // Rescale h to the new 96px height area
+                        // If h was max 40 in previous code, now it should be roughly max 80
+                        double scaledH = h * 2.0;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 100),
+                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                          width: 2.5,
+                          height: scaledH,
+                          decoration: BoxDecoration(
+                            color: (hasRecording || _isRecording)
+                                ? const Color(0xFFFF6A2B)
+                                : Colors.white10,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+
+                Text(
+                  _formatDuration(_duration),
+                  style: TextStyle(
+                    color: (hasRecording || _isRecording)
+                        ? Colors.white
+                        : Colors.white38,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Poppins',
+                    height: 1.5,
+                    letterSpacing: 20 * 0.01,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 27),
+
+            // Microphone Button
+            GestureDetector(
+              onTap: _toggleRecording,
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF6A2B), // Using the specific orange
+                  shape: BoxShape.circle,
+                  border: Border.all(
                     color: Colors.black.withValues(alpha: 0.2),
-                    spreadRadius: 2,
-                    blurRadius: 4,
-                  )
-                ] : null,
-              ),
-              child: Center(
-                child: Icon(
-                  _isRecording ? Iconsax.pause : Iconsax.microphone_2,
-                  color: Colors.white,
-                  size: 28,
+                    width: 6,
+                  ),
+                  boxShadow: _isRecording
+                      ? [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            spreadRadius: 2,
+                            blurRadius: 4,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Center(
+                  child: Icon(
+                    _isRecording ? Iconsax.pause : Iconsax.microphone_2,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
-          ),
-          
-              const SizedBox(height: 27),
-          
-          // Bottom Buttons
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 350),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.2),
-                    end: Offset.zero,
-                  ).animate(CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                  )),
-                  child: child,
-                ),
-              );
-            },
-            child: Row(
-                  key: const ValueKey('bottom_buttons_always_on'),
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: TextButton(
-                          onPressed: hasRecording ? _resetRecording : null,
-                          style: TextButton.styleFrom(
-                            backgroundColor: const Color(0xFFD1D1D1).withValues(alpha: hasRecording ? 1.0 : 0.5),
-                            foregroundColor: const Color(0xFF212529).withValues(alpha: hasRecording ? 1.0 : 0.4),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
+
+            const SizedBox(height: 27),
+
+            // Bottom Buttons
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 350),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position:
+                        Tween<Offset>(
+                          begin: const Offset(0, 0.2),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
                           ),
-                          child: const Text(
-                            'Redo',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        ),
+                    child: child,
+                  ),
+                );
+              },
+              child: Row(
+                key: const ValueKey('bottom_buttons_always_on'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 54,
+                      child: TextButton(
+                        onPressed: hasRecording ? _resetRecording : null,
+                        style: TextButton.styleFrom(
+                          backgroundColor: const Color(
+                            0xFFD1D1D1,
+                          ).withValues(alpha: hasRecording ? 1.0 : 0.5),
+                          foregroundColor: const Color(
+                            0xFF212529,
+                          ).withValues(alpha: hasRecording ? 1.0 : 0.4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                        ),
+                        child: const Text(
+                          'Redo',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: TextButton(
-                          onPressed: hasRecording ? () => widget.onUseRecording(_recordedPath!, _duration) : null,
-                          style: TextButton.styleFrom(
-                            backgroundColor: hasRecording 
-                                ? const Color(0xFFFF6A2B) 
-                                : const Color(0xFFD1D1D1).withValues(alpha: 0.5),
-                            foregroundColor: hasRecording 
-                                ? Colors.white 
-                                : const Color(0xFF212529).withValues(alpha: 0.4),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 54,
+                      child: TextButton(
+                        onPressed: hasRecording
+                            ? () => widget.onUseRecording(
+                                _recordedPath!,
+                                _duration,
+                              )
+                            : null,
+                        style: TextButton.styleFrom(
+                          backgroundColor: hasRecording
+                              ? const Color(0xFFFF6A2B)
+                              : const Color(0xFFD1D1D1).withValues(alpha: 0.5),
+                          foregroundColor: hasRecording
+                              ? Colors.white
+                              : const Color(0xFF212529).withValues(alpha: 0.4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
                           ),
-                          child: const Text(
-                            'Use recording',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        ),
+                        child: const Text(
+                          'Use recording',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
-          ),
-        ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
- }
+    );
+  }
 }
 
 /// Adj tool: brightness/contrast sliders with live preview and apply/cancel.
@@ -2203,38 +2221,118 @@ class _FilterPreviewThumbnail extends StatelessWidget {
     switch (id) {
       case 'vintage':
         return const ColorFilter.matrix([
-          0.9, 0.05, 0.05, 0, 20,
-          0.05, 0.9, 0.05, 0, 20,
-          0.05, 0.05, 0.9, 0, 20,
-          0,     0,     0,     1, 0,
+          0.9,
+          0.05,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.9,
+          0.05,
+          0,
+          20,
+          0.05,
+          0.05,
+          0.9,
+          0,
+          20,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case 'bw':
         return const ColorFilter.matrix([
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0.2126, 0.7152, 0.0722, 0, 0,
-          0,      0,      0,      1, 0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0.2126,
+          0.7152,
+          0.0722,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case 'vivid':
         return const ColorFilter.matrix([
-          1.2, 0,   0,   0, 0,
-          0,   1.2, 0,   0, 0,
-          0,   0,   1.2, 0, 0,
-          0,   0,   0,   1, 0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case 'warm':
         return const ColorFilter.matrix([
-          1.1,  0.05, 0,   0, 0,
-          0.05, 1.0,  0,   0, 0,
-          0,    0,    0.9, 0, 0,
-          0,    0,    0,   1, 0,
+          1.1,
+          0.05,
+          0,
+          0,
+          0,
+          0.05,
+          1.0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       case 'cool':
         return const ColorFilter.matrix([
-          0.9,  0,    0.05, 0, 0,
-          0,    1.0,  0.05, 0, 0,
-          0.05, 0.05, 1.1,  0, 0,
-          0,    0,    0,    1, 0,
+          0.9,
+          0,
+          0.05,
+          0,
+          0,
+          0,
+          1.0,
+          0.05,
+          0,
+          0,
+          0.05,
+          0.05,
+          1.1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]);
       default:
         return const ColorFilter.mode(Colors.transparent, BlendMode.multiply);

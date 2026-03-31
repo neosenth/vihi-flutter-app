@@ -55,7 +55,7 @@ class VideoPlayerChrome extends ConsumerWidget {
         : 0.0;
     const scrubberMaxHeight = 6.0;
     const chromeGapAboveScrubber = 8.0;
-    const gigCtaHeightAllowance = 20.0;
+    const gigCtaHeightAllowance = 12.0;
     final scrubberTopOffset = bottomSafeInset + scrubberMaxHeight;
     final hasGigCta = showOverlay && video.isGigPost;
     final hasGigTarget =
@@ -136,11 +136,12 @@ class VideoPlayerChrome extends ConsumerWidget {
             ),
           ),
 
-        // Urgent Bubble (Conditional)
         if (video.isGigPost &&
-            video.gigSummary?.urgency.toLowerCase() == 'urgent')
+            video.gigSummary != null &&
+            (video.gigSummary!.urgency.toLowerCase() == 'gig_urgency_urgent' ||
+                video.gigSummary!.urgency.toLowerCase() == 'urgent'))
           Positioned(
-            top: MediaQuery.of(context).padding.top + 50,
+            top: 138,
             left: 0,
             right: 0,
             child: Center(
@@ -292,21 +293,36 @@ class _CCButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: Colors.transparent,
-          border: Border.all(color: Colors.white, width: 1.5),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        alignment: Alignment.center,
-        child: const Text(
-          'CC',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
+      child: SizedBox(
+        width: 60,
+        child: Container(
+          width: 48,
+          height: 38,
+          alignment: Alignment.center,
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              border: Border.all(color: Colors.white, width: 1.5),
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  offset: const Offset(0, 1),
+                  blurRadius: 4,
+                ),
+              ],
+            ),
+            alignment: Alignment.center,
+            child: const Text(
+              'CC',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+              ),
+            ),
           ),
         ),
       ),

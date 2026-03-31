@@ -103,8 +103,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                         ),
                       ),
                     ),
-                    if (gig.urgency !=
-                        gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED) ...[
+                    if (gig.urgency == gigv1.GigUrgency.GIG_URGENCY_URGENT) ...[
                       const SizedBox(width: 12),
                       _UrgentBadge(),
                     ],
@@ -131,7 +130,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white : Theme.of(context).primaryColor,
+                        color: isDark
+                            ? Colors.white
+                            : Theme.of(context).primaryColor,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
@@ -166,9 +167,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                       : gig.description,
                   style: TextStyle(
                     fontSize: 16,
-                    color: isDark
-                        ? Colors.white
-                        : const Color(0xFF6B7280),
+                    color: isDark ? Colors.white : const Color(0xFF6B7280),
                     height: 1.6,
                     fontStyle: FontStyle.italic,
                   ),
