@@ -24,12 +24,18 @@ class ProfileShareMessageBubble extends ConsumerWidget {
         ? ref.watch(viewerProfileProvider(userId))
         : const AsyncValue.data(null);
     final profile = profileAsync.asData?.value;
+    final username = profile?.username.trim() ?? '';
+    final displayName = profile?.displayName.trim() ?? '';
     final avatarUrl = profile?.avatarUrl != null
         ? SafeUrl.sanitizeNetworkUrl(profile!.avatarUrl)
         : null;
-    final title = profile?.displayName ?? 'Shared profile';
+    final title = displayName.isNotEmpty
+        ? displayName
+        : (username.isNotEmpty ? '@$username' : 'Shared profile');
     final subtitle = profile != null
-        ? '@${profile.username}'
+        ? (displayName.isNotEmpty && username.isNotEmpty
+              ? '@$username'
+              : 'Tap to view profile')
         : (hasValidId ? 'Tap to view profile' : 'Profile unavailable');
     final bio = profile?.bio?.trim();
 

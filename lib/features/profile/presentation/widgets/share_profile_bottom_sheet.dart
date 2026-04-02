@@ -52,6 +52,7 @@ class _ShareProfileBottomSheetState
     extends ConsumerState<ShareProfileBottomSheet> {
   final Set<String> _selectedUserIds = {};
   String? _resolvedProfileUrl;
+  Future<String>? _profileUrlFuture;
   bool _isSendingToChats = false;
   bool _isPreparingLink = false;
 
@@ -71,19 +72,27 @@ class _ShareProfileBottomSheetState
     if (_resolvedProfileUrl != null && _resolvedProfileUrl!.isNotEmpty) {
       return _resolvedProfileUrl!;
     }
-
-    setState(() => _isPreparingLink = true);
-    try {
-      final result = await ref
-          .read(shareLinkRepositoryProvider)
-          .createProfileShortLink(widget.userId);
-      _resolvedProfileUrl = result?.shortUrl ?? _fallbackProfileUrl();
-      return _resolvedProfileUrl!;
-    } finally {
-      if (mounted) {
-        setState(() => _isPreparingLink = false);
-      }
+    if (_profileUrlFuture != null) {
+      return _profileUrlFuture!;
     }
+
+    final future = () async {
+      setState(() => _isPreparingLink = true);
+      try {
+        final result = await ref
+            .read(shareLinkRepositoryProvider)
+            .createProfileShortLink(widget.userId);
+        _resolvedProfileUrl = result?.shortUrl ?? _fallbackProfileUrl();
+        return _resolvedProfileUrl!;
+      } finally {
+        _profileUrlFuture = null;
+        if (mounted) {
+          setState(() => _isPreparingLink = false);
+        }
+      }
+    }();
+    _profileUrlFuture = future;
+    return future;
   }
 
   void _toggleSelection(String id) {
@@ -97,21 +106,22 @@ class _ShareProfileBottomSheetState
   }
 
   Future<void> _copyLink() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final profileUrl = await _getProfileUrl();
     await Clipboard.setData(ClipboardData(text: profileUrl));
     if (!mounted) return;
     Navigator.pop(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
   }
 
   Future<void> _shareGeneric() async {
+    final l10n = context.l10n;
     final profileUrl = await _getProfileUrl();
     if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(
-      ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
+      ShareParams(text: profileUrl, subject: l10n.shareProfile),
     );
   }
 
@@ -134,17 +144,20 @@ class _ShareProfileBottomSheetState
   }
 
   Future<void> _shareToSnapchat() async {
+    final l10n = context.l10n;
     final profileUrl = await _getProfileUrl();
     if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(
-      ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
+      ShareParams(text: profileUrl, subject: l10n.shareProfile),
     );
   }
 
   Future<void> _sendToSelected() async {
     if (_selectedUserIds.isEmpty || _isSendingToChats) return;
 
+    final messenger = ScaffoldMessenger.of(context);
+    final errorText = context.l10n.errorGeneric;
     setState(() => _isSendingToChats = true);
     final chatRepository = ref.read(chatRepositoryProvider);
     var sentCount = 0;
@@ -178,14 +191,13 @@ class _ShareProfileBottomSheetState
 
     if (!mounted) return;
     Navigator.pop(context);
-    final messenger = ScaffoldMessenger.of(context);
     if (sentCount > 0) {
       messenger.showSnackBar(
         SnackBar(content: Text('Profile shared in $sentCount chat(s)')),
       );
       return;
     }
-    messenger.showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
+    messenger.showSnackBar(SnackBar(content: Text(errorText)));
   }
 
   @override
