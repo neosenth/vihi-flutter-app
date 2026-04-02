@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +10,11 @@ import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/cache_key_builder.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
-import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/notification_cache_codecs.dart';
 import '../../data/repositories/notification_hydration_repository.dart';
 import '../../data/repositories/notification_repository.dart';
+import 'notification_realtime_provider.dart';
 
 enum NotificationsFilter { all, quotes, likes, comments, followers }
 
@@ -82,26 +81,18 @@ class NotificationsState {
 
 class NotificationsNotifier extends Notifier<NotificationsState> {
   static const int _pageSize = 20;
-  static const Duration _staleStreamThreshold = Duration(seconds: 180);
-  static const Duration _fallbackPollInterval = Duration(seconds: 60);
-  static const int _fallbackPollFailureThreshold = 5;
-  static const int _baseStreamBackoffMs = 1000;
-  static const int _maxStreamBackoffMs = 30000;
-  static const double _streamBackoffJitterFraction = 0.2;
 
-  StreamSubscription<notification.StreamNotificationsResponse>? _streamSub;
-  StreamController<notification.NotificationStreamCommand>?
-  _streamRequestController;
-  StreamSubscription<void>? _connectivityRestoredSub;
-  int _streamRetryCount = 0;
-  bool _streamRetryScheduled = false;
-  Timer? _streamRetryTimer;
-  Timer? _streamStaleTimer;
-  Timer? _fallbackPollTimer;
-  bool _markSeenInFlight = false;
+  StreamSubscription<notification.NotificationStreamEvent>? _streamEventSub;
+  bool _bootstrapped = false;
+  bool _bootstrapInFlight = false;
   String _currentUserId = '';
   int _sessionGeneration = 0;
-  Object? _streamToken;
+  final List<notification.NotificationStreamEvent> _queuedRealtimeEvents =
+      <notification.NotificationStreamEvent>[];
+  final Set<String> _queuedQuoteHydrationIds = <String>{};
+  final Set<String> _queuedActorHydrationIds = <String>{};
+  final Set<String> _queuedContentHydrationIds = <String>{};
+  bool _hydrationFlushScheduled = false;
 
   NotificationRepository get _repo => ref.read(notificationRepositoryProvider);
   NotificationHydrationRepository get _hydrationRepo =>
@@ -110,10 +101,16 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   @override
   NotificationsState build() {
     ref.onDispose(_dispose);
-    _connectivityRestoredSub ??= ref
-        .read(networkRecoveryServiceProvider)
-        .onConnectivityRestored
-        .listen((_) => _onConnectivityRestored());
+
+    final realtimeNotifier = ref.read(
+      notificationsRealtimeSessionProvider.notifier,
+    );
+    _streamEventSub ??= realtimeNotifier.events.listen(_handleRealtimeEvent);
+
+    ref.listen<NotificationsRealtimeState>(
+      notificationsRealtimeSessionProvider,
+      _handleRealtimeStateChanged,
+    );
     ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
       final userId =
           next
@@ -134,6 +131,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       }
     });
 
+    final realtimeState = ref.read(notificationsRealtimeSessionProvider);
     final initialUserId =
         ref
             .read(authStateProvider)
@@ -145,54 +143,27 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             )
             ?.trim() ??
         '';
-    if (initialUserId.isEmpty) {
-      _currentUserId = '';
-      return const NotificationsState();
+    if (initialUserId.isNotEmpty && !_bootstrapped) {
+      _currentUserId = initialUserId;
+      _sessionGeneration++;
+      _bootstrapped = true;
+      _bootstrapInFlight = true;
+      final generation = _sessionGeneration;
+      Future.microtask(
+        () => _bootstrap(userId: initialUserId, generation: generation),
+      );
     }
-    _startSession(initialUserId);
-    return const NotificationsState(isLoading: true);
+
+    return NotificationsState(
+      unreadCount: realtimeState.unreadCount,
+      streamConnected: realtimeState.streamConnected,
+      isLoading: initialUserId.isNotEmpty,
+    );
   }
 
   void _dispose() {
-    _cancelLiveWork();
-    _connectivityRestoredSub?.cancel();
-  }
-
-  void _cancelActiveStream() {
-    _streamToken = Object();
-    _streamSub?.cancel();
-    _streamSub = null;
-    final requestController = _streamRequestController;
-    _streamRequestController = null;
-    if (requestController != null && !requestController.isClosed) {
-      unawaited(requestController.close());
-    }
-    _streamStaleTimer?.cancel();
-    _streamStaleTimer = null;
-  }
-
-  void _cancelLiveWork() {
-    _cancelActiveStream();
-    _streamRetryTimer?.cancel();
-    _streamRetryTimer = null;
-    _streamRetryScheduled = false;
-    _fallbackPollTimer?.cancel();
-    _fallbackPollTimer = null;
-  }
-
-  bool _isSessionActive({required String userId, required int generation}) {
-    return userId.isNotEmpty &&
-        _currentUserId == userId &&
-        _sessionGeneration == generation;
-  }
-
-  bool _isStreamAttemptActive({
-    required String userId,
-    required int generation,
-    required Object token,
-  }) {
-    return _isSessionActive(userId: userId, generation: generation) &&
-        identical(_streamToken, token);
+    _streamEventSub?.cancel();
+    _streamEventSub = null;
   }
 
   void _startSession(String userId) {
@@ -201,15 +172,22 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       reset();
       return;
     }
-
-    _cancelLiveWork();
     _currentUserId = normalizedUserId;
     _sessionGeneration++;
-    _streamRetryCount = 0;
-    _streamRetryScheduled = false;
-    _markSeenInFlight = false;
-    state = NotificationsState(filter: state.filter, isLoading: true);
-
+    _bootstrapped = true;
+    _bootstrapInFlight = true;
+    _queuedRealtimeEvents.clear();
+    _queuedQuoteHydrationIds.clear();
+    _queuedActorHydrationIds.clear();
+    _queuedContentHydrationIds.clear();
+    _hydrationFlushScheduled = false;
+    final realtimeState = ref.read(notificationsRealtimeSessionProvider);
+    state = NotificationsState(
+      filter: state.filter,
+      unreadCount: realtimeState.unreadCount,
+      streamConnected: realtimeState.streamConnected,
+      isLoading: true,
+    );
     final generation = _sessionGeneration;
     Future.microtask(
       () => _bootstrap(userId: normalizedUserId, generation: generation),
@@ -217,13 +195,48 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   void reset() {
-    _cancelLiveWork();
     _currentUserId = '';
     _sessionGeneration++;
-    _streamRetryCount = 0;
-    _streamRetryScheduled = false;
-    _markSeenInFlight = false;
-    state = const NotificationsState();
+    _bootstrapped = false;
+    _bootstrapInFlight = false;
+    _queuedRealtimeEvents.clear();
+    _queuedQuoteHydrationIds.clear();
+    _queuedActorHydrationIds.clear();
+    _queuedContentHydrationIds.clear();
+    _hydrationFlushScheduled = false;
+    final realtimeState = ref.read(notificationsRealtimeSessionProvider);
+    state = NotificationsState(
+      unreadCount: realtimeState.unreadCount,
+      streamConnected: realtimeState.streamConnected,
+    );
+  }
+
+  void _handleRealtimeStateChanged(
+    NotificationsRealtimeState? previous,
+    NotificationsRealtimeState next,
+  ) {
+    final connectionEpochChanged =
+        previous != null && previous.connectionEpoch != next.connectionEpoch;
+    state = state.copyWith(
+      unreadCount: next.unreadCount,
+      streamConnected: next.streamConnected,
+      clearError: true,
+    );
+    if (connectionEpochChanged &&
+        _currentUserId.isNotEmpty &&
+        !_bootstrapInFlight &&
+        _bootstrapped) {
+      unawaited(refreshFromServer(showLoading: false));
+    }
+  }
+
+  void _handleRealtimeEvent(notification.NotificationStreamEvent event) {
+    if (_currentUserId.isEmpty) return;
+    if (_bootstrapInFlight) {
+      _queuedRealtimeEvents.add(event);
+      return;
+    }
+    _applyRealtimeEvent(event);
   }
 
   Future<void> _bootstrap({
@@ -233,20 +246,39 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     try {
       await _hydrateFromCache(userId: userId, generation: generation);
       if (!_isSessionActive(userId: userId, generation: generation)) return;
-      await refresh();
+      await refreshFromServer(showLoading: state.alerts.isEmpty);
       if (!_isSessionActive(userId: userId, generation: generation)) return;
-      await _fetchUnreadCount(userId: userId, generation: generation);
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      _startStream(userId: userId, generation: generation);
-    } catch (e) {
+      _applyQueuedRealtimeEvents();
+    } catch (error) {
       if (!_isSessionActive(userId: userId, generation: generation)) return;
       if (kDebugMode) {
-        debugPrint('[NotificationsStream] bootstrap error: $e');
+        debugPrint('[NotificationsScreen] bootstrap error: $error');
       }
       state = state.copyWith(
         isLoading: false,
         error: 'Notifications unavailable',
       );
+    } finally {
+      if (_isSessionActive(userId: userId, generation: generation)) {
+        _bootstrapInFlight = false;
+      }
+    }
+  }
+
+  bool _isSessionActive({required String userId, required int generation}) {
+    return userId.isNotEmpty &&
+        _currentUserId == userId &&
+        _sessionGeneration == generation;
+  }
+
+  void _applyQueuedRealtimeEvents() {
+    if (_queuedRealtimeEvents.isEmpty) return;
+    final queued = List<notification.NotificationStreamEvent>.from(
+      _queuedRealtimeEvents,
+    );
+    _queuedRealtimeEvents.clear();
+    for (final event in queued) {
+      _applyRealtimeEvent(event);
     }
   }
 
@@ -279,6 +311,9 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
               isLoading: false,
               isLoadingMore: false,
               unreadCount: (json['unreadCount'] as num?)?.toInt() ?? 0,
+              streamConnected: ref
+                  .read(notificationsRealtimeSessionProvider)
+                  .streamConnected,
             );
           },
         );
@@ -313,13 +348,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   Future<void> refresh() async {
-    await refreshFromServer(showLoading: true, refreshUnreadCount: false);
+    await refreshFromServer(showLoading: true);
   }
 
-  Future<void> refreshFromServer({
-    bool showLoading = true,
-    bool refreshUnreadCount = false,
-  }) async {
+  Future<void> refreshFromServer({bool showLoading = true}) async {
     if (_currentUserId.isEmpty) return;
     state = state.copyWith(
       isLoading: showLoading,
@@ -327,21 +359,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       clearError: true,
     );
     await _loadPage(cursor: '', replace: true);
-    if (refreshUnreadCount) {
-      await _fetchUnreadCount();
-    }
   }
 
   Future<void> syncAfterForegroundGap() async {
-    if (_currentUserId.isEmpty) return;
-    final userId = _currentUserId;
-    final generation = _sessionGeneration;
-    await refresh();
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    await _fetchUnreadCount(userId: userId, generation: generation);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    _streamRetryCount = 0;
-    _startStream(userId: userId, generation: generation);
+    await refreshFromServer(showLoading: false);
   }
 
   Future<void> loadMore() async {
@@ -361,8 +382,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final id = notificationId.trim();
     if (id.isEmpty) return;
     final index = state.alerts.indexWhere((n) => n.id == id);
-    if (index < 0) return;
-    if (state.alerts[index].isRead) return;
+    if (index < 0 || state.alerts[index].isRead) return;
 
     final previousAlerts = state.alerts;
     final previousUnreadCount = state.unreadCount;
@@ -383,7 +403,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         unreadCount: previousUnreadCount,
         error: res.error ?? 'Failed to mark as read',
       );
-      await _fetchUnreadCount();
       return;
     }
 
@@ -413,20 +432,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         unreadCount: previousUnreadCount,
         error: res.error ?? 'Failed to mark all as read',
       );
-      await _fetchUnreadCount();
     }
   }
 
   Future<void> markSeenOnView() async {
-    if (_currentUserId.isEmpty) return;
-    if (_markSeenInFlight) return;
-    if (state.unreadCount <= 0) return;
-    _markSeenInFlight = true;
-    try {
-      await markAllAsRead();
-    } finally {
-      _markSeenInFlight = false;
-    }
+    if (_currentUserId.isEmpty || state.unreadCount <= 0) return;
+    await markAllAsRead();
   }
 
   Future<void> _loadPage({
@@ -509,262 +520,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         );
   }
 
-  Future<void> _fetchUnreadCount({String? userId, int? generation}) async {
-    final activeUserId = userId ?? _currentUserId;
-    final activeGeneration = generation ?? _sessionGeneration;
-    if (activeUserId.isEmpty) return;
-    final res = await _repo.getUnreadNotificationCount();
-    if (!_isSessionActive(userId: activeUserId, generation: activeGeneration)) {
-      return;
-    }
-    if (!res.isSuccess || res.data == null) return;
-    state = state.copyWith(unreadCount: res.data!.count);
-  }
-
-  Future<void> _refreshFirstPageAndUnread({
-    required String userId,
-    required int generation,
-  }) async {
-    await _loadPage(cursor: '', replace: true);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    await _fetchUnreadCount(userId: userId, generation: generation);
-  }
-
-  void _stopFallbackPolling() {
-    _fallbackPollTimer?.cancel();
-    _fallbackPollTimer = null;
-  }
-
-  void _startFallbackPolling({
-    required String userId,
-    required int generation,
-  }) {
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (_fallbackPollTimer != null) return;
-    if (kDebugMode) {
-      debugPrint('[NotificationsStream] enabling foreground fallback polling');
-    }
-    _fallbackPollTimer = Timer.periodic(_fallbackPollInterval, (_) async {
-      if (!_isSessionActive(userId: userId, generation: generation)) {
-        _stopFallbackPolling();
-        return;
-      }
-      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
-    });
-  }
-
-  int _streamRetryDelayMs() {
-    final exponent = (_streamRetryCount - 1).clamp(0, 5);
-    final baseMs = (_baseStreamBackoffMs * (1 << exponent)).clamp(
-      _baseStreamBackoffMs,
-      _maxStreamBackoffMs,
-    );
-    final jitter =
-        baseMs *
-        _streamBackoffJitterFraction *
-        (Random().nextDouble() - 0.5) *
-        2;
-    return (baseMs + jitter.round()).clamp(500, _maxStreamBackoffMs + 5000);
-  }
-
-  void _armStaleStreamTimer({required String userId, required int generation}) {
-    _streamStaleTimer?.cancel();
-    _streamStaleTimer = Timer(_staleStreamThreshold, () {
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      if (kDebugMode) {
-        debugPrint(
-          '[NotificationsStream] stale for ${_staleStreamThreshold.inSeconds}s, reconnecting',
-        );
-      }
-      state = state.copyWith(streamConnected: false);
-      _cancelActiveStream();
-      _scheduleStreamRetry(userId: userId, generation: generation);
-    });
-  }
-
-  void _startStream({required String userId, required int generation}) {
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    _cancelActiveStream();
-    _streamRetryTimer?.cancel();
-    _streamRetryTimer = null;
-    _streamRetryScheduled = false;
-    final token = Object();
-    _streamToken = token;
-    final requestController =
-        StreamController<notification.NotificationStreamCommand>();
-    _streamRequestController = requestController;
-    _armStaleStreamTimer(userId: userId, generation: generation);
-    try {
-      _streamSub = _repo
-          .notificationStream(requestController.stream)
-          .listen(
-            (streamItem) {
-              if (!_isStreamAttemptActive(
-                userId: userId,
-                generation: generation,
-                token: token,
-              )) {
-                return;
-              }
-              _streamRetryCount = 0;
-              _streamRetryScheduled = false;
-              _stopFallbackPolling();
-              _armStaleStreamTimer(userId: userId, generation: generation);
-              state = state.copyWith(
-                streamConnected: true,
-                unreadCount: streamItem.unreadCount,
-              );
-              try {
-                _applyStreamEvent(streamItem.event);
-              } catch (e) {
-                if (kDebugMode) {
-                  debugPrint('[NotificationsStream] apply error: $e');
-                }
-              }
-            },
-            onError: (Object e, StackTrace st) {
-              if (!_isStreamAttemptActive(
-                userId: userId,
-                generation: generation,
-                token: token,
-              )) {
-                return;
-              }
-              if (kDebugMode) {
-                debugPrint('[NotificationsStream] error: $e');
-              }
-              state = state.copyWith(streamConnected: false);
-              _cancelActiveStream();
-              _scheduleStreamRetry(userId: userId, generation: generation);
-            },
-            onDone: () {
-              if (!_isStreamAttemptActive(
-                userId: userId,
-                generation: generation,
-                token: token,
-              )) {
-                return;
-              }
-              state = state.copyWith(streamConnected: false);
-              _cancelActiveStream();
-              _scheduleStreamRetry(userId: userId, generation: generation);
-            },
-            cancelOnError: false,
-          );
-    } catch (e) {
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      if (kDebugMode) {
-        debugPrint('[NotificationsStream] start error: $e');
-      }
-      state = state.copyWith(streamConnected: false);
-      _cancelActiveStream();
-      _scheduleStreamRetry(userId: userId, generation: generation);
-    }
-  }
-
-  void _scheduleStreamRetry({required String userId, required int generation}) {
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (_streamRetryScheduled) return;
-    _streamRetryScheduled = true;
-    _cancelActiveStream();
-    _streamRetryTimer?.cancel();
-    _streamRetryTimer = null;
-    _streamRetryCount++;
-    if (_streamRetryCount >= _fallbackPollFailureThreshold) {
-      _startFallbackPolling(userId: userId, generation: generation);
-    }
-    final delayMs = _streamRetryDelayMs();
-    if (kDebugMode) {
-      debugPrint(
-        '[NotificationsStream] reconnecting in ${delayMs}ms (retry $_streamRetryCount)',
-      );
-    }
-    _streamRetryTimer = Timer(Duration(milliseconds: delayMs), () async {
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      try {
-        _streamRetryScheduled = false;
-        await _refreshFirstPageAndUnread(
-          userId: userId,
-          generation: generation,
-        );
-        if (!_isSessionActive(userId: userId, generation: generation)) return;
-        _startStream(userId: userId, generation: generation);
-      } catch (e) {
-        if (!_isSessionActive(userId: userId, generation: generation)) return;
-        _streamRetryScheduled = false;
-        if (kDebugMode) {
-          debugPrint('[NotificationsStream] retry error: $e');
-        }
-        _scheduleStreamRetry(userId: userId, generation: generation);
-      }
-    });
-  }
-
-  void onAppPaused() {
-    _cancelActiveStream();
-    _streamRetryTimer?.cancel();
-    _streamRetryTimer = null;
-    _streamRetryScheduled = false;
-    _stopFallbackPolling();
-    if (_currentUserId.isNotEmpty) {
-      state = state.copyWith(streamConnected: false);
-    }
-  }
-
-  void onAppResumed() {
-    final auth = ref.read(authStateProvider);
-    final isAuthenticated =
-        auth.whenOrNull(
-          data: (AuthState authState) =>
-              authState.status == AuthStatus.authenticated &&
-              ((authState.user?.id ?? '').trim().isNotEmpty),
-        ) ??
-        false;
-    if (!isAuthenticated) {
-      reset();
-      return;
-    }
-    if (_currentUserId.isEmpty) return;
-    _streamRetryCount = 0;
-    _streamRetryScheduled = false;
-    final userId = _currentUserId;
-    final generation = _sessionGeneration;
-    unawaited(() async {
-      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      _startStream(userId: userId, generation: generation);
-    }());
-  }
-
-  void _onConnectivityRestored() {
-    final auth = ref.read(authStateProvider);
-    final isAuthenticated =
-        auth.whenOrNull(
-          data: (AuthState authState) =>
-              authState.status == AuthStatus.authenticated &&
-              ((authState.user?.id ?? '').trim().isNotEmpty),
-        ) ??
-        false;
-    if (!isAuthenticated) {
-      reset();
-      return;
-    }
-    if (_currentUserId.isEmpty) return;
-    _streamRetryTimer?.cancel();
-    _streamRetryTimer = null;
-    _streamRetryCount = 0;
-    _streamRetryScheduled = false;
-    final userId = _currentUserId;
-    final generation = _sessionGeneration;
-    unawaited(() async {
-      await _refreshFirstPageAndUnread(userId: userId, generation: generation);
-      if (!_isSessionActive(userId: userId, generation: generation)) return;
-      _startStream(userId: userId, generation: generation);
-    }());
-  }
-
-  void _applyStreamEvent(notification.NotificationStreamEvent? event) {
-    if (event == null) return;
+  void _applyRealtimeEvent(notification.NotificationStreamEvent event) {
     switch (event.whichPayload()) {
       case notification.NotificationStreamEvent_Payload.thread:
         final thread = event.thread;
@@ -783,18 +539,15 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
               remaining,
               current: state.actorViews,
             ),
+            contentViews: _prunedContentViewsForAlerts(
+              remaining,
+              current: state.contentViews,
+            ),
           );
           return;
         }
         _upsertThread(thread);
-        unawaited(
-          _hydrateThreads(
-            [thread],
-            userId: _currentUserId,
-            generation: _sessionGeneration,
-            pruneToCurrentState: false,
-          ),
-        );
+        _queueHydrationForThreads([thread]);
         return;
       case notification.NotificationStreamEvent_Payload.deleteThread:
         final id = event.deleteThread.notificationId.trim();
@@ -831,7 +584,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         state = state.copyWith(alerts: _sortThreads(allRead), unreadCount: 0);
         return;
       case notification.NotificationStreamEvent_Payload.pong:
-        return;
       case notification.NotificationStreamEvent_Payload.notSet:
         return;
     }
@@ -917,6 +669,249 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     );
   }
 
+  void _queueHydrationForThreads(
+    Iterable<notification.NotificationThread> threads,
+  ) {
+    for (final thread in threads) {
+      final quoteId = _quoteIdForThread(thread);
+      if (quoteId.isNotEmpty) {
+        _queuedQuoteHydrationIds.add(quoteId);
+      }
+      if (_needsActorHydration(thread)) {
+        final actorId = _actorIdForThread(thread);
+        if (actorId.isNotEmpty) {
+          _queuedActorHydrationIds.add(actorId);
+        }
+      }
+      final contentId = _contentIdForThread(thread);
+      if (contentId.isNotEmpty) {
+        _queuedContentHydrationIds.add(contentId);
+      }
+    }
+    if (_hydrationFlushScheduled) return;
+    _hydrationFlushScheduled = true;
+    Future.microtask(_flushQueuedHydration);
+  }
+
+  Future<void> _flushQueuedHydration() async {
+    _hydrationFlushScheduled = false;
+    final userId = _currentUserId;
+    final generation = _sessionGeneration;
+    if (!_isSessionActive(userId: userId, generation: generation)) {
+      _queuedQuoteHydrationIds.clear();
+      _queuedActorHydrationIds.clear();
+      _queuedContentHydrationIds.clear();
+      return;
+    }
+
+    final quoteIds = Set<String>.from(_queuedQuoteHydrationIds);
+    final actorIds = Set<String>.from(_queuedActorHydrationIds);
+    final contentIds = Set<String>.from(_queuedContentHydrationIds);
+    _queuedQuoteHydrationIds.clear();
+    _queuedActorHydrationIds.clear();
+    _queuedContentHydrationIds.clear();
+
+    await Future.wait([
+      _hydrateQuoteIds(
+        quoteIds,
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: false,
+      ),
+      _hydrateActorIds(
+        actorIds,
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: false,
+      ),
+      _hydrateContentIds(
+        contentIds,
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: false,
+      ),
+    ]);
+  }
+
+  Future<void> _hydrateThreads(
+    Iterable<notification.NotificationThread> threads, {
+    required String userId,
+    required int generation,
+    required bool pruneToCurrentState,
+  }) async {
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    await Future.wait([
+      _hydrateQuoteIds(
+        threads.map(_quoteIdForThread),
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: pruneToCurrentState,
+      ),
+      _hydrateActorIds(
+        threads.where(_needsActorHydration).map(_actorIdForThread),
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: pruneToCurrentState,
+      ),
+      _hydrateContentIds(
+        threads.map(_contentIdForThread),
+        userId: userId,
+        generation: generation,
+        pruneToCurrentState: pruneToCurrentState,
+      ),
+    ]);
+  }
+
+  Future<void> _hydrateQuoteIds(
+    Iterable<String> quoteIds, {
+    required String userId,
+    required int generation,
+    required bool pruneToCurrentState,
+  }) async {
+    final ids = quoteIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty ||
+        !_isSessionActive(userId: userId, generation: generation)) {
+      if (pruneToCurrentState) {
+        state = state.copyWith(
+          quoteViews: _prunedQuoteViewsForAlerts(
+            state.alerts,
+            current: state.quoteViews,
+          ),
+        );
+      }
+      return;
+    }
+
+    final result = await _hydrationRepo.batchGetQuoteNotificationViews(ids);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    if (!result.isSuccess || result.data == null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[NotificationsScreen] quote hydration failed: ${result.error}',
+        );
+      }
+      return;
+    }
+
+    final nextViews = Map<String, gigv1.QuoteNotificationView>.from(
+      state.quoteViews,
+    );
+    for (final view in result.data!) {
+      final quoteId = view.quoteId.trim();
+      if (quoteId.isEmpty) continue;
+      nextViews[quoteId] = view;
+    }
+    state = state.copyWith(
+      quoteViews: pruneToCurrentState
+          ? _prunedQuoteViewsForAlerts(state.alerts, current: nextViews)
+          : nextViews,
+    );
+  }
+
+  Future<void> _hydrateActorIds(
+    Iterable<String> actorIds, {
+    required String userId,
+    required int generation,
+    required bool pruneToCurrentState,
+  }) async {
+    final ids = actorIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty ||
+        !_isSessionActive(userId: userId, generation: generation)) {
+      if (pruneToCurrentState) {
+        state = state.copyWith(
+          actorViews: _prunedActorViewsForAlerts(
+            state.alerts,
+            current: state.actorViews,
+          ),
+        );
+      }
+      return;
+    }
+
+    final result = await _hydrationRepo.batchGetNotificationActorViews(ids);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    if (!result.isSuccess || result.data == null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[NotificationsScreen] actor hydration failed: ${result.error}',
+        );
+      }
+      return;
+    }
+
+    final nextViews = Map<String, userv1.NotificationActorView>.from(
+      state.actorViews,
+    );
+    for (final view in result.data!) {
+      final actorId = view.userId.trim();
+      if (actorId.isEmpty) continue;
+      nextViews[actorId] = view;
+    }
+    state = state.copyWith(
+      actorViews: pruneToCurrentState
+          ? _prunedActorViewsForAlerts(state.alerts, current: nextViews)
+          : nextViews,
+    );
+  }
+
+  Future<void> _hydrateContentIds(
+    Iterable<String> contentIds, {
+    required String userId,
+    required int generation,
+    required bool pruneToCurrentState,
+  }) async {
+    final ids = contentIds
+        .map((id) => id.trim())
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    if (ids.isEmpty ||
+        !_isSessionActive(userId: userId, generation: generation)) {
+      if (pruneToCurrentState) {
+        state = state.copyWith(
+          contentViews: _prunedContentViewsForAlerts(
+            state.alerts,
+            current: state.contentViews,
+          ),
+        );
+      }
+      return;
+    }
+
+    final result = await _hydrationRepo.batchGetNotificationContentViews(ids);
+    if (!_isSessionActive(userId: userId, generation: generation)) return;
+    if (!result.isSuccess || result.data == null) {
+      if (kDebugMode) {
+        debugPrint(
+          '[NotificationsScreen] content hydration failed: ${result.error}',
+        );
+      }
+      return;
+    }
+
+    final nextViews = Map<String, contentv1.NotificationContentView>.from(
+      state.contentViews,
+    );
+    for (final view in result.data!) {
+      final contentId = view.contentId.trim();
+      if (contentId.isEmpty) continue;
+      nextViews[contentId] = view;
+    }
+    state = state.copyWith(
+      contentViews: pruneToCurrentState
+          ? _prunedContentViewsForAlerts(state.alerts, current: nextViews)
+          : nextViews,
+    );
+  }
+
   static notification.NotificationKind? _mapFilterToKind(
     NotificationsFilter filter,
   ) {
@@ -995,179 +990,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     return sorted;
   }
 
-  Future<void> _hydrateThreads(
-    Iterable<notification.NotificationThread> threads, {
-    required String userId,
-    required int generation,
-    required bool pruneToCurrentState,
-  }) async {
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    await Future.wait([
-      _hydrateQuoteIds(
-        threads.map(_quoteIdForThread),
-        userId: userId,
-        generation: generation,
-        pruneToCurrentState: pruneToCurrentState,
-      ),
-      _hydrateActorIds(
-        threads.map(_actorIdForThread),
-        userId: userId,
-        generation: generation,
-        pruneToCurrentState: pruneToCurrentState,
-      ),
-      _hydrateContentIds(
-        threads.map(_contentIdForThread),
-        userId: userId,
-        generation: generation,
-        pruneToCurrentState: pruneToCurrentState,
-      ),
-    ]);
-  }
-
-  Future<void> _hydrateQuoteIds(
-    Iterable<String> quoteIds, {
-    required String userId,
-    required int generation,
-    required bool pruneToCurrentState,
-  }) async {
-    final ids = quoteIds
-        .map((id) => id.trim())
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
-    if (ids.isEmpty ||
-        !_isSessionActive(userId: userId, generation: generation)) {
-      if (pruneToCurrentState) {
-        state = state.copyWith(
-          quoteViews: _prunedQuoteViewsForAlerts(
-            state.alerts,
-            current: state.quoteViews,
-          ),
-        );
-      }
-      return;
-    }
-
-    final result = await _hydrationRepo.batchGetQuoteNotificationViews(ids);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (!result.isSuccess || result.data == null) {
-      if (kDebugMode) {
-        debugPrint('[Notifications] quote hydration failed: ${result.error}');
-      }
-      return;
-    }
-
-    final nextViews = Map<String, gigv1.QuoteNotificationView>.from(
-      state.quoteViews,
-    );
-    for (final view in result.data!) {
-      final quoteId = view.quoteId.trim();
-      if (quoteId.isEmpty) continue;
-      nextViews[quoteId] = view;
-    }
-    state = state.copyWith(
-      quoteViews: pruneToCurrentState
-          ? _prunedQuoteViewsForAlerts(state.alerts, current: nextViews)
-          : nextViews,
-    );
-  }
-
-  Future<void> _hydrateActorIds(
-    Iterable<String> actorIds, {
-    required String userId,
-    required int generation,
-    required bool pruneToCurrentState,
-  }) async {
-    final ids = actorIds
-        .map((id) => id.trim())
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
-    if (ids.isEmpty ||
-        !_isSessionActive(userId: userId, generation: generation)) {
-      if (pruneToCurrentState) {
-        state = state.copyWith(
-          actorViews: _prunedActorViewsForAlerts(
-            state.alerts,
-            current: state.actorViews,
-          ),
-        );
-      }
-      return;
-    }
-
-    final result = await _hydrationRepo.batchGetNotificationActorViews(ids);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (!result.isSuccess || result.data == null) {
-      if (kDebugMode) {
-        debugPrint('[Notifications] actor hydration failed: ${result.error}');
-      }
-      return;
-    }
-
-    final nextViews = Map<String, userv1.NotificationActorView>.from(
-      state.actorViews,
-    );
-    for (final view in result.data!) {
-      final actorId = view.userId.trim();
-      if (actorId.isEmpty) continue;
-      nextViews[actorId] = view;
-    }
-    state = state.copyWith(
-      actorViews: pruneToCurrentState
-          ? _prunedActorViewsForAlerts(state.alerts, current: nextViews)
-          : nextViews,
-    );
-  }
-
-  Future<void> _hydrateContentIds(
-    Iterable<String> contentIds, {
-    required String userId,
-    required int generation,
-    required bool pruneToCurrentState,
-  }) async {
-    final ids = contentIds
-        .map((id) => id.trim())
-        .where((id) => id.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
-    if (ids.isEmpty ||
-        !_isSessionActive(userId: userId, generation: generation)) {
-      if (pruneToCurrentState) {
-        state = state.copyWith(
-          contentViews: _prunedContentViewsForAlerts(
-            state.alerts,
-            current: state.contentViews,
-          ),
-        );
-      }
-      return;
-    }
-
-    final result = await _hydrationRepo.batchGetNotificationContentViews(ids);
-    if (!_isSessionActive(userId: userId, generation: generation)) return;
-    if (!result.isSuccess || result.data == null) {
-      if (kDebugMode) {
-        debugPrint('[Notifications] content hydration failed: ${result.error}');
-      }
-      return;
-    }
-
-    final nextViews = Map<String, contentv1.NotificationContentView>.from(
-      state.contentViews,
-    );
-    for (final view in result.data!) {
-      final contentId = view.contentId.trim();
-      if (contentId.isEmpty) continue;
-      nextViews[contentId] = view;
-    }
-    state = state.copyWith(
-      contentViews: pruneToCurrentState
-          ? _prunedContentViewsForAlerts(state.alerts, current: nextViews)
-          : nextViews,
-    );
-  }
-
   static bool _isQuoteThread(notification.NotificationThread thread) {
     return thread.kind ==
             notification
@@ -1177,6 +999,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME ||
         thread.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
+  }
+
+  static bool _needsActorHydration(notification.NotificationThread thread) {
+    return thread.kind ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
   }
 
   static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) {
@@ -1231,6 +1058,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     required Map<String, userv1.NotificationActorView> current,
   }) {
     final activeIds = alerts
+        .where(_needsActorHydration)
         .map(_actorIdForThread)
         .where((id) => id.isNotEmpty)
         .toSet();
@@ -1257,10 +1085,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
 }
 
 final notificationsNotifierProvider =
-    NotifierProvider<NotificationsNotifier, NotificationsState>(
+    NotifierProvider.autoDispose<NotificationsNotifier, NotificationsState>(
       NotificationsNotifier.new,
     );
 
 final notificationsUnreadCountProvider = Provider<int>((ref) {
-  return ref.watch(notificationsNotifierProvider).unreadCount;
+  return ref.watch(notificationsRealtimeSessionProvider).unreadCount;
 });

@@ -222,66 +222,57 @@ final unreadCountsProvider = FutureProvider.autoDispose<Map<String, int>>((
   return Map<String, int>.from(result.data!.unreadCounts);
 });
 
-/// Per-user chat stream connection. When a message is received, applies the
-/// delta to the inbox state notifier (optimized: no API refetch).
-final _chatStreamConnectionForUserProvider = Provider.autoDispose
-    .family<ChatStreamConnection?, String>((ref, userId) {
-      final repo = ref.watch(chatRepositoryProvider);
-      final networkRecovery = ref.watch(networkRecoveryServiceProvider);
-      final connection = ChatStreamConnection(
-        currentUserId: userId,
-        onConnectivityRestored: networkRecovery.onConnectivityRestored,
-        onMessageReceived:
-            (conversationId, content, createdAtMs, isFromMe, senderId) {
-              ref
-                  .read(inboxStateNotifierProvider.notifier)
-                  .applyMessageSent(
-                    conversationId: conversationId,
-                    content: content,
-                    createdAt: createdAtMs,
-                    isFromMe: isFromMe,
-                    senderId: senderId,
-                  );
-              if (!isFromMe && senderId.isNotEmpty) {
-                final current = ref.read(currentOpenChatNotifierProvider);
-                if (current.conversationId == conversationId) return;
-                if (current.otherUserId == senderId) return;
-                final name = ref
-                    .read(inboxStateNotifierProvider.notifier)
-                    .getDisplayNameForConversationOrSender(
-                      conversationId,
-                      senderId,
-                    );
-                final preview = content.length > 40
-                    ? '${content.substring(0, 40)}…'
-                    : content;
-                ref
-                    .read(inAppChatNotificationNotifierProvider.notifier)
-                    .setPending(
-                      PendingInAppChatNotification(
-                        conversationId: conversationId,
-                        senderId: senderId,
-                        contentPreview: preview,
-                        senderName: name,
-                      ),
-                    );
-              }
-            },
-      );
-      connection.start(repo);
-      ref.onDispose(() {
-        connection.dispose();
-      });
-      return connection;
-    });
-
 /// Active chat stream connection for the current user, or null if not logged in.
 /// Inbox and chat screen use this to get real-time message events.
-final chatStreamConnectionProvider =
-    Provider.autoDispose<ChatStreamConnection?>((ref) {
-      final userId = ref
-          .watch(authStateProvider)
-          .whenOrNull(data: (AuthState s) => s.user?.id);
-      if (userId == null || userId.isEmpty) return null;
-      return ref.watch(_chatStreamConnectionForUserProvider(userId));
-    });
+final chatStreamConnectionProvider = Provider<ChatStreamConnection?>((ref) {
+  final userId = ref
+      .watch(authStateProvider)
+      .whenOrNull(data: (AuthState s) => s.user?.id);
+  if (userId == null || userId.isEmpty) return null;
+
+  final repo = ref.watch(chatRepositoryProvider);
+  final networkRecovery = ref.watch(networkRecoveryServiceProvider);
+  final connection = ChatStreamConnection(
+    currentUserId: userId,
+    onConnectivityRestored: networkRecovery.onConnectivityRestored,
+    onMessageReceived:
+        (conversationId, content, createdAtMs, isFromMe, senderId) {
+          ref
+              .read(inboxStateNotifierProvider.notifier)
+              .applyMessageSent(
+                conversationId: conversationId,
+                content: content,
+                createdAt: createdAtMs,
+                isFromMe: isFromMe,
+                senderId: senderId,
+              );
+          if (!isFromMe && senderId.isNotEmpty) {
+            final current = ref.read(currentOpenChatNotifierProvider);
+            if (current.conversationId == conversationId) return;
+            if (current.otherUserId == senderId) return;
+            final name = ref
+                .read(inboxStateNotifierProvider.notifier)
+                .getDisplayNameForConversationOrSender(
+                  conversationId,
+                  senderId,
+                );
+            final preview = content.length > 40
+                ? '${content.substring(0, 40)}…'
+                : content;
+            ref
+                .read(inAppChatNotificationNotifierProvider.notifier)
+                .setPending(
+                  PendingInAppChatNotification(
+                    conversationId: conversationId,
+                    senderId: senderId,
+                    contentPreview: preview,
+                    senderName: name,
+                  ),
+                );
+          }
+        },
+  );
+  connection.start(repo);
+  ref.onDispose(connection.dispose);
+  return connection;
+});

@@ -2,6 +2,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
+import 'package:vihi/features/notifications/presentation/providers/notification_realtime_provider.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
 class _TestNotificationsNotifier extends NotificationsNotifier {
@@ -32,6 +33,23 @@ class _TestNotificationsNotifier extends NotificationsNotifier {
     if (state.unreadCount <= 0) return;
     await markAllAsRead();
   }
+}
+
+class _ExplodingNotificationsNotifier extends NotificationsNotifier {
+  @override
+  NotificationsState build() {
+    throw StateError('notifications screen store should not be built');
+  }
+}
+
+class _TestNotificationsRealtimeNotifier
+    extends NotificationsRealtimeSessionNotifier {
+  _TestNotificationsRealtimeNotifier(this.initialState);
+
+  final NotificationsRealtimeState initialState;
+
+  @override
+  NotificationsRealtimeState build() => initialState;
 }
 
 void main() {
@@ -100,20 +118,43 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    container.read(notificationsNotifierProvider.notifier).replaceThreadLocally(
-      notification.NotificationThread(
-        id: 'like-1',
-        sourceEventId: 'event-like-1',
-        kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
-        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-        createdAt: Int64(1730000002),
-        updatedAt: Int64(1730000002),
-      ),
-    );
+    container
+        .read(notificationsNotifierProvider.notifier)
+        .replaceThreadLocally(
+          notification.NotificationThread(
+            id: 'like-1',
+            sourceEventId: 'event-like-1',
+            kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            createdAt: Int64(1730000002),
+            updatedAt: Int64(1730000002),
+          ),
+        );
 
     expect(
-      container.read(notificationsNotifierProvider).alerts.map((item) => item.id),
+      container
+          .read(notificationsNotifierProvider)
+          .alerts
+          .map((item) => item.id),
       ['like-1', 'comment-1'],
     );
+  });
+
+  test('notificationsUnreadCountProvider reads realtime session only', () {
+    final container = ProviderContainer(
+      overrides: [
+        notificationsRealtimeSessionProvider.overrideWith(
+          () => _TestNotificationsRealtimeNotifier(
+            const NotificationsRealtimeState(unreadCount: 7),
+          ),
+        ),
+        notificationsNotifierProvider.overrideWith(
+          _ExplodingNotificationsNotifier.new,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(notificationsUnreadCountProvider), 7);
   });
 }

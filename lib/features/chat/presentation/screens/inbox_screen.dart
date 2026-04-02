@@ -32,6 +32,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   static const String _presenceScopeId = 'inbox';
   List<String> _pendingPresenceUserIds = const <String>[];
   bool _presenceSyncScheduled = false;
+  bool _presenceCallbacksEnabled = true;
+  PresenceViewportDemandNotifier? _presenceViewportDemandNotifier;
 
   @override
   void initState() {
@@ -45,22 +47,49 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
   @override
   void dispose() {
+    _presenceCallbacksEnabled = false;
+    _presenceViewportDemandNotifier = null;
+    _pendingPresenceUserIds = const <String>[];
     _searchController.dispose();
     super.dispose();
   }
 
+  @override
+  void activate() {
+    super.activate();
+    _presenceCallbacksEnabled = true;
+  }
+
+  @override
+  void deactivate() {
+    _presenceCallbacksEnabled = false;
+    super.deactivate();
+  }
+
   void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (!_presenceCallbacksEnabled) return;
     if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
     _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
     if (_presenceSyncScheduled) return;
     _presenceSyncScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _presenceSyncScheduled = false;
-      if (!mounted) return;
-      ref
-          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
-          .setOrderedUserIds(_pendingPresenceUserIds);
+      if (!mounted || !_presenceCallbacksEnabled) return;
+      _presenceViewportDemandNotifier?.setOrderedUserIds(
+        _pendingPresenceUserIds,
+      );
     });
+  }
+
+  void _capturePresenceViewportDemandNotifier() {
+    _presenceViewportDemandNotifier = ref.read(
+      presenceViewportDemandProvider(_presenceScopeId).notifier,
+    );
+  }
+
+  void _setPresenceIndexVisible(int index, bool isVisible) {
+    if (!_presenceCallbacksEnabled) return;
+    _presenceViewportDemandNotifier?.setIndexVisible(index, isVisible);
   }
 
   @override
@@ -276,6 +305,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     };
 
     ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+    _capturePresenceViewportDemandNotifier();
     _schedulePresenceDemandSync(watchedUserIds);
 
     return Scaffold(
@@ -393,16 +423,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                                 ),
                                 onVisibilityChanged: (info) {
                                   if (presenceIndex == null) return;
-                                  ref
-                                      .read(
-                                        presenceViewportDemandProvider(
-                                          _presenceScopeId,
-                                        ).notifier,
-                                      )
-                                      .setIndexVisible(
-                                        presenceIndex,
-                                        info.visibleFraction > 0.01,
-                                      );
+                                  _setPresenceIndexVisible(
+                                    presenceIndex,
+                                    info.visibleFraction > 0.01,
+                                  );
                                 },
                                 child: _InboxMessageItem(
                                   name: msg['name'] as String,

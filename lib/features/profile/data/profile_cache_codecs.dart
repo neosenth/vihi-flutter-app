@@ -71,3 +71,38 @@ ViewerProfileData decodeViewerProfileFromCache(Map<String, dynamic> json) {
     isFollowing: (json['isFollowing'] as bool?) ?? false,
   );
 }
+
+Map<String, dynamic> encodePublicUserForCache(PublicUser user) {
+  return {
+    'id': user.id,
+    'username': user.username,
+    'firstName': user.firstName,
+    'lastName': user.lastName,
+    'avatarUrl': user.avatarUrl,
+    'isFollowing': user.isFollowing,
+  };
+}
+
+PublicUser decodePublicUserFromCache(Map<String, dynamic> json) {
+  return PublicUser(
+    id: (json['id'] as String?) ?? '',
+    username: (json['username'] as String?) ?? '',
+    firstName: (json['firstName'] as String?) ?? '',
+    lastName: (json['lastName'] as String?) ?? '',
+    avatarUrl: (json['avatarUrl'] as String?) ?? '',
+    isFollowing: (json['isFollowing'] as bool?) ?? false,
+  );
+}
+
+Map<String, dynamic> encodePublicUserListForCache(List<PublicUser> users) {
+  return {'users': users.map(encodePublicUserForCache).toList(growable: false)};
+}
+
+List<PublicUser> decodePublicUserListFromCache(Map<String, dynamic> json) {
+  final rawUsers = json['users'] as List<dynamic>? ?? const [];
+  return rawUsers
+      .whereType<Map>()
+      .map((entry) => decodePublicUserFromCache(entry.cast<String, dynamic>()))
+      .where((user) => user.id.isNotEmpty)
+      .toList(growable: false);
+}

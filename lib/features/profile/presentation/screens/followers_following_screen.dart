@@ -13,6 +13,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
@@ -24,7 +25,7 @@ import '../providers/followers_following_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 
-enum FollowersTab { followers, following }
+export '../providers/followers_following_provider.dart' show FollowersTab;
 
 class FollowersFollowingScreen extends ConsumerWidget {
   const FollowersFollowingScreen({
@@ -44,12 +45,10 @@ class FollowersFollowingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncUser = ref.watch(currentUserProfileProvider);
-    final currentUserId = asyncUser.when(
-      data: (u) => u?.id ?? '',
-      loading: () => '',
-      error: (_, _) => '',
-    );
+    final authState = ref.watch(authStateProvider).value;
+    final currentUserId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
     final listUserId = userId ?? currentUserId;
 
     final theme = Theme.of(context);
@@ -190,12 +189,40 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
   final Set<String> _loadingIds = <String>{};
   List<String> _pendingPresenceUserIds = const <String>[];
   bool _presenceSyncScheduled = false;
+  bool _presenceCallbacksEnabled = true;
+  PresenceViewportDemandNotifier? _presenceViewportDemandNotifier;
 
   /// IDs we followed in this session so we show Message without waiting for refetch.
   final Set<String> _justFollowedIds = <String>{};
 
   String get _presenceScopeId =>
       'followers:${widget.listUserId}:${widget.mode.name}';
+
+  FollowersFollowingListQuery get _currentListQuery =>
+      FollowersFollowingListQuery(
+        listUserId: widget.listUserId,
+        mode: widget.mode,
+      );
+
+  @override
+  void activate() {
+    super.activate();
+    _presenceCallbacksEnabled = true;
+  }
+
+  @override
+  void deactivate() {
+    _presenceCallbacksEnabled = false;
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _presenceCallbacksEnabled = false;
+    _presenceViewportDemandNotifier = null;
+    _pendingPresenceUserIds = const <String>[];
+    super.dispose();
+  }
 
   /// Builds one row. Three labels: Message (I follow them), Follow back (they follow me, I don't), Follow (not my follower).
   static _FollowerItem _userToItem(
@@ -255,11 +282,22 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
         namespace: ApiCachePolicies.currentUserProfile.namespace,
         userScope: widget.currentUserId,
       );
+      await invalidateFollowersFollowingListCaches(
+        cache: cache,
+        currentViewerId: widget.currentUserId,
+      );
       ref.invalidate(followersProvider(widget.listUserId));
       ref.invalidate(followingProvider(widget.currentUserId));
       // Also refresh the profile screen button/counts for the user being followed.
       ref.invalidate(viewerProfileProvider(item.userId));
       ref.invalidate(currentUserProfileProvider);
+      await ref
+          .read(
+            followersFollowingListControllerProvider(
+              _currentListQuery,
+            ).notifier,
+          )
+          .refresh();
     }
   }
 
@@ -286,90 +324,177 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             namespace: ApiCachePolicies.currentUserProfile.namespace,
             userScope: widget.currentUserId,
           );
+          await invalidateFollowersFollowingListCaches(
+            cache: cache,
+            currentViewerId: widget.currentUserId,
+          );
           ref.invalidate(followersProvider(widget.listUserId));
           ref.invalidate(followingProvider(widget.listUserId));
           ref.invalidate(followingProvider(widget.currentUserId));
           // Also refresh the profile screen button/counts for the user being unfollowed.
           ref.invalidate(viewerProfileProvider(item.userId));
           ref.invalidate(currentUserProfileProvider);
+          await ref
+              .read(
+                followersFollowingListControllerProvider(
+                  _currentListQuery,
+                ).notifier,
+              )
+              .refresh();
         }
       },
     );
   }
 
   void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (!_presenceCallbacksEnabled) return;
     if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
     _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
     if (_presenceSyncScheduled) return;
     _presenceSyncScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _presenceSyncScheduled = false;
-      if (!mounted) return;
-      ref
-          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
-          .setOrderedUserIds(_pendingPresenceUserIds);
+      if (!mounted || !_presenceCallbacksEnabled) return;
+      _presenceViewportDemandNotifier?.setOrderedUserIds(
+        _pendingPresenceUserIds,
+      );
     });
+  }
+
+  void _capturePresenceViewportDemandNotifier() {
+    _presenceViewportDemandNotifier = ref.read(
+      presenceViewportDemandProvider(_presenceScopeId).notifier,
+    );
+  }
+
+  void _setPresenceIndexVisible(int index, bool isVisible) {
+    if (!_presenceCallbacksEnabled) return;
+    _presenceViewportDemandNotifier?.setIndexVisible(index, isVisible);
+  }
+
+  Widget _buildStatusView(
+    BuildContext context, {
+    required String message,
+    String? error,
+    required Future<void> Function() onRefresh,
+  }) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.pagePaddingHorizontal,
+          vertical: AppSpacing.lg,
+        ),
+        children: [
+          const SizedBox(height: 180),
+          Text(
+            message,
+            style: const TextStyle(
+              fontFamily: 'Nunito Sans',
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (error != null && error.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              error,
+              style: const TextStyle(
+                fontFamily: 'Nunito Sans',
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final bool canRemove = widget.listUserId == widget.currentUserId;
-    // List content comes from the viewed user's lists (API includes is_following).
-    final asyncUsers = widget.mode == FollowersTab.followers
-        ? ref.watch(followersProvider(widget.listUserId))
-        : ref.watch(followingProvider(widget.listUserId));
+    final listState = ref.watch(
+      followersFollowingListControllerProvider(_currentListQuery),
+    );
+    ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+    _capturePresenceViewportDemandNotifier();
 
-    return asyncUsers.when(
-      data: (users) {
-        final myId = widget.currentUserId;
-        PublicUser? me;
-        final others = <PublicUser>[];
-        for (final u in users) {
-          if (u.id == myId) {
-            me = u;
-          } else {
-            others.add(u);
-          }
-        }
+    Future<void> onRefresh() {
+      return ref
+          .read(
+            followersFollowingListControllerProvider(
+              _currentListQuery,
+            ).notifier,
+          )
+          .refresh();
+    }
 
-        final isOwnFollowersList =
-            widget.mode == FollowersTab.followers &&
-            widget.listUserId == widget.currentUserId;
-        final items = others
-            .map(
-              (u) => _userToItem(
-                u,
-                _justFollowedIds,
-                isOwnFollowersList: isOwnFollowersList,
-              ),
-            )
-            .toList();
-        final watchedUserIds = items
-            .map((item) => item.userId.trim())
-            .where((userId) => userId.isNotEmpty)
-            .toList(growable: false);
-        final presenceIndexByUserId = <String, int>{
-          for (var i = 0; i < watchedUserIds.length; i++) watchedUserIds[i]: i,
-        };
-        ref.watch(presenceViewportDemandProvider(_presenceScopeId));
-        _schedulePresenceDemandSync(watchedUserIds);
+    if (!listState.hasHydrated && listState.users.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
 
-        if (me == null && items.isEmpty) {
-          return Center(
-            child: Text(
-              widget.mode == FollowersTab.followers
-                  ? 'No followers yet'
-                  : 'Not following anyone yet',
-              style: const TextStyle(
-                fontFamily: 'Nunito Sans',
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          );
-        }
-        return ListView.separated(
+    final users = listState.users;
+    final myId = widget.currentUserId;
+    PublicUser? me;
+    final others = <PublicUser>[];
+    for (final u in users) {
+      if (u.id == myId) {
+        me = u;
+      } else {
+        others.add(u);
+      }
+    }
+
+    final isOwnFollowersList =
+        widget.mode == FollowersTab.followers &&
+        widget.listUserId == widget.currentUserId;
+    final items = others
+        .map(
+          (u) => _userToItem(
+            u,
+            _justFollowedIds,
+            isOwnFollowersList: isOwnFollowersList,
+          ),
+        )
+        .toList(growable: false);
+    final watchedUserIds = items
+        .map((item) => item.userId.trim())
+        .where((userId) => userId.isNotEmpty)
+        .toList(growable: false);
+    final presenceIndexByUserId = <String, int>{
+      for (var i = 0; i < watchedUserIds.length; i++) watchedUserIds[i]: i,
+    };
+    _schedulePresenceDemandSync(watchedUserIds);
+
+    Widget body;
+    if (me == null && items.isEmpty) {
+      body = _buildStatusView(
+        context,
+        message: listState.error != null && listState.error!.isNotEmpty
+            ? listState.error!
+            : widget.mode == FollowersTab.followers
+            ? 'No followers yet'
+            : 'Not following anyone yet',
+        error: listState.error != null && listState.error!.isNotEmpty
+            ? null
+            : null,
+        onRefresh: onRefresh,
+      );
+    } else {
+      body = RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.pagePaddingHorizontal,
             vertical: AppSpacing.md,
@@ -377,7 +502,6 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
           itemCount: (me != null ? 1 : 0) + items.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (context, index) {
-            // If current user is in the list, show them first without button.
             if (me != null && index == 0) {
               return _SelfFollowerRow(user: me);
             }
@@ -386,19 +510,21 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             final isLoading = _loadingIds.contains(item.userId);
             final presenceIndex = presenceIndexByUserId[item.userId];
             return VisibilityDetector(
-              key: ValueKey('followers-presence-${widget.mode.name}-${item.userId}'),
+              key: ValueKey(
+                'followers-presence-${widget.mode.name}-${item.userId}',
+              ),
               onVisibilityChanged: (info) {
                 if (presenceIndex == null) return;
-                ref
-                    .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
-                    .setIndexVisible(presenceIndex, info.visibleFraction > 0.01);
+                _setPresenceIndexVisible(
+                  presenceIndex,
+                  info.visibleFraction > 0.01,
+                );
               },
               child: _FollowerRow(
                 item: item,
                 colorScheme: colorScheme,
                 isLoading: isLoading,
                 onPressed: () => _handleAction(context, item),
-                // Show remove (cross) only on "Following" list for own profile
                 onRemove: canRemove && widget.mode == FollowersTab.following
                     ? () => _handleRemove(context, item)
                     : null,
@@ -406,28 +532,20 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
               ),
             );
           },
-        );
-      },
-      loading: () => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: CircularProgressIndicator(color: AppColors.primary),
         ),
-      ),
-      error: (err, _) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            err.toString(),
-            style: const TextStyle(
-              fontFamily: 'Nunito Sans',
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
+      );
+    }
+
+    return Column(
+      children: [
+        if (listState.isRefreshing)
+          const LinearProgressIndicator(
+            minHeight: 2,
+            color: AppColors.primary,
+            backgroundColor: Colors.transparent,
           ),
-        ),
-      ),
+        Expanded(child: body),
+      ],
     );
   }
 }

@@ -22,7 +22,7 @@ class GlobalPresenceConnection {
     this.onConnectivityRestored,
   });
 
-  static const Duration _staleInboundThreshold = Duration(seconds: 180);
+  static const Duration _connectAttemptTimeout = Duration(seconds: 20);
   static const Duration _watchSyncDebounce = Duration(milliseconds: 150);
   static const Duration _idleDisconnectGrace = Duration(seconds: 10);
   static const int _baseBackoffMs = 1000;
@@ -41,7 +41,8 @@ class GlobalPresenceConnection {
 
   StreamSubscription<userv1.PresenceEvent>? _subscription;
   StreamController<userv1.PresenceCommand>? _requestController;
-  Timer? _staleInboundTimer;
+  Completer<void>? _attemptDoneCompleter;
+  Timer? _connectAttemptTimer;
   Timer? _watchSyncTimer;
   Timer? _idleDisconnectTimer;
   PresenceRepository? _repo;
@@ -139,10 +140,15 @@ class GlobalPresenceConnection {
   }
 
   void _cancelLiveWork() {
+    final done = _attemptDoneCompleter;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
+    _attemptDoneCompleter = null;
     _subscription?.cancel();
     _subscription = null;
-    _staleInboundTimer?.cancel();
-    _staleInboundTimer = null;
+    _connectAttemptTimer?.cancel();
+    _connectAttemptTimer = null;
     final controller = _requestController;
     _requestController = null;
     if (controller != null && !controller.isClosed) {
@@ -200,30 +206,10 @@ class GlobalPresenceConnection {
     }
   }
 
-  void _resetStaleInboundTimer() {
-    _staleInboundTimer?.cancel();
-    if (!_running) return;
-    _staleInboundTimer = Timer(_staleInboundThreshold, () {
-      if (!_running) return;
-      if (kDebugMode) {
-        debugPrint(
-          '[GlobalPresence] stale for ${_staleInboundThreshold.inSeconds}s, reconnecting',
-        );
-      }
-      _subscription?.cancel();
-      _subscription = null;
-      final controller = _requestController;
-      _requestController = null;
-      if (controller != null && !controller.isClosed) {
-        unawaited(controller.close());
-      }
-    });
-  }
-
-  void _markInboundActivity() {
-    _backoffMs = _baseBackoffMs;
+  void _markStreamEstablished() {
+    _connectAttemptTimer?.cancel();
+    _connectAttemptTimer = null;
     _setState(GlobalPresenceConnectionState.connected);
-    _resetStaleInboundTimer();
   }
 
   int _backoffDelayMs() {
@@ -277,16 +263,18 @@ class GlobalPresenceConnection {
       final requestController = StreamController<userv1.PresenceCommand>();
       _requestController = requestController;
       final done = Completer<void>();
+      _attemptDoneCompleter = done;
 
       try {
         _subscription = repo
             .presenceStream(requestController.stream)
             .listen(
               (event) {
-                _markInboundActivity();
+                _markStreamEstablished();
                 switch (event.whichEvent()) {
                   case userv1.PresenceEvent_Event.ready:
                     _ready = true;
+                    _backoffMs = _baseBackoffMs;
                     _hasConnectedOnce = true;
                     _flushWatchSet(forceBootstrap: true);
                     break;
@@ -316,7 +304,20 @@ class GlobalPresenceConnection {
               cancelOnError: true,
             );
 
-        _resetStaleInboundTimer();
+        _connectAttemptTimer = Timer(_connectAttemptTimeout, () {
+          if (!_running || _disposed || _lifecyclePaused || _ready) {
+            return;
+          }
+          if (kDebugMode) {
+            debugPrint(
+              '[GlobalPresence] connect timed out after ${_connectAttemptTimeout.inSeconds}s',
+            );
+          }
+          _cancelLiveWork();
+          if (!done.isCompleted) {
+            done.complete();
+          }
+        });
 
         await done.future;
       } catch (e) {
@@ -324,6 +325,7 @@ class GlobalPresenceConnection {
           debugPrint('[GlobalPresence] connection failure: $e');
         }
       } finally {
+        _attemptDoneCompleter = null;
         _cancelLiveWork();
         _ready = false;
         _serverWatchSet = const {};

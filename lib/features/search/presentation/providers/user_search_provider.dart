@@ -106,10 +106,7 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
     return authState?.user?.id.trim() ?? '';
   }
 
-  bool _isSessionCurrent({
-    required int generation,
-    required String viewerId,
-  }) {
+  bool _isSessionCurrent({required int generation, required String viewerId}) {
     if (generation != _generation) return false;
     if (viewerId.isEmpty) return false;
     if (ref.read(sessionTeardownInProgressProvider)) return false;
@@ -259,6 +256,10 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
           await cache.invalidate(
             namespace: ApiCachePolicies.currentUserProfile.namespace,
             userScope: authUserId,
+          );
+          await invalidateFollowersFollowingListCaches(
+            cache: cache,
+            currentViewerId: authUserId,
           );
           ref.invalidate(currentUserProfileProvider);
           ref.invalidate(followingProvider(authUserId));

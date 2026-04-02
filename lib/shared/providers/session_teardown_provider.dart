@@ -18,6 +18,7 @@ import '../../core/storage/auth_storage.dart';
 import '../../core/storage/inbox_cache_preferences.dart';
 import '../../features/ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../features/notifications/presentation/providers/notification_providers.dart';
+import '../../features/notifications/presentation/providers/notification_realtime_provider.dart';
 import '../../features/auth/data/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/chat/presentation/providers/chat_providers.dart';
@@ -216,7 +217,8 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
     });
 
     await _runStep('notifications reset failed', () async {
-      ref.read(notificationsNotifierProvider.notifier).reset();
+      ref.invalidate(notificationsRealtimeSessionProvider);
+      ref.invalidate(notificationsNotifierProvider);
     });
 
     await _runStep('background media queue reset failed', () async {

@@ -14,6 +14,7 @@ import 'core/l10n/locale_provider.dart';
 import 'core/network/api_client.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
+import 'core/services/app_realtime_supervisor.dart';
 import 'core/services/app_update_coordinator.dart';
 import 'core/services/app_update_models.dart';
 import 'core/services/app_update_service.dart';
@@ -22,11 +23,8 @@ import 'core/services/foreground_sync_coordinator.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
-import 'features/notifications/presentation/providers/notification_providers.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
-import 'features/chat/presentation/providers/chat_providers.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
-import 'features/presence/presentation/providers/global_presence_providers.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
@@ -108,34 +106,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     ref.read(appLifecycleStateProvider.notifier).updateState(state);
 
-    // Chat stream lifecycle
-    final connection = ref.read(chatStreamConnectionProvider);
-    if (connection != null) {
-      switch (state) {
-        case AppLifecycleState.paused:
-          connection.pause();
-          break;
-        case AppLifecycleState.resumed:
-          connection.resume();
-          break;
-        default:
-          break;
-      }
-    }
-
-    final globalPresenceConnection = ref.read(globalPresenceConnectionProvider);
-    if (globalPresenceConnection != null) {
-      switch (state) {
-        case AppLifecycleState.paused:
-          globalPresenceConnection.pause();
-          break;
-        case AppLifecycleState.resumed:
-          globalPresenceConnection.resume();
-          break;
-        default:
-          break;
-      }
-    }
+    ref.read(appRealtimeSupervisorProvider).onAppLifecycleChanged(state);
 
     // Media processing queue lifecycle
     switch (state) {
@@ -149,11 +120,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         break;
     }
 
-    // Alerts stream lifecycle
-    if (state == AppLifecycleState.paused) {
-      ref.read(notificationsNotifierProvider.notifier).onAppPaused();
-    } else if (state == AppLifecycleState.resumed) {
-      ref.read(notificationsNotifierProvider.notifier).onAppResumed();
+    if (state == AppLifecycleState.resumed) {
       unawaited(
         ref
             .read(foregroundSyncCoordinatorProvider)
@@ -225,14 +192,8 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     final localeState = ref.watch(localeProvider).value;
     final sessionResetState = ref.watch(sessionTeardownProvider);
     final isSessionTeardownInProgress = sessionResetState.inProgress;
-    // Keep chat stream connection alive when logged in so MessageStream is registered
-    // and the user receives real-time messages (inbox + chat screen).
     if (!isSessionTeardownInProgress) {
-      ref.watch(chatStreamConnectionProvider);
-    }
-
-    if (!isSessionTeardownInProgress) {
-      ref.watch(globalPresenceConnectionProvider);
+      ref.watch(appRealtimeSupervisorProvider);
     }
 
     // Initialize ActionQueueService to listen for connectivity and sync offline actions.
