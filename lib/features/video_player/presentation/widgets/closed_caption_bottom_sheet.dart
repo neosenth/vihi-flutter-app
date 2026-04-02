@@ -101,7 +101,7 @@ class _ClosedCaptionSheetContentState
                       onChanged: (val) {
                         captionsNotifier.toggleEnabled(val);
                       },
-                      activeColor: Colors.white,
+                      activeThumbColor: Colors.white,
                       activeTrackColor: AppColors.primary,
                     ),
                   ],

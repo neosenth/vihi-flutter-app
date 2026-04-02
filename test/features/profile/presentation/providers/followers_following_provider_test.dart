@@ -150,7 +150,7 @@ void main() {
     await database.close();
   });
 
-  Future<ProviderContainer> _buildContainer() async {
+  Future<ProviderContainer> buildContainer() async {
     final container = ProviderContainer(
       overrides: [
         authStateProvider.overrideWith(
@@ -185,11 +185,11 @@ void main() {
       final completer = Completer<ProfileResult<GetFollowersResponse>>();
       repository.enqueueFollowers(completer.future);
 
-      final container = await _buildContainer();
+      final container = await buildContainer();
       addTearDown(container.dispose);
       final sub = container.listen(
         followersFollowingListControllerProvider(query),
-        (_, __) {},
+        (_, _) {},
         fireImmediately: true,
       );
       addTearDown(sub.close);
@@ -234,11 +234,11 @@ void main() {
       final refreshCompleter = Completer<ProfileResult<GetFollowingResponse>>();
       repository.enqueueFollowing(refreshCompleter.future);
 
-      final container = await _buildContainer();
+      final container = await buildContainer();
       addTearDown(container.dispose);
       final sub = container.listen(
         followersFollowingListControllerProvider(query),
-        (_, __) {},
+        (_, _) {},
         fireImmediately: true,
       );
       addTearDown(sub.close);
@@ -286,11 +286,11 @@ void main() {
       Future.value(ProfileResult<GetFollowersResponse>.failure('boom')),
     );
 
-    final container = await _buildContainer();
+    final container = await buildContainer();
     addTearDown(container.dispose);
     final sub = container.listen(
       followersFollowingListControllerProvider(query),
-      (_, __) {},
+      (_, _) {},
       fireImmediately: true,
     );
     addTearDown(sub.close);
@@ -312,11 +312,11 @@ void main() {
       Future.value(ProfileResult<GetFollowersResponse>.failure('boom')),
     );
 
-    final container = await _buildContainer();
+    final container = await buildContainer();
     addTearDown(container.dispose);
     final sub = container.listen(
       followersFollowingListControllerProvider(query),
-      (_, __) {},
+      (_, _) {},
       fireImmediately: true,
     );
     addTearDown(sub.close);

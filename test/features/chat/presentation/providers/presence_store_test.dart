@@ -83,7 +83,7 @@ void main() {
       var notifications = 0;
       final listener = container.listen<Map<String, PresenceState>>(
         presenceStoreProvider,
-        (_, __) => notifications++,
+        (_, _) => notifications++,
       );
       addTearDown(listener.close);
 
