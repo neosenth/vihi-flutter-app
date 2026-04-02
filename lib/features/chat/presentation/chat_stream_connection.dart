@@ -104,6 +104,8 @@ String chatMessagePreviewFromProto(chatv1.Message m) {
     case chatv1.MessageType.MESSAGE_TYPE_VIDEO:
     case chatv1.MessageType.MESSAGE_TYPE_CONTENT_SHARE:
       return 'sent a video';
+    case chatv1.MessageType.MESSAGE_TYPE_PROFILE_SHARE:
+      return 'shared a profile';
     case chatv1.MessageType.MESSAGE_TYPE_DOCUMENT:
       return 'sent a document';
     case chatv1.MessageType.MESSAGE_TYPE_LOCATION:
@@ -136,6 +138,8 @@ ChatMessage chatMessageFromProto(
     type = MessageType.video;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_CONTENT_SHARE) {
     type = MessageType.contentShare;
+  } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_PROFILE_SHARE) {
+    type = MessageType.profileShare;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_LOCATION) {
     type = MessageType.location;
   } else if (m.messageType == chatv1.MessageType.MESSAGE_TYPE_DOCUMENT) {
@@ -149,6 +153,9 @@ ChatMessage chatMessageFromProto(
       : null;
   if (type == MessageType.contentShare && m.contentShareId.isNotEmpty) {
     data = {'content_share_id': m.contentShareId};
+  } else if (type == MessageType.profileShare &&
+      m.profileShareUserId.isNotEmpty) {
+    data = {'profile_share_user_id': m.profileShareUserId};
   } else if (type == MessageType.location) {
     final geo = _normalizeMediaUrl(m.mediaUrl);
     double? lat;

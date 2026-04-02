@@ -919,11 +919,13 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       case NotificationsFilter.all:
         return null;
       case NotificationsFilter.quotes:
-        return null;
+        return notification
+            .NotificationKind
+            .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED;
       case NotificationsFilter.likes:
         return notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE;
       case NotificationsFilter.comments:
-        return null;
+        return notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT;
       case NotificationsFilter.followers:
         return notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
     }
@@ -1003,7 +1005,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
 
   static bool _needsActorHydration(notification.NotificationThread thread) {
     return thread.kind ==
-        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED;
+            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
+        (!thread.hasPresentation() || thread.presentation.groupedCount <= 1);
   }
 
   static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Only non-null fields are applied over the server state.
 class ContentInteractionState {
   const ContentInteractionState({
+    this.viewCount,
     this.likeCount,
     this.isLiked,
     this.commentCount,
@@ -17,6 +18,7 @@ class ContentInteractionState {
     this.hasQuote,
   });
 
+  final int? viewCount;
   final int? likeCount;
   final bool? isLiked;
   final int? commentCount;
@@ -34,6 +36,25 @@ class ContentInteractionOverridesNotifier
     extends Notifier<Map<String, ContentInteractionState>> {
   @override
   Map<String, ContentInteractionState> build() => {};
+
+  void setViewCount(String contentId, int viewCount) {
+    state = {
+      ...state,
+      contentId: _merge(
+        state[contentId],
+        ContentInteractionState(viewCount: viewCount),
+      ),
+    };
+  }
+
+  void incrementViewCount(String contentId, {int currentCount = 0}) {
+    final prev = state[contentId];
+    final base = prev?.viewCount ?? currentCount;
+    state = {
+      ...state,
+      contentId: _merge(prev, ContentInteractionState(viewCount: base + 1)),
+    };
+  }
 
   void setLike(
     String contentId, {
@@ -138,6 +159,7 @@ class ContentInteractionOverridesNotifier
     ContentInteractionState b,
   ) {
     return ContentInteractionState(
+      viewCount: b.viewCount ?? a?.viewCount,
       likeCount: b.likeCount ?? a?.likeCount,
       isLiked: b.isLiked ?? a?.isLiked,
       commentCount: b.commentCount ?? a?.commentCount,

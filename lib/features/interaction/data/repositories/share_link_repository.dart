@@ -35,8 +35,30 @@ class ShareLinkRepository {
 
   /// Creates a short link for a shareable post identity.
   Future<CreateShortLinkResult?> createShortLink(String contentId) async {
+    return _createTypedShortLink(
+      targetType: 'content',
+      targetId: contentId,
+      legacyContentId: contentId,
+    );
+  }
+
+  Future<CreateShortLinkResult?> createProfileShortLink(String userId) async {
+    return _createTypedShortLink(targetType: 'profile', targetId: userId);
+  }
+
+  Future<CreateShortLinkResult?> _createTypedShortLink({
+    required String targetType,
+    required String targetId,
+    String? legacyContentId,
+  }) async {
     final uri = Uri.parse('${_baseUrl}api/short-links');
-    final body = <String, dynamic>{'content_id': contentId};
+    final body = <String, dynamic>{
+      'target_type': targetType,
+      'target_id': targetId,
+    };
+    if (legacyContentId != null && legacyContentId.isNotEmpty) {
+      body['content_id'] = legacyContentId;
+    }
     if (_createdByUserId != null && _createdByUserId.isNotEmpty) {
       body['created_by_user_id'] = _createdByUserId;
     }

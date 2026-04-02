@@ -171,6 +171,7 @@ class ChatRepository {
     String? mediaUrl,
     String? mediaThumbnailUrl,
     String? contentShareId,
+    String? profileShareUserId,
     Map<String, String>? mediaMetadata,
   }) async {
     try {
@@ -185,6 +186,7 @@ class ChatRepository {
         mediaThumbnailUrl: mediaThumbnailUrl ?? '',
         mediaMetadata: mediaMetadata ?? const {},
         contentShareId: contentShareId ?? '',
+        profileShareUserId: profileShareUserId ?? '',
       );
       final response = await _client.sendMessage(req);
       return ChatResult.success(response);

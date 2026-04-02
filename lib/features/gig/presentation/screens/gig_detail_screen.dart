@@ -497,6 +497,31 @@ class _QuoteTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
+                if (isPending)
+                  PopupMenuButton<_QuoteMenuAction>(
+                    icon: const Icon(Icons.more_vert, size: 20),
+                    tooltip: 'Quote actions',
+                    onSelected: (value) {
+                      switch (value) {
+                        case _QuoteMenuAction.accept:
+                          onAccept();
+                          return;
+                        case _QuoteMenuAction.reject:
+                          onReject();
+                          return;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem<_QuoteMenuAction>(
+                        value: _QuoteMenuAction.accept,
+                        child: Text(context.l10n.gigDetailsAccept),
+                      ),
+                      PopupMenuItem<_QuoteMenuAction>(
+                        value: _QuoteMenuAction.reject,
+                        child: Text(context.l10n.gigDetailsReject),
+                      ),
+                    ],
+                  ),
               ],
             ),
             if (quote.pitch.isNotEmpty) ...[
@@ -514,16 +539,6 @@ class _QuoteTile extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  if (isPending) ...[
-                    FilledButton.tonal(
-                      onPressed: onAccept,
-                      child: Text(context.l10n.gigDetailsAccept),
-                    ),
-                    OutlinedButton(
-                      onPressed: onReject,
-                      child: Text(context.l10n.gigDetailsReject),
-                    ),
-                  ],
                   if (isAccepted)
                     FilledButton(
                       onPressed: onHire,

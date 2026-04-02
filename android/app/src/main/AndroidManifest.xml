@@ -78,6 +78,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/v/" />
             </intent-filter>
+            <!-- Custom scheme deep link for shared profile preview page -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/viewProfile/" />
+            </intent-filter>
+            <!-- Custom scheme deep link (dev) for shared profile preview page -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/viewProfile/" />
+            </intent-filter>
         </activity>
         <service
             android:name=".MediaProcessingForegroundService"

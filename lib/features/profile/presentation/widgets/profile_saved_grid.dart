@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_video_player_pool_provider.dart';
+import '../providers/user_feed_contents_provider.dart';
 import '../providers/user_bookmark_videos_list_provider.dart';
 import 'profile_videos_grid.dart';
 
@@ -20,6 +21,8 @@ class ProfileSavedGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(profileVideoPlayerPoolProvider);
     final listState = ref.watch(userBookmarkVideosListProvider);
+    final videos =
+        ref.watch(userBookmarkFeedContentsProvider).asData?.value ?? const [];
 
     if (listState.isLoading && listState.videos.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -66,25 +69,21 @@ class ProfileSavedGrid extends ConsumerWidget {
           crossAxisSpacing: 8,
           childAspectRatio: 130 / 201,
         ),
-        itemCount: listState.videos.length,
+        itemCount: videos.length,
         itemBuilder: (context, index) {
-          final video = listState.videos[index];
-          final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
-          final thumbnailUrl =
-              video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
-              ? video.thumbnailUrl
-              : null;
+          final video = videos[index];
+          final thumbnailUrl = video.thumbnailUrl;
           return ProfileVideosGrid.buildVideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
-            viewCountLabel: ProfileVideosGrid.formatViewCount(viewCount),
+            viewCountLabel: ProfileVideosGrid.formatViewCount(video.viewCount),
             onTap: () {
-              if (video.hasHlsUrl() && video.hlsUrl.isNotEmpty) {
+              if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
                 unawaited(
                   ref
                       .read(videoPlaybackPreloadServiceProvider)
-                      .preloadResolvedUrls([video.hlsUrl], max: 1),
+                      .preloadResolvedUrls([video.hlsUrl!], max: 1),
                 );
               } else if (video.heroMediaAssetId.isNotEmpty) {
                 unawaited(

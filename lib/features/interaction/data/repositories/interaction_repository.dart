@@ -44,6 +44,14 @@ class ShareResult {
   final String? shareUrl;
 }
 
+/// View-tracking result returned when a playback session starts.
+class TrackContentViewResult {
+  const TrackContentViewResult({required this.viewId, required this.isNewView});
+
+  final String viewId;
+  final bool isNewView;
+}
+
 /// Snapshot of aggregate counters/state for a content item.
 class ContentInteractionStateResult {
   const ContentInteractionStateResult({
@@ -73,6 +81,91 @@ class InteractionRepository {
   final Transport _transport;
 
   InteractionServiceClient get _client => InteractionServiceClient(_transport);
+
+  /// Start tracking a content view session.
+  Future<InteractionResult<TrackContentViewResult>> trackContentView(
+    String contentId, {
+    required String sessionId,
+    String source = '',
+    String? referrerContentId,
+  }) async {
+    try {
+      final response = await _client.trackContentView(
+        iv1.TrackContentViewRequest(
+          contentId: contentId,
+          sessionId: sessionId,
+          source: source,
+          referrerContentId: referrerContentId ?? '',
+        ),
+      );
+      return InteractionResult.success(
+        TrackContentViewResult(
+          viewId: response.viewId,
+          isNewView: response.isNewView,
+        ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Push in-progress playback metrics for an existing view session.
+  Future<InteractionResult<bool>> updateViewProgress(
+    String viewId, {
+    required int watchTimeMs,
+    required int mediaDurationMs,
+    required double watchPercentage,
+    bool isSoundOn = true,
+    bool isFullscreen = true,
+  }) async {
+    try {
+      final response = await _client.updateViewProgress(
+        iv1.UpdateViewProgressRequest(
+          viewId: viewId,
+          watchTimeMs: watchTimeMs,
+          mediaDurationMs: mediaDurationMs,
+          watchPercentage: watchPercentage,
+          isSoundOn: isSoundOn,
+          isFullscreen: isFullscreen,
+        ),
+      );
+      return InteractionResult.success(response.success);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Complete an existing view session with the final playback summary.
+  Future<InteractionResult<bool>> completeViewSession(
+    String viewId, {
+    required int finalWatchTimeMs,
+    required double finalWatchPercentage,
+    required iv1.ContentExitReason exitReason,
+    int replayCount = 0,
+    int loopCount = 0,
+  }) async {
+    try {
+      final response = await _client.completeViewSession(
+        iv1.CompleteViewSessionRequest(
+          viewId: viewId,
+          finalWatchTimeMs: finalWatchTimeMs,
+          finalWatchPercentage: finalWatchPercentage,
+          replayCount: replayCount,
+          loopCount: loopCount,
+          exitReason: exitReason,
+        ),
+      );
+      return InteractionResult.success(response.success);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
 
   /// Like a content item (idempotent toggle). Returns current isLiked and likeCount.
   Future<InteractionResult<LikeResult>> likeContent(String contentId) async {

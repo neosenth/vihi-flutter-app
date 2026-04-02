@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
-import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_feed_list_providers.dart';
 import '../providers/user_feed_contents_provider.dart';
+import 'profile_videos_grid.dart';
 
 /// Type of profile feed tab (Gigs Posted, Gigs Done, Saved).
 enum ProfileFeedGridType { gigPosted, gigDone, bookmark }
@@ -57,6 +56,10 @@ class ProfileFeedGrid extends ConsumerWidget {
         bookmarkFeedListProvider(userId),
       ),
     };
+    final videosAsync = ref.watch(
+      profileFeedContentsProvider((userId: userId, feedType: _profileFeedType)),
+    );
+    final videos = videosAsync.asData?.value ?? const [];
 
     // While loading first page, show a spinner instead of the empty state text.
     if (listState.isLoading && listState.videos.isEmpty) {
@@ -135,25 +138,21 @@ class ProfileFeedGrid extends ConsumerWidget {
           crossAxisSpacing: 8,
           childAspectRatio: 130 / 201,
         ),
-        itemCount: listState.videos.length,
+        itemCount: videos.length,
         itemBuilder: (context, index) {
-          final video = listState.videos[index];
-          final viewCount = video.hasViewCount() ? video.viewCount.toInt() : 0;
-          final thumbnailUrl =
-              video.hasThumbnailUrl() && video.thumbnailUrl.isNotEmpty
-              ? video.thumbnailUrl
-              : null;
-          return _VideoGridCell(
+          final video = videos[index];
+          final thumbnailUrl = video.thumbnailUrl;
+          return ProfileVideosGrid.buildVideoGridCell(
             thumbnailUrl: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
-            viewCountLabel: _formatViewCount(viewCount),
+            viewCountLabel: _formatViewCount(video.viewCount),
             onTap: () {
-              if (video.hasHlsUrl() && video.hlsUrl.isNotEmpty) {
+              if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
                 unawaited(
                   ref
                       .read(videoPlaybackPreloadServiceProvider)
-                      .preloadResolvedUrls([video.hlsUrl], max: 1),
+                      .preloadResolvedUrls([video.hlsUrl!], max: 1),
                 );
               } else if (video.heroMediaAssetId.isNotEmpty) {
                 unawaited(
@@ -173,89 +172,6 @@ class ProfileFeedGrid extends ConsumerWidget {
             },
           );
         },
-      ),
-    );
-  }
-}
-
-class _VideoGridCell extends StatelessWidget {
-  const _VideoGridCell({
-    required this.thumbnailUrl,
-    required this.viewCountLabel,
-    required this.onTap,
-  });
-
-  final String? thumbnailUrl;
-  final String viewCountLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (thumbnailUrl != null)
-              VihiImage(
-                url: thumbnailUrl!,
-                fit: BoxFit.cover,
-                placeholder: (_, _) => Container(
-                  color: Colors.grey[300],
-                  child: const Icon(
-                    Iconsax.play_circle_copy,
-                    size: 40,
-                    color: Colors.white54,
-                  ),
-                ),
-                errorWidget: (_, _, _) => Container(
-                  color: Colors.grey[300],
-                  child: const Icon(
-                    Iconsax.play_circle_copy,
-                    size: 40,
-                    color: Colors.white54,
-                  ),
-                ),
-              )
-            else
-              Container(
-                color: Colors.grey[300],
-                child: const Icon(
-                  Iconsax.play_circle_copy,
-                  size: 40,
-                  color: Colors.white54,
-                ),
-              ),
-            Positioned(
-              bottom: 8,
-              left: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Iconsax.play_circle_copy,
-                      size: 14,
-                      color: Colors.white,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      viewCountLabel,
-                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
