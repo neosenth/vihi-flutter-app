@@ -21,6 +21,16 @@ class ApiCachePolicies {
     ttl: Duration(minutes: 15),
   );
 
+  static const followersList = ApiCachePolicy(
+    namespace: 'profile.followers_list',
+    ttl: Duration(minutes: 10),
+  );
+
+  static const followingList = ApiCachePolicy(
+    namespace: 'profile.following_list',
+    ttl: Duration(minutes: 10),
+  );
+
   static const feedPage = ApiCachePolicy(
     namespace: 'feed.page',
     ttl: Duration(minutes: 10),

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/providers/auth_state_provider.dart';
 import '../../features/chat/presentation/providers/chat_session_notifier.dart';
 import '../../features/chat/presentation/providers/in_app_chat_notification_provider.dart';
-import '../../features/notifications/presentation/providers/notification_providers.dart';
+import '../../features/notifications/presentation/providers/notification_realtime_provider.dart';
 import '../../features/chat/presentation/providers/inbox_state_notifier.dart';
 import '../router/chat_route_args.dart';
 import '../util/route_id_sanitizer.dart';
@@ -32,7 +32,7 @@ final notificationsForegroundSyncActionProvider =
     Provider<ForegroundSyncAction>((ref) {
       return () async {
         await ref
-            .read(notificationsNotifierProvider.notifier)
+            .read(notificationsRealtimeSessionProvider.notifier)
             .syncAfterForegroundGap();
       };
     });

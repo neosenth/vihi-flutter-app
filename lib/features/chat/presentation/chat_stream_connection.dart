@@ -261,15 +261,19 @@ class ChatStreamConnection {
 
   StreamSubscription<chatv1.ChatEvent>? _subscription;
   StreamController<chatv1.ChatEvent>? _requestController;
-  Timer? _staleInboundTimer;
+  Completer<void>? _attemptDoneCompleter;
+  Timer? _connectAttemptTimer;
   Timer? _stableConnectionTimer;
-  bool _active = true;
+  Future<void>? _runTask;
+  bool _active = false;
+  bool _disposed = false;
   bool _shouldEmitReconnectedSignal = false;
+  int _loopGeneration = 0;
   int _backoffMs = 1000;
   static const int _maxBackoffMs = 30000;
   static const int _stableConnectionDelayMs = 5000;
   static const double _backoffJitterFraction = 0.2;
-  static const Duration _staleInboundThreshold = Duration(seconds: 180);
+  static const Duration _connectAttemptTimeout = Duration(seconds: 20);
   ChatRepository? _repo;
 
   final ValueNotifier<ChatStreamConnectionState> _connectionStateNotifier =
@@ -298,29 +302,28 @@ class ChatStreamConnection {
   /// on each message_sent so the inbox can apply deltas in place.
   /// Reconnects automatically on disconnect (network, server close, etc.).
   void start(ChatRepository repo) {
+    if (_disposed) return;
     _repo = repo;
+    if (_active) return;
     _active = true;
-    unawaited(_runLoop(repo));
+    _ensureLoopRunning();
   }
 
   /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
   void pause() {
+    if (_disposed || !_active) return;
     _active = false;
-    _staleInboundTimer?.cancel();
-    _staleInboundTimer = null;
-    _stableConnectionTimer?.cancel();
-    _stableConnectionTimer = null;
+    _loopGeneration++;
     _shouldEmitReconnectedSignal = false;
-    _subscription?.cancel();
-    _subscription = null;
+    _cancelLiveWork();
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
   }
 
   /// Resumes the stream after [pause] (e.g. app foregrounded).
   void resume() {
-    if (_repo == null) return;
+    if (_disposed || _repo == null || _active) return;
     _active = true;
-    unawaited(_runLoop(_repo!));
+    _ensureLoopRunning();
   }
 
   void _setState(ChatStreamConnectionState state) {
@@ -336,20 +339,40 @@ class ChatStreamConnection {
     return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
   }
 
-  void _resetStaleInboundTimer() {
-    _staleInboundTimer?.cancel();
-    if (!_active) return;
-    _staleInboundTimer = Timer(_staleInboundThreshold, () {
-      if (!_active) return;
-      if (kDebugMode) {
-        debugPrint(
-          'ChatStream stale for ${_staleInboundThreshold.inSeconds}s, reconnecting',
-        );
+  bool _isCurrentGeneration(int generation) {
+    return !_disposed && _loopGeneration == generation;
+  }
+
+  void _cancelLiveWork() {
+    final done = _attemptDoneCompleter;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
+    _attemptDoneCompleter = null;
+    _connectAttemptTimer?.cancel();
+    _connectAttemptTimer = null;
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    final controller = _requestController;
+    _requestController = null;
+    if (controller != null && !controller.isClosed) {
+      unawaited(controller.close());
+    }
+  }
+
+  void _ensureLoopRunning() {
+    final repo = _repo;
+    if (!_active || _disposed || repo == null || _runTask != null) {
+      return;
+    }
+    final generation = _loopGeneration;
+    _runTask = _runLoop(repo, generation).whenComplete(() {
+      _runTask = null;
+      if (_active && !_disposed && _repo != null) {
+        _ensureLoopRunning();
       }
-      _subscription?.cancel();
-      _subscription = null;
-      unawaited(_requestController?.close());
-      _requestController = null;
     });
   }
 
@@ -377,11 +400,10 @@ class ChatStreamConnection {
     }
   }
 
-  void _markInboundActivity() {
-    _backoffMs = 1000;
+  void _markStreamEstablished() {
+    _connectAttemptTimer?.cancel();
+    _connectAttemptTimer = null;
     _setState(ChatStreamConnectionState.connected);
-    _stableConnectionTimer?.cancel();
-    _stableConnectionTimer = null;
     if (_shouldEmitReconnectedSignal && !_reconnectedController.isClosed) {
       _shouldEmitReconnectedSignal = false;
       try {
@@ -392,7 +414,6 @@ class ChatStreamConnection {
         }
       }
     }
-    _resetStaleInboundTimer();
   }
 
   /// Waits for [delayMs] or until [onConnectivityRestored] emits.
@@ -419,21 +440,47 @@ class ChatStreamConnection {
     return result;
   }
 
-  Future<void> _runLoop(ChatRepository repo) async {
-    while (_active) {
+  Future<void> _runLoop(ChatRepository repo, int generation) async {
+    while (_active && _isCurrentGeneration(generation)) {
       _setState(ChatStreamConnectionState.connecting);
-      _stableConnectionTimer?.cancel();
-      _stableConnectionTimer = null;
+      _cancelLiveWork();
       // Keep request stream open so the server stays in Receive() loop. Using
       // Stream.empty() would close the request immediately and cause server EOF.
       _requestController = StreamController<chatv1.ChatEvent>();
       try {
         final done = Completer<void>();
+        _attemptDoneCompleter = done;
+        var firstFrameReceived = false;
+        _connectAttemptTimer = Timer(_connectAttemptTimeout, () {
+          if (!_active ||
+              !_isCurrentGeneration(generation) ||
+              firstFrameReceived) {
+            return;
+          }
+          if (kDebugMode) {
+            debugPrint(
+              'ChatStream connect timed out after ${_connectAttemptTimeout.inSeconds}s',
+            );
+          }
+          _cancelLiveWork();
+          if (!done.isCompleted) {
+            done.complete();
+          }
+        });
         final responseStream = repo.openMessageStream(
           _requestController!.stream,
         );
         _subscription = responseStream.listen(
-          _handleEvent,
+          (event) {
+            if (!_active || !_isCurrentGeneration(generation)) {
+              return;
+            }
+            if (!firstFrameReceived) {
+              firstFrameReceived = true;
+              _markStreamEstablished();
+            }
+            _handleEvent(event);
+          },
           onError: (Object e, StackTrace st) {
             if (kDebugMode) {
               if (_isExpectedPeerStreamClose(e)) {
@@ -458,14 +505,16 @@ class ChatStreamConnection {
         _stableConnectionTimer = Timer(
           const Duration(milliseconds: _stableConnectionDelayMs),
           () {
-            if (_active && _subscription != null) {
+            if (_active &&
+                _isCurrentGeneration(generation) &&
+                _subscription != null &&
+                firstFrameReceived) {
               _setState(ChatStreamConnectionState.connected);
               _backoffMs = 1000;
             }
             _stableConnectionTimer = null;
           },
         );
-        _resetStaleInboundTimer();
         await done.future;
       } catch (e, st) {
         if (kDebugMode) {
@@ -476,20 +525,9 @@ class ChatStreamConnection {
           }
         }
       }
-      _staleInboundTimer?.cancel();
-      _staleInboundTimer = null;
-      _stableConnectionTimer?.cancel();
-      _stableConnectionTimer = null;
-      if (!_active) break;
-      _subscription = null;
-      try {
-        await _requestController?.close();
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('ChatStream request close error: $e');
-        }
-      }
-      _requestController = null;
+      _attemptDoneCompleter = null;
+      _cancelLiveWork();
+      if (!_active || !_isCurrentGeneration(generation)) break;
 
       _setState(ChatStreamConnectionState.reconnecting);
       final delayMs = _backoffDelayMs();
@@ -515,7 +553,9 @@ class ChatStreamConnection {
         _backoffMs = (_backoffMs * 2).clamp(0, _maxBackoffMs);
       }
     }
-    _setState(ChatStreamConnectionState.disconnected);
+    if (_isCurrentGeneration(generation)) {
+      _setState(ChatStreamConnectionState.disconnected);
+    }
   }
 
   void _handleEvent(chatv1.ChatEvent event) {
@@ -524,7 +564,7 @@ class ChatStreamConnection {
       if (event.hasPresence()) {
         final p = event.presence;
         if (p.userId.isNotEmpty) {
-          _markInboundActivity();
+          _markStreamEstablished();
           final presenceEvent = ChatStreamPresenceEvent(
             userId: p.userId,
             isOnline: p.isOnline,
@@ -539,7 +579,7 @@ class ChatStreamConnection {
       }
 
       if (event.hasPong()) {
-        _markInboundActivity();
+        _markStreamEstablished();
         if (kDebugMode) {
           final nowMs = DateTime.now().millisecondsSinceEpoch;
           final clientTimeMs = event.pong.clientTimeMs.toInt();
@@ -563,7 +603,7 @@ class ChatStreamConnection {
       if (event.hasWorkflowViewUpdated()) {
         final view = event.workflowViewUpdated.view;
         if (view.conversationId.isEmpty) return;
-        _markInboundActivity();
+        _markStreamEstablished();
         if (!_workflowViewController.isClosed) {
           _workflowViewController.add(ChatStreamWorkflowViewEvent(view: view));
         }
@@ -575,7 +615,7 @@ class ChatStreamConnection {
         if (delivered.conversationId.isEmpty || delivered.messageId.isEmpty) {
           return;
         }
-        _markInboundActivity();
+        _markStreamEstablished();
         if (!_receiptController.isClosed) {
           _receiptController.add(
             ChatStreamReceiptEvent(
@@ -595,7 +635,7 @@ class ChatStreamConnection {
         if (read.conversationId.isEmpty || read.messageId.isEmpty) {
           return;
         }
-        _markInboundActivity();
+        _markStreamEstablished();
         if (!_receiptController.isClosed) {
           _receiptController.add(
             ChatStreamReceiptEvent(
@@ -623,7 +663,7 @@ class ChatStreamConnection {
       final conversationId = message.conversationId;
       if (conversationId.isEmpty) return;
       final isFromMe = message.senderId == currentUserId;
-      _markInboundActivity();
+      _markStreamEstablished();
 
       if (!_eventController.isClosed) {
         _eventController.add(
@@ -661,16 +701,12 @@ class ChatStreamConnection {
   }
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     _active = false;
-    _staleInboundTimer?.cancel();
-    _staleInboundTimer = null;
-    _stableConnectionTimer?.cancel();
-    _stableConnectionTimer = null;
+    _loopGeneration++;
     _shouldEmitReconnectedSignal = false;
-    unawaited(_subscription?.cancel());
-    _subscription = null;
-    unawaited(_requestController?.close());
-    _requestController = null;
+    _cancelLiveWork();
     _connectionStateNotifier.value = ChatStreamConnectionState.disconnected;
     _eventController.close();
     _workflowViewController.close();

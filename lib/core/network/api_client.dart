@@ -20,7 +20,7 @@ void setGlobalLogoutCallback(Future<void> Function() callback) {
   _globalLogoutCallback = callback;
 }
 
-const Duration _http2PingInterval = Duration(seconds: 120);
+const Duration _http2PingInterval = Duration(seconds: 60);
 const Duration _http2PingTimeout = Duration(seconds: 20);
 const Duration _http2IdleConnectionTimeout = Duration(minutes: 15);
 

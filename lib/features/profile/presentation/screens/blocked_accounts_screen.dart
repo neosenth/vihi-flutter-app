@@ -3,6 +3,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -187,6 +188,13 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                           final currentUserId =
                               currentUserAsync.value?.id ?? '';
                           if (currentUserId.isNotEmpty) {
+                            final cache = ref.read(
+                              sqliteApiCacheServiceProvider,
+                            );
+                            await invalidateFollowersFollowingListCaches(
+                              cache: cache,
+                              currentViewerId: currentUserId,
+                            );
                             ref.invalidate(followersProvider(currentUserId));
                             ref.invalidate(followingProvider(currentUserId));
                           }

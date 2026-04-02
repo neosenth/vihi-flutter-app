@@ -187,6 +187,11 @@ class PresenceDemandController extends Notifier<Map<String, Set<String>>> {
   @override
   Map<String, Set<String>> build() => const {};
 
+  void replaceScopeIfMounted(String scopeId, Iterable<String> userIds) {
+    if (!ref.mounted) return;
+    replaceScope(scopeId, userIds);
+  }
+
   void replaceScope(String scopeId, Iterable<String> userIds) {
     final normalized = _normalizePresenceUserIds(userIds);
     if (normalized.isEmpty) {
@@ -200,6 +205,11 @@ class PresenceDemandController extends Notifier<Map<String, Set<String>>> {
       return;
     }
     state = {...state, scopeId: normalized};
+  }
+
+  void clearScopeIfMounted(String scopeId) {
+    if (!ref.mounted) return;
+    clearScope(scopeId);
   }
 
   void clearScope(String scopeId) {
@@ -239,10 +249,12 @@ class PresenceStaticDemandNotifier extends Notifier<Set<String>> {
     final normalized = args.userIds.toSet();
     final controller = ref.read(presenceDemandControllerProvider.notifier);
     Future<void>.microtask(
-      () => controller.replaceScope(args.scopeId, normalized),
+      () => controller.replaceScopeIfMounted(args.scopeId, normalized),
     );
     ref.onDispose(() {
-      Future<void>.microtask(() => controller.clearScope(args.scopeId));
+      Future<void>.microtask(
+        () => controller.clearScopeIfMounted(args.scopeId),
+      );
     });
     return normalized;
   }
@@ -284,7 +296,8 @@ class PresenceViewportDemandState {
   }
 }
 
-class PresenceViewportDemandNotifier extends Notifier<PresenceViewportDemandState> {
+class PresenceViewportDemandNotifier
+    extends Notifier<PresenceViewportDemandState> {
   PresenceViewportDemandNotifier(this.scopeId);
 
   final String scopeId;
@@ -295,7 +308,7 @@ class PresenceViewportDemandNotifier extends Notifier<PresenceViewportDemandStat
     final controller = ref.read(presenceDemandControllerProvider.notifier);
     ref.onDispose(() {
       _syncTimer?.cancel();
-      Future<void>.microtask(() => controller.clearScope(scopeId));
+      Future<void>.microtask(() => controller.clearScopeIfMounted(scopeId));
     });
     return const PresenceViewportDemandState();
   }
@@ -317,7 +330,9 @@ class PresenceViewportDemandNotifier extends Notifier<PresenceViewportDemandStat
   void setIndexVisible(int index, bool isVisible) {
     if (index < 0) return;
     final nextVisible = Set<int>.from(state.visibleIndices);
-    final changed = isVisible ? nextVisible.add(index) : nextVisible.remove(index);
+    final changed = isVisible
+        ? nextVisible.add(index)
+        : nextVisible.remove(index);
     if (!changed) return;
     state = state.copyWith(visibleIndices: nextVisible);
     _scheduleSync();
@@ -352,19 +367,19 @@ final presenceDemandControllerProvider =
       PresenceDemandController.new,
     );
 
-final presenceStaticDemandProvider =
-    NotifierProvider.autoDispose
-        .family<PresenceStaticDemandNotifier, Set<String>, PresenceStaticDemandArgs>(
-          PresenceStaticDemandNotifier.new,
-        );
+final presenceStaticDemandProvider = NotifierProvider.autoDispose
+    .family<
+      PresenceStaticDemandNotifier,
+      Set<String>,
+      PresenceStaticDemandArgs
+    >(PresenceStaticDemandNotifier.new);
 
-final presenceViewportDemandProvider =
-    NotifierProvider.autoDispose
-        .family<
-          PresenceViewportDemandNotifier,
-          PresenceViewportDemandState,
-          String
-        >(PresenceViewportDemandNotifier.new);
+final presenceViewportDemandProvider = NotifierProvider.autoDispose
+    .family<
+      PresenceViewportDemandNotifier,
+      PresenceViewportDemandState,
+      String
+    >(PresenceViewportDemandNotifier.new);
 
 final watchedPresenceUserIdsProvider = Provider<Set<String>>((ref) {
   final tokenMap = ref.watch(presenceDemandControllerProvider);
@@ -375,54 +390,48 @@ final watchedPresenceUserIdsProvider = Provider<Set<String>>((ref) {
   return union;
 });
 
-final _globalPresenceConnectionForUserProvider = Provider.autoDispose
-    .family<GlobalPresenceConnection?, String>((ref, userId) {
-      final normalizedUserId = userId.trim();
-      if (normalizedUserId.isEmpty) return null;
+final globalPresenceConnectionProvider = Provider<GlobalPresenceConnection?>((
+  ref,
+) {
+  final userId =
+      ref
+          .watch(authStateProvider)
+          .whenOrNull(
+            data: (AuthState authState) =>
+                authState.status == AuthStatus.authenticated
+                ? authState.user?.id
+                : null,
+          )
+          ?.trim() ??
+      '';
+  if (userId.isEmpty) return null;
 
-      final repo = ref.watch(presenceRepositoryProvider);
-      final recovery = ref.watch(networkRecoveryServiceProvider);
-      final store = ref.read(presenceStoreProvider.notifier);
+  final repo = ref.watch(presenceRepositoryProvider);
+  final recovery = ref.watch(networkRecoveryServiceProvider);
+  final store = ref.read(presenceStoreProvider.notifier);
 
-      final connection = GlobalPresenceConnection(
-        currentUserId: normalizedUserId,
-        onConnectivityRestored: recovery.onConnectivityRestored,
-        onReconnectStarted: store.downgradeOnlineToUnknown,
-        onSnapshotReceived: store.applySnapshot,
-        onDeltaReceived: (upserts, removedUserIds) {
-          store.applyDeltaUpserts(upserts);
-          store.removeUsers(removedUserIds);
-        },
-      );
+  final connection = GlobalPresenceConnection(
+    currentUserId: userId,
+    onConnectivityRestored: recovery.onConnectivityRestored,
+    onReconnectStarted: store.downgradeOnlineToUnknown,
+    onSnapshotReceived: store.applySnapshot,
+    onDeltaReceived: (upserts, removedUserIds) {
+      store.applyDeltaUpserts(upserts);
+      store.removeUsers(removedUserIds);
+    },
+  );
 
-      connection.start(repo);
+  connection.start(repo);
 
-      final initialWatchSet = ref.read(watchedPresenceUserIdsProvider);
-      store.retainOnly(initialWatchSet);
-      connection.replaceWatchSet(initialWatchSet);
+  final initialWatchSet = ref.read(watchedPresenceUserIdsProvider);
+  store.retainOnly(initialWatchSet);
+  connection.replaceWatchSet(initialWatchSet);
 
-      ref.listen<Set<String>>(watchedPresenceUserIdsProvider, (_, next) {
-        store.retainOnly(next);
-        connection.replaceWatchSet(next);
-      });
+  ref.listen<Set<String>>(watchedPresenceUserIdsProvider, (_, next) {
+    store.retainOnly(next);
+    connection.replaceWatchSet(next);
+  });
 
-      ref.onDispose(connection.dispose);
-      return connection;
-    });
-
-final globalPresenceConnectionProvider =
-    Provider.autoDispose<GlobalPresenceConnection?>((ref) {
-      final userId =
-          ref
-              .watch(authStateProvider)
-              .whenOrNull(
-                data: (AuthState authState) =>
-                    authState.status == AuthStatus.authenticated
-                    ? authState.user?.id
-                    : null,
-              )
-              ?.trim() ??
-          '';
-      if (userId.isEmpty) return null;
-      return ref.watch(_globalPresenceConnectionForUserProvider(userId));
-    });
+  ref.onDispose(connection.dispose);
+  return connection;
+});

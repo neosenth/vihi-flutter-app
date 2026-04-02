@@ -197,6 +197,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           namespace: ApiCachePolicies.currentUserProfile.namespace,
           userScope: currentUserId,
         );
+        await invalidateFollowersFollowingListCaches(
+          cache: cache,
+          currentViewerId: currentUserId,
+        );
 
         // Refresh followers/following lists and current user profile counts.
 

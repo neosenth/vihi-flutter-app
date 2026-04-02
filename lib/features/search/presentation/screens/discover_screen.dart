@@ -39,17 +39,34 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   static const String _presenceScopeId = 'discover';
   List<String> _pendingPresenceUserIds = const <String>[];
   bool _presenceSyncScheduled = false;
+  bool _presenceCallbacksEnabled = true;
+  PresenceViewportDemandNotifier? _presenceViewportDemandNotifier;
 
   static const _searchDebounceMs = 400;
   static const _autocompleteDebounceMs = 250;
 
   @override
   void dispose() {
+    _presenceCallbacksEnabled = false;
+    _presenceViewportDemandNotifier = null;
+    _pendingPresenceUserIds = const <String>[];
     _searchDebounce?.cancel();
     _autocompleteDebounce?.cancel();
     _searchController.dispose();
     _focusNode.dispose();
     super.dispose();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _presenceCallbacksEnabled = true;
+  }
+
+  @override
+  void deactivate() {
+    _presenceCallbacksEnabled = false;
+    super.deactivate();
   }
 
   void _onQueryChanged(String value) {
@@ -85,17 +102,29 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   void _schedulePresenceDemandSync(List<String> orderedUserIds) {
+    if (!_presenceCallbacksEnabled) return;
     if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
     _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
     if (_presenceSyncScheduled) return;
     _presenceSyncScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _presenceSyncScheduled = false;
-      if (!mounted) return;
-      ref
-          .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
-          .setOrderedUserIds(_pendingPresenceUserIds);
+      if (!mounted || !_presenceCallbacksEnabled) return;
+      _presenceViewportDemandNotifier?.setOrderedUserIds(
+        _pendingPresenceUserIds,
+      );
     });
+  }
+
+  void _capturePresenceViewportDemandNotifier() {
+    _presenceViewportDemandNotifier = ref.read(
+      presenceViewportDemandProvider(_presenceScopeId).notifier,
+    );
+  }
+
+  void _setPresenceIndexVisible(int index, bool isVisible) {
+    if (!_presenceCallbacksEnabled) return;
+    _presenceViewportDemandNotifier?.setIndexVisible(index, isVisible);
   }
 
   @override
@@ -246,6 +275,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     };
 
     ref.watch(presenceViewportDemandProvider(_presenceScopeId));
+    _capturePresenceViewportDemandNotifier();
     _schedulePresenceDemandSync(orderedUserIds);
 
     return ListView.builder(
@@ -259,15 +289,17 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             onVisibilityChanged: (info) {
               final presenceIndex = presenceIndexByUserId[user.id];
               if (presenceIndex == null) return;
-              ref
-                  .read(presenceViewportDemandProvider(_presenceScopeId).notifier)
-                  .setIndexVisible(presenceIndex, info.visibleFraction > 0.01);
+              _setPresenceIndexVisible(
+                presenceIndex,
+                info.visibleFraction > 0.01,
+              );
             },
             child: _UserTile(user: user),
           ),
           DiscoverResultVideo(:final video) => _VideoTile(
             video: video,
-            onTap: () => context.push(AppRoutes.viewProfileWithUser(video.userId)),
+            onTap: () =>
+                context.push(AppRoutes.viewProfileWithUser(video.userId)),
           ),
           DiscoverResultHashtag(:final hashtag) => _HashtagTile(
             hashtag: hashtag,

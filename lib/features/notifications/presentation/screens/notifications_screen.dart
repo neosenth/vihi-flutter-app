@@ -744,6 +744,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           namespace: ApiCachePolicies.currentUserProfile.namespace,
           userScope: currentUserId,
         );
+        await invalidateFollowersFollowingListCaches(
+          cache: cache,
+          currentViewerId: currentUserId,
+        );
         ref.invalidate(followingProvider(currentUserId));
       }
       ref.invalidate(currentUserProfileProvider);
