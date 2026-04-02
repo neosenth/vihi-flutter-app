@@ -93,9 +93,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundSecondary,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shadowColor: Colors.transparent,
@@ -190,9 +190,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             padding: EdgeInsets.only(top: index == 0 ? 0 : 12, bottom: 12),
             child: Text(
               entry.heading!,
-              style: AppTypography.h5.copyWith(
-                fontWeight: FontWeight.w700,
+              style: AppTypography.bodyMedium.copyWith(
+                fontWeight: FontWeight.w400,
                 color: AppColors.textPrimary,
+                height: 1.2,
               ),
             ),
           );
@@ -227,24 +228,24 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 .NOTIFICATION_KIND_GIG_QUOTA_REFUNDED) {
       return _buildQuoteCard(context, state, item);
     }
-    if (type ==
-        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
-      return _buildFollowerCard(context, state, item);
+    if (_usesUnifiedActivityCard(item)) {
+      return _buildActivityCard(context, state, item);
     }
     return _buildGenericCard(context, state, item);
   }
 
-  Widget _buildFollowerCard(
+  Widget _buildActivityCard(
     BuildContext context,
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final trailing = _buildActivityTrailing(context, state, item);
     return InkWell(
       borderRadius: BorderRadius.circular(15),
       onTap: () => _handleAlertTap(item),
       child: Container(
         constraints: const BoxConstraints(minHeight: 81),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(15),
@@ -271,9 +272,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text.rich(
-                    _messageSpan(context, state, item),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    _inlineMessageSpan(context, state, item),
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: _scaled(context, 15),
@@ -282,26 +281,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       height: 1.25,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _secondaryLine(item),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: _scaled(context, 12),
-                      fontFamily: 'Nunito Sans',
-                      letterSpacing: 0.2,
-                      height: 1.2,
-                    ),
-                  ),
                 ],
               ),
             ),
-            const SizedBox(width: 16),
-            if (_shouldShowFollowAction(state, item))
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: _buildFollowerActionWidgets(context, state, item),
-              ),
+            if (trailing != null) ...[const SizedBox(width: 16), trailing],
           ],
         ),
       ),
@@ -1580,6 +1563,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return '';
   }
 
+  bool _usesUnifiedActivityCard(notification.NotificationThread item) {
+    switch (item.kind) {
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
+      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
+      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
+      case notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   notification.NotificationPresentation _presentationFor(
     notification.NotificationThread item,
   ) {
@@ -1601,6 +1600,41 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return [item.actor];
     }
     return const <notification.NotificationActor>[];
+  }
+
+  List<String> _messageActorNames(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final names = <String>[];
+    final seen = <String>{};
+
+    void addName(String value) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) return;
+      if (seen.add(trimmed)) {
+        names.add(trimmed);
+      }
+    }
+
+    final actors = _presentationActors(item);
+    for (var index = 0; index < actors.length; index++) {
+      final actor = actors[index];
+      final resolved = index == 0
+          ? _firstNonEmptyValue(
+              actor.displayName,
+              _actorName(state, item),
+              actor.username,
+            )
+          : _actorDisplayName(actor);
+      addName(resolved);
+    }
+
+    if (names.isEmpty) {
+      addName(_actorName(state, item));
+    }
+
+    return names;
   }
 
   String _headlineFor(notification.NotificationThread item) {
@@ -1655,27 +1689,27 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     notification.NotificationThread item,
   ) {
     final presentation = _presentationFor(item);
-    final actors = _presentationActors(item);
+    final actorNames = _messageActorNames(state, item);
     final messageKey = presentation.messageKey.trim();
     final additionalActors = presentation.additionalActorCount;
 
-    if (actors.isNotEmpty) {
+    if (actorNames.isNotEmpty) {
       switch (messageKey) {
         case 'social_like':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: ' liked your video',
           );
         case 'follow_received':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: ' started following you',
           );
         case 'social_comment':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
                 ? ' commented on your video'
@@ -1683,7 +1717,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           );
         case 'social_mention':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
                 ? ' mentioned you in comments'
@@ -1691,7 +1725,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           );
         case 'social_reply':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
                 ? ' replied to your comment'
@@ -1699,7 +1733,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           );
         case 'quote_received':
           return _actorSummarySpan(
-            actors,
+            actorNames,
             additionalActors: additionalActors,
             tail: ' has made a quote.',
           );
@@ -1724,15 +1758,49 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return TextSpan(text: fallback);
   }
 
+  TextSpan _inlineMessageSpan(
+    BuildContext context,
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final children = <InlineSpan>[_messageSpan(context, state, item)];
+    final snippet = _snippetFor(item);
+    if (snippet.isNotEmpty) {
+      children.add(const TextSpan(text: ' '));
+      children.add(
+        TextSpan(
+          text: '“$snippet”',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: _scaled(context, 15),
+            fontFamily: 'Nunito Sans',
+            letterSpacing: 0.15,
+            height: 1.25,
+          ),
+        ),
+      );
+    }
+    children.add(const TextSpan(text: ' '));
+    children.add(
+      TextSpan(
+        text: _timeAgo(_activityTimestamp(item)),
+        style: TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: _scaled(context, 14),
+          fontFamily: 'Nunito Sans',
+          letterSpacing: 0.15,
+          height: 1.25,
+        ),
+      ),
+    );
+    return TextSpan(children: children);
+  }
+
   TextSpan _actorSummarySpan(
-    List<notification.NotificationActor> actors, {
+    List<String> names, {
     required int additionalActors,
     required String tail,
   }) {
-    final names = actors
-        .map(_actorDisplayName)
-        .where((name) => name.isNotEmpty)
-        .toList(growable: false);
     if (names.isEmpty) {
       return TextSpan(text: tail.trimLeft());
     }
@@ -1782,6 +1850,46 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return actor.username.trim();
   }
 
+  Widget? _buildActivityTrailing(
+    BuildContext context,
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    if (_shouldShowFollowAction(state, item)) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: _buildFollowerActionWidgets(context, state, item),
+      );
+    }
+    if (_shouldShowActivityThumbnail(state, item)) {
+      return _thumbnail(state, item);
+    }
+    return null;
+  }
+
+  bool _shouldShowActivityThumbnail(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    if (item.kind ==
+        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
+      return false;
+    }
+    final quoteView = _quoteViewFor(state, item);
+    final contentView = _contentViewFor(state, item, quoteView: quoteView);
+    if ((quoteView?.mediaUrl.trim().isNotEmpty ?? false) ||
+        (contentView?.thumbnailUrl.trim().isNotEmpty ?? false)) {
+      return true;
+    }
+    if (_metadataValue(item, 'thumbnail_url').isNotEmpty ||
+        _metadataValue(item, 'video_thumbnail').isNotEmpty ||
+        _metadataValue(item, 'thumbnail').isNotEmpty) {
+      return true;
+    }
+    return _contentIdFor(item, quoteView: quoteView).isNotEmpty ||
+        item.gigId.trim().isNotEmpty;
+  }
+
   Future<void> _openAvatarTarget(notification.NotificationThread item) async {
     if (_isGroupedFollow(item)) {
       context.push(
@@ -1807,6 +1915,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   String _secondaryLine(notification.NotificationThread item) {
     return _timeAgo(_activityTimestamp(item));
+  }
+
+  String _firstNonEmptyValue(String first, String second, [String third = '']) {
+    final values = [first, second, third];
+    for (final value in values) {
+      final trimmed = value.trim();
+      if (trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+    return '';
   }
 
   List<_NotificationListEntry> _buildListEntries(
@@ -1949,25 +2068,35 @@ class _FilterChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const selectedColor = Color(0xFFF16D34);
-    const unselectedBorder = Color(0xFFAAAAAA);
-    const unselectedText = Color(0xFF6C757D);
-    final borderColor = isSelected ? selectedColor : unselectedBorder;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: 1),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? selectedColor : unselectedText,
+    final backgroundColor = isSelected ? AppColors.primary : AppColors.surface;
+    final borderColor = isSelected
+        ? AppColors.primary
+        : AppColors.textTertiary.withValues(alpha: 0.9);
+    final textColor = isSelected
+        ? AppColors.textOnPrimary
+        : AppColors.textSecondary;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+            border: Border.all(color: borderColor, width: 1),
+          ),
+          child: Text(
+            label,
+            style: AppTypography.bodySmall.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+              letterSpacing: 0,
+            ),
           ),
         ),
       ),

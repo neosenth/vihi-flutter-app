@@ -18,6 +18,17 @@ import 'package:vihi_api/user/v1/user.pb.dart';
 
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 
+String _plainTextOfRichText(WidgetTester tester, String contains) {
+  final richTexts = tester.widgetList<RichText>(find.byType(RichText));
+  for (final richText in richTexts) {
+    final plain = richText.text.toPlainText();
+    if (plain.contains(contains)) {
+      return plain;
+    }
+  }
+  return '';
+}
+
 class _StaticNotificationsNotifier extends NotificationsNotifier {
   _StaticNotificationsNotifier(this.initialState);
 
@@ -655,6 +666,90 @@ void main() {
     expect(find.text('New like'), findsNothing);
   });
 
+  testWidgets('single like keeps actor name and inline time in one sentence', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'like-single-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: '',
+          actorName: '',
+          targetId: 'video-1',
+          targetType: notification
+              .NotificationTargetType
+              .NOTIFICATION_TARGET_TYPE_VIDEO,
+          videoId: 'video-1',
+          metadata: const {
+            'actor_display_name': 'Anuj Upadhyay',
+            'thumbnail_url':
+                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
+          },
+          presentation: _presentation(messageKey: 'social_like'),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    final plain = _plainTextOfRichText(tester, 'liked your video');
+    expect(plain, contains('Anuj Upadhyay liked your video'));
+    expect(plain, contains('ago'));
+  });
+
+  testWidgets('single comment shows actor name, snippet, and inline time', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'comment-single-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-9',
+          actorName: 'Anuj Upadhyay',
+          targetId: 'video-1',
+          targetType: notification
+              .NotificationTargetType
+              .NOTIFICATION_TARGET_TYPE_VIDEO,
+          videoId: 'video-1',
+          metadata: const {
+            'thumbnail_url':
+                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
+          },
+          presentation: _presentation(
+            messageKey: 'social_comment',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-9',
+                username: 'anuj.upadhyay',
+                displayName: '',
+              ),
+            ],
+            snippet: 'nice fan',
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    final plain = _plainTextOfRichText(tester, 'commented:');
+    expect(plain, contains('Anuj Upadhyay commented:'));
+    expect(plain, contains('“nice fan”'));
+    expect(plain, contains('ago'));
+  });
+
   testWidgets('grouped follow card hides single-user follow action', (
     tester,
   ) async {
@@ -847,7 +942,7 @@ void main() {
     expect(find.text('View profile'), findsNothing);
     expect(find.text('Dismiss'), findsNothing);
 
-    await tester.tap(find.text('New comment'));
+    await tester.tap(find.textContaining('Great work on this video'));
     await tester.pumpAndSettle();
 
     expect(find.text('video:video-123'), findsOneWidget);
