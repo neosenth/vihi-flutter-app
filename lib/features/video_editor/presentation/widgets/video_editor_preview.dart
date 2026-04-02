@@ -440,14 +440,21 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
         stylePresetId: layer.stylePresetId,
       );
 
+      const padding = EdgeInsets.symmetric(horizontal: 8, vertical: 1);
+
       Widget textWidget = FittedBox(
         fit: BoxFit.contain,
         alignment: Alignment.center,
         child: Container(
-          color: layer.backgroundColor != 0 ? Color(layer.backgroundColor) : null,
+          decoration: BoxDecoration(
+            color: layer.backgroundColor != 0
+                ? Color(layer.backgroundColor)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(24),
+          ),
           padding: layer.backgroundColor != 0
               ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
-              : null,
+              : padding,
           child: Text(layer.text, style: style, textAlign: TextAlign.center),
         ),
       );

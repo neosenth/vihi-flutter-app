@@ -1742,7 +1742,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                                   ),
                                           onReplaceVideo: _onReplaceVideo,
                                           onAddAudio: () =>
-                                              _onToolTap(VideoEditorTool.audio),
+                                              _onToolTap(VideoEditorTool.voice),
                                           onAddText: () =>
                                               _onToolTap(VideoEditorTool.text),
                                           onAddClip: _onAddClip,

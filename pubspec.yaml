@@ -79,6 +79,7 @@ dependencies:
   photo_manager: ^3.8.3
   path: ^1.9.1
   video_player: ^2.10.1
+  lottie: ^3.1.2
 
 dependency_overrides:
   path_provider: ^2.1.5
@@ -119,6 +120,7 @@ flutter:
     - assets/images/auth/
     - assets/icons/
     - assets/stickers/
+    - assets/animations/
     - assets/stickers/stickers.json
     - .env
     - shorebird.yaml

@@ -613,6 +613,9 @@ class AppLocalizationsMl extends AppLocalizations {
       'Vihi സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിച്ചതിന് നന്ദി. ഞങ്ങളുടെ ടീം ഈ റിപ്പോർട്ട് സമീകരിച്ച് ആവശ്യമെങ്കിൽ ഉചിതമായ നടപടി എടുക്കും.';
 
   @override
+  String get reportThanksButton => 'Home';
+
+  @override
   String get reportAndBlock => 'റിപ്പോർട്ട് ചെയ്യുക, ബ്ലോക്ക് ചെയ്യുക';
 
   @override

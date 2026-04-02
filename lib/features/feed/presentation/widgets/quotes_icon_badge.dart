@@ -33,7 +33,7 @@ class QuotesIconBadge extends ConsumerWidget {
           Align(
             alignment: Alignment.center,
             child: Icon(
-              Iconsax.judge_copy,
+              Iconsax.briefcase_copy,
               color: Colors.white,
               size: 28,
               shadows: [

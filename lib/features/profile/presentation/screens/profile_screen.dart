@@ -31,6 +31,7 @@ import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/report_user_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
+import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 
 String _formatCount(int n) {
   if (n >= 1000000) {
@@ -981,7 +982,8 @@ class _ViewerProfileContent extends StatelessWidget {
                             details: otherText,
                           );
                           if (!context.mounted) return false;
-                          if (!result.isSuccess) {
+                          final isAlreadyReported = result.error?.contains('already reported') ?? false;
+                          if (!result.isSuccess && !isAlreadyReported) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -990,6 +992,9 @@ class _ViewerProfileContent extends StatelessWidget {
                               ),
                             );
                             return false;
+                          }
+                          if (context.mounted) {
+                            ReportSubmittedBottomSheet.show(context);
                           }
                           return true;
                         },

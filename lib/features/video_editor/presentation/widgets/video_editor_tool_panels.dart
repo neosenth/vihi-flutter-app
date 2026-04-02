@@ -200,45 +200,58 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                         padding: const EdgeInsets.symmetric(horizontal: 48),
                         child: IntrinsicWidth(
                           stepWidth: 1.0,
-                          child: TextField(
-                            controller: _textController,
-                            autofocus: true,
-                            maxLines: null,
-                            textAlign: _textAlign == 0
-                                ? TextAlign.left
-                                : (_textAlign == 2
-                                      ? TextAlign.right
-                                      : TextAlign.center),
-                            style: getOverlayTextStyle(
-                              _fontFamily,
-                              _fontSize,
-                              Color(_textColor),
-                              stylePresetId: _stylePresetId,
-                              fontWeight: _isBold
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              fontStyle: _isItalic
-                                  ? FontStyle.italic
-                                  : FontStyle.normal,
-                            ).copyWith(backgroundColor: Colors.transparent),
-                            decoration: InputDecoration(
-                              hintText: 'Type something...',
-                              hintStyle: const TextStyle(color: Colors.white54),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              errorBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                              counterText: '',
-                              filled: _backgroundColor != 0,
-                              fillColor: Color(_backgroundColor),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: _backgroundColor != 0
+                                  ? Color(_backgroundColor)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(24),
                             ),
-                            cursorColor: const Color(0xFFD4814A),
-                            maxLength: maxOverlayTextLength,
+                            padding: _backgroundColor != 0
+                                ? const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  )
+                                : const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 1,
+                                  ),
+                            child: TextField(
+                              controller: _textController,
+                              autofocus: true,
+                              maxLines: null,
+                              textAlign: _textAlign == 0
+                                  ? TextAlign.left
+                                  : (_textAlign == 2
+                                        ? TextAlign.right
+                                        : TextAlign.center),
+                              style: getOverlayTextStyle(
+                                _fontFamily,
+                                _fontSize,
+                                Color(_textColor),
+                                stylePresetId: _stylePresetId,
+                                fontWeight: _isBold
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                fontStyle: _isItalic
+                                    ? FontStyle.italic
+                                    : FontStyle.normal,
+                              ).copyWith(backgroundColor: Colors.transparent),
+                              decoration: InputDecoration(
+                                hintText: 'Type something...',
+                                hintStyle: const TextStyle(color: Colors.white54),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                errorBorder: InputBorder.none,
+                                disabledBorder: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                counterText: '',
+                              ),
+                              cursorColor: const Color(0xFFD4814A),
+                              maxLength: maxOverlayTextLength,
+                            ),
                           ),
                         ),
                       ),
@@ -480,6 +493,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
       stylePresetId: _stylePresetId,
       fontWeight: _isBold ? FontWeight.bold : FontWeight.normal,
       fontStyle: _isItalic ? FontStyle.italic : FontStyle.normal,
+      hasBackground: _backgroundColor != 0,
     );
 
     final rect = Rect.fromLTWH(

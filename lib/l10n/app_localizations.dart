@@ -661,7 +661,7 @@ abstract class AppLocalizations {
   /// No description provided for @addAudio.
   ///
   /// In en, this message translates to:
-  /// **'Add Audio'**
+  /// **'Add Voiceover'**
   String get addAudio;
 
   /// No description provided for @royaltyFreeMusic.
@@ -1225,14 +1225,20 @@ abstract class AppLocalizations {
   /// No description provided for @reportThanksTitle.
   ///
   /// In en, this message translates to:
-  /// **'Thanks for your feedback'**
+  /// **'Report Submitted!'**
   String get reportThanksTitle;
 
   /// No description provided for @reportThanksMessage.
   ///
   /// In en, this message translates to:
-  /// **'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.'**
+  /// **'Thanks for letting us know. Our team will review this shortly. Your report is confidential.'**
   String get reportThanksMessage;
+
+  /// No description provided for @reportThanksButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get reportThanksButton;
 
   /// No description provided for @reportAndBlock.
   ///

@@ -71,7 +71,7 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
         ),
         child: VihiButton(
           text: context.l10n.continueButton,
-          onPressed: () => context.push(AppRoutes.phone),
+          onPressed: () => context.push(AppRoutes.onboardingIntro),
         ),
       ),
       child: Column(

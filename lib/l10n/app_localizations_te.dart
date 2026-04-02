@@ -606,6 +606,9 @@ class AppLocalizationsTe extends AppLocalizations {
       'Vihiను సురక్షితంగా ఉంచడంలో సహాయం చేసినందుకు ధన్యవాదాలు. మా టీమ్ ఈ నివేదికను సమీక్షించి, అవసరమైతే తగిన చర్య తీసుకుంటుంది.';
 
   @override
+  String get reportThanksButton => 'Home';
+
+  @override
   String get reportAndBlock => 'రిపోర్ట్ చేసి బ్లాక్ చేయండి';
 
   @override

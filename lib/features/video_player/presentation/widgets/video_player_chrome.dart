@@ -148,7 +148,7 @@ class VideoPlayerChrome extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 6,
+                  vertical: 4.5,
                 ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEF3C3C),
@@ -227,12 +227,12 @@ class VideoPlayerChrome extends ConsumerWidget {
                         ref,
                         video.gigSummary!.gigId,
                         contentId: video.contentId,
+                        recipientName: video.username,
                       )
                     : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: (hasQuote || canQuote)
-                      ? Theme.of(context)
-                            .primaryColor // Replaced AppColors.primary
+                      ? Theme.of(context).primaryColor
                       : Colors.white.withValues(alpha: 0.24),
                   disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
                   foregroundColor: Colors.white,
@@ -250,19 +250,24 @@ class VideoPlayerChrome extends ConsumerWidget {
                     ), // Pill shape from spec
                   ),
                 ),
-                child: Text(
-                  !hasGigTarget
-                      ? context.l10n.gigQuoteUnavailable
-                      : hasQuote
-                      ? context.l10n.gigViewQuote
-                      : canQuote
-                      ? context.l10n.gigQuoteAction
-                      : context.l10n.gigQuoteUnavailable,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.8,
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      !hasGigTarget
+                          ? context.l10n.gigQuoteUnavailable
+                          : hasQuote
+                          ? 'QUOTE SENT !'
+                          : canQuote
+                          ? context.l10n.gigQuoteAction
+                          : context.l10n.gigQuoteUnavailable,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

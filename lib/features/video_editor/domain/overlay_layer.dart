@@ -50,6 +50,7 @@ class TextLayer extends OverlayLayer {
 
   /// Optional style preset id (e.g. 'none', 'hardShadow', 'neon', 'shimmer').
   final String? stylePresetId;
+
   @override
   final Duration? startTime;
   @override
@@ -111,6 +112,8 @@ class TextLayer extends OverlayLayer {
     bool? italic,
     String? stylePresetId,
     int? backgroundColor,
+    Duration? startTime,
+    Duration? endTime,
   }) {
     return TextLayer(
       id: id,
@@ -126,8 +129,8 @@ class TextLayer extends OverlayLayer {
       italic: italic ?? this.italic,
       stylePresetId: stylePresetId ?? this.stylePresetId,
       backgroundColor: backgroundColor ?? this.backgroundColor,
-      startTime: startTime,
-      endTime: endTime,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
     );
   }
 }

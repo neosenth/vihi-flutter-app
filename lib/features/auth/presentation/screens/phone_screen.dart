@@ -83,8 +83,8 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
       subtitle: context.l10n.phoneScreenSubtitle,
       resizeToAvoidBottomInset: false,
       illustrationAsset: isKeyboardVisible ? null : _phoneIllustrationAsset,
-      illustrationHeightCompact: 80,
-      illustrationHeightRegular: 152,
+      illustrationHeightCompact: 130,
+      illustrationHeightRegular: 260,
       child: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
         child: Padding(

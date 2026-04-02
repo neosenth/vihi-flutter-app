@@ -290,7 +290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectBackendToLoadVideos => 'Connect to backend to load videos';
 
   @override
-  String get addAudio => 'Add Audio';
+  String get addAudio => 'Add Voiceover';
 
   @override
   String get royaltyFreeMusic => 'Royalty Free Music';
@@ -591,11 +591,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportOtherPlaceholder => 'Write your reason of report here.';
 
   @override
-  String get reportThanksTitle => 'Thanks for your feedback';
+  String get reportThanksTitle => 'Report Submitted!';
 
   @override
   String get reportThanksMessage =>
-      'Thanks for helping keep Vihi safe. Our team will review this report and take appropriate action if needed.';
+      'Thanks for letting us know. Our team will review this shortly. Your report is confidential.';
+
+  @override
+  String get reportThanksButton => 'Home';
 
   @override
   String get reportAndBlock => 'Report and Block';

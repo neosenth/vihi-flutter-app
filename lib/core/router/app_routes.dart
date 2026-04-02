@@ -10,6 +10,7 @@ class AppRoutes {
   static const String otp = '/otp';
 
   // Onboarding
+  static const String onboardingIntro = '/onboarding-intro';
   static const String onboardingName = '/onboarding';
 
   // Main tabs (shell)
@@ -42,6 +43,8 @@ class AppRoutes {
   static const String location = '/location';
   static const String contactSupport = '/contactSupport';
   static const String reportProblem = '/reportProblem';
+  static const String reportSubmitted = '/reportSubmitted';
+  static const String quoteSent = '/quoteSent';
   static const String termsAndPrivacy = '/termsAndPrivacy';
   static const String ratingsReviews = '/ratingsReviews';
   static const String customerReviews = '/customerReviews';

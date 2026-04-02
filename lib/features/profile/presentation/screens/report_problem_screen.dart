@@ -10,6 +10,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -157,7 +158,8 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
           : (result.error ?? 'Failed to submit report');
     });
 
-    if (!result.isSuccess) {
+    final isAlreadyReported = result.error?.contains('already reported') ?? false;
+    if (!result.isSuccess && !isAlreadyReported) {
       AppSnackbar.show(
         context,
         message: _errorMessage ?? 'Failed to submit report',
@@ -165,11 +167,8 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
       return;
     }
 
-    AppSnackbar.show(context, message: 'Report submitted successfully');
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go(AppRoutes.settings);
+    if (context.mounted) {
+      ReportSubmittedBottomSheet.show(context);
     }
   }
 

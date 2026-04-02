@@ -611,6 +611,9 @@ class AppLocalizationsTa extends AppLocalizations {
       'Vihi பாதுகாப்பாக வைத்திருக்க உதவியதற்கு நன்றி. எங்கள் குழு இந்த புகாரை மதிப்பாய்வு செய்து தேவைப்பட்டால் பொருத்தமான நடவடிக்கை எடுக்கும்.';
 
   @override
+  String get reportThanksButton => 'Home';
+
+  @override
   String get reportAndBlock => 'புகாரளி மற்றும் முடக்கு';
 
   @override

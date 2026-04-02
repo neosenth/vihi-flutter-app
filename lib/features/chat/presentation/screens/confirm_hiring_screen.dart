@@ -1,8 +1,8 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -24,25 +24,19 @@ class ConfirmHiringScreen extends StatefulWidget {
 class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(seconds: 2),
+      duration: const Duration(seconds: 1),
       vsync: this,
-    );
-
-    _scaleAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.5, curve: Curves.elasticOut),
     );
 
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.5, 1.0, curve: Curves.easeIn),
+      curve: const Interval(0.0, 1.0, curve: Curves.easeIn),
     );
 
     _controller.forward();
@@ -65,76 +59,31 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-              // Animation Part
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Confetti circles (Mocked with dots)
-                      ...List.generate(12, (index) {
-                        final angle = (index * 30) * math.pi / 180;
-                        final radius = 60.0 + (20 * _controller.value);
-                        return Transform.translate(
-                          offset: Offset(
-                            math.cos(angle) * radius,
-                            math.sin(angle) * radius,
-                          ),
-                          child: Opacity(
-                            opacity: (1 - _controller.value).clamp(0.0, 1.0),
-                            child: Container(
-                              width: index % 2 == 0 ? 8 : 12,
-                              height: index % 2 == 0 ? 8 : 12,
-                              decoration: BoxDecoration(
-                                color: [
-                                  Colors.blue,
-                                  Colors.orange,
-                                  Colors.red,
-                                  Colors.green,
-                                ][index % 4],
-                                shape: index % 3 == 0
-                                    ? BoxShape.circle
-                                    : BoxShape.rectangle,
-                                borderRadius: index % 3 != 0
-                                    ? BorderRadius.circular(2)
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      ScaleTransition(
-                        scale: _scaleAnimation,
-                        child: Container(
-                          width: 140,
-                          height: 140,
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF81C784,
-                            ).withValues(alpha: 0.3),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Container(
-                              width: 110,
-                              height: 110,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF81C784),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Iconsax.tick_circle_copy,
-                                color: Colors.white,
-                                size: 70,
-                              ),
-                            ),
-                          ),
-                        ),
+              // Animation Part (Lottie Handshake)
+              Center(
+                child: SizedBox(
+                  width: 240,
+                  height: 240,
+                  child: Lottie.asset(
+                    'assets/animations/handshake.json',
+                    fit: BoxFit.contain,
+                    repeat: true,
+                    animate: true,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 140,
+                      height: 140,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
                       ),
-                    ],
-                  );
-                },
+                      child: const Icon(
+                        Iconsax.tick_circle_copy,
+                        color: AppColors.primary,
+                        size: 70,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 48),
               FadeTransition(
@@ -143,23 +92,24 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                   children: [
                     Text(
                       widget.isGigSeeker
-                          ? context.l10n.youAreHired
+                          ? 'Hired!'
                           : context.l10n.hiredExclamation,
                       style: const TextStyle(
                         fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF212529),
+                        letterSpacing: -0.5,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       widget.isGigSeeker
-                          ? context.l10n.youHaveBeenHiredBy(widget.engineerName)
+                          ? 'You are hired by ${widget.engineerName}!\nYou can now begin work as scheduled.'
                           : context.l10n.hiringOfConfirmed(widget.engineerName),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 16,
-                        color: AppColors.textSecondary,
+                        color: Color(0xFF495057),
                         height: 1.5,
                       ),
                     ),
@@ -194,11 +144,12 @@ class _ConfirmHiringScreenState extends State<ConfirmHiringScreen>
                       ),
                       elevation: 0,
                     ),
-                    child: Text(
-                      context.l10n.continueToChat,
+                    child: const Text(
+                      'Chat',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
                   ),

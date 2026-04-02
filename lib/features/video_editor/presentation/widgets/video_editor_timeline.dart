@@ -528,7 +528,7 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
                                         const SizedBox(height: 2),
                                         _AddTrackButton(
                                           icon: Icons.add,
-                                          label: 'Add audio',
+                                          label: 'Add voiceover',
                                           onTap: widget.onAddAudio!,
                                           fullWidth: true,
                                         ),

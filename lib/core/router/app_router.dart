@@ -24,6 +24,7 @@ import '../../features/auth/presentation/screens/language_screen.dart';
 import '../../features/auth/presentation/screens/otp_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_intro_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/chat_shared_video_feed_screen.dart';
@@ -375,6 +376,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthRoute =
           currentPath == AppRoutes.splash ||
           currentPath == AppRoutes.language ||
+          currentPath == AppRoutes.onboardingIntro ||
           currentPath == AppRoutes.phone ||
           currentPath == AppRoutes.otp;
 
@@ -438,6 +440,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const LanguageScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingIntro,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const OnboardingIntroScreen(),
         ),
       ),
       GoRoute(

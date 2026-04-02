@@ -17,6 +17,7 @@ import '../../feed/data/repositories/feed_repository.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../profile/data/repositories/profile_repository.dart';
 import '../../profile/presentation/providers/user_bookmark_videos_list_provider.dart';
+import '../../interaction/presentation/screens/report_submitted_screen.dart';
 
 /// Shared callbacks for like, save, share, and comments used by feed and profile.
 /// Call repository and update [ContentInteractionOverridesNotifier] so UI updates without refetch.
@@ -387,18 +388,17 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      // Background request
-      unawaited(
-        _repo.reportContent(contentId, reason: reason, details: details).then((
-          result,
-        ) {
-          if (!result.isSuccess && kDebugMode) {
-            debugPrint(
-              '[Report] Failed to report content $contentId: ${result.error}',
-            );
-          }
-        }),
-      );
+      final result = await _repo.reportContent(contentId, reason: reason, details: details);
+      final isAlreadyReported = result.error?.contains('already reported') ?? false;
+      if (result.isSuccess || isAlreadyReported) {
+        if (context.mounted) {
+          ReportSubmittedBottomSheet.show(context);
+        }
+      } else if (kDebugMode) {
+        debugPrint(
+          '[Report] Failed to report content $contentId: ${result.error}',
+        );
+      }
     } else {
       // 3. Offline: Queue it
       await _queueService.queueAction(
@@ -434,17 +434,17 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      unawaited(
-        _repo.reportComment(commentId, reason: reason, details: details).then((
-          result,
-        ) {
-          if (!result.isSuccess && kDebugMode) {
-            debugPrint(
-              '[ReportComment] Failed to report comment $commentId: ${result.error}',
-            );
-          }
-        }),
-      );
+      final result = await _repo.reportComment(commentId, reason: reason, details: details);
+      final isAlreadyReported = result.error?.contains('already reported') ?? false;
+      if (result.isSuccess || isAlreadyReported) {
+        if (context.mounted) {
+          ReportSubmittedBottomSheet.show(context);
+        }
+      } else if (kDebugMode) {
+        debugPrint(
+          '[ReportComment] Failed to report comment $commentId: ${result.error}',
+        );
+      }
     } else {
       await _queueService.queueAction(
         subjectId: 'comment_$commentId',

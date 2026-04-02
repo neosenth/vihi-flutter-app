@@ -601,6 +601,9 @@ class AppLocalizationsGu extends AppLocalizations {
       'Vihi ને સુરક્ષિત રાખવામાં મદદ કરવા બદલ આભાર. અમારી ટીમ આ રિપોર્ટની સમીક્ષા કરશે અને જરૂરી હોય તો યોગ્ય કાર્યવાહી કરશે.';
 
   @override
+  String get reportThanksButton => 'Home';
+
+  @override
   String get reportAndBlock => 'રિપોર્ટ કરો અને બ્લૉક કરો';
 
   @override

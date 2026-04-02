@@ -602,6 +602,9 @@ class AppLocalizationsBn extends AppLocalizations {
       'Vihi কে নিরাপদ রাখতে সাহায্য করার জন্য ধন্যবাদ। আমাদের দল এই রিপোর্ট পরীক্ষা করবে এবং প্রয়োজনে উপযুক্ত ব্যবস্থা নেবে।';
 
   @override
+  String get reportThanksButton => 'Home';
+
+  @override
   String get reportAndBlock => 'রিপোর্ট ও ব্লক করুন';
 
   @override

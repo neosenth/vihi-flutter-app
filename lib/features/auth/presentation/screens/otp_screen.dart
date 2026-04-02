@@ -162,6 +162,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       title: context.l10n.otpTitle,
       subtitle: context.l10n.otpSubtitle,
       illustrationAsset: _otpIllustrationAsset,
+      illustrationHeightCompact: 167,
+      illustrationHeightRegular: 334,
       bottomAction: VihiButton(
         text: context.l10n.continueButton,
         isLoading: phoneAuthState.isLoading,

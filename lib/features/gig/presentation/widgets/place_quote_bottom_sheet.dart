@@ -4,16 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
+
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
 
+
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../providers/gig_providers.dart';
+import '../screens/quote_sent_screen.dart';
 
 /// Shows a bottom sheet with gig information and a form to place a quote.
 /// Displays quota (quotes left today) and disables submit when quota is 0 or user is the poster.
@@ -22,6 +25,7 @@ void showPlaceQuoteBottomSheet(
   WidgetRef ref,
   String gigId, {
   String? contentId,
+  String? recipientName,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -31,17 +35,26 @@ void showPlaceQuoteBottomSheet(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: SafeArea(
         top: false,
-        child: _PlaceQuoteSheetContent(gigId: gigId, contentId: contentId),
+        child: _PlaceQuoteSheetContent(
+          gigId: gigId,
+          contentId: contentId,
+          recipientName: recipientName,
+        ),
       ),
     ),
   );
 }
 
 class _PlaceQuoteSheetContent extends ConsumerStatefulWidget {
-  const _PlaceQuoteSheetContent({required this.gigId, this.contentId});
+  const _PlaceQuoteSheetContent({
+    required this.gigId,
+    this.contentId,
+    this.recipientName,
+  });
 
   final String gigId;
   final String? contentId;
+  final String? recipientName;
 
   @override
   ConsumerState<_PlaceQuoteSheetContent> createState() =>
@@ -223,8 +236,17 @@ class _PlaceQuoteSheetContentState
       return;
     }
 
-    setState(() => _isSubmitting = true);
     HapticFeedback.lightImpact();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      useRootNavigator: true,
+      builder: (ctx) => _ConfirmQuoteDialog(amount: amount),
+    );
+
+    if (confirmed != true) return;
+
+    setState(() => _isSubmitting = true);
 
     final connectivity = await Connectivity().checkConnectivity();
     final isOnline = connectivity.any((r) => r != ConnectivityResult.none);
@@ -285,13 +307,16 @@ class _PlaceQuoteSheetContentState
               currentCount: currentQuoteCount,
             );
       }
-      await _showResultDialog(
-        convergence.converged
-            ? context.l10n.quotePlacedSuccess
-            : '${context.l10n.quotePlacedSuccess}. It may take a moment to appear.',
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop();
+      if (context.mounted) {
+        QuoteSentBottomSheet.show(
+          context,
+          QuoteSentArguments(
+            amount: amount,
+            recipientName: widget.recipientName ?? 'the user',
+            contentId: widget.contentId,
+          ),
+        );
+      }
       return;
     }
 
@@ -357,6 +382,146 @@ class _Chip extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+    );
+  }
+}
+
+class _ConfirmQuoteDialog extends StatelessWidget {
+  final int amount;
+
+  const _ConfirmQuoteDialog({required this.amount});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40),
+      child: Container(
+        width: 340,
+        height: 330,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: 0,
+              top: 0,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(false),
+                child: const Icon(Icons.close, color: Colors.grey, size: 24),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 8),
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF16D34),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Text(
+                      '₹',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: 296,
+                  child: const Text(
+                    'Confirm Your Quote',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF212529),
+                      height: 1.4,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: 295,
+                  child: RichText(
+                    textAlign: TextAlign.center,
+                    text: TextSpan(
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6C757D),
+                        height: 1.6,
+                        letterSpacing: 16 * 0.02,
+                        fontFamily: 'Poppins',
+                      ),
+                      children: [
+                        const TextSpan(
+                          text: 'Are you sure you want to submit a quote of',
+                        ),
+                        TextSpan(
+                          text: ' ₹$amount ',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF212529),
+                          ),
+                        ),
+                        const TextSpan(text: 'for this job?'),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: 295,
+                  height: 42,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFF16D34),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                    ),
+                    child: const Text(
+                      'Submit Quote',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(
+                      color: Color(0xFFF16D34),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                      letterSpacing: 16 * 0.05,
+                      fontFamily: 'Poppins',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

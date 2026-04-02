@@ -13,6 +13,7 @@ Size measureTextOverlaySize(
   String? stylePresetId,
   FontWeight? fontWeight,
   FontStyle? fontStyle,
+  bool hasBackground = false,
 }) {
   if (text.isEmpty) {
     return Size(0, fontSize * 1.2);
@@ -31,7 +32,7 @@ Size measureTextOverlaySize(
     maxLines: null,
   );
   painter.layout(minWidth: 0, maxWidth: 600.0);
-  const paddingX = 8.0;
-  const paddingY = 1.0;
+  final paddingX = hasBackground ? 16.0 : 8.0;
+  final paddingY = hasBackground ? 8.0 : 1.0;
   return Size(painter.width + paddingX * 2, painter.height + paddingY * 2);
 }
