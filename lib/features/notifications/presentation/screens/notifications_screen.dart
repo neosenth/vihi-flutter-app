@@ -42,6 +42,16 @@ class NotificationsScreen extends ConsumerStatefulWidget {
       _NotificationsScreenState();
 }
 
+class _NotificationListEntry {
+  const _NotificationListEntry.header(this.heading) : item = null;
+  const _NotificationListEntry.item(this.item) : heading = null;
+
+  final String? heading;
+  final notification.NotificationThread? item;
+
+  bool get isHeader => heading != null;
+}
+
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   late final ScrollController _scrollController;
   final Set<String> _actionInFlight = <String>{};
@@ -163,20 +173,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: const [SizedBox(height: 180)],
       );
     }
-    return ListView.separated(
+    final entries = _buildListEntries(state.alerts);
+    final extraSpinner = state.isLoadingMore ? 1 : 0;
+    return ListView.builder(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
-      itemCount: state.alerts.length + (state.isLoadingMore ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemCount: entries.length + extraSpinner,
       itemBuilder: (context, index) {
-        if (index >= state.alerts.length) {
+        if (index >= entries.length) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
-        final item = state.alerts[index];
-        return KeyedSubtree(
-          key: ValueKey(item.id),
-          child: _buildCard(context, state, item),
+        final entry = entries[index];
+        if (entry.isHeader) {
+          return Padding(
+            padding: EdgeInsets.only(top: index == 0 ? 0 : 12, bottom: 12),
+            child: Text(
+              entry.heading!,
+              style: AppTypography.h5.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          );
+        }
+        final item = entry.item!;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: KeyedSubtree(
+            key: ValueKey(item.id),
+            child: _buildCard(context, state, item),
+          ),
         );
       },
     );
@@ -212,13 +239,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
-    final title = _titleFor(context, item);
-    final fullActor = _actorName(state, item);
-    final actor = fullActor.split(' ').first;
-    final subtitleText = actor.isEmpty
-        ? context.l10n.alertSubtitleNewFollowerNoActor
-        : context.l10n.alertSubtitleNewFollowerActor(actor);
-
     return InkWell(
       borderRadius: BorderRadius.circular(15),
       onTap: () => _handleAlertTap(item),
@@ -241,8 +261,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openProfileFromAlert(item),
-              child: _avatar(state, item, radius: 30),
+              onTap: () => _openAvatarTarget(item),
+              child: _leadingAvatar(state, item, radius: 30),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -250,46 +270,28 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
+                  Text.rich(
+                    _messageSpan(context, state, item),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: _scaled(context, 16),
+                      fontSize: _scaled(context, 15),
                       fontFamily: 'Nunito Sans',
-                      letterSpacing: 0.32,
-                      fontWeight: FontWeight.w700,
-                      height: 1.0,
+                      letterSpacing: 0.15,
+                      height: 1.25,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: subtitleText,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: _scaled(context, 13),
-                            fontFamily: 'Nunito Sans',
-                            letterSpacing: 0.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.2,
-                          ),
-                        ),
-                        TextSpan(
-                          text: ' • ${_timeAgo(item.createdAt.toInt())}',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: _scaled(context, 11),
-                            fontFamily: 'Nunito Sans',
-                            letterSpacing: 0.6,
-                            height: 1.2,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    _secondaryLine(item),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: _scaled(context, 12),
+                      fontFamily: 'Nunito Sans',
+                      letterSpacing: 0.2,
+                      height: 1.2,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
@@ -318,7 +320,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final rupeeAmount = amount.isNotEmpty ? '₹$amount' : '₹0';
     final isBestMatch = _metadataValue(item, 'best_match') == 'true';
     final quoteTitleStyle = AppTypography.h4.copyWith(
-      fontSize: _scaled(context, 18),
+      fontSize: _scaled(context, 17),
       fontWeight: FontWeight.w700,
       height: 1.1,
       color: const Color(0xFF1D1B20),
@@ -443,8 +445,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
-    final title = _titleFor(context, item);
-    final subtitle = _subtitleFor(context, state, item);
+    final headline = _headlineFor(item);
+    final snippet = _snippetFor(item);
     final actionWidgets = _shouldHideActionWidgets(item)
         ? const <Widget>[]
         : _buildActionWidgets(context, item);
@@ -463,37 +465,53 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openProfileFromAlert(item),
-              child: _avatar(state, item, radius: _scaled(context, 22)),
+              onTap: () => _openAvatarTarget(item),
+              child: _leadingAvatar(state, item, radius: _scaled(context, 22)),
             ),
             const SizedBox(width: AppSpacing.sm + 4),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: AppTypography.labelLarge.copyWith(
-                      fontSize: _scaled(context, 17),
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1D1B20),
+                  if (headline.isNotEmpty) ...[
+                    Text(
+                      headline,
+                      style: AppTypography.labelLarge.copyWith(
+                        fontSize: _scaled(context, 16),
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1D1B20),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
+                    const SizedBox(height: 4),
+                  ],
+                  Text.rich(
+                    _messageSpan(context, state, item),
                     style: AppTypography.bodyMedium.copyWith(
                       fontSize: _scaled(context, 15),
                       color: AppColors.textPrimary,
+                      height: 1.25,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  if (snippet.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      '“$snippet”',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: _scaled(context, 14),
+                        color: AppColors.textSecondary,
+                        height: 1.3,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  const SizedBox(height: 4),
                   Text(
-                    _timeAgo(item.createdAt.toInt()),
+                    _secondaryLine(item),
                     style: AppTypography.bodySmall.copyWith(
                       fontSize: _scaled(context, 13),
                       color: AppColors.textSecondary,
@@ -540,6 +558,60 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       radius: radius,
       backgroundColor: AppColors.border,
       backgroundImage: VihiImage.provider(avatarUrl),
+    );
+  }
+
+  Widget _leadingAvatar(
+    NotificationsState state,
+    notification.NotificationThread item, {
+    required double radius,
+  }) {
+    final previews = _presentationActors(item);
+    if (previews.length < 2) {
+      return _avatar(state, item, radius: radius);
+    }
+    final size = radius * 2;
+    final overlap = radius * 0.9;
+    final visiblePreviews = previews.take(3).toList(growable: false);
+    return SizedBox(
+      width: size + overlap,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var index = visiblePreviews.length - 1; index >= 0; index--)
+            Positioned(
+              left: index * overlap * 0.55,
+              child: _previewAvatar(
+                visiblePreviews[index],
+                radius: radius * 0.72,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _previewAvatar(
+    notification.NotificationActor actor, {
+    required double radius,
+  }) {
+    final mediaToken = ref.watch(mediaTokenProvider);
+    final sanitized = SafeUrl.sanitizeNetworkUrl(actor.avatarUrl.trim());
+    final resolved = sanitized == null
+        ? null
+        : _resolveAlertMediaUrl(sanitized, mediaToken);
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: Colors.white,
+      child: CircleAvatar(
+        radius: radius - 1.5,
+        backgroundColor: AppColors.border,
+        backgroundImage: resolved == null ? null : VihiImage.provider(resolved),
+        child: resolved == null
+            ? const Icon(Iconsax.user_copy, color: Colors.white, size: 16)
+            : null,
+      ),
     );
   }
 
@@ -685,6 +757,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Future<void> _handleAlertTap(notification.NotificationThread item) async {
     await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
     if (!mounted) return;
+
+    if (_isGroupedFollow(item)) {
+      context.push(
+        AppRoutes.followersFollowing,
+        extra: {'initialTab': 'followers'},
+      );
+      return;
+    }
 
     if (_shouldPreferVideoTarget(item) && _contentIdFor(item).isNotEmpty) {
       await _openVideoFromAlert(item);
@@ -1084,43 +1164,20 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     notification.NotificationThread item,
   ) {
     final quoteView = _quoteViewFor(state, item);
-    final actionButtons = _buildQuoteActionWidgets(context, state, item);
     if (quoteView?.state ==
         gigv1
             .QuoteNotificationViewState
             .QUOTE_NOTIFICATION_VIEW_STATE_REJECTED) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Iconsax.close_circle_copy, color: Color(0xFFDC3545)),
-          const SizedBox(width: 6),
-          Text(
-            context.l10n.alertQuoteDenied,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ],
-      );
+      return const SizedBox.shrink();
     }
     if (quoteView?.state ==
             gigv1
                 .QuoteNotificationViewState
                 .QUOTE_NOTIFICATION_VIEW_STATE_WITHDRAWN &&
-        actionButtons.isEmpty) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Iconsax.close_circle_copy, color: Color(0xFF6C757D)),
-          const SizedBox(width: 6),
-          Text(
-            'Withdrawn',
-            style: AppTypography.labelMedium.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      );
+        _buildQuoteActionWidgets(context, state, item).isEmpty) {
+      return const SizedBox.shrink();
     }
+    final actionButtons = _buildQuoteActionWidgets(context, state, item);
     if (actionButtons.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -1163,35 +1220,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     notification.NotificationThread item,
   ) {
     final quoteView = _quoteViewFor(state, item);
-    if (quoteView == null || quoteView.actions.isEmpty) {
+    final isPending =
+        quoteView?.state ==
+        gigv1.QuoteNotificationViewState.QUOTE_NOTIFICATION_VIEW_STATE_PENDING;
+    if (!isPending) {
       return const <Widget>[];
     }
-    final widgets = <Widget>[];
-    final actionKey = _actionKeyFor(item);
-    final isBusy = _actionInFlight.contains(actionKey);
-    for (final action in quoteView.actions) {
-      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
-      final colors = _quoteActionColors(action.style);
-      widgets.add(
-        _actionButton(
-          label: _labelForQuoteAction(context, action),
-          color: colors.background,
-          textColor: colors.text,
-          onTap: isBusy ? () {} : () => _handleQuoteActionTap(item, action),
-        ),
-      );
-    }
-    if (isBusy) {
-      if (widgets.isNotEmpty) widgets.add(const SizedBox(width: 8));
-      widgets.add(
-        const SizedBox(
-          width: 16,
-          height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
-    }
-    return widgets;
+    return <Widget>[
+      _actionButton(
+        label: 'View Quote',
+        color: const Color(0xFFF16D34),
+        onTap: () => _openGigFromAlert(item),
+      ),
+    ];
   }
 
   List<Widget> _buildFollowerActionWidgets(
@@ -1199,6 +1240,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    if (_isGroupedFollow(item)) {
+      return const <Widget>[];
+    }
     final actorView = _actorViewFor(state, item);
     if (actorView == null) {
       return _buildActionWidgets(context, item);
@@ -1379,40 +1423,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     ).showSnackBar(SnackBar(content: Text(settledMessage)));
   }
 
-  Future<void> _handleQuoteActionTap(
-    notification.NotificationThread item,
-    gigv1.QuoteNotificationAction action,
-  ) async {
-    await ref.read(notificationsNotifierProvider.notifier).markAsRead(item.id);
-    if (!mounted) return;
-    switch (action.actionType) {
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
-        await _handleQuoteDecision(item, accept: true);
-        return;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
-        await _handleQuoteDecision(item, accept: false);
-        return;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
-        await _openChatFromAlert(item);
-        return;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_VIEW_GIG:
-        await _openGigFromAlert(item);
-        return;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_UNSPECIFIED:
-        return;
-    }
-  }
-
   ({Color background, Color text}) _actionColors(
     notification.NotificationActionType actionType, {
     notification.NotificationActionStyle? actionStyle,
@@ -1449,36 +1459,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return (background: const Color(0xFFF16D34), text: Colors.white);
     }
     return (background: const Color(0xFFFFF4EC), text: const Color(0xFFB45309));
-  }
-
-  ({Color background, Color text}) _quoteActionColors(
-    gigv1.QuoteNotificationActionStyle style,
-  ) {
-    switch (style) {
-      case gigv1
-          .QuoteNotificationActionStyle
-          .QUOTE_NOTIFICATION_ACTION_STYLE_PRIMARY:
-        return (background: const Color(0xFFF16D34), text: Colors.white);
-      case gigv1
-          .QuoteNotificationActionStyle
-          .QUOTE_NOTIFICATION_ACTION_STYLE_DESTRUCTIVE:
-        return (
-          background: const Color(0xFFF8D7DA),
-          text: const Color(0xFFB02A37),
-        );
-      case gigv1
-          .QuoteNotificationActionStyle
-          .QUOTE_NOTIFICATION_ACTION_STYLE_SECONDARY:
-        return (
-          background: const Color(0xFFFFF4EC),
-          text: const Color(0xFFB45309),
-        );
-      case gigv1
-          .QuoteNotificationActionStyle
-          .QUOTE_NOTIFICATION_ACTION_STYLE_UNSPECIFIED:
-        return (background: const Color(0xFFF16D34), text: Colors.white);
-    }
-    return (background: const Color(0xFFF16D34), text: Colors.white);
   }
 
   bool _isPrimaryAction(notification.NotificationActionType actionType) {
@@ -1521,7 +1501,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
-    return _actorViewFor(state, item) != null;
+    return !_isGroupedFollow(item) && _actorViewFor(state, item) != null;
   }
 
   Future<void> _openThumbnailTarget(
@@ -1600,14 +1580,60 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return '';
   }
 
+  notification.NotificationPresentation _presentationFor(
+    notification.NotificationThread item,
+  ) {
+    return item.hasPresentation()
+        ? item.presentation
+        : notification.NotificationPresentation();
+  }
+
+  List<notification.NotificationActor> _presentationActors(
+    notification.NotificationThread item,
+  ) {
+    final presentation = _presentationFor(item);
+    if (presentation.actorPreviews.isNotEmpty) {
+      return presentation.actorPreviews;
+    }
+    if (item.actor.userId.trim().isNotEmpty ||
+        item.actor.displayName.trim().isNotEmpty ||
+        item.actor.username.trim().isNotEmpty) {
+      return [item.actor];
+    }
+    return const <notification.NotificationActor>[];
+  }
+
+  String _headlineFor(notification.NotificationThread item) {
+    final presentationHeadline = _presentationFor(item).headline.trim();
+    if (presentationHeadline.isNotEmpty) return presentationHeadline;
+    return item.title.trim();
+  }
+
+  String _snippetFor(notification.NotificationThread item) {
+    final presentation = _presentationFor(item);
+    if (presentation.hasSnippet()) {
+      final snippet = presentation.snippet.trim();
+      if (snippet.isNotEmpty) return snippet;
+    }
+    return '';
+  }
+
+  bool _isGroupedFollow(notification.NotificationThread item) {
+    return item.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
+        _presentationFor(item).groupedCount > 1;
+  }
+
   String _quoteTitleFor(
     BuildContext context,
     notification.NotificationThread item,
     gigv1.QuoteNotificationView? quoteView,
   ) {
+    final headline = _headlineFor(item);
+    if (headline.isNotEmpty) return headline;
     final hydratedTitle = quoteView?.title.trim() ?? '';
     if (hydratedTitle.isNotEmpty) return hydratedTitle;
-    return _titleFor(context, item);
+    return 'Quote alert';
   }
 
   String _quoteBodyFor(
@@ -1615,65 +1641,212 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final threadBody = item.body.trim();
+    if (threadBody.isNotEmpty) return threadBody;
     final quoteView = _quoteViewFor(state, item);
     final hydratedBody = quoteView?.body.trim() ?? '';
     if (hydratedBody.isNotEmpty) return hydratedBody;
-    return _subtitleFor(context, state, item);
+    return '';
   }
 
-  String _titleFor(BuildContext context, notification.NotificationThread item) {
-    final serverTitle = item.title.trim();
-    if (serverTitle.isNotEmpty) return serverTitle;
-    switch (item.kind) {
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
-        return context.l10n.alertTitleNewLike;
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT:
-        return context.l10n.alertTitleNewComment;
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MENTION:
-        return context.l10n.alertTitleMention;
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY:
-        return context.l10n.alertTitleReply;
-      case notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED:
-        return context.l10n.alertTitleNewFollower;
-      case notification.NotificationKind.NOTIFICATION_KIND_VIDEO_WORKFLOW:
-        return context.l10n.alertTitleVideoReady;
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_COMPLETED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_HIRED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_CANCELLED:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_RATING:
-      case notification.NotificationKind.NOTIFICATION_KIND_SMART_GIG:
-        return context.l10n.alertTitleAlert;
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_TRENDING:
-      case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_MILESTONE:
-      case notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED:
-      case notification.NotificationKind.NOTIFICATION_KIND_SYSTEM:
-      case notification.NotificationKind.NOTIFICATION_KIND_UNSPECIFIED:
-        return context.l10n.alertTitleAlert;
-    }
-    return context.l10n.alertTitleAlert;
-  }
-
-  String _subtitleFor(
+  TextSpan _messageSpan(
     BuildContext context,
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final presentation = _presentationFor(item);
+    final actors = _presentationActors(item);
+    final messageKey = presentation.messageKey.trim();
+    final additionalActors = presentation.additionalActorCount;
+
+    if (actors.isNotEmpty) {
+      switch (messageKey) {
+        case 'social_like':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: ' liked your video',
+          );
+        case 'follow_received':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: ' started following you',
+          );
+        case 'social_comment':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: presentation.groupedCount > 1
+                ? ' commented on your video'
+                : ' commented:',
+          );
+        case 'social_mention':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: presentation.groupedCount > 1
+                ? ' mentioned you in comments'
+                : ' mentioned you:',
+          );
+        case 'social_reply':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: presentation.groupedCount > 1
+                ? ' replied to your comment'
+                : ' replied to your comment.',
+          );
+        case 'quote_received':
+          return _actorSummarySpan(
+            actors,
+            additionalActors: additionalActors,
+            tail: ' has made a quote.',
+          );
+      }
+    }
+
     final actor = _actorName(state, item);
-    final body = item.body.trim();
-    if (body.isNotEmpty) {
-      return body;
+    if (actor.isNotEmpty &&
+        item.kind ==
+            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
+      return TextSpan(
+        children: [
+          TextSpan(
+            text: actor,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          const TextSpan(text: ' started following you'),
+        ],
+      );
     }
-    if (item.kind ==
-        notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
-      return actor.isEmpty
-          ? context.l10n.alertSubtitleNewFollowerNoActor
-          : context.l10n.alertSubtitleNewFollowerActor(actor);
+    final fallback = item.body.trim().isNotEmpty ? item.body.trim() : 'Alert';
+    return TextSpan(text: fallback);
+  }
+
+  TextSpan _actorSummarySpan(
+    List<notification.NotificationActor> actors, {
+    required int additionalActors,
+    required String tail,
+  }) {
+    final names = actors
+        .map(_actorDisplayName)
+        .where((name) => name.isNotEmpty)
+        .toList(growable: false);
+    if (names.isEmpty) {
+      return TextSpan(text: tail.trimLeft());
     }
-    return actor.isEmpty
-        ? context.l10n.alertSubtitleDefaultNoActor
-        : context.l10n.alertSubtitleDefaultActor(actor);
+    final children = <InlineSpan>[
+      TextSpan(
+        text: names.first,
+        style: const TextStyle(fontWeight: FontWeight.w800),
+      ),
+    ];
+    if (names.length == 2 && additionalActors == 0) {
+      children.add(const TextSpan(text: ' and '));
+      children.add(
+        TextSpan(
+          text: names[1],
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      );
+    } else if (names.length >= 2) {
+      children.add(const TextSpan(text: ', '));
+      children.add(
+        TextSpan(
+          text: names[1],
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      );
+      if (additionalActors > 0) {
+        children.add(TextSpan(text: ' and $additionalActors others'));
+      } else if (names.length >= 3) {
+        children.add(const TextSpan(text: ' and '));
+        children.add(
+          TextSpan(
+            text: names[2],
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+        );
+      }
+    } else if (additionalActors > 0) {
+      children.add(TextSpan(text: ' and $additionalActors others'));
+    }
+    children.add(TextSpan(text: tail));
+    return TextSpan(children: children);
+  }
+
+  String _actorDisplayName(notification.NotificationActor actor) {
+    final displayName = actor.displayName.trim();
+    if (displayName.isNotEmpty) return displayName;
+    return actor.username.trim();
+  }
+
+  Future<void> _openAvatarTarget(notification.NotificationThread item) async {
+    if (_isGroupedFollow(item)) {
+      context.push(
+        AppRoutes.followersFollowing,
+        extra: {'initialTab': 'followers'},
+      );
+      return;
+    }
+    if (_presentationActors(item).length > 1) {
+      await _handleAlertTap(item);
+      return;
+    }
+    await _openProfileFromAlert(item);
+  }
+
+  int _activityTimestamp(notification.NotificationThread item) {
+    final presentationTime = _presentationFor(item).lastActivityAt.toInt();
+    if (presentationTime > 0) return presentationTime;
+    final updatedAt = item.updatedAt.toInt();
+    if (updatedAt > 0) return updatedAt;
+    return item.createdAt.toInt();
+  }
+
+  String _secondaryLine(notification.NotificationThread item) {
+    return _timeAgo(_activityTimestamp(item));
+  }
+
+  List<_NotificationListEntry> _buildListEntries(
+    List<notification.NotificationThread> alerts,
+  ) {
+    final entries = <_NotificationListEntry>[];
+    String? currentHeading;
+    for (final item in alerts) {
+      final heading = _sectionHeadingFor(item);
+      if (heading != currentHeading) {
+        currentHeading = heading;
+        entries.add(_NotificationListEntry.header(heading));
+      }
+      entries.add(_NotificationListEntry.item(item));
+    }
+    return entries;
+  }
+
+  String _sectionHeadingFor(notification.NotificationThread item) {
+    final activityDate = DateTime.fromMillisecondsSinceEpoch(
+      _activityTimestamp(item) * 1000,
+    );
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final itemDay = DateTime(
+      activityDate.year,
+      activityDate.month,
+      activityDate.day,
+    );
+    final diffDays = today.difference(itemDay).inDays;
+    if (diffDays <= 0) {
+      return 'Today';
+    }
+    if (diffDays == 1) {
+      return 'Yesterday';
+    }
+    if (diffDays < 7) {
+      return 'Last 7 Days';
+    }
+    return 'Older';
   }
 
   String _timeAgo(int unixSeconds) {
@@ -1716,37 +1889,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       return item.target.id.trim();
     }
     return '';
-  }
-
-  String _labelForQuoteAction(
-    BuildContext context,
-    gigv1.QuoteNotificationAction action,
-  ) {
-    final label = action.label.trim();
-    if (label.isNotEmpty) return label;
-    switch (action.actionType) {
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE:
-        return context.l10n.alertActionAccept;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE:
-        return context.l10n.alertActionDeny;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT:
-        return context.l10n.alertActionChat;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_VIEW_GIG:
-        return context.l10n.alertActionOpen;
-      case gigv1
-          .QuoteNotificationActionType
-          .QUOTE_NOTIFICATION_ACTION_TYPE_UNSPECIFIED:
-        return context.l10n.alertActionDefault;
-    }
-    return context.l10n.alertActionDefault;
   }
 
   static bool _looksLikeVideoPath(String pathOrName) {

@@ -26,13 +26,18 @@ class GigDetailScreen extends ConsumerStatefulWidget {
   final bool isBottomSheet;
   final bool forceDarkMode;
 
-  static void showSheet(BuildContext context, String gigId, {bool forceDarkMode = false}) {
+  static void showSheet(
+    BuildContext context,
+    String gigId, {
+    bool forceDarkMode = false,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
-      builder: (context) => _GigDetailSheet(gigId: gigId, forceDarkMode: forceDarkMode),
+      builder: (context) =>
+          _GigDetailSheet(gigId: gigId, forceDarkMode: forceDarkMode),
     );
   }
 
@@ -91,12 +96,15 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                           fontFamily: 'Poppins',
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : const Color(0xFF1F2937),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF1F2937),
                           height: 1.4,
                         ),
                       ),
                     ),
-                    if (gig.urgency != gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED) ...[
+                    if (gig.urgency !=
+                        gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED) ...[
                       const SizedBox(width: 12),
                       _UrgentBadge(),
                     ],
@@ -118,9 +126,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                 Text(
                   gig.description.trim().startsWith(gig.title.trim())
                       ? gig.description
-                          .trim()
-                          .substring(gig.title.trim().length)
-                          .trim()
+                            .trim()
+                            .substring(gig.title.trim().length)
+                            .trim()
                       : gig.description,
                   style: TextStyle(
                     fontSize: 16,
@@ -179,12 +187,14 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                     data: (quotesResult) {
                       if (quotesResult == null || !quotesResult.isSuccess) {
                         return Text(
-                          quotesResult?.error ?? context.l10n.couldNotLoadQuotes,
+                          quotesResult?.error ??
+                              context.l10n.couldNotLoadQuotes,
                           style: Theme.of(context).textTheme.bodySmall,
                         );
                       }
                       final quotes =
-                          (quotesResult.data as gigv1.GetGigQuotesResponse).quotes;
+                          (quotesResult.data as gigv1.GetGigQuotesResponse)
+                              .quotes;
                       if (quotes.isEmpty) {
                         return Text(
                           context.l10n.quotesNoQuotes,
@@ -208,8 +218,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                             .toList(),
                       );
                     },
-                    loading:
-                        () => const Center(child: CircularProgressIndicator()),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                     error: (e, _) => Text(e.toString()),
                   ),
                 ],
@@ -224,10 +234,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     );
 
     if (widget.forceDarkMode) {
-      return Theme(
-        data: ThemeData.dark(),
-        child: content,
-      );
+      return Theme(data: ThemeData.dark(), child: content);
     }
     return content;
   }
@@ -269,12 +276,14 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
           },
         );
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.quoteAcceptedMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.quoteAcceptedMessage)),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? context.l10n.failedToAcceptQuote)),
+        SnackBar(
+          content: Text(result.error ?? context.l10n.failedToAcceptQuote),
+        ),
       );
     }
   }
@@ -288,12 +297,14 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     ref.invalidate(myQuotesProvider);
     ref.invalidate(quoteQuotaProvider);
     if (result.isSuccess) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.quoteRejectedMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.quoteRejectedMessage)),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? context.l10n.failedToRejectQuote)),
+        SnackBar(
+          content: Text(result.error ?? context.l10n.failedToRejectQuote),
+        ),
       );
     }
   }
@@ -326,15 +337,13 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
           },
         );
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.hiredSuccessMessage),
-        ),
-      );
-    } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(result.error ?? context.l10n.failedToHire)));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.hiredSuccessMessage)));
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error ?? context.l10n.failedToHire)),
+      );
     }
   }
 
@@ -405,9 +414,13 @@ class _QuoteTile extends StatelessWidget {
                   ).colorScheme.surfaceContainerHighest,
                   backgroundImage:
                       quote.hasQuoter() && quote.quoter.avatarUrl.isNotEmpty
-                      ? VihiImage.provider(SafeUrl.sanitizeNetworkUrl(quote.quoter.avatarUrl) ?? '')
+                      ? VihiImage.provider(
+                          SafeUrl.sanitizeNetworkUrl(quote.quoter.avatarUrl) ??
+                              '',
+                        )
                       : null,
-                  child: !(quote.hasQuoter() && quote.quoter.avatarUrl.isNotEmpty)
+                  child:
+                      !(quote.hasQuoter() && quote.quoter.avatarUrl.isNotEmpty)
                       ? const Icon(
                           Iconsax.user_copy,
                           color: Color(0xFF9CA3AF),
@@ -449,6 +462,31 @@ class _QuoteTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
+                if (isPending)
+                  PopupMenuButton<_QuoteMenuAction>(
+                    icon: const Icon(Icons.more_vert, size: 20),
+                    tooltip: 'Quote actions',
+                    onSelected: (value) {
+                      switch (value) {
+                        case _QuoteMenuAction.accept:
+                          onAccept();
+                          return;
+                        case _QuoteMenuAction.reject:
+                          onReject();
+                          return;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem<_QuoteMenuAction>(
+                        value: _QuoteMenuAction.accept,
+                        child: Text(context.l10n.gigDetailsAccept),
+                      ),
+                      PopupMenuItem<_QuoteMenuAction>(
+                        value: _QuoteMenuAction.reject,
+                        child: Text(context.l10n.gigDetailsReject),
+                      ),
+                    ],
+                  ),
               ],
             ),
             if (quote.pitch.isNotEmpty) ...[
@@ -466,16 +504,6 @@ class _QuoteTile extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  if (isPending) ...[
-                    FilledButton.tonal(
-                      onPressed: onAccept,
-                      child: Text(context.l10n.gigDetailsAccept),
-                    ),
-                    OutlinedButton(
-                      onPressed: onReject,
-                      child: Text(context.l10n.gigDetailsReject),
-                    ),
-                  ],
                   if (isAccepted)
                     FilledButton(
                       onPressed: onHire,
@@ -514,6 +542,7 @@ class _QuoteTile extends StatelessWidget {
   }
 }
 
+enum _QuoteMenuAction { accept, reject }
 
 class _UrgentBadge extends StatelessWidget {
   @override
@@ -527,7 +556,11 @@ class _UrgentBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.error_outline_rounded, color: Colors.white, size: 14),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: Colors.white,
+            size: 14,
+          ),
           const SizedBox(width: 6),
           const Text(
             'Urgent',
@@ -560,7 +593,11 @@ class _InfoTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: isDark ? Colors.white70 : const Color(0xFF4B5563)),
+          Icon(
+            icon,
+            size: 18,
+            color: isDark ? Colors.white70 : const Color(0xFF4B5563),
+          ),
           const SizedBox(width: 10),
           Flexible(
             child: Text(
@@ -594,7 +631,9 @@ class _QuotesSummaryBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF2D2D2D) : const Color(0xFFFFF7F2),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: isDark ? Colors.white38 : const Color(0xFFFFEAD9)),
+        border: Border.all(
+          color: isDark ? Colors.white38 : const Color(0xFFFFEAD9),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,9 +706,15 @@ class _AvatarsStack extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(100),
-                  child: (displayQuoters[i].avatarUrl != null && displayQuoters[i].avatarUrl.isNotEmpty)
+                  child:
+                      (displayQuoters[i].avatarUrl != null &&
+                          displayQuoters[i].avatarUrl.isNotEmpty)
                       ? VihiImage(
-                          url: SafeUrl.sanitizeNetworkUrl(displayQuoters[i].avatarUrl) ?? '',
+                          url:
+                              SafeUrl.sanitizeNetworkUrl(
+                                displayQuoters[i].avatarUrl,
+                              ) ??
+                              '',
                           width: 36,
                           height: 36,
                           fit: BoxFit.cover,
@@ -677,11 +722,15 @@ class _AvatarsStack extends StatelessWidget {
                       : Container(
                           width: 36,
                           height: 36,
-                          color: isDark ? Colors.white24 : const Color(0xFFF3F4F6),
+                          color: isDark
+                              ? Colors.white24
+                              : const Color(0xFFF3F4F6),
                           child: Center(
                             child: Icon(
                               Iconsax.user_copy,
-                              color: isDark ? Colors.white : const Color(0xFF9CA3AF),
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF9CA3AF),
                               size: 20,
                             ),
                           ),
@@ -728,7 +777,8 @@ class _GigDetailSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = forceDarkMode || Theme.of(context).brightness == Brightness.dark;
+    final isDark =
+        forceDarkMode || Theme.of(context).brightness == Brightness.dark;
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
@@ -752,7 +802,7 @@ class _GigDetailSheet extends ConsumerWidget {
           const SizedBox(height: 12),
           Expanded(
             child: GigDetailScreen(
-              gigId: gigId, 
+              gigId: gigId,
               isBottomSheet: true,
               forceDarkMode: forceDarkMode,
             ),
