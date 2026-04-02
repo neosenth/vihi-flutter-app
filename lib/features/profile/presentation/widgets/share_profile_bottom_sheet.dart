@@ -3,12 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
+import '../../../chat/data/repositories/chat_repository.dart';
+import '../../../interaction/data/repositories/share_link_repository.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -48,10 +51,39 @@ class ShareProfileBottomSheet extends ConsumerStatefulWidget {
 class _ShareProfileBottomSheetState
     extends ConsumerState<ShareProfileBottomSheet> {
   final Set<String> _selectedUserIds = {};
+  String? _resolvedProfileUrl;
+  bool _isSendingToChats = false;
+  bool _isPreparingLink = false;
 
-  String _getProfileUrl() {
+  String _fallbackProfileUrl() {
     final config = ref.read(appConfigProvider);
-    return '${config.shareLinkBaseUrl}/viewProfile/${widget.userId}';
+    final baseUrl = config.shareLinkBaseUrl.endsWith('/')
+        ? config.shareLinkBaseUrl.substring(
+            0,
+            config.shareLinkBaseUrl.length - 1,
+          )
+        : config.shareLinkBaseUrl;
+    final encodedUsername = Uri.encodeComponent(widget.username.trim());
+    return '$baseUrl/u/$encodedUsername';
+  }
+
+  Future<String> _getProfileUrl() async {
+    if (_resolvedProfileUrl != null && _resolvedProfileUrl!.isNotEmpty) {
+      return _resolvedProfileUrl!;
+    }
+
+    setState(() => _isPreparingLink = true);
+    try {
+      final result = await ref
+          .read(shareLinkRepositoryProvider)
+          .createProfileShortLink(widget.userId);
+      _resolvedProfileUrl = result?.shortUrl ?? _fallbackProfileUrl();
+      return _resolvedProfileUrl!;
+    } finally {
+      if (mounted) {
+        setState(() => _isPreparingLink = false);
+      }
+    }
   }
 
   void _toggleSelection(String id) {
@@ -65,18 +97,18 @@ class _ShareProfileBottomSheetState
   }
 
   Future<void> _copyLink() async {
-    final profileUrl = _getProfileUrl();
+    final profileUrl = await _getProfileUrl();
     await Clipboard.setData(ClipboardData(text: profileUrl));
-    if (mounted) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
-    }
+    if (!mounted) return;
+    Navigator.pop(context);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
   }
 
   Future<void> _shareGeneric() async {
-    final profileUrl = _getProfileUrl();
+    final profileUrl = await _getProfileUrl();
+    if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(
       ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
@@ -84,31 +116,76 @@ class _ShareProfileBottomSheetState
   }
 
   Future<void> _shareToWhatsApp() async {
-    final profileUrl = _getProfileUrl();
+    final profileUrl = await _getProfileUrl();
     final message = Uri.encodeComponent(profileUrl);
     final url = 'whatsapp://send?text=$message';
+    if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(ShareParams(uri: Uri.parse(url)));
   }
 
   Future<void> _shareToWhatsAppStatus() async {
-    final profileUrl = _getProfileUrl();
+    final profileUrl = await _getProfileUrl();
     final message = Uri.encodeComponent(profileUrl);
     final url = 'whatsapp://send?text=$message';
+    if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(ShareParams(uri: Uri.parse(url)));
   }
 
   Future<void> _shareToSnapchat() async {
-    final profileUrl = _getProfileUrl();
+    final profileUrl = await _getProfileUrl();
+    if (!mounted) return;
     Navigator.pop(context);
     await SharePlus.instance.share(
       ShareParams(text: profileUrl, subject: context.l10n.shareProfile),
     );
   }
 
-  void _sendToSelected() {
-    Navigator.pop(context, {'selectedUserIds': _selectedUserIds.toList()});
+  Future<void> _sendToSelected() async {
+    if (_selectedUserIds.isEmpty || _isSendingToChats) return;
+
+    setState(() => _isSendingToChats = true);
+    final chatRepository = ref.read(chatRepositoryProvider);
+    var sentCount = 0;
+
+    try {
+      for (final targetUserId in _selectedUserIds) {
+        final conversationResult = await chatRepository.getOrCreateConversation(
+          targetUserId,
+        );
+        final conversationId =
+            conversationResult.data?.conversation.id.trim() ?? '';
+        if (!conversationResult.isSuccess || conversationId.isEmpty) {
+          continue;
+        }
+
+        final sendResult = await chatRepository.sendMessage(
+          conversationId: conversationId,
+          content: '',
+          messageType: chatv1.MessageType.MESSAGE_TYPE_PROFILE_SHARE,
+          profileShareUserId: widget.userId,
+        );
+        if (sendResult.isSuccess) {
+          sentCount++;
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSendingToChats = false);
+      }
+    }
+
+    if (!mounted) return;
+    Navigator.pop(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (sentCount > 0) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Profile shared in $sentCount chat(s)')),
+      );
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
   }
 
   @override
@@ -264,92 +341,98 @@ class _ShareProfileBottomSheetState
 
   Widget _buildShareOptions() {
     final l10n = context.l10n;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Color(0xFFE9ECEF), width: 1)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _ShareOptionItem(
-            label: l10n.whatsapp,
-            onTap: _shareToWhatsApp,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFF25D366),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: _buildWhatsAppIcon()),
-            ),
+    return IgnorePointer(
+      ignoring: _isPreparingLink,
+      child: Opacity(
+        opacity: _isPreparingLink ? 0.6 : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFFE9ECEF), width: 1)),
           ),
-          _ShareOptionItem(
-            label: l10n.whatsappStatus,
-            onTap: _shareToWhatsAppStatus,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFF00E877),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: _buildWhatsAppStatusIcon()),
-            ),
-          ),
-          _ShareOptionItem(
-            label: l10n.snapchat,
-            onTap: _shareToSnapchat,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFFC00),
-                shape: BoxShape.circle,
-              ),
-              child: Center(child: _buildSnapchatIcon()),
-            ),
-          ),
-          _ShareOptionItem(
-            label: l10n.copyLink,
-            onTap: _copyLink,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE9ECEF),
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: Icon(
-                  Iconsax.link_1_copy,
-                  color: Color(0xFF343A40),
-                  size: 24,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _ShareOptionItem(
+                label: l10n.whatsapp,
+                onTap: _shareToWhatsApp,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF25D366),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: _buildWhatsAppIcon()),
                 ),
               ),
-            ),
-          ),
-          _ShareOptionItem(
-            label: l10n.share,
-            onTap: _shareGeneric,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE9ECEF),
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: Icon(
-                  Iconsax.share_copy,
-                  color: Color(0xFF343A40),
-                  size: 24,
+              _ShareOptionItem(
+                label: l10n.whatsappStatus,
+                onTap: _shareToWhatsAppStatus,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF00E877),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: _buildWhatsAppStatusIcon()),
                 ),
               ),
-            ),
+              _ShareOptionItem(
+                label: l10n.snapchat,
+                onTap: _shareToSnapchat,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFFC00),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(child: _buildSnapchatIcon()),
+                ),
+              ),
+              _ShareOptionItem(
+                label: l10n.copyLink,
+                onTap: _copyLink,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE9ECEF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Iconsax.link_1_copy,
+                      color: Color(0xFF343A40),
+                      size: 24,
+                    ),
+                  ),
+                ),
+              ),
+              _ShareOptionItem(
+                label: l10n.share,
+                onTap: _shareGeneric,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE9ECEF),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Iconsax.share_copy,
+                      color: Color(0xFF343A40),
+                      size: 24,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -389,10 +472,14 @@ class _ShareProfileBottomSheetState
         children: [
           Expanded(
             child: GestureDetector(
-              onTap: _selectedUserIds.isNotEmpty ? _sendToSelected : null,
+              onTap: _selectedUserIds.isNotEmpty && !_isSendingToChats
+                  ? _sendToSelected
+                  : null,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: _selectedUserIds.isNotEmpty && !_isSendingToChats
+                      ? AppColors.primary
+                      : AppColors.primary.withValues(alpha: 0.55),
                   borderRadius: BorderRadius.circular(100),
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -403,14 +490,26 @@ class _ShareProfileBottomSheetState
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.max,
                   children: [
-                    const Icon(
-                      Iconsax.send_2_copy,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
+                    if (_isSendingToChats) ...[
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ] else ...[
+                      const Icon(
+                        Iconsax.send_2_copy,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     Text(
-                      l10n.send,
+                      _isSendingToChats ? 'Sending...' : l10n.send,
                       style: const TextStyle(
                         fontFamily: 'Nunito Sans',
                         fontSize: 16,

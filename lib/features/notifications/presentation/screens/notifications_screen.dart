@@ -275,7 +275,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     _inlineMessageSpan(context, state, item),
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: _scaled(context, 15),
+                      fontSize: _scaled(context, 14),
                       fontFamily: 'Nunito Sans',
                       letterSpacing: 0.15,
                       height: 1.25,
@@ -303,18 +303,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final rupeeAmount = amount.isNotEmpty ? '₹$amount' : '₹0';
     final isBestMatch = _metadataValue(item, 'best_match') == 'true';
     final quoteTitleStyle = AppTypography.h4.copyWith(
-      fontSize: _scaled(context, 17),
+      fontSize: _scaled(context, 15),
       fontWeight: FontWeight.w700,
       height: 1.1,
       color: const Color(0xFF1D1B20),
     );
     final quoteBodyStyle = AppTypography.bodyLarge.copyWith(
-      fontSize: _scaled(context, 15),
+      fontSize: _scaled(context, 14),
       color: AppColors.textPrimary,
       height: 1.2,
     );
     final quoteTimeStyle = AppTypography.bodySmall.copyWith(
-      fontSize: _scaled(context, 13),
+      fontSize: _scaled(context, 12),
       color: AppColors.textSecondary,
       height: 1.2,
     );
@@ -1563,6 +1563,35 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return '';
   }
 
+  String _notificationActorName(
+    NotificationsState state,
+    notification.NotificationThread item,
+  ) {
+    final actorView = _actorViewFor(state, item);
+    final hydratedName = _notificationDisplayName(actorView?.displayName ?? '');
+    if (hydratedName.isNotEmpty) return hydratedName;
+
+    final displayName = _notificationDisplayName(item.actor.displayName);
+    if (displayName.isNotEmpty) return displayName;
+
+    final protoName = item.actor.username.trim();
+    if (protoName.isNotEmpty) return protoName;
+
+    final fallback = _notificationDisplayName(
+      _metadataValue(item, 'actor_display_name'),
+    );
+    if (fallback.isNotEmpty) return fallback;
+
+    final senderDisplay = _notificationDisplayName(
+      _metadataValue(item, 'sender_display_name'),
+    );
+    if (senderDisplay.isNotEmpty) return senderDisplay;
+
+    final senderUsername = _metadataValue(item, 'sender_username');
+    if (senderUsername.isNotEmpty) return senderUsername;
+    return '';
+  }
+
   bool _usesUnifiedActivityCard(notification.NotificationThread item) {
     switch (item.kind) {
       case notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE:
@@ -1622,8 +1651,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       final actor = actors[index];
       final resolved = index == 0
           ? _firstNonEmptyValue(
-              actor.displayName,
-              _actorName(state, item),
+              _notificationDisplayName(actor.displayName),
+              _notificationActorName(state, item),
               actor.username,
             )
           : _actorDisplayName(actor);
@@ -1631,7 +1660,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     if (names.isEmpty) {
-      addName(_actorName(state, item));
+      addName(_notificationActorName(state, item));
     }
 
     return names;
@@ -1735,12 +1764,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           return _actorSummarySpan(
             actorNames,
             additionalActors: additionalActors,
-            tail: ' has made a quote.',
+            tail: ' sent a quote.',
           );
       }
     }
 
-    final actor = _actorName(state, item);
+    final actor = _notificationActorName(state, item);
     if (actor.isNotEmpty &&
         item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED) {
@@ -1772,7 +1801,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           text: '“$snippet”',
           style: TextStyle(
             color: AppColors.textSecondary,
-            fontSize: _scaled(context, 15),
+            fontSize: _scaled(context, 14),
             fontFamily: 'Nunito Sans',
             letterSpacing: 0.15,
             height: 1.25,
@@ -1786,7 +1815,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         text: _timeAgo(_activityTimestamp(item)),
         style: TextStyle(
           color: AppColors.textSecondary,
-          fontSize: _scaled(context, 14),
+          fontSize: _scaled(context, 13),
           fontFamily: 'Nunito Sans',
           letterSpacing: 0.15,
           height: 1.25,
@@ -1845,7 +1874,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   String _actorDisplayName(notification.NotificationActor actor) {
-    final displayName = actor.displayName.trim();
+    final displayName = _notificationDisplayName(actor.displayName);
     if (displayName.isNotEmpty) return displayName;
     return actor.username.trim();
   }
@@ -1971,16 +2000,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   String _timeAgo(int unixSeconds) {
     final created = DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000);
     final diff = DateTime.now().difference(created);
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} mins ago';
-    if (diff.inHours < 24) return '${diff.inHours} hrs ago';
-    if (diff.inDays < 7) return '${diff.inDays} days ago';
+    if (diff.inSeconds < 60) return '${diff.inSeconds}s';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+    if (diff.inHours < 24) return '${diff.inHours}h';
+    if (diff.inDays < 7) return '${diff.inDays}d';
     final weeks = (diff.inDays / 7).floor();
-    if (weeks < 5) return '$weeks w ago';
+    if (weeks < 5) return '${weeks}w';
     final months = (diff.inDays / 30).floor();
-    if (months < 12) return '$months mo ago';
+    if (months < 12) return '${months}mo';
     final years = (diff.inDays / 365).floor();
-    return '$years y ago';
+    return '${years}y';
+  }
+
+  String _notificationDisplayName(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return '';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    return parts.isEmpty ? '' : parts.first;
   }
 
   double _scaled(BuildContext context, double base) {

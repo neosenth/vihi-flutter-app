@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:vihi/features/video_player/domain/feed_content_mappers.dart';
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
@@ -12,6 +13,7 @@ void main() {
         creatorId: 'creator-1',
         caption: 'Caption present',
         thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
+        viewCount: Int64(17),
       );
 
       final video = feedProtoToDomain(proto);
@@ -19,6 +21,7 @@ void main() {
       expect(video.id, 'content-1');
       expect(video.contentId, 'content-1');
       expect(video.heroMediaAssetId, 'video-1');
+      expect(video.viewCount, 17);
       expect(video.hlsUrl, isNull);
       expect(video.playbackUrlSource, isNull);
       expect(video.thumbnailUrl, isNotNull);
@@ -34,12 +37,12 @@ void main() {
       hlsUrl: 'https://media.vihi.neosenth.com/video/master.m3u8',
     );
 
-      final video = feedProtoToDomain(proto);
+    final video = feedProtoToDomain(proto);
 
-      expect(video.id, 'content-inline');
-      expect(video.heroMediaAssetId, 'video-inline');
-      expect(video.hlsUrl, isNotNull);
-      expect(video.playbackUrlSource, 'inline_hls');
-      expect(video.isResolved, isTrue);
+    expect(video.id, 'content-inline');
+    expect(video.heroMediaAssetId, 'video-inline');
+    expect(video.hlsUrl, isNotNull);
+    expect(video.playbackUrlSource, 'inline_hls');
+    expect(video.isResolved, isTrue);
   });
 }

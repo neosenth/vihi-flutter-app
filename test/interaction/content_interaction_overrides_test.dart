@@ -39,5 +39,23 @@ void main() {
       expect(state!.commentCount, 42);
       expect(state.isCommented, isTrue);
     });
+
+    test('incrementViewCount layers local view count over server state', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final notifier = container.read(
+        contentInteractionOverridesProvider.notifier,
+      );
+
+      notifier.incrementViewCount('video-3', currentCount: 9);
+      notifier.incrementViewCount('video-3', currentCount: 9);
+
+      final state = container.read(
+        contentInteractionOverridesProvider,
+      )['video-3'];
+      expect(state, isNotNull);
+      expect(state!.viewCount, 11);
+    });
   });
 }

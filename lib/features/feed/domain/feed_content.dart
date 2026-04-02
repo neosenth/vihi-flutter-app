@@ -118,6 +118,7 @@ class FeedContent {
   /// Creator avatar URL (from CreatorSummary / GetUserSummaries).
   final String? creatorAvatarUrl;
   final String caption;
+  final int viewCount;
   final int likeCount;
   final int commentCount;
   final int shareCount;
@@ -154,6 +155,7 @@ class FeedContent {
     this.displayName,
     this.creatorAvatarUrl,
     this.caption = '',
+    this.viewCount = 0,
     this.likeCount = 0,
     this.commentCount = 0,
     this.shareCount = 0,
@@ -182,6 +184,7 @@ class FeedContent {
     String? displayName,
     String? creatorAvatarUrl,
     String? caption,
+    int? viewCount,
     int? likeCount,
     int? commentCount,
     int? shareCount,
@@ -209,6 +212,7 @@ class FeedContent {
       displayName: displayName ?? this.displayName,
       creatorAvatarUrl: creatorAvatarUrl ?? this.creatorAvatarUrl,
       caption: caption ?? this.caption,
+      viewCount: viewCount ?? this.viewCount,
       likeCount: likeCount ?? this.likeCount,
       commentCount: commentCount ?? this.commentCount,
       shareCount: shareCount ?? this.shareCount,
@@ -228,6 +232,7 @@ class FeedContent {
   FeedContent mergeWith(ContentInteractionState? o) {
     if (o == null) return this;
     final merged = copyWith(
+      viewCount: o.viewCount ?? viewCount,
       likeCount: o.likeCount ?? likeCount,
       isLiked: o.isLiked ?? isLiked,
       commentCount: o.commentCount ?? commentCount,

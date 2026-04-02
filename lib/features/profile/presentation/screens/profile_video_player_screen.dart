@@ -79,95 +79,101 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _overlayStyle,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: FullScreenVideoPlayer(
-          videos: videosAsync,
-          poolOwnerId: 'profile',
-          initialIndex: initialIndex.clamp(0, 999999),
-          reusePool: ref.watch(profileVideoPlayerPoolProvider),
-          onLoadMore: loadMore,
-          onReport: (context, video, reason, {details}) => ref
-              .read(videoInteractionCallbacksProvider)
-              .onReportContent(
-                context,
-                video.contentId,
-                reason: reason,
-                details: details,
-              ),
-          onReportComment: (context, commentId, reason, {details}) => ref
-              .read(videoInteractionCallbacksProvider)
-              .onReportComment(
-                context,
-                commentId,
-                reason: reason,
-                details: details,
-              ),
-          onDelete: (video) async {
-            final result = await ref
-                .read(contentRepositoryProvider)
-                .archiveContent(video.contentId);
-            if (result.isSuccess) {
-              refreshList();
-              if (context.mounted) {
-                ScaffoldMessenger.of(
+      child: PopScope(
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) return;
+          refreshList();
+        },
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: FullScreenVideoPlayer(
+            videos: videosAsync,
+            poolOwnerId: 'profile',
+            initialIndex: initialIndex.clamp(0, 999999),
+            reusePool: ref.watch(profileVideoPlayerPoolProvider),
+            onLoadMore: loadMore,
+            onReport: (context, video, reason, {details}) => ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportContent(
                   context,
-                ).showSnackBar(const SnackBar(content: Text('Post deleted')));
+                  video.contentId,
+                  reason: reason,
+                  details: details,
+                ),
+            onReportComment: (context, commentId, reason, {details}) => ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportComment(
+                  context,
+                  commentId,
+                  reason: reason,
+                  details: details,
+                ),
+            onDelete: (video) async {
+              final result = await ref
+                  .read(contentRepositoryProvider)
+                  .archiveContent(video.contentId);
+              if (result.isSuccess) {
+                refreshList();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Post deleted')));
+                }
+              } else {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Delete failed: ${result.error}'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
               }
-            } else {
-              if (context.mounted) {
+            },
+            onEdit: (video) async {
+              final result = await ref
+                  .read(contentRepositoryProvider)
+                  .getContent(video.contentId);
+              if (result.isSuccess && result.data != null && context.mounted) {
+                context.push(
+                  AppRoutes.newGigPost,
+                  extra: PostDescriptionRouteArgs.editExisting(
+                    content: result.data!.content,
+                  ),
+                );
+              } else if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Delete failed: ${result.error}'),
+                    content: Text('Could not load video for editing'),
                     backgroundColor: Colors.red,
                   ),
                 );
               }
-            }
-          },
-          onEdit: (video) async {
-            final result = await ref
-                .read(contentRepositoryProvider)
-                .getContent(video.contentId);
-            if (result.isSuccess && result.data != null && context.mounted) {
-              context.push(
-                AppRoutes.newGigPost,
-                extra: PostDescriptionRouteArgs.editExisting(
-                  content: result.data!.content,
-                ),
-              );
-            } else if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Could not load video for editing'),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-          },
-          topBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12, left: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: const Icon(
-                    Iconsax.arrow_left_2_copy,
-                    color: Colors.white,
+            },
+            topBar: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12, left: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(
+                      Iconsax.arrow_left_2_copy,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => context.pop(),
                   ),
-                  onPressed: () => context.pop(),
                 ),
               ),
             ),
+            placeholderPage: _profilePlaceholder(context, videosAsync),
+            bottomCommentBarBuilder:
+                (FeedContent content, VoidCallback openComments) =>
+                    ContentCommentBar(
+                      content: content,
+                      username: username.isEmpty ? 'user' : username,
+                      onTap: openComments,
+                    ),
           ),
-          placeholderPage: _profilePlaceholder(context, videosAsync),
-          bottomCommentBarBuilder:
-              (FeedContent content, VoidCallback openComments) =>
-                  ContentCommentBar(
-                    content: content,
-                    username: username.isEmpty ? 'user' : username,
-                    onTap: openComments,
-                  ),
         ),
       ),
     );

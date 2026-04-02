@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -6,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:uuid/uuid.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 import '../../../../app.dart';
 
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
@@ -23,6 +27,7 @@ import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_comment.dart';
+import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../controllers/video_player_pool.dart';
@@ -32,7 +37,11 @@ import 'content_comments_bottom_sheet.dart'
 import 'video_player_chrome.dart';
 import 'video_player_page.dart';
 import '../../../interaction/data/repositories/interaction_repository.dart'
-    show LikeResult;
+    show
+        InteractionResult,
+        LikeResult,
+        TrackContentViewResult,
+        interactionRepositoryProvider;
 
 /// Reusable full-screen vertical video player. Receives video list from parent
 /// (e.g. [AsyncValue] from feed or profile providers).
@@ -205,6 +214,19 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   String? _lastPoolOwnerId;
   bool _didApplySurfaceOpenStart = false;
   static const int _loadMoreThreshold = 4;
+  static const Duration _viewProgressThrottle = Duration(seconds: 2);
+  static const Uuid _uuid = Uuid();
+  int _viewStartSequence = 0;
+  int? _pendingViewStartToken;
+  String? _pendingViewStartContentId;
+  final Map<int, iv1.ContentExitReason> _cancelledViewStartReasons =
+      <int, iv1.ContentExitReason>{};
+  String? _activeViewId;
+  String? _activeViewContentId;
+  int _activeLoopCount = 0;
+  Duration _lastObservedViewPosition = Duration.zero;
+  Duration _lastReportedViewPosition = Duration.zero;
+  bool _viewTrackingSyncScheduled = false;
 
   @override
   void initState() {
@@ -224,10 +246,20 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       _ownsPool = true;
     }
     _currentPageIndex = widget.initialIndex.clamp(0, 999999);
+    _pool.addListener(_scheduleViewTrackingSync);
+    _pool.currentPosition.addListener(_scheduleViewTrackingSync);
+    _pool.currentDuration.addListener(_scheduleViewTrackingSync);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(
+        _completeActiveTrackedView(
+          exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_APP_BACKGROUND,
+        ),
+      );
+    }
     _lifecycleCoordinator.onAppLifecycleChanged(
       state: state,
       pool: _pool,
@@ -242,6 +274,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void didUpdateWidget(covariant FullScreenVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.poolOwnerId != widget.poolOwnerId) {
+      unawaited(
+        _completeActiveTrackedView(
+          exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_OTHER,
+        ),
+      );
       _pool.releaseOwner(oldWidget.poolOwnerId);
       _lastPoolOwnerId = null;
       _didApplySurfaceOpenStart = false;
@@ -260,6 +297,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pool.removeListener(_scheduleViewTrackingSync);
+    _pool.currentPosition.removeListener(_scheduleViewTrackingSync);
+    _pool.currentDuration.removeListener(_scheduleViewTrackingSync);
+    unawaited(
+      _completeActiveTrackedView(
+        exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_BACK,
+      ),
+    );
     _pool.pauseAll(ownerId: widget.poolOwnerId);
     _pool.releaseOwner(widget.poolOwnerId);
     _pageController.dispose();
@@ -277,6 +322,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     if (page == null || videos.isEmpty) return;
     final index = page.round().clamp(0, videos.length - 1);
     if (index != _currentPageIndex && mounted) {
+      final exitReason = index > _currentPageIndex
+          ? iv1.ContentExitReason.CONTENT_EXIT_REASON_SCROLL_NEXT
+          : iv1.ContentExitReason.CONTENT_EXIT_REASON_SCROLL_PREV;
+      unawaited(_completeActiveTrackedView(exitReason: exitReason));
       setState(() => _currentPageIndex = index);
       _schedulePoolSync(
         videos: videos,
@@ -339,6 +388,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _lastEffectiveVisibility = isVisible;
 
     if (!isVisible) {
+      if (wasVisible == true) {
+        unawaited(
+          _completeActiveTrackedView(
+            exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_EXTERNAL,
+          ),
+        );
+      }
       _pool.suspendOwner(widget.poolOwnerId);
       return;
     }
@@ -371,6 +427,274 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         });
       }
     }
+    _scheduleViewTrackingSync();
+  }
+
+  void _scheduleViewTrackingSync() {
+    if (_viewTrackingSyncScheduled) return;
+    _viewTrackingSyncScheduled = true;
+    scheduleMicrotask(() async {
+      _viewTrackingSyncScheduled = false;
+      if (!mounted) return;
+      await _syncTrackedViewSession();
+    });
+  }
+
+  Future<void> _syncTrackedViewSession() async {
+    final video = _currentTrackedVideo;
+    final currentContentId = video?.contentId.trim() ?? '';
+    if (_activeViewContentId != null &&
+        currentContentId.isNotEmpty &&
+        currentContentId != _activeViewContentId) {
+      await _completeActiveTrackedView(
+        exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_OTHER,
+      );
+    }
+    if (!_isSurfaceVisible() ||
+        video == null ||
+        !_shouldTrackContentView(video)) {
+      return;
+    }
+
+    final controllerValue = _currentTrackedControllerValue(video);
+    if (controllerValue == null || !controllerValue.isInitialized) {
+      return;
+    }
+
+    if (_activeViewId != null && _activeViewContentId == currentContentId) {
+      _observeTrackedViewLoop(
+        position: controllerValue.position,
+        duration: controllerValue.duration,
+      );
+      if (controllerValue.isPlaying) {
+        _maybeUpdateTrackedViewProgress(
+          position: controllerValue.position,
+          duration: controllerValue.duration,
+        );
+      }
+      return;
+    }
+
+    if (!controllerValue.isPlaying) {
+      return;
+    }
+
+    await _startTrackedView(video);
+  }
+
+  FeedContent? get _currentTrackedVideo {
+    if (_latestVideos.isEmpty) return null;
+    final index = _currentPageIndex.clamp(0, _latestVideos.length - 1);
+    return _latestVideos[index];
+  }
+
+  bool _shouldTrackContentView(FeedContent video) {
+    final contentId = video.contentId.trim();
+    if (contentId.isEmpty) return false;
+    if (video.isDraft || video.isProcessing) return false;
+    if (video.localFilePath != null &&
+        video.localFilePath!.isNotEmpty &&
+        (video.hlsUrl == null || video.hlsUrl!.isEmpty)) {
+      return false;
+    }
+    return true;
+  }
+
+  String _viewTrackingSource() {
+    if (widget.poolOwnerId.trim().isEmpty) {
+      return 'full_screen_player';
+    }
+    return 'full_screen_${widget.poolOwnerId.trim()}';
+  }
+
+  Future<void> _startTrackedView(FeedContent video) async {
+    final contentId = video.contentId.trim();
+    if (contentId.isEmpty) return;
+    if (_activeViewContentId == contentId ||
+        _pendingViewStartContentId == contentId) {
+      return;
+    }
+    if (_pendingViewStartToken != null &&
+        _pendingViewStartContentId != null &&
+        _pendingViewStartContentId != contentId) {
+      _cancelPendingTrackedViewStart(
+        iv1.ContentExitReason.CONTENT_EXIT_REASON_OTHER,
+      );
+    }
+
+    final token = ++_viewStartSequence;
+    _pendingViewStartToken = token;
+    _pendingViewStartContentId = contentId;
+
+    final interactionRepository = ref.read(interactionRepositoryProvider);
+    final result = await interactionRepository.trackContentView(
+      contentId,
+      sessionId: _uuid.v4(),
+      source: _viewTrackingSource(),
+    );
+
+    final cancelledReason = _cancelledViewStartReasons.remove(token);
+    final isCurrentStart =
+        mounted &&
+        _pendingViewStartToken == token &&
+        _pendingViewStartContentId == contentId;
+
+    if (!isCurrentStart) {
+      await _completeStaleTrackedViewStart(
+        result: result,
+        cancelledReason: cancelledReason,
+      );
+      return;
+    }
+
+    _pendingViewStartToken = null;
+    _pendingViewStartContentId = null;
+
+    if (!result.isSuccess || result.data == null) {
+      return;
+    }
+
+    final response = result.data!;
+    _activeViewId = response.viewId;
+    _activeViewContentId = contentId;
+    _activeLoopCount = 0;
+    _lastObservedViewPosition = _pool.currentPosition.value;
+    _lastReportedViewPosition = Duration.zero;
+
+    if (response.isNewView) {
+      ref
+          .read(contentInteractionOverridesProvider.notifier)
+          .incrementViewCount(contentId, currentCount: video.viewCount);
+    }
+
+    _scheduleViewTrackingSync();
+  }
+
+  void _cancelPendingTrackedViewStart(iv1.ContentExitReason exitReason) {
+    final token = _pendingViewStartToken;
+    if (token == null) return;
+    _cancelledViewStartReasons[token] = exitReason;
+    _pendingViewStartToken = null;
+    _pendingViewStartContentId = null;
+  }
+
+  Future<void> _completeStaleTrackedViewStart({
+    required InteractionResult<TrackContentViewResult> result,
+    required iv1.ContentExitReason? cancelledReason,
+  }) async {
+    if (!result.isSuccess || result.data == null) {
+      return;
+    }
+    final staleViewId = result.data!.viewId.trim();
+    if (staleViewId.isEmpty) {
+      return;
+    }
+    final interactionRepository = ref.read(interactionRepositoryProvider);
+    await interactionRepository.completeViewSession(
+      staleViewId,
+      finalWatchTimeMs: 0,
+      finalWatchPercentage: 0,
+      exitReason:
+          cancelledReason ?? iv1.ContentExitReason.CONTENT_EXIT_REASON_OTHER,
+    );
+  }
+
+  Future<void> _completeActiveTrackedView({
+    required iv1.ContentExitReason exitReason,
+  }) async {
+    _cancelPendingTrackedViewStart(exitReason);
+
+    final activeViewId = _activeViewId?.trim();
+    if (activeViewId == null || activeViewId.isEmpty) {
+      return;
+    }
+
+    final position = _pool.currentPosition.value;
+    final duration = _pool.currentDuration.value;
+    final loopCount = _activeLoopCount;
+    _resetActiveTrackedView();
+
+    final interactionRepository = ref.read(interactionRepositoryProvider);
+    await interactionRepository.completeViewSession(
+      activeViewId,
+      finalWatchTimeMs: position.inMilliseconds,
+      finalWatchPercentage: _watchPercentage(position, duration),
+      replayCount: 0,
+      loopCount: loopCount,
+      exitReason: exitReason,
+    );
+  }
+
+  void _resetActiveTrackedView() {
+    _activeViewId = null;
+    _activeViewContentId = null;
+    _activeLoopCount = 0;
+    _lastObservedViewPosition = Duration.zero;
+    _lastReportedViewPosition = Duration.zero;
+  }
+
+  void _observeTrackedViewLoop({
+    required Duration position,
+    required Duration duration,
+  }) {
+    if (duration <= Duration.zero) {
+      _lastObservedViewPosition = position;
+      return;
+    }
+    if (_lastObservedViewPosition > const Duration(seconds: 1) &&
+        position + const Duration(seconds: 1) < _lastObservedViewPosition) {
+      _activeLoopCount += 1;
+      _lastReportedViewPosition = Duration.zero;
+    }
+    _lastObservedViewPosition = position;
+  }
+
+  void _maybeUpdateTrackedViewProgress({
+    required Duration position,
+    required Duration duration,
+  }) {
+    final activeViewId = _activeViewId?.trim();
+    if (activeViewId == null || activeViewId.isEmpty) {
+      return;
+    }
+    if (position < _lastReportedViewPosition) {
+      _lastReportedViewPosition = Duration.zero;
+    }
+    if (position - _lastReportedViewPosition < _viewProgressThrottle) {
+      return;
+    }
+    _lastReportedViewPosition = position;
+    unawaited(
+      ref
+          .read(interactionRepositoryProvider)
+          .updateViewProgress(
+            activeViewId,
+            watchTimeMs: position.inMilliseconds,
+            mediaDurationMs: duration.inMilliseconds,
+            watchPercentage: _watchPercentage(position, duration),
+            isSoundOn: true,
+            isFullscreen: true,
+          ),
+    );
+  }
+
+  double _watchPercentage(Duration position, Duration duration) {
+    if (duration.inMilliseconds <= 0) {
+      return 0;
+    }
+    final raw = position.inMilliseconds / duration.inMilliseconds;
+    if (raw.isNaN || raw.isInfinite) {
+      return 0;
+    }
+    return raw.clamp(0, 1).toDouble();
+  }
+
+  VideoPlayerValue? _currentTrackedControllerValue(FeedContent video) {
+    return _pool.getControllerValueForPageIndex(
+      _currentPageIndex,
+      expectedVideo: video,
+      ownerId: widget.poolOwnerId,
+    );
   }
 
   void _openCommentsSheet(

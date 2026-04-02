@@ -579,7 +579,7 @@ void main() {
           gigId: 'gig-1',
           quoteId: 'quote-pending-1',
           title: 'Quote alert',
-          body: 'Ava Patel has made a quote.',
+          body: 'Ava sent a quote.',
         ),
       ],
       quoteViews: {
@@ -669,6 +669,7 @@ void main() {
   testWidgets('single like keeps actor name and inline time in one sentence', (
     tester,
   ) async {
+    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
         _thread(
@@ -687,7 +688,10 @@ void main() {
             'thumbnail_url':
                 'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
           },
-          presentation: _presentation(messageKey: 'social_like'),
+          presentation: _presentation(
+            messageKey: 'social_like',
+            lastActivityAt: nowSeconds - 120,
+          ),
         ),
       ],
       unreadCount: 0,
@@ -699,13 +703,14 @@ void main() {
     await tester.pumpAndSettle();
 
     final plain = _plainTextOfRichText(tester, 'liked your video');
-    expect(plain, contains('Anuj Upadhyay liked your video'));
-    expect(plain, contains('ago'));
+    expect(plain, contains('Anuj liked your video'));
+    expect(plain, contains('2m'));
   });
 
   testWidgets('single comment shows actor name, snippet, and inline time', (
     tester,
   ) async {
+    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
         _thread(
@@ -733,6 +738,7 @@ void main() {
               ),
             ],
             snippet: 'nice fan',
+            lastActivityAt: nowSeconds - 180,
           ),
         ),
       ],
@@ -745,9 +751,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final plain = _plainTextOfRichText(tester, 'commented:');
-    expect(plain, contains('Anuj Upadhyay commented:'));
+    expect(plain, contains('Anuj commented:'));
     expect(plain, contains('“nice fan”'));
-    expect(plain, contains('ago'));
+    expect(plain, contains('3m'));
   });
 
   testWidgets('grouped follow card hides single-user follow action', (

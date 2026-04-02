@@ -25,6 +25,7 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
     hlsUrl: hlsUrl,
     playbackUrlSource: hlsUrl != null ? 'inline_hls' : null,
     thumbnailUrl: thumbnailUrl,
+    viewCount: p.viewCount.toInt(),
     likeCount: p.likeCount.toInt(),
     commentCount: p.commentCount.toInt(),
     shareCount: p.shareCount.toInt(),

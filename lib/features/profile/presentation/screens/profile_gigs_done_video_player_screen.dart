@@ -31,55 +31,63 @@ class ProfileGigsDoneVideoPlayerScreen extends ConsumerWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _overlayStyle,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: FullScreenVideoPlayer(
-          videos: videosAsync,
-          poolOwnerId: 'profile_gigs_done',
-          initialIndex: initialIndex.clamp(0, 999999),
-          reusePool: ref.watch(profileVideoPlayerPoolProvider),
-          onLoadMore: () => ref
+      child: PopScope(
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) return;
+          ref
               .read(userGigDoneVideosListProvider(userId).notifier)
-              .loadMore(),
-          onReport: (context, video, reason, {details}) => ref
-              .read(videoInteractionCallbacksProvider)
-              .onReportContent(
-                context,
-                video.contentId,
-                reason: reason,
-                details: details,
-              ),
-          onReportComment: (context, commentId, reason, {details}) => ref
-              .read(videoInteractionCallbacksProvider)
-              .onReportComment(
-                context,
-                commentId,
-                reason: reason,
-                details: details,
-              ),
-          topBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 12, left: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: const Icon(
-                    Iconsax.arrow_left_2_copy,
-                    color: Colors.white,
+              .loadInitial();
+        },
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: FullScreenVideoPlayer(
+            videos: videosAsync,
+            poolOwnerId: 'profile_gigs_done',
+            initialIndex: initialIndex.clamp(0, 999999),
+            reusePool: ref.watch(profileVideoPlayerPoolProvider),
+            onLoadMore: () => ref
+                .read(userGigDoneVideosListProvider(userId).notifier)
+                .loadMore(),
+            onReport: (context, video, reason, {details}) => ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportContent(
+                  context,
+                  video.contentId,
+                  reason: reason,
+                  details: details,
+                ),
+            onReportComment: (context, commentId, reason, {details}) => ref
+                .read(videoInteractionCallbacksProvider)
+                .onReportComment(
+                  context,
+                  commentId,
+                  reason: reason,
+                  details: details,
+                ),
+            topBar: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 12, left: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(
+                      Iconsax.arrow_left_2_copy,
+                      color: Colors.white,
+                    ),
+                    onPressed: () => context.pop(),
                   ),
-                  onPressed: () => context.pop(),
                 ),
               ),
             ),
+            placeholderPage: _placeholder(context, videosAsync),
+            bottomCommentBarBuilder:
+                (FeedContent content, VoidCallback openComments) =>
+                    ContentCommentBar(
+                      content: content,
+                      username: username.isEmpty ? 'user' : username,
+                      onTap: openComments,
+                    ),
           ),
-          placeholderPage: _placeholder(context, videosAsync),
-          bottomCommentBarBuilder:
-              (FeedContent content, VoidCallback openComments) =>
-                  ContentCommentBar(
-                    content: content,
-                    username: username.isEmpty ? 'user' : username,
-                    onTap: openComments,
-                  ),
         ),
       ),
     );
