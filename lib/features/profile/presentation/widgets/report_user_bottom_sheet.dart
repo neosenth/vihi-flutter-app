@@ -5,6 +5,7 @@ import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 
 const List<iv1.UserReportReason> userReportReasons = [
@@ -237,41 +238,33 @@ class _ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
   Widget _buildBlockRow(BuildContext context, String username) {
     final l10n = context.l10n;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: _onBlockTap,
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3ED),
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF3ED),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.block, size: 24, color: Color(0xFFDC3545)),
-              SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.blockUsername(username),
-                  style: TextStyle(
-                    color: Color(0xFFDC3545),
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+      ),
+      borderRadius: BorderRadius.circular(16),
+      onTap: _onBlockTap,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.block, size: 24, color: Color(0xFFDC3545)),
+          SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.blockUsername(username),
+              style: TextStyle(
+                color: Color(0xFFDC3545),
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

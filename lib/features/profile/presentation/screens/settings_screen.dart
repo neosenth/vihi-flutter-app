@@ -10,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
 
@@ -273,62 +274,54 @@ class _SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return VihiPressable(
       color: Colors.white,
-      child: InkWell(
-        borderRadius: BorderRadius.zero,
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
+      borderRadius: BorderRadius.zero,
+      onTap: onTap,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3ED),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            padding: const EdgeInsets.all(2),
+            child: Icon(icon, size: 18, color: AppColors.primary),
           ),
-          child: Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3ED),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                padding: const EdgeInsets.all(2),
-                child: Icon(icon, size: 18, color: AppColors.primary),
+          SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF1F2121),
               ),
-              SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF1F2121),
-                  ),
-                ),
-              ),
-              if (trailingText != null) ...[
-                Text(
-                  trailingText!,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.xs),
-              ],
-              const Icon(
-                Iconsax.arrow_right_3_copy,
-                size: 18,
-                color: AppColors.iconSecondary,
-              ),
-            ],
+            ),
           ),
-        ),
+          if (trailingText != null) ...[
+            Text(
+              trailingText!,
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(width: AppSpacing.xs),
+          ],
+          const Icon(
+            Iconsax.arrow_right_3_copy,
+            size: 18,
+            color: AppColors.iconSecondary,
+          ),
+        ],
       ),
     );
   }
@@ -423,49 +416,42 @@ class _LogoutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.only(top: AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+      child: VihiPressable(
+        decoration: BoxDecoration(
+          color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3ED),
+                borderRadius: BorderRadius.circular(28),
+              ),
+              padding: const EdgeInsets.all(4),
+              child: const Icon(
+                Iconsax.logout_copy,
+                size: 18,
+                color: Color(0xFFDC3545),
+              ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3ED),
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  padding: const EdgeInsets.all(4),
-                  child: const Icon(
-                    Iconsax.logout_copy,
-                    size: 18,
-                    color: Color(0xFFDC3545),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.md),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.fontFamily,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFFDC3545),
-                  ),
-                ),
-              ],
+            SizedBox(width: AppSpacing.md),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFFDC3545),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -609,37 +595,27 @@ class _DialogPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
-        child: Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(28),
+    return VihiPressable(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(28),
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: textColor),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              color: textColor,
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              height: 1.5,
+            ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: textColor),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: textColor,
-                  fontFamily: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.fontFamily,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

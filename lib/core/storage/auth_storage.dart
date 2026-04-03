@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../services/app_shutdown_coordinator.dart';
+
 /// Keys for secure storage
 class AuthStorageKeys {
   static const String accessToken = 'access_token';
@@ -22,118 +24,201 @@ class AuthStorage {
 
   AuthStorage(this._storage);
 
+  bool get _shouldBlockPlatformStorage =>
+      AppShutdownCoordinator.instance.isShuttingDown;
+
+  Future<T> _readGuarded<T>(T fallback, Future<T> Function() action) async {
+    if (_shouldBlockPlatformStorage) {
+      return fallback;
+    }
+    try {
+      return await action();
+    } catch (_) {
+      if (_shouldBlockPlatformStorage) {
+        return fallback;
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> _writeGuarded(Future<void> Function() action) async {
+    if (_shouldBlockPlatformStorage) {
+      return;
+    }
+    try {
+      await action();
+    } catch (_) {
+      if (!_shouldBlockPlatformStorage) {
+        rethrow;
+      }
+    }
+  }
+
   // Access Token
   Future<String?> getAccessToken() async {
-    return await _storage.read(key: AuthStorageKeys.accessToken);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.accessToken),
+    );
   }
 
   Future<void> setAccessToken(String token) async {
-    await _storage.write(key: AuthStorageKeys.accessToken, value: token);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.accessToken, value: token),
+    );
   }
 
   // Refresh Token
   Future<String?> getRefreshToken() async {
-    return await _storage.read(key: AuthStorageKeys.refreshToken);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.refreshToken),
+    );
   }
 
   Future<void> setRefreshToken(String token) async {
-    await _storage.write(key: AuthStorageKeys.refreshToken, value: token);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.refreshToken, value: token),
+    );
   }
 
   // User ID
   Future<String?> getUserId() async {
-    return await _storage.read(key: AuthStorageKeys.userId);
+    return _readGuarded(null, () => _storage.read(key: AuthStorageKeys.userId));
   }
 
   Future<void> setUserId(String userId) async {
-    await _storage.write(key: AuthStorageKeys.userId, value: userId);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.userId, value: userId),
+    );
   }
 
   // Username
   Future<String?> getUsername() async {
-    return await _storage.read(key: AuthStorageKeys.username);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.username),
+    );
   }
 
   Future<void> setUsername(String username) async {
-    await _storage.write(key: AuthStorageKeys.username, value: username);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.username, value: username),
+    );
   }
 
   // Display Name
   Future<String?> getDisplayName() async {
-    return await _storage.read(key: AuthStorageKeys.displayName);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.displayName),
+    );
   }
 
   Future<void> setDisplayName(String displayName) async {
-    await _storage.write(key: AuthStorageKeys.displayName, value: displayName);
+    await _writeGuarded(
+      () =>
+          _storage.write(key: AuthStorageKeys.displayName, value: displayName),
+    );
   }
 
   // Avatar URL
   Future<String?> getAvatarUrl() async {
-    return await _storage.read(key: AuthStorageKeys.avatarUrl);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.avatarUrl),
+    );
   }
 
   Future<void> setAvatarUrl(String avatarUrl) async {
-    await _storage.write(key: AuthStorageKeys.avatarUrl, value: avatarUrl);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.avatarUrl, value: avatarUrl),
+    );
   }
 
   // Token Expiry
   Future<DateTime?> getExpiresAt() async {
-    final value = await _storage.read(key: AuthStorageKeys.expiresAt);
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.expiresAt),
+    );
     if (value == null) return null;
     return DateTime.fromMillisecondsSinceEpoch(int.parse(value));
   }
 
   Future<void> setExpiresAt(DateTime expiresAt) async {
-    await _storage.write(
-      key: AuthStorageKeys.expiresAt,
-      value: expiresAt.millisecondsSinceEpoch.toString(),
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.expiresAt,
+        value: expiresAt.millisecondsSinceEpoch.toString(),
+      ),
     );
   }
 
   // Is New User flag
   Future<bool> getIsNewUser() async {
-    final value = await _storage.read(key: AuthStorageKeys.isNewUser);
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.isNewUser),
+    );
     return value == 'true';
   }
 
   Future<void> setIsNewUser(bool isNewUser) async {
-    await _storage.write(
-      key: AuthStorageKeys.isNewUser,
-      value: isNewUser.toString(),
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.isNewUser,
+        value: isNewUser.toString(),
+      ),
     );
   }
 
   // Onboarding completed flag
   Future<bool> getOnboardingCompleted() async {
-    final value = await _storage.read(key: AuthStorageKeys.onboardingCompleted);
+    final value = await _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.onboardingCompleted),
+    );
     return value == 'true';
   }
 
   Future<void> setOnboardingCompleted(bool completed) async {
-    await _storage.write(
-      key: AuthStorageKeys.onboardingCompleted,
-      value: completed.toString(),
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.onboardingCompleted,
+        value: completed.toString(),
+      ),
     );
   }
 
   // Media Playback Token (vihi_media_token)
   Future<String?> getMediaToken() async {
-    return await _storage.read(key: AuthStorageKeys.mediaToken);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.mediaToken),
+    );
   }
 
   Future<void> setMediaToken(String token) async {
-    await _storage.write(key: AuthStorageKeys.mediaToken, value: token);
+    await _writeGuarded(
+      () => _storage.write(key: AuthStorageKeys.mediaToken, value: token),
+    );
   }
 
   // Notification device ID (from RegisterDevice); cleared on logout so we can UnregisterDevice before clearAll.
   Future<String?> getNotificationDeviceId() async {
-    return await _storage.read(key: AuthStorageKeys.notificationDeviceId);
+    return _readGuarded(
+      null,
+      () => _storage.read(key: AuthStorageKeys.notificationDeviceId),
+    );
   }
 
   Future<void> setNotificationDeviceId(String deviceId) async {
-    await _storage.write(
-      key: AuthStorageKeys.notificationDeviceId,
-      value: deviceId,
+    await _writeGuarded(
+      () => _storage.write(
+        key: AuthStorageKeys.notificationDeviceId,
+        value: deviceId,
+      ),
     );
   }
 
@@ -187,7 +272,7 @@ class AuthStorage {
 
   // Clear all auth data
   Future<void> clearAll() async {
-    await _storage.deleteAll();
+    await _writeGuarded(_storage.deleteAll);
   }
 }
 

@@ -9,6 +9,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/l10n/locale_provider.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Design colors from App Language screen (Figma)
 class _AppLanguageColors {
@@ -108,79 +109,74 @@ class _LanguageScreenState extends ConsumerState<LanguageScreen> {
                         final index = i ~/ 2;
                         final lang = filtered[index];
                         final isSelected = effectiveSelected == lang.code;
-                        return Material(
+                        return VihiPressable(
                           color: Colors.white,
-                          child: InkWell(
-                            onTap: () {
-                              setState(() => _selectedCode = lang.code);
-                              if (supportedLocales.any(
-                                (l) => l.languageCode == lang.code,
-                              )) {
-                                ref
-                                    .read(localeProvider.notifier)
-                                    .setLocaleByCode(lang.code);
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: 16,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFF0EBF4),
-                                      shape: BoxShape.circle,
+                          onTap: () {
+                            setState(() => _selectedCode = lang.code);
+                            if (supportedLocales.any(
+                              (l) => l.languageCode == lang.code,
+                            )) {
+                              ref
+                                  .read(localeProvider.notifier)
+                                  .setLocaleByCode(lang.code);
+                            }
+                          },
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: 16,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF0EBF4),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    lang.script,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF6B4FA9),
                                     ),
-                                    child: Center(
-                                      child: Text(
-                                        lang.script,
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                          color: Color(0xFF6B4FA9),
-                                        ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lang.name,
+                                      style: const TextStyle(
+                                        color: _AppLanguageColors.listText,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.normal,
+                                        height: 1.5,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          lang.name,
-                                          style: const TextStyle(
-                                            color: _AppLanguageColors.listText,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.normal,
-                                            height: 1.5,
-                                          ),
-                                        ),
-                                        Text(
-                                          lang.nativeName,
-                                          style: TextStyle(
-                                            color: _AppLanguageColors.listText
-                                                .withValues(alpha: 0.5),
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
+                                    Text(
+                                      lang.nativeName,
+                                      style: TextStyle(
+                                        color: _AppLanguageColors.listText
+                                            .withValues(alpha: 0.5),
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                  ),
-                                  if (isSelected)
-                                    Icon(
-                                      Iconsax.tick_circle,
-                                      color: AppColors.primary,
-                                      size: 24,
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
+                              if (isSelected)
+                                Icon(
+                                  Iconsax.tick_circle,
+                                  color: AppColors.primary,
+                                  size: 24,
+                                ),
+                            ],
                           ),
                         );
                       }),

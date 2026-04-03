@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 
+import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/services/realtime_bidi_session.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -217,6 +218,11 @@ class NotificationsRealtimeSessionNotifier
   }
 
   void onAppPaused() {
+    if (_disposing) return;
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      shutdown();
+      return;
+    }
     _session?.pause();
     if (_currentUserId.isNotEmpty) {
       _setStateIfActive(state.copyWith(streamConnected: false));
@@ -243,6 +249,13 @@ class NotificationsRealtimeSessionNotifier
   Future<void> syncAfterForegroundGap() async {
     if (_currentUserId.isEmpty) return;
     _startStream();
+  }
+
+  void shutdown() {
+    _disposing = true;
+    _session?.dispose();
+    _session = null;
+    _currentUserId = '';
   }
 }
 

@@ -7,6 +7,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:firebase_app_installations/firebase_app_installations.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'app_shutdown_coordinator.dart';
+
 // Background handler must be top-level function
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -67,6 +69,10 @@ class NotificationService {
   /// If a token was already obtained in [initialize] before this was set, the callback is invoked immediately with it.
   void setTokenRefreshCallback(void Function(String token) callback) {
     _onTokenRefresh = callback;
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      _pendingToken = null;
+      return;
+    }
     if (_pendingToken != null) {
       final token = _pendingToken!;
       _pendingToken = null;
@@ -80,6 +86,10 @@ class NotificationService {
     void Function(NotificationOpenIntent intent) onOpen,
   ) {
     _onNotificationOpen = onOpen;
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      _pendingInitialIntent = null;
+      return;
+    }
     if (_pendingInitialIntent != null) {
       final intent = _pendingInitialIntent!;
       _pendingInitialIntent = null;
@@ -88,6 +98,9 @@ class NotificationService {
     if (!_messageOpenedListenerRegistered) {
       _messageOpenedListenerRegistered = true;
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        if (AppShutdownCoordinator.instance.isShuttingDown) {
+          return;
+        }
         _onNotificationOpen?.call(
           _intentFromRemoteMessage(
             message,
@@ -129,6 +142,9 @@ class NotificationService {
     await _flutterLocalNotificationsPlugin.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
+        if (AppShutdownCoordinator.instance.isShuttingDown) {
+          return;
+        }
         final intent = _intentFromPayload(response.payload);
         if (intent != null) {
           _onNotificationOpen?.call(intent);
@@ -148,6 +164,9 @@ class NotificationService {
 
     // Listen for token refresh (e.g. reinstall, token expiry); re-register with backend.
     _messaging.onTokenRefresh.listen((String token) {
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       if (_onTokenRefresh != null) {
         _onTokenRefresh!.call(token);
       } else {
@@ -162,6 +181,9 @@ class NotificationService {
     if (notificationStatus.isGranted || notificationStatus.isLimited) {
       try {
         final String? token = await _messaging.getToken();
+        if (AppShutdownCoordinator.instance.isShuttingDown) {
+          return;
+        }
         if (token != null) {
           if (_onTokenRefresh != null) {
             _onTokenRefresh!(token);
@@ -185,6 +207,9 @@ class NotificationService {
 
     // 5. Foreground Messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       if (kDebugMode) {
         debugPrint(
           'Foreground notification received: ${message.messageId ?? 'unknown'}',
@@ -228,6 +253,9 @@ class NotificationService {
 
     // Initial Message (Terminated -> Open) — stored for setNavigationHandler()
     final initialMessage = await _messaging.getInitialMessage();
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (initialMessage != null) {
       _pendingInitialIntent = _intentFromRemoteMessage(
         initialMessage,
@@ -243,6 +271,9 @@ class NotificationService {
   /// Syncs with Firebase, gets FCM token, and invokes [onTokenRefresh] so the app can send it to the backend.
   /// Does not show any dialog; caller is responsible for requesting permission in the UI.
   Future<void> requestPermissionAndRefreshToken() async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     final status = await Permission.notification.status;
     if (!status.isGranted && !status.isLimited) {
       return;
@@ -262,6 +293,9 @@ class NotificationService {
     }
     try {
       final String? token = await _messaging.getToken();
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       if (token != null) {
         if (_onTokenRefresh != null) {
           _onTokenRefresh!.call(token);

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -9,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../storage/app_update_preferences.dart';
 import '../widgets/restart_update_bottom_sheet.dart';
 import '../widgets/update_available_bottom_sheet.dart';
+import 'app_shutdown_coordinator.dart';
 import 'app_update_models.dart';
 
 class AppPackageInfoData {
@@ -234,6 +233,6 @@ class ProcessExitAppRestartAdapter implements AppRestartAdapter {
 
   @override
   Future<void> restartForDownloadedShorebirdPatch() async {
-    exit(0);
+    await AppShutdownCoordinator.instance.requestAppExit();
   }
 }

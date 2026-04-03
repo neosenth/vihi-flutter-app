@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+import 'package:vihi/core/services/app_shutdown_coordinator.dart';
 import 'package:vihi/features/chat/presentation/screens/chat_media_preview_screen.dart';
 
 import '../../../../helpers/fake_video_player_platform.dart';
@@ -16,6 +17,10 @@ Future<File> _createTempVideoFile(String name) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final shutdownCoordinator = AppShutdownCoordinator.instance;
+
+  setUp(shutdownCoordinator.resetForTest);
+  tearDown(shutdownCoordinator.resetForTest);
 
   test('chat preview keeps a single active native controller', () async {
     final originalPlatform = VideoPlayerPlatform.instance;
@@ -51,4 +56,33 @@ void main() {
 
     await playbackController.disposeActiveController();
   });
+
+  test(
+    'chat preview cancels in-flight initialization during shutdown',
+    () async {
+      final originalPlatform = VideoPlayerPlatform.instance;
+      final fakePlatform = FakeVideoPlayerPlatform(
+        initializationDelay: const Duration(milliseconds: 60),
+      );
+      VideoPlayerPlatform.instance = fakePlatform;
+      addTearDown(() => VideoPlayerPlatform.instance = originalPlatform);
+
+      final playbackController = ChatMediaPreviewPlaybackController();
+      final file = await _createTempVideoFile('shutdown');
+
+      final openFuture = playbackController.openLocalVideo(file, 0);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      await shutdownCoordinator.beginExit(
+        beforeExit: () async {},
+        exitApp: () async {},
+      );
+      await openFuture;
+
+      expect(playbackController.activeController, isNull);
+      expect(playbackController.activeControllerPageIndex, isNull);
+      expect(fakePlatform.calls, contains('createWithOptions'));
+      expect(fakePlatform.calls, contains('dispose'));
+      expect(fakePlatform.calls, isNot(contains('play')));
+    },
+  );
 }

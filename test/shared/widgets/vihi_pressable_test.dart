@@ -103,4 +103,85 @@ void main() {
 
     expect(tester.getSize(find.byKey(childKey)), const Size(44, 44));
   });
+
+  testWidgets('VihiPressable leaves child content unclipped by default', (
+    tester,
+  ) async {
+    final overflowKey = UniqueKey();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: VihiIconPressable(
+              onTap: () {},
+              size: 40,
+              expandChild: true,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const SizedBox.expand(),
+                  Positioned(
+                    top: 2,
+                    right: -6,
+                    child: SizedBox(key: overflowKey, width: 16, height: 16),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final inkRect = tester.getRect(find.byType(Ink).first);
+    final overflowRect = tester.getRect(find.byKey(overflowKey));
+    final inkWell = tester.widget<InkWell>(find.byType(InkWell));
+
+    expect(inkWell.customBorder, isA<RoundedRectangleBorder>());
+    expect(
+      (inkWell.customBorder! as RoundedRectangleBorder).borderRadius,
+      BorderRadius.circular(20),
+    );
+    expect(overflowRect.right, greaterThan(inkRect.right));
+  });
+
+  testWidgets('VihiPressable clips child content only when requested', (
+    tester,
+  ) async {
+    final overflowKey = UniqueKey();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: VihiIconPressable(
+              onTap: () {},
+              size: 40,
+              expandChild: true,
+              contentClipBehavior: Clip.antiAlias,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const SizedBox.expand(),
+                  Positioned(
+                    top: 2,
+                    right: -6,
+                    child: SizedBox(key: overflowKey, width: 16, height: 16),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final clipPathAncestors = find.ancestor(
+      of: find.byKey(overflowKey),
+      matching: find.byType(ClipPath),
+    );
+
+    expect(clipPathAncestors, findsAtLeastNWidgets(2));
+  });
 }

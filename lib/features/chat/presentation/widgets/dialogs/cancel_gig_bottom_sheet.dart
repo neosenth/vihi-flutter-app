@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 
 class CancelGigBottomSheet extends StatefulWidget {
   final Function(String reason) onCancelGig;
@@ -77,48 +78,46 @@ class _CancelGigBottomSheetState extends State<CancelGigBottomSheet> {
             ),
             const SizedBox(height: 24),
             ...reasons.map(
-              (reason) => InkWell(
+              (reason) => VihiPressable(
                 onTap: () => setState(() => selectedReason = reason),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          reason,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.black87,
-                          ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        reason,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.black87,
                         ),
                       ),
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selectedReason == reason
-                                ? const Color(0xFFFF5722)
-                                : Colors.grey[400]!,
-                            width: 2,
-                          ),
+                    ),
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selectedReason == reason
+                              ? const Color(0xFFFF5722)
+                              : Colors.grey[400]!,
+                          width: 2,
                         ),
-                        child: selectedReason == reason
-                            ? Center(
-                                child: Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFFF5722),
-                                    shape: BoxShape.circle,
-                                  ),
+                      ),
+                      child: selectedReason == reason
+                          ? Center(
+                              child: Container(
+                                width: 10,
+                                height: 10,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFFF5722),
+                                  shape: BoxShape.circle,
                                 ),
-                              )
-                            : null,
-                      ),
-                    ],
-                  ),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
                 ),
               ),
             ),

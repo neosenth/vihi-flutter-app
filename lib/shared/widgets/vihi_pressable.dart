@@ -19,6 +19,7 @@ class VihiPressable extends StatelessWidget {
   final bool enableFeedback;
   final String? semanticLabel;
   final Clip clipBehavior;
+  final Clip contentClipBehavior;
   final bool overlayAboveChild;
 
   const VihiPressable({
@@ -36,6 +37,7 @@ class VihiPressable extends StatelessWidget {
     this.enableFeedback = true,
     this.semanticLabel,
     this.clipBehavior = Clip.antiAlias,
+    this.contentClipBehavior = Clip.none,
     this.overlayAboveChild = false,
   });
 
@@ -47,9 +49,7 @@ class VihiPressable extends StatelessWidget {
       customBorder: customBorder,
       borderRadius: borderRadius,
     );
-    final content = padding == null
-        ? child
-        : Padding(padding: padding!, child: child);
+    final content = _buildContent(shape);
     final inkWell = InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -63,12 +63,13 @@ class VihiPressable extends StatelessWidget {
     final pressable = Material(
       type: MaterialType.transparency,
       shape: shape,
-      clipBehavior: clipBehavior,
+      clipBehavior: Clip.none,
       child: Ink(
         decoration: decoration ?? _buildDecoration(),
         child: overlayAboveChild
             ? Stack(
                 fit: StackFit.passthrough,
+                clipBehavior: Clip.none,
                 children: [
                   content,
                   Positioned.fill(
@@ -107,6 +108,21 @@ class VihiPressable extends StatelessWidget {
     return BoxDecoration(color: color, borderRadius: borderRadius);
   }
 
+  Widget _buildContent(ShapeBorder shape) {
+    final content = padding == null
+        ? child
+        : Padding(padding: padding!, child: child);
+    if (contentClipBehavior == Clip.none) {
+      return content;
+    }
+
+    return ClipPath(
+      clipBehavior: contentClipBehavior,
+      clipper: ShapeBorderClipper(shape: shape),
+      child: content,
+    );
+  }
+
   Color _baseOverlayColor() {
     return switch (tone) {
       VihiPressableTone.inverse => Colors.white,
@@ -143,6 +159,7 @@ class VihiIconPressable extends StatelessWidget {
   final bool enableFeedback;
   final String? semanticLabel;
   final Clip clipBehavior;
+  final Clip contentClipBehavior;
   final bool overlayAboveChild;
 
   const VihiIconPressable({
@@ -163,6 +180,7 @@ class VihiIconPressable extends StatelessWidget {
     this.enableFeedback = true,
     this.semanticLabel,
     this.clipBehavior = Clip.antiAlias,
+    this.contentClipBehavior = Clip.none,
     this.overlayAboveChild = false,
   });
 
@@ -187,6 +205,7 @@ class VihiIconPressable extends StatelessWidget {
       enableFeedback: enableFeedback,
       semanticLabel: semanticLabel,
       clipBehavior: clipBehavior,
+      contentClipBehavior: contentClipBehavior,
       overlayAboveChild: overlayAboveChild,
       child: SizedBox(
         width: width ?? size,

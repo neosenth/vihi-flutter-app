@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
+
 /// Full-screen preview of a single video file (e.g. exported post video).
 /// Route extra: [path] (String) or [filePath] (String).
 class VideoPreviewScreen extends StatefulWidget {
@@ -33,16 +36,22 @@ class VideoPreviewScreen extends StatefulWidget {
 }
 
 Future<VideoPlayerController> openCreatePostPreviewController(File file) async {
-  final controller = VideoPlayerController.file(
+  final controller = createShutdownAwareFileVideoController(
     file,
     videoPlayerOptions: VideoPlayerOptions(
       mixWithOthers: true,
       allowBackgroundPlayback: false,
     ),
   );
-  await controller.initialize();
-  await controller.setLooping(true);
-  await controller.play();
+  final configured = await configureShutdownAwareVideoController(
+    controller,
+    looping: true,
+    autoplay: true,
+  );
+  if (!configured) {
+    await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+    throw StateError('Video preview cancelled during app shutdown');
+  }
   return controller;
 }
 
@@ -50,11 +59,26 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
   VideoPlayerController? _controller;
   bool _initialized = false;
   String? _error;
+  final Object _shutdownHookToken = Object();
 
   @override
   void initState() {
     super.initState();
+    AppShutdownCoordinator.instance.registerShutdownHook(
+      _shutdownHookToken,
+      _shutdownPreviewController,
+    );
     _openAndPlay();
+  }
+
+  Future<void> _shutdownPreviewController() async {
+    final controller = _controller;
+    _controller = null;
+    _initialized = false;
+    if (mounted) {
+      setState(() {});
+    }
+    await disposeShutdownAwareVideoController(controller);
   }
 
   Future<void> _openAndPlay() async {
@@ -73,15 +97,27 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
       final VideoPlayerController resolvedController;
       if (controller != null) {
         resolvedController = controller;
-        await resolvedController.initialize();
-        await resolvedController.setLooping(true);
-        await resolvedController.play();
+        final configured = await configureShutdownAwareVideoController(
+          resolvedController,
+          looping: true,
+          autoplay: true,
+        );
+        if (!configured) {
+          await disposeShutdownAwareVideoController(
+            resolvedController,
+            pauseFirst: false,
+          );
+          return;
+        }
       } else {
         resolvedController = await openCreatePostPreviewController(file);
       }
       _controller = resolvedController;
       if (!mounted || _controller != resolvedController) {
-        await resolvedController.dispose();
+        await disposeShutdownAwareVideoController(
+          resolvedController,
+          pauseFirst: false,
+        );
         return;
       }
       if (mounted) setState(() => _initialized = true);
@@ -96,11 +132,14 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
 
   @override
   void dispose() {
+    AppShutdownCoordinator.instance.unregisterShutdownHook(_shutdownHookToken);
     final controller = _controller;
     _controller = null;
     if (controller != null) {
-      unawaited(controller.pause());
-      unawaited(controller.dispose());
+      disposeShutdownAwareVideoControllerSoon(
+        controller,
+        pauseFirst: !isAppShuttingDown,
+      );
     }
     super.dispose();
   }
@@ -125,7 +164,10 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
             )
           else if (_initialized)
             Center(
-              child: _controller != null && _controller!.value.isInitialized
+              child:
+                  _controller != null &&
+                      _controller!.value.isInitialized &&
+                      !isAppShuttingDown
                   ? AspectRatio(
                       aspectRatio: _controller!.value.aspectRatio > 0
                           ? _controller!.value.aspectRatio

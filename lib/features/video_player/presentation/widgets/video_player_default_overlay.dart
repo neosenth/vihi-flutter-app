@@ -7,6 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../../app.dart';
@@ -72,41 +73,34 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                       ),
                     ],
                   ),
-                  child: Material(
-                    color: Colors.transparent,
+                  child: VihiPressable(
                     borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      onTap: video.gigSummary?.gigId != null
-                          ? () => GigDetailScreen.showSheet(
-                              context,
-                              video.gigSummary!.gigId,
-                              forceDarkMode: true,
-                            )
-                          : null,
-                      borderRadius: BorderRadius.circular(16),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          video.gigSummary != null &&
-                                  video.gigSummary!.quoteCount > 0
-                              ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
-                              : context.l10n.gigLabel,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black.withValues(alpha: 0.8),
-                                    offset: const Offset(0, 1),
-                                    blurRadius: 4,
-                                  ),
-                                ],
-                              ),
-                        ),
+                    onTap: video.gigSummary?.gigId != null
+                        ? () => GigDetailScreen.showSheet(
+                            context,
+                            video.gigSummary!.gigId,
+                            forceDarkMode: true,
+                          )
+                        : null,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      video.gigSummary != null &&
+                              video.gigSummary!.quoteCount > 0
+                          ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
+                          : context.l10n.gigLabel,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.8),
+                            offset: const Offset(0, 1),
+                            blurRadius: 4,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -171,7 +165,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            InkWell(
+            VihiPressable(
               borderRadius: BorderRadius.circular(24),
               onTap: () {
                 if (creatorId.isNotEmpty) {

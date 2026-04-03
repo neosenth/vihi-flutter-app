@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_shutdown_coordinator.dart';
 import '../../features/chat/presentation/chat_stream_connection.dart';
 import '../../features/chat/presentation/providers/chat_providers.dart';
 import '../../features/notifications/presentation/providers/notification_realtime_provider.dart';
@@ -21,6 +22,9 @@ class AppRealtimeSupervisor {
   final NotificationsRealtimeSessionNotifier _notificationsSession;
 
   void onAppLifecycleChanged(AppLifecycleState state) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     switch (state) {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
@@ -37,6 +41,12 @@ class AppRealtimeSupervisor {
       default:
         break;
     }
+  }
+
+  void shutdown() {
+    _chatSession?.dispose();
+    _presenceSession?.dispose();
+    _notificationsSession.shutdown();
   }
 }
 

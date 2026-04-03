@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'shell_path_holder.dart';
@@ -14,6 +13,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
   AppBackButtonDispatcher({
     required this.getRouter,
     required this.onShowExitSnackbar,
+    required this.onRequestExit,
   });
 
   /// Callback to get the current GoRouter instance
@@ -21,6 +21,9 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
 
   /// Callback to show "tap again to exit" snackbar
   final VoidCallback onShowExitSnackbar;
+
+  /// Callback to start app shutdown and exit.
+  final Future<void> Function() onRequestExit;
 
   // Double-tap to exit state
   DateTime? _lastBackTime;
@@ -128,7 +131,7 @@ class AppBackButtonDispatcher extends RootBackButtonDispatcher {
       if (withinWindow) {
         debugPrint('[Back] feed root: second tap within window -> exiting');
         _exitTimer?.cancel();
-        SystemNavigator.pop();
+        unawaited(onRequestExit());
         return true;
       }
 

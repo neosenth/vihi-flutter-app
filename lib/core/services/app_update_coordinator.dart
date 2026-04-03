@@ -8,6 +8,7 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 import '../storage/app_update_preferences.dart';
+import 'app_shutdown_coordinator.dart';
 import 'app_update_adapters.dart';
 import 'app_update_models.dart';
 import 'app_update_service.dart';
@@ -120,6 +121,9 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     required UpdateCheckSource source,
     BuildContext? promptContext,
   }) async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (state.isBusy) return;
     if (source == UpdateCheckSource.manualScreen && _isManualCooldownActive()) {
       return;
@@ -571,6 +575,9 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
   Future<void> _maybeShowBackgroundPrompt([
     BuildContext? Function()? promptContextGetter,
   ]) async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (_suppressAutomaticPrompts ||
         state.isUpdatePageVisible ||
         state.isBusy ||
@@ -631,6 +638,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
   }
 
   Future<void> _showUpdateAvailablePrompt(BuildContext context) async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) return;
     if (!context.mounted) return;
     _promptOpen = true;
     try {
@@ -656,6 +664,7 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     BuildContext context, {
     required AppUpdateRestartType restartType,
   }) async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) return;
     if (!context.mounted) return;
     _promptOpen = true;
     try {

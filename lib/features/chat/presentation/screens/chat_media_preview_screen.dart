@@ -9,6 +9,8 @@ import 'package:video_player/video_player.dart';
 import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/network/media_url.dart';
+import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../domain/entities/chat_media_item.dart';
 
@@ -51,12 +53,17 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
   int? _playingVideoPageIndex;
   int? _loadingVideoPageIndex;
   late final ChatMediaPreviewPlaybackController _playbackController;
+  final Object _shutdownHookToken = Object();
 
   @override
   void initState() {
     super.initState();
     _playbackController = ChatMediaPreviewPlaybackController(
       controllerFactory: widget.controllerFactory,
+    );
+    AppShutdownCoordinator.instance.registerShutdownHook(
+      _shutdownHookToken,
+      _shutdownActivePreview,
     );
     _pageController = PageController(
       initialPage: widget.initialIndex.clamp(0, widget.mediaItems.length - 1),
@@ -66,16 +73,29 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
 
   @override
   void dispose() {
-    unawaited(_playbackController.disposeActiveController());
+    AppShutdownCoordinator.instance.unregisterShutdownHook(_shutdownHookToken);
+    unawaited(_shutdownActivePreview(notifyUi: false));
     _pageController.dispose();
     super.dispose();
   }
 
   void _onPageChanged(int index) {
-    unawaited(_playbackController.disposeActiveController());
-    _playingVideoPageIndex = null;
-    _loadingVideoPageIndex = null;
+    unawaited(_shutdownActivePreview());
     setState(() => _currentIndex = index);
+  }
+
+  Future<void> _shutdownActivePreview({bool notifyUi = true}) async {
+    final disposeFuture = _playbackController.disposeActiveController();
+    if (notifyUi && mounted) {
+      setState(() {
+        _playingVideoPageIndex = null;
+        _loadingVideoPageIndex = null;
+      });
+    } else {
+      _playingVideoPageIndex = null;
+      _loadingVideoPageIndex = null;
+    }
+    await disposeFuture;
   }
 
   Future<void> _playVideoAt(int pageIndex) async {
@@ -152,8 +172,10 @@ class _ChatMediaPreviewScreenState extends State<ChatMediaPreviewScreen> {
                       item: item,
                       isPlaying: _playingVideoPageIndex == index,
                       isLoading: _loadingVideoPageIndex == index,
-                      videoController:
-                          _playbackController.activeControllerPageIndex == index
+                      videoController: isAppShuttingDown
+                          ? null
+                          : _playbackController.activeControllerPageIndex ==
+                                index
                           ? _playbackController.activeController
                           : null,
                       videoBuilder: widget.videoBuilder,
@@ -208,17 +230,17 @@ class ChatMediaPreviewPlaybackController {
     final controller = activeController;
     activeController = null;
     activeControllerPageIndex = null;
-    if (controller != null) {
-      await controller.pause();
-      await controller.dispose();
-    }
+    await disposeShutdownAwareVideoController(
+      controller,
+      pauseFirst: !isAppShuttingDown,
+    );
   }
 
   Future<void> openLocalVideo(File file, int pageIndex) async {
     await disposeActiveController();
     final controller =
         controllerFactory?.call(file) ??
-        VideoPlayerController.file(
+        createShutdownAwareFileVideoController(
           file,
           videoPlayerOptions: VideoPlayerOptions(
             mixWithOthers: true,
@@ -227,13 +249,30 @@ class ChatMediaPreviewPlaybackController {
         );
     activeController = controller;
     activeControllerPageIndex = pageIndex;
-    await controller.initialize();
-    if (activeController != controller) {
-      await controller.dispose();
+    final configured = await configureShutdownAwareVideoController(
+      controller,
+      looping: true,
+      autoplay: false,
+    );
+    if (!configured) {
+      if (identical(activeController, controller)) {
+        activeController = null;
+        activeControllerPageIndex = null;
+      }
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
       return;
     }
-    await controller.setLooping(true);
-    await controller.play();
+    if (activeController != controller) {
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      return;
+    }
+    if (isAppShuttingDown) {
+      activeController = null;
+      activeControllerPageIndex = null;
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+      return;
+    }
+    await playShutdownAwareVideoController(controller);
   }
 }
 
@@ -300,6 +339,12 @@ class _VideoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isAppShuttingDown) {
+      return _VideoThumbnail(
+        path: item.path,
+        thumbnailPath: item.thumbnailPath,
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [

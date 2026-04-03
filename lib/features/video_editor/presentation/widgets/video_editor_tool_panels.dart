@@ -16,6 +16,7 @@ import 'dart:async';
 
 import '../../../../app.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../utils/text_overlay_measure.dart';
 import '../utils/video_editor_text_style.dart';
@@ -883,57 +884,50 @@ Future<void> showFiltersSheet(
                   final isSelected =
                       currentFilterId == preset.id ||
                       (currentFilterId == null && preset.id == 'none');
-                  return Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        onFilterSelected(
-                          preset.id == 'none' ? null : preset.id,
-                        );
-                      },
+                  return VihiPressable(
+                    decoration: BoxDecoration(
+                      color: Colors.white12,
                       borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white12,
-                          borderRadius: BorderRadius.circular(12),
-                          border: isSelected
-                              ? Border.all(color: Colors.white, width: 2)
-                              : null,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            if (thumbnailPath != null)
-                              _FilterPreviewThumbnail(
-                                thumbnailPath: thumbnailPath,
-                                filterId: preset.id,
-                              ),
-                            Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  preset.label,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
+                      border: isSelected
+                          ? Border.all(color: Colors.white, width: 2)
+                          : null,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      onFilterSelected(preset.id == 'none' ? null : preset.id);
+                    },
+                    contentClipBehavior: Clip.antiAlias,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (thumbnailPath != null)
+                          _FilterPreviewThumbnail(
+                            thumbnailPath: thumbnailPath,
+                            filterId: preset.id,
+                          ),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
                             ),
-                          ],
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              preset.label,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   );
                 },
@@ -1248,52 +1242,45 @@ Future<void> showStickerPickerSheet(
                             },
                           ),
                         if (manifest.isNotEmpty) const SizedBox(height: 16),
-                        Material(
+                        VihiPressable(
                           color: Colors.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(16),
-                          clipBehavior: Clip.hardEdge,
-                          child: InkWell(
-                            onTap: () async {
-                              Navigator.pop(ctx);
-                              await _pickStickerFromDevice(
-                                ctx,
-                                onAddStickerLayer,
-                              );
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 16,
-                                horizontal: 20,
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            await _pickStickerFromDevice(
+                              ctx,
+                              onAddStickerLayer,
+                            );
+                          },
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 16,
+                            horizontal: 20,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add_photo_alternate_rounded,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
                               ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.1,
-                                      ),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.add_photo_alternate_rounded,
-                                      color: Colors.white,
-                                      size: 28,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Text(
-                                    'Pick from device gallery',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.2,
-                                    ),
-                                  ),
-                                ],
+                              const SizedBox(width: 16),
+                              Text(
+                                'Pick from device gallery',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.2,
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                       ],
@@ -1338,35 +1325,30 @@ class _StickerAssetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return VihiPressable(
       color: Colors.white12,
       borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: FutureBuilder<ByteData>(
-          future: rootBundle.load(entry.path),
-          builder: (context, snapshot) {
-            if (snapshot.hasData && snapshot.data != null) {
-              final bytes = snapshot.data!.buffer.asUint8List(
-                snapshot.data!.offsetInBytes,
-                snapshot.data!.lengthInBytes,
-              );
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.memory(
-                  bytes,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                ),
-              );
-            }
-            return const Center(
-              child: Icon(Icons.image, color: Colors.white38),
+      onTap: onTap,
+      child: FutureBuilder<ByteData>(
+        future: rootBundle.load(entry.path),
+        builder: (context, snapshot) {
+          if (snapshot.hasData && snapshot.data != null) {
+            final bytes = snapshot.data!.buffer.asUint8List(
+              snapshot.data!.offsetInBytes,
+              snapshot.data!.lengthInBytes,
             );
-          },
-        ),
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.memory(
+                bytes,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+              ),
+            );
+          }
+          return const Center(child: Icon(Icons.image, color: Colors.white38));
+        },
       ),
     );
   }

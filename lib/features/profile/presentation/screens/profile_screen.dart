@@ -14,6 +14,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
 import '../../../chat/domain/presence_state.dart';
@@ -1779,21 +1780,19 @@ class _ProfileActionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            label,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 16,
-              fontWeight: isDestructive ? FontWeight.w600 : FontWeight.w500,
-              color: isDestructive
-                  ? const Color(0xFFDC3545) // red for Report / Block
-                  : Colors.black, // black for Share profile
-            ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          label,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: isDestructive ? FontWeight.w600 : FontWeight.w500,
+            color: isDestructive
+                ? const Color(0xFFDC3545) // red for Report / Block
+                : Colors.black, // black for Share profile
           ),
         ),
       ),

@@ -4,6 +4,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_message.dart';
 
 class SmartMessageRenderer extends StatelessWidget {
@@ -239,13 +240,11 @@ class _GigTitle extends StatelessWidget {
       ),
     );
     if (onTap == null) return text;
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: text,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: text,
     );
   }
 }
@@ -275,23 +274,21 @@ class _WorkflowActionButton extends StatelessWidget {
               ? AppColors.primary
               : AppColors.primary.withValues(alpha: 0.2));
 
-    return InkWell(
-      onTap: onPressed,
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border),
+      ),
       borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: background,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: border),
-        ),
-        child: Text(
-          action.label,
-          style: TextStyle(
-            color: foreground,
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-          ),
+      onTap: onPressed,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Text(
+        action.label,
+        style: TextStyle(
+          color: foreground,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
         ),
       ),
     );

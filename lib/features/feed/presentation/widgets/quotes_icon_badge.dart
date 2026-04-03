@@ -29,6 +29,7 @@ class QuotesIconBadge extends ConsumerWidget {
       tone: VihiPressableTone.inverse,
       expandChild: true,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Align(
             alignment: Alignment.center,
@@ -47,8 +48,8 @@ class QuotesIconBadge extends ConsumerWidget {
           ),
           if (display != null)
             Positioned(
-              top: 4,
-              right: 0,
+              top: 3,
+              right: 2,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 constraints: const BoxConstraints(minWidth: 18, minHeight: 18),

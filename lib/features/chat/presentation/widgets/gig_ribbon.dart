@@ -4,6 +4,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 class GigRibbon extends StatefulWidget {
   const GigRibbon({
@@ -143,102 +144,97 @@ class _RibbonPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final thumbnailWidth = constraints.maxHeight * 0.68;
-            return Padding(
-              padding: EdgeInsets.zero,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: SizedBox(
-                        width: thumbnailWidth,
-                        height: constraints.maxHeight - 8,
-                        child: item.mediaUrl.isNotEmpty
-                            ? VihiImage(
-                                url: item.mediaUrl,
-                                fit: BoxFit.cover,
-                                placeholder: (context, url) =>
-                                    _RibbonThumbnailShell(
-                                      child: _buildFallbackIcon(),
-                                    ),
-                                errorWidget: (context, url, error) =>
-                                    _RibbonThumbnailShell(
-                                      child: _buildFallbackIcon(),
-                                    ),
-                              )
-                            : _RibbonThumbnailShell(
-                                child: _buildFallbackIcon(),
-                              ),
-                      ),
+    return VihiPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final thumbnailWidth = constraints.maxHeight * 0.68;
+          return Padding(
+            padding: EdgeInsets.zero,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      width: thumbnailWidth,
+                      height: constraints.maxHeight - 8,
+                      child: item.mediaUrl.isNotEmpty
+                          ? VihiImage(
+                              url: item.mediaUrl,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) =>
+                                  _RibbonThumbnailShell(
+                                    child: _buildFallbackIcon(),
+                                  ),
+                              errorWidget: (context, url, error) =>
+                                  _RibbonThumbnailShell(
+                                    child: _buildFallbackIcon(),
+                                  ),
+                            )
+                          : _RibbonThumbnailShell(child: _buildFallbackIcon()),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          item.stateLabel.isNotEmpty
-                              ? item.stateLabel
-                              : item.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            height: 1.05,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.title.isNotEmpty
-                              ? item.title
-                              : (item.truncatedDescription.isNotEmpty
-                                    ? item.truncatedDescription
-                                    : item.description),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            height: 1.08,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (item.price.toInt() > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.sm),
-                      child: Text(
-                        _formatPrice(item.price.toInt(), item.currency),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.stateLabel.isNotEmpty
+                            ? item.stateLabel
+                            : item.title,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          height: 1,
+                          height: 1.05,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.title.isNotEmpty
+                            ? item.title
+                            : (item.truncatedDescription.isNotEmpty
+                                  ? item.truncatedDescription
+                                  : item.description),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          height: 1.08,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                if (item.price.toInt() > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.sm),
+                    child: Text(
+                      _formatPrice(item.price.toInt(), item.currency),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
                       ),
                     ),
-                ],
-              ),
-            );
-          },
-        ),
+                  ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

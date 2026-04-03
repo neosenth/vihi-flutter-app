@@ -11,6 +11,8 @@ import 'package:video_player/video_player.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
 import '../../domain/audio_track.dart';
@@ -101,12 +103,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   AudioPlayer? _musicPlayer;
   AudioPlayer? _voiceoverPlayer;
   DateTime _lastAudioSyncTime = DateTime.now();
+  final Object _shutdownHookToken = Object();
 
   String _newSegmentId() => 'seg_${DateTime.now().microsecondsSinceEpoch}';
 
   @override
   void initState() {
     super.initState();
+    AppShutdownCoordinator.instance.registerShutdownHook(
+      _shutdownHookToken,
+      _shutdownEditorPlayer,
+    );
     _snapController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 220),
@@ -128,12 +135,25 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   Future<void> _initVideo(String path, {String? assetId}) async {
     final file = File(path);
     if (!file.existsSync()) return;
-    final controller = VideoPlayerController.file(file);
+    final controller = createShutdownAwareFileVideoController(file);
     _controller = controller;
     _controllerVideoPath = path;
     controller.addListener(_onControllerUpdate);
     try {
-      await controller.initialize();
+      final initialized = await initializeShutdownAwareVideoController(
+        controller,
+      );
+      if (!initialized) {
+        controller.removeListener(_onControllerUpdate);
+        await disposeShutdownAwareVideoController(
+          controller,
+          pauseFirst: false,
+        );
+        if (identical(_controller, controller)) {
+          _controller = null;
+        }
+        return;
+      }
       if (!mounted) return;
       final duration = controller.value.duration;
       final segment = VideoSegment(
@@ -160,7 +180,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
               .setVoiceoverPath(_pendingVoiceoverPath);
         }
         controller.setLooping(false);
-        await controller.pause();
+        await pauseShutdownAwareVideoController(controller);
       } else {
         ref.read(videoEditorProvider.notifier).setSegments([segment]);
         _selectedTimelineSegmentId = segment.id;
@@ -219,17 +239,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
 
   @override
   void dispose() {
+    AppShutdownCoordinator.instance.unregisterShutdownHook(_shutdownHookToken);
     _playbackSwitchRequestId++;
     _snapController.removeStatusListener(_onSnapStatus);
     if (_snapAnimation != null) {
       _snapAnimation!.removeListener(_onSnapTick);
     }
     _snapController.dispose();
-    _controller?.removeListener(_onControllerUpdate);
-    _controller?.dispose();
+    unawaited(_shutdownEditorPlayer(notifyUi: false));
     _timelineDragSeekTimer?.cancel();
     _timelineDragSeekTimer = null;
-    _controller = null;
     _currentPosition.dispose();
     _disposeAudioPlayers();
     if (_filterPreviewThumbnailPath != null) {
@@ -238,6 +257,24 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       } catch (_) {}
     }
     super.dispose();
+  }
+
+  Future<void> _shutdownEditorPlayer({bool notifyUi = true}) async {
+    final controller = _controller;
+    if (controller == null) {
+      _controllerVideoPath = null;
+      return;
+    }
+    controller.removeListener(_onControllerUpdate);
+    _controller = null;
+    _controllerVideoPath = null;
+    if (notifyUi && mounted) {
+      setState(() {});
+    }
+    await disposeShutdownAwareVideoController(
+      controller,
+      pauseFirst: !isAppShuttingDown,
+    );
   }
 
   void _onSnapTick() {
@@ -415,19 +452,35 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _activePlaybackSegmentId = segment.id;
         _selectedTimelineSegmentId ??= segment.id;
         if (autoplay) {
-          if (!reused.value.isPlaying) await reused.play();
+          if (!reused.value.isPlaying) {
+            await playShutdownAwareVideoController(reused);
+          }
         } else if (reused.value.isPlaying) {
-          await reused.pause();
+          await pauseShutdownAwareVideoController(reused);
         }
         if (mounted) setState(() {});
         return;
       }
 
-      newController = VideoPlayerController.file(File(segment.videoPath));
-      await newController.initialize();
+      newController = createShutdownAwareFileVideoController(
+        File(segment.videoPath),
+      );
+      final initialized = await initializeShutdownAwareVideoController(
+        newController,
+      );
+      if (!initialized) {
+        await disposeShutdownAwareVideoController(
+          newController,
+          pauseFirst: false,
+        );
+        return;
+      }
       if (!mounted || requestId != _playbackSwitchRequestId) {
         newController.removeListener(_onControllerUpdate);
-        await newController.dispose();
+        await disposeShutdownAwareVideoController(
+          newController,
+          pauseFirst: false,
+        );
         return;
       }
       await newController.seekTo(safeLocal);
@@ -438,22 +491,20 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       _activePlaybackSegmentId = segment.id;
       _selectedTimelineSegmentId ??= segment.id;
       if (prev != null) {
-        try {
-          if (prev.value.isPlaying) await prev.pause();
-        } catch (_) {}
         prev.removeListener(_onControllerUpdate);
-        try {
-          await prev.dispose();
-        } catch (_) {}
+        await disposeShutdownAwareVideoController(prev);
       }
-      if (autoplay) await newController.play();
+      if (autoplay) {
+        await playShutdownAwareVideoController(newController);
+      }
       if (mounted) setState(() {});
     } catch (_) {
       if (newController != null) {
         newController.removeListener(_onControllerUpdate);
-        try {
-          await newController.dispose();
-        } catch (_) {}
+        await disposeShutdownAwareVideoController(
+          newController,
+          pauseFirst: false,
+        );
       }
     } finally {
       if (requestId == _playbackSwitchRequestId) {
@@ -490,7 +541,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // End of composition.
     final c = _controller;
     if (c != null && c.value.isPlaying) {
-      await c.pause();
+      await pauseShutdownAwareVideoController(c);
     }
     _currentPosition.value = composition.totalDuration;
     if (mounted) setState(() {});
@@ -499,14 +550,17 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
   Future<Duration?> _readVideoDuration(String path) async {
     final file = File(path);
     if (!file.existsSync()) return null;
-    final probe = VideoPlayerController.file(file);
+    final probe = createShutdownAwareFileVideoController(file);
     try {
-      await probe.initialize();
+      final initialized = await initializeShutdownAwareVideoController(probe);
+      if (!initialized) {
+        return null;
+      }
       return probe.value.duration;
     } catch (_) {
       return null;
     } finally {
-      await probe.dispose();
+      await disposeShutdownAwareVideoController(probe, pauseFirst: false);
     }
   }
 
@@ -558,14 +612,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       _pendingSeekDuringSwitch = null;
       _selectedTimelineSegmentId = null;
       _activePlaybackSegmentId = null;
-      _controller?.removeListener(_onControllerUpdate);
-      try {
-        await _controller?.pause();
-      } catch (_) {}
-      try {
-        await _controller?.dispose();
-      } catch (_) {}
-      _controller = null;
+      await _shutdownEditorPlayer();
       _currentPosition.value = Duration.zero;
       if (mounted) {
         Navigator.of(context).pop();
@@ -667,7 +714,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           _segmentById(comp, _activePlaybackSegmentId) ?? comp.primarySegment;
       if (segment == null) return;
       if (c.value.isPlaying) {
-        await c.pause();
+        await pauseShutdownAwareVideoController(c);
         _pauseAudio();
       } else {
         final timelineEnd = comp.totalDuration;
@@ -680,7 +727,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           _currentPosition.value = _segmentTimelineStart(comp, segment.id);
         }
         await _syncAudioPositions(comp);
-        await c.play();
+        await playShutdownAwareVideoController(c);
         _playAudio(comp);
       }
       if (mounted) setState(() {});
@@ -716,7 +763,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         _pendingSeek = mapped.localTime;
       }
       if (shouldAutoplay && !_controller!.value.isPlaying) {
-        _controller!.play();
+        unawaited(playShutdownAwareVideoController(_controller));
       }
       setState(() {});
       return;
@@ -766,7 +813,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _timelineDragSeekTimer?.cancel();
     _timelineDragSeekTimer = null;
     if (_controller?.value.isPlaying == true) {
-      _controller?.pause();
+      unawaited(pauseShutdownAwareVideoController(_controller));
     }
   }
 
@@ -846,14 +893,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     _playbackSwitchRequestId++;
     _isSwitchingPlaybackSegment = false;
     _pendingSeekDuringSwitch = null;
-    _controller?.removeListener(_onControllerUpdate);
-    try {
-      await _controller?.pause();
-    } catch (_) {}
-    try {
-      await _controller?.dispose();
-    } catch (_) {}
-    _controller = null;
+    await _shutdownEditorPlayer();
     setState(() {});
     await _initVideo(path);
   }
@@ -914,7 +954,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       ref.read(videoEditorProvider.notifier).clearSegments();
       _selectedTimelineSegmentId = null;
       _activePlaybackSegmentId = null;
-      _controller?.pause();
+      unawaited(pauseShutdownAwareVideoController(_controller));
       setState(() {});
       return;
     }
@@ -1056,15 +1096,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
 
       // If still mounted (e.g. host didn't navigate away), release the player
       // and notify that export was requested but no internal export runs.
-      _controller?.removeListener(_onControllerUpdate);
-      try {
-        await _controller?.pause();
-      } catch (_) {}
-      try {
-        await _controller?.dispose();
-      } catch (_) {}
-      _controller = null;
-      _controllerVideoPath = null;
+      await _shutdownEditorPlayer();
     } catch (e, st) {
       if (_intentionalExitInProgress) return;
       assert(() {
@@ -1205,15 +1237,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         await VideoExportNative.cancelExport(token);
       }
       _activeExportSessionToken = null;
-      _controller?.removeListener(_onControllerUpdate);
-      try {
-        await _controller?.pause();
-      } catch (_) {}
-      try {
-        await _controller?.dispose();
-      } catch (_) {}
-      _controller = null;
-      _controllerVideoPath = null;
+      await _shutdownEditorPlayer();
       ref.read(videoEditorProvider.notifier).reset();
       unawaited(VideoExportNative.clearStaleExportTempFiles());
       if (!mounted) return;
@@ -1489,18 +1513,15 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             child: Opacity(
                               opacity: previewOverlayOpacity,
                               child: Center(
-                                child: Material(
+                                child: VihiPressable(
                                   color: const Color(0xFF2C2C2E),
                                   borderRadius: BorderRadius.circular(24),
-                                  child: InkWell(
-                                    onTap: _onExploreAudio,
-                                    borderRadius: BorderRadius.circular(24),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 12,
-                                      ),
-                                      child: Row(
+                                  onTap: _onExploreAudio,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Container(

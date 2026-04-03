@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import 'core/network/api_client.dart';
 import 'core/router/app_back_button_dispatcher.dart';
 import 'core/router/app_router.dart';
 import 'core/services/app_realtime_supervisor.dart';
+import 'core/services/app_shutdown_coordinator.dart';
 import 'core/services/app_update_coordinator.dart';
 import 'core/services/app_update_models.dart';
 import 'core/services/app_update_service.dart';
@@ -62,6 +64,10 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     _backDispatcher = AppBackButtonDispatcher(
       getRouter: () => ref.read(appRouterProvider),
       onShowExitSnackbar: _showExitSnackbar,
+      onRequestExit: () => _requestAppExit(),
+    );
+    AppShutdownCoordinator.instance.configureExitRequestHandler(
+      _requestAppExit,
     );
 
     // Set the global logout callback for token refresh service
@@ -77,7 +83,8 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     // Wire up the media token refresh callback so AuthenticatedFileService
     // can recover from 403s by fetching a fresh token via GetMe.
     MediaTokenAccessor.onTokenExpired = () async {
-      if (ref.read(sessionTeardownProvider).inProgress) {
+      if (AppShutdownCoordinator.instance.isShuttingDown ||
+          ref.read(sessionTeardownProvider).inProgress) {
         return;
       }
       try {
@@ -91,6 +98,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     // Send FCM token to backend when obtained or refreshed (e.g. after user grants notification).
     // setTokenRefreshCallback flushes any token received in initialize() before the app was ready.
     NotificationService().setTokenRefreshCallback((String token) {
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       ref.read(authRepositoryProvider).updateFcmToken(token);
     });
   }
@@ -100,28 +110,38 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     _updateCheckTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _backDispatcher.dispose();
+    AppShutdownCoordinator.instance.clearExitRequestHandler();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final shutdownCoordinator = AppShutdownCoordinator.instance;
+    shutdownCoordinator.onAppLifecycleStateChanged(state);
     ref.read(appLifecycleStateProvider.notifier).updateState(state);
 
-    ref.read(appRealtimeSupervisorProvider).onAppLifecycleChanged(state);
+    if (!shutdownCoordinator.isShuttingDown) {
+      ref.read(appRealtimeSupervisorProvider).onAppLifecycleChanged(state);
+    }
 
     // Media processing queue lifecycle
     switch (state) {
       case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
         BackgroundMediaQueue.instance.onAppPaused();
         break;
       case AppLifecycleState.resumed:
-        BackgroundMediaQueue.instance.onAppResumed();
+        if (!shutdownCoordinator.isShuttingDown) {
+          BackgroundMediaQueue.instance.onAppResumed();
+        }
         break;
       default:
         break;
     }
 
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed &&
+        !shutdownCoordinator.isShuttingDown) {
       unawaited(
         ref
             .read(foregroundSyncCoordinatorProvider)
@@ -132,7 +152,8 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     }
 
     // App update checks: interval from APP_UPDATE_CHECK_INTERVAL_MINUTES (default 30)
-    if (state == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed &&
+        !shutdownCoordinator.isShuttingDown) {
       _updateCheckTimer?.cancel();
       final minutes = _updateCheckIntervalMinutes();
       _updateCheckTimer = Timer.periodic(
@@ -156,6 +177,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   }
 
   void _runUpdateChecks() {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     final ctx = ref
         .read(appRouterProvider)
         .routerDelegate
@@ -172,6 +196,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   }
 
   void _showExitSnackbar() {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     final router = ref.read(appRouterProvider);
     final ctx = router.routerDelegate.navigatorKey.currentContext;
     if (ctx != null && ctx.mounted) {
@@ -185,6 +212,24 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         ),
       );
     }
+  }
+
+  Future<void> _requestAppExit() async {
+    final shutdownCoordinator = AppShutdownCoordinator.instance;
+    await shutdownCoordinator.beginExit(
+      beforeExit: () async {
+        _updateCheckTimer?.cancel();
+        _updateCheckTimer = null;
+        ref
+            .read(appLifecycleStateProvider.notifier)
+            .updateState(AppLifecycleState.inactive);
+        ref.read(appRealtimeSupervisorProvider).shutdown();
+        BackgroundMediaQueue.instance.onAppPaused();
+        await shutdownCoordinator.runShutdownHooks();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      },
+      exitApp: () => SystemNavigator.pop(),
+    );
   }
 
   @override
@@ -280,6 +325,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   }
 
   void _handleNotificationOpen(GoRouter router, NotificationOpenIntent intent) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     unawaited(
       ref
           .read(foregroundSyncCoordinatorProvider)
@@ -293,6 +341,9 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
 }
 
 void _navigateFromNotificationData(GoRouter router, Map<String, String> data) {
+  if (AppShutdownCoordinator.instance.isShuttingDown) {
+    return;
+  }
   final route = resolveNotificationRoute(data);
   if (route != null && route.isNotEmpty) {
     final currentLocation = router.routerDelegate.currentConfiguration.uri

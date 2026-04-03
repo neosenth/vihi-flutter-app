@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../core/constants/app_colors.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../domain/entities/chat_message.dart';
 
 class ScheduleMessageBubble extends StatelessWidget {
@@ -93,7 +94,7 @@ class ScheduleMessageBubble extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          InkWell(
+          VihiPressable(
             onTap: onChangeTime,
             child: const Text(
               'Change time',

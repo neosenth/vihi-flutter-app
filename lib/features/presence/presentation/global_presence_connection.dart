@@ -4,6 +4,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
+import '../../../core/services/app_shutdown_coordinator.dart';
 import '../../../core/services/realtime_bidi_session.dart';
 import '../data/repositories/presence_repository.dart';
 
@@ -58,6 +59,10 @@ class GlobalPresenceConnection {
   }
 
   void pause() {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      dispose();
+      return;
+    }
     _lifecyclePaused = true;
     _idleDisconnectTimer?.cancel();
     _stopRunning();

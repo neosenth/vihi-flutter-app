@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/video_captions_provider.dart';
 
 void showClosedCaptionBottomSheet(BuildContext context) {
@@ -169,7 +170,7 @@ class _LanguageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
       child: Column(
         children: [

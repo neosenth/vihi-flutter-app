@@ -13,6 +13,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
@@ -325,55 +326,53 @@ class _UserTile extends ConsumerWidget {
     ].where((s) => s.isNotEmpty).join(' ');
     final presence = ref.watch(presenceForUserProvider(user.id));
 
-    return InkWell(
+    return VihiPressable(
       onTap: () => context.push(AppRoutes.viewProfileWithUser(user.id)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            _buildAvatar(),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    fullName.isNotEmpty
-                        ? fullName
-                        : (username.isNotEmpty ? username : 'user'),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          _buildAvatar(),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  fullName.isNotEmpty
+                      ? fullName
+                      : (username.isNotEmpty ? username : 'user'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  username.isNotEmpty ? '@$username' : '',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                if (PresenceStatusText.isVisible(presence)) ...[
                   const SizedBox(height: 2),
-                  Text(
-                    username.isNotEmpty ? '@$username' : '',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
+                  PresenceStatusText(
+                    presence: presence,
+                    showDot: true,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: presence is PresenceOnline
+                          ? AppColors.success
+                          : AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if (PresenceStatusText.isVisible(presence)) ...[
-                    const SizedBox(height: 2),
-                    PresenceStatusText(
-                      presence: presence,
-                      showDot: true,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: presence is PresenceOnline
-                            ? AppColors.success
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -444,43 +443,21 @@ class _VideoTile extends StatelessWidget {
         : video.caption;
 
     final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: thumbUrl != null
-                  ? VihiImage(
-                      url: thumbUrl,
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) => Container(
-                        width: 80,
-                        height: 80,
-                        color: AppColors.backgroundSecondary,
-                        child: const Icon(
-                          Iconsax.play_circle_copy,
-                          color: AppColors.textSecondary,
-                          size: 32,
-                        ),
-                      ),
-                      errorWidget: (_, _, _) => Container(
-                        width: 80,
-                        height: 80,
-                        color: AppColors.backgroundSecondary,
-                        child: const Icon(
-                          Iconsax.play_circle_copy,
-                          color: AppColors.textSecondary,
-                          size: 32,
-                        ),
-                      ),
-                    )
-                  : Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: thumbUrl != null
+                ? VihiImage(
+                    url: thumbUrl,
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.cover,
+                    placeholder: (_, _) => Container(
                       width: 80,
                       height: 80,
                       color: AppColors.backgroundSecondary,
@@ -490,44 +467,64 @@ class _VideoTile extends StatelessWidget {
                         size: 32,
                       ),
                     ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (captionPreview.isNotEmpty)
-                    Text(
-                      captionPreview,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  const SizedBox(height: 4),
-                  if (video.creatorUsername.isNotEmpty)
-                    Text(
-                      video.creatorUsername,
-                      style: const TextStyle(
-                        fontSize: 12,
+                    errorWidget: (_, _, _) => Container(
+                      width: 80,
+                      height: 80,
+                      color: AppColors.backgroundSecondary,
+                      child: const Icon(
+                        Iconsax.play_circle_copy,
                         color: AppColors.textSecondary,
+                        size: 32,
                       ),
                     ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _videoStatsLine(video),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textTertiary,
+                  )
+                : Container(
+                    width: 80,
+                    height: 80,
+                    color: AppColors.backgroundSecondary,
+                    child: const Icon(
+                      Iconsax.play_circle_copy,
+                      color: AppColors.textSecondary,
+                      size: 32,
                     ),
                   ),
-                ],
-              ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (captionPreview.isNotEmpty)
+                  Text(
+                    captionPreview,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                const SizedBox(height: 4),
+                if (video.creatorUsername.isNotEmpty)
+                  Text(
+                    video.creatorUsername,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                const SizedBox(height: 2),
+                Text(
+                  _videoStatsLine(video),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -541,53 +538,51 @@ class _HashtagTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Iconsax.hashtag_copy,
-                size: 24,
-                color: AppColors.primary,
-              ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: AppColors.backgroundSecondary,
+              borderRadius: BorderRadius.circular(8),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: const Icon(
+              Iconsax.hashtag_copy,
+              size: 24,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '#${hashtag.name}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (hashtag.useCount > 0) ...[
+                  const SizedBox(height: 2),
                   Text(
-                    '#${hashtag.name}',
+                    '${hashtag.useCount} uses',
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
                   ),
-                  if (hashtag.useCount > 0) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      '${hashtag.useCount} uses',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

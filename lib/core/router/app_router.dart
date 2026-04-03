@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:camera/camera.dart';
@@ -18,6 +17,7 @@ import 'shell_branch_index_scope.dart';
 import '../../features/video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../features/video_player/core/playback_lifecycle_coordinator.dart';
 import '../../features/video_player/presentation/widgets/content_comments_bottom_sheet.dart';
+import '../services/app_shutdown_coordinator.dart';
 import '../services/telemetry_service.dart';
 
 import '../../features/auth/presentation/screens/language_screen.dart';
@@ -144,9 +144,10 @@ const _shellRootPaths = {'/feed', '/search', '/notifications', '/profile'};
 /// framework receives the back event (Android predictive back can bypass
 /// [BackButtonDispatcher.didPopRoute]).
 class _ShellBackHandler extends StatefulWidget {
-  const _ShellBackHandler({required this.child});
+  const _ShellBackHandler({required this.child, required this.onRequestExit});
 
   final Widget child;
+  final Future<void> Function() onRequestExit;
 
   @override
   State<_ShellBackHandler> createState() => _ShellBackHandlerState();
@@ -201,7 +202,7 @@ class _ShellBackHandlerState extends State<_ShellBackHandler> {
           if (withinWindow) {
             debugPrint('[Shell PopScope] feed: second tap -> exiting');
             _exitTimer?.cancel();
-            SystemNavigator.pop();
+            unawaited(widget.onRequestExit());
             return;
           }
           debugPrint('[Shell PopScope] feed: first tap -> snackbar');
@@ -261,6 +262,7 @@ class _MainShellWithBanner extends ConsumerWidget {
       valueListenable: networkRecovery.isOfflineNotifier,
       builder: (context, isOffline, _) {
         return _ShellBackHandler(
+          onRequestExit: () => AppShutdownCoordinator.instance.requestAppExit(),
           child: _FeedVisibilityPauseController(
             lifecycleCoordinator: lifecycleCoordinator,
             child: ValueListenableBuilder<int>(

@@ -9,6 +9,7 @@ import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
+import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../feed/domain/feed_content.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../providers/chat_gig_ribbon_provider.dart';
@@ -240,25 +241,23 @@ class _ActionButton extends StatelessWidget {
         : (isPrimary ? AppColors.primary : const Color(0xFFE4E4E7));
     final disabled = onPressed == null;
 
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: disabled ? background.withValues(alpha: 0.5) : background,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: disabled ? border.withValues(alpha: 0.5) : border,
-          ),
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: disabled ? background.withValues(alpha: 0.5) : background,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: disabled ? border.withValues(alpha: 0.5) : border,
         ),
-        child: Text(
-          action.label,
-          style: TextStyle(
-            color: disabled ? foreground.withValues(alpha: 0.55) : foreground,
-            fontWeight: FontWeight.w700,
-            fontSize: 13,
-          ),
+      ),
+      borderRadius: BorderRadius.circular(999),
+      onTap: onPressed,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Text(
+        action.label,
+        style: TextStyle(
+          color: disabled ? foreground.withValues(alpha: 0.55) : foreground,
+          fontWeight: FontWeight.w700,
+          fontSize: 13,
         ),
       ),
     );

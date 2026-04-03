@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../core/constants/app_colors.dart';
+import 'vihi_pressable.dart';
 
 class ReportOption<T> {
   final String label;
@@ -207,7 +208,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
+        VihiPressable(
           onTap: () {
             setState(() {
               _selectedOption = option.value;
@@ -216,28 +217,26 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
               _otherFocusNode.unfocus();
             }
           },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                _buildRadio(isSelected),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    option.label,
-                    style: TextStyle(
-                      color: widget.isLightMode ? Colors.black : Colors.white,
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.fontFamily,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                      height: 1.5,
-                    ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              _buildRadio(isSelected),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  option.label,
+                  style: TextStyle(
+                    color: widget.isLightMode ? Colors.black : Colors.white,
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    height: 1.5,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],

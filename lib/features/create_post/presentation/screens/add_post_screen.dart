@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
 import '../../../../shared/widgets/vihi_button.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/media_picker_filter.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../providers/post_location_capture_provider.dart';
@@ -679,7 +680,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   }
 
   Widget _buildCameraItem() {
-    return InkWell(
+    return VihiPressable(
       onTap: () async {
         final cameraOutcome = await PermissionService.requestPermission(
           context,
@@ -711,22 +712,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
           extra: PostEditorRouteArgs(asset: asset, flowKind: widget.flowKind),
         );
       },
-      child: Container(
-        color: _darkSurface,
-        child: Center(
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Iconsax.camera_copy,
-              color: Colors.white,
-              size: 20,
-            ),
+      color: _darkSurface,
+      child: Center(
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: const BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
           ),
+          child: const Icon(Iconsax.camera_copy, color: Colors.white, size: 20),
         ),
       ),
     );

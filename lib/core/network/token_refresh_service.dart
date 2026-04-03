@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 import 'package:vihi_api/user/v1/user.connect.client.dart';
 
+import '../services/app_shutdown_coordinator.dart';
 import '../storage/auth_storage.dart';
 
 /// Service responsible for handling token refresh operations.
@@ -30,6 +31,9 @@ class TokenRefreshService {
   /// Returns true if refresh was successful, false otherwise.
   /// This method is thread-safe and will serialize concurrent refresh attempts.
   Future<bool> refreshToken() async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return false;
+    }
     // If already refreshing, wait for that to complete
     if (_refreshCompleter != null) {
       return await _refreshCompleter!.future;
@@ -51,6 +55,10 @@ class TokenRefreshService {
 
       final request = RefreshTokenRequest(refreshToken: refreshToken);
       final response = await userService.refreshToken(request);
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        _refreshCompleter!.complete(false);
+        return false;
+      }
 
       // Save new tokens
       await _storage.setAccessToken(response.accessToken);
@@ -83,6 +91,9 @@ class TokenRefreshService {
 
   /// Delegate logout to the shared teardown flow.
   Future<void> logout() async {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     await _onLogout();
   }
 }

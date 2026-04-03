@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/cache/hls_proxy_cache.dart';
+import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/services/telemetry_service.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../core/video_source_resolver.dart';
@@ -44,6 +46,9 @@ class VideoPlayerPool extends ChangeNotifier {
   StreamSubscription<void>? _connectivityRestoredSub;
   VoidCallback? _currentControllerListener;
   VideoPlayerController? _boundCurrentController;
+  bool _shutdownPrepared = false;
+  bool _disposed = false;
+  Future<void>? _shutdownFuture;
 
   int _assignGeneration = 0;
   int? _failedOpenEntryIndex;
@@ -85,6 +90,9 @@ class VideoPlayerPool extends ChangeNotifier {
     FeedContent? expectedVideo,
     String? ownerId,
   }) {
+    if (_shutdownPrepared || _disposed) {
+      return null;
+    }
     if (ownerId != null && !_ownerRegistry.isActiveOwner(ownerId)) {
       return null;
     }
@@ -117,6 +125,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   bool acquireOwner(String ownerId) {
+    if (_shutdownPrepared || _disposed) {
+      return false;
+    }
     final changed = _ownerRegistry.acquire(ownerId);
     if (!changed) return false;
     _cancelPendingWarmups();
@@ -129,6 +140,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void suspendOwner(String ownerId) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.suspend(ownerId)) return;
     _cancelPendingWarmups();
     _resetFailedOpen();
@@ -139,6 +153,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void releaseOwner(String ownerId) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.release(ownerId)) return;
     _cancelPendingWarmups();
     _resetFailedOpen();
@@ -149,6 +166,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   Future<void> reset() async {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     _assignGeneration++;
     _cancelPendingWarmups();
     _resetFailedOpen();
@@ -173,20 +193,16 @@ class VideoPlayerPool extends ChangeNotifier {
     currentDuration.value = Duration.zero;
 
     for (final controller in controllerEntries) {
-      try {
-        if (controller.value.isPlaying) {
-          await controller.pause();
-        }
-      } catch (_) {}
-      try {
-        await controller.dispose();
-      } catch (_) {}
+      await disposeShutdownAwareVideoController(controller);
     }
 
     notifyListeners();
   }
 
   Future<void> seekTo(Duration position, {String? ownerId}) async {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
@@ -197,6 +213,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void assign(List<FeedContent> videos, int currentIndex, {String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
@@ -264,7 +283,7 @@ class VideoPlayerPool extends ChangeNotifier {
           final staleEntryIndex = _positionToEntryIndex[slot];
           final staleController = _entries[staleEntryIndex].controller;
           if (staleController?.value.isPlaying ?? false) {
-            unawaited(staleController!.pause());
+            unawaited(pauseShutdownAwareVideoController(staleController));
           }
         }
         continue;
@@ -282,7 +301,7 @@ class VideoPlayerPool extends ChangeNotifier {
         if (slot != _currentSlot) {
           final reusedController = _entries[reusedEntryIndex].controller;
           if (reusedController?.value.isPlaying ?? false) {
-            unawaited(reusedController!.pause());
+            unawaited(pauseShutdownAwareVideoController(reusedController));
           }
         }
         continue;
@@ -365,6 +384,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void setCurrentIndex(int index, {String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
@@ -374,11 +396,17 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void pauseAll({String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId)) return;
     _forcePauseAll();
   }
 
   void playCurrent({String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
@@ -394,21 +422,27 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void pauseCurrent({String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId)) return;
     final controller = _currentController;
     if (controller == null || !controller.value.isInitialized) return;
-    unawaited(controller.pause());
+    unawaited(pauseShutdownAwareVideoController(controller));
     notifyListeners();
   }
 
   void togglePlayPauseCurrent({String? ownerId}) {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     if (!_ownerRegistry.canMutate(ownerId) || _ownerRegistry.isSuspended) {
       return;
     }
     final controller = _currentController;
     if (controller == null || !controller.value.isInitialized) return;
     if (controller.value.isPlaying) {
-      unawaited(controller.pause());
+      unawaited(pauseShutdownAwareVideoController(controller));
     } else {
       final video = _currentVideo;
       final source = _currentSource;
@@ -428,13 +462,19 @@ class VideoPlayerPool extends ChangeNotifier {
     VideoPlayerController controller, {
     required int entryIndex,
   }) async {
+    if (_shutdownPrepared || _disposed || isAppShuttingDown) {
+      return;
+    }
     await _pauseAllExcept(entryIndex);
-    await controller.play();
+    await playShutdownAwareVideoController(controller);
     _ensureExclusivePlayback(trigger: 'play_current');
     _maybeLogFirstFrame(controller);
   }
 
   Future<void> _retryFailedOpen() async {
+    if (_shutdownPrepared || _disposed || isAppShuttingDown) {
+      return;
+    }
     final entryIndex = _failedOpenEntryIndex;
     final target = _failedOpenTarget;
     final ownerId = _failedOpenOwnerId;
@@ -540,6 +580,9 @@ class VideoPlayerPool extends ChangeNotifier {
     required bool autoplay,
     required bool trackFailure,
   }) async {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     final openToken = _entries[entryIndex].openToken;
     final controller = _buildController(target.source);
     _entries[entryIndex] = _entries[entryIndex].copyWith(
@@ -557,8 +600,17 @@ class VideoPlayerPool extends ChangeNotifier {
     }
 
     try {
-      await controller.initialize();
-      await controller.setLooping(true);
+      final initialized = await initializeShutdownAwareVideoController(
+        controller,
+      );
+      if (!initialized) {
+        _clearEntryControllerIfMatches(entryIndex, controller);
+        await disposeShutdownAwareVideoController(
+          controller,
+          pauseFirst: false,
+        );
+        return;
+      }
       if (!_isTargetStillAssigned(
         entryIndex: entryIndex,
         target: target,
@@ -566,9 +618,23 @@ class VideoPlayerPool extends ChangeNotifier {
         ownerEpoch: ownerEpoch,
         openToken: openToken,
       )) {
-        await controller.dispose();
+        _clearEntryControllerIfMatches(entryIndex, controller);
+        await disposeShutdownAwareVideoController(
+          controller,
+          pauseFirst: false,
+        );
         return;
       }
+      if (_shutdownPrepared || _disposed || isAppShuttingDown) {
+        _clearEntryControllerIfMatches(entryIndex, controller);
+        await disposeShutdownAwareVideoController(
+          controller,
+          pauseFirst: false,
+        );
+        return;
+      }
+
+      await controller.setLooping(true);
 
       _entries[entryIndex] = _entries[entryIndex].copyWith(
         completedKey: target.playbackKey,
@@ -583,7 +649,7 @@ class VideoPlayerPool extends ChangeNotifier {
           await _playController(controller, entryIndex: entryIndex);
         }
       } else if (controller.value.isPlaying) {
-        await controller.pause();
+        await pauseShutdownAwareVideoController(controller);
         _ensureExclusivePlayback(trigger: 'warm_open_complete');
       }
 
@@ -591,6 +657,7 @@ class VideoPlayerPool extends ChangeNotifier {
         _updateCurrentValues(controller);
       }
     } catch (error, stackTrace) {
+      _clearEntryControllerIfMatches(entryIndex, controller);
       if (trackFailure) {
         _failedOpenEntryIndex = entryIndex;
         _failedOpenTarget = target;
@@ -609,13 +676,13 @@ class VideoPlayerPool extends ChangeNotifier {
 
   VideoPlayerController _buildController(String source) {
     if (source.startsWith('file://')) {
-      return VideoPlayerController.file(
+      return createShutdownAwareFileVideoController(
         File.fromUri(Uri.parse(source)),
         videoPlayerOptions: _playerOptions,
       );
     }
 
-    return VideoPlayerController.networkUrl(
+    return createShutdownAwareNetworkVideoController(
       Uri.parse(source),
       formatHint: _inferFormat(source),
       videoPlayerOptions: _playerOptions,
@@ -703,7 +770,31 @@ class VideoPlayerPool extends ChangeNotifier {
     _pendingWarmups.clear();
   }
 
+  void _clearEntryControllerIfMatches(
+    int entryIndex,
+    VideoPlayerController controller,
+  ) {
+    final entry = _entries[entryIndex];
+    if (!identical(entry.controller, controller)) {
+      return;
+    }
+    _entries[entryIndex] = _PoolEntry(
+      controller: null,
+      videoId: entry.videoId,
+      playbackKey: entry.playbackKey,
+      source: entry.source,
+      completedKey: null,
+      openToken: entry.openToken,
+    );
+    if (identical(_boundCurrentController, controller)) {
+      _unbindCurrentController();
+    }
+  }
+
   Future<void> _pauseAllExcept(int entryIndex) async {
+    if (_shutdownPrepared || _disposed) {
+      return;
+    }
     for (var i = 0; i < _entries.length; i++) {
       if (i == entryIndex) continue;
       final controller = _entries[i].controller;
@@ -712,11 +803,16 @@ class VideoPlayerPool extends ChangeNotifier {
           !controller.value.isPlaying) {
         continue;
       }
-      await controller.pause();
+      await pauseShutdownAwareVideoController(controller);
     }
   }
 
   void _forcePauseAll({bool notify = true}) {
+    if (_shutdownPrepared ||
+        _disposed ||
+        AppShutdownCoordinator.instance.isDetached) {
+      return;
+    }
     for (final entry in _entries) {
       final controller = entry.controller;
       if (controller == null ||
@@ -724,7 +820,7 @@ class VideoPlayerPool extends ChangeNotifier {
           !controller.value.isPlaying) {
         continue;
       }
-      unawaited(controller.pause());
+      unawaited(pauseShutdownAwareVideoController(controller));
     }
     if (notify) {
       notifyListeners();
@@ -732,6 +828,9 @@ class VideoPlayerPool extends ChangeNotifier {
   }
 
   void _ensureExclusivePlayback({required String trigger}) {
+    if (_shutdownPrepared || _disposed || isAppShuttingDown) {
+      return;
+    }
     final currentEntryIndex = _currentEntryIndex;
     var playingCount = 0;
     var pausedCount = 0;
@@ -745,7 +844,7 @@ class VideoPlayerPool extends ChangeNotifier {
       playingCount++;
       if (i == currentEntryIndex) continue;
       pausedCount++;
-      unawaited(controller.pause());
+      unawaited(pauseShutdownAwareVideoController(controller));
     }
     if (playingCount > 1) {
       unawaited(
@@ -941,19 +1040,75 @@ class VideoPlayerPool extends ChangeNotifier {
 
   void _disposeController(VideoPlayerController? controller) {
     if (controller == null) return;
-    unawaited(controller.dispose());
+    disposeShutdownAwareVideoControllerSoon(controller);
+  }
+
+  Future<void> shutdown() {
+    final existing = _shutdownFuture;
+    if (existing != null) {
+      return existing;
+    }
+    final controllers = _prepareForShutdown();
+    final future = _disposeControllers(controllers);
+    _shutdownFuture = future;
+    return future;
+  }
+
+  List<VideoPlayerController> _prepareForShutdown() {
+    if (_shutdownPrepared) {
+      return const <VideoPlayerController>[];
+    }
+    _shutdownPrepared = true;
+    _connectivityRestoredSub?.cancel();
+    _connectivityRestoredSub = null;
+    _cancelPendingWarmups();
+    _resetFailedOpen();
+    _resetStartupMeasurement();
+    _ownerRegistry.reset();
+
+    final controllers = <VideoPlayerController>[];
+    for (var i = 0; i < _entries.length; i++) {
+      final controller = _entries[i].controller;
+      if (controller != null) {
+        controllers.add(controller);
+      }
+      _entries[i] = const _PoolEntry.empty();
+      _positionToEntryIndex[i] = i;
+    }
+
+    _unbindCurrentController();
+    _videos = const <FeedContent>[];
+    _currentIndex = 0;
+    _windowStart = 0;
+    currentPosition.value = Duration.zero;
+    currentDuration.value = Duration.zero;
+    notifyListeners();
+    return controllers;
+  }
+
+  Future<void> _disposeControllers(
+    List<VideoPlayerController> controllers,
+  ) async {
+    if (controllers.isEmpty) {
+      return;
+    }
+    // Let listening widgets rebuild away from the detached controller set
+    // before we start tearing platform players down.
+    await Future<void>.delayed(Duration.zero);
+    for (final controller in controllers) {
+      await disposeShutdownAwareVideoController(controller);
+    }
   }
 
   @override
   void dispose() {
-    _connectivityRestoredSub?.cancel();
-    _connectivityRestoredSub = null;
-    _unbindCurrentController();
-    for (final entry in _entries) {
-      final controller = entry.controller;
-      if (controller != null) {
-        unawaited(controller.dispose());
-      }
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
+    final controllers = _prepareForShutdown();
+    if (_shutdownFuture == null) {
+      _shutdownFuture = _disposeControllers(controllers);
     }
     currentPosition.dispose();
     currentDuration.dispose();

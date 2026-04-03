@@ -5,9 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
-  FakeVideoPlayerPlatform({this.failInitialization = false});
+  FakeVideoPlayerPlatform({
+    this.failInitialization = false,
+    this.initializationDelay = Duration.zero,
+  });
 
   final bool failInitialization;
+  final Duration initializationDelay;
   int nextPlayerId = 0;
   final List<String> calls = <String>[];
   final List<DataSource> dataSources = <DataSource>[];
@@ -28,7 +32,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
     final playerId = nextPlayerId++;
     final controller = StreamController<VideoEvent>();
     _eventControllers[playerId] = controller;
-    Future<void>.delayed(Duration.zero, () {
+    Future<void>.delayed(initializationDelay, () {
       if (controller.isClosed) return;
       if (failInitialization) {
         controller.addError(

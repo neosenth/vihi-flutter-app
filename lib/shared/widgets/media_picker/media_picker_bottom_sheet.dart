@@ -14,6 +14,7 @@ import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/permission_service.dart';
 import '../vihi_button.dart';
+import '../vihi_pressable.dart';
 import 'media_picker_config.dart';
 import 'media_picker_result.dart';
 
@@ -514,57 +515,55 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
         ),
         itemBuilder: (context, index) {
           final album = _albums[index];
-          return InkWell(
+          return VihiPressable(
             onTap: () => _switchAlbum(album),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Colors.grey[100],
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: FutureBuilder<Uint8List?>(
-                      future: album
-                          .getAssetListPaged(page: 0, size: 1)
-                          .then(
-                            (a) => a.isNotEmpty
-                                ? a.first.thumbnailDataWithSize(
-                                    const ThumbnailSize.square(120),
-                                  )
-                                : null,
-                          ),
-                      builder: (context, snap) {
-                        if (snap.connectionState == ConnectionState.done &&
-                            snap.data != null) {
-                          return Image.memory(snap.data!, fit: BoxFit.cover);
-                        }
-                        return const Icon(
-                          Icons.image_outlined,
-                          color: Colors.grey,
-                          size: 28,
-                        );
-                      },
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: Colors.grey[100],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: FutureBuilder<Uint8List?>(
+                    future: album
+                        .getAssetListPaged(page: 0, size: 1)
+                        .then(
+                          (a) => a.isNotEmpty
+                              ? a.first.thumbnailDataWithSize(
+                                  const ThumbnailSize.square(120),
+                                )
+                              : null,
+                        ),
+                    builder: (context, snap) {
+                      if (snap.connectionState == ConnectionState.done &&
+                          snap.data != null) {
+                        return Image.memory(snap.data!, fit: BoxFit.cover);
+                      }
+                      return const Icon(
+                        Icons.image_outlined,
+                        color: Colors.grey,
+                        size: 28,
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    album.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      album.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
-                ],
-              ),
+                ),
+                Icon(Icons.chevron_right, color: Colors.grey[400], size: 20),
+              ],
             ),
           );
         },

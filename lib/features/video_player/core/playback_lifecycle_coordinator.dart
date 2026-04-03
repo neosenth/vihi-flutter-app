@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../core/services/app_shutdown_coordinator.dart';
 import '../presentation/controllers/video_player_pool.dart';
 
 /// Shared lifecycle/visibility policy for pooled platform-video playback.
@@ -8,15 +9,24 @@ class PlaybackLifecycleCoordinator {
   const PlaybackLifecycleCoordinator();
 
   void _runPoolMutation(VoidCallback callback) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     final phase = SchedulerBinding.instance.schedulerPhase;
     final canRunImmediately =
         phase == SchedulerPhase.idle ||
         phase == SchedulerPhase.postFrameCallbacks;
     if (canRunImmediately) {
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       callback();
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return;
+      }
       callback();
     });
   }
@@ -30,6 +40,9 @@ class PlaybackLifecycleCoordinator {
     required bool isOwnerVisible,
     required bool isCommentSheetOpen,
   }) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (state == AppLifecycleState.paused) {
       if (!isCommentSheetOpen) {
         _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
@@ -53,6 +66,9 @@ class PlaybackLifecycleCoordinator {
     required bool isCommentSheetOpen,
     bool seekToStartOnResume = true,
   }) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (wasVisible == isVisible) return;
     if (wasVisible && !isVisible) {
       _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
@@ -78,6 +94,9 @@ class PlaybackLifecycleCoordinator {
     required bool isCommentSheetOpen,
     bool seekToStartOnOwnerResume = true,
   }) {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     if (currentPath != ownerPath) {
       if (!isCommentSheetOpen) {
         _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));

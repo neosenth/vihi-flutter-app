@@ -197,81 +197,80 @@ class _BottomNavItem extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        child: AnimatedScale(
-          scale: isSelected ? 1.1 : 1.0,
+        child: TweenAnimationBuilder<Color?>(
+          tween: ColorTween(begin: unselectedColor, end: targetColor),
           duration: AppAnimations.microInteraction,
           curve: AppAnimations.dialogCurve,
-          child: TweenAnimationBuilder<Color?>(
-            tween: ColorTween(begin: unselectedColor, end: targetColor),
-            duration: AppAnimations.microInteraction,
-            curve: AppAnimations.dialogCurve,
-            builder: (context, color, child) {
-              final c = color ?? unselectedColor;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: _kNavIconBoxWidth,
-                    height: _kNavIconBoxHeight,
-                    child: Stack(
-                      children: [
-                        Align(
-                          alignment: Alignment.center,
+          builder: (context, color, child) {
+            final c = color ?? unselectedColor;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: _kNavIconBoxWidth,
+                  height: _kNavIconBoxHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Align(
+                        alignment: Alignment.center,
+                        child: AnimatedScale(
+                          scale: isSelected ? 1.08 : 1.0,
+                          duration: AppAnimations.microInteraction,
+                          curve: AppAnimations.dialogCurve,
                           child: Icon(icon, color: c, size: 26),
                         ),
-                        if (badgeCount > 0)
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            child: Container(
-                              constraints: const BoxConstraints(
-                                minWidth: 16,
-                                minHeight: 16,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.error,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                badgeCount > 99 ? '99+' : '$badgeCount',
-                                textAlign: TextAlign.center,
-                                style: context.appTypography.caption.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                      ),
+                      if (badgeCount > 0)
+                        Positioned(
+                          top: 1,
+                          right: 1,
+                          child: Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.error,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              badgeCount > 99 ? '99+' : '$badgeCount',
+                              textAlign: TextAlign.center,
+                              style: context.appTypography.caption.copyWith(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: _kNavLabelGap),
-                  SizedBox(
-                    height: _kNavLabelSlotHeight,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          textAlign: TextAlign.center,
-                          style: context.appTypography.caption.copyWith(
-                            color: c,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
+                ),
+                const SizedBox(height: _kNavLabelGap),
+                SizedBox(
+                  height: _kNavLabelSlotHeight,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        style: context.appTypography.caption.copyWith(
+                          color: c,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

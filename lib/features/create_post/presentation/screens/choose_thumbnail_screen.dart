@@ -8,11 +8,11 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/create_post_flow.dart';
@@ -185,10 +185,19 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
     if (!mounted) return;
     setState(() => _isGenerating = true);
     try {
-      final controller = VideoPlayerController.file(file);
-      await controller.initialize();
+      final controller = createShutdownAwareFileVideoController(file);
+      final initialized = await initializeShutdownAwareVideoController(
+        controller,
+      );
+      if (!initialized) {
+        await disposeShutdownAwareVideoController(
+          controller,
+          pauseFirst: false,
+        );
+        return;
+      }
       final totalMs = controller.value.duration.inMilliseconds;
-      await controller.dispose();
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
       if (totalMs <= 0) return;
 
       final timestamps = List.generate(10, (i) {

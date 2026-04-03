@@ -5,6 +5,7 @@ import 'package:connectrpc/protocol/connect.dart' as protocol;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/app_config.dart';
+import '../services/app_shutdown_coordinator.dart';
 import '../storage/auth_storage.dart';
 import 'auth_interceptor.dart';
 import 'media_cdn_config.dart';
@@ -80,7 +81,7 @@ final transportProvider = Provider<Transport>((ref) {
       getAccessToken: () => storage.getAccessToken(),
       tokenRefreshService: tokenRefreshService,
     ),
-    _createCookieInterceptor(
+    createMediaCookieInterceptor(
       storage,
       onToken: (t) => ref.read(mediaTokenProvider.notifier).setToken(t),
     ),
@@ -105,20 +106,26 @@ final transportProvider = Provider<Transport>((ref) {
 });
 
 /// Interceptor to capture media tokens from Set-Cookie headers
-Interceptor _createCookieInterceptor(
+Interceptor createMediaCookieInterceptor(
   AuthStorage storage, {
   required void Function(String token) onToken,
 }) {
   return <I extends Object, O extends Object>(AnyFn<I, O> next) {
     return (Request<I, O> req) async {
       final response = await next(req);
+      if (AppShutdownCoordinator.instance.isShuttingDown) {
+        return response;
+      }
       final setCookie = response.headers['set-cookie'];
 
       if (setCookie != null) {
         final token = extractMediaTokenFromSetCookie(setCookie);
         if (token != null && token.isNotEmpty) {
           // Store it for video player to use
-          storage.setMediaToken(token);
+          await storage.setMediaToken(token);
+          if (AppShutdownCoordinator.instance.isShuttingDown) {
+            return response;
+          }
           onToken(token);
         }
       }

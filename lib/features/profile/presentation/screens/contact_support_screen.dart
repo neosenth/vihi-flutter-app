@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 class ContactSupportScreen extends StatelessWidget {
   const ContactSupportScreen({super.key});
@@ -194,84 +195,73 @@ class ContactSupportScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               // Report a problem card (clickable)
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
+              VihiPressable(
+                decoration: BoxDecoration(
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  onTap: () => context.push(AppRoutes.reportProblem),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFE9ECEF),
-                        width: 1,
+                  border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => context.push(AppRoutes.reportProblem),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(80),
+                      ),
+                      child: Icon(
+                        Iconsax.danger_copy,
+                        color: colorScheme.primary,
+                        size: 20,
                       ),
                     ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 16,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            context.l10n.reportProblem,
+                            style: TextStyle(
+                              color: Color(0xFF212529),
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 16,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 0),
+                          Text(
+                            context.l10n.contactSupportReportProblemSubtitle,
+                            style: TextStyle(
+                              color: Color(0xFF6F7680),
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(80),
-                          ),
-                          child: Icon(
-                            Iconsax.danger_copy,
-                            color: colorScheme.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                context.l10n.reportProblem,
-                                style: TextStyle(
-                                  color: Color(0xFF212529),
-                                  fontFamily: Theme.of(
-                                    context,
-                                  ).textTheme.bodyMedium?.fontFamily,
-                                  fontSize: 16,
-                                  height: 1.5,
-                                ),
-                              ),
-                              const SizedBox(height: 0),
-                              Text(
-                                context
-                                    .l10n
-                                    .contactSupportReportProblemSubtitle,
-                                style: TextStyle(
-                                  color: Color(0xFF6F7680),
-                                  fontFamily: Theme.of(
-                                    context,
-                                  ).textTheme.bodyMedium?.fontFamily,
-                                  fontSize: 14,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Icon(
-                          Iconsax.arrow_right_3,
-                          size: 18,
-                          color: colorScheme.primary,
-                        ),
-                      ],
+                    const SizedBox(width: 12),
+                    Icon(
+                      Iconsax.arrow_right_3,
+                      size: 18,
+                      color: colorScheme.primary,
                     ),
-                  ),
+                  ],
                 ),
               ),
             ],

@@ -10,13 +10,80 @@ import 'package:vihi/features/create_post/presentation/widgets/urgency_selection
 import 'package:vihi/features/feed/presentation/providers/feed_providers.dart';
 import 'package:vihi/features/feed/domain/feed_content.dart';
 import 'package:vihi/features/feed/presentation/widgets/inbox_icon_badge.dart';
+import 'package:vihi/features/feed/presentation/widgets/quotes_icon_badge.dart';
+import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
+import 'package:vihi/features/gig/presentation/providers/gig_providers.dart';
 import 'package:vihi/features/video_player/presentation/widgets/video_actions_column.dart';
 import 'package:vihi/features/video_player/presentation/widgets/content_comment_bar.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/widgets/bottom_nav_bar.dart';
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 Widget _harness(Widget child) {
   return MaterialApp(home: Scaffold(body: child));
+}
+
+Widget _localizedHarness({required Widget child, Locale? locale}) {
+  return MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
+
+Widget _localizedProviderHarness({
+  required Widget child,
+  Locale? locale,
+  required int notificationsUnread,
+}) {
+  return ProviderScope(
+    overrides: [
+      notificationsUnreadCountProvider.overrideWith(
+        (ref) => notificationsUnread,
+      ),
+    ],
+    child: _localizedHarness(locale: locale, child: child),
+  );
+}
+
+Future<void> _pumpBottomNavBar(
+  WidgetTester tester, {
+  required int currentIndex,
+  Locale? locale,
+  int notificationsUnread = 0,
+  bool useLightStyle = false,
+}) async {
+  await tester.pumpWidget(
+    _localizedProviderHarness(
+      locale: locale,
+      notificationsUnread: notificationsUnread,
+      child: BottomNavBar(
+        currentIndex: currentIndex,
+        useLightStyle: useLightStyle,
+        onTabTap: (_) {},
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Rect _inkRectFor(WidgetTester tester, Finder descendant) {
+  return tester.getRect(
+    find.ancestor(of: descendant, matching: find.byType(Ink)).first,
+  );
+}
+
+void _expectRectWithin(Rect inner, Rect outer) {
+  expect(inner.left, greaterThanOrEqualTo(outer.left));
+  expect(inner.top, greaterThanOrEqualTo(outer.top));
+  expect(inner.right, lessThanOrEqualTo(outer.right));
+  expect(inner.bottom, lessThanOrEqualTo(outer.bottom));
+}
+
+void _setNarrowViewport(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(320, 640);
 }
 
 void main() {
@@ -145,51 +212,92 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [inboxTotalUnreadProvider.overrideWith((ref) => 7)],
+        overrides: [inboxTotalUnreadProvider.overrideWith((ref) => 123)],
         child: _harness(const Center(child: InboxIconBadge())),
       ),
     );
+    await tester.pumpAndSettle();
 
-    final buttonRect = tester.getRect(
-      find.ancestor(of: find.text('7'), matching: find.byType(Ink)).first,
-    );
-    final badgeRect = tester.getRect(find.text('7'));
+    final badgeFinder = find.text('99+');
+    final buttonRect = _inkRectFor(tester, badgeFinder);
+    final badgeRect = tester.getRect(badgeFinder);
 
-    expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
-    expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
-    expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+    _expectRectWithin(badgeRect, buttonRect);
   });
 
-  testWidgets(
-    'BottomNavBar keeps the notifications badge inside the nav item',
-    (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            notificationsUnreadCountProvider.overrideWith((ref) => 12),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: BottomNavBar(
-                currentIndex: 0,
-                useLightStyle: false,
-                onTabTap: (_) {},
+  testWidgets('QuotesIconBadge keeps the quota badge inside the tap target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          quoteQuotaProvider.overrideWith(
+            (ref) async => GigResult.success(
+              gigv1.GetMyQuoteQuotaResponse(
+                quota: gigv1.QuoteQuota(usedToday: 123),
               ),
             ),
           ),
-        ),
+        ],
+        child: _harness(const Center(child: QuotesIconBadge())),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final badgeFinder = find.text('99+');
+    final buttonRect = _inkRectFor(tester, badgeFinder);
+    final badgeRect = tester.getRect(badgeFinder);
+
+    _expectRectWithin(badgeRect, buttonRect);
+  });
+
+  testWidgets(
+    'BottomNavBar keeps the selected notifications badge inside the nav item',
+    (tester) async {
+      _setNarrowViewport(tester);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _pumpBottomNavBar(
+        tester,
+        currentIndex: 3,
+        notificationsUnread: 123,
       );
 
-      final buttonRect = tester.getRect(
-        find.ancestor(of: find.text('12'), matching: find.byType(Ink)).first,
-      );
-      final badgeRect = tester.getRect(find.text('12'));
+      expect(tester.takeException(), isNull);
 
-      expect(badgeRect.top, greaterThanOrEqualTo(buttonRect.top));
-      expect(badgeRect.right, lessThanOrEqualTo(buttonRect.right));
-      expect(badgeRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+      final badgeFinder = find.text('99+');
+      final labelFinder = find.text('Notifications');
+      final buttonRect = _inkRectFor(tester, labelFinder);
+      final badgeRect = tester.getRect(badgeFinder);
+      final labelRect = tester.getRect(labelFinder);
+
+      _expectRectWithin(badgeRect, buttonRect);
+      _expectRectWithin(labelRect, buttonRect);
+    },
+  );
+
+  testWidgets(
+    'BottomNavBar keeps the selected notifications label inside the nav item in Telugu',
+    (tester) async {
+      _setNarrowViewport(tester);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _pumpBottomNavBar(
+        tester,
+        currentIndex: 3,
+        locale: const Locale('te'),
+      );
+
+      expect(tester.takeException(), isNull);
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(BottomNavBar)),
+      )!;
+      final labelFinder = find.text(l10n.notificationsTitle);
+      final buttonRect = _inkRectFor(tester, labelFinder);
+      final labelRect = tester.getRect(labelFinder);
+
+      _expectRectWithin(labelRect, buttonRect);
     },
   );
 

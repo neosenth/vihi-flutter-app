@@ -6,6 +6,7 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Design colors for Help and Support screen
 class _HelpSupportColors {
@@ -154,43 +155,38 @@ class _ContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: _HelpSupportColors.cardBg,
         borderRadius: BorderRadius.circular(20),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-          decoration: BoxDecoration(
-            color: _HelpSupportColors.cardBg,
-            borderRadius: BorderRadius.circular(20),
+      ),
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: _HelpSupportColors.iconCircleBg,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 28),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: _HelpSupportColors.iconCircleBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Icon(icon, color: AppColors.primary, size: 28),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  height: 1.5,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
+            ),
+            textAlign: TextAlign.center,
           ),
-        ),
+        ],
       ),
     );
   }
@@ -211,54 +207,50 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: const BorderSide(color: _HelpSupportColors.faqBorder),
+    );
+    return VihiPressable(
       color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: _HelpSupportColors.faqBorder),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      customBorder: shape,
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      question,
-                      style: const TextStyle(
-                        color: _HelpSupportColors.questionText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    isExpanded ? Iconsax.arrow_up_2 : Iconsax.arrow_down_2,
-                    size: 24,
-                    color: _HelpSupportColors.sectionHeader,
-                  ),
-                ],
-              ),
-              if (isExpanded) ...[
-                const SizedBox(height: 12),
-                Text(
-                  answer,
+              Expanded(
+                child: Text(
+                  question,
                   style: const TextStyle(
-                    color: _HelpSupportColors.answerText,
-                    fontSize: 14,
+                    color: _HelpSupportColors.questionText,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                     height: 1.5,
                   ),
                 ),
-              ],
+              ),
+              Icon(
+                isExpanded ? Iconsax.arrow_up_2 : Iconsax.arrow_down_2,
+                size: 24,
+                color: _HelpSupportColors.sectionHeader,
+              ),
             ],
           ),
-        ),
+          if (isExpanded) ...[
+            const SizedBox(height: 12),
+            Text(
+              answer,
+              style: const TextStyle(
+                color: _HelpSupportColors.answerText,
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

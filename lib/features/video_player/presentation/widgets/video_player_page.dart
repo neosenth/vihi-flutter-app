@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../../core/services/app_shutdown_coordinator.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../core/video_source_resolver.dart';
 import '../controllers/video_player_pool.dart';
@@ -87,6 +88,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   }
 
   void _onTap() {
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      return;
+    }
     final controller = widget.pool.getControllerForPageIndex(
       widget.pageIndex,
       expectedVideo: widget.video,
@@ -120,13 +124,19 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       onDoubleTap: widget.onDoubleTap != null ? _onDoubleTap : null,
       behavior: HitTestBehavior.opaque,
       child: AnimatedBuilder(
-        animation: widget.pool,
+        animation: Listenable.merge(<Listenable>[
+          widget.pool,
+          AppShutdownCoordinator.instance,
+        ]),
         builder: (context, _) {
-          final controller = widget.pool.getControllerForPageIndex(
-            widget.pageIndex,
-            expectedVideo: widget.video,
-            ownerId: widget.poolOwnerId,
-          );
+          final isShuttingDown = AppShutdownCoordinator.instance.isShuttingDown;
+          final controller = isShuttingDown
+              ? null
+              : widget.pool.getControllerForPageIndex(
+                  widget.pageIndex,
+                  expectedVideo: widget.video,
+                  ownerId: widget.poolOwnerId,
+                );
           final media = widget.video.hasPlayableUrl
               ? resolveVideoPlaybackSource(widget.video)
               : (widget.uploadHlsUrl ?? widget.uploadLocalPath);

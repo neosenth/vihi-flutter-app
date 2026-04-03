@@ -1,6 +1,9 @@
+import 'package:connectrpc/connect.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+
+import 'app_shutdown_coordinator.dart';
 
 class TelemetryService {
   TelemetryService._();
@@ -20,21 +23,12 @@ class TelemetryService {
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       enableCollection,
     );
+    _installGlobalErrorHandlers();
 
     if (!enableCollection) {
       _initialized = true;
       return;
     }
-
-    FlutterError.onError = (details) {
-      FlutterError.presentError(details);
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-    };
-
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
 
     _initialized = true;
   }
@@ -105,5 +99,55 @@ class TelemetryService {
     if (kDebugMode) {
       debugPrint(message);
     }
+  }
+
+  void _installGlobalErrorHandlers() {
+    FlutterError.onError = (details) {
+      if (_shouldSuppressExpectedShutdownError(details.exception)) {
+        return;
+      }
+      FlutterError.presentError(details);
+      if (_collectionEnabled) {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      }
+    };
+
+    PlatformDispatcher.instance.onError = (error, stack) {
+      if (_shouldSuppressExpectedShutdownError(error)) {
+        return true;
+      }
+      if (!_collectionEnabled) {
+        return false;
+      }
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  }
+
+  @visibleForTesting
+  bool shouldSuppressExpectedShutdownErrorForTest(Object error) {
+    return _shouldSuppressExpectedShutdownError(error);
+  }
+
+  bool _shouldSuppressExpectedShutdownError(Object error) {
+    if (!AppShutdownCoordinator.instance.isShuttingDown) {
+      return false;
+    }
+    if (error is ConnectException && error.code == Code.canceled) {
+      return true;
+    }
+    final message = error.toString();
+    if (message.contains('[canceled]') &&
+        (message.contains('ChatStream') ||
+            message.contains('[GlobalPresence]') ||
+            message.contains('[NotificationsRealtime]'))) {
+      return true;
+    }
+    if (message.contains(
+      'VideoPlayerController was used after being disposed',
+    )) {
+      return true;
+    }
+    return false;
   }
 }

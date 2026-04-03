@@ -710,10 +710,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Quote alert'), findsOneWidget);
-    expect(find.text('Moreca sent a quote.'), findsOneWidget);
+    final quoteLine = _plainTextOfRichText(tester, 'Moreca sent a quote.');
+    expect(quoteLine, contains('Moreca sent a quote.'));
     expect(find.text('Best match'), findsOneWidget);
     expect(find.text('Highly Rated'), findsOneWidget);
     expect(find.text('₹1000'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('notification-time-dot')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.widgetWithText(FilledButton, 'View Quote'));
     await tester.pumpAndSettle();

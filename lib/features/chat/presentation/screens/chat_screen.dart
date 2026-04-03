@@ -39,6 +39,7 @@ import '../../../video_editor/domain/video_segment.dart';
 
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
@@ -355,7 +356,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (_effectiveConversationId == null && otherUserId.isEmpty) return;
     _pendingShareContentId = null;
     unawaited(
-      _sendMessage('', type: MessageType.contentShare, contentShareId: contentId),
+      _sendMessage(
+        '',
+        type: MessageType.contentShare,
+        contentShareId: contentId,
+      ),
     );
   }
 
@@ -849,9 +854,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final outbox = ref.read(chatOutboxServiceProvider);
     if (outbox == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.errorGeneric)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
       }
       return;
     }
@@ -974,9 +979,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final outbox = ref.read(chatOutboxServiceProvider);
     if (outbox == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.errorGeneric)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.errorGeneric)));
       }
       return;
     }
@@ -2001,26 +2006,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF1A1A1A),
-                ),
+      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF1A1A1A),
               ),
             ),
-            Icon(icon, color: const Color(0xFF262A30), size: 28),
-          ],
-        ),
+          ),
+          Icon(icon, color: const Color(0xFF262A30), size: 28),
+        ],
       ),
     );
   }
@@ -2915,7 +2918,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: InkWell(
+          child: VihiPressable(
             borderRadius: BorderRadius.circular(32),
             onTap: () {
               if (_peerUserId.isNotEmpty) {
@@ -3393,51 +3396,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         right: 0,
                         bottom: 16,
                         child: Center(
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: _jumpToBottomFromPill,
+                          child: VihiPressable(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF262A30),
                               borderRadius: BorderRadius.circular(999),
-                              child: Ink(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF262A30),
-                                  borderRadius: BorderRadius.circular(999),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x24000000),
-                                      blurRadius: 18,
-                                      offset: Offset(0, 8),
-                                    ),
-                                  ],
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x24000000),
+                                  blurRadius: 18,
+                                  offset: Offset(0, 8),
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 10,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        color: Colors.white,
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _pendingNewMessagesCount == 1
-                                            ? '1 new message'
-                                            : '$_pendingNewMessagesCount new messages',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: _jumpToBottomFromPill,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _pendingNewMessagesCount == 1
+                                      ? '1 new message'
+                                      : '$_pendingNewMessagesCount new messages',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                         ),

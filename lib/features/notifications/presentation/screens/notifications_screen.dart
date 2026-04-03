@@ -18,6 +18,7 @@ import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
@@ -251,11 +252,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final priceLabel = _priceLabel(resolvedPrice, resolvedCurrency);
     final badgeLabels = _quoteBadgeLabels(context, quoteView, item);
 
-    return InkWell(
+    return VihiPressable(
       borderRadius: BorderRadius.circular(24),
       onTap: () => _openQuoteDetail(item),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         decoration: _cardDecoration(),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,9 +264,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _openPrimaryActorProfile(item),
-              child: _leadingAvatar(state, item, radius: 31, forceSingle: true),
+              child: _leadingAvatar(state, item, radius: 29, forceSingle: true),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,26 +288,43 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    _quoteSubtitle(context, state, item, quoteView),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: _quoteSubtitle(context, state, item, quoteView),
+                          style: context.appTypography.bodyMedium.copyWith(
+                            fontSize: 14,
+                            height: 1.25,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 6, right: 6),
+                            child: _timeDot(),
+                          ),
+                        ),
+                        TextSpan(
+                          text: _timeLabel(context, item),
+                          style: context.appTypography.bodySmall.copyWith(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                     style: context.appTypography.bodyMedium.copyWith(
                       fontSize: 14,
                       height: 1.25,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _timeLabel(context, item),
-                    style: context.appTypography.bodySmall.copyWith(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   SizedBox(
-                    height: 40,
-                    width: 208,
+                    height: 34,
+                    width: 196,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -323,7 +341,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         style: context.appTypography.buttonMedium.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 15,
+                          fontSize: 14,
                         ),
                       ),
                     ),
@@ -331,15 +349,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 64),
+              constraints: const BoxConstraints(minWidth: 60),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   _pricePill(priceLabel),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   _thumbnail(state, item, quoteView: quoteView),
                 ],
               ),
@@ -371,7 +389,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     Widget trailing;
     if (isSingleFollow && primaryActorId.isNotEmpty) {
       trailing = SizedBox(
-        height: 38,
+        height: 36,
         child: FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
@@ -379,7 +397,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(999),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             elevation: 0,
           ),
           onPressed: followActionBusy
@@ -412,11 +430,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     final message = _activityMessage(context, state, item);
 
-    return InkWell(
+    return VihiPressable(
       borderRadius: BorderRadius.circular(20),
       onTap: () => _handleAlertTap(item),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: _cardDecoration(),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -424,9 +442,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => _openPrimaryActorProfile(item),
-              child: _leadingAvatar(state, item, radius: 29),
+              child: _leadingAvatar(state, item, radius: 27),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,7 +474,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             trailing,
           ],
         ),
@@ -691,8 +709,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final resolved = sanitized == null
         ? null
         : _resolveMediaUrl(sanitized, mediaToken);
-    final width = compact ? 64.0 : 64.0;
-    final height = compact ? 64.0 : 74.0;
+    final width = compact ? 60.0 : 60.0;
+    final height = compact ? 60.0 : 68.0;
 
     Widget child;
     if (resolved == null) {
@@ -701,14 +719,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         height: height,
         decoration: BoxDecoration(
           color: AppColors.border,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
         ),
         alignment: Alignment.center,
         child: const Icon(Icons.image_outlined, color: Colors.white),
       );
     } else {
       child = ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: SizedBox(
           width: width,
           height: height,
@@ -762,7 +780,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget _pricePill(String label) {
     return Container(
       key: const ValueKey<String>('notification-quote-price-pill'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
@@ -836,7 +854,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       fontSize: 14,
       color: AppColors.textSecondary,
     );
-    final timeSpan = TextSpan(text: ' $timeLabel', style: secondaryStyle);
+    final timeSpan = TextSpan(
+      children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 6, right: 6),
+            child: _timeDot(),
+          ),
+        ),
+        TextSpan(text: timeLabel, style: secondaryStyle),
+      ],
+    );
 
     switch (item.presentation.messageKey) {
       case 'social_like':
@@ -1193,6 +1222,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 
+  Widget _timeDot() {
+    return Container(
+      key: const ValueKey<String>('notification-time-dot'),
+      width: 4,
+      height: 4,
+      decoration: const BoxDecoration(
+        color: AppColors.textSecondary,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+
   int _activityTimestamp(notification.NotificationThread item) {
     if (item.hasPresentation() && item.presentation.lastActivityAt > 0) {
       return item.presentation.lastActivityAt.toInt();
@@ -1419,13 +1460,13 @@ class _FilterChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return VihiPressable(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : Colors.white,
           borderRadius: BorderRadius.circular(999),

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +18,8 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import '../../../../core/config/app_config.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/app_shutdown_coordinator.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -227,6 +228,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   Duration _lastObservedViewPosition = Duration.zero;
   Duration _lastReportedViewPosition = Duration.zero;
   bool _viewTrackingSyncScheduled = false;
+  final Object _shutdownHookToken = Object();
 
   @override
   void initState() {
@@ -249,6 +251,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _pool.addListener(_scheduleViewTrackingSync);
     _pool.currentPosition.addListener(_scheduleViewTrackingSync);
     _pool.currentDuration.addListener(_scheduleViewTrackingSync);
+    AppShutdownCoordinator.instance.registerShutdownHook(
+      _shutdownHookToken,
+      _pool.shutdown,
+    );
   }
 
   @override
@@ -297,6 +303,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    AppShutdownCoordinator.instance.unregisterShutdownHook(_shutdownHookToken);
     _pool.removeListener(_scheduleViewTrackingSync);
     _pool.currentPosition.removeListener(_scheduleViewTrackingSync);
     _pool.currentDuration.removeListener(_scheduleViewTrackingSync);
@@ -309,10 +316,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _pool.releaseOwner(widget.poolOwnerId);
     _pageController.dispose();
     if (_ownsPool) {
-      final pool = _pool;
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        pool.dispose();
-      });
+      if (isAppShuttingDown) {
+        unawaited(_pool.shutdown());
+      } else {
+        _pool.dispose();
+      }
     }
     super.dispose();
   }
@@ -431,6 +439,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   }
 
   void _scheduleViewTrackingSync() {
+    if (isAppShuttingDown) return;
     if (_viewTrackingSyncScheduled) return;
     _viewTrackingSyncScheduled = true;
     scheduleMicrotask(() async {

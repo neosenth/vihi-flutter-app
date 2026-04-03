@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../../feed/domain/content_comment.dart';
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
@@ -1058,115 +1059,127 @@ class _ContentCommentsBottomSheetState
                           final c = _comments[index];
                           final isUpdating = _updatingCommentId == c.id;
                           final isDeleting = _deletingCommentId == c.id;
-                          return InkWell(
+                          return VihiPressable(
                             key: ValueKey('comment-${c.id}'),
                             onLongPress: () => _showCommentOptions(c),
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: 20,
-                                left:
-                                    31.5 +
-                                    (_getCommentLevel(c) * 40.0).clamp(
-                                      0.0,
-                                      160.0,
-                                    ),
-                                right: 31.5,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GestureDetector(
-                                    onTap: () {
-                                      if (c.authorId.isNotEmpty) {
-                                        itemCtx.push(
-                                          '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
-                                        );
-                                      }
-                                    },
-                                    child: CircleAvatar(
-                                      radius: c.parentId != null ? 14 : 20,
-                                      backgroundColor: Colors.white24,
-                                      backgroundImage:
-                                          (c.authorAvatarUrl != null &&
-                                              c.authorAvatarUrl!.isNotEmpty)
-                                          ? VihiImage.provider(
-                                              c.authorAvatarUrl!,
-                                            )
-                                          : null,
-                                      child:
-                                          (c.authorAvatarUrl == null ||
-                                              c.authorAvatarUrl!.isEmpty)
-                                          ? Text(
-                                              c.authorUsername.isNotEmpty
-                                                  ? c.authorUsername[0]
-                                                        .toUpperCase()
-                                                  : '?',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                    color: Colors.white,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                            )
-                                          : null,
-                                    ),
+                            padding: EdgeInsets.only(
+                              bottom: 20,
+                              left:
+                                  31.5 +
+                                  (_getCommentLevel(c) * 40.0).clamp(
+                                    0.0,
+                                    160.0,
                                   ),
-                                  // Gap: 20px
-                                  const SizedBox(width: 20),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            if (c.authorId.isNotEmpty) {
-                                              itemCtx.push(
-                                                '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
-                                              );
-                                            }
-                                          },
-                                          child: Text(
-                                            '@${c.authorUsername}',
+                              right: 31.5,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    if (c.authorId.isNotEmpty) {
+                                      itemCtx.push(
+                                        '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
+                                      );
+                                    }
+                                  },
+                                  child: CircleAvatar(
+                                    radius: c.parentId != null ? 14 : 20,
+                                    backgroundColor: Colors.white24,
+                                    backgroundImage:
+                                        (c.authorAvatarUrl != null &&
+                                            c.authorAvatarUrl!.isNotEmpty)
+                                        ? VihiImage.provider(c.authorAvatarUrl!)
+                                        : null,
+                                    child:
+                                        (c.authorAvatarUrl == null ||
+                                            c.authorAvatarUrl!.isEmpty)
+                                        ? Text(
+                                            c.authorUsername.isNotEmpty
+                                                ? c.authorUsername[0]
+                                                      .toUpperCase()
+                                                : '?',
                                             style: Theme.of(context)
                                                 .textTheme
                                                 .bodyMedium
                                                 ?.copyWith(
                                                   color: Colors.white,
-                                                  fontWeight: FontWeight.w500,
-                                                  height: 1.6,
-                                                  letterSpacing: 0.32,
+                                                  fontWeight: FontWeight.w600,
                                                 ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          c.text,
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                                // Gap: 20px
+                                const SizedBox(width: 20),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      GestureDetector(
+                                        onTap: () {
+                                          if (c.authorId.isNotEmpty) {
+                                            itemCtx.push(
+                                              '${AppRoutes.viewProfileWithUser(c.authorId)}?overlay=1',
+                                            );
+                                          }
+                                        },
+                                        child: Text(
+                                          '@${c.authorUsername}',
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodyMedium
                                               ?.copyWith(
-                                                color: Colors.white.withValues(
-                                                  alpha: 0.8,
-                                                ),
+                                                color: Colors.white,
                                                 fontWeight: FontWeight.w500,
                                                 height: 1.6,
                                                 letterSpacing: 0.32,
                                               ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Wrap(
-                                          spacing: 12,
-                                          runSpacing: 4,
-                                          crossAxisAlignment:
-                                              WrapCrossAlignment.center,
-                                          children: [
-                                            Text(
-                                              _commentTimestamp(c),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        c.text,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.8,
+                                              ),
+                                              fontWeight: FontWeight.w500,
+                                              height: 1.6,
+                                              letterSpacing: 0.32,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Wrap(
+                                        spacing: 12,
+                                        runSpacing: 4,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        children: [
+                                          Text(
+                                            _commentTimestamp(c),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.5),
+                                                  fontWeight: FontWeight.w500,
+                                                  height: 1.6,
+                                                  letterSpacing: 0.32,
+                                                ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () => _startReply(c),
+                                            child: Text(
+                                              context.l10n.replyAction,
                                               style: Theme.of(context)
                                                   .textTheme
-                                                  .bodySmall
+                                                  .bodyMedium
                                                   ?.copyWith(
                                                     color: Colors.white
                                                         .withValues(alpha: 0.5),
@@ -1175,133 +1188,113 @@ class _ContentCommentsBottomSheetState
                                                     letterSpacing: 0.32,
                                                   ),
                                             ),
-                                            GestureDetector(
-                                              onTap: () => _startReply(c),
-                                              child: Text(
-                                                context.l10n.replyAction,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.copyWith(
-                                                      color: Colors.white
-                                                          .withValues(
-                                                            alpha: 0.5,
-                                                          ),
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      height: 1.6,
-                                                      letterSpacing: 0.32,
-                                                    ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        if (c.replyCount > 0) ...[
-                                          const SizedBox(height: 4),
-                                          GestureDetector(
-                                            onTap: () => _toggleReplies(c),
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                  width: 24,
-                                                  height: 1,
-                                                  color: Colors.white24,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  _expandedCommentIds.contains(
-                                                        c.id,
-                                                      )
-                                                      ? context.l10n.hideReplies
-                                                      : context.l10n
-                                                            .viewReplies(
-                                                              c.replyCount,
-                                                            ),
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall
-                                                      ?.copyWith(
-                                                        color: Colors.white60,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                ),
-                                                if (_loadingRepliesIds.contains(
-                                                  c.id,
-                                                )) ...[
-                                                  const SizedBox(width: 8),
-                                                  const SizedBox(
-                                                    width: 10,
-                                                    height: 10,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 1.5,
-                                                          color: Colors.white60,
-                                                        ),
-                                                  ),
-                                                ],
-                                              ],
-                                            ),
                                           ),
                                         ],
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      GestureDetector(
-                                        onTap: () => _onLikeComment(c),
-                                        child: AnimatedSwitcher(
-                                          duration: const Duration(
-                                            milliseconds: 200,
-                                          ),
-                                          transitionBuilder: (child, anim) =>
-                                              ScaleTransition(
-                                                scale: anim,
-                                                child: child,
-                                              ),
-                                          child: Icon(
-                                            c.isLiked
-                                                ? Iconsax.heart
-                                                : Iconsax.heart_copy,
-                                            key: ValueKey(c.isLiked),
-                                            size: 18,
-                                            color: c.isLiked
-                                                ? Colors.red
-                                                : Colors.white60,
-                                          ),
-                                        ),
                                       ),
-                                      if (c.likeCount > 0) ...[
+                                      if (c.replyCount > 0) ...[
                                         const SizedBox(height: 4),
-                                        Text(
-                                          '${c.likeCount}',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color: Colors.white60,
-                                                fontSize: 10,
+                                        GestureDetector(
+                                          onTap: () => _toggleReplies(c),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 24,
+                                                height: 1,
+                                                color: Colors.white24,
                                               ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                _expandedCommentIds.contains(
+                                                      c.id,
+                                                    )
+                                                    ? context.l10n.hideReplies
+                                                    : context.l10n.viewReplies(
+                                                        c.replyCount,
+                                                      ),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
+                                                    ?.copyWith(
+                                                      color: Colors.white60,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                              if (_loadingRepliesIds.contains(
+                                                c.id,
+                                              )) ...[
+                                                const SizedBox(width: 8),
+                                                const SizedBox(
+                                                  width: 10,
+                                                  height: 10,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 1.5,
+                                                        color: Colors.white60,
+                                                      ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ],
                                   ),
-                                  if (isUpdating || isDeleting) ...[
-                                    const SizedBox(width: 12),
-                                    const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white70,
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () => _onLikeComment(c),
+                                      child: AnimatedSwitcher(
+                                        duration: const Duration(
+                                          milliseconds: 200,
+                                        ),
+                                        transitionBuilder: (child, anim) =>
+                                            ScaleTransition(
+                                              scale: anim,
+                                              child: child,
+                                            ),
+                                        child: Icon(
+                                          c.isLiked
+                                              ? Iconsax.heart
+                                              : Iconsax.heart_copy,
+                                          key: ValueKey(c.isLiked),
+                                          size: 18,
+                                          color: c.isLiked
+                                              ? Colors.red
+                                              : Colors.white60,
+                                        ),
                                       ),
                                     ),
+                                    if (c.likeCount > 0) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${c.likeCount}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Colors.white60,
+                                              fontSize: 10,
+                                            ),
+                                      ),
+                                    ],
                                   ],
+                                ),
+                                if (isUpdating || isDeleting) ...[
+                                  const SizedBox(width: 12),
+                                  const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white70,
+                                    ),
+                                  ),
                                 ],
-                              ),
+                              ],
                             ),
                           );
                         },
@@ -1506,26 +1499,24 @@ class _DialogOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ?? Colors.white;
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        child: Row(
-          children: [
-            Icon(icon, color: effectiveColor, size: 24),
-            const SizedBox(width: 16),
-            Text(
-              label,
-              style: TextStyle(
-                color: effectiveColor,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-              ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      child: Row(
+        children: [
+          Icon(icon, color: effectiveColor, size: 24),
+          const SizedBox(width: 16),
+          Text(
+            label,
+            style: TextStyle(
+              color: effectiveColor,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

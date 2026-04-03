@@ -15,6 +15,7 @@ import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
@@ -559,7 +560,7 @@ class _SelfFollowerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return VihiPressable(
       borderRadius: BorderRadius.circular(24),
       onTap: () {
         // Route to own profile tab (with bottom nav).
@@ -666,7 +667,7 @@ class _FollowerRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final presence = ref.watch(presenceForUserProvider(item.userId));
 
-    return InkWell(
+    return VihiPressable(
       borderRadius: BorderRadius.circular(24),
       onTap: () {
         // Open that user's profile; redirect logic will send to own tab if it's you.
@@ -796,23 +797,18 @@ class _FollowerActionChip extends StatelessWidget {
         item.status == _FollowStatus.follow ||
         item.status == _FollowStatus.followBack;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: filled ? AppColors.primary : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        onTap: isLoading ? null : onPressed,
-        child: Container(
-          width: _chipWidth,
-          height: _chipHeight,
-          decoration: BoxDecoration(
-            color: filled ? AppColors.primary : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: AppColors.primary,
-              width: filled ? 0 : 0.75,
-            ),
-          ),
-          alignment: Alignment.center,
+        border: Border.all(color: AppColors.primary, width: filled ? 0 : 0.75),
+      ),
+      borderRadius: BorderRadius.circular(20),
+      onTap: isLoading ? null : onPressed,
+      child: SizedBox(
+        width: _chipWidth,
+        height: _chipHeight,
+        child: Center(
           child: isLoading
               ? SizedBox(
                   height: 16,

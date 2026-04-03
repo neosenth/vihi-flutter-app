@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Bottom sheet that lists all photo/video albums. On tap, pops with the
 /// selected [AssetPathEntity]. Caller should then load that album in the picker.
@@ -156,82 +157,80 @@ class _AlbumTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.sm,
-          horizontal: AppSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                color: Colors.grey.shade100,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: FutureBuilder<Uint8List?>(
-                future: album
-                    .getAssetListPaged(page: 0, size: 1)
-                    .then(
-                      (assets) => assets.isNotEmpty
-                          ? assets.first.thumbnailDataWithSize(
-                              const ThumbnailSize.square(120),
-                            )
-                          : null,
-                    ),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.done &&
-                      snapshot.data != null) {
-                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
-                  }
-                  return const Icon(
-                    Iconsax.gallery_copy,
-                    color: Colors.grey,
-                    size: 28,
-                  );
-                },
-              ),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              color: Colors.grey.shade100,
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    album.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            clipBehavior: Clip.antiAlias,
+            child: FutureBuilder<Uint8List?>(
+              future: album
+                  .getAssetListPaged(page: 0, size: 1)
+                  .then(
+                    (assets) => assets.isNotEmpty
+                        ? assets.first.thumbnailDataWithSize(
+                            const ThumbnailSize.square(120),
+                          )
+                        : null,
                   ),
-                  FutureBuilder<int>(
-                    future: album.assetCountAsync,
-                    builder: (context, snapshot) {
-                      final count = snapshot.data ?? 0;
-                      return Text(
-                        '$count',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textSecondary,
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    snapshot.data != null) {
+                  return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                }
+                return const Icon(
+                  Iconsax.gallery_copy,
+                  color: Colors.grey,
+                  size: 28,
+                );
+              },
             ),
-            Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  album.name,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                FutureBuilder<int>(
+                  future: album.assetCountAsync,
+                  builder: (context, snapshot) {
+                    final count = snapshot.data ?? 0;
+                    return Text(
+                      '$count',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right, color: Colors.grey.shade400, size: 20),
+        ],
       ),
     );
   }

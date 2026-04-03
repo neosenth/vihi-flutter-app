@@ -4,6 +4,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Design colors and spacing from Figma (Location screen)
 class _LocationDesign {
@@ -340,78 +341,73 @@ class _AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
+    return VihiPressable(
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(_LocationDesign.cardRadius),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(_LocationDesign.cardRadius),
-            boxShadow: const [
-              BoxShadow(
-                color: _LocationDesign.cardShadow,
-                offset: _LocationDesign.shadowOffset,
-                blurRadius: _LocationDesign.shadowBlur,
-                spreadRadius: 0,
-              ),
-            ],
+        boxShadow: const [
+          BoxShadow(
+            color: _LocationDesign.cardShadow,
+            offset: _LocationDesign.shadowOffset,
+            blurRadius: _LocationDesign.shadowBlur,
+            spreadRadius: 0,
           ),
-          padding: const EdgeInsets.symmetric(
-            horizontal: _LocationDesign.cardPaddingH,
-            vertical: _LocationDesign.cardPaddingV,
+        ],
+      ),
+      borderRadius: BorderRadius.circular(_LocationDesign.cardRadius),
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(
+        horizontal: _LocationDesign.cardPaddingH,
+        vertical: _LocationDesign.cardPaddingV,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: _LocationDesign.iconCircleSize,
+            height: _LocationDesign.iconCircleSize,
+            decoration: const BoxDecoration(
+              color: _LocationDesign.accentBg,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: _LocationDesign.accent,
+              size: _LocationDesign.iconSize,
+            ),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: _LocationDesign.iconCircleSize,
-                height: _LocationDesign.iconCircleSize,
-                decoration: const BoxDecoration(
-                  color: _LocationDesign.accentBg,
-                  shape: BoxShape.circle,
+          const SizedBox(width: _LocationDesign.cardIconToText),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: _LocationDesign.cardText,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                    height: 1.5,
+                  ),
                 ),
-                child: Icon(
-                  icon,
-                  color: _LocationDesign.accent,
-                  size: _LocationDesign.iconSize,
+                const SizedBox(height: _LocationDesign.titleToSubtitle),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: _LocationDesign.cardSubtext,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
                 ),
-              ),
-              const SizedBox(width: _LocationDesign.cardIconToText),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: _LocationDesign.cardText,
-                        fontSize: 16,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: _LocationDesign.titleToSubtitle),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: _LocationDesign.cardSubtext,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Iconsax.arrow_right_copy,
-                color: _LocationDesign.cardSubtext,
-                size: 20,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          const Icon(
+            Iconsax.arrow_right_copy,
+            color: _LocationDesign.cardSubtext,
+            size: 20,
+          ),
+        ],
       ),
     );
   }

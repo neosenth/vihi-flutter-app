@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 
+import '../../../core/services/app_shutdown_coordinator.dart';
 import '../../../core/services/realtime_bidi_session.dart';
 import '../data/repositories/chat_repository.dart';
 import '../domain/entities/chat_message.dart';
@@ -304,6 +305,10 @@ class ChatStreamConnection {
   /// Pauses the stream (e.g. app backgrounded). Stops the loop until [resume].
   void pause() {
     if (_disposed || !_active) return;
+    if (AppShutdownCoordinator.instance.isShuttingDown) {
+      dispose();
+      return;
+    }
     _active = false;
     _shouldEmitReconnectedSignal = false;
     _session?.pause();

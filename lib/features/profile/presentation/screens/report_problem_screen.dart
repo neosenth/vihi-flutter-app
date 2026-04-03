@@ -14,6 +14,7 @@ import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 import '../../../../shared/widgets/app_snackbar.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/app_version_provider.dart';
 
@@ -262,73 +263,67 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: _submitting ? null : _pickAttachments,
+                  VihiPressable(
+                    decoration: BoxDecoration(
+                      color: _ReportProblemColors.uploadCardBg,
                       borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 32,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: _submitting ? null : _pickAttachments,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 32,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: _ReportProblemColors.uploadIconBg,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Icon(
+                            Iconsax.add_copy,
+                            color: _ReportProblemColors.accent,
+                            size: 28,
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: _ReportProblemColors.uploadCardBg,
-                          borderRadius: BorderRadius.circular(20),
+                        const SizedBox(height: 12),
+                        Text(
+                          hasAttachments
+                              ? 'Add more images or videos'
+                              : context.l10n.reportProblemUploadButtonTitle,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 60,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: _ReportProblemColors.uploadIconBg,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Icon(
-                                Iconsax.add_copy,
-                                color: _ReportProblemColors.accent,
-                                size: 28,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              hasAttachments
-                                  ? 'Add more images or videos'
-                                  : context.l10n.reportProblemUploadButtonTitle,
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18,
-                                height: 1.5,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              context.l10n.reportProblemUploadButtonSubtitle,
-                              style: TextStyle(
-                                color: _ReportProblemColors.sectionLabel,
-                                fontSize: 14,
-                                height: 1.5,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            if (hasAttachments) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                '${_attachments.length}/$_maxAttachments selected',
-                                style: TextStyle(
-                                  color: _ReportProblemColors.accent,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ],
+                        const SizedBox(height: 4),
+                        Text(
+                          context.l10n.reportProblemUploadButtonSubtitle,
+                          style: TextStyle(
+                            color: _ReportProblemColors.sectionLabel,
+                            fontSize: 14,
+                            height: 1.5,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                      ),
+                        if (hasAttachments) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            '${_attachments.length}/$_maxAttachments selected',
+                            style: TextStyle(
+                              color: _ReportProblemColors.accent,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   if (hasAttachments) ...[

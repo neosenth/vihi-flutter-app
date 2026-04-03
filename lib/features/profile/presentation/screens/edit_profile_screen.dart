@@ -21,6 +21,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -473,7 +474,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     labelText: context.l10n.dateOfBirth,
                     prefixIcon: const Icon(Iconsax.calendar_copy),
                   ),
-                  child: InkWell(
+                  child: VihiPressable(
                     onTap: () async {
                       final picked = await showDatePicker(
                         context: context,
@@ -489,7 +490,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       _dateOfBirth != null
                           ? DateFormat.yMMMd().format(_dateOfBirth!)
                           : '—',
-                      style: TextStyle(fontSize: 16),
+                      style: const TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
