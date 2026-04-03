@@ -100,10 +100,15 @@ class FeedPlaybackCache {
   }
 
   /// Stores playback URLs for [video.heroMediaAssetId]. Evicts oldest entries if over [maxEntries].
-  Future<void> put({required String viewerId, required FeedContent video}) async {
+  Future<void> put({
+    required String viewerId,
+    required FeedContent video,
+  }) async {
     final normalizedViewerId = viewerId.trim();
     final mediaAssetId = video.playbackIdentity;
-    if (normalizedViewerId.isEmpty || !video.isResolved || mediaAssetId.isEmpty) {
+    if (normalizedViewerId.isEmpty ||
+        !video.isResolved ||
+        mediaAssetId.isEmpty) {
       return;
     }
     final entry = _CacheEntry(

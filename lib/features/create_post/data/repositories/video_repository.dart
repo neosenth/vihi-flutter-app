@@ -139,7 +139,8 @@ class VideoRepository {
             );
           }
 
-          final etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
+          final etag =
+              (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
           uploadedParts.add(
             videov1.UploadPartResult(partNumber: part.partNumber, etag: etag),
           );
@@ -170,9 +171,7 @@ class VideoRepository {
         try {
           final completed = await queue.awaitTask(task.id);
           if (completed.status != MediaTaskStatus.completed) {
-            return VideoResult.failure(
-              'Upload failed: ${completed.error}',
-            );
+            return VideoResult.failure('Upload failed: ${completed.error}');
           }
           overallEtag =
               (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
@@ -243,8 +242,7 @@ class VideoRepository {
           'Thumbnail upload failed: ${completed.error}',
         );
       }
-      final etag =
-          (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
+      final etag = (completed as UploadTask).etag?.replaceAll('"', '') ?? '';
 
       if (etag.isEmpty) {
         return VideoResult.failure('Thumbnail upload ETag missing');

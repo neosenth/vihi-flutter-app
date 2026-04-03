@@ -481,7 +481,10 @@ class InteractionRepository {
       authorAvatarUrl: avatarUrl,
       text: c.content,
       createdAt: c.createdAt > 0
-          ? DateTime.fromMillisecondsSinceEpoch(c.createdAt.toInt())
+          ? DateTime.fromMillisecondsSinceEpoch(
+              c.createdAt.toInt() * 1000,
+              isUtc: true,
+            )
           : null,
       parentId: c.parentId.isNotEmpty ? c.parentId : null,
       likeCount: c.likeCount.toInt(),

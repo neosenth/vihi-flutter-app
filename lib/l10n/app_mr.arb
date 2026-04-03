@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "कमेंट संपादित करत आहे",
   "alertsFilterAll": "सर्व",
-  "alertsFilterQuotes": "बोली",
+  "alertsFilterQuotes": "कोट",
   "alertsFilterLikes": "आवडले",
   "alertsFilterComments": "टिप्पण्या",
   "alertsFilterFollowers": "फॉलोअर्स",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "व्हिडिओ तयार",
   "alertTitleMilestone": "टप्पा",
   "alertTitleAlert": "अलर्ट",
-  "alertTitleQuoteAlert": "बोली अलर्ट",
+  "alertTitleQuoteAlert": "कोट अलर्ट",
   "alertSubtitleNewFollowerNoActor": "तुमचा नवीन फॉलोअर आहे.",
   "alertSubtitleNewFollowerActor": "{actor} ने तुम्हाला फॉलो करणे सुरू केले.",
   "alertSubtitleDefaultNoActor": "तुमच्यासाठी नवीन अपडेट आहे.",
   "alertSubtitleDefaultActor": "{actor} ने अपडेट पाठवले आहे.",
   "alertQuoteBestMatch": "सर्वोत्तम जुळणी",
-  "alertQuoteSubtitle": "{actor} ने बोली लावली आहे.",
+  "alertQuoteSubtitle": "{actor} ने एक कोट पाठवला.",
   "alertQuoteAccepted": "स्वीकारले",
   "alertQuoteDenied": "नाकारले",
   "alertQuoteCompleted": "पूर्ण झाले",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "कोणीतरी एक कोट पाठवला.",
+  "alertQuoteOutcomeAccepted": "तुमचा कोट स्वीकारला गेला.",
+  "alertQuoteOutcomeRejected": "तुमचा कोट निवडला गेला नाही.",
+  "alertQuoteQuotaRefunded": "तुमचा कोटा परत करण्यात आला आहे.",
+  "alertSectionToday": "आज",
+  "alertSectionYesterday": "काल",
+  "alertSectionLast7Days": "मागील 7 दिवस",
+  "alertSectionOlder": "जुने",
+  "alertActorAnd": "आणि",
+  "alertActorOthers": "{count} इतर",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "ने तुमचा व्हिडिओ लाईक केला",
+  "alertTailStartedFollowingYou": "ने तुम्हाला फॉलो करायला सुरुवात केली",
+  "alertTailCommented": "ने टिप्पणी केली:",
+  "alertTailCommentedOnYourVideo": "ने तुमच्या व्हिडिओवर टिप्पणी केली",
+  "alertTailMentionedYou": "ने तुमचा उल्लेख केला:",
+  "alertTailMentionedYouInComments": "ने टिप्पण्यांमध्ये तुमचा उल्लेख केला",
+  "alertTailRepliedToYourComment": "ने तुमच्या टिप्पणीला उत्तर दिले.",
+  "alertTailRepliedToYourCommentGrouped": "ने तुमच्या टिप्पणीला उत्तर दिले",
+  "alertTailSentAQuote": "ने एक कोट पाठवला.",
+  "alertTailSharedYourVideo": "ने तुमचा व्हिडिओ शेअर केला",
+  "alertGenericLikedYourVideo": "तुमचा व्हिडिओ लाईक केला गेला",
+  "alertGenericStartedFollowingYou": "तुमचा नवीन फॉलोअर आहे",
+  "alertGenericCommented": "नवीन टिप्पणी:",
+  "alertGenericCommentedOnYourVideo": "तुमच्या व्हिडिओवर नवीन टिप्पणी आली आहे",
+  "alertGenericMentionedYou": "तुमचा उल्लेख झाला:",
+  "alertGenericMentionedYouInComments": "टिप्पण्यांमध्ये तुमचा उल्लेख झाला",
+  "alertGenericRepliedToYourComment": "तुमच्या टिप्पणीवर नवीन उत्तर आले आहे.",
+  "alertGenericRepliedToYourCommentGrouped": "तुमच्या टिप्पणीवर नवीन उत्तर आले आहे",
+  "alertGenericSentAQuote": "कोणीतरी एक कोट पाठवला.",
+  "alertGenericSharedYourVideo": "तुमचा व्हिडिओ शेअर केला गेला",
+  "reportThanksButton": "होम",
+  "notificationsPushOnlyInfo": "ही सेटिंग्ज फक्त पुश सूचना नियंत्रित करतात. अॅपमधील अलर्ट आणि चॅट बॅनर तरीही दिसतील.",
+  "notificationsSocialSection": "सोशल",
+  "notificationsLikes": "लाईक्स",
+  "notificationsFollows": "फॉलोज",
+  "notificationsReplies": "उत्तरे",
+  "notificationsVideoSection": "व्हिडिओ",
+  "notificationsVideoUpdates": "व्हिडिओ अपडेट्स",
+  "chatBlockTitle": "{username} ला ब्लॉक करायचे?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "ते आता तुम्हाला मेसेज, कॉल करू शकणार नाहीत किंवा चॅटमध्ये तुमचे प्रोफाइल शोधू शकणार नाहीत.",
+  "chatAlsoReportLabel": "सोबत रिपोर्ट करा",
+  "chatAlsoReportMessage": "आमच्या टीमला हे खाते तपासता यावे म्हणून रिपोर्ट पाठवा.",
+  "chatAlsoBlockLabel": "{username} ला देखील ब्लॉक करा",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "ते आता ViHi वर तुमच्याशी संपर्क करू शकणार नाहीत.",
+  "chatReportAndBlock": "रिपोर्ट करा आणि ब्लॉक करा",
+  "chatBlockRestrictedByWorkflow": "तुमच्यामध्ये सक्रिय हायर केलेला गिग असताना तुम्ही या वापरकर्त्याला ब्लॉक करू शकत नाही."
 }

@@ -128,36 +128,33 @@ void main() {
   });
 
   group('ProfileRepository reportUser', () {
-    test(
-      'maps fake reason code to user report enum and calls interaction rpc',
-      () async {
-        final transport = _FakeTransport()
-          ..registerUnary(
-            '/interaction.v1.InteractionService/ReportUser',
-            (message) => iv1.ReportUserResponse(success: true, reportId: 'r-1'),
-          );
-
-        final repository = ProfileRepository(transport, _FakeAuthStorage());
-
-        final result = await repository.reportUser(
-          'reported-user-1',
-          reasonCode: 'fake',
-          details: 'pretending to be someone else',
-        );
-
-        expect(result.isSuccess, isTrue);
-
-        final request = transport.lastRequestFor<iv1.ReportUserRequest>(
+    test('passes proto report reason through to interaction rpc', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
           '/interaction.v1.InteractionService/ReportUser',
+          (message) => iv1.ReportUserResponse(success: true, reportId: 'r-1'),
         );
-        expect(request, isNotNull);
-        expect(request!.userId, 'reported-user-1');
-        expect(request.reason, iv1.UserReportReason.USER_REPORT_REASON_FAKE);
-        expect(request.details, 'pretending to be someone else');
-      },
-    );
 
-    test('maps suspicious reason code one-to-one for report user', () async {
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.reportUser(
+        'reported-user-1',
+        reason: iv1.UserReportReason.USER_REPORT_REASON_FAKE,
+        details: 'pretending to be someone else',
+      );
+
+      expect(result.isSuccess, isTrue);
+
+      final request = transport.lastRequestFor<iv1.ReportUserRequest>(
+        '/interaction.v1.InteractionService/ReportUser',
+      );
+      expect(request, isNotNull);
+      expect(request!.userId, 'reported-user-1');
+      expect(request.reason, iv1.UserReportReason.USER_REPORT_REASON_FAKE);
+      expect(request.details, 'pretending to be someone else');
+    });
+
+    test('maps suspicious reason one-to-one for report user', () async {
       final transport = _FakeTransport()
         ..registerUnary(
           '/interaction.v1.InteractionService/ReportUser',
@@ -168,7 +165,7 @@ void main() {
 
       final result = await repository.reportUser(
         'reported-user-2',
-        reasonCode: 'suspicious',
+        reason: iv1.UserReportReason.USER_REPORT_REASON_SUSPICIOUS,
       );
 
       expect(result.isSuccess, isTrue);
@@ -196,12 +193,43 @@ void main() {
 
       final result = await repository.reportUser(
         'reported-user-3',
-        reasonCode: 'other',
+        reason: iv1.UserReportReason.USER_REPORT_REASON_OTHER,
         details: 'details',
       );
 
       expect(result.isSuccess, isFalse);
       expect(result.error, 'backend said no');
+    });
+  });
+
+  group('ProfileRepository getBlockStatus', () {
+    test('maps directional public block status fields', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/GetBlockStatus',
+          (message) => userv1.GetBlockStatusResponse(
+            blocked: true,
+            requesterBlockedTarget: true,
+            targetBlockedRequester: false,
+          ),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.getBlockStatus('target-user-1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, isNotNull);
+      expect(result.data!.blocked, isTrue);
+      expect(result.data!.requesterBlockedTarget, isTrue);
+      expect(result.data!.targetBlockedRequester, isFalse);
+
+      final request = transport.lastRequestFor<userv1.GetBlockStatusRequest>(
+        '/user.v1.UserService/GetBlockStatus',
+      );
+      expect(request, isNotNull);
+      expect(request!.requesterId, 'user-1');
+      expect(request.targetUserId, 'target-user-1');
     });
   });
 

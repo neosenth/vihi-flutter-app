@@ -35,7 +35,7 @@ class OfflineBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.offlineBannerMessage,
-                style: AppTypography.bodySmall.copyWith(
+                style: context.appTypography.bodySmall.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),

@@ -31,7 +31,6 @@ import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/report_user_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
-import '../../../interaction/presentation/screens/report_submitted_screen.dart';
 
 String _formatCount(int n) {
   if (n >= 1000000) {
@@ -433,7 +432,7 @@ class _OwnProfileContent extends StatelessWidget {
                                       const SizedBox(width: 6),
                                       Text(
                                         context.l10n.editProfile,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: Colors.black,
                                           fontSize: 14,
                                         ),
@@ -479,7 +478,7 @@ class _OwnProfileContent extends StatelessWidget {
                                       Flexible(
                                         child: Text(
                                           context.l10n.shareProfile,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Colors.black,
                                             fontSize: 14,
                                           ),
@@ -806,7 +805,7 @@ class _ViewerProfileContent extends StatelessWidget {
                                                 isFollowing
                                                     ? context.l10n.following
                                                     : context.l10n.follow,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   color: Colors.black,
                                                   fontSize: 14,
                                                 ),
@@ -865,7 +864,7 @@ class _ViewerProfileContent extends StatelessWidget {
                                       Flexible(
                                         child: Text(
                                           'Message',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Colors.black,
                                             fontSize: 14,
                                           ),
@@ -982,11 +981,13 @@ class _ViewerProfileContent extends StatelessWidget {
                         onReport: (reason, otherText) async {
                           final result = await repo.reportUser(
                             profile.userId,
-                            reasonCode: reportReasonToCode(reason),
+                            reason: reason,
                             details: otherText,
                           );
                           if (!context.mounted) return false;
-                          final isAlreadyReported = result.error?.contains('already reported') ?? false;
+                          final isAlreadyReported =
+                              result.error?.contains('already reported') ??
+                              false;
                           if (!result.isSuccess && !isAlreadyReported) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -996,9 +997,6 @@ class _ViewerProfileContent extends StatelessWidget {
                               ),
                             );
                             return false;
-                          }
-                          if (context.mounted) {
-                            ReportSubmittedBottomSheet.show(context);
                           }
                           return true;
                         },
@@ -1166,7 +1164,9 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                     Text(
                       l10n.customerReviews,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 18,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
@@ -1187,11 +1187,13 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                         minimumSize: const Size(0, 0),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
+                      child: Text(
                         'See all',
                         style: TextStyle(
                           color: Color(0xFFF16D34),
-                          fontFamily: 'Nunito Sans',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.fontFamily,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           height: 1.6,
@@ -1388,7 +1390,9 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 20,
-                          fontFamily: 'Poppins',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.fontFamily,
                           fontWeight: FontWeight.w400,
                           height: 1.5,
                           letterSpacing: 0.20,
@@ -1400,7 +1404,9 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 16,
-                          fontFamily: 'Nunito Sans',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.fontFamily,
                           fontWeight: FontWeight.w500,
                           height: 1.60,
                           letterSpacing: 0.32,
@@ -1442,10 +1448,10 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               review.text,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Color(0xFF343A40),
                 fontSize: 16,
-                fontFamily: 'Nunito Sans',
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontWeight: FontWeight.w500,
                 height: 1.60,
                 letterSpacing: 0.32,
@@ -1496,10 +1502,12 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                       children: [
                         Text(
                           review.gigTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Color(0xFF1D1B20),
                             fontSize: 16,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                             fontWeight: FontWeight.w700,
                             height: 1.60,
                             letterSpacing: 0.32,
@@ -1509,10 +1517,12 @@ class _CustomerReviewsOverlayCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           review.gigDescription,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w400,
                             height: 1.50,
@@ -1620,10 +1630,12 @@ class _ReviewCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 review.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize:
                                       18, // Restored to 18px per Figma spec
-                                  fontFamily: 'Poppins',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge?.fontFamily,
                                   fontWeight: FontWeight
                                       .w400, // Regular (400) weight per Figma spec
                                   color: AppColors.textPrimary,
@@ -1655,9 +1667,11 @@ class _ReviewCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           review.date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                             fontWeight: FontWeight.w300,
                             color: AppColors.textSecondary,
                             height: 1.4,
@@ -1675,9 +1689,11 @@ class _ReviewCard extends StatelessWidget {
                 maxLines: 2,
                 textAlign: TextAlign.start, // Left aligned per user request
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  fontFamily: 'Nunito Sans',
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
                   fontWeight:
                       FontWeight.w300, // Light (300) weight per Figma spec
                   color: Color(0xFF343A40),

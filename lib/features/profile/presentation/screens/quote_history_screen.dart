@@ -10,6 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
@@ -97,8 +98,8 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                       Text(
                         context.l10n.quotesCancelConfirmTitle,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.headingFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFF1A1A1A),
@@ -110,8 +111,8 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                       Text(
                         context.l10n.quotesCancelConfirmMessage,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.bodyFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.bodyFontFamily,
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF424242),
@@ -138,8 +139,9 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                                 child: Text(
                                   context.l10n.quotesKeepQuote,
                                   maxLines: 1,
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.bodyFontFamily,
+                                  style: TextStyle(
+                                    fontFamily:
+                                        context.appFontScheme.bodyFontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     height: 1.4,
@@ -166,8 +168,9 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                                 child: Text(
                                   context.l10n.quotesConfirmCancel,
                                   maxLines: 1,
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.bodyFontFamily,
+                                  style: TextStyle(
+                                    fontFamily:
+                                        context.appFontScheme.bodyFontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     height: 1.4,
@@ -297,7 +300,7 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.quoteHistory,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: Color(0xFF303030),
@@ -321,7 +324,7 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                 ),
                 child: Text(
                   quotaLabel,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w800,
                     fontSize: 12,
@@ -358,20 +361,25 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
                       const SizedBox(width: 8),
                       _FilterPill(
                         label: context.l10n.quoteHistoryHired,
-                        isSelected: quotesState.selectedTab == MyQuotesTab.hired,
+                        isSelected:
+                            quotesState.selectedTab == MyQuotesTab.hired,
                         onTap: () => quoteNotifier.switchTab(MyQuotesTab.hired),
                       ),
                       const SizedBox(width: 8),
                       _FilterPill(
                         label: context.l10n.quoteHistoryPending,
-                        isSelected: quotesState.selectedTab == MyQuotesTab.pending,
-                        onTap: () => quoteNotifier.switchTab(MyQuotesTab.pending),
+                        isSelected:
+                            quotesState.selectedTab == MyQuotesTab.pending,
+                        onTap: () =>
+                            quoteNotifier.switchTab(MyQuotesTab.pending),
                       ),
                       const SizedBox(width: 8),
                       _FilterPill(
                         label: context.l10n.quoteHistoryRejected,
-                        isSelected: quotesState.selectedTab == MyQuotesTab.rejected,
-                        onTap: () => quoteNotifier.switchTab(MyQuotesTab.rejected),
+                        isSelected:
+                            quotesState.selectedTab == MyQuotesTab.rejected,
+                        onTap: () =>
+                            quoteNotifier.switchTab(MyQuotesTab.rejected),
                       ),
                     ],
                   ),
@@ -419,7 +427,7 @@ Widget _buildBody(
             Text(
               quotesState.error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF4F4F4F)),
+              style: TextStyle(color: Color(0xFF4F4F4F)),
             ),
             const SizedBox(height: 12),
             TextButton(
@@ -452,7 +460,7 @@ Widget _buildBody(
           const SizedBox(height: 24),
           Text(
             context.l10n.quotesNoQuotes,
-            style: const TextStyle(
+            style: TextStyle(
               color: Color(0xFF212529),
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -464,7 +472,7 @@ Widget _buildBody(
             child: Text(
               "You haven't placed any quotes yet. Explore gigs and start quoting!",
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Color(0xFF6C757D),
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -578,7 +586,9 @@ class _QuoteCard extends ConsumerWidget {
     final statusUi = _statusMeta(context, quote.status);
     final createdAt = _createdAtFromQuote(quote);
     final relative = _relativeTime(context, createdAt);
-    final canCancel = ref.read(myQuotesProvider.notifier).canWithdraw(quote.status);
+    final canCancel = ref
+        .read(myQuotesProvider.notifier)
+        .canWithdraw(quote.status);
     final gigAsync = quote.gigId.isEmpty
         ? null
         : ref.watch(gigDetailProvider(quote.gigId));
@@ -692,8 +702,9 @@ class _QuoteCard extends ConsumerWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: AppTypography.headingFontFamily,
+                            style: TextStyle(
+                              fontFamily:
+                                  context.appFontScheme.headingFontFamily,
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFF1A1A1A),
@@ -730,8 +741,8 @@ class _QuoteCard extends ConsumerWidget {
                       children: [
                         Text(
                           amountText,
-                          style: const TextStyle(
-                            fontFamily: AppTypography.headingFontFamily,
+                          style: TextStyle(
+                            fontFamily: context.appFontScheme.headingFontFamily,
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
                             color: AppColors.primary,
@@ -742,8 +753,8 @@ class _QuoteCard extends ConsumerWidget {
                         Text(
                           relative,
                           textAlign: TextAlign.right,
-                          style: const TextStyle(
-                            fontFamily: AppTypography.bodyFontFamily,
+                          style: TextStyle(
+                            fontFamily: context.appFontScheme.bodyFontFamily,
                             fontSize: 12,
                             fontWeight: FontWeight.w300,
                             color: Color(0xFF9E9E9E),
@@ -771,8 +782,8 @@ class _QuoteCard extends ConsumerWidget {
                   foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: const Size(0, 32),
-                  textStyle: const TextStyle(
-                    fontFamily: AppTypography.bodyFontFamily,
+                  textStyle: TextStyle(
+                    fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     height: 1.5,
@@ -810,8 +821,8 @@ class _QuoteCard extends ConsumerWidget {
                         isCancelling
                             ? context.l10n.quotesCancelling
                             : context.l10n.quotesCancelQuote,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.bodyFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.bodyFontFamily,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           height: 1.5,
@@ -836,15 +847,7 @@ DateTime _createdAtFromQuote(gigv1.Quote quote) {
 }
 
 String _relativeTime(BuildContext context, DateTime createdAtUtc) {
-  final diff = DateTime.now().toUtc().difference(createdAtUtc);
-  if (diff.inMinutes < 1) return context.l10n.quotesTimeJustNow;
-  if (diff.inMinutes < 60) {
-    return context.l10n.quotesTimeMinsAgo(diff.inMinutes);
-  }
-  if (diff.inHours < 24) {
-    return context.l10n.quotesTimeHrsAgo(diff.inHours);
-  }
-  return context.l10n.quotesTimeDaysAgo(diff.inDays);
+  return formatCompactRelativeOrDateForContext(context, createdAtUtc);
 }
 
 _StatusUi _statusMeta(BuildContext context, gigv1.QuoteStatus status) {
@@ -903,14 +906,19 @@ class _StatusUi {
 }
 
 class _QuoteDetailsDialog extends ConsumerStatefulWidget {
-  const _QuoteDetailsDialog({required this.quote, required this.gig, this.onChat});
+  const _QuoteDetailsDialog({
+    required this.quote,
+    required this.gig,
+    this.onChat,
+  });
 
   final gigv1.Quote quote;
   final gigv1.Gig? gig;
   final VoidCallback? onChat;
 
   @override
-  ConsumerState<_QuoteDetailsDialog> createState() => _QuoteDetailsDialogState();
+  ConsumerState<_QuoteDetailsDialog> createState() =>
+      _QuoteDetailsDialogState();
 }
 
 class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
@@ -994,8 +1002,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                     Expanded(
                       child: Text(
                         gig.title,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.headingFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 18,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF1A1A1A),
@@ -1058,8 +1066,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                           children: [
                             Text(
                               poster?.displayName ?? 'Employer',
-                              style: const TextStyle(
-                                fontFamily: AppTypography.bodyFontFamily,
+                              style: TextStyle(
+                                fontFamily:
+                                    context.appFontScheme.bodyFontFamily,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF000000),
@@ -1069,8 +1078,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                             ),
                             Text(
                               context.l10n.quoteDetailsEmployer,
-                              style: const TextStyle(
-                                fontFamily: AppTypography.bodyFontFamily,
+                              style: TextStyle(
+                                fontFamily:
+                                    context.appFontScheme.bodyFontFamily,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: Color(0xFF000000),
@@ -1103,7 +1113,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                               const SizedBox(width: 4),
                               Text(
                                 ratingDouble.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF1A1A1A),
@@ -1135,8 +1145,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       Text(
                         context.l10n.quoteDetailsYourAmount,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.bodyFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.bodyFontFamily,
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: Color(0xFF616161),
@@ -1147,8 +1157,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       const SizedBox(height: 4),
                       Text(
                         '\u20b9${quote.amount.toInt()}',
-                        style: const TextStyle(
-                          fontFamily: AppTypography.headingFontFamily,
+                        style: TextStyle(
+                          fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 39.33,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
@@ -1173,7 +1183,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                     const SizedBox(width: 10),
                     Text(
                       dateStr,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF6C757D),
@@ -1189,7 +1199,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                     Expanded(
                       child: Text(
                         context.l10n.quoteDetailsSubmittedAt(relative),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF6C757D),
@@ -1281,8 +1291,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                                 Text(
                                   context.l10n.quoteDetailsGigDescription
                                       .toUpperCase(),
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.bodyFontFamily,
+                                  style: TextStyle(
+                                    fontFamily:
+                                        context.appFontScheme.bodyFontFamily,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFF1A1A1A),
@@ -1305,8 +1316,9 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                                         ? gig.description
                                         : 'No description provided.';
                                   }(),
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.bodyFontFamily,
+                                  style: TextStyle(
+                                    fontFamily:
+                                        context.appFontScheme.bodyFontFamily,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     fontStyle: FontStyle.italic,
@@ -1323,7 +1335,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                     ],
                   ),
                 ),
-                if (quote.status == gigv1.QuoteStatus.QUOTE_STATUS_REJECTED) ...[
+                if (quote.status ==
+                    gigv1.QuoteStatus.QUOTE_STATUS_REJECTED) ...[
                   const SizedBox(height: 32),
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -1344,7 +1357,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                         Expanded(
                           child: Text(
                             context.l10n.quoteDetailsRejectedMessage,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: Color(0xFF495057),
                               fontWeight: FontWeight.w600,
@@ -1357,7 +1370,8 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                   ),
                 ],
                 if (quote.status == gigv1.QuoteStatus.QUOTE_STATUS_HIRED ||
-                    quote.status == gigv1.QuoteStatus.QUOTE_STATUS_ACCEPTED) ...[
+                    quote.status ==
+                        gigv1.QuoteStatus.QUOTE_STATUS_ACCEPTED) ...[
                   const SizedBox(height: 32),
                   SizedBox(
                     width: double.infinity,
@@ -1376,7 +1390,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       icon: const Icon(Iconsax.message, size: 22),
                       label: Text(
                         context.l10n.quoteDetailsChatWithClient,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.18,

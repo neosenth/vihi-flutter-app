@@ -32,6 +32,18 @@ class ProfileResult<T> {
   ProfileResult.failure(this.error) : data = null, isSuccess = false;
 }
 
+class UserBlockStatus {
+  final bool blocked;
+  final bool requesterBlockedTarget;
+  final bool targetBlockedRequester;
+
+  const UserBlockStatus({
+    required this.blocked,
+    required this.requesterBlockedTarget,
+    required this.targetBlockedRequester,
+  });
+}
+
 /// Notification preferences model used by the App Notifications screen.
 class NotificationPreferences {
   final bool pauseAll;
@@ -97,6 +109,14 @@ class NotificationPreferences {
 class ProfileRepository {
   final Transport _transport;
   final AuthStorage _storage;
+
+  static const Spec<GetBlockStatusRequest, GetBlockStatusResponse>
+  _getBlockStatusSpec = Spec(
+    '/user.v1.UserService/GetBlockStatus',
+    StreamType.unary,
+    GetBlockStatusRequest.new,
+    GetBlockStatusResponse.new,
+  );
 
   ProfileRepository(this._transport, this._storage);
 
@@ -289,34 +309,44 @@ class ProfileRepository {
     }
   }
 
-  iv1.UserReportReason _mapUserReportReason(String reasonCode) {
-    switch (reasonCode) {
-      case 'fake':
-        return iv1.UserReportReason.USER_REPORT_REASON_FAKE;
-      case 'scam':
-        return iv1.UserReportReason.USER_REPORT_REASON_SCAM;
-      case 'misleading':
-        return iv1.UserReportReason.USER_REPORT_REASON_MISLEADING;
-      case 'harassment':
-        return iv1.UserReportReason.USER_REPORT_REASON_HARASSMENT;
-      case 'spam':
-        return iv1.UserReportReason.USER_REPORT_REASON_SPAM;
-      case 'illegal':
-        return iv1.UserReportReason.USER_REPORT_REASON_ILLEGAL;
-      case 'suspicious':
-        return iv1.UserReportReason.USER_REPORT_REASON_SUSPICIOUS;
-      case 'other':
-        return iv1.UserReportReason.USER_REPORT_REASON_OTHER;
-      default:
-        return iv1.UserReportReason.USER_REPORT_REASON_UNSPECIFIED;
+  Future<ProfileResult<UserBlockStatus>> getBlockStatus(
+    String targetUserId,
+  ) async {
+    try {
+      final requesterId = await _storage.getUserId();
+      if (requesterId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+      if (targetUserId.trim().isEmpty) {
+        return ProfileResult.failure('Target user is required');
+      }
+
+      final response = await Client(_transport).unary(
+        _getBlockStatusSpec,
+        GetBlockStatusRequest(
+          requesterId: requesterId,
+          targetUserId: targetUserId.trim(),
+        ),
+      );
+
+      return ProfileResult.success(
+        UserBlockStatus(
+          blocked: response.blocked,
+          requesterBlockedTarget: response.requesterBlockedTarget,
+          targetBlockedRequester: response.targetBlockedRequester,
+        ),
+      );
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
     }
   }
 
   /// Report a user from the profile report bottom sheet.
-  /// The profile UI still emits string reason codes, which map one-to-one to interaction.v1.UserReportReason.
   Future<ProfileResult<void>> reportUser(
     String reportedUserId, {
-    required String reasonCode,
+    required iv1.UserReportReason reason,
     String? details,
   }) async {
     try {
@@ -324,7 +354,6 @@ class ProfileRepository {
         return ProfileResult.failure('User not logged in');
       }
 
-      final reason = _mapUserReportReason(reasonCode);
       if (reportedUserId.isEmpty ||
           reason == iv1.UserReportReason.USER_REPORT_REASON_UNSPECIFIED) {
         return ProfileResult.failure('Invalid report reason');

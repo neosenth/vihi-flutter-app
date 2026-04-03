@@ -330,7 +330,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
           ),
           title: Text(
             _screenTitle(),
-            style: const TextStyle(
+            style: TextStyle(
               color: _darkText,
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -341,10 +341,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
             if (widget.allowMultiSelect)
               TextButton(
                 onPressed: () {},
-                child: Text(
-                  l10n.select,
-                  style: const TextStyle(color: _darkText),
-                ),
+                child: Text(l10n.select, style: TextStyle(color: _darkText)),
               ),
           ],
         ),
@@ -379,7 +376,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         dropdownColor: _darkSurface,
                         underline: const SizedBox(),
                         borderRadius: BorderRadius.circular(12),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _darkText,
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
@@ -468,7 +465,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                       _currentFilter.path!.name.length > 20
                                           ? '${_currentFilter.path!.name.substring(0, 18)}...'
                                           : _currentFilter.path!.name,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: _darkText,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
@@ -492,7 +489,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                 Expanded(
                                   child: Text(
                                     recentsLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: _darkText,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
@@ -517,7 +514,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                   Expanded(
                                     child: Text(
                                       photosLabel,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: _darkText,
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
@@ -541,7 +538,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                 Expanded(
                                   child: Text(
                                     videosLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: _darkText,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
@@ -565,7 +562,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                 Expanded(
                                   child: Text(
                                     allAlbumsLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: _darkText,
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
@@ -661,10 +658,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             ),
                           ),
                           child: Text(
-                            widget.isPicker
-                                ? l10n.add
-                                : l10n.next,
-                            style: const TextStyle(
+                            widget.isPicker ? l10n.add : l10n.next,
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -740,9 +735,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   Widget _buildPermissionState(AppLocalizations l10n) {
     final primaryLabel = _mediaPermissionStatus.isBlocked
         ? l10n.openSettings
-        : (_didRequestMediaPermission
-              ? l10n.tryAgain
-              : l10n.allowAccess);
+        : (_didRequestMediaPermission ? l10n.tryAgain : l10n.allowAccess);
 
     final message = _mediaPermissionStatus.isBlocked
         ? l10n.mediaPickerPermissionBlockedMessage
@@ -771,7 +764,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
             Text(
               l10n.photoLibraryAccess,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _darkText,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
@@ -781,7 +774,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white70,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -848,7 +841,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   const SizedBox(width: 2),
                   Text(
                     _formatDuration(asset.duration),
-                    style: const TextStyle(color: Colors.white, fontSize: 10),
+                    style: TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ],
               ),
@@ -878,10 +871,12 @@ class _AddPostScreenState extends State<AddPostScreen> {
                   ? Center(
                       child: Text(
                         '${selectedIndex + 1}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
-                          fontFamily: 'Poppins',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.fontFamily,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

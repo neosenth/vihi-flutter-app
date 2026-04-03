@@ -158,7 +158,7 @@ class VihiSocialButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: AppTypography.buttonMedium.copyWith(
+                style: context.appTypography.buttonMedium.copyWith(
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),

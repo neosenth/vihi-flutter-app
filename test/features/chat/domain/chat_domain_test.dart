@@ -46,17 +46,19 @@ void main() {
     test('returns truncated userId when name and username are both empty', () {
       const uid = 'abcdefghijklmnopqrstuvwx';
       expect(
-        chatUserDisplayName(userId: uid, firstName: '', lastName: '', username: ''),
+        chatUserDisplayName(
+          userId: uid,
+          firstName: '',
+          lastName: '',
+          username: '',
+        ),
         '${uid.substring(0, 8)}…',
       );
     });
 
     test('returns userId verbatim when it is <= 12 chars', () {
       const uid = 'short123';
-      expect(
-        chatUserDisplayName(userId: uid),
-        uid,
-      );
+      expect(chatUserDisplayName(userId: uid), uid);
     });
 
     test('returns l10n fallback when all fields are empty', () {
@@ -72,12 +74,20 @@ void main() {
       );
     });
 
-    test('returns hardcoded fallback when l10nFallback is null and userId is empty', () {
-      expect(
-        chatUserDisplayName(userId: '', firstName: '', lastName: '', username: ''),
-        'Unknown',
-      );
-    });
+    test(
+      'returns hardcoded fallback when l10nFallback is null and userId is empty',
+      () {
+        expect(
+          chatUserDisplayName(
+            userId: '',
+            firstName: '',
+            lastName: '',
+            username: '',
+          ),
+          'Unknown',
+        );
+      },
+    );
 
     test('trims whitespace from all fields', () {
       expect(
@@ -162,8 +172,16 @@ void main() {
 
   group('PeerProfile', () {
     test('equality works correctly', () {
-      const a = PeerProfile(userId: 'u1', displayName: 'Alice', avatarUrl: 'url');
-      const b = PeerProfile(userId: 'u1', displayName: 'Alice', avatarUrl: 'url');
+      const a = PeerProfile(
+        userId: 'u1',
+        displayName: 'Alice',
+        avatarUrl: 'url',
+      );
+      const b = PeerProfile(
+        userId: 'u1',
+        displayName: 'Alice',
+        avatarUrl: 'url',
+      );
       expect(a, equals(b));
     });
 

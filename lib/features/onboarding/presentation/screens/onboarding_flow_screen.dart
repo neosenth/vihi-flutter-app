@@ -377,8 +377,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
       final colorScheme = theme.colorScheme;
       final currentYear = DateTime.now().year;
       final daysInMonth = _getDaysInMonth(_selectedMonth, _selectedYear);
-      final pickerBaseStyle = (textTheme.bodyLarge ?? const TextStyle())
-          .copyWith(fontFamily: AppTypography.headingFontFamily);
+      final pickerBaseStyle = (textTheme.bodyLarge ?? TextStyle()).copyWith(
+        fontFamily: context.appFontScheme.headingFontFamily,
+      );
 
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -392,9 +393,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
               ),
               field: Container(
                 height: 57,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(20),
@@ -451,7 +450,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                                   : FontWeight.w500,
                               color: index + 1 == _selectedDay
                                   ? colorScheme.primary
-                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                                  : colorScheme.onSurface.withValues(
+                                      alpha: 0.4,
+                                    ),
                             ),
                           ),
                         ),
@@ -494,7 +495,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                                   : FontWeight.w500,
                               color: index + 1 == _selectedMonth
                                   ? colorScheme.primary
-                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                                  : colorScheme.onSurface.withValues(
+                                      alpha: 0.4,
+                                    ),
                             ),
                           ),
                         ),
@@ -540,7 +543,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                                   : FontWeight.w500,
                               color: year == _selectedYear
                                   ? colorScheme.primary
-                                  : colorScheme.onSurface.withValues(alpha: 0.4),
+                                  : colorScheme.onSurface.withValues(
+                                      alpha: 0.4,
+                                    ),
                             ),
                           ),
                         );
@@ -689,7 +694,7 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                   ),
                   child: Text(
                     suggestion,
-                    style: (textTheme.bodySmall ?? const TextStyle()).copyWith(
+                    style: (textTheme.bodySmall ?? TextStyle()).copyWith(
                       color: isSelected
                           ? colorScheme.primary
                           : colorScheme.onSurface.withValues(alpha: 0.7),

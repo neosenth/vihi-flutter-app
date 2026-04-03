@@ -102,21 +102,21 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
               ...List.generate(4, (index) {
                 final item = switch (index) {
                   0 => (
-                      question: l10n.helpSupportFaqQ1,
-                      answer: l10n.helpSupportFaqA1,
-                    ),
+                    question: l10n.helpSupportFaqQ1,
+                    answer: l10n.helpSupportFaqA1,
+                  ),
                   1 => (
-                      question: l10n.helpSupportFaqQ2,
-                      answer: l10n.helpSupportFaqA2,
-                    ),
+                    question: l10n.helpSupportFaqQ2,
+                    answer: l10n.helpSupportFaqA2,
+                  ),
                   2 => (
-                      question: l10n.helpSupportFaqQ3,
-                      answer: l10n.helpSupportFaqA3,
-                    ),
+                    question: l10n.helpSupportFaqQ3,
+                    answer: l10n.helpSupportFaqA3,
+                  ),
                   _ => (
-                      question: l10n.helpSupportFaqQ4,
-                      answer: l10n.helpSupportFaqA4,
-                    ),
+                    question: l10n.helpSupportFaqQ4,
+                    answer: l10n.helpSupportFaqA4,
+                  ),
                 };
                 final isExpanded = _expandedIndex == index;
                 return Padding(

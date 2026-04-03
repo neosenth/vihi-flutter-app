@@ -130,7 +130,7 @@ class AppAlertDialog extends StatelessWidget {
                     ),
                     child: Text(
                       cancelLabel!,
-                      style: AppTypography.buttonMedium.copyWith(
+                      style: context.appTypography.buttonMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -160,7 +160,7 @@ class AppAlertDialog extends StatelessWidget {
                     ),
                     child: Text(
                       confirmLabel,
-                      style: AppTypography.buttonMedium.copyWith(
+                      style: context.appTypography.buttonMedium.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),

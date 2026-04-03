@@ -323,7 +323,7 @@
   "appUpdateAvailableVersionCode": "উপলব্ধ সংস্করণ কোড: {code}",
   "appUpdateStalenessDays": "{days} দিন ধরে উপলব্ধ",
   "alertsFilterAll": "সব",
-  "alertsFilterQuotes": "বিড",
+  "alertsFilterQuotes": "কোট",
   "alertsFilterLikes": "পছন্দ",
   "alertsFilterComments": "মন্তব্য",
   "alertsFilterFollowers": "অনুসারী",
@@ -336,13 +336,13 @@
   "alertTitleVideoReady": "ভিডিও প্রস্তুত",
   "alertTitleMilestone": "মাইলফলক",
   "alertTitleAlert": "সতর্কতা",
-  "alertTitleQuoteAlert": "বিড সতর্কতা",
+  "alertTitleQuoteAlert": "কোট অ্যালার্ট",
   "alertSubtitleNewFollowerNoActor": "আপনার নতুন অনুসারী আছে।",
   "alertSubtitleNewFollowerActor": "{actor} আপনাকে অনুসরণ করা শুরু করেছে।",
   "alertSubtitleDefaultNoActor": "আপনার নতুন আপডেট আছে।",
   "alertSubtitleDefaultActor": "{actor} একটি আপডেট পাঠিয়েছে।",
   "alertQuoteBestMatch": "সেরা মিল",
-  "alertQuoteSubtitle": "{actor} একটি বিড করেছে।",
+  "alertQuoteSubtitle": "{actor} একটি কোট পাঠিয়েছেন।",
   "alertQuoteAccepted": "গৃহীত",
   "alertQuoteDenied": "প্রত্যাখ্যাত",
   "alertQuoteCompleted": "সম্পন্ন",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "কেউ একজন একটি কোট পাঠিয়েছেন।",
+  "alertQuoteOutcomeAccepted": "আপনার কোট গৃহীত হয়েছে।",
+  "alertQuoteOutcomeRejected": "আপনার কোট নির্বাচিত হয়নি।",
+  "alertQuoteQuotaRefunded": "আপনার কোটার টাকা ফেরত দেওয়া হয়েছে।",
+  "alertSectionToday": "আজ",
+  "alertSectionYesterday": "গতকাল",
+  "alertSectionLast7Days": "গত ৭ দিন",
+  "alertSectionOlder": "পুরোনো",
+  "alertActorAnd": "এবং",
+  "alertActorOthers": "আরও {count} জন",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "আপনার ভিডিও পছন্দ করেছেন",
+  "alertTailStartedFollowingYou": "আপনাকে অনুসরণ করা শুরু করেছেন",
+  "alertTailCommented": "মন্তব্য করেছেন:",
+  "alertTailCommentedOnYourVideo": "আপনার ভিডিওতে মন্তব্য করেছেন",
+  "alertTailMentionedYou": "আপনাকে উল্লেখ করেছেন:",
+  "alertTailMentionedYouInComments": "মন্তব্যে আপনাকে উল্লেখ করেছেন",
+  "alertTailRepliedToYourComment": "আপনার মন্তব্যের জবাব দিয়েছেন।",
+  "alertTailRepliedToYourCommentGrouped": "আপনার মন্তব্যের জবাব দিয়েছেন",
+  "alertTailSentAQuote": "একটি কোট পাঠিয়েছেন।",
+  "alertTailSharedYourVideo": "আপনার ভিডিও শেয়ার করেছেন",
+  "alertGenericLikedYourVideo": "আপনার ভিডিও পছন্দ করা হয়েছে",
+  "alertGenericStartedFollowingYou": "আপনার নতুন অনুসারী আছে",
+  "alertGenericCommented": "নতুন মন্তব্য:",
+  "alertGenericCommentedOnYourVideo": "আপনার ভিডিওতে নতুন মন্তব্য এসেছে",
+  "alertGenericMentionedYou": "আপনাকে উল্লেখ করা হয়েছে:",
+  "alertGenericMentionedYouInComments": "মন্তব্যে আপনাকে উল্লেখ করা হয়েছে",
+  "alertGenericRepliedToYourComment": "আপনার মন্তব্যে নতুন জবাব এসেছে।",
+  "alertGenericRepliedToYourCommentGrouped": "আপনার মন্তব্যে নতুন জবাব এসেছে",
+  "alertGenericSentAQuote": "কেউ একজন একটি কোট পাঠিয়েছেন।",
+  "alertGenericSharedYourVideo": "আপনার ভিডিও শেয়ার করা হয়েছে",
+  "reportThanksButton": "হোম",
+  "notificationsPushOnlyInfo": "এই সেটিংস শুধু পুশ নোটিফিকেশনকে প্রভাবিত করবে। ইন-অ্যাপ অ্যালার্ট এবং চ্যাট ব্যানার তবুও দেখা যাবে।",
+  "notificationsSocialSection": "সামাজিক",
+  "notificationsLikes": "পছন্দ",
+  "notificationsFollows": "অনুসরণ",
+  "notificationsReplies": "জবাব",
+  "notificationsVideoSection": "ভিডিও",
+  "notificationsVideoUpdates": "ভিডিও আপডেট",
+  "chatBlockTitle": "{username} কে ব্লক করবেন?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "তারা আপনাকে আর মেসেজ করতে, কল করতে বা চ্যাটে আপনার প্রোফাইল খুঁজে পাবে না।",
+  "chatAlsoReportLabel": "একই সঙ্গে রিপোর্ট করুন",
+  "chatAlsoReportMessage": "আমাদের টিম যেন এই অ্যাকাউন্টটি পর্যালোচনা করতে পারে, তাই একটি রিপোর্ট পাঠান।",
+  "chatAlsoBlockLabel": "{username} কে-ও ব্লক করুন",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "তারা আর ViHi-তে আপনার সঙ্গে যোগাযোগ করতে পারবে না।",
+  "chatReportAndBlock": "রিপোর্ট করুন এবং ব্লক করুন",
+  "chatBlockRestrictedByWorkflow": "আপনাদের মধ্যে সক্রিয় নিয়োগকৃত কাজ থাকা অবস্থায় আপনি এই ব্যবহারকারীকে ব্লক করতে পারবেন না।"
 }

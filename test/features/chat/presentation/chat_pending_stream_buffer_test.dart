@@ -58,11 +58,7 @@ void main() {
 
     test('accepts own echo with matching sender id', () {
       final b = ChatPendingStreamBuffer(maxSize: 64);
-      final e = _event(
-        conversationId: 'convA',
-        senderId: 'me',
-        isFromMe: true,
-      );
+      final e = _event(conversationId: 'convA', senderId: 'me', isFromMe: true);
       expect(
         b.shouldAcceptWhileResolving(
           e,

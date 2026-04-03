@@ -137,7 +137,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                             widget.displayName.isNotEmpty
                                 ? widget.displayName[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w500,
                               color: Colors.grey,
@@ -153,10 +153,12 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                         children: [
                           Text(
                             title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.black,
                               fontSize: 14,
-                              fontFamily: 'Nunito Sans',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
                               fontWeight: FontWeight.w600,
                               height: 1.5,
                               letterSpacing: 0.42,
@@ -165,10 +167,12 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                           const SizedBox(height: 4),
                           Text(
                             message,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Color(0xFF495057),
                               fontSize: 12,
-                              fontFamily: 'Nunito Sans',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
                               fontWeight: FontWeight.normal,
                               height: 1.4,
                               letterSpacing: 0.60,
@@ -180,10 +184,7 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const Divider(
-                  color: Color(0xFFE9ECEF),
-                  thickness: 1,
-                ),
+                const Divider(color: Color(0xFFE9ECEF), thickness: 1),
                 const SizedBox(height: AppSpacing.sm),
                 Align(
                   alignment: Alignment.centerRight,
@@ -202,10 +203,12 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
                             )
                           : Text(
                               buttonText,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFFDC3545),
                                 fontSize: 16,
-                                fontFamily: 'Nunito Sans',
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.fontFamily,
                                 fontWeight: FontWeight.w600,
                                 height: 1.5,
                                 letterSpacing: 0.32,
@@ -217,7 +220,9 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
               ],
             ),
           ),
-          SizedBox(height: MediaQuery.of(context).padding.bottom + AppSpacing.sm),
+          SizedBox(
+            height: MediaQuery.of(context).padding.bottom + AppSpacing.sm,
+          ),
         ],
       ),
     );
@@ -237,4 +242,3 @@ class _RemoveFollowerBottomSheetState extends State<RemoveFollowerBottomSheet> {
     );
   }
 }
-

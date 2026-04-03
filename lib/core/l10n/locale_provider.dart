@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../db/app_database.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
 
@@ -109,17 +110,7 @@ const supportedLanguages = [
 ];
 
 /// Supported locales for Flutter
-const supportedLocales = [
-  Locale('en'),
-  Locale('hi'),
-  Locale('ta'),
-  Locale('te'),
-  Locale('bn'),
-  Locale('mr'),
-  Locale('gu'),
-  Locale('kn'),
-  Locale('ml'),
-];
+const supportedLocales = AppLocalizations.supportedLocales;
 
 /// Get language option by code
 LanguageOption getLanguageByCode(String code) {
@@ -146,6 +137,15 @@ class LocaleState {
 
 /// Locale notifier (Riverpod 3 AsyncNotifier – loads saved locale in build())
 class LocaleNotifier extends AsyncNotifier<LocaleState> {
+  Locale? _normalizeLocale(Locale locale) {
+    for (final supportedLocale in supportedLocales) {
+      if (supportedLocale.languageCode == locale.languageCode) {
+        return supportedLocale;
+      }
+    }
+    return null;
+  }
+
   @override
   Future<LocaleState> build() async {
     try {
@@ -153,25 +153,29 @@ class LocaleNotifier extends AsyncNotifier<LocaleState> {
         _localeKey,
       );
       final code = row?.stringValue;
-      if (code != null && supportedLocales.any((l) => l.languageCode == code)) {
-        return LocaleState(locale: Locale(code), isLoading: false);
+      if (code != null) {
+        final locale = _normalizeLocale(Locale(code));
+        if (locale != null) {
+          return LocaleState(locale: locale, isLoading: false);
+        }
       }
     } catch (_) {}
     return const LocaleState(locale: Locale('en'), isLoading: false);
   }
 
   Future<void> setLocale(Locale locale) async {
-    if (!supportedLocales.contains(locale)) return;
-    state = AsyncValue.data(state.value!.copyWith(locale: locale));
+    final normalizedLocale = _normalizeLocale(locale);
+    if (normalizedLocale == null) return;
+    state = AsyncValue.data(state.value!.copyWith(locale: normalizedLocale));
     try {
       await appDatabaseSingleton.preferencesDao.setString(
         _localeKey,
-        locale.languageCode,
+        normalizedLocale.languageCode,
       );
       // Fire and forget RPC sync to Backend
       ref
           .read(profileRepositoryProvider)
-          .updateNotificationLocale(locale.languageCode);
+          .updateNotificationLocale(normalizedLocale.languageCode);
     } catch (_) {}
   }
 

@@ -158,7 +158,8 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
           : (result.error ?? 'Failed to submit report');
     });
 
-    final isAlreadyReported = result.error?.contains('already reported') ?? false;
+    final isAlreadyReported =
+        result.error?.contains('already reported') ?? false;
     if (!result.isSuccess && !isAlreadyReported) {
       AppSnackbar.show(
         context,
@@ -195,7 +196,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.reportProblem,
-          style: const TextStyle(
+          style: TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -220,9 +221,11 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     ),
                     child: Text(
                       context.l10n.reportProblemIssueTitleLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Color(0xFF212529),
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 14,
                         height: 1.5,
                       ),
@@ -239,7 +242,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   const SizedBox(height: AppSpacing.xl),
                   Text(
                     context.l10n.reportProblemDescriptionLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -251,7 +254,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   const SizedBox(height: 24),
                   Text(
                     context.l10n.reportProblemUploadProofLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -295,7 +298,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                               hasAttachments
                                   ? 'Add more images or videos'
                                   : context.l10n.reportProblemUploadButtonTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18,
                                 height: 1.5,
@@ -305,7 +308,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                             const SizedBox(height: 4),
                             Text(
                               context.l10n.reportProblemUploadButtonSubtitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _ReportProblemColors.sectionLabel,
                                 fontSize: 14,
                                 height: 1.5,
@@ -316,7 +319,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                               const SizedBox(height: 8),
                               Text(
                                 '${_attachments.length}/$_maxAttachments selected',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: _ReportProblemColors.accent,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
@@ -353,7 +356,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _ReportProblemColors.error,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -390,7 +393,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                             )
                           : Text(
                               context.l10n.reportProblemSubmitButton,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 height: 1.5,
                                 fontWeight: FontWeight.w500,
@@ -441,9 +444,9 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             },
             decoration: InputDecoration(
               hintText: hintText,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 color: Color(0xFF6C757D),
-                fontFamily: 'Nunito Sans',
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 16,
                 height: 1.5,
               ),
@@ -453,9 +456,9 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
               isDense: true,
               contentPadding: EdgeInsets.zero,
             ),
-            style: const TextStyle(
+            style: TextStyle(
               color: Color(0xFF212529),
-              fontFamily: 'Nunito Sans',
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 16,
               height: 1.5,
             ),
@@ -466,7 +469,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             padding: const EdgeInsets.only(left: 4, top: 8),
             child: Text(
               errorText,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _ReportProblemColors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -511,7 +514,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   },
                   decoration: InputDecoration(
                     hintText: context.l10n.reportProblemDescriptionHint,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       color: _ReportProblemColors.placeholder,
                       fontSize: 16,
                       height: 1.5,
@@ -524,7 +527,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.black,
                     fontSize: 16,
                     height: 1.5,
@@ -535,7 +538,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Text(
                   context.l10n.reportProblemSupportingText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _ReportProblemColors.supportingText,
                     fontSize: 12,
                     height: 1.33,
@@ -551,7 +554,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
             padding: const EdgeInsets.only(left: 4, top: 8),
             child: Text(
               _descriptionError!,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _ReportProblemColors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -599,7 +602,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                     fileName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Color(0xFF212529),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -608,7 +611,7 @@ class _ReportProblemScreenState extends ConsumerState<ReportProblemScreen> {
                   const SizedBox(height: 2),
                   Text(
                     isVideo ? 'Video attachment' : 'Image attachment',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _ReportProblemColors.sectionLabel,
                       fontSize: 12,
                     ),

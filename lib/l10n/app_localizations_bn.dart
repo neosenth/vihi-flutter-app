@@ -602,7 +602,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'Vihi কে নিরাপদ রাখতে সাহায্য করার জন্য ধন্যবাদ। আমাদের দল এই রিপোর্ট পরীক্ষা করবে এবং প্রয়োজনে উপযুক্ত ব্যবস্থা নেবে।';
 
   @override
-  String get reportThanksButton => 'Home';
+  String get reportThanksButton => 'হোম';
 
   @override
   String get reportAndBlock => 'রিপোর্ট ও ব্লক করুন';
@@ -618,6 +618,60 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get blockUserMessage =>
       'আপনি কি নিশ্চিত যে আপনি এই ব্যবহারকারীকে ব্লক করতে চান? আপনি আর তাদের কাছ থেকে বার্তা পাবেন না।';
+
+  @override
+  String get chatSafetyActionError =>
+      'Unable to complete this action right now.';
+
+  @override
+  String get chatSafetyStatusError =>
+      'We couldn\'t verify the block status for this conversation.';
+
+  @override
+  String get chatDeleteChat => 'Delete chat';
+
+  @override
+  String get chatDeleteChatTitle => 'Delete this chat?';
+
+  @override
+  String get chatDeleteChatMessage =>
+      'This conversation will be removed from your inbox.';
+
+  @override
+  String get chatDeleteChatSuccess => 'Chat deleted';
+
+  @override
+  String chatUnblockTitle(String username) {
+    return 'Unblock $username?';
+  }
+
+  @override
+  String get chatUnblockMessage => 'They will be able to message you again.';
+
+  @override
+  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+
+  @override
+  String get chatBlockedByPeerMessage =>
+      'This account has restricted this conversation.';
+
+  @override
+  String get chatBlockedByYouMessage =>
+      'You blocked this account. Unblock them to send messages again.';
+
+  @override
+  String get chatBlockedSendMessageError =>
+      'You can no longer send messages in this conversation.';
+
+  @override
+  String chatBlockSuccess(String username) {
+    return '$username blocked';
+  }
+
+  @override
+  String chatUnblockSuccess(String username) {
+    return '$username unblocked';
+  }
 
   @override
   String get block => 'ব্লক';
@@ -953,13 +1007,13 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+      'এই সেটিংস শুধু পুশ নোটিফিকেশনকে প্রভাবিত করবে। ইন-অ্যাপ অ্যালার্ট এবং চ্যাট ব্যানার তবুও দেখা যাবে।';
 
   @override
   String get notificationsSystemAlerts => 'সিস্টেম সতর্কতা';
 
   @override
-  String get notificationsSocialSection => 'Social';
+  String get notificationsSocialSection => 'সামাজিক';
 
   @override
   String get notificationsNewGigPostings => 'নতুন জব পোস্ট';
@@ -968,10 +1022,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notificationsQuoteStatusUpdates => 'বিড স্ট্যাটাস আপডেট';
 
   @override
-  String get notificationsLikes => 'Likes';
+  String get notificationsLikes => 'পছন্দ';
 
   @override
-  String get notificationsFollows => 'Follows';
+  String get notificationsFollows => 'অনুসরণ';
 
   @override
   String get notificationsMessagesSection => 'বার্তা';
@@ -986,13 +1040,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get notificationsMentions => 'উল্লেখ';
 
   @override
-  String get notificationsReplies => 'Replies';
+  String get notificationsReplies => 'জবাব';
 
   @override
-  String get notificationsVideoSection => 'Video';
+  String get notificationsVideoSection => 'ভিডিও';
 
   @override
-  String get notificationsVideoUpdates => 'Video Updates';
+  String get notificationsVideoUpdates => 'ভিডিও আপডেট';
 
   @override
   String get notificationsPromotionSection => 'প্রচার';
@@ -1502,7 +1556,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get alertsFilterAll => 'সব';
 
   @override
-  String get alertsFilterQuotes => 'বিড';
+  String get alertsFilterQuotes => 'কোট';
 
   @override
   String get alertsFilterLikes => 'পছন্দ';
@@ -1541,7 +1595,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get alertTitleAlert => 'সতর্কতা';
 
   @override
-  String get alertTitleQuoteAlert => 'বিড সতর্কতা';
+  String get alertTitleQuoteAlert => 'কোট অ্যালার্ট';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'আপনার নতুন অনুসারী আছে।';
@@ -1564,8 +1618,71 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor একটি বিড করেছে।';
+    return '$actor একটি কোট পাঠিয়েছেন।';
   }
+
+  @override
+  String get alertQuoteSubtitleFallback => 'কেউ একজন একটি কোট পাঠিয়েছেন।';
+
+  @override
+  String get alertQuoteOutcomeAccepted => 'আপনার কোট গৃহীত হয়েছে।';
+
+  @override
+  String get alertQuoteOutcomeRejected => 'আপনার কোট নির্বাচিত হয়নি।';
+
+  @override
+  String get alertQuoteQuotaRefunded => 'আপনার কোটার টাকা ফেরত দেওয়া হয়েছে।';
+
+  @override
+  String get alertSectionToday => 'আজ';
+
+  @override
+  String get alertSectionYesterday => 'গতকাল';
+
+  @override
+  String get alertSectionLast7Days => 'গত ৭ দিন';
+
+  @override
+  String get alertSectionOlder => 'পুরোনো';
+
+  @override
+  String get alertActorAnd => 'এবং';
+
+  @override
+  String alertActorOthers(int count) {
+    return 'আরও $count জন';
+  }
+
+  @override
+  String get alertTailLikedYourVideo => 'আপনার ভিডিও পছন্দ করেছেন';
+
+  @override
+  String get alertTailStartedFollowingYou => 'আপনাকে অনুসরণ করা শুরু করেছেন';
+
+  @override
+  String get alertTailCommented => 'মন্তব্য করেছেন:';
+
+  @override
+  String get alertTailCommentedOnYourVideo => 'আপনার ভিডিওতে মন্তব্য করেছেন';
+
+  @override
+  String get alertTailMentionedYou => 'আপনাকে উল্লেখ করেছেন:';
+
+  @override
+  String get alertTailMentionedYouInComments => 'মন্তব্যে আপনাকে উল্লেখ করেছেন';
+
+  @override
+  String get alertTailRepliedToYourComment => 'আপনার মন্তব্যের জবাব দিয়েছেন।';
+
+  @override
+  String get alertTailRepliedToYourCommentGrouped =>
+      'আপনার মন্তব্যের জবাব দিয়েছেন';
+
+  @override
+  String get alertTailSentAQuote => 'একটি কোট পাঠিয়েছেন।';
+
+  @override
+  String get alertTailSharedYourVideo => 'আপনার ভিডিও শেয়ার করেছেন';
 
   @override
   String get alertQuoteAccepted => 'গৃহীত';
@@ -1732,4 +1849,70 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get createPostGigOptionSubtitle => 'Share the gig video';
+
+  @override
+  String get alertGenericLikedYourVideo => 'আপনার ভিডিও পছন্দ করা হয়েছে';
+
+  @override
+  String get alertGenericStartedFollowingYou => 'আপনার নতুন অনুসারী আছে';
+
+  @override
+  String get alertGenericCommented => 'নতুন মন্তব্য:';
+
+  @override
+  String get alertGenericCommentedOnYourVideo =>
+      'আপনার ভিডিওতে নতুন মন্তব্য এসেছে';
+
+  @override
+  String get alertGenericMentionedYou => 'আপনাকে উল্লেখ করা হয়েছে:';
+
+  @override
+  String get alertGenericMentionedYouInComments =>
+      'মন্তব্যে আপনাকে উল্লেখ করা হয়েছে';
+
+  @override
+  String get alertGenericRepliedToYourComment =>
+      'আপনার মন্তব্যে নতুন জবাব এসেছে।';
+
+  @override
+  String get alertGenericRepliedToYourCommentGrouped =>
+      'আপনার মন্তব্যে নতুন জবাব এসেছে';
+
+  @override
+  String get alertGenericSentAQuote => 'কেউ একজন একটি কোট পাঠিয়েছেন।';
+
+  @override
+  String get alertGenericSharedYourVideo => 'আপনার ভিডিও শেয়ার করা হয়েছে';
+
+  @override
+  String chatBlockTitle(String username) {
+    return '$username কে ব্লক করবেন?';
+  }
+
+  @override
+  String get chatBlockDescription =>
+      'তারা আপনাকে আর মেসেজ করতে, কল করতে বা চ্যাটে আপনার প্রোফাইল খুঁজে পাবে না।';
+
+  @override
+  String get chatAlsoReportLabel => 'একই সঙ্গে রিপোর্ট করুন';
+
+  @override
+  String get chatAlsoReportMessage =>
+      'আমাদের টিম যেন এই অ্যাকাউন্টটি পর্যালোচনা করতে পারে, তাই একটি রিপোর্ট পাঠান।';
+
+  @override
+  String chatAlsoBlockLabel(String username) {
+    return '$username কে-ও ব্লক করুন';
+  }
+
+  @override
+  String get chatAlsoBlockMessage =>
+      'তারা আর ViHi-তে আপনার সঙ্গে যোগাযোগ করতে পারবে না।';
+
+  @override
+  String get chatReportAndBlock => 'রিপোর্ট করুন এবং ব্লক করুন';
+
+  @override
+  String get chatBlockRestrictedByWorkflow =>
+      'আপনাদের মধ্যে সক্রিয় নিয়োগকৃত কাজ থাকা অবস্থায় আপনি এই ব্যবহারকারীকে ব্লক করতে পারবেন না।';
 }

@@ -119,13 +119,13 @@ class _FollowersTabBar extends StatelessWidget {
       child: TabBar(
         labelColor: AppColors.primary,
         unselectedLabelColor: const Color(0xFF494D4F),
-        labelStyle: const TextStyle(
-          fontFamily: 'Nunito Sans',
+        labelStyle: TextStyle(
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
-        unselectedLabelStyle: const TextStyle(
-          fontFamily: 'Nunito Sans',
+        unselectedLabelStyle: TextStyle(
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 14,
           fontWeight: FontWeight.w500,
         ),
@@ -390,8 +390,8 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
           const SizedBox(height: 180),
           Text(
             message,
-            style: const TextStyle(
-              fontFamily: 'Nunito Sans',
+            style: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
               color: AppColors.textSecondary,
             ),
@@ -401,8 +401,8 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               error,
-              style: const TextStyle(
-                fontFamily: 'Nunito Sans',
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
@@ -593,7 +593,7 @@ class _SelfFollowerRow extends StatelessWidget {
                         : '?');
               return Text(
                 initial,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
                   color: Colors.grey,
@@ -608,8 +608,10 @@ class _SelfFollowerRow extends StatelessWidget {
               children: [
                 Text(
                   user.username.isNotEmpty ? '@${user.username}' : '@me',
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: Colors.black,
@@ -626,8 +628,10 @@ class _SelfFollowerRow extends StatelessWidget {
                           user.firstName,
                           user.lastName,
                         ].where((s) => s.isNotEmpty).join(' ').trim(),
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
                     color: Colors.black,
                   ),
@@ -683,7 +687,7 @@ class _FollowerRow extends ConsumerWidget {
               if (url != null) return null;
               return Text(
                 item.name.isNotEmpty ? item.name[0].toUpperCase() : '?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
                   color: Colors.grey,
@@ -698,8 +702,10 @@ class _FollowerRow extends ConsumerWidget {
               children: [
                 Text(
                   item.username,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: Colors.black,
@@ -708,8 +714,10 @@ class _FollowerRow extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.name,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
                     color: Colors.black,
                   ),
@@ -720,7 +728,9 @@ class _FollowerRow extends ConsumerWidget {
                     presence: presence,
                     showDot: true,
                     style: TextStyle(
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 11,
                       color: presence is PresenceOnline
                           ? AppColors.success
@@ -817,7 +827,9 @@ class _FollowerActionChip extends StatelessWidget {
               : Text(
                   label,
                   style: TextStyle(
-                    fontFamily: 'Nunito Sans',
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 14,
                     color: filled ? Colors.white : AppColors.primary,
                   ),

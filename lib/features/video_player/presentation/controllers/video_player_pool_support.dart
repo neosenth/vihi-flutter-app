@@ -9,9 +9,7 @@ class VideoPlayerPoolOwnerRegistry {
   int get epoch => _epoch;
 
   bool isActiveOwner(String ownerId) {
-    return ownerId.isNotEmpty &&
-        _activeOwnerId == ownerId &&
-        !_isSuspended;
+    return ownerId.isNotEmpty && _activeOwnerId == ownerId && !_isSuspended;
   }
 
   bool canMutate(String? ownerId) {

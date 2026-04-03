@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "ಕಾಮೆಂಟ್ ತಿದ್ದುಪಡಿ ಮಾಡುತ್ತಿದ್ದೀರಿ",
   "alertsFilterAll": "ಎಲ್ಲಾ",
-  "alertsFilterQuotes": "ಬಿಡ್‌ಗಳು",
+  "alertsFilterQuotes": "ಕೋಟ್",
   "alertsFilterLikes": "ಇಷ್ಟಗಳು",
   "alertsFilterComments": "ಕಾಮೆಂಟ್‌ಗಳು",
   "alertsFilterFollowers": "ಅನುಯಾಯಿಗಳು",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "ವೀಡಿಯೊ ಸಿದ್ಧವಾಗಿದೆ",
   "alertTitleMilestone": "ಮೈಲಿಗಲ್ಲು",
   "alertTitleAlert": "ಎಚ್ಚರಿಕೆ",
-  "alertTitleQuoteAlert": "ಬಿಡ್ ಎಚ್ಚರಿಕೆ",
+  "alertTitleQuoteAlert": "ಕೋಟ್ ಎಚ್ಚರಿಕೆ",
   "alertSubtitleNewFollowerNoActor": "ನೀವು ಹೊಸ ಅನುಯಾಯಿಯನ್ನು ಹೊಂದಿದ್ದೀರಿ.",
   "alertSubtitleNewFollowerActor": "{actor} ನಿಮ್ಮನ್ನು ಹಿಂಬಾಲಿಸಲು ಪ್ರಾರಂಭಿಸಿದ್ದಾರೆ.",
   "alertSubtitleDefaultNoActor": "ನೀವು ಹೊಸ ಅಪ್‌ಡೇಟ್ ಹೊಂದಿದ್ದೀರಿ.",
   "alertSubtitleDefaultActor": "{actor} ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteBestMatch": "ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ",
-  "alertQuoteSubtitle": "{actor} ಬಿಡ್ করেছেন.",
+  "alertQuoteSubtitle": "{actor} ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteAccepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
   "alertQuoteDenied": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
   "alertQuoteCompleted": "ಪೂರ್ಣಗೊಂಡಿದೆ",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "ಯಾರೋ ಒಂದು ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertQuoteOutcomeAccepted": "ನಿಮ್ಮ ಕೋಟ್ ಅಂಗೀಕರಿಸಲಾಗಿದೆ.",
+  "alertQuoteOutcomeRejected": "ನಿಮ್ಮ ಕೋಟ್ ಆಯ್ಕೆಯಾಗಲಿಲ್ಲ.",
+  "alertQuoteQuotaRefunded": "ನಿಮ್ಮ ಕೋಟಾವನ್ನು ಮರುಪಾವತಿಸಲಾಗಿದೆ.",
+  "alertSectionToday": "ಇಂದು",
+  "alertSectionYesterday": "ನಿನ್ನೆ",
+  "alertSectionLast7Days": "ಕಳೆದ 7 ದಿನಗಳು",
+  "alertSectionOlder": "ಹಳೆಯವು",
+  "alertActorAnd": "ಮತ್ತು",
+  "alertActorOthers": "ಇನ್ನೂ {count} ಜನ",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಇಷ್ಟಪಟ್ಟಿದ್ದಾರೆ",
+  "alertTailStartedFollowingYou": "ನಿಮ್ಮನ್ನು ಅನುಸರಿಸಲು ಪ್ರಾರಂಭಿಸಿದ್ದಾರೆ",
+  "alertTailCommented": "ಕಾಮೆಂಟ್ ಮಾಡಿದ್ದಾರೆ:",
+  "alertTailCommentedOnYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋಗೆ ಕಾಮೆಂಟ್ ಮಾಡಿದ್ದಾರೆ",
+  "alertTailMentionedYou": "ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಿದ್ದಾರೆ:",
+  "alertTailMentionedYouInComments": "ಕಾಮೆಂಟ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಿದ್ದಾರೆ",
+  "alertTailRepliedToYourComment": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ.",
+  "alertTailRepliedToYourCommentGrouped": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಉತ್ತರಿಸಿದ್ದಾರೆ",
+  "alertTailSentAQuote": "ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertTailSharedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಾರೆ",
+  "alertGenericLikedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಇಷ್ಟಪಡಲಾಗಿದೆ",
+  "alertGenericStartedFollowingYou": "ನಿಮಗೆ ಹೊಸ ಅನುಯಾಯಿ ಇದ್ದಾರೆ",
+  "alertGenericCommented": "ಹೊಸ ಕಾಮೆಂಟ್:",
+  "alertGenericCommentedOnYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋಗೆ ಹೊಸ ಕಾಮೆಂಟ್ ಬಂದಿದೆ",
+  "alertGenericMentionedYou": "ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ:",
+  "alertGenericMentionedYouInComments": "ಕಾಮೆಂಟ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮನ್ನು ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ",
+  "alertGenericRepliedToYourComment": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಹೊಸ ಉತ್ತರ ಬಂದಿದೆ.",
+  "alertGenericRepliedToYourCommentGrouped": "ನಿಮ್ಮ ಕಾಮೆಂಟ್‌ಗೆ ಹೊಸ ಉತ್ತರ ಬಂದಿದೆ",
+  "alertGenericSentAQuote": "ಯಾರೋ ಒಂದು ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
+  "alertGenericSharedYourVideo": "ನಿಮ್ಮ ವಿಡಿಯೋವನ್ನು ಹಂಚಿಕೊಳ್ಳಲಾಗಿದೆ",
+  "reportThanksButton": "ಮುಖಪುಟ",
+  "notificationsPushOnlyInfo": "ಈ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಪುಶ್ ಅಧಿಸೂಚನೆಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತವೆ. ಆಪ್ ಒಳಗಿನ ಅಲರ್ಟ್‌ಗಳು ಮತ್ತು ಚಾಟ್ ಬ್ಯಾನರ್‌ಗಳು ಹಾಗೆಯೇ ಕಾಣಿಸುತ್ತವೆ.",
+  "notificationsSocialSection": "ಸಾಮಾಜಿಕ",
+  "notificationsLikes": "ಇಷ್ಟಗಳು",
+  "notificationsFollows": "ಫಾಲೋಗಳು",
+  "notificationsReplies": "ಪ್ರತ್ಯುತ್ತರಗಳು",
+  "notificationsVideoSection": "ವಿಡಿಯೋ",
+  "notificationsVideoUpdates": "ವಿಡಿಯೋ ನವೀಕರಣಗಳು",
+  "chatBlockTitle": "{username} ಅವರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಬೇಕೆ?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "ಅವರು ಇನ್ನು ಮುಂದೆ ನಿಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು, ಕರೆ ಮಾಡಲು ಅಥವಾ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಹುಡುಕಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
+  "chatAlsoReportLabel": "ಒಟ್ಟಿಗೆ ವರದಿ ಮಾಡಿ",
+  "chatAlsoReportMessage": "ನಮ್ಮ ತಂಡ ಈ ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಲು ವರದಿ ಕಳುಹಿಸಿ.",
+  "chatAlsoBlockLabel": "{username} ಅವರನ್ನು ಕೂಡ ಬ್ಲಾಕ್ ಮಾಡಿ",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "ಅವರು ಇನ್ನು ಮುಂದೆ ViHi ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
+  "chatReportAndBlock": "ವರದಿ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ",
+  "chatBlockRestrictedByWorkflow": "ನಿಮ್ಮ ನಡುವೆ ಸಕ್ರಿಯವಾಗಿ ಹೈರ್ ಮಾಡಲಾದ ಗಿಗ್ ಇರುವವರೆಗೆ ನೀವು ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ."
 }

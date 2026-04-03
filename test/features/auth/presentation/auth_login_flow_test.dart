@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/l10n/locale_provider.dart';
+import 'package:vihi/core/theme/app_theme.dart';
 import 'package:vihi/features/auth/presentation/providers/auth_phone_country_provider.dart';
 import 'package:vihi/features/auth/presentation/screens/language_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/otp_screen.dart';
@@ -44,6 +45,7 @@ Widget _buildHarness(Widget child, {List overrides = const []}) {
       ...overrides,
     ],
     child: MaterialApp(
+      theme: AppTheme.lightTheme(const Locale('en')),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

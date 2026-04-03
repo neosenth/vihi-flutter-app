@@ -306,50 +306,50 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
           top: false,
           child: Column(
             children: [
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
+              const SizedBox(height: AppSpacing.sm),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: VihiSearchBar(
-                controller: _searchController,
-                hintText: 'Search country...',
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: VihiSearchBar(
+                  controller: _searchController,
+                  hintText: 'Search country...',
+                ),
               ),
-            ),
-            Expanded(
-              child: ListView.builder(
-                controller: scrollController,
-                itemCount: _filteredCountries.length,
-                itemBuilder: (context, index) {
-                  final country = _filteredCountries[index];
-                  return ListTile(
-                    leading: Text(
-                      country.flag,
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                    title: Text(country.localizedName(languageCode)),
-                    trailing: Text(
-                      '+${country.displayCC}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.bold,
+              Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  itemCount: _filteredCountries.length,
+                  itemBuilder: (context, index) {
+                    final country = _filteredCountries[index];
+                    return ListTile(
+                      leading: Text(
+                        country.flag,
+                        style: const TextStyle(fontSize: 24),
                       ),
-                    ),
-                    onTap: () => Navigator.pop(context, country),
-                  );
-                },
+                      title: Text(country.localizedName(languageCode)),
+                      trailing: Text(
+                        '+${country.displayCC}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onTap: () => Navigator.pop(context, country),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

@@ -20,10 +20,7 @@ import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
 
 class ChooseThumbnailScreen extends ConsumerStatefulWidget {
-  const ChooseThumbnailScreen({
-    super.key,
-    required this.args,
-  });
+  const ChooseThumbnailScreen({super.key, required this.args});
 
   final PostThumbnailRouteArgs args;
 
@@ -655,7 +652,8 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                           ),
                                           const SizedBox(height: 18),
                                           SizedBox(
-                                            height: 94, // Increased height to allow the selection border to "pop" outside
+                                            height:
+                                                94, // Increased height to allow the selection border to "pop" outside
                                             child: ListView.separated(
                                               padding:
                                                   const EdgeInsets.symmetric(
@@ -672,7 +670,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                                   child: GestureDetector(
                                                     onTap: exportReady
                                                         ? () =>
-                                                              _persistSelected(i)
+                                                              _persistSelected(
+                                                                i,
+                                                              )
                                                         : null,
                                                     child: AnimatedContainer(
                                                       duration: const Duration(
@@ -680,8 +680,9 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                                       ),
                                                       curve: Curves.easeOut,
                                                       width: selected ? 52 : 46,
-                                                      height:
-                                                          selected ? 88 : 82,
+                                                      height: selected
+                                                          ? 88
+                                                          : 82,
                                                       decoration: BoxDecoration(
                                                         borderRadius:
                                                             BorderRadius.circular(
@@ -689,17 +690,18 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
                                                             ),
                                                         border: Border.all(
                                                           color: selected
-                                                              ? AppColors.primary
+                                                              ? AppColors
+                                                                    .primary
                                                               : Colors.white12,
-                                                          width:
-                                                              selected ? 2.5 : 1,
+                                                          width: selected
+                                                              ? 2.5
+                                                              : 1,
                                                         ),
                                                       ),
-                                                      padding:
-                                                          selected
+                                                      padding: selected
                                                           ? const EdgeInsets.all(
-                                                            2.5,
-                                                          )
+                                                              2.5,
+                                                            )
                                                           : EdgeInsets.zero,
                                                       child: ClipRRect(
                                                         borderRadius:

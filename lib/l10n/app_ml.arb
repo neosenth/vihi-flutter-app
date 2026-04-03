@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "കമന്റ് എഡിറ്റ് ചെയ്യുന്നു",
   "alertsFilterAll": "എല്ലാം",
-  "alertsFilterQuotes": "ബിഡുകൾ",
+  "alertsFilterQuotes": "ക്വോട്ട്",
   "alertsFilterLikes": "ലൈക്കുകൾ",
   "alertsFilterComments": "കമന്റുകൾ",
   "alertsFilterFollowers": "ഫോളോവേഴ്സ്",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "വീഡിയോ തയ്യാറാണ്",
   "alertTitleMilestone": "നാഴികക്കല്ല്",
   "alertTitleAlert": "അലെർട്",
-  "alertTitleQuoteAlert": "ബിഡ് അലെർട്",
+  "alertTitleQuoteAlert": "ക്വോട്ട് അലർട്ട്",
   "alertSubtitleNewFollowerNoActor": "നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്.",
   "alertSubtitleNewFollowerActor": "{actor} നിങ്ങളെ പിന്തുടരാൻ തുടങ്ങി.",
   "alertSubtitleDefaultNoActor": "നിങ്ങൾക്ക് പുതിയ അപ്‌ഡേറ്റ് ഉണ്ട്.",
   "alertSubtitleDefaultActor": "{actor} ഒരു അപ്‌ഡേറ്റ് അയച്ചു.",
   "alertQuoteBestMatch": "ഏറ്റവും അനുയോജ്യമായത്",
-  "alertQuoteSubtitle": "{actor} ബിഡ് ചെയ്തു.",
+  "alertQuoteSubtitle": "{actor} ഒരു ക്വോട്ട് അയച്ചു.",
   "alertQuoteAccepted": "സ്വീകരിച്ചു",
   "alertQuoteDenied": "നിരസിച്ചു",
   "alertQuoteCompleted": "പൂർത്തിയായി",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "ആരോ ഒരു ക്വോട്ട് അയച്ചു.",
+  "alertQuoteOutcomeAccepted": "നിങ്ങളുടെ ക്വോട്ട് സ്വീകരിച്ചു.",
+  "alertQuoteOutcomeRejected": "നിങ്ങളുടെ ക്വോട്ട് തിരഞ്ഞെടുക്കപ്പെട്ടില്ല.",
+  "alertQuoteQuotaRefunded": "നിങ്ങളുടെ ക്വോട്ടാ തിരികെ ലഭിച്ചു.",
+  "alertSectionToday": "ഇന്ന്",
+  "alertSectionYesterday": "ഇന്നലെ",
+  "alertSectionLast7Days": "കഴിഞ്ഞ 7 ദിവസം",
+  "alertSectionOlder": "പഴയത്",
+  "alertActorAnd": "കൂടാതെ",
+  "alertActorOthers": "{count} പേർ",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "നിങ്ങളുടെ വീഡിയോ ലൈക്ക് ചെയ്തു",
+  "alertTailStartedFollowingYou": "നിങ്ങളെ പിന്തുടരാൻ തുടങ്ങി",
+  "alertTailCommented": "കമന്റ് ചെയ്തു:",
+  "alertTailCommentedOnYourVideo": "നിങ്ങളുടെ വീഡിയോയിൽ കമന്റ് ചെയ്തു",
+  "alertTailMentionedYou": "നിങ്ങളെ പരാമർശിച്ചു:",
+  "alertTailMentionedYouInComments": "കമന്റുകളിൽ നിങ്ങളെ പരാമർശിച്ചു",
+  "alertTailRepliedToYourComment": "നിങ്ങളുടെ കമന്റിന് മറുപടി നൽകി.",
+  "alertTailRepliedToYourCommentGrouped": "നിങ്ങളുടെ കമന്റിന് മറുപടി നൽകി",
+  "alertTailSentAQuote": "ഒരു ക്വോട്ട് അയച്ചു.",
+  "alertTailSharedYourVideo": "നിങ്ങളുടെ വീഡിയോ ഷെയർ ചെയ്തു",
+  "alertGenericLikedYourVideo": "നിങ്ങളുടെ വീഡിയോ ലൈക്ക് ചെയ്യപ്പെട്ടു",
+  "alertGenericStartedFollowingYou": "നിങ്ങൾക്ക് പുതിയ ഫോളോവർ ഉണ്ട്",
+  "alertGenericCommented": "പുതിയ കമന്റ്:",
+  "alertGenericCommentedOnYourVideo": "നിങ്ങളുടെ വീഡിയോയിൽ പുതിയ കമന്റ് വന്നു",
+  "alertGenericMentionedYou": "നിങ്ങളെ പരാമർശിച്ചു:",
+  "alertGenericMentionedYouInComments": "കമന്റുകളിൽ നിങ്ങളെ പരാമർശിച്ചു",
+  "alertGenericRepliedToYourComment": "നിങ്ങളുടെ കമന്റിന് പുതിയ മറുപടി ലഭിച്ചു.",
+  "alertGenericRepliedToYourCommentGrouped": "നിങ്ങളുടെ കമന്റിന് പുതിയ മറുപടി ലഭിച്ചു",
+  "alertGenericSentAQuote": "ആരോ ഒരു ക്വോട്ട് അയച്ചു.",
+  "alertGenericSharedYourVideo": "നിങ്ങളുടെ വീഡിയോ ഷെയർ ചെയ്യപ്പെട്ടു",
+  "reportThanksButton": "ഹോം",
+  "notificationsPushOnlyInfo": "ഈ ക്രമീകരണങ്ങൾ പുഷ് നോട്ടിഫിക്കേഷനുകളെ മാത്രമേ ബാധിക്കൂ. ഇൻ-ആപ്പ് അലർട്ടുകളും ചാറ്റ് ബാനറുകളും ഇപ്പോഴും കാണിക്കും.",
+  "notificationsSocialSection": "സോഷ്യൽ",
+  "notificationsLikes": "ലൈക്കുകൾ",
+  "notificationsFollows": "ഫോളോകൾ",
+  "notificationsReplies": "മറുപടികൾ",
+  "notificationsVideoSection": "വീഡിയോ",
+  "notificationsVideoUpdates": "വീഡിയോ അപ്‌ഡേറ്റുകൾ",
+  "chatBlockTitle": "{username} നെ ബ്ലോക്ക് ചെയ്യണോ?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "അവർക്ക് ഇനി നിങ്ങളെ മെസേജ് ചെയ്യാനും, വിളിക്കാനും, ചാറ്റിൽ നിങ്ങളുടെ പ്രൊഫൈൽ കണ്ടെത്താനും കഴിയില്ല.",
+  "chatAlsoReportLabel": "റിപ്പോർട്ടും ചെയ്യുക",
+  "chatAlsoReportMessage": "ഞങ്ങളുടെ ടീം ഈ അക്കൗണ്ട് പരിശോധിക്കാൻ ഒരു റിപ്പോർട്ട് അയയ്ക്കുക.",
+  "chatAlsoBlockLabel": "{username} നെ കൂടി ബ്ലോക്ക് ചെയ്യുക",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "അവർക്ക് ഇനി ViHiയിൽ നിങ്ങളെ ബന്ധപ്പെടാൻ കഴിയില്ല.",
+  "chatReportAndBlock": "റിപ്പോർട്ട് ചെയ്ത് ബ്ലോക്ക് ചെയ്യുക",
+  "chatBlockRestrictedByWorkflow": "നിങ്ങൾക്കിടയിൽ സജീവമായ ഹയർ ചെയ്ത ഗിഗ് ഉള്ളപ്പോൾ ഈ ഉപയോക്താവിനെ ബ്ലോക്ക് ചെയ്യാൻ കഴിയില്ല."
 }

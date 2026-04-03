@@ -22,8 +22,8 @@ class AppSnackbar {
       SnackBar(
         content: Text(
           message,
-          style: const TextStyle(
-            fontFamily: AppTypography.bodyFontFamily,
+          style: TextStyle(
+            fontFamily: context.appFontScheme.bodyFontFamily,
             color: AppColors.textOnPrimary,
             fontSize: 14,
           ),

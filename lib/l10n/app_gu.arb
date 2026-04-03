@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "ટિપ્પણી સંપાદિત કરી રહ્યા છો",
   "alertsFilterAll": "બધા",
-  "alertsFilterQuotes": "બોલી",
+  "alertsFilterQuotes": "ક્વોટ",
   "alertsFilterLikes": "પસંદ",
   "alertsFilterComments": "ટિપ્પણીઓ",
   "alertsFilterFollowers": "ફોલોઅર્સ",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "વિડિઓ તૈયાર",
   "alertTitleMilestone": "માઈલસ્ટોન",
   "alertTitleAlert": "એલર્ટ",
-  "alertTitleQuoteAlert": "બોલી એલર્ટ",
+  "alertTitleQuoteAlert": "ક્વોટ એલર્ટ",
   "alertSubtitleNewFollowerNoActor": "તમારો નવો ફોલોઅર છે.",
   "alertSubtitleNewFollowerActor": "{actor} તમને ફોલો કરવાનું શરૂ કર્યું.",
   "alertSubtitleDefaultNoActor": "તમારું નવું અપડેટ છે.",
   "alertSubtitleDefaultActor": "{actor} એ અપડેટ મોકલ્યું છે.",
   "alertQuoteBestMatch": "શ્રેષ્ઠ મેળ",
-  "alertQuoteSubtitle": "{actor} એ બોલી લગાવી છે.",
+  "alertQuoteSubtitle": "{actor} એ ક્વોટ મોકલ્યો.",
   "alertQuoteAccepted": "સ્વીકૃત",
   "alertQuoteDenied": "નકારાયેલ",
   "alertQuoteCompleted": "પૂર્ણ",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "કોઈએ ક્વોટ મોકલ્યો.",
+  "alertQuoteOutcomeAccepted": "તમારો ક્વોટ સ્વીકારાયો.",
+  "alertQuoteOutcomeRejected": "તમારો ક્વોટ પસંદ થયો નથી.",
+  "alertQuoteQuotaRefunded": "તમારો ક્વોટા પરત કરવામાં આવ્યો છે.",
+  "alertSectionToday": "આજે",
+  "alertSectionYesterday": "ગઈકાલે",
+  "alertSectionLast7Days": "છેલ્લા 7 દિવસ",
+  "alertSectionOlder": "જૂના",
+  "alertActorAnd": "અને",
+  "alertActorOthers": "વધુ {count} લોકો",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "એ તમારો વિડિઓ પસંદ કર્યો",
+  "alertTailStartedFollowingYou": "એ તમને ફોલો કરવાનું શરૂ કર્યું",
+  "alertTailCommented": "એ ટિપ્પણી કરી:",
+  "alertTailCommentedOnYourVideo": "એ તમારા વિડિઓ પર ટિપ્પણી કરી",
+  "alertTailMentionedYou": "એ તમારો ઉલ્લેખ કર્યો:",
+  "alertTailMentionedYouInComments": "એ ટિપ્પણીઓમાં તમારો ઉલ્લેખ કર્યો",
+  "alertTailRepliedToYourComment": "એ તમારી ટિપ્પણીનો જવાબ આપ્યો.",
+  "alertTailRepliedToYourCommentGrouped": "એ તમારી ટિપ્પણીનો જવાબ આપ્યો",
+  "alertTailSentAQuote": "એ ક્વોટ મોકલ્યો.",
+  "alertTailSharedYourVideo": "એ તમારો વિડિઓ શેર કર્યો",
+  "alertGenericLikedYourVideo": "તમારો વિડિઓ પસંદ કરવામાં આવ્યો",
+  "alertGenericStartedFollowingYou": "તમારો નવો ફોલોઅર છે",
+  "alertGenericCommented": "નવી ટિપ્પણી:",
+  "alertGenericCommentedOnYourVideo": "તમારા વિડિઓ પર નવી ટિપ્પણી આવી છે",
+  "alertGenericMentionedYou": "તમારો ઉલ્લેખ થયો છે:",
+  "alertGenericMentionedYouInComments": "ટિપ્પણીઓમાં તમારો ઉલ્લેખ થયો છે",
+  "alertGenericRepliedToYourComment": "તમારી ટિપ્પણી પર નવો જવાબ આવ્યો છે.",
+  "alertGenericRepliedToYourCommentGrouped": "તમારી ટિપ્પણી પર નવો જવાબ આવ્યો છે",
+  "alertGenericSentAQuote": "કોઈએ ક્વોટ મોકલ્યો.",
+  "alertGenericSharedYourVideo": "તમારો વિડિઓ શેર કરવામાં આવ્યો",
+  "reportThanksButton": "હોમ",
+  "notificationsPushOnlyInfo": "આ સેટિંગ્સ માત્ર પુશ સૂચનાઓને અસર કરે છે. ઇન-ઍપ એલર્ટ્સ અને ચેટ બેનર્સ તો દેખાતા જ રહેશે.",
+  "notificationsSocialSection": "સામાજિક",
+  "notificationsLikes": "પસંદ",
+  "notificationsFollows": "ફોલોઝ",
+  "notificationsReplies": "જવાબો",
+  "notificationsVideoSection": "વિડિયો",
+  "notificationsVideoUpdates": "વિડિયો અપડેટ્સ",
+  "chatBlockTitle": "{username} ને બ્લોક કરશો?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "તેઓ હવે તમને મેસેજ કરી, કૉલ કરી કે ચેટમાં તમારું પ્રોફાઇલ શોધી શકશે નહીં.",
+  "chatAlsoReportLabel": "સાથે સાથે રિપોર્ટ કરો",
+  "chatAlsoReportMessage": "અમારી ટીમ આ એકાઉન્ટની સમીક્ષા કરી શકે તે માટે રિપોર્ટ મોકલો.",
+  "chatAlsoBlockLabel": "{username} ને પણ બ્લોક કરો",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "તેઓ હવે ViHi પર તમારો સંપર્ક કરી શકશે નહીં.",
+  "chatReportAndBlock": "રિપોર્ટ કરો અને બ્લોક કરો",
+  "chatBlockRestrictedByWorkflow": "તમારા વચ્ચે સક્રિય રીતે હાયર કરાયેલ ગિગ હોય ત્યારે તમે આ યુઝરને બ્લોક કરી શકશો નહીં."
 }

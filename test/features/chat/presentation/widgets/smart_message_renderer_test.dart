@@ -124,7 +124,10 @@ void main() {
 
       expect(find.text('MacBook repair and diagnostics'), findsOneWidget);
       expect(find.text('Quote accepted'), findsOneWidget);
-      expect(find.text('Choose whether to hire or reject this path.'), findsOneWidget);
+      expect(
+        find.text('Choose whether to hire or reject this path.'),
+        findsOneWidget,
+      );
       expect(find.text('Hire'), findsOneWidget);
 
       await tester.tap(find.text('MacBook repair and diagnostics'));
@@ -161,11 +164,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _harness(
-          message,
-          activeView: activeView,
-          isLatestWorkflowCard: false,
-        ),
+        _harness(message, activeView: activeView, isLatestWorkflowCard: false),
       );
 
       expect(find.text('Quote accepted'), findsOneWidget);
@@ -174,7 +173,9 @@ void main() {
     },
   );
 
-  testWidgets('locked latest workflow card hides inline actions', (tester) async {
+  testWidgets('locked latest workflow card hides inline actions', (
+    tester,
+  ) async {
     final message = _workflowEventMessage(version: 5, title: 'Gig completed');
     final activeView = _workflowView(
       version: 5,

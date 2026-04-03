@@ -190,6 +190,8 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final localeState = ref.watch(localeProvider).value;
+    final activeLocale = localeState?.locale ?? const Locale('en');
+    final theme = AppTheme.lightTheme(activeLocale);
     final sessionResetState = ref.watch(sessionTeardownProvider);
     final isSessionTeardownInProgress = sessionResetState.inProgress;
     if (!isSessionTeardownInProgress) {
@@ -224,12 +226,12 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
         MaterialApp.router(
           title: 'ViHi',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
+          theme: theme,
           routerDelegate: router.routerDelegate,
           routeInformationParser: router.routeInformationParser,
           routeInformationProvider: router.routeInformationProvider,
           backButtonDispatcher: _backDispatcher,
-          locale: localeState?.locale ?? const Locale('en'),
+          locale: activeLocale,
           supportedLocales: supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -245,7 +247,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Theme(
-              data: AppTheme.lightTheme,
+              data: theme,
               child: const InAppChatNotificationBanner(),
             ),
           ),

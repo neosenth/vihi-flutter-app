@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:connectrpc/connect.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
 import 'package:vihi/features/chat/presentation/chat_stream_connection.dart';
@@ -14,26 +16,120 @@ class _NoopTransport implements Transport {
 class _FakeChatRepository extends ChatRepository {
   _FakeChatRepository() : super(_NoopTransport());
 
-  final StreamController<chatv1.ChatEvent> _events =
-      StreamController<chatv1.ChatEvent>.broadcast(sync: true);
+  final List<StreamController<chatv1.ChatEvent>> _attemptControllers =
+      <StreamController<chatv1.ChatEvent>>[];
+  final List<chatv1.ChatEvent> requests = <chatv1.ChatEvent>[];
   StreamSubscription<chatv1.ChatEvent>? _inputSubscription;
   int openCalls = 0;
 
   @override
   Stream<chatv1.ChatEvent> openMessageStream(Stream<chatv1.ChatEvent> request) {
     openCalls++;
+    final controller = StreamController<chatv1.ChatEvent>.broadcast(sync: true);
+    _attemptControllers.add(controller);
     _inputSubscription?.cancel();
-    _inputSubscription = request.listen((_) {});
-    return _events.stream;
+    _inputSubscription = request.listen((event) {
+      requests.add(event);
+      if (event.hasPing()) {
+        controller.add(
+          chatv1.ChatEvent(
+            pong: chatv1.Pong(
+              clientTimeMs: event.ping.clientTimeMs,
+              serverTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+            ),
+          ),
+        );
+      }
+    });
+    return controller.stream;
+  }
+
+  void failCurrent([Object error = 'stream failure']) {
+    if (_attemptControllers.isEmpty) return;
+    _attemptControllers.last.addError(error);
   }
 
   Future<void> dispose() async {
     await _inputSubscription?.cancel();
-    await _events.close();
+    for (final controller in _attemptControllers) {
+      await controller.close();
+    }
   }
 }
 
 void main() {
+  test(
+    'idle healthy stream establishes from initial ping and does not timeout',
+    () {
+      fakeAsync((async) {
+        final repo = _FakeChatRepository();
+        final connection = ChatStreamConnection(
+          currentUserId: 'viewer',
+          onMessageReceived: (_, _, _, _, _) {},
+        );
+        addTearDown(() async {
+          connection.dispose();
+          await repo.dispose();
+        });
+
+        connection.start(repo);
+        async.flushMicrotasks();
+
+        expect(repo.openCalls, 1);
+        expect(repo.requests, hasLength(1));
+        expect(repo.requests.single.hasPing(), isTrue);
+        expect(
+          connection.connectionState.value,
+          ChatStreamConnectionState.connected,
+        );
+
+        async.elapse(const Duration(seconds: 21));
+        async.flushMicrotasks();
+
+        expect(repo.openCalls, 1);
+        expect(
+          connection.connectionState.value,
+          ChatStreamConnectionState.connected,
+        );
+      });
+    },
+  );
+
+  test('reconnects after forced stream failure', () {
+    fakeAsync((async) {
+      final repo = _FakeChatRepository();
+      final connection = ChatStreamConnection(
+        currentUserId: 'viewer',
+        onMessageReceived: (_, _, _, _, _) {},
+      );
+      addTearDown(() async {
+        connection.dispose();
+        await repo.dispose();
+      });
+
+      connection.start(repo);
+      async.flushMicrotasks();
+      expect(repo.openCalls, 1);
+
+      repo.failCurrent();
+      async.flushMicrotasks();
+      expect(
+        connection.connectionState.value,
+        ChatStreamConnectionState.reconnecting,
+      );
+
+      async.elapse(const Duration(milliseconds: 1500));
+      async.flushMicrotasks();
+
+      expect(repo.openCalls, 2);
+      expect(repo.requests.where((event) => event.hasPing()), hasLength(2));
+      expect(
+        connection.connectionState.value,
+        ChatStreamConnectionState.connected,
+      );
+    });
+  });
+
   test('start and resume are idempotent', () async {
     final repo = _FakeChatRepository();
     final connection = ChatStreamConnection(

@@ -122,7 +122,9 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
     await _loadPage(page: state.page, replace: false, token: token);
   }
 
-  Future<GigResult<gigv1.WithdrawQuoteResponse>> withdrawQuote(String quoteId) async {
+  Future<GigResult<gigv1.WithdrawQuoteResponse>> withdrawQuote(
+    String quoteId,
+  ) async {
     final trimmed = quoteId.trim();
     if (trimmed.isEmpty) {
       return GigResult.failure('Invalid quote id');
@@ -241,21 +243,32 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
     if (tab == MyQuotesTab.all) return quotes;
     if (tab == MyQuotesTab.hired) {
       return quotes
-          .where((quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_HIRED)
+          .where(
+            (quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_HIRED,
+          )
           .toList();
     }
     if (tab == MyQuotesTab.pending) {
       return quotes
-          .where((quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_PENDING)
+          .where(
+            (quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_PENDING,
+          )
           .toList();
     }
     return quotes
-        .where((quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_REJECTED)
+        .where(
+          (quote) => quote.status == gigv1.QuoteStatus.QUOTE_STATUS_REJECTED,
+        )
         .toList();
   }
 
-  List<gigv1.Quote> _mergeDedup(List<gigv1.Quote> base, List<gigv1.Quote> incoming) {
-    final map = <String, gigv1.Quote>{for (final quote in base) quote.id: quote};
+  List<gigv1.Quote> _mergeDedup(
+    List<gigv1.Quote> base,
+    List<gigv1.Quote> incoming,
+  ) {
+    final map = <String, gigv1.Quote>{
+      for (final quote in base) quote.id: quote,
+    };
     for (final quote in incoming) {
       map[quote.id] = quote;
     }

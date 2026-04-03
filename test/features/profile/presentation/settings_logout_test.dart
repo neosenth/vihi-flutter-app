@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/l10n/locale_provider.dart';
+import 'package:vihi/core/theme/app_theme.dart';
 import 'package:vihi/features/profile/presentation/providers/app_version_provider.dart';
 import 'package:vihi/features/profile/presentation/screens/settings_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
@@ -55,6 +56,7 @@ Widget _buildHarness(_FakeSessionTeardownNotifier notifier) {
       sessionTeardownProvider.overrideWith(() => notifier),
     ],
     child: MaterialApp(
+      theme: AppTheme.lightTheme(const Locale('en')),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

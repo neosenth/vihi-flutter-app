@@ -21,10 +21,7 @@ class QuoteSentArguments {
 /// Bottom sheet shown after a quote is successfully sent.
 /// Features a Lottie animation, dynamic message, and 'Back to Home' button.
 class QuoteSentBottomSheet extends StatelessWidget {
-  const QuoteSentBottomSheet({
-    super.key,
-    required this.arguments,
-  });
+  const QuoteSentBottomSheet({super.key, required this.arguments});
 
   final QuoteSentArguments arguments;
 
@@ -136,7 +133,9 @@ class QuoteSentBottomSheet extends StatelessWidget {
                     GestureDetector(
                       onTap: () {
                         context.pop(); // Close bottom sheet
-                        context.push(AppRoutes.videoShareWith(arguments.contentId!));
+                        context.push(
+                          AppRoutes.videoShareWith(arguments.contentId!),
+                        );
                       },
                       child: const Text(
                         'See Post',

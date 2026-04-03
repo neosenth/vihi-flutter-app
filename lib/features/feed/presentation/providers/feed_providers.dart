@@ -488,7 +488,8 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
             (v) => v.mergeWith(overrides[v.contentId]),
           ),
         );
-      } else if (initialSharedAsync.hasValue && initialSharedAsync.value!.isNotEmpty) {
+      } else if (initialSharedAsync.hasValue &&
+          initialSharedAsync.value!.isNotEmpty) {
         merged.addAll(
           initialSharedAsync.value!.map(
             (v) => v.mergeWith(overrides[v.contentId]),
@@ -506,8 +507,7 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
         for (final v in feedAsync.value!) {
           final existingIndex = merged.indexWhere(
             (e) =>
-                e.contentId == v.contentId ||
-                (e.id.isNotEmpty && e.id == v.id),
+                e.contentId == v.contentId || (e.id.isNotEmpty && e.id == v.id),
           );
           if (existingIndex == -1) {
             merged.add(v); // feedAsync already has overrides merged

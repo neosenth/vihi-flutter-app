@@ -112,9 +112,9 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.blockedAccounts,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
-            fontFamily: AppTypography.headingFontFamily,
+            fontFamily: context.appFontScheme.headingFontFamily,
             fontWeight: FontWeight.w500,
             color: _appBarTitle,
           ),
@@ -278,7 +278,7 @@ class _BlockedAccountCard extends StatelessWidget {
                   entry.name,
                   style: TextStyle(
                     color: cardText,
-                    fontFamily: AppTypography.headingFontFamily,
+                    fontFamily: context.appFontScheme.headingFontFamily,
                     fontSize: 18,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w600,
@@ -290,7 +290,7 @@ class _BlockedAccountCard extends StatelessWidget {
                   entry.username,
                   style: TextStyle(
                     color: cardText,
-                    fontFamily: AppTypography.bodyFontFamily,
+                    fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 16,
                     letterSpacing: 0,
                     fontWeight: FontWeight.normal,
@@ -321,7 +321,7 @@ class _BlockedAccountCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: const Color.fromRGBO(241, 109, 52, 1),
-                  fontFamily: AppTypography.bodyFontFamily,
+                  fontFamily: context.appFontScheme.bodyFontFamily,
                   fontSize: 16,
                   letterSpacing: 0,
                   fontWeight: FontWeight.normal,

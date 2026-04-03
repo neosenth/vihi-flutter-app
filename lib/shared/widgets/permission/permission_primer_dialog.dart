@@ -112,7 +112,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                           Text(
                             config.title,
                             textAlign: TextAlign.center,
-                            style: AppTypography.h4.copyWith(
+                            style: context.appTypography.h4.copyWith(
                               color: AppColors.textPrimary,
                               fontWeight: FontWeight.w700,
                             ),
@@ -121,7 +121,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                           Text(
                             config.message,
                             textAlign: TextAlign.center,
-                            style: AppTypography.bodyMedium.copyWith(
+                            style: context.appTypography.bodyMedium.copyWith(
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.w600,
                               height: 1.5,
@@ -155,7 +155,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                     child: Text(
                       config.cancelLabel,
                       textAlign: TextAlign.center,
-                      style: AppTypography.buttonMedium.copyWith(
+                      style: context.appTypography.buttonMedium.copyWith(
                         color: AppColors.textSecondary,
                         fontWeight: FontWeight.w700,
                       ),
@@ -167,7 +167,7 @@ class PermissionPrimerDialog extends StatelessWidget {
                     Text(
                       config.footer!,
                       textAlign: TextAlign.center,
-                      style: AppTypography.labelSmall.copyWith(
+                      style: context.appTypography.labelSmall.copyWith(
                         color: AppColors.textSecondary,
                         letterSpacing: 0.8,
                         fontWeight: FontWeight.w700,

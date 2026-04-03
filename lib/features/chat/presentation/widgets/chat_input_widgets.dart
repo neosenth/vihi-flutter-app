@@ -227,6 +227,130 @@ class AttachmentMenu extends StatelessWidget {
   }
 }
 
+class ChatBlockedActionBar extends StatelessWidget {
+  const ChatBlockedActionBar({
+    super.key,
+    required this.deleteLabel,
+    required this.unblockLabel,
+    required this.onDeleteChat,
+    required this.onUnblock,
+  });
+
+  final String deleteLabel;
+  final String unblockLabel;
+  final VoidCallback onDeleteChat;
+  final VoidCallback onUnblock;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE9ECEF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0C000000),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _BlockedActionButton(
+              icon: Iconsax.trash_copy,
+              color: AppColors.error,
+              label: deleteLabel,
+              onTap: onDeleteChat,
+            ),
+          ),
+          Container(width: 1, height: 38, color: const Color(0xFFE9ECEF)),
+          Expanded(
+            child: _BlockedActionButton(
+              icon: Icons.block,
+              color: AppColors.success,
+              label: unblockLabel,
+              onTap: onUnblock,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ChatBlockedNotice extends StatelessWidget {
+  const ChatBlockedNotice({
+    super.key,
+    required this.title,
+    required this.message,
+  });
+
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE9ECEF)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF3ED),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Iconsax.info_circle_copy,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  message,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ComposerActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
@@ -251,6 +375,44 @@ class _ComposerActionButton extends StatelessWidget {
       color: backgroundColor,
       customBorder: CircleBorder(side: BorderSide(color: borderColor)),
       child: child,
+    );
+  }
+}
+
+class _BlockedActionButton extends StatelessWidget {
+  const _BlockedActionButton({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return VihiPressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 10),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

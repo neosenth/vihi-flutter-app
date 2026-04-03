@@ -53,7 +53,9 @@ class SmartMessageRenderer extends StatelessWidget {
   gigv1.WorkflowCard? _resolveWorkflowCard() {
     final snapshot = message.workflowCardSnapshot;
     if (snapshot == null) return null;
-    if (activeView == null || !isLatestWorkflowCard || !activeView!.hasDetailCard()) {
+    if (activeView == null ||
+        !isLatestWorkflowCard ||
+        !activeView!.hasDetailCard()) {
       return snapshot;
     }
     final detailCard = activeView!.detailCard;

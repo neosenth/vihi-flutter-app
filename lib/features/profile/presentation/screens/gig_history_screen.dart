@@ -166,9 +166,9 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.gigHistory,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
-            fontFamily: AppTypography.headingFontFamily,
+            fontFamily: context.appFontScheme.headingFontFamily,
             fontWeight: FontWeight.w600,
             color: _textTitle,
           ),
@@ -242,12 +242,12 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
                             Text(
                               _error!,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: _textBody),
+                              style: TextStyle(color: _textBody),
                             ),
                             const SizedBox(height: 16),
                             TextButton(
                               onPressed: _loadGigs,
-                              child: const Text('Retry'),
+                              child: Text('Retry'),
                             ),
                           ],
                         ),
@@ -328,7 +328,7 @@ class _FilterPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: AppTypography.bodyFontFamily,
+            fontFamily: context.appFontScheme.bodyFontFamily,
             fontSize: 14,
             fontWeight: FontWeight.normal,
             height: 1.5,
@@ -393,7 +393,7 @@ class _GigHistoryCard extends StatelessWidget {
                     Text(
                       entry.title,
                       style: TextStyle(
-                        fontFamily: AppTypography.headingFontFamily,
+                        fontFamily: context.appFontScheme.headingFontFamily,
                         fontSize: 20,
                         fontWeight: FontWeight.w500,
                         height: 1.5,
@@ -404,7 +404,7 @@ class _GigHistoryCard extends StatelessWidget {
                     Text(
                       entry.providerName,
                       style: TextStyle(
-                        fontFamily: AppTypography.bodyFontFamily,
+                        fontFamily: context.appFontScheme.bodyFontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.normal,
                         height: 1.5,
@@ -429,7 +429,7 @@ class _GigHistoryCard extends StatelessWidget {
                     child: Text(
                       isUrgent ? 'Urgent' : 'Regular',
                       style: TextStyle(
-                        fontFamily: AppTypography.bodyFontFamily,
+                        fontFamily: context.appFontScheme.bodyFontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.normal,
                         height: 1.5,
@@ -441,7 +441,7 @@ class _GigHistoryCard extends StatelessWidget {
                   Text(
                     entry.date,
                     style: TextStyle(
-                      fontFamily: AppTypography.bodyFontFamily,
+                      fontFamily: context.appFontScheme.bodyFontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                       height: 1.5,
@@ -471,7 +471,7 @@ class _GigHistoryCard extends StatelessWidget {
                   Text(
                     entry.rating.toStringAsFixed(1),
                     style: TextStyle(
-                      fontFamily: AppTypography.bodyFontFamily,
+                      fontFamily: context.appFontScheme.bodyFontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
                       height: 1.5,
@@ -488,7 +488,7 @@ class _GigHistoryCard extends StatelessWidget {
                     Text(
                       'View Details',
                       style: TextStyle(
-                        fontFamily: AppTypography.bodyFontFamily,
+                        fontFamily: context.appFontScheme.bodyFontFamily,
                         fontSize: 16,
                         fontWeight: FontWeight.normal,
                         height: 1.5,

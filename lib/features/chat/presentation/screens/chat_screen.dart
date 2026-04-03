@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../app.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -28,6 +29,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
 import '../../../video_editor/data/native_export_config.dart';
@@ -42,13 +44,13 @@ import '../../domain/entities/chat_message.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_input_widgets.dart';
+import '../widgets/chat_safety_bottom_sheets.dart';
 import 'media_preview_screen.dart';
 import '../widgets/gig_ribbon.dart';
 import '../widgets/dialogs/gig_offer_dialog.dart';
 import '../widgets/dialogs/workflow_details_dialog.dart';
 
 import '../widgets/dialogs/rating_dialog.dart';
-import '../widgets/dialogs/report_block_dialogs.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
@@ -247,6 +249,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _isTyping = false;
   final bool _isGigSeeker = false;
   bool _isPickerOpen = false;
+  UserBlockStatus? _blockStatus;
+  String _blockStatusPeerId = '';
+  bool _isRefreshingBlockStatus = false;
 
   /// Index for gig ribbon carousel when multiple items.
   int _ribbonIndex = 0;
@@ -292,6 +297,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   String? get _effectiveConversationId => ref
       .read(chatSessionNotifierProvider(_sessionKey))
       .effectiveConversationId;
+
+  bool get _blockedByMe => _blockStatus?.requesterBlockedTarget ?? false;
+  bool get _blockedByPeer => _blockStatus?.targetBlockedRequester ?? false;
+  bool get _isConversationBlocked => _blockStatus?.blocked ?? false;
 
   @override
   void initState() {
@@ -481,6 +490,288 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         normalized.contains('failed_precondition');
   }
 
+  bool _isAlreadyReportedError(String? message) {
+    final normalized = message?.toLowerCase().trim() ?? '';
+    return normalized.contains('already reported');
+  }
+
+  void _maybeRefreshBlockStatusForPeer() {
+    final peerId = _peerUserId.trim();
+    if (peerId.isEmpty || peerId == _blockStatusPeerId) return;
+    _blockStatusPeerId = peerId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _peerUserId.trim() != peerId) return;
+      setState(() {
+        _blockStatus = null;
+      });
+      unawaited(_refreshBlockStatus(showFailureMessage: false));
+    });
+  }
+
+  Future<void> _refreshBlockStatus({bool showFailureMessage = false}) async {
+    final peerId = _peerUserId.trim();
+    if (peerId.isEmpty || _viewerUserId.isEmpty || _isRefreshingBlockStatus) {
+      return;
+    }
+
+    setState(() {
+      _isRefreshingBlockStatus = true;
+    });
+
+    final result = await ref
+        .read(profileRepositoryProvider)
+        .getBlockStatus(peerId);
+
+    if (!mounted || _peerUserId.trim() != peerId) return;
+
+    setState(() {
+      _isRefreshingBlockStatus = false;
+      if (result.isSuccess) {
+        _blockStatus = result.data;
+        if (_isConversationBlocked) {
+          _showAttributes = false;
+        }
+      }
+    });
+
+    if (!result.isSuccess && showFailureMessage && mounted) {
+      AppSnackbar.show(
+        context,
+        message: result.error ?? context.l10n.chatSafetyStatusError,
+      );
+    }
+  }
+
+  Future<void> _applyBlockedByMeState() async {
+    if (!mounted) return;
+    setState(() {
+      _showAttributes = false;
+      _blockStatus = UserBlockStatus(
+        blocked: true,
+        requesterBlockedTarget: true,
+        targetBlockedRequester: _blockedByPeer,
+      );
+    });
+    ref.read(inboxStateNotifierProvider.notifier).refresh();
+    await _refreshBlockStatus();
+  }
+
+  Future<void> _applyUnblockedState() async {
+    if (!mounted) return;
+    setState(() {
+      _blockStatus = UserBlockStatus(
+        blocked: _blockedByPeer,
+        requesterBlockedTarget: false,
+        targetBlockedRequester: _blockedByPeer,
+      );
+    });
+    ref.read(inboxStateNotifierProvider.notifier).refresh();
+    await _refreshBlockStatus();
+  }
+
+  String _blockWorkflowRestrictionMessage(AppLocalizations l10n) {
+    return l10n.chatBlockRestrictedByWorkflow;
+  }
+
+  Future<void> _showChatSafetyActions() async {
+    final selection = await ChatSafetyActionSheet.show(
+      context,
+      allowReport: true,
+      allowBlock: !_blockedByMe,
+    );
+    if (!mounted || selection == null) return;
+
+    switch (selection) {
+      case ChatSafetyMenuAction.report:
+        await _showChatReportSheet();
+        return;
+      case ChatSafetyMenuAction.block:
+        await _showChatBlockSheet();
+        return;
+    }
+  }
+
+  Future<void> _showChatBlockSheet() async {
+    final peerId = _peerUserId.trim();
+    if (peerId.isEmpty) {
+      AppSnackbar.show(context, message: context.l10n.chatSafetyActionError);
+      return;
+    }
+
+    final decision = await ChatBlockBottomSheet.show(
+      context,
+      username: _peerDisplayName,
+    );
+    if (!mounted || decision == null) return;
+
+    if (decision.alsoReport) {
+      await _showChatReportSheet(initialAlsoBlock: true);
+      return;
+    }
+
+    final result = await ref.read(profileRepositoryProvider).blockUser(peerId);
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      await _applyBlockedByMeState();
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        message: context.l10n.chatBlockSuccess(_peerDisplayName),
+      );
+      return;
+    }
+
+    AppSnackbar.show(
+      context,
+      message: _isBlockRestrictedByWorkflowError(result.error)
+          ? _blockWorkflowRestrictionMessage(context.l10n)
+          : (result.error ?? context.l10n.errorGeneric),
+    );
+  }
+
+  Future<void> _showChatReportSheet({bool initialAlsoBlock = false}) {
+    final l10n = context.l10n;
+    final rootNavigator = Navigator.of(context, rootNavigator: true);
+    return ChatReportBottomSheet.show(
+      context,
+      username: _peerDisplayName,
+      initialAlsoBlock: initialAlsoBlock,
+      onSubmit: (reason, details, alsoBlock) async {
+        final repo = ref.read(profileRepositoryProvider);
+        final peerId = _peerUserId.trim();
+        if (peerId.isEmpty) {
+          return ChatReportSubmitOutcome.failure(l10n.chatSafetyActionError);
+        }
+
+        final reportResult = await repo.reportUser(
+          peerId,
+          reason: reason,
+          details: details,
+        );
+        final reportSucceeded =
+            reportResult.isSuccess ||
+            _isAlreadyReportedError(reportResult.error);
+
+        ProfileResult<dynamic>? blockResult;
+        if (alsoBlock) {
+          blockResult = await repo.blockUser(peerId);
+        }
+
+        final blockSucceeded = blockResult?.isSuccess ?? false;
+        final blockError = blockResult?.error;
+        final reportError = reportResult.error;
+
+        if (blockSucceeded) {
+          await _applyBlockedByMeState();
+          if (!mounted) {
+            return const ChatReportSubmitOutcome.failure(null);
+          }
+        }
+
+        if (reportSucceeded) {
+          return ChatReportSubmitOutcome.success(
+            postCloseMessage: blockResult != null && !blockSucceeded
+                ? (_isBlockRestrictedByWorkflowError(blockError)
+                      ? _blockWorkflowRestrictionMessage(l10n)
+                      : (blockError ?? l10n.errorGeneric))
+                : null,
+          );
+        }
+
+        if (blockSucceeded) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            AppSnackbar.show(
+              context,
+              message: reportError ?? l10n.errorGeneric,
+            );
+          });
+          rootNavigator.pop();
+          return const ChatReportSubmitOutcome.failure(null);
+        }
+
+        return ChatReportSubmitOutcome.failure(
+          reportError ?? l10n.errorGeneric,
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmDeleteChat() async {
+    final confirmed = await ChatConfirmationBottomSheet.show(
+      context,
+      title: context.l10n.chatDeleteChatTitle,
+      message: context.l10n.chatDeleteChatMessage,
+      confirmLabel: context.l10n.chatDeleteChat,
+      confirmColor: AppColors.error,
+    );
+    if (!mounted || confirmed != true) return;
+
+    final conversationId =
+        _effectiveConversationId ?? widget.args.conversationId;
+    if (conversationId == null || conversationId.isEmpty) {
+      ref.read(currentOpenChatNotifierProvider.notifier).clear();
+      context.pop();
+      return;
+    }
+
+    final result = await ref
+        .read(chatRepositoryProvider)
+        .deleteConversation(conversationId);
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      ref.read(inboxStateNotifierProvider.notifier).refresh();
+      ref.read(currentOpenChatNotifierProvider.notifier).clear();
+      AppSnackbar.show(context, message: context.l10n.chatDeleteChatSuccess);
+      context.pop();
+      return;
+    }
+
+    AppSnackbar.show(
+      context,
+      message: result.error ?? context.l10n.errorGeneric,
+    );
+  }
+
+  Future<void> _confirmUnblock() async {
+    final peerId = _peerUserId.trim();
+    if (peerId.isEmpty) {
+      AppSnackbar.show(context, message: context.l10n.chatSafetyActionError);
+      return;
+    }
+
+    final confirmed = await ChatConfirmationBottomSheet.show(
+      context,
+      title: context.l10n.chatUnblockTitle(_peerDisplayName),
+      message: context.l10n.chatUnblockMessage,
+      confirmLabel: context.l10n.unblock,
+      confirmColor: AppColors.success,
+    );
+    if (!mounted || confirmed != true) return;
+
+    final result = await ref
+        .read(profileRepositoryProvider)
+        .unblockUser(peerId);
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      await _applyUnblockedState();
+      if (!mounted) return;
+      AppSnackbar.show(
+        context,
+        message: context.l10n.chatUnblockSuccess(_peerDisplayName),
+      );
+      return;
+    }
+
+    AppSnackbar.show(
+      context,
+      message: result.error ?? context.l10n.errorGeneric,
+    );
+  }
+
   void _sendMessage(
     String text, {
     MessageType type = MessageType.text,
@@ -490,6 +781,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     String? contentShareId,
     String? profileShareUserId,
   }) {
+    if (_isConversationBlocked) {
+      AppSnackbar.show(
+        context,
+        message: _blockedByPeer
+            ? context.l10n.chatBlockedByPeerMessage
+            : context.l10n.chatBlockedByYouMessage,
+      );
+      return;
+    }
+
     final isContentShare = type == MessageType.contentShare;
     final isProfileShare = type == MessageType.profileShare;
     if (!isContentShare &&
@@ -564,12 +865,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             }
             if (!result.isSuccess) {
               _chatSn.reloadMessages();
+              if (_isBlockedConversationError(result.error)) {
+                unawaited(_refreshBlockStatus());
+              }
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
                     _isBlockedConversationError(result.error)
-                        ? 'You can no longer send messages in this conversation.'
-                        : (result.error ?? 'Failed to send'),
+                        ? context.l10n.chatBlockedSendMessageError
+                        : (result.error ?? context.l10n.errorGeneric),
                   ),
                 ),
               );
@@ -1240,7 +1544,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
+            content: Text(
               'Could not start upload. Please keep the app open and retry.',
             ),
             action: SnackBarAction(
@@ -1724,7 +2028,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Choose document',
                 style: TextStyle(
                   fontSize: 18,
@@ -1788,7 +2092,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF1A1A1A),
@@ -2199,11 +2503,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Not now'),
+            child: Text('Not now'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Continue'),
+            child: Text('Continue'),
           ),
         ],
       ),
@@ -2509,44 +2813,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _showReportDialog() {
-    ReportDialog.show(
-      context,
-      onReport: () {
-        AppSnackbar.show(context, message: 'User reported successfully');
-      },
-    );
-  }
-
-  void _showBlockDialog() {
-    final blockContext = context;
-    BlockDialog.show(
-      blockContext,
-      onBlock: () {
-        final otherId = widget.args.otherUserId?.trim();
-        if (otherId == null || otherId.isEmpty) {
-          AppSnackbar.show(blockContext, message: 'Unable to block user');
-          return;
-        }
-        ref.read(profileRepositoryProvider).blockUser(otherId).then((result) {
-          if (!blockContext.mounted) return;
-          if (result.isSuccess) {
-            ref.read(inboxStateNotifierProvider.notifier).refresh();
-            blockContext.pop(); // Go back from chat
-          }
-          AppSnackbar.show(
-            blockContext,
-            message: result.isSuccess
-                ? 'User blocked'
-                : (_isBlockRestrictedByWorkflowError(result.error)
-                      ? 'You can’t block this user while there is an active hired gig between you.'
-                      : (result.error ?? 'Failed to block user')),
-          );
-        });
-      },
-    );
-  }
-
   Future<void> _loadOlderMessages() async {
     final session = ref.read(chatSessionNotifierProvider(_sessionKey));
     final cid = session.effectiveConversationId;
@@ -2640,6 +2906,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _peerAvatarUrl =
         peerAsync.whenOrNull(data: (p) => p.avatarUrl) ??
         widget.args.hintAvatarUrl;
+    _maybeRefreshBlockStatusForPeer();
 
     // Reactive presence state — rebuilds as presence events arrive.
     final presence = _peerUserId.isNotEmpty
@@ -2776,7 +3043,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           _peerDisplayName.isNotEmpty
                               ? _peerDisplayName[0].toUpperCase()
                               : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
@@ -2790,8 +3057,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   children: [
                     Text(
                       _peerDisplayName,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.headingFontFamily,
+                      style: TextStyle(
+                        fontFamily: context.appFontScheme.headingFontFamily,
                         color: AppColors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -2807,45 +3074,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ),
         actions: [
-          PopupMenuButton<String>(
+          IconButton(
+            onPressed: _showChatSafetyActions,
             icon: const Icon(
               Icons.more_vert,
               color: Color(0xFF292D32),
               size: 24,
             ),
-            onSelected: (value) {
-              if (value == 'report') {
-                _showReportDialog();
-              } else if (value == 'block') {
-                _showBlockDialog();
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'report',
-                child: Row(
-                  children: [
-                    Icon(
-                      Iconsax.flag_copy,
-                      color: AppColors.textPrimary,
-                      size: 20,
-                    ),
-                    SizedBox(width: 8),
-                    Text('Report'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'block',
-                child: Row(
-                  children: [
-                    Icon(Icons.block, color: AppColors.error, size: 20),
-                    SizedBox(width: 8),
-                    Text('Block', style: TextStyle(color: AppColors.error)),
-                  ],
-                ),
-              ),
-            ],
           ),
         ],
       ),
@@ -2867,7 +3102,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         Expanded(
                           child: Text(
                             session.resolveConversationError!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.error,
                               fontSize: 13,
                             ),
@@ -2883,7 +3118,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 )
                                 .resolveConversationAndLoadMessages();
                           },
-                          child: const Text('Retry'),
+                          child: Text('Retry'),
                         ),
                       ],
                     ),
@@ -3098,7 +3333,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                                   ? _peerDisplayName[0]
                                                                         .toUpperCase()
                                                                   : '?',
-                                                              style: const TextStyle(
+                                                              style: TextStyle(
                                                                 fontSize: 10,
                                                                 fontWeight:
                                                                     FontWeight
@@ -3126,7 +3361,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                   ),
                                                   child: Text(
                                                     _messageMetaLabel(msg),
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 10,
                                                       color: AppColors
                                                           .textTertiary,
@@ -3249,7 +3484,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             ),
                           );
                         },
-                        child: _showAttributes
+                        child: _showAttributes && !_isConversationBlocked
                             ? AttachmentMenu(
                                 onGalleryTap: _handleGallery,
                                 onCameraTap: _handleCamera,
@@ -3300,7 +3535,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                         _pendingNewMessagesCount == 1
                                             ? '1 new message'
                                             : '$_pendingNewMessagesCount new messages',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: Colors.white,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
@@ -3369,21 +3604,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           //   ),
                           //   const SizedBox(height: AppSpacing.md),
                           // ],
-                          ChatInputField(
-                            controller: _textController,
-                            onSendMessage: (text) => _sendMessage(text),
-                            onToggleAttachments: () => setState(
-                              () => _showAttributes = !_showAttributes,
+                          if (_blockedByPeer)
+                            ChatBlockedNotice(
+                              title: context.l10n.chatBlockedByPeerTitle,
+                              message: context.l10n.chatBlockedByPeerMessage,
+                            )
+                          else if (_blockedByMe)
+                            ChatBlockedActionBar(
+                              deleteLabel: context.l10n.chatDeleteChat,
+                              unblockLabel: context.l10n.unblock,
+                              onDeleteChat: _confirmDeleteChat,
+                              onUnblock: _confirmUnblock,
+                            )
+                          else
+                            ChatInputField(
+                              controller: _textController,
+                              onSendMessage: (text) => _sendMessage(text),
+                              onToggleAttachments: () => setState(
+                                () => _showAttributes = !_showAttributes,
+                              ),
+                              onCameraTap: _handleCamera,
+                              isTyping: _isTyping,
+                              showAttachments: _showAttributes,
+                              onTap: () {
+                                if (_showAttributes) {
+                                  setState(() => _showAttributes = false);
+                                }
+                              },
                             ),
-                            onCameraTap: _handleCamera,
-                            isTyping: _isTyping,
-                            showAttachments: _showAttributes,
-                            onTap: () {
-                              if (_showAttributes) {
-                                setState(() => _showAttributes = false);
-                              }
-                            },
-                          ),
                         ],
                       ),
                     ),
@@ -3404,7 +3652,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     child: Center(
                       child: Text(
                         'Sending $_sendingMediaCurrent of $_sendingMediaTotal',
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: Colors.white),
                       ),
                     ),
                   ),
@@ -3429,7 +3677,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         return Text(
           l10n.chatPeerOnline,
           style: TextStyle(
-            fontFamily: AppTypography.bodyFontFamily,
+            fontFamily: context.appFontScheme.bodyFontFamily,
             color: AppColors.success,
             fontSize: 12,
             fontWeight: FontWeight.w300,
@@ -3438,25 +3686,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         );
       case PresenceLastSeen(:final at):
-        final now = DateTime.now();
-        final diff = now.difference(at);
-        final String timeStr;
-        if (diff.inMinutes < 1) {
-          timeStr = 'just now';
-        } else if (diff.inHours < 1) {
-          final m = diff.inMinutes;
-          timeStr = '$m min ago';
-        } else if (diff.inHours < 24) {
-          final h = diff.inHours;
-          timeStr = '$h hr ago';
-        } else {
-          final d = diff.inDays;
-          timeStr = '$d day${d == 1 ? '' : 's'} ago';
-        }
         return Text(
-          l10n.chatPeerLastSeen(timeStr),
+          l10n.chatPeerLastSeen(
+            formatCompactRelativeOrDateForContext(context, at),
+          ),
           style: TextStyle(
-            fontFamily: AppTypography.bodyFontFamily,
+            fontFamily: context.appFontScheme.bodyFontFamily,
             color: AppColors.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w300,

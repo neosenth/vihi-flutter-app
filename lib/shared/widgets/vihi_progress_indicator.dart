@@ -74,8 +74,8 @@ class VihiLoadingOverlay extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       message!,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.bodyFontFamily,
+                      style: TextStyle(
+                        fontFamily: context.appFontScheme.bodyFontFamily,
                         color: AppColors.textOnPrimary,
                         fontSize: 14,
                       ),

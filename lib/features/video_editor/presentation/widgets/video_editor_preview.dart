@@ -145,10 +145,7 @@ class _VideoEditorPreviewState extends State<VideoEditorPreview> {
       brightness: widget.composition.brightness,
       contrast: widget.composition.contrast,
     );
-    return ColorFiltered(
-      colorFilter: ColorFilter.matrix(matrix),
-      child: video,
-    );
+    return ColorFiltered(colorFilter: ColorFilter.matrix(matrix), child: video);
   }
 
   Widget _buildVideoPart(double canvasW, double canvasH) {

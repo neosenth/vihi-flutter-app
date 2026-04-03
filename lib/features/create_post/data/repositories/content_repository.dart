@@ -40,7 +40,10 @@ class ContentRepository {
         hashtags: hashtags ?? const [],
         mentions: mentions ?? const [],
       );
-      if (latitude != null || longitude != null || locationName != null || placeId != null) {
+      if (latitude != null ||
+          longitude != null ||
+          locationName != null ||
+          placeId != null) {
         request.location = contentv1.ContentLocation(
           latitude: latitude ?? 0,
           longitude: longitude ?? 0,

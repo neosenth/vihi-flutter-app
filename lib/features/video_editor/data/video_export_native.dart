@@ -863,10 +863,7 @@ class VideoExportNative {
     try {
       final result = await _methodChannel.invokeMethod<Map<dynamic, dynamic>>(
         'batchExtractThumbnails',
-        <String, dynamic>{
-          _kVideoPath: videoPath,
-          'requests': requests,
-        },
+        <String, dynamic>{_kVideoPath: videoPath, 'requests': requests},
       );
       if (result == null) return [];
       final map = Map<String, dynamic>.from(result);

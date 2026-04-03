@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/constants/app_colors.dart';
+import 'package:vihi/core/constants/app_typography.dart';
 import 'package:vihi/core/theme/app_theme.dart';
 
 void main() {
   group('AppTheme ripple styling', () {
     test('buttons and icon buttons share ripple overlay styling', () {
-      final theme = AppTheme.lightTheme;
+      final theme = AppTheme.lightTheme(const Locale('en'));
       final pressedOverlay = AppColors.primary.withValues(alpha: 0.14);
       final hoverOverlay = AppColors.primary.withValues(alpha: 0.08);
       final focusOverlay = AppColors.primary.withValues(alpha: 0.10);
@@ -67,6 +68,23 @@ void main() {
         }, baseColor: Colors.white),
         Colors.white.withValues(alpha: 0.14),
       );
+    });
+
+    test('resolves English and localized font schemes', () {
+      final englishTheme = AppTheme.lightTheme(
+        const Locale.fromSubtags(languageCode: 'en', countryCode: 'US'),
+      );
+      final hindiTheme = AppTheme.lightTheme(const Locale('hi'));
+
+      final englishFonts = englishTheme.extension<AppFontScheme>();
+      final hindiFonts = hindiTheme.extension<AppFontScheme>();
+
+      expect(englishFonts, isNotNull);
+      expect(hindiFonts, isNotNull);
+      expect(englishFonts!.headingFontFamily, AppFontFamilies.poppins);
+      expect(englishFonts.bodyFontFamily, AppFontFamilies.nunitoSans);
+      expect(hindiFonts!.headingFontFamily, AppFontFamilies.notoSansDevanagari);
+      expect(hindiFonts.bodyFontFamily, AppFontFamilies.notoSansDevanagari);
     });
   });
 }

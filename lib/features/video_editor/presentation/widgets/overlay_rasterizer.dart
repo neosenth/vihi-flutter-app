@@ -213,7 +213,9 @@ class _OverlayExportContent extends StatelessWidget {
         fit: BoxFit.contain,
         alignment: Alignment.center,
         child: Container(
-          color: layer.backgroundColor != 0 ? Color(layer.backgroundColor) : null,
+          color: layer.backgroundColor != 0
+              ? Color(layer.backgroundColor)
+              : null,
           padding: layer.backgroundColor != 0
               ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
               : null,

@@ -217,7 +217,7 @@
   "reportThanksMessage": "Thanks for letting us know. Our team will review this shortly. Your report is confidential.",
   "reportThanksButton": "Home",
   "reportAndBlock": "Report and Block",
-  "blockUsername": "Report & Block {username}",
+  "blockUsername": "Block {username}",
   "@blockUsername": {
     "placeholders": {
       "username": {
@@ -227,6 +227,41 @@
   },
   "blockUser": "Block User",
   "blockUserMessage": "Are you sure you want to block this user? You will no longer receive messages from them.",
+  "chatSafetyActionError": "Unable to complete this action right now.",
+  "chatSafetyStatusError": "We couldn't verify the block status for this conversation.",
+  "chatDeleteChat": "Delete chat",
+  "chatDeleteChatTitle": "Delete this chat?",
+  "chatDeleteChatMessage": "This conversation will be removed from your inbox.",
+  "chatDeleteChatSuccess": "Chat deleted",
+  "chatUnblockTitle": "Unblock {username}?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "They will be able to message you again.",
+  "chatBlockedByPeerTitle": "You can't message this account",
+  "chatBlockedByPeerMessage": "This account has restricted this conversation.",
+  "chatBlockedByYouMessage": "You blocked this account. Unblock them to send messages again.",
+  "chatBlockedSendMessageError": "You can no longer send messages in this conversation.",
+  "chatBlockSuccess": "{username} blocked",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} unblocked",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
   "block": "Block",
   "shareProfile": "Share profile",
   "profileTabVideos": "Videos",
@@ -655,7 +690,7 @@
     }
   },
   "alertQuoteBestMatch": "Best match",
-  "alertQuoteSubtitle": "{actor} has made a quote.",
+  "alertQuoteSubtitle": "{actor} sent a quote.",
   "@alertQuoteSubtitle": {
     "placeholders": {
       "actor": {
@@ -663,6 +698,33 @@
       }
     }
   },
+  "alertQuoteSubtitleFallback": "Someone sent a quote.",
+  "alertQuoteOutcomeAccepted": "Your quote was accepted.",
+  "alertQuoteOutcomeRejected": "Your quote was not selected.",
+  "alertQuoteQuotaRefunded": "Your quote quota has been refunded.",
+  "alertSectionToday": "Today",
+  "alertSectionYesterday": "Yesterday",
+  "alertSectionLast7Days": "Last 7 Days",
+  "alertSectionOlder": "Older",
+  "alertActorAnd": "and",
+  "alertActorOthers": "{count} others",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "liked your video",
+  "alertTailStartedFollowingYou": "started following you",
+  "alertTailCommented": "commented:",
+  "alertTailCommentedOnYourVideo": "commented on your video",
+  "alertTailMentionedYou": "mentioned you:",
+  "alertTailMentionedYouInComments": "mentioned you in comments",
+  "alertTailRepliedToYourComment": "replied to your comment.",
+  "alertTailRepliedToYourCommentGrouped": "replied to your comment",
+  "alertTailSentAQuote": "sent a quote.",
+  "alertTailSharedYourVideo": "shared your video",
   "alertQuoteAccepted": "Accepted",
   "alertQuoteDenied": "Denied",
   "alertQuoteCompleted": "Completed",
@@ -725,5 +787,37 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertGenericLikedYourVideo": "Your video was liked",
+  "alertGenericStartedFollowingYou": "You have a new follower",
+  "alertGenericCommented": "New comment:",
+  "alertGenericCommentedOnYourVideo": "New comment on your video",
+  "alertGenericMentionedYou": "You were mentioned:",
+  "alertGenericMentionedYouInComments": "You were mentioned in comments",
+  "alertGenericRepliedToYourComment": "You have a new reply to your comment.",
+  "alertGenericRepliedToYourCommentGrouped": "You have a new reply to your comment",
+  "alertGenericSentAQuote": "Someone sent a quote.",
+  "alertGenericSharedYourVideo": "Your video was shared",
+  "chatBlockTitle": "Block {username}?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "They won't be able to message you, call you, or find your profile in chat.",
+  "chatAlsoReportLabel": "Also report",
+  "chatAlsoReportMessage": "Send a report so our team can review this account.",
+  "chatAlsoBlockLabel": "Also block {username}",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "They won't be able to contact you again on ViHi.",
+  "chatReportAndBlock": "Report and block",
+  "chatBlockRestrictedByWorkflow": "You can’t block this user while there is an active hired gig between you."
 }

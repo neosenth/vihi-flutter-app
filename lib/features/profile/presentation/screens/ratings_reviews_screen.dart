@@ -100,7 +100,8 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
         // If backend adds a separate totalReviews, wire it here.
         _totalReviews = summary.totalRatings;
         _loading = false;
-        _error = null; // Keep demo summary if backend fails, but overwrite on success.
+        _error =
+            null; // Keep demo summary if backend fails, but overwrite on success.
       });
     } else {
       setState(() {
@@ -148,9 +149,9 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.ratingsAndReviews,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
-            fontFamily: 'Poppins',
+            fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
           ),
@@ -190,9 +191,11 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                         children: [
                           Text(
                             _averageRating.toStringAsFixed(1),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 40,
-                              fontFamily: 'Poppins',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.fontFamily,
                               fontWeight: FontWeight.normal,
                               color: Colors.black,
                               height: 1.5,
@@ -215,9 +218,11 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                           const SizedBox(height: 10),
                           Text(
                             'Based on $_totalReviews reviews',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
-                              fontFamily: 'Nunito Sans',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
                               color: Colors.black,
                               height: 1.5,
                             ),
@@ -230,9 +235,11 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                       const SizedBox(height: 8),
                       Text(
                         _error!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontFamily: 'Nunito Sans',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.fontFamily,
                         ),
                       ),
                     ],
@@ -242,11 +249,13 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                     // Header row: All reviews / Sort by
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           'All reviews',
                           style: TextStyle(
                             fontSize: 18,
-                            fontFamily: 'Poppins',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.fontFamily,
                             color: Color(0xFF212529),
                             height: 1.5,
                           ),
@@ -274,9 +283,11 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                             children: [
                               Text(
                                 'Sort by: ${_sortOrder == _SortOrder.newest ? "Newest" : "Oldest"}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
-                                  fontFamily: 'Nunito Sans',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontFamily,
                                   color: Color(0xFFF16D34),
                                   height: 1.5,
                                 ),
@@ -320,8 +331,10 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                           },
                           child: Text(
                             'See all reviews (${_sortedReviews.length})',
-                            style: const TextStyle(
-                              fontFamily: 'Nunito Sans',
+                            style: TextStyle(
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppColors.primary,
@@ -392,9 +405,11 @@ class _ReviewCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     review.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      fontFamily: 'Poppins',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.fontFamily,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF212529),
                     ),
@@ -409,9 +424,11 @@ class _ReviewCard extends StatelessWidget {
                   children: [
                     Text(
                       review.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
-                        fontFamily: 'Poppins',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.fontFamily,
                         color: Color(0xFF212529),
                         height: 1.5,
                       ),
@@ -419,9 +436,11 @@ class _ReviewCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       review.date,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         color: Color(0xFF6C757D),
                         height: 1.5,
                       ),
@@ -448,9 +467,9 @@ class _ReviewCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             review.text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              fontFamily: 'Nunito Sans',
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               color: Color(0xFF343A40),
               height: 1.5,
             ),

@@ -99,23 +99,25 @@ class _VihiSearchBarState extends State<VihiSearchBar> {
         filled: true,
         fillColor: const Color(0xFFF8F9FA),
         floatingLabelBehavior: FloatingLabelBehavior.never,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 12,
+        ),
         prefixIconColor: WidgetStateColor.resolveWith((states) {
           if (states.contains(WidgetState.focused)) {
             return colorScheme.primary.withValues(alpha: 0.8);
           }
           return colorScheme.onSurface.withValues(alpha: 0.5);
         }),
-        prefixIcon: widget.prefixIcon ??
+        prefixIcon:
+            widget.prefixIcon ??
             const Padding(
               padding: EdgeInsets.only(left: 16, right: 8),
-              child: Icon(
-                Iconsax.search_normal_1_copy,
-                size: 20,
-              ),
+              child: Icon(Iconsax.search_normal_1_copy, size: 20),
             ),
         prefixIconConstraints: const BoxConstraints(minWidth: 44),
-        suffixIcon: widget.suffixIcon ??
+        suffixIcon:
+            widget.suffixIcon ??
             (_showClear
                 ? IconButton(
                     icon: const Icon(Icons.close, size: 20),

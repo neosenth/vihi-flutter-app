@@ -41,43 +41,43 @@ class NativeExportConfig {
 
   /// 1080x1920, 8 Mbps, 30 fps — full quality for final post upload.
   const NativeExportConfig.ultra()
-      : outputWidth = 1080,
-        outputHeight = 1920,
-        bitrate = 8000000,
-        frameRate = 30,
-        speedMultiplier = 1.0,
-        segmentStallTimeoutMs = 6000,
-        removeAudio = false;
+    : outputWidth = 1080,
+      outputHeight = 1920,
+      bitrate = 8000000,
+      frameRate = 30,
+      speedMultiplier = 1.0,
+      segmentStallTimeoutMs = 6000,
+      removeAudio = false;
 
   /// 720x1280, 5 Mbps, 30 fps — good balance of quality and speed.
   const NativeExportConfig.balanced()
-      : outputWidth = 720,
-        outputHeight = 1280,
-        bitrate = 5000000,
-        frameRate = 30,
-        speedMultiplier = 1.0,
-        segmentStallTimeoutMs = 9000,
-        removeAudio = false;
+    : outputWidth = 720,
+      outputHeight = 1280,
+      bitrate = 5000000,
+      frameRate = 30,
+      speedMultiplier = 1.0,
+      segmentStallTimeoutMs = 9000,
+      removeAudio = false;
 
   /// 540x960, 2.5 Mbps, 24 fps — low-end device fallback.
   const NativeExportConfig.safe()
-      : outputWidth = 540,
-        outputHeight = 960,
-        bitrate = 2500000,
-        frameRate = 24,
-        speedMultiplier = 1.0,
-        segmentStallTimeoutMs = 12000,
-        removeAudio = false;
+    : outputWidth = 540,
+      outputHeight = 960,
+      bitrate = 2500000,
+      frameRate = 24,
+      speedMultiplier = 1.0,
+      segmentStallTimeoutMs = 12000,
+      removeAudio = false;
 
   /// 480x854, 1.5 Mbps, 24 fps, 2x speed — for AI analysis upload.
   const NativeExportConfig.aiPreview()
-      : outputWidth = 480,
-        outputHeight = 854,
-        bitrate = 1500000,
-        frameRate = 24,
-        speedMultiplier = 2.0,
-        segmentStallTimeoutMs = 12000,
-        removeAudio = false;
+    : outputWidth = 480,
+      outputHeight = 854,
+      bitrate = 1500000,
+      frameRate = 24,
+      speedMultiplier = 2.0,
+      segmentStallTimeoutMs = 12000,
+      removeAudio = false;
 
   /// True when resolution is 1080p or higher (ultra). Used to decide whether
   /// to apply resolution fallback at call time when export fails.

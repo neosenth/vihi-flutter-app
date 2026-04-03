@@ -48,8 +48,8 @@ class SettingsScreen extends ConsumerWidget {
         centerTitle: true,
         title: Text(
           l10n.settings, // "Settings"
-          style: const TextStyle(
-            fontFamily: 'Nunito Sans',
+          style: TextStyle(
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -207,8 +207,8 @@ class _SectionHeader extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
       child: Text(
         title,
-        style: const TextStyle(
-          fontFamily: 'Nunito Sans',
+        style: TextStyle(
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w500,
           color: Color(0xFF49454F),
@@ -297,8 +297,10 @@ class _SettingsRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFF1F2121),
@@ -308,8 +310,10 @@ class _SettingsRow extends StatelessWidget {
               if (trailingText != null) ...[
                 Text(
                   trailingText!,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textSecondary,
@@ -373,8 +377,10 @@ class _SettingsSwitchRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,
@@ -383,8 +389,10 @@ class _SettingsSwitchRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 12,
                     color: AppColors.textSecondary,
                   ),
@@ -446,8 +454,10 @@ class _LogoutCard extends StatelessWidget {
                 SizedBox(width: AppSpacing.md),
                 Text(
                   label,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFFDC3545),
@@ -526,9 +536,11 @@ class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
                     Text(
                       l10n.logoutConfirmTitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.black,
-                        fontFamily: 'Poppins',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.fontFamily,
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
                         height: 1.5,
@@ -538,9 +550,11 @@ class _LogoutConfirmationDialogState extends State<_LogoutConfirmationDialog> {
                     Text(
                       l10n.logoutConfirmMessage,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.black,
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 18,
                         fontWeight: FontWeight.w400,
                         height: 1.5,
@@ -615,7 +629,9 @@ class _DialogPillButton extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: textColor,
-                  fontFamily: 'Nunito Sans',
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                   height: 1.5,

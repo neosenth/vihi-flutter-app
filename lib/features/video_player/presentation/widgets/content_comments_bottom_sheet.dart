@@ -5,6 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
@@ -32,14 +33,14 @@ void showContentCommentsBottomSheet(
   Future<List<ContentComment>> Function(String videoId)? fetchComments,
   Future<List<ContentComment>> Function(String commentId)? fetchReplies,
   Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount,
-  Future<void> Function(
+  Future<ContentComment> Function(
     String videoId,
     String text, {
     String? parentId,
     int? currentCommentCount,
   })?
   postComment,
-  Future<void> Function(String commentId, String text)? updateComment,
+  Future<ContentComment> Function(String commentId, String text)? updateComment,
   Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment,
   Future<void> Function(
@@ -102,14 +103,15 @@ class ContentCommentsBottomSheet extends StatefulWidget {
   final Future<List<ContentComment>> Function(String videoId)? fetchComments;
   final Future<List<ContentComment>> Function(String commentId)? fetchReplies;
   final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
-  final Future<void> Function(
+  final Future<ContentComment> Function(
     String videoId,
     String text, {
     String? parentId,
     int? currentCommentCount,
   })?
   postComment;
-  final Future<void> Function(String commentId, String text)? updateComment;
+  final Future<ContentComment> Function(String commentId, String text)?
+  updateComment;
   final Future<void> Function(String commentId, String videoId, {int? amount})?
   deleteComment;
   final Future<void> Function(
@@ -125,7 +127,8 @@ class ContentCommentsBottomSheet extends StatefulWidget {
       _ContentCommentsBottomSheetState();
 }
 
-class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet> {
+class _ContentCommentsBottomSheetState
+    extends State<ContentCommentsBottomSheet> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
   List<ContentComment> _comments = [];
@@ -140,6 +143,103 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
   final Set<String> _loadingRepliesIds = {};
   final Set<String> _expandedCommentIds = {};
   int _authoritativeCommentCount = 0;
+
+  void _focusComposer({int? selectionOffset}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final offset = (selectionOffset ?? _controller.text.length).clamp(
+        0,
+        _controller.text.length,
+      );
+      _focusNode.requestFocus();
+      _controller.selection = TextSelection.collapsed(offset: offset);
+    });
+  }
+
+  int _commentIndex(String commentId) {
+    return _comments.indexWhere((c) => c.id == commentId);
+  }
+
+  ContentComment _localComment({
+    required String id,
+    required String text,
+    String? parentId,
+  }) {
+    return ContentComment(
+      id: id,
+      authorUsername: widget.currentUsername ?? 'You',
+      authorId: widget.currentUserId ?? '',
+      authorAvatarUrl: widget.currentUserAvatarUrl,
+      text: text,
+      createdAt: DateTime.now().toUtc(),
+      parentId: parentId,
+    );
+  }
+
+  ContentComment _mergeServerComment(
+    ContentComment optimistic,
+    ContentComment server,
+  ) {
+    return server.copyWith(
+      authorAvatarUrl: server.authorAvatarUrl ?? optimistic.authorAvatarUrl,
+      createdAt: server.createdAt ?? optimistic.createdAt,
+      likeCount: server.likeCount,
+      replyCount: server.replyCount,
+      isLiked: server.isLiked,
+    );
+  }
+
+  void _replaceCommentById(String commentId, ContentComment next) {
+    final index = _commentIndex(commentId);
+    if (index == -1) return;
+    _comments[index] = next;
+  }
+
+  void _updateParentReplyCount(String? parentId, int delta) {
+    if (parentId == null || delta == 0) return;
+    final index = _commentIndex(parentId);
+    if (index == -1) return;
+    final parent = _comments[index];
+    final nextReplyCount = parent.replyCount + delta;
+    _comments[index] = parent.copyWith(
+      replyCount: nextReplyCount < 0 ? 0 : nextReplyCount,
+    );
+  }
+
+  int _replyInsertIndex(String parentId) {
+    final parentIndex = _commentIndex(parentId);
+    if (parentIndex == -1) return _comments.length;
+
+    final descendantIds = <String>{};
+    _gatherDescendantIds(parentId, descendantIds);
+    var insertIndex = parentIndex + 1;
+    while (insertIndex < _comments.length &&
+        descendantIds.contains(_comments[insertIndex].id)) {
+      insertIndex++;
+    }
+    return insertIndex;
+  }
+
+  void _restoreComposerForFailure(
+    String text, {
+    String? parentId,
+    String? replyingToUsername,
+    ContentComment? editingComment,
+  }) {
+    _controller.text = text;
+    _editingComment = editingComment;
+    _parentId = parentId;
+    _replyingToUsername = replyingToUsername;
+    _focusComposer(selectionOffset: text.length);
+  }
+
+  void _ensureMutableComments() {
+    _comments = List<ContentComment>.from(_comments);
+  }
+
+  String _commentTimestamp(ContentComment comment) {
+    return formatCompactRelativeOrDateForContext(context, comment.createdAt);
+  }
 
   @override
   void initState() {
@@ -167,7 +267,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
         }
         if (mounted) {
           setState(() {
-            _comments = list;
+            _comments = List<ContentComment>.from(list);
             if (authoritativeCount != null) {
               _authoritativeCommentCount = authoritativeCount;
             }
@@ -217,6 +317,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
       final list = await widget.fetchReplies!(parent.id);
       if (mounted) {
         setState(() {
+          _ensureMutableComments();
           // Find the parent's current index
           final index = _comments.indexWhere((c) => c.id == parent.id);
           if (index != -1) {
@@ -285,6 +386,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
   void _toggleReplies(ContentComment parent) {
     if (_expandedCommentIds.contains(parent.id)) {
       setState(() {
+        _ensureMutableComments();
         _expandedCommentIds.remove(parent.id);
         final toRemove = <String>{};
         _gatherDescendantIds(parent.id, toRemove);
@@ -307,15 +409,13 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
 
   Future<void> _editComment(ContentComment c) async {
     if (widget.updateComment == null) return;
-    // Inline edit: populate the text field and show the banner
     setState(() {
       _editingComment = c;
       _parentId = null;
       _replyingToUsername = null;
     });
     _controller.text = c.text;
-    _controller.selection = TextSelection.collapsed(offset: c.text.length);
-    _focusNode.requestFocus();
+    _focusComposer(selectionOffset: c.text.length);
   }
 
   void _cancelEdit() {
@@ -332,11 +432,11 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
         backgroundColor: Colors.grey[900],
         title: Text(
           context.l10n.deleteCommentTitle,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: Colors.white),
         ),
         content: Text(
           context.l10n.deleteCommentConfirmation,
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: Colors.white70),
         ),
         actions: [
           TextButton(
@@ -347,7 +447,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
               context.l10n.deletePostLabel,
-              style: const TextStyle(color: Colors.red),
+              style: TextStyle(color: Colors.red),
             ),
           ),
         ],
@@ -365,20 +465,47 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
     final finalAmount = loadedAmount > expectedAmount
         ? loadedAmount
         : expectedAmount;
+    final removedComments = _comments
+        .where((x) => toRemove.contains(x.id))
+        .toList(growable: false);
+    final removedExpandedIds = _expandedCommentIds
+        .where((id) => toRemove.contains(id))
+        .toSet();
+    final removalIndex = _commentIndex(c.id);
 
-    setState(() => _deletingCommentId = c.id);
+    setState(() {
+      _deletingCommentId = c.id;
+      final next = _authoritativeCommentCount - finalAmount;
+      _authoritativeCommentCount = next > 0 ? next : 0;
+      _ensureMutableComments();
+      _comments.removeWhere((x) => toRemove.contains(x.id));
+      for (final id in toRemove) {
+        _expandedCommentIds.remove(id);
+      }
+      _updateParentReplyCount(c.parentId, -1);
+      if (_editingComment != null && toRemove.contains(_editingComment!.id)) {
+        _editingComment = null;
+        _controller.clear();
+      }
+      if (_parentId != null && toRemove.contains(_parentId!)) {
+        _parentId = null;
+        _replyingToUsername = null;
+      }
+    });
     try {
       await widget.deleteComment!(c.id, widget.videoId, amount: finalAmount);
+    } catch (_) {
       if (mounted) {
         setState(() {
-          final next = _authoritativeCommentCount - finalAmount;
-          _authoritativeCommentCount = next > 0 ? next : 0;
-          _comments.removeWhere((x) => toRemove.contains(x.id));
-          for (final id in toRemove) {
-            _expandedCommentIds.remove(id);
-          }
+          final restoreIndex = removalIndex < 0
+              ? _comments.length
+              : removalIndex;
+          _ensureMutableComments();
+          _comments.insertAll(restoreIndex, removedComments);
+          _expandedCommentIds.addAll(removedExpandedIds);
+          _authoritativeCommentCount += finalAmount;
+          _updateParentReplyCount(c.parentId, 1);
         });
-        await _loadComments(clearExpanded: false);
       }
     } finally {
       if (mounted) setState(() => _deletingCommentId = null);
@@ -418,10 +545,11 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
 
   void _startReply(ContentComment c) {
     setState(() {
+      _editingComment = null;
       _parentId = c.id;
       _replyingToUsername = c.authorUsername;
     });
-    _focusNode.requestFocus();
+    _focusComposer();
   }
 
   void _cancelReply() {
@@ -475,7 +603,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                             c.authorUsername.isNotEmpty
                                 ? c.authorUsername[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -490,21 +618,25 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                       children: [
                         Text(
                           '@${c.authorUsername}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           c.text,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 14,
                             height: 1.4,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                           ),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -625,6 +757,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
           if (mounted) {
             // Remove reported comment from local list
             setState(() {
+              _ensureMutableComments();
               _comments.removeWhere((x) => x.id == c.id);
             });
             ScaffoldMessenger.of(context).showSnackBar(
@@ -642,6 +775,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                 msg.contains('failed_precondition');
             if (alreadyReported) {
               setState(() {
+                _ensureMutableComments();
                 _comments.removeWhere((x) => x.id == c.id);
               });
               ScaffoldMessenger.of(context).showSnackBar(
@@ -694,15 +828,31 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
         return;
       }
       setState(() {
+        _replaceCommentById(editing.id, editing.copyWith(text: text));
+        _editingComment = null;
+        _controller.clear();
         _updatingCommentId = editing.id;
         _posting = true;
       });
       try {
-        await widget.updateComment!(editing.id, text);
+        final updated = await widget.updateComment!(editing.id, text);
+        if (mounted &&
+            (updated.authorId.isNotEmpty ||
+                updated.authorUsername.isNotEmpty ||
+                updated.createdAt != null)) {
+          setState(() {
+            _replaceCommentById(
+              editing.id,
+              _mergeServerComment(editing.copyWith(text: text), updated),
+            );
+          });
+        }
+      } catch (_) {
         if (mounted) {
-          setState(() => _editingComment = null);
-          _controller.clear();
-          await _loadComments(clearExpanded: false);
+          setState(() {
+            _replaceCommentById(editing.id, editing);
+            _restoreComposerForFailure(editing.text, editingComment: editing);
+          });
         }
       } finally {
         if (mounted) {
@@ -730,41 +880,97 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
     }
 
     if (widget.postComment != null) {
-      setState(() => _posting = true);
-      try {
-        final postedParentId = _parentId;
-        await widget.postComment!(
-          widget.videoId,
-          text,
-          parentId: postedParentId,
-          currentCommentCount: _authoritativeCommentCount,
-        );
+      final postedParentId = _parentId;
+      final replyingToUsername = _replyingToUsername;
+      final commentCountBeforePost = _authoritativeCommentCount;
+      final temporaryComment = _localComment(
+        id: 'temp-${DateTime.now().microsecondsSinceEpoch}',
+        text: text,
+        parentId: postedParentId,
+      );
+      final insertedAt = postedParentId == null
+          ? 0
+          : _replyInsertIndex(postedParentId);
+      final expandedForReply =
+          postedParentId != null &&
+          !_expandedCommentIds.contains(postedParentId);
+      setState(() {
+        _posting = true;
         _authoritativeCommentCount += 1;
+        _ensureMutableComments();
+        if (postedParentId == null) {
+          _comments.insert(0, temporaryComment);
+        } else {
+          _expandedCommentIds.add(postedParentId);
+          _comments.insert(insertedAt, temporaryComment);
+          _updateParentReplyCount(postedParentId, 1);
+        }
         _controller.clear();
         _parentId = null;
         _replyingToUsername = null;
-        if (postedParentId != null) {
-          _expandedCommentIds.add(postedParentId);
+      });
+      try {
+        final created = await widget.postComment!(
+          widget.videoId,
+          text,
+          parentId: postedParentId,
+          currentCommentCount: commentCountBeforePost,
+        );
+        if (mounted &&
+            created.id.isNotEmpty &&
+            (created.authorId.isNotEmpty ||
+                created.authorUsername.isNotEmpty ||
+                created.createdAt != null)) {
+          setState(() {
+            _replaceCommentById(
+              temporaryComment.id,
+              _mergeServerComment(temporaryComment, created),
+            );
+          });
         }
-        await _loadComments(clearExpanded: false);
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _ensureMutableComments();
+            _comments.removeWhere((c) => c.id == temporaryComment.id);
+            _authoritativeCommentCount = _authoritativeCommentCount > 0
+                ? _authoritativeCommentCount - 1
+                : 0;
+            if (postedParentId != null) {
+              _updateParentReplyCount(postedParentId, -1);
+              if (expandedForReply) {
+                _expandedCommentIds.remove(postedParentId);
+              }
+            }
+            _restoreComposerForFailure(
+              text,
+              parentId: postedParentId,
+              replyingToUsername: replyingToUsername,
+            );
+          });
+        }
       } finally {
         if (mounted) setState(() => _posting = false);
       }
     } else {
       HapticFeedback.lightImpact();
       setState(() {
-        _comments = [
-          ..._comments,
-          ContentComment(
-            id: 'stub-${DateTime.now().millisecondsSinceEpoch}',
-            authorUsername: 'You',
-            authorId: widget.currentUserId ?? '',
-            authorAvatarUrl: widget.currentUserAvatarUrl,
-            text: text,
-            createdAt: DateTime.now(),
-          ),
-        ];
+        final localComment = _localComment(
+          id: 'stub-${DateTime.now().microsecondsSinceEpoch}',
+          text: text,
+          parentId: _parentId,
+        );
+        _ensureMutableComments();
+        if (_parentId == null) {
+          _comments.insert(0, localComment);
+        } else {
+          _expandedCommentIds.add(_parentId!);
+          _comments.insert(_replyInsertIndex(_parentId!), localComment);
+          _updateParentReplyCount(_parentId, 1);
+        }
         _controller.clear();
+        _parentId = null;
+        _replyingToUsername = null;
       });
     }
   }
@@ -814,9 +1020,11 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
               ),
               Text(
                 context.l10n.commentsTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontFamily: 'Nunito Sans',
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   height: 1.5,
@@ -832,7 +1040,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                     ? Center(
                         child: Text(
                           _error!,
-                          style: const TextStyle(color: Colors.white70),
+                          style: TextStyle(color: Colors.white70),
                           textAlign: TextAlign.center,
                         ),
                       )
@@ -840,7 +1048,7 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                     ? Center(
                         child: Text(
                           context.l10n.noCommentsMessage,
-                          style: const TextStyle(color: Colors.white54),
+                          style: TextStyle(color: Colors.white54),
                         ),
                       )
                     : ListView.builder(
@@ -948,21 +1156,45 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                                               ),
                                         ),
                                         const SizedBox(height: 4),
-                                        GestureDetector(
-                                          onTap: () => _startReply(c),
-                                          child: Text(
-                                            context.l10n.replyAction,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.5),
-                                                  fontWeight: FontWeight.w500,
-                                                  height: 1.6,
-                                                  letterSpacing: 0.32,
-                                                ),
-                                          ),
+                                        Wrap(
+                                          spacing: 12,
+                                          runSpacing: 4,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          children: [
+                                            Text(
+                                              _commentTimestamp(c),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: Colors.white
+                                                        .withValues(alpha: 0.5),
+                                                    fontWeight: FontWeight.w500,
+                                                    height: 1.6,
+                                                    letterSpacing: 0.32,
+                                                  ),
+                                            ),
+                                            GestureDetector(
+                                              onTap: () => _startReply(c),
+                                              child: Text(
+                                                context.l10n.replyAction,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                            alpha: 0.5,
+                                                          ),
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      height: 1.6,
+                                                      letterSpacing: 0.32,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                         if (c.replyCount > 0) ...[
                                           const SizedBox(height: 4),
@@ -1154,9 +1386,11 @@ class _ContentCommentsBottomSheetState extends State<ContentCommentsBottomSheet>
                                   (widget.currentUsername?.isNotEmpty == true)
                                       ? widget.currentUsername![0].toUpperCase()
                                       : '?',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
-                                    fontFamily: 'Nunito Sans',
+                                    fontFamily: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium?.fontFamily,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -1287,7 +1521,7 @@ class _DialogOption extends StatelessWidget {
                 color: effectiveColor,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                fontFamily: 'Nunito Sans',
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               ),
             ),
           ],

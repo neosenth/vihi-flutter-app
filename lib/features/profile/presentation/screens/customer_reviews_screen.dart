@@ -58,12 +58,12 @@ class CustomerReviewsScreen extends StatelessWidget {
           },
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Customer reviews (10)',
           style: TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
-            fontFamily: 'Poppins',
+            fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
             fontWeight: FontWeight.w600,
             height: 1.5,
           ),
@@ -102,19 +102,23 @@ class CustomerReviewsScreen extends StatelessWidget {
                             children: [
                               Text(
                                 averageRating.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Color(0xFFF16D34),
-                                  fontFamily: 'Poppins',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.titleLarge?.fontFamily,
                                   fontSize: 28,
                                   height: 1.5,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Text(
+                              Text(
                                 'out of 5',
                                 style: TextStyle(
                                   color: Color(0xFF625B71),
-                                  fontFamily: 'Nunito Sans',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontFamily,
                                   fontSize: 18,
                                   height: 1.5,
                                 ),
@@ -137,9 +141,11 @@ class CustomerReviewsScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             'Based on $totalRatings ratings and $totalReviews reviews',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Color(0xFF625B71),
-                              fontFamily: 'Nunito Sans',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
                               fontSize: 12,
                               height: 1.5,
                             ),
@@ -277,9 +283,11 @@ class _CustomerReviewCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     review.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      fontFamily: 'Poppins',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.fontFamily,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF212529),
                     ),
@@ -301,9 +309,11 @@ class _CustomerReviewCard extends StatelessWidget {
                           children: [
                             Text(
                               review.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFF212529),
-                                fontFamily: 'Poppins',
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.titleLarge?.fontFamily,
                                 fontSize: 18,
                                 height: 1.5,
                               ),
@@ -311,9 +321,11 @@ class _CustomerReviewCard extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               review.date,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Color(0xFF6C757D),
-                                fontFamily: 'Nunito Sans',
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.fontFamily,
                                 fontSize: 10,
                                 height: 1.5,
                               ),
@@ -339,9 +351,11 @@ class _CustomerReviewCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       review.text,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Color(0xFF343A40),
-                        fontFamily: 'Nunito Sans',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 12,
                         height: 1.5,
                       ),

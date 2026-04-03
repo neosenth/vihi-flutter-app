@@ -130,8 +130,8 @@ class _AppNotificationsScreenState
         body: Center(
           child: Text(
             _loadError!,
-            style: const TextStyle(
-              fontFamily: 'Nunito Sans',
+            style: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
               color: AppColors.textSecondary,
             ),
@@ -156,8 +156,8 @@ class _AppNotificationsScreenState
         centerTitle: true,
         title: Text(
           l10n.notificationsTitle, // e.g. "Notifications"
-          style: const TextStyle(
-            fontFamily: 'Nunito Sans',
+          style: TextStyle(
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -179,8 +179,10 @@ class _AppNotificationsScreenState
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 child: Text(
                   l10n.notificationsPushOnlyInfo,
-                  style: const TextStyle(
-                    fontFamily: 'Nunito Sans',
+                  style: TextStyle(
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textSecondary,
@@ -363,8 +365,10 @@ class _AppNotificationsScreenState
                 children: [
                   Text(
                     l10n.notificationsPauseAllTitle, // "Pause all"
-                    style: const TextStyle(
-                      fontFamily: 'Nunito Sans',
+                    style: TextStyle(
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF212529),
@@ -373,8 +377,10 @@ class _AppNotificationsScreenState
                   SizedBox(height: 2),
                   Text(
                     l10n.notificationsPauseAllSubtitle,
-                    style: const TextStyle(
-                      fontFamily: 'Nunito Sans',
+                    style: TextStyle(
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.w400,
                       color: Color(0xFF757575),
@@ -436,8 +442,8 @@ class _SectionHeader extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 0),
       child: Text(
         title,
-        style: const TextStyle(
-          fontFamily: 'Nunito Sans',
+        style: TextStyle(
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           fontSize: 16,
           fontWeight: FontWeight.w500,
           color: Color(0xFF49454F),
@@ -499,7 +505,7 @@ class _NotificationRow extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontFamily: 'Nunito Sans',
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 color: disabled

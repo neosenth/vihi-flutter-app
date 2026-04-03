@@ -74,11 +74,13 @@ class _ClosedCaptionSheetContentState
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Turn on Captions',
                           style: TextStyle(
                             color: Colors.white,
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             height: 1.5,
@@ -88,7 +90,9 @@ class _ClosedCaptionSheetContentState
                           'Show captions while watching videos',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.6),
-                            fontFamily: 'Nunito Sans',
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
                             fontSize: 12,
                             fontWeight: FontWeight.w400,
                             height: 1.5,
@@ -182,7 +186,9 @@ class _LanguageItem extends StatelessWidget {
                       color: isSelected
                           ? Colors.white
                           : Colors.white.withValues(alpha: 0.7),
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 16,
                       fontWeight: isSelected
                           ? FontWeight.w600

@@ -20,7 +20,8 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
     OnboardingData(
       image: 'assets/images/onboarding1.png',
       title: 'Hire Trusted\nProfessionals',
-      subtitle: 'Check profiles, ratings, and reviews before accepting a service.',
+      subtitle:
+          'Check profiles, ratings, and reviews before accepting a service.',
       buttonText: 'Next',
     ),
     OnboardingData(
@@ -32,7 +33,8 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
     OnboardingData(
       image: 'assets/images/onboarding3.png',
       title: 'Keep Your OTP\nSecure',
-      subtitle: 'Share your OTP with the professional only after the service is completed.',
+      subtitle:
+          'Share your OTP with the professional only after the service is completed.',
       buttonText: 'Get Started',
     ),
   ];
@@ -65,7 +67,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 ),
                 child: TextButton(
                   onPressed: () => context.go(AppRoutes.phone),
-                  child: const Text(
+                  child: Text(
                     'Skip',
                     style: TextStyle(
                       color: Color(0xFF6B7280),
@@ -76,7 +78,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 ),
               ),
             ),
-            
+
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -115,7 +117,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                               Text(
                                 page.title,
                                 textAlign: TextAlign.center,
-                                style: AppTypography.h1.copyWith(
+                                style: context.appTypography.h1.copyWith(
                                   color: const Color(0xFF111827),
                                 ),
                               ),
@@ -123,8 +125,10 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                               Text(
                                 page.subtitle,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFamily: 'Nunito Sans',
+                                style: TextStyle(
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontFamily,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w500,
                                   height: 1.6,
@@ -142,7 +146,7 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 },
               ),
             ),
-            
+
             // Indicators
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -162,9 +166,9 @@ class _OnboardingIntroScreenState extends State<OnboardingIntroScreen> {
                 ),
               ),
             ),
-            
+
             const SizedBox(height: AppSpacing.xxl),
-            
+
             // Action Button using VihiButton and same padding as other onboarding steps
             Padding(
               padding: const EdgeInsets.fromLTRB(

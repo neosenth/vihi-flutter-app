@@ -32,7 +32,7 @@ class ContactSupportScreen extends StatelessWidget {
         centerTitle: true,
         title: Text(
           context.l10n.helpSupport,
-          style: const TextStyle(
+          style: TextStyle(
             color: Color(0xFF494D4F),
             fontSize: 18,
             fontWeight: FontWeight.w500,
@@ -85,7 +85,9 @@ class ContactSupportScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(
                               color: const Color(0xFF343A40),
-                              fontFamily: 'Poppins',
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.fontFamily,
                               fontSize: 18,
                               height: 1.5,
                             ),
@@ -118,7 +120,7 @@ class ContactSupportScreen extends StatelessWidget {
                     //           'Contact number',
                     //           style: TextStyle(
                     //             color: Color(0xFF6F7680),
-                    //             fontFamily: 'Nunito Sans',
+                    //             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                     //             fontSize: 14,
                     //             height: 1.5,
                     //           ),
@@ -128,7 +130,7 @@ class ContactSupportScreen extends StatelessWidget {
                     //           '+1 (999) 123-4567',
                     //           style: TextStyle(
                     //             color: Color(0xFF212529),
-                    //             fontFamily: 'Nunito Sans',
+                    //             fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                     //             fontSize: 14,
                     //             height: 1.5,
                     //           ),
@@ -164,7 +166,9 @@ class ContactSupportScreen extends StatelessWidget {
                               context.l10n.contactSupportEmailLabel,
                               style: TextStyle(
                                 color: Color(0xFF6F7680),
-                                fontFamily: 'Nunito Sans',
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.fontFamily,
                                 fontSize: 14,
                                 height: 1.5,
                               ),
@@ -174,7 +178,9 @@ class ContactSupportScreen extends StatelessWidget {
                               context.l10n.contactSupportEmailValue,
                               style: TextStyle(
                                 color: Color(0xFF212529),
-                                fontFamily: 'Nunito Sans',
+                                fontFamily: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.fontFamily,
                                 fontSize: 14,
                                 height: 1.5,
                               ),
@@ -231,19 +237,25 @@ class ContactSupportScreen extends StatelessWidget {
                             children: [
                               Text(
                                 context.l10n.reportProblem,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Color(0xFF212529),
-                                  fontFamily: 'Nunito Sans',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontFamily,
                                   fontSize: 16,
                                   height: 1.5,
                                 ),
                               ),
                               const SizedBox(height: 0),
                               Text(
-                                context.l10n.contactSupportReportProblemSubtitle,
+                                context
+                                    .l10n
+                                    .contactSupportReportProblemSubtitle,
                                 style: TextStyle(
                                   color: Color(0xFF6F7680),
-                                  fontFamily: 'Nunito Sans',
+                                  fontFamily: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.fontFamily,
                                   fontSize: 14,
                                   height: 1.5,
                                 ),

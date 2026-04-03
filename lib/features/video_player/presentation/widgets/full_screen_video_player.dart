@@ -127,7 +127,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   final Future<int?> Function(String videoId)? fetchAuthoritativeCommentCount;
 
   /// When set, comment sheet can post new comments. Sheet may pass [currentCommentCount] for correct local count.
-  final Future<void> Function(
+  final Future<ContentComment> Function(
     BuildContext context,
     String videoId,
     String text, {
@@ -137,7 +137,7 @@ class FullScreenVideoPlayer extends ConsumerStatefulWidget {
   postComment;
 
   /// When set, comment sheet supports editing own comments.
-  final Future<void> Function(
+  final Future<ContentComment> Function(
     BuildContext context,
     String commentId,
     String videoId,
@@ -702,7 +702,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Future<List<ContentComment>> Function(String)? fetchComments,
     Future<List<ContentComment>> Function(String)? fetchReplies,
     Future<int?> Function(String)? fetchAuthoritativeCommentCount,
-    Future<void> Function(
+    Future<ContentComment> Function(
       BuildContext context,
       String videoId,
       String text, {
@@ -710,7 +710,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       int? currentCommentCount,
     })?
     postComment,
-    Future<void> Function(
+    Future<ContentComment> Function(
       BuildContext context,
       String commentId,
       String videoId,
@@ -871,21 +871,30 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final effectiveFetchAuthoritativeCommentCount =
         widget.fetchAuthoritativeCommentCount ??
         interactionCallbacks?.fetchAuthoritativeCommentCount;
-    final effectivePostComment = interactionCallbacks != null
-        ? (
-            BuildContext ctx,
-            String vid,
-            String txt, {
-            String? parentId,
-            int? currentCommentCount,
-          }) => interactionCallbacks.postComment(
-            ctx,
-            vid,
-            txt,
-            parentId: parentId,
-            currentCommentCount: currentCommentCount,
-          )
-        : null;
+    final Future<ContentComment> Function(
+      BuildContext context,
+      String videoId,
+      String text, {
+      String? parentId,
+      int? currentCommentCount,
+    })?
+    effectivePostComment =
+        widget.postComment ??
+        (interactionCallbacks != null
+            ? (
+                BuildContext ctx,
+                String vid,
+                String txt, {
+                String? parentId,
+                int? currentCommentCount,
+              }) => interactionCallbacks.postComment(
+                ctx,
+                vid,
+                txt,
+                parentId: parentId,
+                currentCommentCount: currentCommentCount,
+              )
+            : null);
     final effectiveOnReport = interactionCallbacks != null
         ? (
             BuildContext context,
@@ -899,10 +908,18 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             details: details,
           )
         : widget.onReport;
-    final effectiveUpdateComment = interactionCallbacks != null
-        ? (BuildContext ctx, String cid, String vid, String txt) =>
-              interactionCallbacks.updateComment(ctx, cid, vid, txt)
-        : null;
+    final Future<ContentComment> Function(
+      BuildContext context,
+      String commentId,
+      String videoId,
+      String text,
+    )?
+    effectiveUpdateComment =
+        widget.updateComment ??
+        (interactionCallbacks != null
+            ? (BuildContext ctx, String cid, String vid, String txt) =>
+                  interactionCallbacks.updateComment(ctx, cid, vid, txt)
+            : null);
     final effectiveDeleteComment = interactionCallbacks != null
         ? (BuildContext ctx, String commentId, String videoId, {int? amount}) =>
               interactionCallbacks.deleteComment(
@@ -1065,7 +1082,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     effectiveFetchReplies,
     required Future<int?> Function(String)?
     effectiveFetchAuthoritativeCommentCount,
-    required Future<void> Function(
+    required Future<ContentComment> Function(
       BuildContext context,
       String videoId,
       String text, {
@@ -1073,7 +1090,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       int? currentCommentCount,
     })?
     effectivePostComment,
-    required Future<void> Function(
+    required Future<ContentComment> Function(
       BuildContext context,
       String commentId,
       String videoId,
@@ -1254,9 +1271,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   title: Text(
                     context.l10n.editPostLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       height: 1.6,
@@ -1288,9 +1307,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   title: Text(
                     context.l10n.deletePostLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.red,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       height: 1.6,
@@ -1305,11 +1326,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                         backgroundColor: const Color(0xFF1E1E1E),
                         title: Text(
                           context.l10n.deleteVideoTitle,
-                          style: const TextStyle(color: Colors.white),
+                          style: TextStyle(color: Colors.white),
                         ),
                         content: Text(
                           context.l10n.deleteVideoConfirmation,
-                          style: const TextStyle(color: Colors.white70),
+                          style: TextStyle(color: Colors.white70),
                         ),
                         actions: [
                           TextButton(
@@ -1320,7 +1341,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                             onPressed: () => Navigator.of(dialogCtx).pop(true),
                             child: Text(
                               context.l10n.deletePostLabel,
-                              style: const TextStyle(color: Colors.red),
+                              style: TextStyle(color: Colors.red),
                             ),
                           ),
                         ],
@@ -1341,11 +1362,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 //     color: Colors.white,
                 //     size: 20,
                 //   ),
-                //   title: const Text(
+                //   title: Text(
                 //     'Interested in this post',
                 //     style: TextStyle(
                 //       color: Colors.white,
-                //       fontFamily: 'Nunito Sans',
+                //       fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 //       fontSize: 18,
                 //       fontWeight: FontWeight.w600,
                 //       height: 1.6,
@@ -1372,9 +1393,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   title: Text(
                     context.l10n.notInterestedInPost,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       height: 1.6,
@@ -1408,9 +1431,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                   title: Text(
                     context.l10n.reportLabel,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.red,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       height: 1.6,
@@ -1496,7 +1521,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 child: Center(
                   child: Text(
                     context.l10n.notInterestedTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -1518,7 +1543,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 return ListTile(
                   title: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -1649,7 +1674,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           ? Center(
               child: Text(
                 video.error!,
-                style: const TextStyle(color: Colors.white70),
+                style: TextStyle(color: Colors.white70),
               ),
             )
           : null,
@@ -1676,7 +1701,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             ],
             Text(
               'Loading...',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w500,
@@ -1699,7 +1724,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             const SizedBox(height: 16),
             Text(
               'No videos yet',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
@@ -1735,7 +1760,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             children: [
               const Icon(Iconsax.warning_2, size: 64, color: Colors.white70),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Couldn\'t load feed',
                 style: TextStyle(
                   color: Colors.white,
@@ -1759,7 +1784,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Iconsax.refresh, size: 20),
-                  label: const Text('Try again'),
+                  label: Text('Try again'),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Colors.brown.shade700,

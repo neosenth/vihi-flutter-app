@@ -38,13 +38,16 @@ class AppTheme {
     return null;
   }
 
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme(Locale locale) {
     final surfaceOverlay = overlayColorFor(AppColors.primary);
+    final fontScheme = AppTypography.resolveFontScheme(locale);
+    final typography = AppTypography.forLocale(locale);
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      fontFamily: AppTypography.bodyFontFamily,
+      fontFamily: fontScheme.bodyFontFamily,
+      extensions: <ThemeExtension<dynamic>>[fontScheme, typography],
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkRipple.splashFactory,
@@ -54,22 +57,22 @@ class AppTheme {
       ),
       hoverColor: AppColors.primary.withValues(alpha: _hoveredOverlayOpacity),
       focusColor: AppColors.primary.withValues(alpha: _focusedOverlayOpacity),
-      textTheme: const TextTheme(
-        displayLarge: AppTypography.h1,
-        displayMedium: AppTypography.h2,
-        displaySmall: AppTypography.h3,
-        headlineLarge: AppTypography.h3,
-        headlineMedium: AppTypography.h4,
-        headlineSmall: AppTypography.h4,
-        titleLarge: AppTypography.h4,
-        titleMedium: AppTypography.h4,
-        titleSmall: AppTypography.labelLarge,
-        bodyLarge: AppTypography.bodyLarge,
-        bodyMedium: AppTypography.bodyMedium,
-        bodySmall: AppTypography.bodySmall,
-        labelLarge: AppTypography.labelLarge,
-        labelMedium: AppTypography.labelMedium,
-        labelSmall: AppTypography.labelSmall,
+      textTheme: TextTheme(
+        displayLarge: typography.h1,
+        displayMedium: typography.h2,
+        displaySmall: typography.h3,
+        headlineLarge: typography.h3,
+        headlineMedium: typography.h4,
+        headlineSmall: typography.h4,
+        titleLarge: typography.h4,
+        titleMedium: typography.h4,
+        titleSmall: typography.labelLarge,
+        bodyLarge: typography.bodyLarge,
+        bodyMedium: typography.bodyMedium,
+        bodySmall: typography.bodySmall,
+        labelLarge: typography.labelLarge,
+        labelMedium: typography.labelMedium,
+        labelSmall: typography.labelSmall,
       ),
       dialogTheme: DialogThemeData(backgroundColor: AppColors.background),
       pageTransitionsTheme: PageTransitionsTheme(
@@ -108,7 +111,7 @@ class AppTheme {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
               ),
-              textStyle: AppTypography.buttonLarge,
+              textStyle: typography.buttonLarge,
               elevation: 0,
             ).copyWith(
               overlayColor: surfaceOverlay,
@@ -138,7 +141,7 @@ class AppTheme {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
               ),
-              textStyle: AppTypography.buttonLarge.copyWith(
+              textStyle: typography.buttonLarge.copyWith(
                 color: AppColors.primary,
               ),
             ).copyWith(
@@ -151,7 +154,7 @@ class AppTheme {
         style:
             TextButton.styleFrom(
               foregroundColor: AppColors.primary,
-              textStyle: AppTypography.buttonMedium.copyWith(
+              textStyle: typography.buttonMedium.copyWith(
                 color: AppColors.primary,
               ),
             ).copyWith(
@@ -201,23 +204,27 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: const BorderSide(color: AppColors.error, width: 2),
         ),
-        labelStyle: const TextStyle(
-          fontFamily: AppTypography.bodyFontFamily,
+        labelStyle: TextStyle(
+          fontFamily: fontScheme.bodyFontFamily,
+          fontFamilyFallback: fontScheme.fontFamilyFallback,
           color: AppColors.textSecondary,
           fontSize: 14,
         ),
-        floatingLabelStyle: const TextStyle(
-          fontFamily: AppTypography.bodyFontFamily,
+        floatingLabelStyle: TextStyle(
+          fontFamily: fontScheme.bodyFontFamily,
+          fontFamilyFallback: fontScheme.fontFamilyFallback,
           color: AppColors.borderFocused,
           fontSize: 12,
         ),
-        hintStyle: const TextStyle(
-          fontFamily: AppTypography.bodyFontFamily,
+        hintStyle: TextStyle(
+          fontFamily: fontScheme.bodyFontFamily,
+          fontFamilyFallback: fontScheme.fontFamilyFallback,
           color: AppColors.textTertiary,
           fontSize: 14,
         ),
-        errorStyle: const TextStyle(
-          fontFamily: AppTypography.bodyFontFamily,
+        errorStyle: TextStyle(
+          fontFamily: fontScheme.bodyFontFamily,
+          fontFamilyFallback: fontScheme.fontFamilyFallback,
           color: AppColors.error,
           fontSize: 12,
         ),
@@ -240,8 +247,9 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.textPrimary,
-        contentTextStyle: const TextStyle(
-          fontFamily: AppTypography.bodyFontFamily,
+        contentTextStyle: TextStyle(
+          fontFamily: fontScheme.bodyFontFamily,
+          fontFamilyFallback: fontScheme.fontFamilyFallback,
           color: AppColors.textOnPrimary,
           fontSize: 14,
         ),

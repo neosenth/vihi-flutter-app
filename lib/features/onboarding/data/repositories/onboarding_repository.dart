@@ -118,7 +118,6 @@ class OnboardingRepository {
     }
   }
 
-
   /// Upload avatar image
   Future<OnboardingResult<ConfirmAvatarUploadResponse>> uploadAvatar(
     dynamic imageFile, // File from dart:io
@@ -156,9 +155,7 @@ class OnboardingRepository {
 
       final completed = await queue.awaitTask(task.id);
       if (completed.status != MediaTaskStatus.completed) {
-        return OnboardingResult.failure(
-          completed.error ?? 'Upload failed',
-        );
+        return OnboardingResult.failure(completed.error ?? 'Upload failed');
       }
 
       var etag = (completed as UploadTask).etag ?? '';

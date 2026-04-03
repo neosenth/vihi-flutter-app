@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "కామెంట్‌ను సవరిస్తున్నారు",
   "alertsFilterAll": "అన్నీ",
-  "alertsFilterQuotes": "బిడ్లు",
+  "alertsFilterQuotes": "కోట్",
   "alertsFilterLikes": "ఇష్టాలు",
   "alertsFilterComments": "వ్యాఖ్యలు",
   "alertsFilterFollowers": "అనుచరులు",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "వీడియో సిద్ధం",
   "alertTitleMilestone": "మైలురాయి",
   "alertTitleAlert": "హెచ్చరిక",
-  "alertTitleQuoteAlert": "బిడ్ హెచ్చరిక",
+  "alertTitleQuoteAlert": "కోట్ అలర్ట్",
   "alertSubtitleNewFollowerNoActor": "మీకు కొత్త అనుచరుడు ఉన్నారు.",
   "alertSubtitleNewFollowerActor": "{actor} మిమ్మల్ని అనుసరించడం ప్రారంభించారు.",
   "alertSubtitleDefaultNoActor": "మీకు కొత్త అప్‌డేట్ ఉంది.",
   "alertSubtitleDefaultActor": "{actor} అప్‌డేట్ పంపారు.",
   "alertQuoteBestMatch": "ఉత్తమ సరిపోలిక",
-  "alertQuoteSubtitle": "{actor} బిడ్ వేసారు.",
+  "alertQuoteSubtitle": "{actor} ఒక కోట్ పంపారు.",
   "alertQuoteAccepted": "అంగీకరించబడింది",
   "alertQuoteDenied": "తిరస్కరించబడింది",
   "alertQuoteCompleted": "పూర్తయింది",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "ఎవరో ఒక కోట్ పంపారు.",
+  "alertQuoteOutcomeAccepted": "మీ కోట్ ఆమోదించబడింది.",
+  "alertQuoteOutcomeRejected": "మీ కోట్ ఎంపిక కాలేదు.",
+  "alertQuoteQuotaRefunded": "మీ కోటా తిరిగి ఇవ్వబడింది.",
+  "alertSectionToday": "ఈ రోజు",
+  "alertSectionYesterday": "నిన్న",
+  "alertSectionLast7Days": "గత 7 రోజులు",
+  "alertSectionOlder": "పాతవి",
+  "alertActorAnd": "మరియు",
+  "alertActorOthers": "{count} మంది ఇతరులు",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "మీ వీడియోను ఇష్టపడ్డారు",
+  "alertTailStartedFollowingYou": "మిమ్మల్ని అనుసరించడం ప్రారంభించారు",
+  "alertTailCommented": "వ్యాఖ్యానించారు:",
+  "alertTailCommentedOnYourVideo": "మీ వీడియోపై వ్యాఖ్యానించారు",
+  "alertTailMentionedYou": "మిమ్మల్ని ప్రస్తావించారు:",
+  "alertTailMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
+  "alertTailRepliedToYourComment": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు.",
+  "alertTailRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు",
+  "alertTailSentAQuote": "ఒక కోట్ పంపారు.",
+  "alertTailSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
+  "alertGenericLikedYourVideo": "మీ వీడియోను ఇష్టపడ్డారు",
+  "alertGenericStartedFollowingYou": "మీకు కొత్త అనుచరుడు ఉన్నారు",
+  "alertGenericCommented": "కొత్త వ్యాఖ్య:",
+  "alertGenericCommentedOnYourVideo": "మీ వీడియోపై కొత్త వ్యాఖ్య వచ్చింది",
+  "alertGenericMentionedYou": "మిమ్మల్ని ప్రస్తావించారు:",
+  "alertGenericMentionedYouInComments": "వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు",
+  "alertGenericRepliedToYourComment": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది.",
+  "alertGenericRepliedToYourCommentGrouped": "మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది",
+  "alertGenericSentAQuote": "ఎవరో ఒక కోట్ పంపారు.",
+  "alertGenericSharedYourVideo": "మీ వీడియోను పంచుకున్నారు",
+  "reportThanksButton": "హోమ్",
+  "notificationsPushOnlyInfo": "ఈ సెట్టింగ్స్ పుష్ నోటిఫికేషన్లకు మాత్రమే వర్తిస్తాయి. యాప్‌లోని అలర్ట్లు మరియు చాట్ బ్యానర్లు మాత్రం అలాగే కనిపిస్తాయి.",
+  "notificationsSocialSection": "సోషల్",
+  "notificationsLikes": "లైక్స్",
+  "notificationsFollows": "ఫాలోలు",
+  "notificationsReplies": "సమాధానాలు",
+  "notificationsVideoSection": "వీడియో",
+  "notificationsVideoUpdates": "వీడియో అప్డేట్లు",
+  "chatBlockTitle": "{username} ను బ్లాక్ చేయాలా?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "వారు ఇకపై మీకు మెసేజ్ చేయలేరు, కాల్ చేయలేరు, లేదా చాట్‌లో మీ ప్రొఫైల్‌ను కనుగొనలేరు.",
+  "chatAlsoReportLabel": "ఇదీ రిపోర్ట్ చేయండి",
+  "chatAlsoReportMessage": "మా బృందం ఈ ఖాతాను సమీక్షించేందుకు ఒక రిపోర్ట్ పంపండి.",
+  "chatAlsoBlockLabel": "{username} ను కూడా బ్లాక్ చేయండి",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "వారు ఇకపై ViHi లో మిమ్మల్ని సంప్రదించలేరు.",
+  "chatReportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
+  "chatBlockRestrictedByWorkflow": "మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు."
 }

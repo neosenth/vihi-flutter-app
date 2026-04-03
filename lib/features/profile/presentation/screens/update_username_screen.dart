@@ -149,10 +149,10 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
           onPressed: () => context.pop(),
         ),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'Change username',
           style: TextStyle(
-            fontFamily: AppTypography.headingFontFamily,
+            fontFamily: context.appFontScheme.headingFontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -182,7 +182,7 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Text(
               _errorMessage!,
-              style: const TextStyle(color: AppColors.error),
+              style: TextStyle(color: AppColors.error),
             ),
           ),
         TextFormField(
@@ -249,8 +249,8 @@ class _UpdateUsernameScreenState extends ConsumerState<UpdateUsernameScreen> {
                 )
               : Text(
                   context.l10n.save,
-                  style: const TextStyle(
-                    fontFamily: AppTypography.headingFontFamily,
+                  style: TextStyle(
+                    fontFamily: context.appFontScheme.headingFontFamily,
                     fontSize: 16,
                     color: Colors.white,
                   ),

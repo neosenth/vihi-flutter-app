@@ -17,7 +17,7 @@ dependencies:
   vihi_api:
     git:
       url: https://git.xsenth.com/neosenth/vihi-gen-dart.git
-      ref: v0.0.131
+      ref: v0.0.132
 
   # State Management (Riverpod 3, no code gen)
   flutter_riverpod: ^3.2.1
@@ -193,3 +193,143 @@ flutter:
         - asset: assets/fonts/NunitoSans-Italic-Variable.ttf
           weight: 900
           style: italic
+    - family: Noto Sans Devanagari
+      fonts:
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansDevanagari-Variable.ttf
+          weight: 900
+    - family: Noto Sans Bengali
+      fonts:
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansBengali-Variable.ttf
+          weight: 900
+    - family: Noto Sans Gujarati
+      fonts:
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansGujarati-Variable.ttf
+          weight: 900
+    - family: Noto Sans Kannada
+      fonts:
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansKannada-Variable.ttf
+          weight: 900
+    - family: Noto Sans Malayalam
+      fonts:
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansMalayalam-Variable.ttf
+          weight: 900
+    - family: Noto Sans Tamil
+      fonts:
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansTamil-Variable.ttf
+          weight: 900
+    - family: Noto Sans Telugu
+      fonts:
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 100
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 200
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 300
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 800
+        - asset: assets/fonts/NotoSansTelugu-Variable.ttf
+          weight: 900

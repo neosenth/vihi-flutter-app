@@ -519,9 +519,7 @@ class _CameraScreenState extends State<CameraScreen>
 
                   return Transform.scale(
                     scale: scale,
-                    child: Center(
-                      child: CameraPreview(_controller!),
-                    ),
+                    child: Center(child: CameraPreview(_controller!)),
                   );
                 },
               ),
@@ -591,240 +589,255 @@ class _CameraScreenState extends State<CameraScreen>
             child: SafeArea(
               top: false,
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Horizontal dash/separator
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Recent Media Strip (Horizontal thumbnails)
-                if (_recentMedia.isNotEmpty)
-                  SizedBox(
-                    height: 84,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Horizontal dash/separator
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      itemCount: _recentMedia.length,
-                      itemBuilder: (context, index) {
-                        final asset = _recentMedia[index];
-                        final isSelected = _selectedMedia.contains(asset);
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: GestureDetector(
-                            onTap: () => _handleMediaTap(asset),
-                            onLongPress: () => _handleMediaLongPress(asset),
-                            child: Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: SizedBox(
-                                    width: 62,
-                                    height: 84,
-                                    child: AssetEntityImage(
-                                      asset,
-                                      isOriginal: false,
-                                      thumbnailSize: const ThumbnailSize.square(
-                                        250,
-                                      ),
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                                if (isSelected)
-                                  Positioned.fill(
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primary.withValues(
-                                          alpha: 0.4,
-                                        ),
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: AppColors.primary,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.check,
-                                          color: Colors.white,
-                                          size: 20,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
                     ),
                   ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
-                // Primary Controls
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Gallery button or Done Button
-                      if (_selectedMedia.isNotEmpty)
-                        GestureDetector(
-                          onTap: _processSelectionAndNavigate,
-                          child: Container(
-                            width: 50,
-                            height: 50,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.check,
-                              color: Colors.white,
-                              size: 28,
-                            ),
-                          ),
-                        )
-                      else if (widget.showGalleryShortcut)
-                        _circleButton(
-                          onTap: _openGalleryShortcut,
-                          icon: Iconsax.gallery_copy,
-                          size: 26,
-                          backgroundColor: Colors.white.withValues(alpha: 0.15),
-                        )
-                      else
-                        const SizedBox(width: 50, height: 50),
-
-                      // Capture button
-                      GestureDetector(
-                        onTap: _onCapturePressed,
-                        child: Container(
-                          width: 86,
-                          height: 86,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 4),
-                          ),
-                          padding: const EdgeInsets.all(6),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _isPhotoMode
-                                  ? Colors.white
-                                  : AppColors.primary,
-                            ),
-                            child: _isProcessing
-                                ? const Center(
-                                    child: CircularProgressIndicator(
-                                      color: Colors.white,
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : (_isRecording
-                                      ? const Center(
-                                          child: Icon(
-                                            Icons.stop,
-                                            color: Colors.white,
-                                            size: 36,
-                                          ),
-                                        )
-                                      : null),
-                          ),
+                  // Recent Media Strip (Horizontal thumbnails)
+                  if (_recentMedia.isNotEmpty)
+                    SizedBox(
+                      height: 84,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
                         ),
+                        itemCount: _recentMedia.length,
+                        itemBuilder: (context, index) {
+                          final asset = _recentMedia[index];
+                          final isSelected = _selectedMedia.contains(asset);
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: GestureDetector(
+                              onTap: () => _handleMediaTap(asset),
+                              onLongPress: () => _handleMediaLongPress(asset),
+                              child: Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: SizedBox(
+                                      width: 62,
+                                      height: 84,
+                                      child: AssetEntityImage(
+                                        asset,
+                                        isOriginal: false,
+                                        thumbnailSize:
+                                            const ThumbnailSize.square(250),
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    Positioned.fill(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primary.withValues(
+                                            alpha: 0.4,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.primary,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.check,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
+                    ),
+                  const SizedBox(height: 24),
 
-                      // Switch Camera Toggle
-                      _circleButton(
-                        onTap: _toggleCamera,
-                        icon: Icons.cached,
-                        size: 26,
-                        backgroundColor: Colors.white.withValues(alpha: 0.15),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-
-                // Mode Selectors (hidden when picker constrained to image or video only)
-                if (_bothCaptureModes)
+                  // Primary Controls
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: [
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOutCubic,
-                            // Distance between PHOTO/VIDEO centers with 48px gap
-                            transform: Matrix4.translationValues(
-                              _isPhotoMode ? -52 : 52,
-                              0,
-                              0,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SizedBox(
-                                  width: 56,
-                                  child: Center(
-                                    child: _modeButton(l10n.cameraModeVideo.toUpperCase(), !_isPhotoMode, () {
-                                      if (mounted) setState(() => _isPhotoMode = false);
-                                    }),
-                                  ),
-                                ),
-                                const SizedBox(width: 48),
-                                SizedBox(
-                                  width: 56,
-                                  child: Center(
-                                    child: _modeButton(l10n.cameraModePhoto.toUpperCase(), _isPhotoMode, () {
-                                      if (mounted) setState(() => _isPhotoMode = true);
-                                    }),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          // Indicator dot below the selected mode
-                          Positioned(
-                            bottom: -10,
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Gallery button or Done Button
+                        if (_selectedMedia.isNotEmpty)
+                          GestureDetector(
+                            onTap: _processSelectionAndNavigate,
                             child: Container(
-                              width: 4,
-                              height: 4,
+                              width: 50,
+                              height: 50,
                               decoration: const BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
+                              child: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                          )
+                        else if (widget.showGalleryShortcut)
+                          _circleButton(
+                            onTap: _openGalleryShortcut,
+                            icon: Iconsax.gallery_copy,
+                            size: 26,
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.15,
+                            ),
+                          )
+                        else
+                          const SizedBox(width: 50, height: 50),
+
+                        // Capture button
+                        GestureDetector(
+                          onTap: _onCapturePressed,
+                          child: Container(
+                            width: 86,
+                            height: 86,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 4),
+                            ),
+                            padding: const EdgeInsets.all(6),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _isPhotoMode
+                                    ? Colors.white
+                                    : AppColors.primary,
+                              ),
+                              child: _isProcessing
+                                  ? const Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : (_isRecording
+                                        ? const Center(
+                                            child: Icon(
+                                              Icons.stop,
+                                              color: Colors.white,
+                                              size: 36,
+                                            ),
+                                          )
+                                        : null),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+
+                        // Switch Camera Toggle
+                        _circleButton(
+                          onTap: _toggleCamera,
+                          icon: Icons.cached,
+                          size: 26,
+                          backgroundColor: Colors.white.withValues(alpha: 0.15),
+                        ),
+                      ],
                     ),
-                  )
-                else
-                  const SizedBox(height: 32),
-              ],
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Mode Selectors (hidden when picker constrained to image or video only)
+                  if (_bothCaptureModes)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOutCubic,
+                              // Distance between PHOTO/VIDEO centers with 48px gap
+                              transform: Matrix4.translationValues(
+                                _isPhotoMode ? -52 : 52,
+                                0,
+                                0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 56,
+                                    child: Center(
+                                      child: _modeButton(
+                                        l10n.cameraModeVideo.toUpperCase(),
+                                        !_isPhotoMode,
+                                        () {
+                                          if (mounted)
+                                            setState(
+                                              () => _isPhotoMode = false,
+                                            );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 48),
+                                  SizedBox(
+                                    width: 56,
+                                    child: Center(
+                                      child: _modeButton(
+                                        l10n.cameraModePhoto.toUpperCase(),
+                                        _isPhotoMode,
+                                        () {
+                                          if (mounted)
+                                            setState(() => _isPhotoMode = true);
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Indicator dot below the selected mode
+                            Positioned(
+                              bottom: -10,
+                              child: Container(
+                                width: 4,
+                                height: 4,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    const SizedBox(height: 32),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
   Widget _circleButton({
     required VoidCallback onTap,
@@ -880,7 +893,7 @@ class _CameraScreenState extends State<CameraScreen>
                 Text(
                   l10n.cameraAccess,
                   textAlign: TextAlign.center,
-                  style: AppTypography.h5.copyWith(
+                  style: context.appTypography.h5.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
                   ),
@@ -889,7 +902,7 @@ class _CameraScreenState extends State<CameraScreen>
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: AppTypography.bodyMedium.copyWith(
+                  style: context.appTypography.bodyMedium.copyWith(
                     color: Colors.white70,
                     fontWeight: FontWeight.w600,
                   ),
@@ -905,7 +918,7 @@ class _CameraScreenState extends State<CameraScreen>
                     onPressed: _openGalleryShortcut,
                     child: Text(
                       l10n.useGallery,
-                      style: AppTypography.buttonMedium.copyWith(
+                      style: context.appTypography.buttonMedium.copyWith(
                         color: Colors.white,
                       ),
                     ),
@@ -925,7 +938,9 @@ class _CameraScreenState extends State<CameraScreen>
       child: Text(
         label,
         style: TextStyle(
-          color: isSelected ? AppColors.primary : Colors.white.withValues(alpha: 0.35),
+          color: isSelected
+              ? AppColors.primary
+              : Colors.white.withValues(alpha: 0.35),
           fontSize: 14,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,

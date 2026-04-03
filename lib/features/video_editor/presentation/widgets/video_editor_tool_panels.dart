@@ -147,7 +147,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                     children: [
                       TextButton(
                         onPressed: _onDone,
-                        child: const Text(
+                        child: Text(
                           'Done',
                           style: TextStyle(
                             color: Colors.white,
@@ -239,7 +239,7 @@ class _TextEditorSheetState extends State<_TextEditorSheet> {
                               ).copyWith(backgroundColor: Colors.transparent),
                               decoration: InputDecoration(
                                 hintText: 'Type something...',
-                                hintStyle: const TextStyle(color: Colors.white54),
+                                hintStyle: TextStyle(color: Colors.white54),
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
@@ -625,7 +625,7 @@ class _ToolbarItem extends StatelessWidget {
                   ? Icon(icon, color: Colors.white, size: 24)
                   : Text(
                       label!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -675,7 +675,7 @@ class _CustomAIcon extends StatelessWidget {
           border: Border.all(color: Colors.white, width: 1.5),
           borderRadius: BorderRadius.circular(4),
         ),
-        child: const Text(
+        child: Text(
           'A',
           style: TextStyle(
             color: Colors.white,
@@ -689,7 +689,7 @@ class _CustomAIcon extends StatelessWidget {
       return Stack(
         alignment: Alignment.center,
         children: [
-          const Text(
+          Text(
             'A',
             style: TextStyle(
               color: Colors.white,
@@ -770,7 +770,7 @@ Future<void> showEditToolSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Edit',
               style: TextStyle(
                 color: Colors.white,
@@ -781,8 +781,8 @@ Future<void> showEditToolSheet(
             const SizedBox(height: 16),
             ListTile(
               leading: const Icon(Icons.content_cut, color: Colors.white70),
-              title: const Text('Trim', style: TextStyle(color: Colors.white)),
-              subtitle: const Text(
+              title: Text('Trim', style: TextStyle(color: Colors.white)),
+              subtitle: Text(
                 'Drag the handles on the timeline',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
@@ -790,7 +790,7 @@ Future<void> showEditToolSheet(
             ),
             ListTile(
               leading: const Icon(Icons.video_file, color: Colors.white70),
-              title: const Text(
+              title: Text(
                 'Replace video',
                 style: TextStyle(color: Colors.white),
               ),
@@ -922,7 +922,7 @@ Future<void> showFiltersSheet(
                                 ),
                                 child: Text(
                                   preset.label,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -967,7 +967,7 @@ Future<void> showExploreAudioSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Explore audio',
               style: TextStyle(
                 color: Colors.white,
@@ -979,11 +979,11 @@ Future<void> showExploreAudioSheet(
             if (audioProvider != null)
               ListTile(
                 leading: const Icon(Icons.library_music, color: Colors.white70),
-                title: const Text(
+                title: Text(
                   'Music library',
                   style: TextStyle(color: Colors.white),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Browse royalty-free tracks',
                   style: TextStyle(color: Colors.white54, fontSize: 12),
                 ),
@@ -1001,11 +1001,8 @@ Future<void> showExploreAudioSheet(
               ),
             ListTile(
               leading: const Icon(Icons.phone_android, color: Colors.white70),
-              title: const Text(
-                'Your device',
-                style: TextStyle(color: Colors.white),
-              ),
-              subtitle: const Text(
+              title: Text('Your device', style: TextStyle(color: Colors.white)),
+              subtitle: Text(
                 'Pick from your device',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
@@ -1016,11 +1013,11 @@ Future<void> showExploreAudioSheet(
             ),
             ListTile(
               leading: const Icon(Icons.mic, color: Colors.white70),
-              title: const Text(
+              title: Text(
                 'Record voiceover',
                 style: TextStyle(color: Colors.white),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Record your own narration',
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
@@ -1087,7 +1084,7 @@ Future<void> _showMusicLibraryList(
                     ),
                     title: Text(
                       track.title,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: Colors.white),
                     ),
                     subtitle: track.artist != null || track.duration != null
                         ? Text(
@@ -1095,7 +1092,7 @@ Future<void> _showMusicLibraryList(
                               track.artist,
                               track.duration,
                             ].whereType<String>().join(' • '),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white54,
                               fontSize: 12,
                             ),
@@ -1209,7 +1206,7 @@ Future<void> showStickerPickerSheet(
                               borderSide: BorderSide.none,
                             ),
                           ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -1285,7 +1282,7 @@ Future<void> showStickerPickerSheet(
                                     ),
                                   ),
                                   const SizedBox(width: 16),
-                                  const Text(
+                                  Text(
                                     'Pick from device gallery',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -1605,7 +1602,7 @@ class _DrawingCanvasScreenState extends State<_DrawingCanvasScreen> {
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Done',
                       style: TextStyle(
                         color: Colors.black,
@@ -1985,7 +1982,9 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                         : Colors.white38,
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    fontFamily: 'Poppins',
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.titleLarge?.fontFamily,
                     height: 1.5,
                     letterSpacing: 20 * 0.01,
                   ),
@@ -2071,7 +2070,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                             borderRadius: BorderRadius.circular(28),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Redo',
                           style: TextStyle(
                             fontSize: 16,
@@ -2103,7 +2102,7 @@ class _VoiceRecordSheetContentState extends State<_VoiceRecordSheetContent> {
                             borderRadius: BorderRadius.circular(28),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Use recording',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -2155,7 +2154,7 @@ Future<void> showAdjSheet(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Adjust',
                     style: TextStyle(color: Colors.white, fontSize: 18),
                   ),
@@ -2195,7 +2194,7 @@ Future<void> showAdjSheet(
                       onAdjCommitted(brightness, contrast);
                       Navigator.pop(ctx);
                     },
-                    child: const Text('Apply'),
+                    child: Text('Apply'),
                   ),
                 ],
               ),

@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:math';
 
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
+import '../../../core/services/realtime_bidi_session.dart';
 import '../data/repositories/presence_repository.dart';
 
 enum GlobalPresenceConnectionState {
@@ -25,9 +26,6 @@ class GlobalPresenceConnection {
   static const Duration _connectAttemptTimeout = Duration(seconds: 20);
   static const Duration _watchSyncDebounce = Duration(milliseconds: 150);
   static const Duration _idleDisconnectGrace = Duration(seconds: 10);
-  static const int _baseBackoffMs = 1000;
-  static const int _maxBackoffMs = 30000;
-  static const double _backoffJitterFraction = 0.2;
 
   final String currentUserId;
   final void Function(List<userv1.PresenceEntry> entries) onSnapshotReceived;
@@ -39,19 +37,15 @@ class GlobalPresenceConnection {
   final ValueNotifier<GlobalPresenceConnectionState> _connectionStateNotifier =
       ValueNotifier(GlobalPresenceConnectionState.disconnected);
 
-  StreamSubscription<userv1.PresenceEvent>? _subscription;
-  StreamController<userv1.PresenceCommand>? _requestController;
-  Completer<void>? _attemptDoneCompleter;
-  Timer? _connectAttemptTimer;
   Timer? _watchSyncTimer;
   Timer? _idleDisconnectTimer;
   PresenceRepository? _repo;
+  RealtimeBidiSession<userv1.PresenceCommand, userv1.PresenceEvent>? _session;
   bool _lifecyclePaused = false;
   bool _disposed = false;
   bool _running = false;
   bool _ready = false;
   bool _hasConnectedOnce = false;
-  int _backoffMs = _baseBackoffMs;
   Set<String> _desiredWatchSet = const {};
   Set<String> _serverWatchSet = const {};
 
@@ -100,6 +94,8 @@ class GlobalPresenceConnection {
     _disposed = true;
     _idleDisconnectTimer?.cancel();
     _stopRunning();
+    _session?.dispose();
+    _session = null;
     _connectionStateNotifier.dispose();
   }
 
@@ -111,7 +107,8 @@ class GlobalPresenceConnection {
       return;
     }
     _running = true;
-    unawaited(_runLoop(repo));
+    _ensureSession(repo);
+    _session?.start();
   }
 
   void _scheduleIdleDisconnect() {
@@ -129,7 +126,7 @@ class GlobalPresenceConnection {
     _serverWatchSet = const {};
     _watchSyncTimer?.cancel();
     _watchSyncTimer = null;
-    _cancelLiveWork();
+    _session?.pause();
     _setState(GlobalPresenceConnectionState.disconnected);
   }
 
@@ -139,21 +136,67 @@ class GlobalPresenceConnection {
     }
   }
 
-  void _cancelLiveWork() {
-    final done = _attemptDoneCompleter;
-    if (done != null && !done.isCompleted) {
-      done.complete();
-    }
-    _attemptDoneCompleter = null;
-    _subscription?.cancel();
-    _subscription = null;
-    _connectAttemptTimer?.cancel();
-    _connectAttemptTimer = null;
-    final controller = _requestController;
-    _requestController = null;
-    if (controller != null && !controller.isClosed) {
-      unawaited(controller.close());
-    }
+  void _ensureSession(PresenceRepository repo) {
+    if (_session != null) return;
+    _session =
+        RealtimeBidiSession<userv1.PresenceCommand, userv1.PresenceEvent>(
+          debugLabel: '[GlobalPresence]',
+          connectAttemptTimeout: _connectAttemptTimeout,
+          onConnectivityRestored: onConnectivityRestored,
+          openStream: repo.presenceStream,
+          buildInitialRequest: () => userv1.PresenceCommand(
+            ping: userv1.Ping(
+              clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
+            ),
+          ),
+          onAttemptStarted: (isReconnect) {
+            _setState(
+              isReconnect
+                  ? GlobalPresenceConnectionState.reconnecting
+                  : GlobalPresenceConnectionState.connecting,
+            );
+          },
+          onConnected: (_) {
+            _setState(GlobalPresenceConnectionState.connected);
+          },
+          onReconnectScheduled: () {
+            _setState(GlobalPresenceConnectionState.reconnecting);
+            if (_hasConnectedOnce) {
+              onReconnectStarted();
+            }
+          },
+          onDisconnected: () {
+            if (!_disposed && !_running) {
+              _setState(GlobalPresenceConnectionState.disconnected);
+            }
+          },
+          onError: (error, _) {
+            if (kDebugMode) {
+              debugPrint('[GlobalPresence] stream error: $error');
+            }
+          },
+          onEvent: (event) {
+            switch (event.whichEvent()) {
+              case userv1.PresenceEvent_Event.ready:
+                _ready = true;
+                _hasConnectedOnce = true;
+                _flushWatchSet(forceBootstrap: true);
+                break;
+              case userv1.PresenceEvent_Event.snapshot:
+                onSnapshotReceived(event.snapshot.entries);
+                break;
+              case userv1.PresenceEvent_Event.delta:
+                onDeltaReceived(
+                  event.delta.upserts,
+                  event.delta.removedUserIds,
+                );
+                break;
+              case userv1.PresenceEvent_Event.pong:
+              case userv1.PresenceEvent_Event.notSet:
+                break;
+            }
+          },
+        );
   }
 
   void _scheduleWatchSync() {
@@ -163,15 +206,14 @@ class GlobalPresenceConnection {
   }
 
   void _flushWatchSet({bool forceBootstrap = false}) {
-    final controller = _requestController;
-    if (!_running || !_ready || controller == null || controller.isClosed) {
+    if (!_running || !_ready || _session == null) {
       return;
     }
 
     try {
       final sortedDesired = _desiredWatchSet.toList()..sort();
       if (forceBootstrap) {
-        controller.add(
+        _session?.send(
           userv1.PresenceCommand(
             watchReplace: userv1.WatchReplace(userIds: sortedDesired),
           ),
@@ -187,14 +229,14 @@ class GlobalPresenceConnection {
       if (added.isEmpty && removed.isEmpty) return;
 
       if (removed.isNotEmpty) {
-        controller.add(
+        _session?.send(
           userv1.PresenceCommand(
             watchRemove: userv1.WatchRemove(userIds: removed),
           ),
         );
       }
       if (added.isNotEmpty) {
-        controller.add(
+        _session?.send(
           userv1.PresenceCommand(watchAdd: userv1.WatchAdd(userIds: added)),
         );
       }
@@ -202,153 +244,6 @@ class GlobalPresenceConnection {
     } catch (e) {
       if (kDebugMode) {
         debugPrint('[GlobalPresence] watch sync failed: $e');
-      }
-    }
-  }
-
-  void _markStreamEstablished() {
-    _connectAttemptTimer?.cancel();
-    _connectAttemptTimer = null;
-    _setState(GlobalPresenceConnectionState.connected);
-  }
-
-  int _backoffDelayMs() {
-    final jitter =
-        _backoffMs * _backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
-    return (_backoffMs + jitter.round()).clamp(500, _maxBackoffMs + 5000);
-  }
-
-  Future<bool> _waitForDelayOrConnectivityRestored(int delayMs) async {
-    final stream = onConnectivityRestored;
-    if (stream == null) {
-      await Future<void>.delayed(Duration(milliseconds: delayMs));
-      return false;
-    }
-
-    final completer = Completer<bool>();
-    Timer? timer;
-    StreamSubscription<void>? sub;
-
-    timer = Timer(Duration(milliseconds: delayMs), () {
-      if (!completer.isCompleted) completer.complete(false);
-      final subscription = sub;
-      if (subscription != null) {
-        unawaited(subscription.cancel());
-      }
-    });
-
-    sub = stream.listen((_) {
-      timer?.cancel();
-      if (!completer.isCompleted) completer.complete(true);
-      final subscription = sub;
-      if (subscription != null) {
-        unawaited(subscription.cancel());
-      }
-    });
-
-    return completer.future;
-  }
-
-  Future<void> _runLoop(PresenceRepository repo) async {
-    while (_running && !_disposed && !_lifecyclePaused) {
-      final attemptWasReconnect = _hasConnectedOnce;
-      _ready = false;
-      _serverWatchSet = const {};
-      _setState(
-        attemptWasReconnect
-            ? GlobalPresenceConnectionState.reconnecting
-            : GlobalPresenceConnectionState.connecting,
-      );
-
-      final requestController = StreamController<userv1.PresenceCommand>();
-      _requestController = requestController;
-      final done = Completer<void>();
-      _attemptDoneCompleter = done;
-
-      try {
-        _subscription = repo
-            .presenceStream(requestController.stream)
-            .listen(
-              (event) {
-                _markStreamEstablished();
-                switch (event.whichEvent()) {
-                  case userv1.PresenceEvent_Event.ready:
-                    _ready = true;
-                    _backoffMs = _baseBackoffMs;
-                    _hasConnectedOnce = true;
-                    _flushWatchSet(forceBootstrap: true);
-                    break;
-                  case userv1.PresenceEvent_Event.snapshot:
-                    onSnapshotReceived(event.snapshot.entries);
-                    break;
-                  case userv1.PresenceEvent_Event.delta:
-                    onDeltaReceived(
-                      event.delta.upserts,
-                      event.delta.removedUserIds,
-                    );
-                    break;
-                  case userv1.PresenceEvent_Event.pong:
-                  case userv1.PresenceEvent_Event.notSet:
-                    break;
-                }
-              },
-              onError: (Object error, StackTrace stackTrace) {
-                if (kDebugMode) {
-                  debugPrint('[GlobalPresence] stream error: $error');
-                }
-                if (!done.isCompleted) done.complete();
-              },
-              onDone: () {
-                if (!done.isCompleted) done.complete();
-              },
-              cancelOnError: true,
-            );
-
-        _connectAttemptTimer = Timer(_connectAttemptTimeout, () {
-          if (!_running || _disposed || _lifecyclePaused || _ready) {
-            return;
-          }
-          if (kDebugMode) {
-            debugPrint(
-              '[GlobalPresence] connect timed out after ${_connectAttemptTimeout.inSeconds}s',
-            );
-          }
-          _cancelLiveWork();
-          if (!done.isCompleted) {
-            done.complete();
-          }
-        });
-
-        await done.future;
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('[GlobalPresence] connection failure: $e');
-        }
-      } finally {
-        _attemptDoneCompleter = null;
-        _cancelLiveWork();
-        _ready = false;
-        _serverWatchSet = const {};
-      }
-
-      if (!_running || _disposed || _lifecyclePaused) break;
-      if (_desiredWatchSet.isEmpty) {
-        _running = false;
-        _setState(GlobalPresenceConnectionState.disconnected);
-        break;
-      }
-
-      if (_hasConnectedOnce) {
-        onReconnectStarted();
-      }
-
-      final delayMs = _backoffDelayMs();
-      final restored = await _waitForDelayOrConnectivityRestored(delayMs);
-      if (!_running || _disposed || _lifecyclePaused) break;
-      if (!restored) {
-        _backoffMs = min(_backoffMs * 2, _maxBackoffMs);
-      } else {
-        _backoffMs = _baseBackoffMs;
       }
     }
   }

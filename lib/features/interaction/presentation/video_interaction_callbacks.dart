@@ -214,7 +214,7 @@ class VideoInteractionCallbacks {
 
   /// Post a comment and bump local comment count for the video.
   /// [currentCommentCount] should be the count before adding (e.g. from sheet's list length) so override stays correct.
-  Future<void> postComment(
+  Future<ContentComment> postComment(
     BuildContext context,
     String videoId,
     String text, {
@@ -240,7 +240,7 @@ class VideoInteractionCallbacks {
         text,
         parentId: parentId,
       );
-      if (result.isSuccess) {
+      if (result.isSuccess && result.data != null) {
         final reconciled = await _repo.getContentInteractionState(videoId);
         if (reconciled.isSuccess && reconciled.data != null) {
           _overrides.setCommentCount(videoId, reconciled.data!.commentCount);
@@ -249,6 +249,7 @@ class VideoInteractionCallbacks {
             isCommented: reconciled.data!.hasCommented,
           );
         }
+        return result.data!;
       } else {
         // 3. Revert on failure
         _overrides.decrementCommentCount(
@@ -261,6 +262,7 @@ class VideoInteractionCallbacks {
             SnackBar(content: Text('Failed to post comment: ${result.error}')),
           );
         }
+        throw Exception(result.error ?? 'Failed to post comment');
       }
     } else {
       // 4. Offline: Queue it
@@ -269,11 +271,19 @@ class VideoInteractionCallbacks {
         actionType: 'comment',
         payload: {'text': text, 'parentId': parentId},
       );
+      return ContentComment(
+        id: '',
+        authorUsername: '',
+        authorId: '',
+        text: text,
+        createdAt: DateTime.now().toUtc(),
+        parentId: parentId,
+      );
     }
   }
 
   /// Update a comment (for edit in sheet).
-  Future<void> updateComment(
+  Future<ContentComment> updateComment(
     BuildContext context,
     String commentId,
     String videoId,
@@ -287,7 +297,7 @@ class VideoInteractionCallbacks {
 
     if (isOnline) {
       final result = await _repo.updateComment(commentId, text);
-      if (!result.isSuccess) {
+      if (!result.isSuccess || result.data == null) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -295,14 +305,21 @@ class VideoInteractionCallbacks {
             ),
           );
         }
-        throw Exception(result.error);
+        throw Exception(result.error ?? 'Failed to update comment');
       }
+      return result.data!;
     } else {
       // 2. Offline: Queue it
       await _queueService.queueAction(
         subjectId: videoId,
         actionType: 'update_comment',
         payload: {'commentId': commentId, 'text': text},
+      );
+      return ContentComment(
+        id: commentId,
+        authorUsername: '',
+        authorId: '',
+        text: text,
       );
     }
   }
@@ -337,10 +354,7 @@ class VideoInteractionCallbacks {
       } else if (!result.isSuccess) {
         // 3. Revert on failure
         if (videoId != null) {
-          _overrides.incrementCommentCount(
-            videoId,
-            currentCount: -1,
-          ); // approximate revert
+          _overrides.incrementCommentCount(videoId, amount: amount ?? 1);
         }
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -388,8 +402,13 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      final result = await _repo.reportContent(contentId, reason: reason, details: details);
-      final isAlreadyReported = result.error?.contains('already reported') ?? false;
+      final result = await _repo.reportContent(
+        contentId,
+        reason: reason,
+        details: details,
+      );
+      final isAlreadyReported =
+          result.error?.contains('already reported') ?? false;
       if (result.isSuccess || isAlreadyReported) {
         if (context.mounted) {
           ReportSubmittedBottomSheet.show(context);
@@ -434,8 +453,13 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      final result = await _repo.reportComment(commentId, reason: reason, details: details);
-      final isAlreadyReported = result.error?.contains('already reported') ?? false;
+      final result = await _repo.reportComment(
+        commentId,
+        reason: reason,
+        details: details,
+      );
+      final isAlreadyReported =
+          result.error?.contains('already reported') ?? false;
       if (result.isSuccess || isAlreadyReported) {
         if (context.mounted) {
           ReportSubmittedBottomSheet.show(context);

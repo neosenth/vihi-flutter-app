@@ -6,10 +6,8 @@ import 'package:video_player/video_player.dart';
 
 class FakeVideoPlayerController extends ValueNotifier<VideoPlayerValue>
     implements VideoPlayerController {
-  FakeVideoPlayerController({
-    required this.dataSource,
-    this.options,
-  }) : super(const VideoPlayerValue(duration: Duration.zero));
+  FakeVideoPlayerController({required this.dataSource, this.options})
+    : super(const VideoPlayerValue(duration: Duration.zero));
 
   int initializeCalls = 0;
   int playCalls = 0;

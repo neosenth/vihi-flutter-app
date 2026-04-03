@@ -1,9 +1,12 @@
+import 'dart:ui' as ui;
+
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' as intl;
 import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/core/router/chat_route_args.dart';
@@ -314,7 +317,7 @@ Widget _alertsRouterHarness(
             body: Center(
               child: Text(
                 'chat:${args.conversationId ?? ''}:${args.otherUserId ?? ''}',
-                textDirection: TextDirection.ltr,
+                textDirection: ui.TextDirection.ltr,
               ),
             ),
           );
@@ -326,7 +329,10 @@ Widget _alertsRouterHarness(
           final userId = routeState.pathParameters['userId'] ?? '';
           return Scaffold(
             body: Center(
-              child: Text('profile:$userId', textDirection: TextDirection.ltr),
+              child: Text(
+                'profile:$userId',
+                textDirection: ui.TextDirection.ltr,
+              ),
             ),
           );
         },
@@ -337,7 +343,10 @@ Widget _alertsRouterHarness(
           final contentId = routeState.pathParameters['contentId'] ?? '';
           return Scaffold(
             body: Center(
-              child: Text('video:$contentId', textDirection: TextDirection.ltr),
+              child: Text(
+                'video:$contentId',
+                textDirection: ui.TextDirection.ltr,
+              ),
             ),
           );
         },
@@ -707,6 +716,54 @@ void main() {
     expect(plain, contains('2m'));
   });
 
+  testWidgets('hydrated actor view supplies missing social actor name', (
+    tester,
+  ) async {
+    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'like-hydrated-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-42',
+          actorName: '',
+          targetId: 'video-1',
+          targetType: notification
+              .NotificationTargetType
+              .NOTIFICATION_TARGET_TYPE_VIDEO,
+          videoId: 'video-1',
+          metadata: const {
+            'thumbnail_url':
+                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
+          },
+          presentation: _presentation(
+            messageKey: 'social_like',
+            lastActivityAt: nowSeconds - 480,
+          ),
+        ),
+      ],
+      actorViews: {
+        'actor-42': _actorView(
+          userId: 'actor-42',
+          displayName: 'Anuj Upadhyay',
+          isFollowing: false,
+          avatarUrl: 'https://cdn.example.com/anuj.png',
+        ),
+      },
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    final plain = _plainTextOfRichText(tester, 'liked your video');
+    expect(plain, contains('Anuj liked your video'));
+    expect(find.byType(CircleAvatar), findsWidgets);
+  });
+
   testWidgets('single comment shows actor name, snippet, and inline time', (
     tester,
   ) async {
@@ -754,6 +811,85 @@ void main() {
     expect(plain, contains('Anuj commented:'));
     expect(plain, contains('“nice fan”'));
     expect(plain, contains('3m'));
+  });
+
+  testWidgets('quote received uses first-name subtitle copy', (tester) async {
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'quote-copy-1',
+          kind: notification
+              .NotificationKind
+              .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'freelancer-1',
+          actorName: 'Moreca Sharma',
+          targetId: 'gig-1',
+          targetType:
+              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG,
+          gigId: 'gig-1',
+          quoteId: 'quote-copy-1',
+          presentation: _presentation(
+            headline: 'Quote alert',
+            messageKey: 'quote_received',
+            actorPreviews: [
+              _actor(
+                userId: 'freelancer-1',
+                username: 'moreca',
+                displayName: 'Moreca Sharma',
+              ),
+            ],
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Moreca sent a quote.'), findsOneWidget);
+  });
+
+  testWidgets('older activity switches to an absolute date', (tester) async {
+    final oldDate = DateTime.now().subtract(const Duration(days: 8));
+    final now = DateTime.now();
+    final expectedDate = oldDate.year == now.year
+        ? intl.DateFormat('MMM d', 'en').format(oldDate)
+        : intl.DateFormat('MMM d, y', 'en').format(oldDate);
+
+    final state = NotificationsState(
+      alerts: [
+        _thread(
+          id: 'comment-older-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
+          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          actorId: 'actor-7',
+          actorName: 'Ava Patel',
+          targetId: 'video-1',
+          targetType: notification
+              .NotificationTargetType
+              .NOTIFICATION_TARGET_TYPE_VIDEO,
+          videoId: 'video-1',
+          presentation: _presentation(
+            messageKey: 'social_comment',
+            snippet: 'old note',
+            lastActivityAt: oldDate.millisecondsSinceEpoch ~/ 1000,
+          ),
+        ),
+      ],
+      unreadCount: 0,
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpAndSettle();
+
+    final plain = _plainTextOfRichText(tester, 'commented:');
+    expect(plain, contains(expectedDate));
   });
 
   testWidgets('grouped follow card hides single-user follow action', (

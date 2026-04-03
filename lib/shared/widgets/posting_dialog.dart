@@ -28,8 +28,8 @@ class PostingDialog extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               'Posting to @$username',
-              style: const TextStyle(
-                fontFamily: AppTypography.bodyFontFamily,
+              style: TextStyle(
+                fontFamily: context.appFontScheme.bodyFontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
                 color: Colors.black87,

@@ -15,9 +15,9 @@ class ChatPendingStreamBuffer {
     required String currentUserId,
   }) {
     if (peerUserId.isEmpty) return false;
-    final fromPeer =
-        !event.isFromMe && event.message.senderId == peerUserId;
-    final ownEcho = event.isFromMe &&
+    final fromPeer = !event.isFromMe && event.message.senderId == peerUserId;
+    final ownEcho =
+        event.isFromMe &&
         currentUserId.isNotEmpty &&
         event.message.senderId == currentUserId;
     return fromPeer || ownEcho;

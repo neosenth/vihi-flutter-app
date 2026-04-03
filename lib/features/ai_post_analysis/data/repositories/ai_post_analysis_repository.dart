@@ -181,7 +181,8 @@ class AiPostAnalysisRepository {
 
           final polled = poll.gig;
           switch (polled.status) {
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED:
               if (!polled.hasResult()) {
                 return AiPostAnalysisResult.failure(
                   'AI analysis completed without usable result.',
@@ -194,16 +195,21 @@ class AiPostAnalysisRepository {
                   analysis: _toAnalysisData(polled.result),
                 ),
               );
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED:
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED:
               return AiPostAnalysisResult.failure(
                 polled.errorMessage.isNotEmpty
                     ? polled.errorMessage
                     : 'AI analysis failed.',
               );
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED:
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING:
-            case GigPostVideoAnalysisGigStatus.GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING:
+            case GigPostVideoAnalysisGigStatus
+                .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED:
               await Future.delayed(pollInterval);
               break;
           }

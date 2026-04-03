@@ -238,7 +238,7 @@ class _BottomNavItem extends StatelessWidget {
                               child: Text(
                                 badgeCount > 99 ? '99+' : '$badgeCount',
                                 textAlign: TextAlign.center,
-                                style: AppTypography.caption.copyWith(
+                                style: context.appTypography.caption.copyWith(
                                   color: Colors.white,
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
@@ -259,7 +259,7 @@ class _BottomNavItem extends StatelessWidget {
                           label,
                           maxLines: 1,
                           textAlign: TextAlign.center,
-                          style: AppTypography.caption.copyWith(
+                          style: context.appTypography.caption.copyWith(
                             color: c,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,

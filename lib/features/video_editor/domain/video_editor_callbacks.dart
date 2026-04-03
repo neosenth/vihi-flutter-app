@@ -57,7 +57,8 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
   final Future<void> Function(
     VideoEditorComposition composition, {
     String? overlayPngPath,
-  })? _onExportRequested;
+  })?
+  _onExportRequested;
   final VoidCallback? _onExportStarted;
   final void Function(Object sessionToken)? _onExportSessionStarted;
   final void Function(double progress)? _onExportProgress;
@@ -71,7 +72,8 @@ class VideoEditorCallbacksImpl extends VideoEditorCallbacks {
     Future<void> Function(
       VideoEditorComposition composition, {
       String? overlayPngPath,
-    })? onExportRequested,
+    })?
+    onExportRequested,
     VoidCallback? onExportStarted,
     void Function(Object sessionToken)? onExportSessionStarted,
     void Function(double progress)? onExportProgress,

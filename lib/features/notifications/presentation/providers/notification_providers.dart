@@ -468,10 +468,12 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final incoming = response.notifications
         .where((thread) => _matchesFilter(thread, filter))
         .toList(growable: false);
-    final merged = _mergeById(state.alerts, incoming).toList(growable: false);
+    final nextAlerts = replace && cursor.isEmpty
+        ? incoming
+        : _mergeById(state.alerts, incoming).toList(growable: false);
 
     state = state.copyWith(
-      alerts: _sortThreads(merged),
+      alerts: _sortThreads(nextAlerts),
       nextCursor: response.nextCursor,
       hasMore: response.nextCursor.isNotEmpty,
       isLoading: false,
@@ -480,7 +482,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       clearError: true,
     );
     await _hydrateThreads(
-      merged,
+      nextAlerts,
       userId: userId,
       generation: generation,
       pruneToCurrentState: true,
@@ -677,11 +679,8 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       if (quoteId.isNotEmpty) {
         _queuedQuoteHydrationIds.add(quoteId);
       }
-      if (_needsActorHydration(thread)) {
-        final actorId = _actorIdForThread(thread);
-        if (actorId.isNotEmpty) {
-          _queuedActorHydrationIds.add(actorId);
-        }
+      for (final actorId in _missingActorHydrationIdsForThread(thread)) {
+        _queuedActorHydrationIds.add(actorId);
       }
       final contentId = _contentIdForThread(thread);
       if (contentId.isNotEmpty) {
@@ -748,7 +747,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         pruneToCurrentState: pruneToCurrentState,
       ),
       _hydrateActorIds(
-        threads.where(_needsActorHydration).map(_actorIdForThread),
+        threads.expand(_missingActorHydrationIdsForThread),
         userId: userId,
         generation: generation,
         pruneToCurrentState: pruneToCurrentState,
@@ -1003,10 +1002,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
             notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTA_REFUNDED;
   }
 
-  static bool _needsActorHydration(notification.NotificationThread thread) {
-    return thread.kind ==
-            notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
-        (!thread.hasPresentation() || thread.presentation.groupedCount <= 1);
+  Iterable<String> _missingActorHydrationIdsForThread(
+    notification.NotificationThread thread,
+  ) sync* {
+    for (final actorId in _actorHydrationIdsForThread(thread)) {
+      final existing = state.actorViews[actorId];
+      final hasDisplayName = existing?.displayName.trim().isNotEmpty == true;
+      if (hasDisplayName) {
+        continue;
+      }
+      yield actorId;
+    }
   }
 
   static bool _isHiddenLegacyWorkflowKind(notification.NotificationKind kind) {
@@ -1027,6 +1033,75 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     final actorId = thread.actor.userId.trim();
     if (actorId.isNotEmpty) return actorId;
     return thread.metadata['actor_user_id']?.trim() ?? '';
+  }
+
+  static Iterable<String> _actorHydrationIdsForThread(
+    notification.NotificationThread thread,
+  ) sync* {
+    final primaryActorId = _actorIdForThread(thread);
+    if (primaryActorId.isNotEmpty &&
+        !_hasRenderablePrimaryActorIdentity(thread)) {
+      yield primaryActorId;
+    }
+
+    if (!thread.hasPresentation()) return;
+    for (final actor in thread.presentation.actorPreviews) {
+      final actorId = actor.userId.trim();
+      if (actorId.isEmpty) continue;
+      if (_hasRenderablePreviewActorIdentity(actor)) continue;
+      if (actorId == primaryActorId) continue;
+      yield actorId;
+    }
+  }
+
+  static bool _hasRenderablePrimaryActorIdentity(
+    notification.NotificationThread thread,
+  ) {
+    final actor = thread.actor;
+    if (_hasRenderablePreviewActorIdentity(actor)) {
+      return true;
+    }
+    final metadata = thread.metadata;
+    final metadataName = _firstNonEmptyStatic(
+      metadata['actor_display_name'],
+      metadata['actor_username'],
+      metadata['sender_display_name'],
+      metadata['sender_username'],
+      metadata['follower_display_name'],
+      metadata['follower_username'],
+    );
+    final metadataAvatar = _firstNonEmptyStatic(
+      metadata['actor_avatar_url'],
+      metadata['sender_avatar_url'],
+      metadata['follower_avatar_url'],
+    );
+    return metadataName.isNotEmpty && metadataAvatar.isNotEmpty;
+  }
+
+  static bool _hasRenderablePreviewActorIdentity(
+    notification.NotificationActor actor,
+  ) {
+    final name = _firstNonEmptyStatic(actor.displayName, actor.username);
+    final avatar = actor.avatarUrl.trim();
+    return name.isNotEmpty && avatar.isNotEmpty;
+  }
+
+  static String _firstNonEmptyStatic(
+    String? first, [
+    String? second,
+    String? third,
+    String? fourth,
+    String? fifth,
+    String? sixth,
+  ]) {
+    final values = <String?>[first, second, third, fourth, fifth, sixth];
+    for (final value in values) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isNotEmpty) {
+        return trimmed;
+      }
+    }
+    return '';
   }
 
   static String _contentIdForThread(notification.NotificationThread thread) {
@@ -1061,8 +1136,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     required Map<String, userv1.NotificationActorView> current,
   }) {
     final activeIds = alerts
-        .where(_needsActorHydration)
-        .map(_actorIdForThread)
+        .expand(_actorHydrationIdsForThread)
         .where((id) => id.isNotEmpty)
         .toSet();
     if (activeIds.isEmpty) return const {};

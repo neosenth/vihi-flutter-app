@@ -600,7 +600,7 @@ class AppLocalizationsMr extends AppLocalizations {
       'Vihi सुरक्षित ठेवण्यात मदत केल्याबद्दल धन्यवाद. आमची टीम या नोंदीची समीक्षा करेल आणि गरज पडल्यास योग्य कारवाई करेल.';
 
   @override
-  String get reportThanksButton => 'Home';
+  String get reportThanksButton => 'होम';
 
   @override
   String get reportAndBlock => 'रिपोर्ट आणि ब्लॉक करा';
@@ -616,6 +616,60 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get blockUserMessage =>
       'तुम्ही खात्रीने या वापरकर्त्याला ब्लॉक करू इच्छिता? तुम्हाला आता त्यांच्याकडून संदेश मिळणार नाहीत.';
+
+  @override
+  String get chatSafetyActionError =>
+      'Unable to complete this action right now.';
+
+  @override
+  String get chatSafetyStatusError =>
+      'We couldn\'t verify the block status for this conversation.';
+
+  @override
+  String get chatDeleteChat => 'Delete chat';
+
+  @override
+  String get chatDeleteChatTitle => 'Delete this chat?';
+
+  @override
+  String get chatDeleteChatMessage =>
+      'This conversation will be removed from your inbox.';
+
+  @override
+  String get chatDeleteChatSuccess => 'Chat deleted';
+
+  @override
+  String chatUnblockTitle(String username) {
+    return 'Unblock $username?';
+  }
+
+  @override
+  String get chatUnblockMessage => 'They will be able to message you again.';
+
+  @override
+  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+
+  @override
+  String get chatBlockedByPeerMessage =>
+      'This account has restricted this conversation.';
+
+  @override
+  String get chatBlockedByYouMessage =>
+      'You blocked this account. Unblock them to send messages again.';
+
+  @override
+  String get chatBlockedSendMessageError =>
+      'You can no longer send messages in this conversation.';
+
+  @override
+  String chatBlockSuccess(String username) {
+    return '$username blocked';
+  }
+
+  @override
+  String chatUnblockSuccess(String username) {
+    return '$username unblocked';
+  }
 
   @override
   String get block => 'ब्लॉक करा';
@@ -952,13 +1006,13 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+      'ही सेटिंग्ज फक्त पुश सूचना नियंत्रित करतात. अॅपमधील अलर्ट आणि चॅट बॅनर तरीही दिसतील.';
 
   @override
   String get notificationsSystemAlerts => 'सिस्टम अलर्ट्स';
 
   @override
-  String get notificationsSocialSection => 'Social';
+  String get notificationsSocialSection => 'सोशल';
 
   @override
   String get notificationsNewGigPostings => 'नव्या नोकरीच्या जाहिराती';
@@ -967,10 +1021,10 @@ class AppLocalizationsMr extends AppLocalizations {
   String get notificationsQuoteStatusUpdates => 'बोली स्थिती अद्यतने';
 
   @override
-  String get notificationsLikes => 'Likes';
+  String get notificationsLikes => 'लाईक्स';
 
   @override
-  String get notificationsFollows => 'Follows';
+  String get notificationsFollows => 'फॉलोज';
 
   @override
   String get notificationsMessagesSection => 'संदेश';
@@ -985,13 +1039,13 @@ class AppLocalizationsMr extends AppLocalizations {
   String get notificationsMentions => 'उल्लेख';
 
   @override
-  String get notificationsReplies => 'Replies';
+  String get notificationsReplies => 'उत्तरे';
 
   @override
-  String get notificationsVideoSection => 'Video';
+  String get notificationsVideoSection => 'व्हिडिओ';
 
   @override
-  String get notificationsVideoUpdates => 'Video Updates';
+  String get notificationsVideoUpdates => 'व्हिडिओ अपडेट्स';
 
   @override
   String get notificationsPromotionSection => 'प्रमोशन';
@@ -1503,7 +1557,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get alertsFilterAll => 'सर्व';
 
   @override
-  String get alertsFilterQuotes => 'बोली';
+  String get alertsFilterQuotes => 'कोट';
 
   @override
   String get alertsFilterLikes => 'आवडले';
@@ -1542,7 +1596,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get alertTitleAlert => 'अलर्ट';
 
   @override
-  String get alertTitleQuoteAlert => 'बोली अलर्ट';
+  String get alertTitleQuoteAlert => 'कोट अलर्ट';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'तुमचा नवीन फॉलोअर आहे.';
@@ -1565,8 +1619,75 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor ने बोली लावली आहे.';
+    return '$actor ने एक कोट पाठवला.';
   }
+
+  @override
+  String get alertQuoteSubtitleFallback => 'कोणीतरी एक कोट पाठवला.';
+
+  @override
+  String get alertQuoteOutcomeAccepted => 'तुमचा कोट स्वीकारला गेला.';
+
+  @override
+  String get alertQuoteOutcomeRejected => 'तुमचा कोट निवडला गेला नाही.';
+
+  @override
+  String get alertQuoteQuotaRefunded => 'तुमचा कोटा परत करण्यात आला आहे.';
+
+  @override
+  String get alertSectionToday => 'आज';
+
+  @override
+  String get alertSectionYesterday => 'काल';
+
+  @override
+  String get alertSectionLast7Days => 'मागील 7 दिवस';
+
+  @override
+  String get alertSectionOlder => 'जुने';
+
+  @override
+  String get alertActorAnd => 'आणि';
+
+  @override
+  String alertActorOthers(int count) {
+    return '$count इतर';
+  }
+
+  @override
+  String get alertTailLikedYourVideo => 'ने तुमचा व्हिडिओ लाईक केला';
+
+  @override
+  String get alertTailStartedFollowingYou =>
+      'ने तुम्हाला फॉलो करायला सुरुवात केली';
+
+  @override
+  String get alertTailCommented => 'ने टिप्पणी केली:';
+
+  @override
+  String get alertTailCommentedOnYourVideo =>
+      'ने तुमच्या व्हिडिओवर टिप्पणी केली';
+
+  @override
+  String get alertTailMentionedYou => 'ने तुमचा उल्लेख केला:';
+
+  @override
+  String get alertTailMentionedYouInComments =>
+      'ने टिप्पण्यांमध्ये तुमचा उल्लेख केला';
+
+  @override
+  String get alertTailRepliedToYourComment =>
+      'ने तुमच्या टिप्पणीला उत्तर दिले.';
+
+  @override
+  String get alertTailRepliedToYourCommentGrouped =>
+      'ने तुमच्या टिप्पणीला उत्तर दिले';
+
+  @override
+  String get alertTailSentAQuote => 'ने एक कोट पाठवला.';
+
+  @override
+  String get alertTailSharedYourVideo => 'ने तुमचा व्हिडिओ शेअर केला';
 
   @override
   String get alertQuoteAccepted => 'स्वीकारले';
@@ -1732,4 +1853,70 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get createPostGigOptionSubtitle => 'Share the gig video';
+
+  @override
+  String get alertGenericLikedYourVideo => 'तुमचा व्हिडिओ लाईक केला गेला';
+
+  @override
+  String get alertGenericStartedFollowingYou => 'तुमचा नवीन फॉलोअर आहे';
+
+  @override
+  String get alertGenericCommented => 'नवीन टिप्पणी:';
+
+  @override
+  String get alertGenericCommentedOnYourVideo =>
+      'तुमच्या व्हिडिओवर नवीन टिप्पणी आली आहे';
+
+  @override
+  String get alertGenericMentionedYou => 'तुमचा उल्लेख झाला:';
+
+  @override
+  String get alertGenericMentionedYouInComments =>
+      'टिप्पण्यांमध्ये तुमचा उल्लेख झाला';
+
+  @override
+  String get alertGenericRepliedToYourComment =>
+      'तुमच्या टिप्पणीवर नवीन उत्तर आले आहे.';
+
+  @override
+  String get alertGenericRepliedToYourCommentGrouped =>
+      'तुमच्या टिप्पणीवर नवीन उत्तर आले आहे';
+
+  @override
+  String get alertGenericSentAQuote => 'कोणीतरी एक कोट पाठवला.';
+
+  @override
+  String get alertGenericSharedYourVideo => 'तुमचा व्हिडिओ शेअर केला गेला';
+
+  @override
+  String chatBlockTitle(String username) {
+    return '$username ला ब्लॉक करायचे?';
+  }
+
+  @override
+  String get chatBlockDescription =>
+      'ते आता तुम्हाला मेसेज, कॉल करू शकणार नाहीत किंवा चॅटमध्ये तुमचे प्रोफाइल शोधू शकणार नाहीत.';
+
+  @override
+  String get chatAlsoReportLabel => 'सोबत रिपोर्ट करा';
+
+  @override
+  String get chatAlsoReportMessage =>
+      'आमच्या टीमला हे खाते तपासता यावे म्हणून रिपोर्ट पाठवा.';
+
+  @override
+  String chatAlsoBlockLabel(String username) {
+    return '$username ला देखील ब्लॉक करा';
+  }
+
+  @override
+  String get chatAlsoBlockMessage =>
+      'ते आता ViHi वर तुमच्याशी संपर्क करू शकणार नाहीत.';
+
+  @override
+  String get chatReportAndBlock => 'रिपोर्ट करा आणि ब्लॉक करा';
+
+  @override
+  String get chatBlockRestrictedByWorkflow =>
+      'तुमच्यामध्ये सक्रिय हायर केलेला गिग असताना तुम्ही या वापरकर्त्याला ब्लॉक करू शकत नाही.';
 }

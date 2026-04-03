@@ -605,7 +605,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String blockUsername(String username) {
-    return 'Report & Block $username';
+    return 'Block $username';
   }
 
   @override
@@ -614,6 +614,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get blockUserMessage =>
       'Are you sure you want to block this user? You will no longer receive messages from them.';
+
+  @override
+  String get chatSafetyActionError =>
+      'Unable to complete this action right now.';
+
+  @override
+  String get chatSafetyStatusError =>
+      'We couldn\'t verify the block status for this conversation.';
+
+  @override
+  String get chatDeleteChat => 'Delete chat';
+
+  @override
+  String get chatDeleteChatTitle => 'Delete this chat?';
+
+  @override
+  String get chatDeleteChatMessage =>
+      'This conversation will be removed from your inbox.';
+
+  @override
+  String get chatDeleteChatSuccess => 'Chat deleted';
+
+  @override
+  String chatUnblockTitle(String username) {
+    return 'Unblock $username?';
+  }
+
+  @override
+  String get chatUnblockMessage => 'They will be able to message you again.';
+
+  @override
+  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+
+  @override
+  String get chatBlockedByPeerMessage =>
+      'This account has restricted this conversation.';
+
+  @override
+  String get chatBlockedByYouMessage =>
+      'You blocked this account. Unblock them to send messages again.';
+
+  @override
+  String get chatBlockedSendMessageError =>
+      'You can no longer send messages in this conversation.';
+
+  @override
+  String chatBlockSuccess(String username) {
+    return '$username blocked';
+  }
+
+  @override
+  String chatUnblockSuccess(String username) {
+    return '$username unblocked';
+  }
 
   @override
   String get block => 'Block';
@@ -1561,8 +1615,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor has made a quote.';
+    return '$actor sent a quote.';
   }
+
+  @override
+  String get alertQuoteSubtitleFallback => 'Someone sent a quote.';
+
+  @override
+  String get alertQuoteOutcomeAccepted => 'Your quote was accepted.';
+
+  @override
+  String get alertQuoteOutcomeRejected => 'Your quote was not selected.';
+
+  @override
+  String get alertQuoteQuotaRefunded => 'Your quote quota has been refunded.';
+
+  @override
+  String get alertSectionToday => 'Today';
+
+  @override
+  String get alertSectionYesterday => 'Yesterday';
+
+  @override
+  String get alertSectionLast7Days => 'Last 7 Days';
+
+  @override
+  String get alertSectionOlder => 'Older';
+
+  @override
+  String get alertActorAnd => 'and';
+
+  @override
+  String alertActorOthers(int count) {
+    return '$count others';
+  }
+
+  @override
+  String get alertTailLikedYourVideo => 'liked your video';
+
+  @override
+  String get alertTailStartedFollowingYou => 'started following you';
+
+  @override
+  String get alertTailCommented => 'commented:';
+
+  @override
+  String get alertTailCommentedOnYourVideo => 'commented on your video';
+
+  @override
+  String get alertTailMentionedYou => 'mentioned you:';
+
+  @override
+  String get alertTailMentionedYouInComments => 'mentioned you in comments';
+
+  @override
+  String get alertTailRepliedToYourComment => 'replied to your comment.';
+
+  @override
+  String get alertTailRepliedToYourCommentGrouped => 'replied to your comment';
+
+  @override
+  String get alertTailSentAQuote => 'sent a quote.';
+
+  @override
+  String get alertTailSharedYourVideo => 'shared your video';
 
   @override
   String get alertQuoteAccepted => 'Accepted';
@@ -1729,4 +1845,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createPostGigOptionSubtitle => 'Share the gig video';
+
+  @override
+  String get alertGenericLikedYourVideo => 'Your video was liked';
+
+  @override
+  String get alertGenericStartedFollowingYou => 'You have a new follower';
+
+  @override
+  String get alertGenericCommented => 'New comment:';
+
+  @override
+  String get alertGenericCommentedOnYourVideo => 'New comment on your video';
+
+  @override
+  String get alertGenericMentionedYou => 'You were mentioned:';
+
+  @override
+  String get alertGenericMentionedYouInComments =>
+      'You were mentioned in comments';
+
+  @override
+  String get alertGenericRepliedToYourComment =>
+      'You have a new reply to your comment.';
+
+  @override
+  String get alertGenericRepliedToYourCommentGrouped =>
+      'You have a new reply to your comment';
+
+  @override
+  String get alertGenericSentAQuote => 'Someone sent a quote.';
+
+  @override
+  String get alertGenericSharedYourVideo => 'Your video was shared';
+
+  @override
+  String chatBlockTitle(String username) {
+    return 'Block $username?';
+  }
+
+  @override
+  String get chatBlockDescription =>
+      'They won\'t be able to message you, call you, or find your profile in chat.';
+
+  @override
+  String get chatAlsoReportLabel => 'Also report';
+
+  @override
+  String get chatAlsoReportMessage =>
+      'Send a report so our team can review this account.';
+
+  @override
+  String chatAlsoBlockLabel(String username) {
+    return 'Also block $username';
+  }
+
+  @override
+  String get chatAlsoBlockMessage =>
+      'They won\'t be able to contact you again on ViHi.';
+
+  @override
+  String get chatReportAndBlock => 'Report and block';
+
+  @override
+  String get chatBlockRestrictedByWorkflow =>
+      'You can’t block this user while there is an active hired gig between you.';
 }

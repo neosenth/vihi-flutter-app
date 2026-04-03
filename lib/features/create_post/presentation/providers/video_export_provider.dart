@@ -247,9 +247,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
       },
       onProgress: (progress) {
         if (generation != _aiPreviewGeneration) return;
-        state = state.copyWith(
-          aiPreviewProgress: progress.clamp(0.0, 1.0),
-        );
+        state = state.copyWith(aiPreviewProgress: progress.clamp(0.0, 1.0));
       },
     );
 
@@ -265,9 +263,7 @@ class VideoExportNotifier extends Notifier<VideoExportState> {
     if (file != null) {
       if (kDebugMode) {
         final size = await file.length();
-        debugPrint(
-          'VideoExportNotifier: AI preview export OK size=$size',
-        );
+        debugPrint('VideoExportNotifier: AI preview export OK size=$size');
       }
       state = state.copyWith(
         aiPreviewExporting: false,

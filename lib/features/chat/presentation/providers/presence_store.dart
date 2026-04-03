@@ -93,7 +93,8 @@ class PresenceStoreNotifier extends Notifier<Map<String, PresenceState>> {
   void removeUsers(Iterable<String> userIds) {
     final next = Map<String, PresenceState>.from(state);
     bool changed = false;
-    for (final userId in userIds.map((id) => id.trim()).where((id) => id.isNotEmpty)) {
+    for (final userId
+        in userIds.map((id) => id.trim()).where((id) => id.isNotEmpty)) {
       if (next.remove(userId) != null) {
         changed = true;
       }

@@ -5,7 +5,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/router/app_routes.dart';
-import 'package:intl/intl.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -93,7 +93,9 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                       child: Text(
                         gig.title,
                         style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.fontFamily,
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
                           color: isDark
@@ -275,16 +277,11 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
   }
 
   String _relativeTime(int timestampMs) {
-    if (timestampMs == 0) return 'Just now';
-    final now = DateTime.now();
-    final date = DateTime.fromMillisecondsSinceEpoch(timestampMs);
-    final diff = now.difference(date);
-
-    if (diff.inMinutes < 1) return 'Just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours} hours ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return DateFormat('MMM d').format(date);
+    if (timestampMs <= 0) return 'now';
+    return formatCompactRelativeOrDateForContext(
+      context,
+      DateTime.fromMillisecondsSinceEpoch(timestampMs, isUtc: true),
+    );
   }
 
   Future<void> _acceptQuote(String quoteId) async {
@@ -597,7 +594,7 @@ class _UrgentBadge extends StatelessWidget {
             size: 14,
           ),
           const SizedBox(width: 6),
-          const Text(
+          Text(
             'Urgent',
             style: TextStyle(
               color: Colors.white,

@@ -49,7 +49,9 @@ class ImageCompressionService {
     );
 
     if (result == null) {
-      debugPrint('ImageCompressionService: compression returned null, using original');
+      debugPrint(
+        'ImageCompressionService: compression returned null, using original',
+      );
       if (isHeic || isWebp) {
         return ensureJpeg(inputPath, quality: quality);
       }
@@ -109,7 +111,8 @@ class ImageCompressionService {
     if (bytes[4] != 0x66 || // f
         bytes[5] != 0x74 || // t
         bytes[6] != 0x79 || // y
-        bytes[7] != 0x70) { // p
+        bytes[7] != 0x70) {
+      // p
       return false;
     }
     final brand = String.fromCharCodes(bytes.sublist(8, 12));

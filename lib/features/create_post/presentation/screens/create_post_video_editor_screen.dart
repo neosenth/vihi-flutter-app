@@ -30,10 +30,7 @@ import '../providers/video_export_provider.dart';
 /// internal export from running (the editor checks `mounted` after
 /// `onExportRequested` returns).
 class CreatePostVideoEditorScreen extends ConsumerStatefulWidget {
-  const CreatePostVideoEditorScreen({
-    super.key,
-    required this.args,
-  });
+  const CreatePostVideoEditorScreen({super.key, required this.args});
 
   final PostEditorRouteArgs args;
 
@@ -128,10 +125,9 @@ class _CreatePostVideoEditorScreenState
             .setCompositionThumbnails(thumbnails);
       }
 
-      ref.read(createPostDraftProvider.notifier).setComposition(
-        composition,
-        overlayPngPath: overlayPngPath,
-      );
+      ref
+          .read(createPostDraftProvider.notifier)
+          .setComposition(composition, overlayPngPath: overlayPngPath);
 
       if (widget.isTask) {
         ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();

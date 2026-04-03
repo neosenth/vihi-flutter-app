@@ -40,7 +40,8 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
 
   String? get _userId => ref.read(authStateProvider).value?.user?.id;
   FeedRepository get _feedRepository => ref.read(feedRepositoryProvider);
-  ContentRepository get _contentRepository => ref.read(contentRepositoryProvider);
+  ContentRepository get _contentRepository =>
+      ref.read(contentRepositoryProvider);
   VideoRepository get _videoRepository => ref.read(videoRepositoryProvider);
 
   static const Set<String> _pendingStatusTokens = {
@@ -142,9 +143,7 @@ class UserVideosNotifier extends AsyncNotifier<UserVideosState> {
     final currentVideos = List<feedv1.FeedItem>.from(current.videos);
     state = AsyncValue.data(
       current.copyWith(
-        videos: current.videos
-            .where((v) => v.contentId != contentId)
-            .toList(),
+        videos: current.videos.where((v) => v.contentId != contentId).toList(),
       ),
     );
 

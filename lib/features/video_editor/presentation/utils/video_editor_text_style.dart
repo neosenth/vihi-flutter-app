@@ -4,8 +4,8 @@ import '../../../../core/constants/app_typography.dart';
 
 /// Font options for text overlay: local-only app font families for [TextLayer].
 const List<({String label, String? fontFamily})> kTextOverlayFonts = [
-  (label: 'Nunito Sans', fontFamily: AppTypography.bodyFontFamily),
-  (label: 'Poppins', fontFamily: AppTypography.headingFontFamily),
+  (label: 'Nunito Sans', fontFamily: AppFontFamilies.nunitoSans),
+  (label: 'Poppins', fontFamily: AppFontFamilies.poppins),
 ];
 
 /// Returns a [TextStyle] for overlay text using bundled local font assets only.
@@ -21,7 +21,7 @@ TextStyle getOverlayTextStyle(
   var base = TextStyle(
     fontSize: fontSize,
     color: color,
-    fontFamily: fontFamily ?? AppTypography.bodyFontFamily,
+    fontFamily: fontFamily ?? AppFontFamilies.nunitoSans,
     fontWeight: fontWeight,
     fontStyle: fontStyle,
   );

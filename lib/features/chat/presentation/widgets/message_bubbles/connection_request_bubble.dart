@@ -51,11 +51,7 @@ class ConnectionRequestBubble extends StatelessWidget {
                 onTap: onBlock,
                 child: const Row(
                   children: [
-                    Icon(
-                      Icons.block,
-                      color: AppColors.error,
-                      size: 20,
-                    ),
+                    Icon(Icons.block, color: AppColors.error, size: 20),
                     SizedBox(width: 8),
                     Text(
                       'Block',

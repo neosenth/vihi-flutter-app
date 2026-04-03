@@ -6,10 +6,7 @@ class ReportOption<T> {
   final String label;
   final T value;
 
-  const ReportOption({
-    required this.label,
-    required this.value,
-  });
+  const ReportOption({required this.label, required this.value});
 }
 
 /// Generic report bottom sheet that matches the dark-themed design with radio buttons.
@@ -139,8 +136,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
                       const SizedBox(height: 32),
                       ...widget.options.map((opt) => _buildOptionRow(opt)),
                       const SizedBox(height: 8),
-                      if (widget.otherValue != null)
-                        _buildOtherSection(),
+                      if (widget.otherValue != null) _buildOtherSection(),
                       const SizedBox(height: 32),
                       _buildSubmitButton(),
                       const SizedBox(height: 16),
@@ -164,8 +160,8 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: widget.isLightMode 
-                ? Colors.black.withValues(alpha: 0.1) 
+            color: widget.isLightMode
+                ? Colors.black.withValues(alpha: 0.1)
                 : Colors.white.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(2),
           ),
@@ -182,7 +178,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: widget.isLightMode ? Colors.black : Colors.white,
-            fontFamily: 'Nunito Sans',
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w700,
             height: 1.5,
@@ -193,10 +189,10 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           widget.subtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: widget.isLightMode 
-                ? Colors.black.withValues(alpha: 0.5) 
+            color: widget.isLightMode
+                ? Colors.black.withValues(alpha: 0.5)
                 : Colors.white.withValues(alpha: 0.6),
-            fontFamily: 'Nunito Sans',
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w400,
             height: 1.5,
@@ -231,7 +227,9 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
                     option.label,
                     style: TextStyle(
                       color: widget.isLightMode ? Colors.black : Colors.white,
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
                       height: 1.5,
@@ -254,13 +252,13 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: widget.isLightMode 
-                ? Colors.black.withValues(alpha: 0.2) 
+            color: widget.isLightMode
+                ? Colors.black.withValues(alpha: 0.2)
                 : Colors.white.withValues(alpha: 0.2),
             width: 1.2,
           ),
-          color: widget.isLightMode 
-              ? Colors.black.withValues(alpha: 0.05) 
+          color: widget.isLightMode
+              ? Colors.black.withValues(alpha: 0.05)
               : Colors.white.withValues(alpha: 0.08),
         ),
       );
@@ -270,10 +268,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: AppColors.primary,
-          width: 1.8,
-        ),
+        border: Border.all(color: AppColors.primary, width: 1.8),
         color: widget.isLightMode ? Colors.transparent : Colors.white,
       ),
       child: Center(
@@ -298,7 +293,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           context.l10n.otherLabel,
           style: TextStyle(
             color: widget.isLightMode ? Colors.black : Colors.white,
-            fontFamily: 'Nunito Sans',
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),
@@ -309,7 +304,7 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
           decoration: BoxDecoration(
             color: widget.isLightMode ? Colors.white : const Color(0xFF2C2C2E),
             borderRadius: BorderRadius.circular(16),
-            border: widget.isLightMode 
+            border: widget.isLightMode
                 ? Border.all(color: const Color(0xFFE5E5EA))
                 : null,
           ),
@@ -325,16 +320,16 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
             maxLines: 4,
             style: TextStyle(
               color: widget.isLightMode ? Colors.black : Colors.white,
-              fontFamily: 'Nunito Sans',
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 14,
             ),
             decoration: InputDecoration(
               hintText: context.l10n.reportOtherPlaceholder,
               hintStyle: TextStyle(
-                color: widget.isLightMode 
-                    ? Colors.black.withValues(alpha: 0.3) 
+                color: widget.isLightMode
+                    ? Colors.black.withValues(alpha: 0.3)
                     : Colors.white.withValues(alpha: 0.4),
-                fontFamily: 'Nunito Sans',
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 14,
               ),
               border: InputBorder.none,
@@ -385,8 +380,10 @@ class _VihiReportBottomSheetState<T> extends State<VihiReportBottomSheet<T>> {
               )
             : Text(
                 widget.primaryButtonLabel ?? 'Report and Block',
-                style: const TextStyle(
-                  fontFamily: 'Nunito Sans',
+                style: TextStyle(
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),

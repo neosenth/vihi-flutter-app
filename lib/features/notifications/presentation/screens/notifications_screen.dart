@@ -23,6 +23,7 @@ import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../chat/presentation/widgets/dialogs/rating_dialog.dart';
@@ -104,7 +105,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         toolbarHeight: kToolbarHeight,
         title: Text(
           context.l10n.notificationsTitle,
-          style: AppTypography.h6.copyWith(fontWeight: FontWeight.w600),
+          style: context.appTypography.h6.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       body: Column(
@@ -190,7 +191,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             padding: EdgeInsets.only(top: index == 0 ? 0 : 12, bottom: 12),
             child: Text(
               entry.heading!,
-              style: AppTypography.bodyMedium.copyWith(
+              style: context.appTypography.bodyMedium.copyWith(
                 fontWeight: FontWeight.w400,
                 color: AppColors.textPrimary,
                 height: 1.2,
@@ -276,7 +277,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: _scaled(context, 14),
-                      fontFamily: 'Nunito Sans',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
                       letterSpacing: 0.15,
                       height: 1.25,
                     ),
@@ -302,18 +305,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         : _metadataValue(item, 'amount');
     final rupeeAmount = amount.isNotEmpty ? '₹$amount' : '₹0';
     final isBestMatch = _metadataValue(item, 'best_match') == 'true';
-    final quoteTitleStyle = AppTypography.h4.copyWith(
+    final quoteTitleStyle = context.appTypography.h4.copyWith(
       fontSize: _scaled(context, 15),
       fontWeight: FontWeight.w700,
       height: 1.1,
       color: const Color(0xFF1D1B20),
     );
-    final quoteBodyStyle = AppTypography.bodyLarge.copyWith(
+    final quoteBodyStyle = context.appTypography.bodyLarge.copyWith(
       fontSize: _scaled(context, 14),
       color: AppColors.textPrimary,
       height: 1.2,
     );
-    final quoteTimeStyle = AppTypography.bodySmall.copyWith(
+    final quoteTimeStyle = context.appTypography.bodySmall.copyWith(
       fontSize: _scaled(context, 12),
       color: AppColors.textSecondary,
       height: 1.2,
@@ -377,7 +380,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           ),
                           child: Text(
                             context.l10n.alertQuoteBestMatch,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 11,
@@ -394,7 +397,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(_timeAgo(item.createdAt.toInt()), style: quoteTimeStyle),
+                  Text(
+                    formatCompactRelativeOrDateFromUnixSecondsForContext(
+                      context,
+                      item.createdAt.toInt(),
+                    ),
+                    style: quoteTimeStyle,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   _buildQuoteActions(context, state, item),
                 ],
@@ -459,7 +468,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   if (headline.isNotEmpty) ...[
                     Text(
                       headline,
-                      style: AppTypography.labelLarge.copyWith(
+                      style: context.appTypography.labelLarge.copyWith(
                         fontSize: _scaled(context, 16),
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF1D1B20),
@@ -471,7 +480,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ],
                   Text.rich(
                     _messageSpan(context, state, item),
-                    style: AppTypography.bodyMedium.copyWith(
+                    style: context.appTypography.bodyMedium.copyWith(
                       fontSize: _scaled(context, 15),
                       color: AppColors.textPrimary,
                       height: 1.25,
@@ -483,7 +492,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '“$snippet”',
-                      style: AppTypography.bodyMedium.copyWith(
+                      style: context.appTypography.bodyMedium.copyWith(
                         fontSize: _scaled(context, 14),
                         color: AppColors.textSecondary,
                         height: 1.3,
@@ -495,7 +504,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     _secondaryLine(item),
-                    style: AppTypography.bodySmall.copyWith(
+                    style: context.appTypography.bodySmall.copyWith(
                       fontSize: _scaled(context, 13),
                       color: AppColors.textSecondary,
                     ),
@@ -520,12 +529,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required double radius,
   }) {
     final mediaToken = ref.watch(mediaTokenProvider);
-    final actorView = _actorViewFor(state, item);
-    final rawAvatarUrl = actorView?.avatarUrl.trim().isNotEmpty == true
-        ? actorView!.avatarUrl.trim()
-        : item.actor.avatarUrl.trim().isNotEmpty
-        ? item.actor.avatarUrl.trim()
-        : _metadataValue(item, 'actor_avatar_url');
+    final rawAvatarUrl = _resolvedActorAvatarUrl(state, item);
     final sanitizedAvatarUrl = SafeUrl.sanitizeNetworkUrl(rawAvatarUrl);
     final avatarUrl = sanitizedAvatarUrl == null
         ? null
@@ -566,6 +570,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             Positioned(
               left: index * overlap * 0.55,
               child: _previewAvatar(
+                state,
+                item,
                 visiblePreviews[index],
                 radius: radius * 0.72,
               ),
@@ -576,11 +582,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _previewAvatar(
+    NotificationsState state,
+    notification.NotificationThread item,
     notification.NotificationActor actor, {
     required double radius,
   }) {
     final mediaToken = ref.watch(mediaTokenProvider);
-    final sanitized = SafeUrl.sanitizeNetworkUrl(actor.avatarUrl.trim());
+    final sanitized = SafeUrl.sanitizeNetworkUrl(
+      _resolvedActorAvatarUrl(state, item, actor: actor),
+    );
     final resolved = sanitized == null
         ? null
         : _resolveAlertMediaUrl(sanitized, mediaToken);
@@ -697,7 +707,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ),
       child: Text(
         text,
-        style: AppTypography.labelMedium.copyWith(
+        style: context.appTypography.labelMedium.copyWith(
           color: Color(0xFF0A74DA),
           fontWeight: FontWeight.w700,
           fontSize: 13,
@@ -726,7 +736,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
           child: Text(
             label,
-            style: AppTypography.buttonMedium.copyWith(
+            style: context.appTypography.buttonMedium.copyWith(
               color: textColor,
               fontWeight: FontWeight.w700,
               fontSize: compact ? 14 : 13,
@@ -1527,6 +1537,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return state.actorViews[actorId];
   }
 
+  userv1.NotificationActorView? _actorViewForActor(
+    NotificationsState state,
+    notification.NotificationActor actor,
+  ) {
+    final actorId = actor.userId.trim();
+    if (actorId.isEmpty) return null;
+    return state.actorViews[actorId];
+  }
+
   String _quoteIdFor(notification.NotificationThread item) {
     final quoteId = item.quoteId.trim();
     if (quoteId.isNotEmpty) return quoteId;
@@ -1567,29 +1586,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
-    final actorView = _actorViewFor(state, item);
-    final hydratedName = _notificationDisplayName(actorView?.displayName ?? '');
-    if (hydratedName.isNotEmpty) return hydratedName;
-
-    final displayName = _notificationDisplayName(item.actor.displayName);
-    if (displayName.isNotEmpty) return displayName;
-
-    final protoName = item.actor.username.trim();
-    if (protoName.isNotEmpty) return protoName;
-
-    final fallback = _notificationDisplayName(
-      _metadataValue(item, 'actor_display_name'),
-    );
-    if (fallback.isNotEmpty) return fallback;
-
-    final senderDisplay = _notificationDisplayName(
-      _metadataValue(item, 'sender_display_name'),
-    );
-    if (senderDisplay.isNotEmpty) return senderDisplay;
-
-    final senderUsername = _metadataValue(item, 'sender_username');
-    if (senderUsername.isNotEmpty) return senderUsername;
-    return '';
+    return _resolvedActorName(state, item);
   }
 
   bool _usesUnifiedActivityCard(notification.NotificationThread item) {
@@ -1649,13 +1646,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final actors = _presentationActors(item);
     for (var index = 0; index < actors.length; index++) {
       final actor = actors[index];
-      final resolved = index == 0
-          ? _firstNonEmptyValue(
-              _notificationDisplayName(actor.displayName),
-              _notificationActorName(state, item),
-              actor.username,
-            )
-          : _actorDisplayName(actor);
+      final resolved = _resolvedActorName(
+        state,
+        item,
+        actor: actor,
+        includeMetadataFallback: index == 0,
+      );
       addName(resolved);
     }
 
@@ -1692,11 +1688,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     notification.NotificationThread item,
     gigv1.QuoteNotificationView? quoteView,
   ) {
+    switch (_presentationFor(item).messageKey.trim()) {
+      case 'quote_received':
+      case 'quote_outcome':
+      case 'quote_quota_refunded':
+        return context.l10n.alertTitleQuoteAlert;
+    }
     final headline = _headlineFor(item);
     if (headline.isNotEmpty) return headline;
     final hydratedTitle = quoteView?.title.trim() ?? '';
     if (hydratedTitle.isNotEmpty) return hydratedTitle;
-    return 'Quote alert';
+    return context.l10n.alertTitleQuoteAlert;
   }
 
   String _quoteBodyFor(
@@ -1704,6 +1706,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final presentation = _presentationFor(item);
+    final actorName = _notificationActorName(state, item);
+    switch (presentation.messageKey.trim()) {
+      case 'quote_received':
+        if (actorName.isNotEmpty) {
+          return context.l10n.alertQuoteSubtitle(actorName);
+        }
+        return context.l10n.alertQuoteSubtitleFallback;
+      case 'quote_outcome':
+        return _metadataValue(item, 'quote_status') == 'accepted'
+            ? context.l10n.alertQuoteOutcomeAccepted
+            : context.l10n.alertQuoteOutcomeRejected;
+      case 'quote_quota_refunded':
+        return context.l10n.alertQuoteQuotaRefunded;
+    }
     final threadBody = item.body.trim();
     if (threadBody.isNotEmpty) return threadBody;
     final quoteView = _quoteViewFor(state, item);
@@ -1726,45 +1743,58 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       switch (messageKey) {
         case 'social_like':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
-            tail: ' liked your video',
+            tail: context.l10n.alertTailLikedYourVideo,
           );
         case 'follow_received':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
-            tail: ' started following you',
+            tail: context.l10n.alertTailStartedFollowingYou,
           );
         case 'social_comment':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
-                ? ' commented on your video'
-                : ' commented:',
+                ? context.l10n.alertTailCommentedOnYourVideo
+                : context.l10n.alertTailCommented,
           );
         case 'social_mention':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
-                ? ' mentioned you in comments'
-                : ' mentioned you:',
+                ? context.l10n.alertTailMentionedYouInComments
+                : context.l10n.alertTailMentionedYou,
           );
         case 'social_reply':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
             tail: presentation.groupedCount > 1
-                ? ' replied to your comment'
-                : ' replied to your comment.',
+                ? context.l10n.alertTailRepliedToYourCommentGrouped
+                : context.l10n.alertTailRepliedToYourComment,
           );
         case 'quote_received':
           return _actorSummarySpan(
+            context,
             actorNames,
             additionalActors: additionalActors,
-            tail: ' sent a quote.',
+            tail: context.l10n.alertTailSentAQuote,
+          );
+        case 'social_trending':
+          return _actorSummarySpan(
+            context,
+            actorNames,
+            additionalActors: additionalActors,
+            tail: context.l10n.alertTailSharedYourVideo,
           );
       }
     }
@@ -1777,14 +1807,48 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: [
           TextSpan(
             text: actor,
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w800),
           ),
-          const TextSpan(text: ' started following you'),
+          TextSpan(text: ' ${context.l10n.alertTailStartedFollowingYou}'),
         ],
       );
     }
+    final generic = _genericMessageFor(context, item);
+    if (generic.isNotEmpty) {
+      return TextSpan(text: generic);
+    }
     final fallback = item.body.trim().isNotEmpty ? item.body.trim() : 'Alert';
     return TextSpan(text: fallback);
+  }
+
+  String _genericMessageFor(
+    BuildContext context,
+    notification.NotificationThread item,
+  ) {
+    switch (_presentationFor(item).messageKey.trim()) {
+      case 'social_like':
+        return context.l10n.alertGenericLikedYourVideo;
+      case 'follow_received':
+        return context.l10n.alertGenericStartedFollowingYou;
+      case 'social_comment':
+        return _presentationFor(item).groupedCount > 1
+            ? context.l10n.alertGenericCommentedOnYourVideo
+            : context.l10n.alertGenericCommented;
+      case 'social_mention':
+        return _presentationFor(item).groupedCount > 1
+            ? context.l10n.alertGenericMentionedYouInComments
+            : context.l10n.alertGenericMentionedYou;
+      case 'social_reply':
+        return _presentationFor(item).groupedCount > 1
+            ? context.l10n.alertGenericRepliedToYourCommentGrouped
+            : context.l10n.alertGenericRepliedToYourComment;
+      case 'quote_received':
+        return context.l10n.alertGenericSentAQuote;
+      case 'social_trending':
+        return context.l10n.alertGenericSharedYourVideo;
+      default:
+        return '';
+    }
   }
 
   TextSpan _inlineMessageSpan(
@@ -1795,28 +1859,28 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final children = <InlineSpan>[_messageSpan(context, state, item)];
     final snippet = _snippetFor(item);
     if (snippet.isNotEmpty) {
-      children.add(const TextSpan(text: ' '));
+      children.add(TextSpan(text: ' '));
       children.add(
         TextSpan(
           text: '“$snippet”',
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: _scaled(context, 14),
-            fontFamily: 'Nunito Sans',
+            fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             letterSpacing: 0.15,
             height: 1.25,
           ),
         ),
       );
     }
-    children.add(const TextSpan(text: ' '));
+    children.add(TextSpan(text: ' '));
     children.add(
       TextSpan(
         text: _timeAgo(_activityTimestamp(item)),
         style: TextStyle(
           color: AppColors.textSecondary,
           fontSize: _scaled(context, 13),
-          fontFamily: 'Nunito Sans',
+          fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
           letterSpacing: 0.15,
           height: 1.25,
         ),
@@ -1826,6 +1890,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   TextSpan _actorSummarySpan(
+    BuildContext context,
     List<String> names, {
     required int additionalActors,
     required String tail,
@@ -1836,47 +1901,51 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final children = <InlineSpan>[
       TextSpan(
         text: names.first,
-        style: const TextStyle(fontWeight: FontWeight.w800),
+        style: TextStyle(fontWeight: FontWeight.w800),
       ),
     ];
     if (names.length == 2 && additionalActors == 0) {
-      children.add(const TextSpan(text: ' and '));
+      children.add(TextSpan(text: ' ${context.l10n.alertActorAnd} '));
       children.add(
         TextSpan(
           text: names[1],
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       );
     } else if (names.length >= 2) {
-      children.add(const TextSpan(text: ', '));
+      children.add(TextSpan(text: ', '));
       children.add(
         TextSpan(
           text: names[1],
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       );
       if (additionalActors > 0) {
-        children.add(TextSpan(text: ' and $additionalActors others'));
+        children.add(
+          TextSpan(
+            text:
+                ' ${context.l10n.alertActorAnd} ${context.l10n.alertActorOthers(additionalActors)}',
+          ),
+        );
       } else if (names.length >= 3) {
-        children.add(const TextSpan(text: ' and '));
+        children.add(TextSpan(text: ' ${context.l10n.alertActorAnd} '));
         children.add(
           TextSpan(
             text: names[2],
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: TextStyle(fontWeight: FontWeight.w800),
           ),
         );
       }
     } else if (additionalActors > 0) {
-      children.add(TextSpan(text: ' and $additionalActors others'));
+      children.add(
+        TextSpan(
+          text:
+              ' ${context.l10n.alertActorAnd} ${context.l10n.alertActorOthers(additionalActors)}',
+        ),
+      );
     }
-    children.add(TextSpan(text: tail));
+    children.add(TextSpan(text: ' $tail'));
     return TextSpan(children: children);
-  }
-
-  String _actorDisplayName(notification.NotificationActor actor) {
-    final displayName = _notificationDisplayName(actor.displayName);
-    if (displayName.isNotEmpty) return displayName;
-    return actor.username.trim();
   }
 
   Widget? _buildActivityTrailing(
@@ -1943,7 +2012,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   String _secondaryLine(notification.NotificationThread item) {
-    return _timeAgo(_activityTimestamp(item));
+    return formatCompactRelativeOrDateFromUnixSecondsForContext(
+      context,
+      _activityTimestamp(item),
+    );
   }
 
   String _firstNonEmptyValue(String first, String second, [String third = '']) {
@@ -1986,30 +2058,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
     final diffDays = today.difference(itemDay).inDays;
     if (diffDays <= 0) {
-      return 'Today';
+      return context.l10n.alertSectionToday;
     }
     if (diffDays == 1) {
-      return 'Yesterday';
+      return context.l10n.alertSectionYesterday;
     }
     if (diffDays < 7) {
-      return 'Last 7 Days';
+      return context.l10n.alertSectionLast7Days;
     }
-    return 'Older';
+    return context.l10n.alertSectionOlder;
   }
 
   String _timeAgo(int unixSeconds) {
-    final created = DateTime.fromMillisecondsSinceEpoch(unixSeconds * 1000);
-    final diff = DateTime.now().difference(created);
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-    if (diff.inHours < 24) return '${diff.inHours}h';
-    if (diff.inDays < 7) return '${diff.inDays}d';
-    final weeks = (diff.inDays / 7).floor();
-    if (weeks < 5) return '${weeks}w';
-    final months = (diff.inDays / 30).floor();
-    if (months < 12) return '${months}mo';
-    final years = (diff.inDays / 365).floor();
-    return '${years}y';
+    return formatCompactRelativeOrDateFromUnixSecondsForContext(
+      context,
+      unixSeconds,
+    );
   }
 
   String _notificationDisplayName(String value) {
@@ -2017,6 +2081,62 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (trimmed.isEmpty) return '';
     final parts = trimmed.split(RegExp(r'\s+'));
     return parts.isEmpty ? '' : parts.first;
+  }
+
+  String _resolvedActorName(
+    NotificationsState state,
+    notification.NotificationThread item, {
+    notification.NotificationActor? actor,
+    bool includeMetadataFallback = true,
+  }) {
+    final source = actor ?? item.actor;
+    final actorView = _actorViewForActor(state, source);
+    final hydratedName = _notificationDisplayName(actorView?.displayName ?? '');
+    if (hydratedName.isNotEmpty) return hydratedName;
+
+    final displayName = _notificationDisplayName(source.displayName);
+    if (displayName.isNotEmpty) return displayName;
+
+    if (!includeMetadataFallback) return '';
+
+    final primaryDisplayName = _notificationDisplayName(item.actor.displayName);
+    if (primaryDisplayName.isNotEmpty) return primaryDisplayName;
+
+    return _firstNonEmptyValue(
+      _notificationDisplayName(_metadataValue(item, 'actor_display_name')),
+      _notificationDisplayName(_metadataValue(item, 'sender_display_name')),
+      _firstNonEmptyValue(
+        item.actor.username.trim(),
+        source.username.trim(),
+        _firstNonEmptyValue(
+          _metadataValue(item, 'actor_username'),
+          _metadataValue(item, 'sender_username'),
+          _metadataValue(item, 'follower_username'),
+        ),
+      ),
+    );
+  }
+
+  String _resolvedActorAvatarUrl(
+    NotificationsState state,
+    notification.NotificationThread item, {
+    notification.NotificationActor? actor,
+  }) {
+    final source = actor ?? item.actor;
+    final actorView = _actorViewForActor(state, source);
+    final hydratedAvatar = actorView?.avatarUrl.trim() ?? '';
+    if (hydratedAvatar.isNotEmpty) return hydratedAvatar;
+
+    final protoAvatar = source.avatarUrl.trim();
+    if (protoAvatar.isNotEmpty) return protoAvatar;
+
+    if (actor != null) return '';
+
+    return _firstNonEmptyValue(
+      _metadataValue(item, 'actor_avatar_url'),
+      _metadataValue(item, 'sender_avatar_url'),
+      _metadataValue(item, 'follower_avatar_url'),
+    );
   }
 
   double _scaled(BuildContext context, double base) {
@@ -2127,7 +2247,7 @@ class _FilterChipButton extends StatelessWidget {
           ),
           child: Text(
             label,
-            style: AppTypography.bodySmall.copyWith(
+            style: context.appTypography.bodySmall.copyWith(
               color: textColor,
               fontWeight: FontWeight.w600,
               height: 1.1,

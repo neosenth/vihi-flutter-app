@@ -29,9 +29,9 @@ class ChatPeerResolverKey {
     this.hintDisplayName,
     this.hintAvatarUrl,
   }) : assert(
-          conversationId != null || otherUserId != null,
-          'ChatPeerResolverKey requires at least one of conversationId or otherUserId',
-        );
+         conversationId != null || otherUserId != null,
+         'ChatPeerResolverKey requires at least one of conversationId or otherUserId',
+       );
 
   /// Equality is based only on the authoritative identifiers —
   /// hints are not part of the cache key.
@@ -79,77 +79,75 @@ PeerProfile _profileFromParticipant(chatpb.Participant p) {
 ///
 /// **Error contract:** if all steps fail and no hint was provided, the provider
 /// throws. Callers must show an error UI — never fall back to a synthetic name.
-final chatPeerResolverProvider =
-    FutureProvider.autoDispose.family<PeerProfile, ChatPeerResolverKey>(
-      (ref, key) async {
-        final hint = key.hintDisplayName?.trim();
-        final currentUserId =
-            ref.read(authStateProvider).whenOrNull(data: (s) => s.user?.id) ??
-            '';
+final chatPeerResolverProvider = FutureProvider.autoDispose
+    .family<PeerProfile, ChatPeerResolverKey>((ref, key) async {
+      final hint = key.hintDisplayName?.trim();
+      final currentUserId =
+          ref.read(authStateProvider).whenOrNull(data: (s) => s.user?.id) ?? '';
 
-        // Step 1: Inbox state lookup (synchronous, in-memory).
-        final inboxState =
-            ref.read(inboxStateNotifierProvider).whenOrNull(data: (v) => v);
-        if (inboxState != null) {
-          final convId = key.conversationId;
-          if (convId != null && convId.isNotEmpty) {
-            final allConvs = [
-              ...?inboxState.baseConversations,
-              ...inboxState.streamDiscoveredConversations.values,
-            ];
-            for (final c in allConvs) {
-              if (c.id == convId) {
-                final peer = otherParticipantForDirectChat(
-                  currentUserId,
-                  c.participants,
-                );
-                if (peer != null) return _profileFromParticipant(peer);
-              }
+      // Step 1: Inbox state lookup (synchronous, in-memory).
+      final inboxState = ref
+          .read(inboxStateNotifierProvider)
+          .whenOrNull(data: (v) => v);
+      if (inboxState != null) {
+        final convId = key.conversationId;
+        if (convId != null && convId.isNotEmpty) {
+          final allConvs = [
+            ...?inboxState.baseConversations,
+            ...inboxState.streamDiscoveredConversations.values,
+          ];
+          for (final c in allConvs) {
+            if (c.id == convId) {
+              final peer = otherParticipantForDirectChat(
+                currentUserId,
+                c.participants,
+              );
+              if (peer != null) return _profileFromParticipant(peer);
             }
           }
         }
+      }
 
-        // Step 2: Network resolution.
-        final repo = ref.read(chatRepositoryProvider);
+      // Step 2: Network resolution.
+      final repo = ref.read(chatRepositoryProvider);
 
-        // 2a. GetConversation(conversationId) RPC
-        final convIdNullable = key.conversationId?.trim();
-        if (convIdNullable != null && convIdNullable.isNotEmpty) {
-          final result = await repo.getConversation(convIdNullable);
-          if (result.isSuccess && result.data != null) {
-            final conv = result.data!.conversation;
-            final peer = otherParticipantForDirectChat(
-              currentUserId,
-              conv.participants,
-            );
-            if (peer != null) return _profileFromParticipant(peer);
-          }
-        }
-
-        // 2b. Fallback: GetOrCreateConversation(otherUserId) when we have a userId but no convId (or getConv failed).
-        final otherUserId = key.otherUserId?.trim();
-        if (otherUserId != null && otherUserId.isNotEmpty) {
-          final result = await repo.getOrCreateConversation(otherUserId);
-          if (result.isSuccess && result.data != null) {
-            final conv = result.data!.conversation;
-            final peer = otherParticipantForDirectChat(
-              currentUserId,
-              conv.participants,
-            );
-            if (peer != null) return _profileFromParticipant(peer);
-          }
-        }
-
-        // Step 3: Fall back to hint if provided (better than an error for UX).
-        if (hint != null && hint.isNotEmpty) {
-          return PeerProfile(
-            userId: key.otherUserId ?? '',
-            displayName: hint,
-            avatarUrl: key.hintAvatarUrl,
+      // 2a. GetConversation(conversationId) RPC
+      final convIdNullable = key.conversationId?.trim();
+      if (convIdNullable != null && convIdNullable.isNotEmpty) {
+        final result = await repo.getConversation(convIdNullable);
+        if (result.isSuccess && result.data != null) {
+          final conv = result.data!.conversation;
+          final peer = otherParticipantForDirectChat(
+            currentUserId,
+            conv.participants,
           );
+          if (peer != null) return _profileFromParticipant(peer);
         }
+      }
 
-        // All steps failed — no synthetic fallback.
-        throw Exception('Could not resolve peer profile');
-      },
-    );
+      // 2b. Fallback: GetOrCreateConversation(otherUserId) when we have a userId but no convId (or getConv failed).
+      final otherUserId = key.otherUserId?.trim();
+      if (otherUserId != null && otherUserId.isNotEmpty) {
+        final result = await repo.getOrCreateConversation(otherUserId);
+        if (result.isSuccess && result.data != null) {
+          final conv = result.data!.conversation;
+          final peer = otherParticipantForDirectChat(
+            currentUserId,
+            conv.participants,
+          );
+          if (peer != null) return _profileFromParticipant(peer);
+        }
+      }
+
+      // Step 3: Fall back to hint if provided (better than an error for UX).
+      if (hint != null && hint.isNotEmpty) {
+        return PeerProfile(
+          userId: key.otherUserId ?? '',
+          displayName: hint,
+          avatarUrl: key.hintAvatarUrl,
+        );
+      }
+
+      // All steps failed — no synthetic fallback.
+      throw Exception('Could not resolve peer profile');
+    });

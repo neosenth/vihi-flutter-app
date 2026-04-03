@@ -218,8 +218,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         centerTitle: true,
         title: Text(
           context.l10n.editProfile,
-          style: const TextStyle(
-            fontFamily: AppTypography.headingFontFamily,
+          style: TextStyle(
+            fontFamily: context.appFontScheme.headingFontFamily,
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -277,7 +277,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Text(
               _errorMessage!,
-              style: const TextStyle(color: AppColors.error),
+              style: TextStyle(color: AppColors.error),
             ),
           ),
         Expanded(
@@ -345,8 +345,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   context.l10n.changePhoto,
-                  style: const TextStyle(
-                    fontFamily: AppTypography.bodyFontFamily,
+                  style: TextStyle(
+                    fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 18,
                     color: Color(0xFF0C1014),
                   ),
@@ -400,7 +400,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     children: [
                       Text(
                         user.username.isEmpty ? '—' : user.username,
-                        style: const TextStyle(fontSize: 16),
+                        style: TextStyle(fontSize: 16),
                       ),
                       if (!user.canChangeUsername && nextChangeAt != null) ...[
                         const SizedBox(width: 8),
@@ -428,8 +428,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     size: 16,
                     color: AppColors.iconSecondary,
                   ),
-                  style: const TextStyle(
-                    fontFamily: AppTypography.bodyFontFamily,
+                  style: TextStyle(
+                    fontFamily: context.appFontScheme.bodyFontFamily,
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: AppColors.textPrimary,
@@ -489,7 +489,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       _dateOfBirth != null
                           ? DateFormat.yMMMd().format(_dateOfBirth!)
                           : '—',
-                      style: const TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: 16),
                     ),
                   ),
                 ),
@@ -498,8 +498,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   alignment: Alignment.centerRight,
                   child: Text(
                     '$_bioRemaining/$_bioMaxLength',
-                    style: const TextStyle(
-                      fontFamily: AppTypography.bodyFontFamily,
+                    style: TextStyle(
+                      fontFamily: context.appFontScheme.bodyFontFamily,
                       fontSize: 12,
                       color: Color(0xFF495057),
                     ),
@@ -553,8 +553,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     child: Text(
                       context.l10n.cancel,
-                      style: const TextStyle(
-                        fontFamily: AppTypography.headingFontFamily,
+                      style: TextStyle(
+                        fontFamily: context.appFontScheme.headingFontFamily,
                         fontSize: 16,
                         color: Colors.white,
                       ),
@@ -583,8 +583,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           )
                         : Text(
                             context.l10n.save,
-                            style: const TextStyle(
-                              fontFamily: AppTypography.headingFontFamily,
+                            style: TextStyle(
+                              fontFamily:
+                                  context.appFontScheme.headingFontFamily,
                               fontSize: 16,
                               color: Colors.white,
                             ),

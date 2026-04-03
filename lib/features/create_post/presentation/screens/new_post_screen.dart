@@ -300,8 +300,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           _titleController.text = v.gig.title;
           if (_estimatedAmountController.text.isEmpty &&
               v.gig.estimatedPrice > 0) {
-            _estimatedAmountController.text =
-                (v.gig.estimatedPrice ~/ 100).toString();
+            _estimatedAmountController.text = (v.gig.estimatedPrice ~/ 100)
+                .toString();
           }
           if (_currencyController.text.isEmpty && v.gig.currency.isNotEmpty) {
             _currencyController.text = v.gig.currency;
@@ -1193,9 +1193,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                         )
                                       else if (widget.content != null &&
                                           widget.content!.hasHeroMedia() &&
-                                          widget.content!.heroMedia.thumbnailUrl.isNotEmpty)
+                                          widget
+                                              .content!
+                                              .heroMedia
+                                              .thumbnailUrl
+                                              .isNotEmpty)
                                         VihiImage(
-                                          url: widget.content!.heroMedia.thumbnailUrl,
+                                          url: widget
+                                              .content!
+                                              .heroMedia
+                                              .thumbnailUrl,
                                           fit: BoxFit.cover,
                                         )
                                       else if (widget.asset != null)

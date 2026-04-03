@@ -134,7 +134,11 @@ class ReviewSubmittedDialog extends StatelessWidget {
                         : null,
                     backgroundColor: Colors.grey.shade300,
                     child: avatarUrl == null
-                        ? const Icon(Icons.person, color: Colors.white, size: 20)
+                        ? const Icon(
+                            Icons.person,
+                            color: Colors.white,
+                            size: 20,
+                          )
                         : null,
                   ),
                   const SizedBox(width: 16), // Gap of 16px
@@ -210,10 +214,7 @@ class ReviewSubmittedDialog extends StatelessWidget {
                 ),
                 child: const Text(
                   'Home',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
             ),

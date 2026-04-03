@@ -12,7 +12,9 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final notifier = container.read(presenceDemandControllerProvider.notifier);
+      final notifier = container.read(
+        presenceDemandControllerProvider.notifier,
+      );
       notifier.replaceScope('screen-a', {'u1', 'u2'});
       notifier.replaceScope('screen-b', {'u2', 'u3'});
 
@@ -31,7 +33,9 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
-      final notifier = container.read(presenceDemandControllerProvider.notifier);
+      final notifier = container.read(
+        presenceDemandControllerProvider.notifier,
+      );
       notifier.replaceScope('screen-a', {'  u1  ', '', '   '});
       notifier.replaceScope('screen-a', const <String>{});
 
@@ -77,7 +81,10 @@ void main() {
       final notifier = container.read(
         presenceViewportDemandProvider('discover').notifier,
       );
-      final orderedUserIds = List<String>.generate(20, (index) => 'user-$index');
+      final orderedUserIds = List<String>.generate(
+        20,
+        (index) => 'user-$index',
+      );
 
       notifier.setOrderedUserIds(orderedUserIds);
       notifier.setIndexVisible(10, true);

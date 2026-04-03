@@ -487,7 +487,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return Center(
         child: Text(
           context.l10n.mediaPickerNoAlbumsFound,
-          style: AppTypography.bodyMedium.copyWith(
+          style: context.appTypography.bodyMedium.copyWith(
             color: AppColors.textSecondary,
           ),
           textAlign: TextAlign.center,
@@ -604,7 +604,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             Text(
               l10n.photoLibraryAccess,
               textAlign: TextAlign.center,
-              style: AppTypography.h6.copyWith(
+              style: context.appTypography.h6.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
@@ -613,7 +613,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium.copyWith(
+              style: context.appTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
@@ -626,7 +626,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
                 onPressed: _onCameraTileTapped,
                 child: Text(
                   l10n.useCamera,
-                  style: AppTypography.buttonMedium.copyWith(
+                  style: context.appTypography.buttonMedium.copyWith(
                     color: AppColors.primary,
                   ),
                 ),

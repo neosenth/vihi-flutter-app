@@ -1249,7 +1249,7 @@ abstract class AppLocalizations {
   /// No description provided for @blockUsername.
   ///
   /// In en, this message translates to:
-  /// **'Report & Block {username}'**
+  /// **'Block {username}'**
   String blockUsername(String username);
 
   /// No description provided for @blockUser.
@@ -1263,6 +1263,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to block this user? You will no longer receive messages from them.'**
   String get blockUserMessage;
+
+  /// No description provided for @chatSafetyActionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to complete this action right now.'**
+  String get chatSafetyActionError;
+
+  /// No description provided for @chatSafetyStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify the block status for this conversation.'**
+  String get chatSafetyStatusError;
+
+  /// No description provided for @chatDeleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get chatDeleteChat;
+
+  /// No description provided for @chatDeleteChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chat?'**
+  String get chatDeleteChatTitle;
+
+  /// No description provided for @chatDeleteChatMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation will be removed from your inbox.'**
+  String get chatDeleteChatMessage;
+
+  /// No description provided for @chatDeleteChatSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat deleted'**
+  String get chatDeleteChatSuccess;
+
+  /// No description provided for @chatUnblockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock {username}?'**
+  String chatUnblockTitle(String username);
+
+  /// No description provided for @chatUnblockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be able to message you again.'**
+  String get chatUnblockMessage;
+
+  /// No description provided for @chatBlockedByPeerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t message this account'**
+  String get chatBlockedByPeerTitle;
+
+  /// No description provided for @chatBlockedByPeerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has restricted this conversation.'**
+  String get chatBlockedByPeerMessage;
+
+  /// No description provided for @chatBlockedByYouMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this account. Unblock them to send messages again.'**
+  String get chatBlockedByYouMessage;
+
+  /// No description provided for @chatBlockedSendMessageError.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer send messages in this conversation.'**
+  String get chatBlockedSendMessageError;
+
+  /// No description provided for @chatBlockSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} blocked'**
+  String chatBlockSuccess(String username);
+
+  /// No description provided for @chatUnblockSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} unblocked'**
+  String chatUnblockSuccess(String username);
 
   /// No description provided for @block.
   ///
@@ -2977,8 +3061,128 @@ abstract class AppLocalizations {
   /// No description provided for @alertQuoteSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{actor} has made a quote.'**
+  /// **'{actor} sent a quote.'**
   String alertQuoteSubtitle(String actor);
+
+  /// No description provided for @alertQuoteSubtitleFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone sent a quote.'**
+  String get alertQuoteSubtitleFallback;
+
+  /// No description provided for @alertQuoteOutcomeAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quote was accepted.'**
+  String get alertQuoteOutcomeAccepted;
+
+  /// No description provided for @alertQuoteOutcomeRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quote was not selected.'**
+  String get alertQuoteOutcomeRejected;
+
+  /// No description provided for @alertQuoteQuotaRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quote quota has been refunded.'**
+  String get alertQuoteQuotaRefunded;
+
+  /// No description provided for @alertSectionToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get alertSectionToday;
+
+  /// No description provided for @alertSectionYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get alertSectionYesterday;
+
+  /// No description provided for @alertSectionLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days'**
+  String get alertSectionLast7Days;
+
+  /// No description provided for @alertSectionOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get alertSectionOlder;
+
+  /// No description provided for @alertActorAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get alertActorAnd;
+
+  /// No description provided for @alertActorOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} others'**
+  String alertActorOthers(int count);
+
+  /// No description provided for @alertTailLikedYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'liked your video'**
+  String get alertTailLikedYourVideo;
+
+  /// No description provided for @alertTailStartedFollowingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'started following you'**
+  String get alertTailStartedFollowingYou;
+
+  /// No description provided for @alertTailCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'commented:'**
+  String get alertTailCommented;
+
+  /// No description provided for @alertTailCommentedOnYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'commented on your video'**
+  String get alertTailCommentedOnYourVideo;
+
+  /// No description provided for @alertTailMentionedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'mentioned you:'**
+  String get alertTailMentionedYou;
+
+  /// No description provided for @alertTailMentionedYouInComments.
+  ///
+  /// In en, this message translates to:
+  /// **'mentioned you in comments'**
+  String get alertTailMentionedYouInComments;
+
+  /// No description provided for @alertTailRepliedToYourComment.
+  ///
+  /// In en, this message translates to:
+  /// **'replied to your comment.'**
+  String get alertTailRepliedToYourComment;
+
+  /// No description provided for @alertTailRepliedToYourCommentGrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'replied to your comment'**
+  String get alertTailRepliedToYourCommentGrouped;
+
+  /// No description provided for @alertTailSentAQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'sent a quote.'**
+  String get alertTailSentAQuote;
+
+  /// No description provided for @alertTailSharedYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'shared your video'**
+  String get alertTailSharedYourVideo;
 
   /// No description provided for @alertQuoteAccepted.
   ///
@@ -3273,6 +3477,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share the gig video'**
   String get createPostGigOptionSubtitle;
+
+  /// No description provided for @alertGenericLikedYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video was liked'**
+  String get alertGenericLikedYourVideo;
+
+  /// No description provided for @alertGenericStartedFollowingYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new follower'**
+  String get alertGenericStartedFollowingYou;
+
+  /// No description provided for @alertGenericCommented.
+  ///
+  /// In en, this message translates to:
+  /// **'New comment:'**
+  String get alertGenericCommented;
+
+  /// No description provided for @alertGenericCommentedOnYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'New comment on your video'**
+  String get alertGenericCommentedOnYourVideo;
+
+  /// No description provided for @alertGenericMentionedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned:'**
+  String get alertGenericMentionedYou;
+
+  /// No description provided for @alertGenericMentionedYouInComments.
+  ///
+  /// In en, this message translates to:
+  /// **'You were mentioned in comments'**
+  String get alertGenericMentionedYouInComments;
+
+  /// No description provided for @alertGenericRepliedToYourComment.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new reply to your comment.'**
+  String get alertGenericRepliedToYourComment;
+
+  /// No description provided for @alertGenericRepliedToYourCommentGrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a new reply to your comment'**
+  String get alertGenericRepliedToYourCommentGrouped;
+
+  /// No description provided for @alertGenericSentAQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone sent a quote.'**
+  String get alertGenericSentAQuote;
+
+  /// No description provided for @alertGenericSharedYourVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video was shared'**
+  String get alertGenericSharedYourVideo;
+
+  /// No description provided for @chatBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {username}?'**
+  String chatBlockTitle(String username);
+
+  /// No description provided for @chatBlockDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'They won\'t be able to message you, call you, or find your profile in chat.'**
+  String get chatBlockDescription;
+
+  /// No description provided for @chatAlsoReportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Also report'**
+  String get chatAlsoReportLabel;
+
+  /// No description provided for @chatAlsoReportMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a report so our team can review this account.'**
+  String get chatAlsoReportMessage;
+
+  /// No description provided for @chatAlsoBlockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Also block {username}'**
+  String chatAlsoBlockLabel(String username);
+
+  /// No description provided for @chatAlsoBlockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They won\'t be able to contact you again on ViHi.'**
+  String get chatAlsoBlockMessage;
+
+  /// No description provided for @chatReportAndBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Report and block'**
+  String get chatReportAndBlock;
+
+  /// No description provided for @chatBlockRestrictedByWorkflow.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t block this user while there is an active hired gig between you.'**
+  String get chatBlockRestrictedByWorkflow;
 }
 
 class _AppLocalizationsDelegate

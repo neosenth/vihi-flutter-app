@@ -97,12 +97,19 @@ class ContentInteractionOverridesNotifier
     };
   }
 
-  void incrementCommentCount(String contentId, {int currentCount = 0}) {
+  void incrementCommentCount(
+    String contentId, {
+    int currentCount = 0,
+    int amount = 1,
+  }) {
     final prev = state[contentId];
     final base = prev?.commentCount ?? currentCount;
     state = {
       ...state,
-      contentId: _merge(prev, ContentInteractionState(commentCount: base + 1)),
+      contentId: _merge(
+        prev,
+        ContentInteractionState(commentCount: base + amount),
+      ),
     };
   }
 

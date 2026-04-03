@@ -4,13 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
-
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
-
 
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -439,7 +437,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                 const SizedBox(height: 16),
                 SizedBox(
                   width: 296,
-                  child: const Text(
+                  child: Text(
                     'Confirm Your Quote',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -447,7 +445,9 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF212529),
                       height: 1.4,
-                      fontFamily: 'Poppins',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.fontFamily,
                     ),
                   ),
                 ),
@@ -457,12 +457,14 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                   child: RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         color: Color(0xFF6C757D),
                         height: 1.6,
                         letterSpacing: 16 * 0.02,
-                        fontFamily: 'Poppins',
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.fontFamily,
                       ),
                       children: [
                         const TextSpan(
@@ -470,7 +472,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         ),
                         TextSpan(
                           text: ' ₹$amount ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF212529),
                           ),
@@ -492,7 +494,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Submit Quote',
                       style: TextStyle(
                         fontSize: 16,
@@ -505,7 +507,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
                     style: TextStyle(
                       color: Color(0xFFF16D34),
@@ -513,7 +515,9 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       height: 1.4,
                       letterSpacing: 16 * 0.05,
-                      fontFamily: 'Poppins',
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.fontFamily,
                     ),
                   ),
                 ),

@@ -731,11 +731,17 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     return next;
   }
 
-  bool _matchesOptimisticTextMessage(ChatMessage candidate, ChatMessage server) {
+  bool _matchesOptimisticTextMessage(
+    ChatMessage candidate,
+    ChatMessage server,
+  ) {
     return (candidate.text ?? '') == (server.text ?? '');
   }
 
-  bool _matchesOptimisticMediaMessage(ChatMessage candidate, ChatMessage server) {
+  bool _matchesOptimisticMediaMessage(
+    ChatMessage candidate,
+    ChatMessage server,
+  ) {
     final candidatePath = candidate.data?['path'] as String?;
     final serverPath = server.data?['path'] as String?;
     if (candidatePath != null &&
@@ -770,8 +776,9 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         continue;
       }
       final matches = switch (server.type) {
-        MessageType.image || MessageType.video || MessageType.file =>
-          _matchesOptimisticMediaMessage(candidate, server),
+        MessageType.image ||
+        MessageType.video ||
+        MessageType.file => _matchesOptimisticMediaMessage(candidate, server),
         _ => _matchesOptimisticTextMessage(candidate, server),
       };
       if (matches) {
@@ -871,7 +878,10 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
     final next = _insertMessageInCanonicalOrder(state.messages, msg);
     state = state.copyWith(messages: next);
-    cacheNotifier.setMessages(event.conversationId, List<ChatMessage>.from(next));
+    cacheNotifier.setMessages(
+      event.conversationId,
+      List<ChatMessage>.from(next),
+    );
     if (_isWorkflowMessage(msg)) {
       unawaited(_selfHealWorkflowViewsFromMessages([msg]));
     }

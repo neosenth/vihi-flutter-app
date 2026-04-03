@@ -246,15 +246,18 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
 
       // Group thumbnails by source video path for batch extraction.
       // Each group will use a single native call to extract all frames.
-      final groupedByVideo = <String, List<({int index, int localTimeMs, String outputPath})>>{};
+      final groupedByVideo =
+          <String, List<({int index, int localTimeMs, String outputPath})>>{};
       final cachedPaths = List<String?>.filled(count, null);
       var allCached = true;
 
       for (var index = 0; index < count; index++) {
         if (id != _generationId || !mounted) return;
 
-        final timeMs = (index * _thumbIntervalMs + _thumbIntervalMs ~/ 2)
-            .clamp(0, totalMs);
+        final timeMs = (index * _thumbIntervalMs + _thumbIntervalMs ~/ 2).clamp(
+          0,
+          totalMs,
+        );
         final absolute = Duration(milliseconds: timeMs);
         final mapped = widget.composition.mapAbsoluteToSegmentTime(absolute);
         final videoPath = mapped?.segment.videoPath;
@@ -300,7 +303,9 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       if (allCached) {
         if (id != _generationId || !mounted) return;
         setState(() => _thumbLoading = false);
-        widget.onThumbnailsGenerated?.call(_thumbPaths.whereType<String>().toList());
+        widget.onThumbnailsGenerated?.call(
+          _thumbPaths.whereType<String>().toList(),
+        );
         return;
       }
 
@@ -310,13 +315,17 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
         final videoPath = entry.key;
         final items = entry.value;
 
-        final requests = items.map((item) => <String, dynamic>{
-          'outputPath': item.outputPath,
-          'timeMs': item.localTimeMs,
-          'quality': 70,
-          'maxHeight': 128,
-          'maxWidth': 0,
-        }).toList();
+        final requests = items
+            .map(
+              (item) => <String, dynamic>{
+                'outputPath': item.outputPath,
+                'timeMs': item.localTimeMs,
+                'quality': 70,
+                'maxHeight': 128,
+                'maxWidth': 0,
+              },
+            )
+            .toList();
 
         futures.add(
           VideoExportNative.batchExtractThumbnails(
@@ -340,7 +349,9 @@ class _VideoEditorTimelineState extends State<VideoEditorTimeline> {
       await Future.wait(futures);
       if (id != _generationId || !mounted) return;
       setState(() => _thumbLoading = false);
-      widget.onThumbnailsGenerated?.call(_thumbPaths.whereType<String>().toList());
+      widget.onThumbnailsGenerated?.call(
+        _thumbPaths.whereType<String>().toList(),
+      );
     } catch (_) {
       if (id != _generationId || !mounted) return;
       setState(() {

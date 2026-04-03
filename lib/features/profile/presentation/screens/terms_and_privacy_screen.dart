@@ -132,10 +132,7 @@ class _TermsAndPrivacyScreenState extends State<TermsAndPrivacyScreen>
               borderRadius: BorderRadius.circular(20),
               child: TabBarView(
                 controller: _tabController,
-                children: [
-                  _TermsOfServiceContent(),
-                  _PrivacyPolicyContent(),
-                ],
+                children: [_TermsOfServiceContent(), _PrivacyPolicyContent()],
               ),
             ),
           ),

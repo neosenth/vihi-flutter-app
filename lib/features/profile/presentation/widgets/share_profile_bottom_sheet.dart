@@ -308,7 +308,9 @@ class _ShareProfileBottomSheetState
               Text(
                 'No followers or following yet',
                 style: TextStyle(
-                  fontFamily: 'Nunito Sans',
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
                   fontSize: 14,
                   color: Colors.grey[500],
                 ),
@@ -522,8 +524,10 @@ class _ShareProfileBottomSheetState
                     ],
                     Text(
                       _isSendingToChats ? 'Sending...' : l10n.send,
-                      style: const TextStyle(
-                        fontFamily: 'Nunito Sans',
+                      style: TextStyle(
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
                         fontSize: 16,
                         color: Colors.white,
                         fontWeight: FontWeight.normal,
@@ -598,7 +602,7 @@ class _UserSelectableItem extends StatelessWidget {
                       displayName.isNotEmpty
                           ? displayName[0].toUpperCase()
                           : '?',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -651,8 +655,8 @@ class _UserSelectableItem extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: 'Nunito Sans',
+              style: TextStyle(
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontSize: 12,
                 fontWeight: FontWeight.normal,
                 color: Color(0xFF212529),
@@ -689,8 +693,8 @@ class _ShareOptionItem extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFamily: 'Nunito Sans',
+            style: TextStyle(
+              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
               fontSize: 12,
               fontWeight: FontWeight.normal,
               color: Color(0xFF212529),

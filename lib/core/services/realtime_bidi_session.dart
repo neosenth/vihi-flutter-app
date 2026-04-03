@@ -1,0 +1,296 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+
+/// Shared lifecycle driver for long-lived foreground bidi streams.
+///
+/// Contract: every realtime stream should emit a control/data frame, or answer
+/// the initial ping sent here, within 1 second of subscription so the app can
+/// deterministically establish liveness before the 20 second connect timeout.
+class RealtimeBidiSession<Req, Res> {
+  RealtimeBidiSession({
+    required this.debugLabel,
+    required Stream<Res> Function(Stream<Req> input) openStream,
+    required void Function(Res event) onEvent,
+    required void Function(bool isReconnect) onAttemptStarted,
+    required void Function(bool isReconnect) onConnected,
+    required void Function() onReconnectScheduled,
+    required void Function() onDisconnected,
+    this.buildInitialRequest,
+    this.onError,
+    this.onConnectTimeout,
+    this.onConnectivityRestored,
+    this.connectAttemptTimeout = const Duration(seconds: 20),
+    this.baseBackoffMs = 1000,
+    this.maxBackoffMs = 30000,
+    this.backoffJitterFraction = 0.2,
+    this.stableConnectionDelay = Duration.zero,
+  }) : _openStream = openStream,
+       _onEvent = onEvent,
+       _onAttemptStarted = onAttemptStarted,
+       _onConnected = onConnected,
+       _onReconnectScheduled = onReconnectScheduled,
+       _onDisconnected = onDisconnected,
+       _backoffMs = baseBackoffMs;
+
+  final String debugLabel;
+  final Stream<Res> Function(Stream<Req> input) _openStream;
+  final void Function(Res event) _onEvent;
+  final void Function(bool isReconnect) _onAttemptStarted;
+  final void Function(bool isReconnect) _onConnected;
+  final void Function() _onReconnectScheduled;
+  final void Function() _onDisconnected;
+  final Req? Function()? buildInitialRequest;
+  final void Function(Object error, StackTrace stackTrace)? onError;
+  final VoidCallback? onConnectTimeout;
+  final Stream<void>? onConnectivityRestored;
+  final Duration connectAttemptTimeout;
+  final int baseBackoffMs;
+  final int maxBackoffMs;
+  final double backoffJitterFraction;
+  final Duration stableConnectionDelay;
+
+  StreamSubscription<Res>? _subscription;
+  StreamController<Req>? _requestController;
+  Completer<void>? _attemptDoneCompleter;
+  Timer? _connectAttemptTimer;
+  Timer? _stableConnectionTimer;
+  Future<void>? _runTask;
+  bool _active = false;
+  bool _disposed = false;
+  bool _hasConnectedOnce = false;
+  int _loopGeneration = 0;
+  int _backoffMs;
+
+  bool get isActive => _active;
+
+  bool get hasConnectedOnce => _hasConnectedOnce;
+
+  void start() {
+    if (_disposed || _active) return;
+    _active = true;
+    _ensureLoopRunning();
+  }
+
+  void pause() {
+    if (_disposed || !_active) return;
+    _active = false;
+    _loopGeneration++;
+    _cancelLiveWork();
+    _onDisconnected();
+  }
+
+  void resume() {
+    if (_disposed || _active) return;
+    _active = true;
+    _ensureLoopRunning();
+  }
+
+  void restart({bool resetBackoff = false}) {
+    if (_disposed) return;
+    if (resetBackoff) {
+      _backoffMs = baseBackoffMs;
+    }
+    if (!_active) {
+      _active = true;
+      _ensureLoopRunning();
+      return;
+    }
+    _loopGeneration++;
+    _cancelLiveWork();
+    _ensureLoopRunning();
+  }
+
+  void send(Req request) {
+    if (!_active) return;
+    final controller = _requestController;
+    if (controller == null || controller.isClosed) return;
+    try {
+      controller.add(request);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('$debugLabel request send error: $error');
+      }
+    }
+  }
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _active = false;
+    _loopGeneration++;
+    _cancelLiveWork();
+  }
+
+  int _backoffDelayMs() {
+    final jitter =
+        _backoffMs * backoffJitterFraction * (Random().nextDouble() - 0.5) * 2;
+    return (_backoffMs + jitter.round()).clamp(500, maxBackoffMs + 5000);
+  }
+
+  bool _isCurrentGeneration(int generation) {
+    return !_disposed && _loopGeneration == generation;
+  }
+
+  void _cancelLiveWork() {
+    final done = _attemptDoneCompleter;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+    }
+    _attemptDoneCompleter = null;
+    _connectAttemptTimer?.cancel();
+    _connectAttemptTimer = null;
+    _stableConnectionTimer?.cancel();
+    _stableConnectionTimer = null;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    final controller = _requestController;
+    _requestController = null;
+    if (controller != null && !controller.isClosed) {
+      unawaited(controller.close());
+    }
+  }
+
+  void _ensureLoopRunning() {
+    if (!_active || _disposed || _runTask != null) {
+      return;
+    }
+    final generation = _loopGeneration;
+    _runTask = _runLoop(generation).whenComplete(() {
+      _runTask = null;
+      if (_active && !_disposed) {
+        _ensureLoopRunning();
+      }
+    });
+  }
+
+  void _sendInitialRequest() {
+    final request = buildInitialRequest?.call();
+    if (request == null) return;
+    send(request);
+  }
+
+  Future<bool> _waitForDelayOrConnectivityRestored(int delayMs) async {
+    final stream = onConnectivityRestored;
+    if (stream == null) {
+      await Future<void>.delayed(Duration(milliseconds: delayMs));
+      return false;
+    }
+    final completer = Completer<bool>();
+    StreamSubscription<void>? sub;
+    sub = stream.listen((_) {
+      if (!completer.isCompleted) {
+        completer.complete(true);
+        unawaited(sub?.cancel());
+      }
+    });
+    Future<void>.delayed(Duration(milliseconds: delayMs)).then((_) {
+      if (!completer.isCompleted) completer.complete(false);
+    });
+    final result = await completer.future;
+    await sub.cancel();
+    return result;
+  }
+
+  Future<void> _runLoop(int generation) async {
+    while (_active && _isCurrentGeneration(generation)) {
+      final attemptWasReconnect = _hasConnectedOnce;
+      _onAttemptStarted(attemptWasReconnect);
+      _cancelLiveWork();
+      _requestController = StreamController<Req>();
+      try {
+        final done = Completer<void>();
+        _attemptDoneCompleter = done;
+        var firstFrameReceived = false;
+        _connectAttemptTimer = Timer(connectAttemptTimeout, () {
+          if (!_active ||
+              !_isCurrentGeneration(generation) ||
+              firstFrameReceived) {
+            return;
+          }
+          if (kDebugMode) {
+            debugPrint(
+              '$debugLabel connect timed out after ${connectAttemptTimeout.inSeconds}s',
+            );
+          }
+          onConnectTimeout?.call();
+          _cancelLiveWork();
+          if (!done.isCompleted) {
+            done.complete();
+          }
+        });
+        final responseStream = _openStream(_requestController!.stream);
+        _subscription = responseStream.listen(
+          (event) {
+            if (!_active || !_isCurrentGeneration(generation)) {
+              return;
+            }
+            if (!firstFrameReceived) {
+              firstFrameReceived = true;
+              _connectAttemptTimer?.cancel();
+              _connectAttemptTimer = null;
+              _hasConnectedOnce = true;
+              _onConnected(attemptWasReconnect);
+              if (stableConnectionDelay == Duration.zero) {
+                _backoffMs = baseBackoffMs;
+              } else {
+                _stableConnectionTimer = Timer(stableConnectionDelay, () {
+                  if (_active &&
+                      _isCurrentGeneration(generation) &&
+                      _subscription != null &&
+                      firstFrameReceived) {
+                    _backoffMs = baseBackoffMs;
+                  }
+                  _stableConnectionTimer = null;
+                });
+              }
+            }
+            _onEvent(event);
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (kDebugMode) {
+              debugPrint('$debugLabel error: $error');
+            }
+            onError?.call(error, stackTrace);
+            if (!done.isCompleted) done.complete();
+          },
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
+        _sendInitialRequest();
+        await done.future;
+      } catch (error, stackTrace) {
+        if (kDebugMode) {
+          debugPrint('$debugLabel exception: $error $stackTrace');
+        }
+        onError?.call(error, stackTrace);
+      }
+      _attemptDoneCompleter = null;
+      _cancelLiveWork();
+      if (!_active || !_isCurrentGeneration(generation)) break;
+
+      _onReconnectScheduled();
+      final delayMs = _backoffDelayMs();
+      if (kDebugMode) {
+        debugPrint(
+          '$debugLabel reconnecting in ${delayMs}ms (backoff ${_backoffMs}ms)',
+        );
+      }
+      final connectivityRestored = await _waitForDelayOrConnectivityRestored(
+        delayMs,
+      );
+      if (!_active || !_isCurrentGeneration(generation)) break;
+      if (connectivityRestored) {
+        _backoffMs = baseBackoffMs;
+      } else if (_backoffMs < maxBackoffMs) {
+        _backoffMs = (_backoffMs * 2).clamp(0, maxBackoffMs);
+      }
+    }
+    if (_isCurrentGeneration(generation)) {
+      _onDisconnected();
+    }
+  }
+}

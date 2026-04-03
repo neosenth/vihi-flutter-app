@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/presence_state.dart';
 
@@ -27,7 +28,7 @@ class PresenceStatusText extends StatelessWidget {
         final textStyle =
             style ??
             TextStyle(
-              fontFamily: AppTypography.bodyFontFamily,
+              fontFamily: context.appFontScheme.bodyFontFamily,
               color: AppColors.success,
               fontSize: 12,
               fontWeight: FontWeight.w500,
@@ -52,11 +53,13 @@ class PresenceStatusText extends StatelessWidget {
         );
       case PresenceLastSeen(:final at):
         return Text(
-          l10n.chatPeerLastSeen(_relativeTime(at)),
+          l10n.chatPeerLastSeen(
+            formatCompactRelativeOrDateForContext(context, at),
+          ),
           style:
               style ??
               TextStyle(
-                fontFamily: AppTypography.bodyFontFamily,
+                fontFamily: context.appFontScheme.bodyFontFamily,
                 color: AppColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -67,20 +70,5 @@ class PresenceStatusText extends StatelessWidget {
       case PresenceUnknown():
         return const SizedBox.shrink();
     }
-  }
-
-  static String _relativeTime(DateTime at) {
-    final diff = DateTime.now().difference(at);
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inHours < 1) {
-      final minutes = diff.inMinutes;
-      return '$minutes min ago';
-    }
-    if (diff.inHours < 24) {
-      final hours = diff.inHours;
-      return '$hours hr ago';
-    }
-    final days = diff.inDays;
-    return '$days day${days == 1 ? '' : 's'} ago';
   }
 }

@@ -606,7 +606,7 @@ class AppLocalizationsTe extends AppLocalizations {
       'Vihiను సురక్షితంగా ఉంచడంలో సహాయం చేసినందుకు ధన్యవాదాలు. మా టీమ్ ఈ నివేదికను సమీక్షించి, అవసరమైతే తగిన చర్య తీసుకుంటుంది.';
 
   @override
-  String get reportThanksButton => 'Home';
+  String get reportThanksButton => 'హోమ్';
 
   @override
   String get reportAndBlock => 'రిపోర్ట్ చేసి బ్లాక్ చేయండి';
@@ -622,6 +622,60 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get blockUserMessage =>
       'మీరు ఖచ్చితంగా ఈ యూజర్‌ని బ్లాక్ చేయాలనుకుంటున్నారా? ఇకపై మీరు వారి నుండి సందేశాలను అందుకోలేరు.';
+
+  @override
+  String get chatSafetyActionError =>
+      'Unable to complete this action right now.';
+
+  @override
+  String get chatSafetyStatusError =>
+      'We couldn\'t verify the block status for this conversation.';
+
+  @override
+  String get chatDeleteChat => 'Delete chat';
+
+  @override
+  String get chatDeleteChatTitle => 'Delete this chat?';
+
+  @override
+  String get chatDeleteChatMessage =>
+      'This conversation will be removed from your inbox.';
+
+  @override
+  String get chatDeleteChatSuccess => 'Chat deleted';
+
+  @override
+  String chatUnblockTitle(String username) {
+    return 'Unblock $username?';
+  }
+
+  @override
+  String get chatUnblockMessage => 'They will be able to message you again.';
+
+  @override
+  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+
+  @override
+  String get chatBlockedByPeerMessage =>
+      'This account has restricted this conversation.';
+
+  @override
+  String get chatBlockedByYouMessage =>
+      'You blocked this account. Unblock them to send messages again.';
+
+  @override
+  String get chatBlockedSendMessageError =>
+      'You can no longer send messages in this conversation.';
+
+  @override
+  String chatBlockSuccess(String username) {
+    return '$username blocked';
+  }
+
+  @override
+  String chatUnblockSuccess(String username) {
+    return '$username unblocked';
+  }
 
   @override
   String get block => 'బ్లాక్ చేయి';
@@ -959,13 +1013,13 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+      'ఈ సెట్టింగ్స్ పుష్ నోటిఫికేషన్లకు మాత్రమే వర్తిస్తాయి. యాప్‌లోని అలర్ట్లు మరియు చాట్ బ్యానర్లు మాత్రం అలాగే కనిపిస్తాయి.';
 
   @override
   String get notificationsSystemAlerts => 'సిస్టమ్ అలర్ట్లు';
 
   @override
-  String get notificationsSocialSection => 'Social';
+  String get notificationsSocialSection => 'సోషల్';
 
   @override
   String get notificationsNewGigPostings => 'క్రొత్త ఉద్యోగ ప్రకటనలు';
@@ -974,10 +1028,10 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notificationsQuoteStatusUpdates => 'బిడ్ స్థితి అప్‌డేట్లు';
 
   @override
-  String get notificationsLikes => 'Likes';
+  String get notificationsLikes => 'లైక్స్';
 
   @override
-  String get notificationsFollows => 'Follows';
+  String get notificationsFollows => 'ఫాలోలు';
 
   @override
   String get notificationsMessagesSection => 'సందేశాలు';
@@ -992,13 +1046,13 @@ class AppLocalizationsTe extends AppLocalizations {
   String get notificationsMentions => 'మెన్షన్లు';
 
   @override
-  String get notificationsReplies => 'Replies';
+  String get notificationsReplies => 'సమాధానాలు';
 
   @override
-  String get notificationsVideoSection => 'Video';
+  String get notificationsVideoSection => 'వీడియో';
 
   @override
-  String get notificationsVideoUpdates => 'Video Updates';
+  String get notificationsVideoUpdates => 'వీడియో అప్డేట్లు';
 
   @override
   String get notificationsPromotionSection => 'ప్రచారం';
@@ -1514,7 +1568,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertsFilterAll => 'అన్నీ';
 
   @override
-  String get alertsFilterQuotes => 'బిడ్లు';
+  String get alertsFilterQuotes => 'కోట్';
 
   @override
   String get alertsFilterLikes => 'ఇష్టాలు';
@@ -1553,7 +1607,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertTitleAlert => 'హెచ్చరిక';
 
   @override
-  String get alertTitleQuoteAlert => 'బిడ్ హెచ్చరిక';
+  String get alertTitleQuoteAlert => 'కోట్ అలర్ట్';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'మీకు కొత్త అనుచరుడు ఉన్నారు.';
@@ -1576,8 +1630,73 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor బిడ్ వేసారు.';
+    return '$actor ఒక కోట్ పంపారు.';
   }
+
+  @override
+  String get alertQuoteSubtitleFallback => 'ఎవరో ఒక కోట్ పంపారు.';
+
+  @override
+  String get alertQuoteOutcomeAccepted => 'మీ కోట్ ఆమోదించబడింది.';
+
+  @override
+  String get alertQuoteOutcomeRejected => 'మీ కోట్ ఎంపిక కాలేదు.';
+
+  @override
+  String get alertQuoteQuotaRefunded => 'మీ కోటా తిరిగి ఇవ్వబడింది.';
+
+  @override
+  String get alertSectionToday => 'ఈ రోజు';
+
+  @override
+  String get alertSectionYesterday => 'నిన్న';
+
+  @override
+  String get alertSectionLast7Days => 'గత 7 రోజులు';
+
+  @override
+  String get alertSectionOlder => 'పాతవి';
+
+  @override
+  String get alertActorAnd => 'మరియు';
+
+  @override
+  String alertActorOthers(int count) {
+    return '$count మంది ఇతరులు';
+  }
+
+  @override
+  String get alertTailLikedYourVideo => 'మీ వీడియోను ఇష్టపడ్డారు';
+
+  @override
+  String get alertTailStartedFollowingYou =>
+      'మిమ్మల్ని అనుసరించడం ప్రారంభించారు';
+
+  @override
+  String get alertTailCommented => 'వ్యాఖ్యానించారు:';
+
+  @override
+  String get alertTailCommentedOnYourVideo => 'మీ వీడియోపై వ్యాఖ్యానించారు';
+
+  @override
+  String get alertTailMentionedYou => 'మిమ్మల్ని ప్రస్తావించారు:';
+
+  @override
+  String get alertTailMentionedYouInComments =>
+      'వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు';
+
+  @override
+  String get alertTailRepliedToYourComment => 'మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు.';
+
+  @override
+  String get alertTailRepliedToYourCommentGrouped =>
+      'మీ వ్యాఖ్యకు సమాధానం ఇచ్చారు';
+
+  @override
+  String get alertTailSentAQuote => 'ఒక కోట్ పంపారు.';
+
+  @override
+  String get alertTailSharedYourVideo => 'మీ వీడియోను పంచుకున్నారు';
 
   @override
   String get alertQuoteAccepted => 'అంగీకరించబడింది';
@@ -1744,4 +1863,70 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get createPostGigOptionSubtitle => 'Share the gig video';
+
+  @override
+  String get alertGenericLikedYourVideo => 'మీ వీడియోను ఇష్టపడ్డారు';
+
+  @override
+  String get alertGenericStartedFollowingYou => 'మీకు కొత్త అనుచరుడు ఉన్నారు';
+
+  @override
+  String get alertGenericCommented => 'కొత్త వ్యాఖ్య:';
+
+  @override
+  String get alertGenericCommentedOnYourVideo =>
+      'మీ వీడియోపై కొత్త వ్యాఖ్య వచ్చింది';
+
+  @override
+  String get alertGenericMentionedYou => 'మిమ్మల్ని ప్రస్తావించారు:';
+
+  @override
+  String get alertGenericMentionedYouInComments =>
+      'వ్యాఖ్యల్లో మిమ్మల్ని ప్రస్తావించారు';
+
+  @override
+  String get alertGenericRepliedToYourComment =>
+      'మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది.';
+
+  @override
+  String get alertGenericRepliedToYourCommentGrouped =>
+      'మీ వ్యాఖ్యకు కొత్త సమాధానం వచ్చింది';
+
+  @override
+  String get alertGenericSentAQuote => 'ఎవరో ఒక కోట్ పంపారు.';
+
+  @override
+  String get alertGenericSharedYourVideo => 'మీ వీడియోను పంచుకున్నారు';
+
+  @override
+  String chatBlockTitle(String username) {
+    return '$username ను బ్లాక్ చేయాలా?';
+  }
+
+  @override
+  String get chatBlockDescription =>
+      'వారు ఇకపై మీకు మెసేజ్ చేయలేరు, కాల్ చేయలేరు, లేదా చాట్‌లో మీ ప్రొఫైల్‌ను కనుగొనలేరు.';
+
+  @override
+  String get chatAlsoReportLabel => 'ఇదీ రిపోర్ట్ చేయండి';
+
+  @override
+  String get chatAlsoReportMessage =>
+      'మా బృందం ఈ ఖాతాను సమీక్షించేందుకు ఒక రిపోర్ట్ పంపండి.';
+
+  @override
+  String chatAlsoBlockLabel(String username) {
+    return '$username ను కూడా బ్లాక్ చేయండి';
+  }
+
+  @override
+  String get chatAlsoBlockMessage =>
+      'వారు ఇకపై ViHi లో మిమ్మల్ని సంప్రదించలేరు.';
+
+  @override
+  String get chatReportAndBlock => 'రిపోర్ట్ చేసి బ్లాక్ చేయండి';
+
+  @override
+  String get chatBlockRestrictedByWorkflow =>
+      'మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు.';
 }

@@ -600,7 +600,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'Vihi को सुरक्षित रखने में मदद करने के लिए धन्यवाद। हमारी टीम इस रिपोर्ट की समीक्षा करेगी और आवश्यकता पड़ने पर उचित कार्रवाई करेगी।';
 
   @override
-  String get reportThanksButton => 'Home';
+  String get reportThanksButton => 'होम';
 
   @override
   String get reportAndBlock => 'रिपोर्ट और ब्लॉक करें';
@@ -616,6 +616,60 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get blockUserMessage =>
       'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।';
+
+  @override
+  String get chatSafetyActionError =>
+      'Unable to complete this action right now.';
+
+  @override
+  String get chatSafetyStatusError =>
+      'We couldn\'t verify the block status for this conversation.';
+
+  @override
+  String get chatDeleteChat => 'Delete chat';
+
+  @override
+  String get chatDeleteChatTitle => 'Delete this chat?';
+
+  @override
+  String get chatDeleteChatMessage =>
+      'This conversation will be removed from your inbox.';
+
+  @override
+  String get chatDeleteChatSuccess => 'Chat deleted';
+
+  @override
+  String chatUnblockTitle(String username) {
+    return 'Unblock $username?';
+  }
+
+  @override
+  String get chatUnblockMessage => 'They will be able to message you again.';
+
+  @override
+  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+
+  @override
+  String get chatBlockedByPeerMessage =>
+      'This account has restricted this conversation.';
+
+  @override
+  String get chatBlockedByYouMessage =>
+      'You blocked this account. Unblock them to send messages again.';
+
+  @override
+  String get chatBlockedSendMessageError =>
+      'You can no longer send messages in this conversation.';
+
+  @override
+  String chatBlockSuccess(String username) {
+    return '$username blocked';
+  }
+
+  @override
+  String chatUnblockSuccess(String username) {
+    return '$username unblocked';
+  }
 
   @override
   String get block => 'ब्लॉक';
@@ -953,13 +1007,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notificationsPushOnlyInfo =>
-      'These settings affect push notifications only. In-app alerts and chat banners will still appear.';
+      'ये सेटिंग्स सिर्फ़ पुश नोटिफिकेशंस को प्रभावित करती हैं। इन-ऐप अलर्ट और चैट बैनर फिर भी दिखाई देंगे।';
 
   @override
   String get notificationsSystemAlerts => 'सिस्टम अलर्ट';
 
   @override
-  String get notificationsSocialSection => 'Social';
+  String get notificationsSocialSection => 'सोशल';
 
   @override
   String get notificationsNewGigPostings => 'नई नौकरी पोस्टिंग्स';
@@ -968,10 +1022,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notificationsQuoteStatusUpdates => 'बोली स्थिति अपडेट';
 
   @override
-  String get notificationsLikes => 'Likes';
+  String get notificationsLikes => 'लाइक्स';
 
   @override
-  String get notificationsFollows => 'Follows';
+  String get notificationsFollows => 'फ़ॉलोज़';
 
   @override
   String get notificationsMessagesSection => 'संदेश';
@@ -986,13 +1040,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get notificationsMentions => 'मेंशन';
 
   @override
-  String get notificationsReplies => 'Replies';
+  String get notificationsReplies => 'जवाब';
 
   @override
-  String get notificationsVideoSection => 'Video';
+  String get notificationsVideoSection => 'वीडियो';
 
   @override
-  String get notificationsVideoUpdates => 'Video Updates';
+  String get notificationsVideoUpdates => 'वीडियो अपडेट्स';
 
   @override
   String get notificationsPromotionSection => 'प्रमोशन';
@@ -1505,7 +1559,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertsFilterAll => 'सभी';
 
   @override
-  String get alertsFilterQuotes => 'बोलियाँ';
+  String get alertsFilterQuotes => 'कोट';
 
   @override
   String get alertsFilterLikes => 'पसंद';
@@ -1544,7 +1598,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertTitleAlert => 'अलर्ट';
 
   @override
-  String get alertTitleQuoteAlert => 'बोली अलर्ट';
+  String get alertTitleQuoteAlert => 'कोट अलर्ट';
 
   @override
   String get alertSubtitleNewFollowerNoActor => 'आपका एक नया फ़ॉलोअर है।';
@@ -1567,8 +1621,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String alertQuoteSubtitle(String actor) {
-    return '$actor ने एक बोली लगाई है।';
+    return '$actor ने एक कोट भेजा।';
   }
+
+  @override
+  String get alertQuoteSubtitleFallback => 'किसी ने एक कोट भेजा।';
+
+  @override
+  String get alertQuoteOutcomeAccepted => 'आपका कोट स्वीकार कर लिया गया।';
+
+  @override
+  String get alertQuoteOutcomeRejected => 'आपका कोट चयनित नहीं हुआ।';
+
+  @override
+  String get alertQuoteQuotaRefunded => 'आपका कोटा वापस कर दिया गया है।';
+
+  @override
+  String get alertSectionToday => 'आज';
+
+  @override
+  String get alertSectionYesterday => 'कल';
+
+  @override
+  String get alertSectionLast7Days => 'पिछले 7 दिन';
+
+  @override
+  String get alertSectionOlder => 'पुराने';
+
+  @override
+  String get alertActorAnd => 'और';
+
+  @override
+  String alertActorOthers(int count) {
+    return '$count अन्य';
+  }
+
+  @override
+  String get alertTailLikedYourVideo => 'ने आपका वीडियो पसंद किया';
+
+  @override
+  String get alertTailStartedFollowingYou => 'ने आपको फ़ॉलो करना शुरू किया';
+
+  @override
+  String get alertTailCommented => 'ने टिप्पणी की:';
+
+  @override
+  String get alertTailCommentedOnYourVideo => 'ने आपके वीडियो पर टिप्पणी की';
+
+  @override
+  String get alertTailMentionedYou => 'ने आपका ज़िक्र किया:';
+
+  @override
+  String get alertTailMentionedYouInComments =>
+      'ने टिप्पणियों में आपका ज़िक्र किया';
+
+  @override
+  String get alertTailRepliedToYourComment => 'ने आपकी टिप्पणी का जवाब दिया।';
+
+  @override
+  String get alertTailRepliedToYourCommentGrouped =>
+      'ने आपकी टिप्पणी का जवाब दिया';
+
+  @override
+  String get alertTailSentAQuote => 'ने एक कोट भेजा।';
+
+  @override
+  String get alertTailSharedYourVideo => 'ने आपका वीडियो शेयर किया';
 
   @override
   String get alertQuoteAccepted => 'स्वीकृत';
@@ -1734,4 +1852,70 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get createPostGigOptionSubtitle => 'Share the gig video';
+
+  @override
+  String get alertGenericLikedYourVideo => 'आपका वीडियो पसंद किया गया';
+
+  @override
+  String get alertGenericStartedFollowingYou => 'आपका एक नया फ़ॉलोअर है';
+
+  @override
+  String get alertGenericCommented => 'नई टिप्पणी:';
+
+  @override
+  String get alertGenericCommentedOnYourVideo =>
+      'आपके वीडियो पर नई टिप्पणी आई है';
+
+  @override
+  String get alertGenericMentionedYou => 'आपका ज़िक्र किया गया:';
+
+  @override
+  String get alertGenericMentionedYouInComments =>
+      'टिप्पणियों में आपका ज़िक्र किया गया';
+
+  @override
+  String get alertGenericRepliedToYourComment =>
+      'आपकी टिप्पणी पर नया जवाब आया है।';
+
+  @override
+  String get alertGenericRepliedToYourCommentGrouped =>
+      'आपकी टिप्पणी पर नया जवाब आया है';
+
+  @override
+  String get alertGenericSentAQuote => 'किसी ने एक कोट भेजा।';
+
+  @override
+  String get alertGenericSharedYourVideo => 'आपका वीडियो शेयर किया गया';
+
+  @override
+  String chatBlockTitle(String username) {
+    return '$username को ब्लॉक करें?';
+  }
+
+  @override
+  String get chatBlockDescription =>
+      'वे अब आपको मैसेज, कॉल या चैट में आपकी प्रोफ़ाइल नहीं ढूंढ पाएंगे।';
+
+  @override
+  String get chatAlsoReportLabel => 'साथ में रिपोर्ट करें';
+
+  @override
+  String get chatAlsoReportMessage =>
+      'रिपोर्ट भेजें ताकि हमारी टीम इस अकाउंट की समीक्षा कर सके।';
+
+  @override
+  String chatAlsoBlockLabel(String username) {
+    return '$username को भी ब्लॉक करें';
+  }
+
+  @override
+  String get chatAlsoBlockMessage =>
+      'वे अब ViHi पर आपसे संपर्क नहीं कर पाएंगे।';
+
+  @override
+  String get chatReportAndBlock => 'रिपोर्ट करें और ब्लॉक करें';
+
+  @override
+  String get chatBlockRestrictedByWorkflow =>
+      'जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।';
 }

@@ -517,10 +517,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (!mounted) return;
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: const AddPostRouteArgs(
-        isPicker: true,
-        title: 'Replace Video',
-      ),
+      extra: const AddPostRouteArgs(isPicker: true, title: 'Replace Video'),
     );
     if (!mounted || asset == null) return;
     final file = await asset.file;
@@ -837,10 +834,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     // Open the in-app video gallery picker
     final AssetEntity? asset = await context.push<AssetEntity>(
       AppRoutes.addPost,
-      extra: const AddPostRouteArgs(
-        isPicker: true,
-        title: 'Replace Video',
-      ),
+      extra: const AddPostRouteArgs(isPicker: true, title: 'Replace Video'),
     );
     if (!mounted || asset == null) return;
 
@@ -1855,7 +1849,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                             child: FilledButton(
                                               onPressed: _expandToEditMode,
                                               style: FilledButton.styleFrom(
-                                                backgroundColor: AppColors.primary,
+                                                backgroundColor:
+                                                    AppColors.primary,
                                                 foregroundColor: Colors.white,
                                                 elevation: 0,
                                                 padding:
@@ -1991,8 +1986,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         if (_filterPreviewThumbnailPath == null) {
           try {
             final comp = ref.read(videoEditorProvider);
-            final thumbs =
-                await getThumbnailsFromComposition(context, comp, count: 1);
+            final thumbs = await getThumbnailsFromComposition(
+              context,
+              comp,
+              count: 1,
+            );
             if (mounted && thumbs.isNotEmpty) {
               _filterPreviewThumbnailPath = thumbs.first.path;
             }
@@ -2044,14 +2042,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           onVoiceoverRecorded: (path, duration) {
             if (path != null && duration != null) {
               notifier.setVoiceoverPath(path);
-              notifier.addAudioTrack(AudioTrack(
-                id: 'vo_${DateTime.now().microsecondsSinceEpoch}',
-                path: path,
-                startTime: startPos,
-                endTime: startPos + duration,
-                type: AudioTrackType.voiceover,
-                label: 'Voiceover',
-              ));
+              notifier.addAudioTrack(
+                AudioTrack(
+                  id: 'vo_${DateTime.now().microsecondsSinceEpoch}',
+                  path: path,
+                  startTime: startPos,
+                  endTime: startPos + duration,
+                  type: AudioTrackType.voiceover,
+                  label: 'Voiceover',
+                ),
+              );
             }
           },
         );
@@ -2099,82 +2099,81 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
 
     _isAudioSyncing = true;
     try {
-
       _controller?.setVolume(comp.muteOriginal ? 0.0 : 1.0);
 
       // 1. Legacy musicPath
-    if (comp.musicPath != null) {
-      if (_musicPlayer == null) {
-        _musicPlayer = AudioPlayer();
-        await _musicPlayer!.setFilePath(comp.musicPath!);
-        await _musicPlayer!.setLoopMode(LoopMode.one);
-      }
-      _musicPlayer!.setVolume(comp.muteMusic ? 0 : 1.0);
-      // Only seek if we are far out of sync (more than 250ms) or if we are not playing
-      final currentAudioPos = _musicPlayer!.position;
-      final diff = (currentAudioPos - pos).inMilliseconds.abs();
-      if (!isPlaying || diff > 250) {
-        await _musicPlayer!.seek(pos);
-      }
-    } else if (_musicPlayer != null) {
-      final p = _musicPlayer!;
-      _musicPlayer = null;
-      await p.stop();
-      await p.dispose();
-    }
-
-    // 2. Legacy voiceoverPath
-    if (comp.voiceoverPath != null) {
-      if (_voiceoverPlayer == null) {
-        _voiceoverPlayer = AudioPlayer();
-        await _voiceoverPlayer!.setFilePath(comp.voiceoverPath!);
-      }
-      _voiceoverPlayer!.setVolume(comp.muteVoiceover ? 0 : 1.0);
-      final currentAudioPos = _voiceoverPlayer!.position;
-      final diff = (currentAudioPos - pos).inMilliseconds.abs();
-      if (!isPlaying || diff > 250) {
-        await _voiceoverPlayer!.seek(pos);
-      }
-    } else if (_voiceoverPlayer != null) {
-      final p = _voiceoverPlayer!;
-      _voiceoverPlayer = null;
-      await p.stop();
-      await p.dispose();
-    }
-
-    // 3. AudioTracks
-    final activeIds = comp.audioTracks.map((t) => t.id).toSet();
-    _audioPlayers.removeWhere((id, player) {
-      if (!activeIds.contains(id)) {
-        player.dispose();
-        return true;
-      }
-      return false;
-    });
-
-    for (final track in comp.audioTracks) {
-      var p = _audioPlayers[track.id];
-      if (p == null) {
-        p = AudioPlayer();
-        await p.setFilePath(track.path);
-        _audioPlayers[track.id] = p;
-      }
-      p.setVolume(track.muted ? 0 : 1.0);
-      if (pos >= track.startTime && pos < track.endTime) {
-        final trackLocalPos = pos - track.startTime;
-        final currentAudioPos = p.position;
-        final diff = (currentAudioPos - trackLocalPos).inMilliseconds.abs();
+      if (comp.musicPath != null) {
+        if (_musicPlayer == null) {
+          _musicPlayer = AudioPlayer();
+          await _musicPlayer!.setFilePath(comp.musicPath!);
+          await _musicPlayer!.setLoopMode(LoopMode.one);
+        }
+        _musicPlayer!.setVolume(comp.muteMusic ? 0 : 1.0);
+        // Only seek if we are far out of sync (more than 250ms) or if we are not playing
+        final currentAudioPos = _musicPlayer!.position;
+        final diff = (currentAudioPos - pos).inMilliseconds.abs();
         if (!isPlaying || diff > 250) {
-          await p.seek(trackLocalPos);
+          await _musicPlayer!.seek(pos);
         }
-        if (isPlaying && !track.muted && !p.playing) {
-          p.play();
-        }
-      } else {
-        if (p.playing) p.pause();
-        await p.seek(Duration.zero);
+      } else if (_musicPlayer != null) {
+        final p = _musicPlayer!;
+        _musicPlayer = null;
+        await p.stop();
+        await p.dispose();
       }
-    }
+
+      // 2. Legacy voiceoverPath
+      if (comp.voiceoverPath != null) {
+        if (_voiceoverPlayer == null) {
+          _voiceoverPlayer = AudioPlayer();
+          await _voiceoverPlayer!.setFilePath(comp.voiceoverPath!);
+        }
+        _voiceoverPlayer!.setVolume(comp.muteVoiceover ? 0 : 1.0);
+        final currentAudioPos = _voiceoverPlayer!.position;
+        final diff = (currentAudioPos - pos).inMilliseconds.abs();
+        if (!isPlaying || diff > 250) {
+          await _voiceoverPlayer!.seek(pos);
+        }
+      } else if (_voiceoverPlayer != null) {
+        final p = _voiceoverPlayer!;
+        _voiceoverPlayer = null;
+        await p.stop();
+        await p.dispose();
+      }
+
+      // 3. AudioTracks
+      final activeIds = comp.audioTracks.map((t) => t.id).toSet();
+      _audioPlayers.removeWhere((id, player) {
+        if (!activeIds.contains(id)) {
+          player.dispose();
+          return true;
+        }
+        return false;
+      });
+
+      for (final track in comp.audioTracks) {
+        var p = _audioPlayers[track.id];
+        if (p == null) {
+          p = AudioPlayer();
+          await p.setFilePath(track.path);
+          _audioPlayers[track.id] = p;
+        }
+        p.setVolume(track.muted ? 0 : 1.0);
+        if (pos >= track.startTime && pos < track.endTime) {
+          final trackLocalPos = pos - track.startTime;
+          final currentAudioPos = p.position;
+          final diff = (currentAudioPos - trackLocalPos).inMilliseconds.abs();
+          if (!isPlaying || diff > 250) {
+            await p.seek(trackLocalPos);
+          }
+          if (isPlaying && !track.muted && !p.playing) {
+            p.play();
+          }
+        } else {
+          if (p.playing) p.pause();
+          await p.seek(Duration.zero);
+        }
+      }
     } finally {
       _isAudioSyncing = false;
     }

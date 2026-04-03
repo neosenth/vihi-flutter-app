@@ -561,7 +561,7 @@
   },
   "editingCommentLabel": "கருத்தைத் தொகுக்கிறீர்கள்",
   "alertsFilterAll": "அனைத்தும்",
-  "alertsFilterQuotes": "ஏலங்கள்",
+  "alertsFilterQuotes": "கோட்",
   "alertsFilterLikes": "விருப்பங்கள்",
   "alertsFilterComments": "கருத்துகள்",
   "alertsFilterFollowers": "பின்தொடர்பவர்கள்",
@@ -574,13 +574,13 @@
   "alertTitleVideoReady": "வீடியோ தயார்",
   "alertTitleMilestone": "மைல்கல்",
   "alertTitleAlert": "எச்சரிக்கை",
-  "alertTitleQuoteAlert": "ஏல எச்சரிக்கை",
+  "alertTitleQuoteAlert": "கோட் அலர்ட்",
   "alertSubtitleNewFollowerNoActor": "உங்களுக்கு புதிய பின்தொடர்பவர் உள்ளார்.",
   "alertSubtitleNewFollowerActor": "{actor} உங்களை பின்தொடர தொடங்கினார்.",
   "alertSubtitleDefaultNoActor": "உங்களுக்கு புதிய அப்டேட் உள்ளது.",
   "alertSubtitleDefaultActor": "{actor} அப்டேட் அனுப்பியுள்ளார்.",
   "alertQuoteBestMatch": "சிறந்த பொருத்தம்",
-  "alertQuoteSubtitle": "{actor} ஏலம் கேட்டுள்ளார்.",
+  "alertQuoteSubtitle": "{actor} ஒரு கோட் அனுப்பியுள்ளார்.",
   "alertQuoteAccepted": "ஏற்கப்பட்டது",
   "alertQuoteDenied": "மறுக்கப்பட்டது",
   "alertQuoteCompleted": "முடிந்தது",
@@ -675,5 +675,72 @@
   "createPostNormalOptionTitle": "Normal Post",
   "createPostNormalOptionSubtitle": "Share a regular video",
   "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video"
+  "createPostGigOptionSubtitle": "Share the gig video",
+  "alertQuoteSubtitleFallback": "யாரோ ஒரு கோட் அனுப்பியுள்ளார்.",
+  "alertQuoteOutcomeAccepted": "உங்கள் கோட் ஏற்கப்பட்டது.",
+  "alertQuoteOutcomeRejected": "உங்கள் கோட் தேர்வு செய்யப்படவில்லை.",
+  "alertQuoteQuotaRefunded": "உங்கள் கோட்டா திருப்பி வழங்கப்பட்டது.",
+  "alertSectionToday": "இன்று",
+  "alertSectionYesterday": "நேற்று",
+  "alertSectionLast7Days": "கடந்த 7 நாட்கள்",
+  "alertSectionOlder": "பழையவை",
+  "alertActorAnd": "மற்றும்",
+  "alertActorOthers": "{count} பேர்",
+  "@alertActorOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertTailLikedYourVideo": "உங்கள் வீடியோவை விரும்பினார்",
+  "alertTailStartedFollowingYou": "உங்களைப் பின்தொடரத் தொடங்கினார்",
+  "alertTailCommented": "கருத்திட்டார்:",
+  "alertTailCommentedOnYourVideo": "உங்கள் வீடியோவில் கருத்திட்டார்",
+  "alertTailMentionedYou": "உங்களை குறிப்பிட்டார்:",
+  "alertTailMentionedYouInComments": "கருத்துகளில் உங்களை குறிப்பிட்டார்",
+  "alertTailRepliedToYourComment": "உங்கள் கருத்துக்கு பதிலளித்தார்.",
+  "alertTailRepliedToYourCommentGrouped": "உங்கள் கருத்துக்கு பதிலளித்தார்",
+  "alertTailSentAQuote": "ஒரு கோட் அனுப்பியுள்ளார்.",
+  "alertTailSharedYourVideo": "உங்கள் வீடியோவைப் பகிர்ந்தார்",
+  "alertGenericLikedYourVideo": "உங்கள் வீடியோ விரும்பப்பட்டது",
+  "alertGenericStartedFollowingYou": "உங்களுக்கு புதிய பின்தொடர்பவர் உள்ளார்",
+  "alertGenericCommented": "புதிய கருத்து:",
+  "alertGenericCommentedOnYourVideo": "உங்கள் வீடியோவில் புதிய கருத்து வந்துள்ளது",
+  "alertGenericMentionedYou": "உங்களை குறிப்பிட்டுள்ளனர்:",
+  "alertGenericMentionedYouInComments": "கருத்துகளில் உங்களை குறிப்பிட்டுள்ளனர்",
+  "alertGenericRepliedToYourComment": "உங்கள் கருத்துக்கு புதிய பதில் வந்துள்ளது.",
+  "alertGenericRepliedToYourCommentGrouped": "உங்கள் கருத்துக்கு புதிய பதில் வந்துள்ளது",
+  "alertGenericSentAQuote": "யாரோ ஒரு கோட் அனுப்பியுள்ளார்.",
+  "alertGenericSharedYourVideo": "உங்கள் வீடியோ பகிரப்பட்டது",
+  "reportThanksButton": "முகப்பு",
+  "notificationsPushOnlyInfo": "இந்த அமைப்புகள் புஷ் அறிவிப்புகளை மட்டுமே பாதிக்கும். ஆப் உள்ளேயான அலெர்ட்களும் அரட்டை பேனர்களும் தொடர்ந்து தோன்றும்.",
+  "notificationsSocialSection": "சமூக",
+  "notificationsLikes": "விருப்பங்கள்",
+  "notificationsFollows": "பின்தொடர்வுகள்",
+  "notificationsReplies": "பதில்கள்",
+  "notificationsVideoSection": "வீடியோ",
+  "notificationsVideoUpdates": "வீடியோ புதுப்பிப்புகள்",
+  "chatBlockTitle": "{username} ஐ தடுக்கவா?",
+  "@chatBlockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatBlockDescription": "அவர்கள் இனி உங்களுக்கு செய்தி அனுப்பவும், அழைக்கவும், அல்லது அரட்டையில் உங்கள் சுயவிவரத்தை கண்டுபிடிக்கவும் முடியாது.",
+  "chatAlsoReportLabel": "இதையும் புகாரளிக்கவும்",
+  "chatAlsoReportMessage": "எங்கள் குழு இந்த கணக்கை மதிப்பாய்வு செய்ய ஒரு புகாரை அனுப்புங்கள்.",
+  "chatAlsoBlockLabel": "{username} ஐயும் தடுக்கவும்",
+  "@chatAlsoBlockLabel": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAlsoBlockMessage": "அவர்கள் இனி ViHi-ல் உங்களை தொடர்புகொள்ள முடியாது.",
+  "chatReportAndBlock": "புகாரளித்து தடுக்கவும்",
+  "chatBlockRestrictedByWorkflow": "உங்களுக்குள் செயலில் இருக்கும் ஹயர் செய்யப்பட்ட கிக் இருக்கும் போது இந்த பயனரை தடுக்க முடியாது."
 }
