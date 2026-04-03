@@ -400,6 +400,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
   }
 }
 
+enum _QuoteMenuAction { accept, reject }
+
 class _QuoteTile extends StatelessWidget {
   const _QuoteTile({
     required this.quote,
