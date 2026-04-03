@@ -143,7 +143,8 @@ class GlobalPresenceConnection {
           debugLabel: '[GlobalPresence]',
           connectAttemptTimeout: _connectAttemptTimeout,
           onConnectivityRestored: onConnectivityRestored,
-          openStream: repo.presenceStream,
+          openStream: (input, {signal}) =>
+              repo.presenceStream(input, signal: signal),
           buildInitialRequest: () => userv1.PresenceCommand(
             ping: userv1.Ping(
               clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),

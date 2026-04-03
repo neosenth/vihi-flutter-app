@@ -429,6 +429,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get accept => 'అంగీకరించు';
 
   @override
+  String get reject => 'తిరస్కరించండి';
+
+  @override
   String get decline => 'తిరస్కరించు';
 
   @override
@@ -1629,6 +1632,9 @@ class AppLocalizationsTe extends AppLocalizations {
   String get alertQuoteBestMatch => 'ఉత్తమ సరిపోలిక';
 
   @override
+  String get alertQuoteHighlyRated => 'అధిక రేటింగ్';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor ఒక కోట్ పంపారు.';
   }
@@ -1733,6 +1739,18 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'తిరిగి అనుసరించు';
+
+  @override
+  String get viewQuoteTitle => 'కోట్ చూడండి';
+
+  @override
+  String get viewQuoteSeeOriginal => 'మూలాన్ని చూడండి';
+
+  @override
+  String get viewQuoteQuotedPrice => 'కోట్ చేసిన ధర';
+
+  @override
+  String get viewQuoteWithdrawn => 'వెనక్కి తీసుకున్నారు';
 
   @override
   String get chatUnknownUser => 'తెలియని వ్యక్తి';

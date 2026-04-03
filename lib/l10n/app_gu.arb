@@ -140,6 +140,7 @@
   "noChatsYet": "હજી સુધી કોઈ ચેટ નથી",
   "noChatsDescription": "જ્યારે તમે કોઈની સાથે જોડાશો, ત્યારે તમારી વાતચીત અહીં દેખાશે.",
   "accept": "સ્વીકારો",
+  "reject": "નકારો",
   "decline": "નકારશો",
   "connectionRequest": "કનેક્શન વિનંતી",
   "viewProfile": "પ્રોફાઇલ જુઓ",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "તમારું નવું અપડેટ છે.",
   "alertSubtitleDefaultActor": "{actor} એ અપડેટ મોકલ્યું છે.",
   "alertQuoteBestMatch": "શ્રેષ્ઠ મેળ",
+  "alertQuoteHighlyRated": "ઉચ્ચ રેટિંગ",
   "alertQuoteSubtitle": "{actor} એ ક્વોટ મોકલ્યો.",
   "alertQuoteAccepted": "સ્વીકૃત",
   "alertQuoteDenied": "નકારાયેલ",
@@ -593,6 +595,10 @@
   "alertActionDefault": "ક્રિયા",
   "alertActionMessage": "સંદેશ",
   "alertActionFollowBack": "ફોલો બેક",
+  "viewQuoteTitle": "ક્વોટ જુઓ",
+  "viewQuoteSeeOriginal": "મૂળ જુઓ",
+  "viewQuoteQuotedPrice": "ક્વોટેડ કિંમત",
+  "viewQuoteWithdrawn": "પાછું ખેંચાયું",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

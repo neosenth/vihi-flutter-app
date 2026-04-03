@@ -140,6 +140,7 @@
   "noChatsYet": "ఇంకా చాట్‌లు లేవు",
   "noChatsDescription": "మీరు ఎవరితోనైనా కనెక్ట్ అయినప్పుడు, మీ సంభాషణలు ఇక్కడ కనిపిస్తాయి.",
   "accept": "అంగీకరించు",
+  "reject": "తిరస్కరించండి",
   "decline": "తిరస్కరించు",
   "connectionRequest": "కనెక్షన్ అభ్యర్థన",
   "viewProfile": "ప్రొఫైల్ చూడండి",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "మీకు కొత్త అప్‌డేట్ ఉంది.",
   "alertSubtitleDefaultActor": "{actor} అప్‌డేట్ పంపారు.",
   "alertQuoteBestMatch": "ఉత్తమ సరిపోలిక",
+  "alertQuoteHighlyRated": "అధిక రేటింగ్",
   "alertQuoteSubtitle": "{actor} ఒక కోట్ పంపారు.",
   "alertQuoteAccepted": "అంగీకరించబడింది",
   "alertQuoteDenied": "తిరస్కరించబడింది",
@@ -593,6 +595,10 @@
   "alertActionDefault": "చర్య",
   "alertActionMessage": "సందేశం",
   "alertActionFollowBack": "తిరిగి అనుసరించు",
+  "viewQuoteTitle": "కోట్ చూడండి",
+  "viewQuoteSeeOriginal": "మూలాన్ని చూడండి",
+  "viewQuoteQuotedPrice": "కోట్ చేసిన ధర",
+  "viewQuoteWithdrawn": "వెనక్కి తీసుకున్నారు",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

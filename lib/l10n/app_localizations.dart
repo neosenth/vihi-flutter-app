@@ -910,6 +910,12 @@ abstract class AppLocalizations {
   /// **'Accept'**
   String get accept;
 
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
   /// No description provided for @decline.
   ///
   /// In en, this message translates to:
@@ -3058,6 +3064,12 @@ abstract class AppLocalizations {
   /// **'Best match'**
   String get alertQuoteBestMatch;
 
+  /// No description provided for @alertQuoteHighlyRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Highly Rated'**
+  String get alertQuoteHighlyRated;
+
   /// No description provided for @alertQuoteSubtitle.
   ///
   /// In en, this message translates to:
@@ -3255,6 +3267,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Follow back'**
   String get alertActionFollowBack;
+
+  /// No description provided for @viewQuoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View Quote'**
+  String get viewQuoteTitle;
+
+  /// No description provided for @viewQuoteSeeOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'See Original'**
+  String get viewQuoteSeeOriginal;
+
+  /// No description provided for @viewQuoteQuotedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Quoted Price'**
+  String get viewQuoteQuotedPrice;
+
+  /// No description provided for @viewQuoteWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get viewQuoteWithdrawn;
 
   /// No description provided for @chatUnknownUser.
   ///

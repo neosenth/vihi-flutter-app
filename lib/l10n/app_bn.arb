@@ -140,6 +140,7 @@
   "noChatsYet": "এখনো কোনো চ্যাট নেই",
   "noChatsDescription": "যখন আপনি কারো সাথে সংযুক্ত হবেন, আপনার কথোপকথনগুলি এখানে প্রদর্শিত হবে।",
   "accept": "গ্রহণ করুন",
+  "reject": "প্রত্যাখ্যান করুন",
   "decline": "প্রত্যাখ্যান করুন",
   "connectionRequest": "সংযোগ অনুরোধ",
   "viewProfile": "প্রোফাইল দেখুন",
@@ -342,6 +343,7 @@
   "alertSubtitleDefaultNoActor": "আপনার নতুন আপডেট আছে।",
   "alertSubtitleDefaultActor": "{actor} একটি আপডেট পাঠিয়েছে।",
   "alertQuoteBestMatch": "সেরা মিল",
+  "alertQuoteHighlyRated": "উচ্চ রেটেড",
   "alertQuoteSubtitle": "{actor} একটি কোট পাঠিয়েছেন।",
   "alertQuoteAccepted": "গৃহীত",
   "alertQuoteDenied": "প্রত্যাখ্যাত",
@@ -355,6 +357,10 @@
   "alertActionDefault": "অ্যাকশন",
   "alertActionMessage": "বার্তা",
   "alertActionFollowBack": "ফলো ব্যাক",
+  "viewQuoteTitle": "কোট দেখুন",
+  "viewQuoteSeeOriginal": "মূলটি দেখুন",
+  "viewQuoteQuotedPrice": "কোট করা মূল্য",
+  "viewQuoteWithdrawn": "প্রত্যাহৃত",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

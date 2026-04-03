@@ -92,9 +92,10 @@ class NotificationRepository {
   }
 
   Stream<notification.StreamNotificationsResponse> notificationStream(
-    Stream<notification.NotificationStreamCommand> input,
-  ) {
-    return _client.notificationStream(input);
+    Stream<notification.NotificationStreamCommand> input, {
+    AbortSignal? signal,
+  }) {
+    return _client.notificationStream(input, signal: signal);
   }
 }
 

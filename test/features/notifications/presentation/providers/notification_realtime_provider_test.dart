@@ -41,6 +41,8 @@ class _FakeNotificationRepository extends NotificationRepository {
   final List<int> _queuedUnreadCounts;
   final List<notification.NotificationStreamCommand> commands =
       <notification.NotificationStreamCommand>[];
+  final List<AbortSignal?> signals = <AbortSignal?>[];
+  final List<Object> cancelReasons = <Object>[];
   final List<StreamController<notification.StreamNotificationsResponse>>
   _attemptControllers =
       <StreamController<notification.StreamNotificationsResponse>>[];
@@ -50,14 +52,16 @@ class _FakeNotificationRepository extends NotificationRepository {
 
   @override
   Stream<notification.StreamNotificationsResponse> notificationStream(
-    Stream<notification.NotificationStreamCommand> input,
-  ) {
+    Stream<notification.NotificationStreamCommand> input, {
+    AbortSignal? signal,
+  }) {
     openCalls++;
     final controller =
         StreamController<notification.StreamNotificationsResponse>.broadcast(
           sync: true,
         );
     _attemptControllers.add(controller);
+    signals.add(signal);
     _inputSubscription?.cancel();
     _inputSubscription = input.listen(commands.add);
     final unreadCount = _queuedUnreadCounts.isNotEmpty
@@ -67,6 +71,14 @@ class _FakeNotificationRepository extends NotificationRepository {
       controller.add(
         notification.StreamNotificationsResponse(unreadCount: unreadCount),
       );
+    });
+    signal?.future.then((reason) {
+      cancelReasons.add(reason);
+      unawaited(_inputSubscription?.cancel());
+      if (!controller.isClosed) {
+        controller.addError(reason);
+        unawaited(controller.close());
+      }
     });
     return controller.stream;
   }
@@ -79,7 +91,9 @@ class _FakeNotificationRepository extends NotificationRepository {
   Future<void> dispose() async {
     await _inputSubscription?.cancel();
     for (final controller in _attemptControllers) {
-      await controller.close();
+      if (!controller.isClosed) {
+        unawaited(controller.close());
+      }
     }
   }
 }
@@ -200,6 +214,70 @@ void main() {
     );
     expect(state.streamConnected, isTrue);
     expect(state.unreadCount, 5);
+    expect(state.connectionEpoch, 2);
+  });
+
+  test('pauses without reconnecting and restarts on app resume', () async {
+    final repo = _FakeNotificationRepository(unreadCounts: const <int>[3, 8]);
+    final container = ProviderContainer(
+      overrides: [
+        notificationRepositoryProvider.overrideWithValue(repo),
+        authStateProvider.overrideWith(
+          () => _StaticAuthNotifier(
+            AuthState(
+              status: AuthStatus.authenticated,
+              user: User(id: 'viewer-1'),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repo.dispose();
+    });
+
+    container.read(notificationsRealtimeSessionProvider);
+    await _pumpAsync();
+
+    expect(repo.openCalls, 1);
+    expect(repo.signals.single, isNotNull);
+    expect(
+      container.read(notificationsRealtimeSessionProvider).streamConnected,
+      isTrue,
+    );
+
+    container.read(notificationsRealtimeSessionProvider.notifier).onAppPaused();
+    await _pumpAsync();
+
+    expect(repo.cancelReasons, hasLength(1));
+    expect(
+      container.read(notificationsRealtimeSessionProvider).streamConnected,
+      isFalse,
+    );
+    expect(container.read(notificationsRealtimeSessionProvider).error, isNull);
+
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
+    await _pumpAsync();
+    expect(repo.openCalls, 1);
+
+    container
+        .read(notificationsRealtimeSessionProvider.notifier)
+        .onAppResumed();
+    await _pumpAsync();
+
+    final state = container.read(notificationsRealtimeSessionProvider);
+    expect(repo.openCalls, 2);
+    expect(
+      repo.commands.where(
+        (command) =>
+            command.whichCommand() ==
+            notification.NotificationStreamCommand_Command.ping,
+      ),
+      hasLength(2),
+    );
+    expect(state.streamConnected, isTrue);
+    expect(state.unreadCount, 8);
     expect(state.connectionEpoch, 2);
   });
 }

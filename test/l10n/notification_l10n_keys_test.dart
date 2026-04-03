@@ -17,7 +17,10 @@ void main() {
   ];
   const requiredStringKeys = <String>[
     'alertsFilterQuotes',
+    'reject',
     'alertTitleQuoteAlert',
+    'alertQuoteBestMatch',
+    'alertQuoteHighlyRated',
     'alertQuoteSubtitle',
     'alertQuoteSubtitleFallback',
     'alertQuoteOutcomeAccepted',
@@ -49,6 +52,10 @@ void main() {
     'alertGenericRepliedToYourCommentGrouped',
     'alertGenericSentAQuote',
     'alertGenericSharedYourVideo',
+    'viewQuoteTitle',
+    'viewQuoteSeeOriginal',
+    'viewQuoteQuotedPrice',
+    'viewQuoteWithdrawn',
   ];
   const requiredMetadataKeys = <String>[
     '@alertQuoteSubtitle',

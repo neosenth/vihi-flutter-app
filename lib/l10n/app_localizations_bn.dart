@@ -427,6 +427,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get accept => 'গ্রহণ করুন';
 
   @override
+  String get reject => 'প্রত্যাখ্যান করুন';
+
+  @override
   String get decline => 'প্রত্যাখ্যান করুন';
 
   @override
@@ -1617,6 +1620,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get alertQuoteBestMatch => 'সেরা মিল';
 
   @override
+  String get alertQuoteHighlyRated => 'উচ্চ রেটেড';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor একটি কোট পাঠিয়েছেন।';
   }
@@ -1719,6 +1725,18 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'ফলো ব্যাক';
+
+  @override
+  String get viewQuoteTitle => 'কোট দেখুন';
+
+  @override
+  String get viewQuoteSeeOriginal => 'মূলটি দেখুন';
+
+  @override
+  String get viewQuoteQuotedPrice => 'কোট করা মূল্য';
+
+  @override
+  String get viewQuoteWithdrawn => 'প্রত্যাহৃত';
 
   @override
   String get chatUnknownUser => 'অজ্ঞাত';

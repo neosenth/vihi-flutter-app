@@ -19,14 +19,20 @@ class _FakeChatRepository extends ChatRepository {
   final List<StreamController<chatv1.ChatEvent>> _attemptControllers =
       <StreamController<chatv1.ChatEvent>>[];
   final List<chatv1.ChatEvent> requests = <chatv1.ChatEvent>[];
+  final List<AbortSignal?> signals = <AbortSignal?>[];
+  final List<Object> cancelReasons = <Object>[];
   StreamSubscription<chatv1.ChatEvent>? _inputSubscription;
   int openCalls = 0;
 
   @override
-  Stream<chatv1.ChatEvent> openMessageStream(Stream<chatv1.ChatEvent> request) {
+  Stream<chatv1.ChatEvent> openMessageStream(
+    Stream<chatv1.ChatEvent> request, {
+    AbortSignal? signal,
+  }) {
     openCalls++;
     final controller = StreamController<chatv1.ChatEvent>.broadcast(sync: true);
     _attemptControllers.add(controller);
+    signals.add(signal);
     _inputSubscription?.cancel();
     _inputSubscription = request.listen((event) {
       requests.add(event);
@@ -41,6 +47,14 @@ class _FakeChatRepository extends ChatRepository {
         );
       }
     });
+    signal?.future.then((reason) {
+      cancelReasons.add(reason);
+      unawaited(_inputSubscription?.cancel());
+      if (!controller.isClosed) {
+        controller.addError(reason);
+        unawaited(controller.close());
+      }
+    });
     return controller.stream;
   }
 
@@ -52,7 +66,9 @@ class _FakeChatRepository extends ChatRepository {
   Future<void> dispose() async {
     await _inputSubscription?.cancel();
     for (final controller in _attemptControllers) {
-      await controller.close();
+      if (!controller.isClosed) {
+        unawaited(controller.close());
+      }
     }
   }
 }
@@ -153,5 +169,52 @@ void main() {
     connection.resume();
     await Future<void>.delayed(Duration.zero);
     expect(repo.openCalls, 2);
+  });
+
+  test('pause cancels the active attempt and reconnects only after resume', () {
+    fakeAsync((async) {
+      final repo = _FakeChatRepository();
+      final connection = ChatStreamConnection(
+        currentUserId: 'viewer',
+        onMessageReceived: (_, _, _, _, _) {},
+      );
+      addTearDown(() async {
+        connection.dispose();
+        await repo.dispose();
+      });
+
+      connection.start(repo);
+      async.flushMicrotasks();
+
+      expect(repo.openCalls, 1);
+      expect(repo.signals.single, isNotNull);
+      expect(
+        connection.connectionState.value,
+        ChatStreamConnectionState.connected,
+      );
+
+      connection.pause();
+      async.flushMicrotasks();
+
+      expect(repo.cancelReasons, hasLength(1));
+      expect(
+        connection.connectionState.value,
+        ChatStreamConnectionState.disconnected,
+      );
+
+      async.elapse(const Duration(milliseconds: 1500));
+      async.flushMicrotasks();
+      expect(repo.openCalls, 1);
+
+      connection.resume();
+      async.flushMicrotasks();
+
+      expect(repo.openCalls, 2);
+      expect(repo.requests.where((event) => event.hasPing()), hasLength(2));
+      expect(
+        connection.connectionState.value,
+        ChatStreamConnectionState.connected,
+      );
+    });
   });
 }

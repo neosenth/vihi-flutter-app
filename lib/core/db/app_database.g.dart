@@ -571,6 +571,1392 @@ class ApiCacheEntriesCompanion extends UpdateCompanion<ApiCacheEntry> {
   }
 }
 
+class $ChatOutboxEntriesTable extends ChatOutboxEntries
+    with TableInfo<$ChatOutboxEntriesTable, ChatOutboxEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChatOutboxEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _ownerUserIdMeta = const VerificationMeta(
+    'ownerUserId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerUserId = GeneratedColumn<String>(
+    'owner_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localMessageIdMeta = const VerificationMeta(
+    'localMessageId',
+  );
+  @override
+  late final GeneratedColumn<String> localMessageId = GeneratedColumn<String>(
+    'local_message_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversationIdMeta = const VerificationMeta(
+    'conversationId',
+  );
+  @override
+  late final GeneratedColumn<String> conversationId = GeneratedColumn<String>(
+    'conversation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _otherUserIdMeta = const VerificationMeta(
+    'otherUserId',
+  );
+  @override
+  late final GeneratedColumn<String> otherUserId = GeneratedColumn<String>(
+    'other_user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _messageTypeMeta = const VerificationMeta(
+    'messageType',
+  );
+  @override
+  late final GeneratedColumn<String> messageType = GeneratedColumn<String>(
+    'message_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _payloadJsonMeta = const VerificationMeta(
+    'payloadJson',
+  );
+  @override
+  late final GeneratedColumn<String> payloadJson = GeneratedColumn<String>(
+    'payload_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mediaMetadataJsonMeta = const VerificationMeta(
+    'mediaMetadataJson',
+  );
+  @override
+  late final GeneratedColumn<String> mediaMetadataJson =
+      GeneratedColumn<String>(
+        'media_metadata_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _localFilePathMeta = const VerificationMeta(
+    'localFilePath',
+  );
+  @override
+  late final GeneratedColumn<String> localFilePath = GeneratedColumn<String>(
+    'local_file_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _localThumbnailPathMeta =
+      const VerificationMeta('localThumbnailPath');
+  @override
+  late final GeneratedColumn<String> localThumbnailPath =
+      GeneratedColumn<String>(
+        'local_thumbnail_path',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _uploadFilenameMeta = const VerificationMeta(
+    'uploadFilename',
+  );
+  @override
+  late final GeneratedColumn<String> uploadFilename = GeneratedColumn<String>(
+    'upload_filename',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadContentTypeMeta = const VerificationMeta(
+    'uploadContentType',
+  );
+  @override
+  late final GeneratedColumn<String> uploadContentType =
+      GeneratedColumn<String>(
+        'upload_content_type',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _remoteMediaUrlMeta = const VerificationMeta(
+    'remoteMediaUrl',
+  );
+  @override
+  late final GeneratedColumn<String> remoteMediaUrl = GeneratedColumn<String>(
+    'remote_media_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteThumbnailUrlMeta =
+      const VerificationMeta('remoteThumbnailUrl');
+  @override
+  late final GeneratedColumn<String> remoteThumbnailUrl =
+      GeneratedColumn<String>(
+        'remote_thumbnail_url',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('queued'),
+  );
+  static const VerificationMeta _processingStageMeta = const VerificationMeta(
+    'processingStage',
+  );
+  @override
+  late final GeneratedColumn<String> processingStage = GeneratedColumn<String>(
+    'processing_stage',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('send'),
+  );
+  static const VerificationMeta _lastFailureStageMeta = const VerificationMeta(
+    'lastFailureStage',
+  );
+  @override
+  late final GeneratedColumn<String> lastFailureStage = GeneratedColumn<String>(
+    'last_failure_stage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attemptCountMeta = const VerificationMeta(
+    'attemptCount',
+  );
+  @override
+  late final GeneratedColumn<int> attemptCount = GeneratedColumn<int>(
+    'attempt_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _progressMeta = const VerificationMeta(
+    'progress',
+  );
+  @override
+  late final GeneratedColumn<double> progress = GeneratedColumn<double>(
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.0),
+  );
+  static const VerificationMeta _nextRetryAtMeta = const VerificationMeta(
+    'nextRetryAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextRetryAt = GeneratedColumn<DateTime>(
+    'next_retry_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerUserId,
+    localMessageId,
+    conversationId,
+    otherUserId,
+    messageType,
+    content,
+    payloadJson,
+    mediaMetadataJson,
+    localFilePath,
+    localThumbnailPath,
+    uploadFilename,
+    uploadContentType,
+    remoteMediaUrl,
+    remoteThumbnailUrl,
+    status,
+    processingStage,
+    lastFailureStage,
+    attemptCount,
+    progress,
+    nextRetryAt,
+    lastError,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chat_outbox_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatOutboxEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_user_id')) {
+      context.handle(
+        _ownerUserIdMeta,
+        ownerUserId.isAcceptableOrUnknown(
+          data['owner_user_id']!,
+          _ownerUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerUserIdMeta);
+    }
+    if (data.containsKey('local_message_id')) {
+      context.handle(
+        _localMessageIdMeta,
+        localMessageId.isAcceptableOrUnknown(
+          data['local_message_id']!,
+          _localMessageIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_localMessageIdMeta);
+    }
+    if (data.containsKey('conversation_id')) {
+      context.handle(
+        _conversationIdMeta,
+        conversationId.isAcceptableOrUnknown(
+          data['conversation_id']!,
+          _conversationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('other_user_id')) {
+      context.handle(
+        _otherUserIdMeta,
+        otherUserId.isAcceptableOrUnknown(
+          data['other_user_id']!,
+          _otherUserIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('message_type')) {
+      context.handle(
+        _messageTypeMeta,
+        messageType.isAcceptableOrUnknown(
+          data['message_type']!,
+          _messageTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_messageTypeMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    }
+    if (data.containsKey('payload_json')) {
+      context.handle(
+        _payloadJsonMeta,
+        payloadJson.isAcceptableOrUnknown(
+          data['payload_json']!,
+          _payloadJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('media_metadata_json')) {
+      context.handle(
+        _mediaMetadataJsonMeta,
+        mediaMetadataJson.isAcceptableOrUnknown(
+          data['media_metadata_json']!,
+          _mediaMetadataJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('local_file_path')) {
+      context.handle(
+        _localFilePathMeta,
+        localFilePath.isAcceptableOrUnknown(
+          data['local_file_path']!,
+          _localFilePathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('local_thumbnail_path')) {
+      context.handle(
+        _localThumbnailPathMeta,
+        localThumbnailPath.isAcceptableOrUnknown(
+          data['local_thumbnail_path']!,
+          _localThumbnailPathMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upload_filename')) {
+      context.handle(
+        _uploadFilenameMeta,
+        uploadFilename.isAcceptableOrUnknown(
+          data['upload_filename']!,
+          _uploadFilenameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('upload_content_type')) {
+      context.handle(
+        _uploadContentTypeMeta,
+        uploadContentType.isAcceptableOrUnknown(
+          data['upload_content_type']!,
+          _uploadContentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remote_media_url')) {
+      context.handle(
+        _remoteMediaUrlMeta,
+        remoteMediaUrl.isAcceptableOrUnknown(
+          data['remote_media_url']!,
+          _remoteMediaUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remote_thumbnail_url')) {
+      context.handle(
+        _remoteThumbnailUrlMeta,
+        remoteThumbnailUrl.isAcceptableOrUnknown(
+          data['remote_thumbnail_url']!,
+          _remoteThumbnailUrlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('processing_stage')) {
+      context.handle(
+        _processingStageMeta,
+        processingStage.isAcceptableOrUnknown(
+          data['processing_stage']!,
+          _processingStageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_failure_stage')) {
+      context.handle(
+        _lastFailureStageMeta,
+        lastFailureStage.isAcceptableOrUnknown(
+          data['last_failure_stage']!,
+          _lastFailureStageMeta,
+        ),
+      );
+    }
+    if (data.containsKey('attempt_count')) {
+      context.handle(
+        _attemptCountMeta,
+        attemptCount.isAcceptableOrUnknown(
+          data['attempt_count']!,
+          _attemptCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('progress')) {
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
+    }
+    if (data.containsKey('next_retry_at')) {
+      context.handle(
+        _nextRetryAtMeta,
+        nextRetryAt.isAcceptableOrUnknown(
+          data['next_retry_at']!,
+          _nextRetryAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerUserId, localMessageId},
+  ];
+  @override
+  ChatOutboxEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChatOutboxEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_user_id'],
+      )!,
+      localMessageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_message_id'],
+      )!,
+      conversationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conversation_id'],
+      ),
+      otherUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}other_user_id'],
+      ),
+      messageType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message_type'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      payloadJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload_json'],
+      ),
+      mediaMetadataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}media_metadata_json'],
+      ),
+      localFilePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_file_path'],
+      ),
+      localThumbnailPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_thumbnail_path'],
+      ),
+      uploadFilename: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_filename'],
+      ),
+      uploadContentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_content_type'],
+      ),
+      remoteMediaUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_media_url'],
+      ),
+      remoteThumbnailUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_thumbnail_url'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      processingStage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}processing_stage'],
+      )!,
+      lastFailureStage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_failure_stage'],
+      ),
+      attemptCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt_count'],
+      )!,
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}progress'],
+      )!,
+      nextRetryAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_retry_at'],
+      ),
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ChatOutboxEntriesTable createAlias(String alias) {
+    return $ChatOutboxEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class ChatOutboxEntry extends DataClass implements Insertable<ChatOutboxEntry> {
+  final int id;
+  final String ownerUserId;
+  final String localMessageId;
+  final String? conversationId;
+  final String? otherUserId;
+  final String messageType;
+  final String content;
+  final String? payloadJson;
+  final String? mediaMetadataJson;
+  final String? localFilePath;
+  final String? localThumbnailPath;
+  final String? uploadFilename;
+  final String? uploadContentType;
+  final String? remoteMediaUrl;
+  final String? remoteThumbnailUrl;
+  final String status;
+  final String processingStage;
+  final String? lastFailureStage;
+  final int attemptCount;
+  final double progress;
+  final DateTime? nextRetryAt;
+  final String? lastError;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const ChatOutboxEntry({
+    required this.id,
+    required this.ownerUserId,
+    required this.localMessageId,
+    this.conversationId,
+    this.otherUserId,
+    required this.messageType,
+    required this.content,
+    this.payloadJson,
+    this.mediaMetadataJson,
+    this.localFilePath,
+    this.localThumbnailPath,
+    this.uploadFilename,
+    this.uploadContentType,
+    this.remoteMediaUrl,
+    this.remoteThumbnailUrl,
+    required this.status,
+    required this.processingStage,
+    this.lastFailureStage,
+    required this.attemptCount,
+    required this.progress,
+    this.nextRetryAt,
+    this.lastError,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['owner_user_id'] = Variable<String>(ownerUserId);
+    map['local_message_id'] = Variable<String>(localMessageId);
+    if (!nullToAbsent || conversationId != null) {
+      map['conversation_id'] = Variable<String>(conversationId);
+    }
+    if (!nullToAbsent || otherUserId != null) {
+      map['other_user_id'] = Variable<String>(otherUserId);
+    }
+    map['message_type'] = Variable<String>(messageType);
+    map['content'] = Variable<String>(content);
+    if (!nullToAbsent || payloadJson != null) {
+      map['payload_json'] = Variable<String>(payloadJson);
+    }
+    if (!nullToAbsent || mediaMetadataJson != null) {
+      map['media_metadata_json'] = Variable<String>(mediaMetadataJson);
+    }
+    if (!nullToAbsent || localFilePath != null) {
+      map['local_file_path'] = Variable<String>(localFilePath);
+    }
+    if (!nullToAbsent || localThumbnailPath != null) {
+      map['local_thumbnail_path'] = Variable<String>(localThumbnailPath);
+    }
+    if (!nullToAbsent || uploadFilename != null) {
+      map['upload_filename'] = Variable<String>(uploadFilename);
+    }
+    if (!nullToAbsent || uploadContentType != null) {
+      map['upload_content_type'] = Variable<String>(uploadContentType);
+    }
+    if (!nullToAbsent || remoteMediaUrl != null) {
+      map['remote_media_url'] = Variable<String>(remoteMediaUrl);
+    }
+    if (!nullToAbsent || remoteThumbnailUrl != null) {
+      map['remote_thumbnail_url'] = Variable<String>(remoteThumbnailUrl);
+    }
+    map['status'] = Variable<String>(status);
+    map['processing_stage'] = Variable<String>(processingStage);
+    if (!nullToAbsent || lastFailureStage != null) {
+      map['last_failure_stage'] = Variable<String>(lastFailureStage);
+    }
+    map['attempt_count'] = Variable<int>(attemptCount);
+    map['progress'] = Variable<double>(progress);
+    if (!nullToAbsent || nextRetryAt != null) {
+      map['next_retry_at'] = Variable<DateTime>(nextRetryAt);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ChatOutboxEntriesCompanion toCompanion(bool nullToAbsent) {
+    return ChatOutboxEntriesCompanion(
+      id: Value(id),
+      ownerUserId: Value(ownerUserId),
+      localMessageId: Value(localMessageId),
+      conversationId: conversationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conversationId),
+      otherUserId: otherUserId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(otherUserId),
+      messageType: Value(messageType),
+      content: Value(content),
+      payloadJson: payloadJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payloadJson),
+      mediaMetadataJson: mediaMetadataJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mediaMetadataJson),
+      localFilePath: localFilePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localFilePath),
+      localThumbnailPath: localThumbnailPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localThumbnailPath),
+      uploadFilename: uploadFilename == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadFilename),
+      uploadContentType: uploadContentType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(uploadContentType),
+      remoteMediaUrl: remoteMediaUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteMediaUrl),
+      remoteThumbnailUrl: remoteThumbnailUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteThumbnailUrl),
+      status: Value(status),
+      processingStage: Value(processingStage),
+      lastFailureStage: lastFailureStage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastFailureStage),
+      attemptCount: Value(attemptCount),
+      progress: Value(progress),
+      nextRetryAt: nextRetryAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextRetryAt),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ChatOutboxEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatOutboxEntry(
+      id: serializer.fromJson<int>(json['id']),
+      ownerUserId: serializer.fromJson<String>(json['ownerUserId']),
+      localMessageId: serializer.fromJson<String>(json['localMessageId']),
+      conversationId: serializer.fromJson<String?>(json['conversationId']),
+      otherUserId: serializer.fromJson<String?>(json['otherUserId']),
+      messageType: serializer.fromJson<String>(json['messageType']),
+      content: serializer.fromJson<String>(json['content']),
+      payloadJson: serializer.fromJson<String?>(json['payloadJson']),
+      mediaMetadataJson: serializer.fromJson<String?>(
+        json['mediaMetadataJson'],
+      ),
+      localFilePath: serializer.fromJson<String?>(json['localFilePath']),
+      localThumbnailPath: serializer.fromJson<String?>(
+        json['localThumbnailPath'],
+      ),
+      uploadFilename: serializer.fromJson<String?>(json['uploadFilename']),
+      uploadContentType: serializer.fromJson<String?>(
+        json['uploadContentType'],
+      ),
+      remoteMediaUrl: serializer.fromJson<String?>(json['remoteMediaUrl']),
+      remoteThumbnailUrl: serializer.fromJson<String?>(
+        json['remoteThumbnailUrl'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
+      processingStage: serializer.fromJson<String>(json['processingStage']),
+      lastFailureStage: serializer.fromJson<String?>(json['lastFailureStage']),
+      attemptCount: serializer.fromJson<int>(json['attemptCount']),
+      progress: serializer.fromJson<double>(json['progress']),
+      nextRetryAt: serializer.fromJson<DateTime?>(json['nextRetryAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ownerUserId': serializer.toJson<String>(ownerUserId),
+      'localMessageId': serializer.toJson<String>(localMessageId),
+      'conversationId': serializer.toJson<String?>(conversationId),
+      'otherUserId': serializer.toJson<String?>(otherUserId),
+      'messageType': serializer.toJson<String>(messageType),
+      'content': serializer.toJson<String>(content),
+      'payloadJson': serializer.toJson<String?>(payloadJson),
+      'mediaMetadataJson': serializer.toJson<String?>(mediaMetadataJson),
+      'localFilePath': serializer.toJson<String?>(localFilePath),
+      'localThumbnailPath': serializer.toJson<String?>(localThumbnailPath),
+      'uploadFilename': serializer.toJson<String?>(uploadFilename),
+      'uploadContentType': serializer.toJson<String?>(uploadContentType),
+      'remoteMediaUrl': serializer.toJson<String?>(remoteMediaUrl),
+      'remoteThumbnailUrl': serializer.toJson<String?>(remoteThumbnailUrl),
+      'status': serializer.toJson<String>(status),
+      'processingStage': serializer.toJson<String>(processingStage),
+      'lastFailureStage': serializer.toJson<String?>(lastFailureStage),
+      'attemptCount': serializer.toJson<int>(attemptCount),
+      'progress': serializer.toJson<double>(progress),
+      'nextRetryAt': serializer.toJson<DateTime?>(nextRetryAt),
+      'lastError': serializer.toJson<String?>(lastError),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ChatOutboxEntry copyWith({
+    int? id,
+    String? ownerUserId,
+    String? localMessageId,
+    Value<String?> conversationId = const Value.absent(),
+    Value<String?> otherUserId = const Value.absent(),
+    String? messageType,
+    String? content,
+    Value<String?> payloadJson = const Value.absent(),
+    Value<String?> mediaMetadataJson = const Value.absent(),
+    Value<String?> localFilePath = const Value.absent(),
+    Value<String?> localThumbnailPath = const Value.absent(),
+    Value<String?> uploadFilename = const Value.absent(),
+    Value<String?> uploadContentType = const Value.absent(),
+    Value<String?> remoteMediaUrl = const Value.absent(),
+    Value<String?> remoteThumbnailUrl = const Value.absent(),
+    String? status,
+    String? processingStage,
+    Value<String?> lastFailureStage = const Value.absent(),
+    int? attemptCount,
+    double? progress,
+    Value<DateTime?> nextRetryAt = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => ChatOutboxEntry(
+    id: id ?? this.id,
+    ownerUserId: ownerUserId ?? this.ownerUserId,
+    localMessageId: localMessageId ?? this.localMessageId,
+    conversationId: conversationId.present
+        ? conversationId.value
+        : this.conversationId,
+    otherUserId: otherUserId.present ? otherUserId.value : this.otherUserId,
+    messageType: messageType ?? this.messageType,
+    content: content ?? this.content,
+    payloadJson: payloadJson.present ? payloadJson.value : this.payloadJson,
+    mediaMetadataJson: mediaMetadataJson.present
+        ? mediaMetadataJson.value
+        : this.mediaMetadataJson,
+    localFilePath: localFilePath.present
+        ? localFilePath.value
+        : this.localFilePath,
+    localThumbnailPath: localThumbnailPath.present
+        ? localThumbnailPath.value
+        : this.localThumbnailPath,
+    uploadFilename: uploadFilename.present
+        ? uploadFilename.value
+        : this.uploadFilename,
+    uploadContentType: uploadContentType.present
+        ? uploadContentType.value
+        : this.uploadContentType,
+    remoteMediaUrl: remoteMediaUrl.present
+        ? remoteMediaUrl.value
+        : this.remoteMediaUrl,
+    remoteThumbnailUrl: remoteThumbnailUrl.present
+        ? remoteThumbnailUrl.value
+        : this.remoteThumbnailUrl,
+    status: status ?? this.status,
+    processingStage: processingStage ?? this.processingStage,
+    lastFailureStage: lastFailureStage.present
+        ? lastFailureStage.value
+        : this.lastFailureStage,
+    attemptCount: attemptCount ?? this.attemptCount,
+    progress: progress ?? this.progress,
+    nextRetryAt: nextRetryAt.present ? nextRetryAt.value : this.nextRetryAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  ChatOutboxEntry copyWithCompanion(ChatOutboxEntriesCompanion data) {
+    return ChatOutboxEntry(
+      id: data.id.present ? data.id.value : this.id,
+      ownerUserId: data.ownerUserId.present
+          ? data.ownerUserId.value
+          : this.ownerUserId,
+      localMessageId: data.localMessageId.present
+          ? data.localMessageId.value
+          : this.localMessageId,
+      conversationId: data.conversationId.present
+          ? data.conversationId.value
+          : this.conversationId,
+      otherUserId: data.otherUserId.present
+          ? data.otherUserId.value
+          : this.otherUserId,
+      messageType: data.messageType.present
+          ? data.messageType.value
+          : this.messageType,
+      content: data.content.present ? data.content.value : this.content,
+      payloadJson: data.payloadJson.present
+          ? data.payloadJson.value
+          : this.payloadJson,
+      mediaMetadataJson: data.mediaMetadataJson.present
+          ? data.mediaMetadataJson.value
+          : this.mediaMetadataJson,
+      localFilePath: data.localFilePath.present
+          ? data.localFilePath.value
+          : this.localFilePath,
+      localThumbnailPath: data.localThumbnailPath.present
+          ? data.localThumbnailPath.value
+          : this.localThumbnailPath,
+      uploadFilename: data.uploadFilename.present
+          ? data.uploadFilename.value
+          : this.uploadFilename,
+      uploadContentType: data.uploadContentType.present
+          ? data.uploadContentType.value
+          : this.uploadContentType,
+      remoteMediaUrl: data.remoteMediaUrl.present
+          ? data.remoteMediaUrl.value
+          : this.remoteMediaUrl,
+      remoteThumbnailUrl: data.remoteThumbnailUrl.present
+          ? data.remoteThumbnailUrl.value
+          : this.remoteThumbnailUrl,
+      status: data.status.present ? data.status.value : this.status,
+      processingStage: data.processingStage.present
+          ? data.processingStage.value
+          : this.processingStage,
+      lastFailureStage: data.lastFailureStage.present
+          ? data.lastFailureStage.value
+          : this.lastFailureStage,
+      attemptCount: data.attemptCount.present
+          ? data.attemptCount.value
+          : this.attemptCount,
+      progress: data.progress.present ? data.progress.value : this.progress,
+      nextRetryAt: data.nextRetryAt.present
+          ? data.nextRetryAt.value
+          : this.nextRetryAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatOutboxEntry(')
+          ..write('id: $id, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('localMessageId: $localMessageId, ')
+          ..write('conversationId: $conversationId, ')
+          ..write('otherUserId: $otherUserId, ')
+          ..write('messageType: $messageType, ')
+          ..write('content: $content, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('mediaMetadataJson: $mediaMetadataJson, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('localThumbnailPath: $localThumbnailPath, ')
+          ..write('uploadFilename: $uploadFilename, ')
+          ..write('uploadContentType: $uploadContentType, ')
+          ..write('remoteMediaUrl: $remoteMediaUrl, ')
+          ..write('remoteThumbnailUrl: $remoteThumbnailUrl, ')
+          ..write('status: $status, ')
+          ..write('processingStage: $processingStage, ')
+          ..write('lastFailureStage: $lastFailureStage, ')
+          ..write('attemptCount: $attemptCount, ')
+          ..write('progress: $progress, ')
+          ..write('nextRetryAt: $nextRetryAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    ownerUserId,
+    localMessageId,
+    conversationId,
+    otherUserId,
+    messageType,
+    content,
+    payloadJson,
+    mediaMetadataJson,
+    localFilePath,
+    localThumbnailPath,
+    uploadFilename,
+    uploadContentType,
+    remoteMediaUrl,
+    remoteThumbnailUrl,
+    status,
+    processingStage,
+    lastFailureStage,
+    attemptCount,
+    progress,
+    nextRetryAt,
+    lastError,
+    createdAt,
+    updatedAt,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatOutboxEntry &&
+          other.id == this.id &&
+          other.ownerUserId == this.ownerUserId &&
+          other.localMessageId == this.localMessageId &&
+          other.conversationId == this.conversationId &&
+          other.otherUserId == this.otherUserId &&
+          other.messageType == this.messageType &&
+          other.content == this.content &&
+          other.payloadJson == this.payloadJson &&
+          other.mediaMetadataJson == this.mediaMetadataJson &&
+          other.localFilePath == this.localFilePath &&
+          other.localThumbnailPath == this.localThumbnailPath &&
+          other.uploadFilename == this.uploadFilename &&
+          other.uploadContentType == this.uploadContentType &&
+          other.remoteMediaUrl == this.remoteMediaUrl &&
+          other.remoteThumbnailUrl == this.remoteThumbnailUrl &&
+          other.status == this.status &&
+          other.processingStage == this.processingStage &&
+          other.lastFailureStage == this.lastFailureStage &&
+          other.attemptCount == this.attemptCount &&
+          other.progress == this.progress &&
+          other.nextRetryAt == this.nextRetryAt &&
+          other.lastError == this.lastError &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ChatOutboxEntriesCompanion extends UpdateCompanion<ChatOutboxEntry> {
+  final Value<int> id;
+  final Value<String> ownerUserId;
+  final Value<String> localMessageId;
+  final Value<String?> conversationId;
+  final Value<String?> otherUserId;
+  final Value<String> messageType;
+  final Value<String> content;
+  final Value<String?> payloadJson;
+  final Value<String?> mediaMetadataJson;
+  final Value<String?> localFilePath;
+  final Value<String?> localThumbnailPath;
+  final Value<String?> uploadFilename;
+  final Value<String?> uploadContentType;
+  final Value<String?> remoteMediaUrl;
+  final Value<String?> remoteThumbnailUrl;
+  final Value<String> status;
+  final Value<String> processingStage;
+  final Value<String?> lastFailureStage;
+  final Value<int> attemptCount;
+  final Value<double> progress;
+  final Value<DateTime?> nextRetryAt;
+  final Value<String?> lastError;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const ChatOutboxEntriesCompanion({
+    this.id = const Value.absent(),
+    this.ownerUserId = const Value.absent(),
+    this.localMessageId = const Value.absent(),
+    this.conversationId = const Value.absent(),
+    this.otherUserId = const Value.absent(),
+    this.messageType = const Value.absent(),
+    this.content = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.mediaMetadataJson = const Value.absent(),
+    this.localFilePath = const Value.absent(),
+    this.localThumbnailPath = const Value.absent(),
+    this.uploadFilename = const Value.absent(),
+    this.uploadContentType = const Value.absent(),
+    this.remoteMediaUrl = const Value.absent(),
+    this.remoteThumbnailUrl = const Value.absent(),
+    this.status = const Value.absent(),
+    this.processingStage = const Value.absent(),
+    this.lastFailureStage = const Value.absent(),
+    this.attemptCount = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.nextRetryAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ChatOutboxEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String ownerUserId,
+    required String localMessageId,
+    this.conversationId = const Value.absent(),
+    this.otherUserId = const Value.absent(),
+    required String messageType,
+    this.content = const Value.absent(),
+    this.payloadJson = const Value.absent(),
+    this.mediaMetadataJson = const Value.absent(),
+    this.localFilePath = const Value.absent(),
+    this.localThumbnailPath = const Value.absent(),
+    this.uploadFilename = const Value.absent(),
+    this.uploadContentType = const Value.absent(),
+    this.remoteMediaUrl = const Value.absent(),
+    this.remoteThumbnailUrl = const Value.absent(),
+    this.status = const Value.absent(),
+    this.processingStage = const Value.absent(),
+    this.lastFailureStage = const Value.absent(),
+    this.attemptCount = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.nextRetryAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : ownerUserId = Value(ownerUserId),
+       localMessageId = Value(localMessageId),
+       messageType = Value(messageType);
+  static Insertable<ChatOutboxEntry> custom({
+    Expression<int>? id,
+    Expression<String>? ownerUserId,
+    Expression<String>? localMessageId,
+    Expression<String>? conversationId,
+    Expression<String>? otherUserId,
+    Expression<String>? messageType,
+    Expression<String>? content,
+    Expression<String>? payloadJson,
+    Expression<String>? mediaMetadataJson,
+    Expression<String>? localFilePath,
+    Expression<String>? localThumbnailPath,
+    Expression<String>? uploadFilename,
+    Expression<String>? uploadContentType,
+    Expression<String>? remoteMediaUrl,
+    Expression<String>? remoteThumbnailUrl,
+    Expression<String>? status,
+    Expression<String>? processingStage,
+    Expression<String>? lastFailureStage,
+    Expression<int>? attemptCount,
+    Expression<double>? progress,
+    Expression<DateTime>? nextRetryAt,
+    Expression<String>? lastError,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerUserId != null) 'owner_user_id': ownerUserId,
+      if (localMessageId != null) 'local_message_id': localMessageId,
+      if (conversationId != null) 'conversation_id': conversationId,
+      if (otherUserId != null) 'other_user_id': otherUserId,
+      if (messageType != null) 'message_type': messageType,
+      if (content != null) 'content': content,
+      if (payloadJson != null) 'payload_json': payloadJson,
+      if (mediaMetadataJson != null) 'media_metadata_json': mediaMetadataJson,
+      if (localFilePath != null) 'local_file_path': localFilePath,
+      if (localThumbnailPath != null)
+        'local_thumbnail_path': localThumbnailPath,
+      if (uploadFilename != null) 'upload_filename': uploadFilename,
+      if (uploadContentType != null) 'upload_content_type': uploadContentType,
+      if (remoteMediaUrl != null) 'remote_media_url': remoteMediaUrl,
+      if (remoteThumbnailUrl != null)
+        'remote_thumbnail_url': remoteThumbnailUrl,
+      if (status != null) 'status': status,
+      if (processingStage != null) 'processing_stage': processingStage,
+      if (lastFailureStage != null) 'last_failure_stage': lastFailureStage,
+      if (attemptCount != null) 'attempt_count': attemptCount,
+      if (progress != null) 'progress': progress,
+      if (nextRetryAt != null) 'next_retry_at': nextRetryAt,
+      if (lastError != null) 'last_error': lastError,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ChatOutboxEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ownerUserId,
+    Value<String>? localMessageId,
+    Value<String?>? conversationId,
+    Value<String?>? otherUserId,
+    Value<String>? messageType,
+    Value<String>? content,
+    Value<String?>? payloadJson,
+    Value<String?>? mediaMetadataJson,
+    Value<String?>? localFilePath,
+    Value<String?>? localThumbnailPath,
+    Value<String?>? uploadFilename,
+    Value<String?>? uploadContentType,
+    Value<String?>? remoteMediaUrl,
+    Value<String?>? remoteThumbnailUrl,
+    Value<String>? status,
+    Value<String>? processingStage,
+    Value<String?>? lastFailureStage,
+    Value<int>? attemptCount,
+    Value<double>? progress,
+    Value<DateTime?>? nextRetryAt,
+    Value<String?>? lastError,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return ChatOutboxEntriesCompanion(
+      id: id ?? this.id,
+      ownerUserId: ownerUserId ?? this.ownerUserId,
+      localMessageId: localMessageId ?? this.localMessageId,
+      conversationId: conversationId ?? this.conversationId,
+      otherUserId: otherUserId ?? this.otherUserId,
+      messageType: messageType ?? this.messageType,
+      content: content ?? this.content,
+      payloadJson: payloadJson ?? this.payloadJson,
+      mediaMetadataJson: mediaMetadataJson ?? this.mediaMetadataJson,
+      localFilePath: localFilePath ?? this.localFilePath,
+      localThumbnailPath: localThumbnailPath ?? this.localThumbnailPath,
+      uploadFilename: uploadFilename ?? this.uploadFilename,
+      uploadContentType: uploadContentType ?? this.uploadContentType,
+      remoteMediaUrl: remoteMediaUrl ?? this.remoteMediaUrl,
+      remoteThumbnailUrl: remoteThumbnailUrl ?? this.remoteThumbnailUrl,
+      status: status ?? this.status,
+      processingStage: processingStage ?? this.processingStage,
+      lastFailureStage: lastFailureStage ?? this.lastFailureStage,
+      attemptCount: attemptCount ?? this.attemptCount,
+      progress: progress ?? this.progress,
+      nextRetryAt: nextRetryAt ?? this.nextRetryAt,
+      lastError: lastError ?? this.lastError,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerUserId.present) {
+      map['owner_user_id'] = Variable<String>(ownerUserId.value);
+    }
+    if (localMessageId.present) {
+      map['local_message_id'] = Variable<String>(localMessageId.value);
+    }
+    if (conversationId.present) {
+      map['conversation_id'] = Variable<String>(conversationId.value);
+    }
+    if (otherUserId.present) {
+      map['other_user_id'] = Variable<String>(otherUserId.value);
+    }
+    if (messageType.present) {
+      map['message_type'] = Variable<String>(messageType.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (payloadJson.present) {
+      map['payload_json'] = Variable<String>(payloadJson.value);
+    }
+    if (mediaMetadataJson.present) {
+      map['media_metadata_json'] = Variable<String>(mediaMetadataJson.value);
+    }
+    if (localFilePath.present) {
+      map['local_file_path'] = Variable<String>(localFilePath.value);
+    }
+    if (localThumbnailPath.present) {
+      map['local_thumbnail_path'] = Variable<String>(localThumbnailPath.value);
+    }
+    if (uploadFilename.present) {
+      map['upload_filename'] = Variable<String>(uploadFilename.value);
+    }
+    if (uploadContentType.present) {
+      map['upload_content_type'] = Variable<String>(uploadContentType.value);
+    }
+    if (remoteMediaUrl.present) {
+      map['remote_media_url'] = Variable<String>(remoteMediaUrl.value);
+    }
+    if (remoteThumbnailUrl.present) {
+      map['remote_thumbnail_url'] = Variable<String>(remoteThumbnailUrl.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (processingStage.present) {
+      map['processing_stage'] = Variable<String>(processingStage.value);
+    }
+    if (lastFailureStage.present) {
+      map['last_failure_stage'] = Variable<String>(lastFailureStage.value);
+    }
+    if (attemptCount.present) {
+      map['attempt_count'] = Variable<int>(attemptCount.value);
+    }
+    if (progress.present) {
+      map['progress'] = Variable<double>(progress.value);
+    }
+    if (nextRetryAt.present) {
+      map['next_retry_at'] = Variable<DateTime>(nextRetryAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatOutboxEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('localMessageId: $localMessageId, ')
+          ..write('conversationId: $conversationId, ')
+          ..write('otherUserId: $otherUserId, ')
+          ..write('messageType: $messageType, ')
+          ..write('content: $content, ')
+          ..write('payloadJson: $payloadJson, ')
+          ..write('mediaMetadataJson: $mediaMetadataJson, ')
+          ..write('localFilePath: $localFilePath, ')
+          ..write('localThumbnailPath: $localThumbnailPath, ')
+          ..write('uploadFilename: $uploadFilename, ')
+          ..write('uploadContentType: $uploadContentType, ')
+          ..write('remoteMediaUrl: $remoteMediaUrl, ')
+          ..write('remoteThumbnailUrl: $remoteThumbnailUrl, ')
+          ..write('status: $status, ')
+          ..write('processingStage: $processingStage, ')
+          ..write('lastFailureStage: $lastFailureStage, ')
+          ..write('attemptCount: $attemptCount, ')
+          ..write('progress: $progress, ')
+          ..write('nextRetryAt: $nextRetryAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FeatureCacheEntriesTable extends FeatureCacheEntries
     with TableInfo<$FeatureCacheEntriesTable, FeatureCacheEntry> {
   @override
@@ -1733,12 +3119,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ApiCacheEntriesTable apiCacheEntries = $ApiCacheEntriesTable(
     this,
   );
+  late final $ChatOutboxEntriesTable chatOutboxEntries =
+      $ChatOutboxEntriesTable(this);
   late final $FeatureCacheEntriesTable featureCacheEntries =
       $FeatureCacheEntriesTable(this);
   late final $PreferenceEntriesTable preferenceEntries =
       $PreferenceEntriesTable(this);
   late final $OfflineActionsTable offlineActions = $OfflineActionsTable(this);
   late final ApiCacheDao apiCacheDao = ApiCacheDao(this as AppDatabase);
+  late final ChatOutboxDao chatOutboxDao = ChatOutboxDao(this as AppDatabase);
   late final FeatureCacheDao featureCacheDao = FeatureCacheDao(
     this as AppDatabase,
   );
@@ -1754,6 +3143,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     apiCacheEntries,
+    chatOutboxEntries,
     featureCacheEntries,
     preferenceEntries,
     offlineActions,
@@ -2038,6 +3428,604 @@ typedef $$ApiCacheEntriesTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ApiCacheEntriesTable, ApiCacheEntry>,
       ),
       ApiCacheEntry,
+      PrefetchHooks Function()
+    >;
+typedef $$ChatOutboxEntriesTableCreateCompanionBuilder =
+    ChatOutboxEntriesCompanion Function({
+      Value<int> id,
+      required String ownerUserId,
+      required String localMessageId,
+      Value<String?> conversationId,
+      Value<String?> otherUserId,
+      required String messageType,
+      Value<String> content,
+      Value<String?> payloadJson,
+      Value<String?> mediaMetadataJson,
+      Value<String?> localFilePath,
+      Value<String?> localThumbnailPath,
+      Value<String?> uploadFilename,
+      Value<String?> uploadContentType,
+      Value<String?> remoteMediaUrl,
+      Value<String?> remoteThumbnailUrl,
+      Value<String> status,
+      Value<String> processingStage,
+      Value<String?> lastFailureStage,
+      Value<int> attemptCount,
+      Value<double> progress,
+      Value<DateTime?> nextRetryAt,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$ChatOutboxEntriesTableUpdateCompanionBuilder =
+    ChatOutboxEntriesCompanion Function({
+      Value<int> id,
+      Value<String> ownerUserId,
+      Value<String> localMessageId,
+      Value<String?> conversationId,
+      Value<String?> otherUserId,
+      Value<String> messageType,
+      Value<String> content,
+      Value<String?> payloadJson,
+      Value<String?> mediaMetadataJson,
+      Value<String?> localFilePath,
+      Value<String?> localThumbnailPath,
+      Value<String?> uploadFilename,
+      Value<String?> uploadContentType,
+      Value<String?> remoteMediaUrl,
+      Value<String?> remoteThumbnailUrl,
+      Value<String> status,
+      Value<String> processingStage,
+      Value<String?> lastFailureStage,
+      Value<int> attemptCount,
+      Value<double> progress,
+      Value<DateTime?> nextRetryAt,
+      Value<String?> lastError,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+class $$ChatOutboxEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ChatOutboxEntriesTable> {
+  $$ChatOutboxEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localMessageId => $composableBuilder(
+    column: $table.localMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conversationId => $composableBuilder(
+    column: $table.conversationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get otherUserId => $composableBuilder(
+    column: $table.otherUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get messageType => $composableBuilder(
+    column: $table.messageType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mediaMetadataJson => $composableBuilder(
+    column: $table.mediaMetadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localThumbnailPath => $composableBuilder(
+    column: $table.localThumbnailPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uploadFilename => $composableBuilder(
+    column: $table.uploadFilename,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uploadContentType => $composableBuilder(
+    column: $table.uploadContentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteMediaUrl => $composableBuilder(
+    column: $table.remoteMediaUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteThumbnailUrl => $composableBuilder(
+    column: $table.remoteThumbnailUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get processingStage => $composableBuilder(
+    column: $table.processingStage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastFailureStage => $composableBuilder(
+    column: $table.lastFailureStage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChatOutboxEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChatOutboxEntriesTable> {
+  $$ChatOutboxEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localMessageId => $composableBuilder(
+    column: $table.localMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conversationId => $composableBuilder(
+    column: $table.conversationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get otherUserId => $composableBuilder(
+    column: $table.otherUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get messageType => $composableBuilder(
+    column: $table.messageType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mediaMetadataJson => $composableBuilder(
+    column: $table.mediaMetadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localThumbnailPath => $composableBuilder(
+    column: $table.localThumbnailPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uploadFilename => $composableBuilder(
+    column: $table.uploadFilename,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get uploadContentType => $composableBuilder(
+    column: $table.uploadContentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteMediaUrl => $composableBuilder(
+    column: $table.remoteMediaUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteThumbnailUrl => $composableBuilder(
+    column: $table.remoteThumbnailUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get processingStage => $composableBuilder(
+    column: $table.processingStage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastFailureStage => $composableBuilder(
+    column: $table.lastFailureStage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChatOutboxEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChatOutboxEntriesTable> {
+  $$ChatOutboxEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localMessageId => $composableBuilder(
+    column: $table.localMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get conversationId => $composableBuilder(
+    column: $table.conversationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get otherUserId => $composableBuilder(
+    column: $table.otherUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get messageType => $composableBuilder(
+    column: $table.messageType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get payloadJson => $composableBuilder(
+    column: $table.payloadJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mediaMetadataJson => $composableBuilder(
+    column: $table.mediaMetadataJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localFilePath => $composableBuilder(
+    column: $table.localFilePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localThumbnailPath => $composableBuilder(
+    column: $table.localThumbnailPath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get uploadFilename => $composableBuilder(
+    column: $table.uploadFilename,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get uploadContentType => $composableBuilder(
+    column: $table.uploadContentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get remoteMediaUrl => $composableBuilder(
+    column: $table.remoteMediaUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get remoteThumbnailUrl => $composableBuilder(
+    column: $table.remoteThumbnailUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get processingStage => $composableBuilder(
+    column: $table.processingStage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastFailureStage => $composableBuilder(
+    column: $table.lastFailureStage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get attemptCount => $composableBuilder(
+    column: $table.attemptCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextRetryAt => $composableBuilder(
+    column: $table.nextRetryAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ChatOutboxEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatOutboxEntriesTable,
+          ChatOutboxEntry,
+          $$ChatOutboxEntriesTableFilterComposer,
+          $$ChatOutboxEntriesTableOrderingComposer,
+          $$ChatOutboxEntriesTableAnnotationComposer,
+          $$ChatOutboxEntriesTableCreateCompanionBuilder,
+          $$ChatOutboxEntriesTableUpdateCompanionBuilder,
+          (
+            ChatOutboxEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $ChatOutboxEntriesTable,
+              ChatOutboxEntry
+            >,
+          ),
+          ChatOutboxEntry,
+          PrefetchHooks Function()
+        > {
+  $$ChatOutboxEntriesTableTableManager(
+    _$AppDatabase db,
+    $ChatOutboxEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatOutboxEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatOutboxEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatOutboxEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ownerUserId = const Value.absent(),
+                Value<String> localMessageId = const Value.absent(),
+                Value<String?> conversationId = const Value.absent(),
+                Value<String?> otherUserId = const Value.absent(),
+                Value<String> messageType = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> payloadJson = const Value.absent(),
+                Value<String?> mediaMetadataJson = const Value.absent(),
+                Value<String?> localFilePath = const Value.absent(),
+                Value<String?> localThumbnailPath = const Value.absent(),
+                Value<String?> uploadFilename = const Value.absent(),
+                Value<String?> uploadContentType = const Value.absent(),
+                Value<String?> remoteMediaUrl = const Value.absent(),
+                Value<String?> remoteThumbnailUrl = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> processingStage = const Value.absent(),
+                Value<String?> lastFailureStage = const Value.absent(),
+                Value<int> attemptCount = const Value.absent(),
+                Value<double> progress = const Value.absent(),
+                Value<DateTime?> nextRetryAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ChatOutboxEntriesCompanion(
+                id: id,
+                ownerUserId: ownerUserId,
+                localMessageId: localMessageId,
+                conversationId: conversationId,
+                otherUserId: otherUserId,
+                messageType: messageType,
+                content: content,
+                payloadJson: payloadJson,
+                mediaMetadataJson: mediaMetadataJson,
+                localFilePath: localFilePath,
+                localThumbnailPath: localThumbnailPath,
+                uploadFilename: uploadFilename,
+                uploadContentType: uploadContentType,
+                remoteMediaUrl: remoteMediaUrl,
+                remoteThumbnailUrl: remoteThumbnailUrl,
+                status: status,
+                processingStage: processingStage,
+                lastFailureStage: lastFailureStage,
+                attemptCount: attemptCount,
+                progress: progress,
+                nextRetryAt: nextRetryAt,
+                lastError: lastError,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ownerUserId,
+                required String localMessageId,
+                Value<String?> conversationId = const Value.absent(),
+                Value<String?> otherUserId = const Value.absent(),
+                required String messageType,
+                Value<String> content = const Value.absent(),
+                Value<String?> payloadJson = const Value.absent(),
+                Value<String?> mediaMetadataJson = const Value.absent(),
+                Value<String?> localFilePath = const Value.absent(),
+                Value<String?> localThumbnailPath = const Value.absent(),
+                Value<String?> uploadFilename = const Value.absent(),
+                Value<String?> uploadContentType = const Value.absent(),
+                Value<String?> remoteMediaUrl = const Value.absent(),
+                Value<String?> remoteThumbnailUrl = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> processingStage = const Value.absent(),
+                Value<String?> lastFailureStage = const Value.absent(),
+                Value<int> attemptCount = const Value.absent(),
+                Value<double> progress = const Value.absent(),
+                Value<DateTime?> nextRetryAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ChatOutboxEntriesCompanion.insert(
+                id: id,
+                ownerUserId: ownerUserId,
+                localMessageId: localMessageId,
+                conversationId: conversationId,
+                otherUserId: otherUserId,
+                messageType: messageType,
+                content: content,
+                payloadJson: payloadJson,
+                mediaMetadataJson: mediaMetadataJson,
+                localFilePath: localFilePath,
+                localThumbnailPath: localThumbnailPath,
+                uploadFilename: uploadFilename,
+                uploadContentType: uploadContentType,
+                remoteMediaUrl: remoteMediaUrl,
+                remoteThumbnailUrl: remoteThumbnailUrl,
+                status: status,
+                processingStage: processingStage,
+                lastFailureStage: lastFailureStage,
+                attemptCount: attemptCount,
+                progress: progress,
+                nextRetryAt: nextRetryAt,
+                lastError: lastError,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChatOutboxEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChatOutboxEntriesTable,
+      ChatOutboxEntry,
+      $$ChatOutboxEntriesTableFilterComposer,
+      $$ChatOutboxEntriesTableOrderingComposer,
+      $$ChatOutboxEntriesTableAnnotationComposer,
+      $$ChatOutboxEntriesTableCreateCompanionBuilder,
+      $$ChatOutboxEntriesTableUpdateCompanionBuilder,
+      (
+        ChatOutboxEntry,
+        BaseReferences<_$AppDatabase, $ChatOutboxEntriesTable, ChatOutboxEntry>,
+      ),
+      ChatOutboxEntry,
       PrefetchHooks Function()
     >;
 typedef $$FeatureCacheEntriesTableCreateCompanionBuilder =
@@ -2692,6 +4680,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ApiCacheEntriesTableTableManager get apiCacheEntries =>
       $$ApiCacheEntriesTableTableManager(_db, _db.apiCacheEntries);
+  $$ChatOutboxEntriesTableTableManager get chatOutboxEntries =>
+      $$ChatOutboxEntriesTableTableManager(_db, _db.chatOutboxEntries);
   $$FeatureCacheEntriesTableTableManager get featureCacheEntries =>
       $$FeatureCacheEntriesTableTableManager(_db, _db.featureCacheEntries);
   $$PreferenceEntriesTableTableManager get preferenceEntries =>

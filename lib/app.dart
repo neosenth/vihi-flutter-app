@@ -25,6 +25,7 @@ import 'core/services/notification_route_resolver.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/chat/presentation/providers/in_app_chat_notification_provider.dart';
+import 'features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'features/chat/presentation/widgets/in_app_chat_notification_banner.dart';
 import 'core/network/action_queue_service.dart';
 import 'core/network/network_recovery_notifier.dart';
@@ -201,6 +202,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
     // Initialize ActionQueueService to listen for connectivity and sync offline actions.
     if (!isSessionTeardownInProgress) {
       ref.watch(actionQueueServiceProvider);
+      ref.watch(chatOutboxServiceProvider);
     }
 
     // Keep NetworkRecoveryService alive so onConnectivityRestored emits when connectivity returns.

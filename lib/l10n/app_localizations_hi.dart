@@ -425,6 +425,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accept => 'स्वीकार करें';
 
   @override
+  String get reject => 'अस्वीकार करें';
+
+  @override
   String get decline => 'अस्वीकार करें';
 
   @override
@@ -1620,6 +1623,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get alertQuoteBestMatch => 'सर्वश्रेष्ठ मिलान';
 
   @override
+  String get alertQuoteHighlyRated => 'उच्च रेटिंग';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor ने एक कोट भेजा।';
   }
@@ -1723,6 +1729,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'फ़ॉलो बैक';
+
+  @override
+  String get viewQuoteTitle => 'कोट देखें';
+
+  @override
+  String get viewQuoteSeeOriginal => 'मूल देखें';
+
+  @override
+  String get viewQuoteQuotedPrice => 'कोट की गई कीमत';
+
+  @override
+  String get viewQuoteWithdrawn => 'वापस लिया गया';
 
   @override
   String get chatUnknownUser => 'अज्ञात';

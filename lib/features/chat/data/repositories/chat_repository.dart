@@ -246,8 +246,11 @@ class ChatRepository {
 
   /// Opens the bidirectional MessageStream. Pass an input stream (e.g. empty or broadcast for receive-only).
   /// Returns the server stream of ChatEvents. Caller must listen and handle reconnection.
-  Stream<ChatEvent> openMessageStream(Stream<ChatEvent> request) {
-    return _client.messageStream(request);
+  Stream<ChatEvent> openMessageStream(
+    Stream<ChatEvent> request, {
+    AbortSignal? signal,
+  }) {
+    return _client.messageStream(request, signal: signal);
   }
 
   /// Request a presigned URL for uploading chat media (image, video, file).

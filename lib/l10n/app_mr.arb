@@ -140,6 +140,7 @@
   "noChatsYet": "अद्याप चॅट नाही",
   "noChatsDescription": "जेव्हा तुम्ही कोणाशी कनेक्ट व्हाल, तेव्हा तुमचे संभाषण येथे दिसेल.",
   "accept": "स्वीकारा",
+  "reject": "नकारा",
   "decline": "नाकारा",
   "connectionRequest": "कनेक्शन विनंती",
   "viewProfile": "प्रोफाइल पहा",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "तुमच्यासाठी नवीन अपडेट आहे.",
   "alertSubtitleDefaultActor": "{actor} ने अपडेट पाठवले आहे.",
   "alertQuoteBestMatch": "सर्वोत्तम जुळणी",
+  "alertQuoteHighlyRated": "उच्च रेटिंग",
   "alertQuoteSubtitle": "{actor} ने एक कोट पाठवला.",
   "alertQuoteAccepted": "स्वीकारले",
   "alertQuoteDenied": "नाकारले",
@@ -593,6 +595,10 @@
   "alertActionDefault": "कृती",
   "alertActionMessage": "संदेश",
   "alertActionFollowBack": "फॉलो बॅक",
+  "viewQuoteTitle": "कोट पहा",
+  "viewQuoteSeeOriginal": "मूळ पहा",
+  "viewQuoteQuotedPrice": "कोट केलेली किंमत",
+  "viewQuoteWithdrawn": "मागे घेतले",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

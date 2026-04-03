@@ -433,6 +433,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get accept => 'ஏற்றுக்கொள்';
 
   @override
+  String get reject => 'நிராகரிக்கவும்';
+
+  @override
   String get decline => 'நிராகரி';
 
   @override
@@ -1639,6 +1642,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get alertQuoteBestMatch => 'சிறந்த பொருத்தம்';
 
   @override
+  String get alertQuoteHighlyRated => 'உயர் மதிப்பீடு';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor ஒரு கோட் அனுப்பியுள்ளார்.';
   }
@@ -1743,6 +1749,18 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'பின்தொடரவும்';
+
+  @override
+  String get viewQuoteTitle => 'கோட்டை பார்க்க';
+
+  @override
+  String get viewQuoteSeeOriginal => 'அசலை பார்க்க';
+
+  @override
+  String get viewQuoteQuotedPrice => 'கோட் செய்யப்பட்ட விலை';
+
+  @override
+  String get viewQuoteWithdrawn => 'திரும்பப் பெறப்பட்டது';
 
   @override
   String get chatUnknownUser => 'அறியப்படாதவர்';

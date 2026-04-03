@@ -45,6 +45,7 @@ import '../../features/profile/presentation/screens/update_username_screen.dart'
 import '../../features/profile/presentation/screens/gig_history_screen.dart';
 import '../../features/profile/presentation/screens/quote_history_screen.dart';
 import '../../features/gig/presentation/screens/gig_detail_screen.dart';
+import '../../features/gig/presentation/screens/view_quote_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
 import '../../features/profile/presentation/providers/user_feed_contents_provider.dart'
     show ProfileFeedType;
@@ -840,6 +841,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             context: context,
             state: state,
             child: GigDetailScreen(gigId: gigId),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.viewQuotePath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final quoteId = state.pathParameters['quoteId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ViewQuoteScreen(quoteId: quoteId),
           );
         },
       ),

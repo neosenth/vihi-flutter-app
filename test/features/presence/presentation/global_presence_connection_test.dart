@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectrpc/connect.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,14 +9,19 @@ import 'package:vihi/features/presence/presentation/global_presence_connection.d
 import 'package:vihi_api/user/v1/user.pb.dart' as userv1;
 
 class _FakePresenceRepository implements PresenceRepository {
-  final StreamController<userv1.PresenceEvent> _events =
-      StreamController<userv1.PresenceEvent>.broadcast(sync: true);
+  final List<StreamController<userv1.PresenceEvent>> _attemptControllers =
+      <StreamController<userv1.PresenceEvent>>[];
   final List<userv1.PresenceCommand> commands = <userv1.PresenceCommand>[];
+  final List<AbortSignal?> signals = <AbortSignal?>[];
+  final List<Object> cancelReasons = <Object>[];
   StreamSubscription<userv1.PresenceCommand>? _inputSubscription;
   int presenceStreamCalls = 0;
 
   void emit(userv1.PresenceEvent event) {
-    _events.add(event);
+    if (_attemptControllers.isEmpty) {
+      throw StateError('No active presence stream');
+    }
+    _attemptControllers.last.add(event);
   }
 
   @override
@@ -26,12 +32,26 @@ class _FakePresenceRepository implements PresenceRepository {
 
   @override
   Stream<userv1.PresenceEvent> presenceStream(
-    Stream<userv1.PresenceCommand> input,
-  ) {
+    Stream<userv1.PresenceCommand> input, {
+    AbortSignal? signal,
+  }) {
     presenceStreamCalls++;
+    final controller = StreamController<userv1.PresenceEvent>.broadcast(
+      sync: true,
+    );
+    _attemptControllers.add(controller);
+    signals.add(signal);
     _inputSubscription?.cancel();
     _inputSubscription = input.listen(commands.add);
-    return _events.stream;
+    signal?.future.then((reason) {
+      cancelReasons.add(reason);
+      unawaited(_inputSubscription?.cancel());
+      if (!controller.isClosed) {
+        controller.addError(reason);
+        unawaited(controller.close());
+      }
+    });
+    return controller.stream;
   }
 
   @override
@@ -42,7 +62,11 @@ class _FakePresenceRepository implements PresenceRepository {
 
   Future<void> dispose() async {
     await _inputSubscription?.cancel();
-    await _events.close();
+    for (final controller in _attemptControllers) {
+      if (!controller.isClosed) {
+        unawaited(controller.close());
+      }
+    }
   }
 }
 
@@ -180,4 +204,74 @@ void main() {
       });
     },
   );
+
+  test('pause cancels the active stream and reconnects only after resume', () {
+    fakeAsync((async) {
+      final repo = _FakePresenceRepository();
+      final connection = GlobalPresenceConnection(
+        currentUserId: 'viewer',
+        onSnapshotReceived: (entries) {},
+        onDeltaReceived: (upserts, removed) {},
+        onReconnectStarted: () {},
+      );
+      addTearDown(() async {
+        connection.dispose();
+        await repo.dispose();
+      });
+
+      connection.start(repo);
+      connection.replaceWatchSet({'user-1'});
+      async.flushMicrotasks();
+
+      expect(repo.presenceStreamCalls, 1);
+      expect(repo.signals.single, isNotNull);
+
+      repo.emit(
+        userv1.PresenceEvent(
+          ready: userv1.Ready(sessionId: 'session-1', serverTimeMs: Int64(1)),
+        ),
+      );
+      async.flushMicrotasks();
+      expect(
+        connection.connectionState.value,
+        GlobalPresenceConnectionState.connected,
+      );
+
+      connection.pause();
+      async.flushMicrotasks();
+
+      expect(repo.cancelReasons, hasLength(1));
+      expect(
+        connection.connectionState.value,
+        GlobalPresenceConnectionState.disconnected,
+      );
+
+      async.elapse(const Duration(milliseconds: 1500));
+      async.flushMicrotasks();
+      expect(repo.presenceStreamCalls, 1);
+
+      connection.resume();
+      async.flushMicrotasks();
+      expect(repo.presenceStreamCalls, 2);
+
+      repo.emit(
+        userv1.PresenceEvent(
+          ready: userv1.Ready(sessionId: 'session-2', serverTimeMs: Int64(2)),
+        ),
+      );
+      async.flushMicrotasks();
+
+      expect(
+        repo.commands.where(
+          (command) =>
+              command.whichCommand() == userv1.PresenceCommand_Command.ping,
+        ),
+        hasLength(2),
+      );
+      expect(
+        connection.connectionState.value,
+        GlobalPresenceConnectionState.connected,
+      );
+    });
+  });
 }

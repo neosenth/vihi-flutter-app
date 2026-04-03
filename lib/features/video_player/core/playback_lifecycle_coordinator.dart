@@ -1,10 +1,25 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../presentation/controllers/video_player_pool.dart';
 
 /// Shared lifecycle/visibility policy for pooled platform-video playback.
 class PlaybackLifecycleCoordinator {
   const PlaybackLifecycleCoordinator();
+
+  void _runPoolMutation(VoidCallback callback) {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    final canRunImmediately =
+        phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks;
+    if (canRunImmediately) {
+      callback();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      callback();
+    });
+  }
 
   /// Handles app foreground/background transitions for a pool owner.
   void onAppLifecycleChanged({
@@ -17,7 +32,7 @@ class PlaybackLifecycleCoordinator {
   }) {
     if (state == AppLifecycleState.paused) {
       if (!isCommentSheetOpen) {
-        pool.pauseAll(ownerId: ownerId);
+        _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
       }
       return;
     }
@@ -25,7 +40,7 @@ class PlaybackLifecycleCoordinator {
         resumeOnForeground &&
         isOwnerVisible &&
         !isCommentSheetOpen) {
-      pool.playCurrent(ownerId: ownerId);
+      _runPoolMutation(() => pool.playCurrent(ownerId: ownerId));
     }
   }
 
@@ -40,14 +55,16 @@ class PlaybackLifecycleCoordinator {
   }) {
     if (wasVisible == isVisible) return;
     if (wasVisible && !isVisible) {
-      pool.pauseAll(ownerId: ownerId);
+      _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
       return;
     }
     if (!wasVisible && isVisible && !isCommentSheetOpen) {
-      if (seekToStartOnResume) {
-        pool.seekTo(Duration.zero, ownerId: ownerId);
-      }
-      pool.playCurrent(ownerId: ownerId);
+      _runPoolMutation(() {
+        if (seekToStartOnResume) {
+          pool.seekTo(Duration.zero, ownerId: ownerId);
+        }
+        pool.playCurrent(ownerId: ownerId);
+      });
     }
   }
 
@@ -63,17 +80,19 @@ class PlaybackLifecycleCoordinator {
   }) {
     if (currentPath != ownerPath) {
       if (!isCommentSheetOpen) {
-        pool.pauseAll(ownerId: ownerId);
+        _runPoolMutation(() => pool.pauseAll(ownerId: ownerId));
       }
       return;
     }
     if (previousPath != null &&
         previousPath != ownerPath &&
         !isCommentSheetOpen) {
-      if (seekToStartOnOwnerResume) {
-        pool.seekTo(Duration.zero, ownerId: ownerId);
-      }
-      pool.playCurrent(ownerId: ownerId);
+      _runPoolMutation(() {
+        if (seekToStartOnOwnerResume) {
+          pool.seekTo(Duration.zero, ownerId: ownerId);
+        }
+        pool.playCurrent(ownerId: ownerId);
+      });
     }
   }
 }

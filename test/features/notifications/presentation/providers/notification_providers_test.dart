@@ -94,18 +94,28 @@ class _FakeNotificationRepository extends NotificationRepository {
 class _FakeNotificationHydrationRepository
     extends NotificationHydrationRepository {
   _FakeNotificationHydrationRepository({
+    this.quoteViews = const <gigv1.QuoteNotificationView>[],
     this.actorViews = const <NotificationActorView>[],
+    this.contentViews = const <contentv1.NotificationContentView>[],
   }) : super(_NoopTransport());
 
+  final List<gigv1.QuoteNotificationView> quoteViews;
   final List<NotificationActorView> actorViews;
+  final List<contentv1.NotificationContentView> contentViews;
   final List<List<String>> actorRequests = <List<String>>[];
+  final List<List<String>> quoteRequests = <List<String>>[];
+  final List<List<String>> contentRequests = <List<String>>[];
 
   @override
   Future<NotificationHydrationResult<List<gigv1.QuoteNotificationView>>>
   batchGetQuoteNotificationViews(Iterable<String> quoteIds) async {
-    return NotificationHydrationResult.success(
-      const <gigv1.QuoteNotificationView>[],
+    quoteRequests.add(
+      quoteIds
+          .map((id) => id.trim())
+          .where((id) => id.isNotEmpty)
+          .toList(growable: false),
     );
+    return NotificationHydrationResult.success(quoteViews);
   }
 
   @override
@@ -123,9 +133,13 @@ class _FakeNotificationHydrationRepository
   @override
   Future<NotificationHydrationResult<List<contentv1.NotificationContentView>>>
   batchGetNotificationContentViews(Iterable<String> contentIds) async {
-    return NotificationHydrationResult.success(
-      const <contentv1.NotificationContentView>[],
+    contentRequests.add(
+      contentIds
+          .map((id) => id.trim())
+          .where((id) => id.isNotEmpty)
+          .toList(growable: false),
     );
+    return NotificationHydrationResult.success(contentViews);
   }
 }
 
@@ -145,20 +159,28 @@ notification.NotificationThread _thread({
 }) {
   return notification.NotificationThread(
     id: id,
-    sourceEventId: 'event-$id',
     kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
     state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-    actor: notification.NotificationActor(
-      userId: actorId,
-      username: actorId,
-      displayName: actorId,
-    ),
-    target: notification.NotificationTarget(
-      type: notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-      id: 'viewer-1',
-    ),
+    isRead: false,
     createdAt: Int64(createdAt),
     updatedAt: Int64(createdAt),
+    presentation: notification.NotificationPresentation(
+      messageKey: 'follow_received',
+      actorPreviews: [
+        notification.NotificationActor(
+          userId: actorId,
+          username: actorId,
+          displayName: actorId,
+        ),
+      ],
+      groupedCount: 1,
+      lastActivityAt: Int64(createdAt),
+    ),
+    navigationTarget: notification.AlertNavigationTarget(
+      routeType:
+          notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_PROFILE,
+      userId: 'viewer-1',
+    ),
   );
 }
 
@@ -177,15 +199,22 @@ void main() {
             id: 'alert-1',
             kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
             state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-            actor: notification.NotificationActor(
-              userId: 'u-1',
-              displayName: 'Ava',
+            presentation: notification.NotificationPresentation(
+              messageKey: 'social_like',
+              actorPreviews: [
+                notification.NotificationActor(
+                  userId: 'u-1',
+                  displayName: 'Ava',
+                ),
+              ],
+              groupedCount: 1,
+              lastActivityAt: Int64(1730000001),
             ),
-            target: notification.NotificationTarget(
-              type: notification
-                  .NotificationTargetType
-                  .NOTIFICATION_TARGET_TYPE_USER,
-              id: 'u-2',
+            navigationTarget: notification.AlertNavigationTarget(
+              routeType: notification
+                  .AlertRouteTargetType
+                  .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+              userId: 'u-2',
             ),
             isRead: false,
             createdAt: Int64(1730000000),
@@ -213,14 +242,200 @@ void main() {
     expect(state.alerts.every((thread) => thread.isRead), isTrue);
   });
 
+  test(
+    'social notifications do not request quote hydration from bogus target ids',
+    () async {
+      final thread = notification.NotificationThread(
+        id: 'like-1',
+        kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+        isRead: false,
+        createdAt: Int64(1730000000),
+        updatedAt: Int64(1730000001),
+        presentation: notification.NotificationPresentation(
+          messageKey: 'social_like',
+          actorPreviews: [
+            notification.NotificationActor(
+              userId: 'actor-1',
+              username: 'codesark',
+              displayName: 'CodeSark',
+            ),
+          ],
+          groupedCount: 1,
+          lastActivityAt: Int64(1730000001),
+        ),
+        navigationTarget: notification.AlertNavigationTarget(
+          routeType:
+              notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
+          userId: 'actor-1',
+          contentId: 'content-1',
+          quoteId: 'not-a-quote',
+        ),
+      );
+
+      final repo = _FakeNotificationRepository(
+        listResponses: [
+          notification.ListNotificationsResponse(
+            notifications: [thread],
+            unreadCount: 1,
+          ),
+        ],
+      );
+      final hydrationRepo = _FakeNotificationHydrationRepository();
+      final container = ProviderContainer(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repo),
+          notificationHydrationRepositoryProvider.overrideWithValue(
+            hydrationRepo,
+          ),
+          notificationsRealtimeSessionProvider.overrideWith(
+            () => _TestNotificationsRealtimeNotifier(
+              const NotificationsRealtimeState(
+                streamConnected: true,
+                unreadCount: 1,
+              ),
+            ),
+          ),
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1'),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.read(notificationsNotifierProvider);
+      await _pumpAsync(10);
+
+      expect(hydrationRepo.quoteRequests, everyElement(isEmpty));
+      expect(
+        hydrationRepo.contentRequests,
+        contains(equals(<String>['content-1'])),
+      );
+    },
+  );
+
+  test(
+    'quote notifications request content hydration when quote media is missing',
+    () async {
+      final thread = notification.NotificationThread(
+        id: 'quote-1',
+        kind:
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+        isRead: false,
+        createdAt: Int64(1730000000),
+        updatedAt: Int64(1730000001),
+        presentation: notification.NotificationPresentation(
+          messageKey: 'quote_received',
+          actorPreviews: [
+            notification.NotificationActor(
+              userId: 'worker-1',
+              username: 'savinay',
+              displayName: 'Savinay',
+            ),
+          ],
+          groupedCount: 1,
+          lastActivityAt: Int64(1730000001),
+        ),
+        navigationTarget: notification.AlertNavigationTarget(
+          routeType: notification
+              .AlertRouteTargetType
+              .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL,
+          userId: 'worker-1',
+          gigId: 'gig-1',
+          quoteId: 'quote-1',
+        ),
+        quoteCard: notification.AlertQuoteCard(
+          quoteId: 'quote-1',
+          gigId: 'gig-1',
+          price: Int64(10000),
+          currency: 'INR',
+          canOpenQuoteDetail: true,
+        ),
+      );
+
+      final repo = _FakeNotificationRepository(
+        listResponses: [
+          notification.ListNotificationsResponse(
+            notifications: [thread],
+            unreadCount: 1,
+          ),
+        ],
+      );
+      final hydrationRepo = _FakeNotificationHydrationRepository(
+        quoteViews: [
+          gigv1.QuoteNotificationView(
+            quoteId: 'quote-1',
+            gigId: 'gig-1',
+            viewerId: 'viewer-1',
+            state: gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+            price: Int64(10000),
+            currency: 'INR',
+            contentId: 'content-quote-1',
+            canOpenQuoteDetail: true,
+          ),
+        ],
+        contentViews: const <contentv1.NotificationContentView>[],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          notificationRepositoryProvider.overrideWithValue(repo),
+          notificationHydrationRepositoryProvider.overrideWithValue(
+            hydrationRepo,
+          ),
+          notificationsRealtimeSessionProvider.overrideWith(
+            () => _TestNotificationsRealtimeNotifier(
+              const NotificationsRealtimeState(
+                streamConnected: true,
+                unreadCount: 1,
+              ),
+            ),
+          ),
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1'),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.read(notificationsNotifierProvider);
+      await _pumpAsync(12);
+
+      expect(
+        hydrationRepo.quoteRequests,
+        contains(equals(<String>['quote-1'])),
+      );
+      expect(
+        hydrationRepo.contentRequests,
+        contains(equals(<String>['content-quote-1'])),
+      );
+    },
+  );
+
   test('replaceThreadLocally keeps distinct immutable notifications by id', () {
     final initialState = NotificationsState(
       alerts: [
         notification.NotificationThread(
           id: 'comment-1',
-          sourceEventId: 'event-comment-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
           state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+          presentation: notification.NotificationPresentation(
+            messageKey: 'social_comment',
+            groupedCount: 1,
+            lastActivityAt: Int64(1730000001),
+          ),
           createdAt: Int64(1730000000),
           updatedAt: Int64(1730000001),
         ),
@@ -239,9 +454,13 @@ void main() {
         .replaceThreadLocally(
           notification.NotificationThread(
             id: 'like-1',
-            sourceEventId: 'event-like-1',
             kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
             state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            presentation: notification.NotificationPresentation(
+              messageKey: 'social_like',
+              groupedCount: 1,
+              lastActivityAt: Int64(1730000002),
+            ),
             createdAt: Int64(1730000002),
             updatedAt: Int64(1730000002),
           ),
@@ -263,23 +482,24 @@ void main() {
           notifications: [
             notification.NotificationThread(
               id: 'like-1',
-              sourceEventId: 'event-like-1',
               kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
               state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-              actor: notification.NotificationActor(userId: 'actor-1'),
-              target: notification.NotificationTarget(
-                type: notification
-                    .NotificationTargetType
-                    .NOTIFICATION_TARGET_TYPE_VIDEO,
-                id: 'video-1',
-              ),
-              createdAt: Int64(1730000000),
-              updatedAt: Int64(1730000000),
               presentation: notification.NotificationPresentation(
                 messageKey: 'social_like',
+                actorPreviews: [
+                  notification.NotificationActor(userId: 'actor-1'),
+                ],
                 groupedCount: 1,
                 lastActivityAt: Int64(1730000000),
               ),
+              navigationTarget: notification.AlertNavigationTarget(
+                routeType: notification
+                    .AlertRouteTargetType
+                    .ALERT_ROUTE_TARGET_TYPE_VIDEO,
+                contentId: 'video-1',
+              ),
+              createdAt: Int64(1730000000),
+              updatedAt: Int64(1730000000),
             ),
           ],
           unreadCount: 1,

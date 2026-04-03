@@ -22,6 +22,7 @@ import '../../features/notifications/presentation/providers/notification_realtim
 import '../../features/auth/data/repositories/auth_repository.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/chat/presentation/providers/chat_providers.dart';
+import '../../features/chat/presentation/providers/chat_outbox_provider.dart';
 import '../../features/chat/presentation/providers/in_app_chat_notification_provider.dart';
 import '../../features/chat/presentation/providers/inbox_state_notifier.dart';
 import '../../features/chat/presentation/providers/presence_store.dart';
@@ -200,6 +201,10 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
       ref.read(chatMessagesCacheProvider.notifier).clearAll();
     });
 
+    await _runStep('chat outbox dispose failed', () async {
+      ref.invalidate(chatOutboxServiceProvider);
+    });
+
     await _runStep('inbox state reset failed', () async {
       ref.read(inboxStateNotifierProvider.notifier).reset();
     });
@@ -260,6 +265,7 @@ class SessionTeardownNotifier extends Notifier<SessionResetState> {
     await _runStep('drift data wipe failed', () async {
       final db = ref.read(appDatabaseProvider);
       await db.featureCacheDao.clearAll();
+      await db.chatOutboxDao.clearEntries();
       await db.offlineActionsDao.clearActions();
       await db.preferencesDao.clearAll();
     });

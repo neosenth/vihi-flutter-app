@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/config/app_config.dart';
-import '../../../chat/data/repositories/chat_repository.dart';
+import '../../../chat/domain/entities/chat_message.dart';
+import '../../../chat/presentation/providers/chat_outbox_provider.dart';
 import '../../../interaction/data/repositories/share_link_repository.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -159,27 +159,24 @@ class _ShareProfileBottomSheetState
     final messenger = ScaffoldMessenger.of(context);
     final errorText = context.l10n.errorGeneric;
     setState(() => _isSendingToChats = true);
-    final chatRepository = ref.read(chatRepositoryProvider);
+    final outbox = ref.read(chatOutboxServiceProvider);
+    if (outbox == null) {
+      if (mounted) {
+        setState(() => _isSendingToChats = false);
+      }
+      messenger.showSnackBar(SnackBar(content: Text(errorText)));
+      return;
+    }
     var sentCount = 0;
 
     try {
       for (final targetUserId in _selectedUserIds) {
-        final conversationResult = await chatRepository.getOrCreateConversation(
-          targetUserId,
+        final localMessageId = await outbox.queueMessage(
+          type: MessageType.profileShare,
+          otherUserId: targetUserId,
+          payload: {'profile_share_user_id': widget.userId},
         );
-        final conversationId =
-            conversationResult.data?.conversation.id.trim() ?? '';
-        if (!conversationResult.isSuccess || conversationId.isEmpty) {
-          continue;
-        }
-
-        final sendResult = await chatRepository.sendMessage(
-          conversationId: conversationId,
-          content: '',
-          messageType: chatv1.MessageType.MESSAGE_TYPE_PROFILE_SHARE,
-          profileShareUserId: widget.userId,
-        );
-        if (sendResult.isSuccess) {
+        if (localMessageId != null) {
           sentCount++;
         }
       }

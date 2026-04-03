@@ -140,6 +140,7 @@
   "noChatsYet": "अभी तक कोई चैट नहीं",
   "noChatsDescription": "जब आप किसी से जुड़ेंगे, तो बातचीत यहां दिखेगी।",
   "accept": "स्वीकार करें",
+  "reject": "अस्वीकार करें",
   "decline": "अस्वीकार करें",
   "connectionRequest": "कनेक्शन अनुरोध",
   "viewProfile": "प्रोफाइल देखें",
@@ -534,6 +535,7 @@
   "alertSubtitleDefaultNoActor": "आपके लिए एक नया अपडेट है।",
   "alertSubtitleDefaultActor": "{actor} ने एक अपडेट भेजा है।",
   "alertQuoteBestMatch": "सर्वश्रेष्ठ मिलान",
+  "alertQuoteHighlyRated": "उच्च रेटिंग",
   "alertQuoteSubtitle": "{actor} ने एक कोट भेजा।",
   "@alertQuoteSubtitle": {
     "placeholders": {
@@ -554,6 +556,10 @@
   "alertActionDefault": "कार्रवाई",
   "alertActionMessage": "संदेश",
   "alertActionFollowBack": "फ़ॉलो बैक",
+  "viewQuoteTitle": "कोट देखें",
+  "viewQuoteSeeOriginal": "मूल देखें",
+  "viewQuoteQuotedPrice": "कोट की गई कीमत",
+  "viewQuoteWithdrawn": "वापस लिया गया",
   "gigHistoryAll": "सभी",
   "gigHistoryThisMonth": "इस महीने",
   "gigHistoryCompleted": "पूर्ण",

@@ -37,6 +37,21 @@ class GigRepository {
     }
   }
 
+  Future<GigResult<gigv1.GetQuoteDetailViewResponse>> getQuoteDetailView(
+    String quoteId,
+  ) async {
+    try {
+      final response = await _client.getQuoteDetailView(
+        gigv1.GetQuoteDetailViewRequest(quoteId: quoteId),
+      );
+      return GigResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return GigResult.failure(e.message);
+    } catch (e) {
+      return GigResult.failure(e.toString());
+    }
+  }
+
   Future<GigResult<gigv1.PlaceQuoteResponse>> placeQuote({
     required String gigId,
     required int amount,

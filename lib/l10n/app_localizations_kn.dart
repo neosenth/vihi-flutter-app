@@ -429,6 +429,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get accept => 'ಸ್ವೀಕರಿಸಿ';
 
   @override
+  String get reject => 'ನಿರಾಕರಿಸಿ';
+
+  @override
   String get decline => 'ನಿರಾಕರಿಸಿ';
 
   @override
@@ -1627,6 +1630,9 @@ class AppLocalizationsKn extends AppLocalizations {
   String get alertQuoteBestMatch => 'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ';
 
   @override
+  String get alertQuoteHighlyRated => 'ಉನ್ನತ ರೇಟಿಂಗ್';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.';
   }
@@ -1733,6 +1739,18 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'ಮರಳಿ ಅನುಸರಿಸಿ';
+
+  @override
+  String get viewQuoteTitle => 'ಕೋಟ್ ನೋಡಿ';
+
+  @override
+  String get viewQuoteSeeOriginal => 'ಮೂಲವನ್ನು ನೋಡಿ';
+
+  @override
+  String get viewQuoteQuotedPrice => 'ಉಲ್ಲೇಖಿತ ಬೆಲೆ';
+
+  @override
+  String get viewQuoteWithdrawn => 'ಹಿಂತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ';
 
   @override
   String get chatUnknownUser => 'ಅಜ್ಞಾತ';

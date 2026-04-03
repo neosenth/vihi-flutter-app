@@ -59,6 +59,7 @@ import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/media_picker/media_picker_result.dart';
 import '../widgets/message_bubbles/file_message_bubble.dart';
 import '../providers/chat_gig_ribbon_provider.dart';
+import '../providers/chat_outbox_provider.dart';
 import '../providers/chat_peer_resolver.dart';
 import '../providers/chat_providers.dart';
 import '../providers/chat_session_notifier.dart';
@@ -350,9 +351,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _flushPendingShareContent() {
     final contentId = _pendingShareContentId;
     if (contentId == null || contentId.isEmpty) return;
-    if (_effectiveConversationId == null) return;
+    final otherUserId = widget.args.otherUserId?.trim() ?? '';
+    if (_effectiveConversationId == null && otherUserId.isEmpty) return;
     _pendingShareContentId = null;
-    _sendMessage('', type: MessageType.contentShare, contentShareId: contentId);
+    unawaited(
+      _sendMessage('', type: MessageType.contentShare, contentShareId: contentId),
+    );
   }
 
   void _onTextChanged() {
@@ -474,6 +478,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  // ignore: unused_element
   bool _isBlockedConversationError(String? message) {
     final normalized = message?.toLowerCase().trim() ?? '';
     return normalized.contains('conversation is blocked') ||
@@ -772,7 +777,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _sendMessage(
+  Future<void> _sendMessage(
     String text, {
     MessageType type = MessageType.text,
     Map<String, dynamic>? data,
@@ -780,7 +785,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     String? mediaThumbnailUrl,
     String? contentShareId,
     String? profileShareUserId,
-  }) {
+  }) async {
     if (_isConversationBlocked) {
       AppSnackbar.show(
         context,
@@ -810,76 +815,57 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final isFirstMessageSent = !_msg.any((m) => m.isMe);
     final conversationId = _effectiveConversationId;
+    final otherUserId = widget.args.otherUserId?.trim();
     final normalizedMediaUrl = _normalizeMediaUrl(mediaUrl);
     final normalizedThumbUrl = _normalizeMediaUrl(mediaThumbnailUrl);
-    final messageData = isContentShare
-        ? (data ?? {'content_share_id': contentShareId})
+    final payload = isContentShare
+        ? <String, dynamic>{'content_share_id': contentShareId}
         : isProfileShare
-        ? (data ?? {'profile_share_user_id': profileShareUserId})
-        : (data ??
-              (normalizedMediaUrl != null
-                  ? {
-                      'path': normalizedMediaUrl,
-                      'thumbnail': normalizedThumbUrl,
-                    }
-                  : null));
-    final sentMessage = ChatMessage(
-      text: text,
-      isMe: true,
-      time: DateTime.now(),
-      type: type,
-      data: messageData,
-    );
+        ? <String, dynamic>{'profile_share_user_id': profileShareUserId}
+        : <String, dynamic>{...?data};
+    final thumbnailValue = payload['thumbnail'];
+    final localThumbnailPath =
+        thumbnailValue is String &&
+            thumbnailValue.isNotEmpty &&
+            !thumbnailValue.startsWith('http://') &&
+            !thumbnailValue.startsWith('https://')
+        ? thumbnailValue
+        : null;
+    if (normalizedMediaUrl != null && normalizedMediaUrl.isNotEmpty) {
+      payload['geo'] = normalizedMediaUrl;
+    }
+    if (normalizedThumbUrl != null &&
+        normalizedThumbUrl.isNotEmpty &&
+        localThumbnailPath == null) {
+      payload['thumbnail'] = normalizedThumbUrl;
+    }
 
     setState(() {
       _textController.clear();
       _isTyping = false;
       _showAttributes = false;
     });
-    _chatSn.appendOutgoingMessage(sentMessage);
+
+    final outbox = ref.read(chatOutboxServiceProvider);
+    if (outbox == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.errorGeneric)),
+        );
+      }
+      return;
+    }
+
+    await outbox.queueMessage(
+      type: type,
+      conversationId: conversationId,
+      otherUserId: otherUserId,
+      content: text,
+      payload: payload.isEmpty ? null : payload,
+      localThumbnailPath: localThumbnailPath,
+    );
 
     _scheduleScrollToBottom();
-
-    if (conversationId != null) {
-      ref
-          .read(chatRepositoryProvider)
-          .sendMessage(
-            conversationId: conversationId,
-            content: text,
-            messageType: _toProtoMessageType(type),
-            mediaUrl: normalizedMediaUrl,
-            mediaThumbnailUrl: normalizedThumbUrl,
-            contentShareId: isContentShare ? contentShareId : null,
-            profileShareUserId: isProfileShare ? profileShareUserId : null,
-          )
-          .then((result) {
-            if (!mounted) return;
-            if (result.isSuccess &&
-                result.data != null &&
-                result.data!.hasMessage()) {
-              _chatSn.reconcileOutgoingMessageWithServerMessage(
-                optimistic: sentMessage,
-                serverMessage: result.data!.message,
-              );
-              return;
-            }
-            if (!result.isSuccess) {
-              _chatSn.reloadMessages();
-              if (_isBlockedConversationError(result.error)) {
-                unawaited(_refreshBlockStatus());
-              }
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    _isBlockedConversationError(result.error)
-                        ? context.l10n.chatBlockedSendMessageError
-                        : (result.error ?? context.l10n.errorGeneric),
-                  ),
-                ),
-              );
-            }
-          });
-    }
 
     if (conversationId == null && isFirstMessageSent && _isGigSeeker) {
       _showAcceptOfferDialog();
@@ -962,52 +948,50 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  // ignore: unused_element
   void _retrySendMediaMessage(ChatMessage msg) {
-    if (msg.data?['sendFailed'] != true) return;
-    final cid = _effectiveConversationId;
-    if (cid == null) return;
-    final path = msg.data?['path'] as String?;
-    if (path == null || path.isEmpty) return;
-    final idx = _msg.indexWhere((m) => m == msg);
-    if (idx < 0) return;
-    ref
-        .read(chatRepositoryProvider)
-        .sendMessage(
-          conversationId: cid,
-          content: msg.text ?? '',
-          messageType: _toProtoMessageType(msg.type),
-          mediaUrl: path,
-          mediaThumbnailUrl: msg.data?['thumbnail'] as String?,
-          mediaMetadata: msg.mediaMetadata,
-        )
-        .then((result) {
-          if (!mounted) return;
-          if (result.isSuccess &&
-              result.data != null &&
-              result.data!.hasMessage()) {
-            _chatSn.reconcileOutgoingMessageWithServerMessage(
-              optimistic: msg,
-              serverMessage: result.data!.message,
-            );
-            return;
-          }
-          if (idx >= _msg.length) return;
-          if (result.isSuccess) {
-            final existing = _msg[idx];
-            final updated = existing.copyWith(
-              data:
-                  (existing.data != null
-                        ? Map<String, dynamic>.from(existing.data!)
-                        : <String, dynamic>{})
-                    ..remove('sendFailed'),
-            );
-            _chatSn.updateMessageAt(idx, updated);
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(result.error ?? 'Failed to send')),
-            );
-          }
-        });
+    _retryQueuedMessage(msg);
+  }
+
+  void _retryQueuedMessage(ChatMessage msg) {
+    final localMessageId = msg.data?['localMessageId'] as String?;
+    if (localMessageId == null || localMessageId.isEmpty) return;
+    final outbox = ref.read(chatOutboxServiceProvider);
+    if (outbox == null) return;
+    unawaited(outbox.retryLocalMessage(localMessageId));
+  }
+
+  Future<void> _queueOutgoingMediaMessage({
+    required String filePath,
+    required String uploadFilename,
+    required String caption,
+    required String contentType,
+    required MessageType messageType,
+    required Map<String, String> mediaMetadata,
+    String? localThumbnailPath,
+    bool isHd = false,
+  }) async {
+    final outbox = ref.read(chatOutboxServiceProvider);
+    if (outbox == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.errorGeneric)),
+        );
+      }
+      return;
+    }
+    await outbox.queueMessage(
+      type: messageType,
+      conversationId: _effectiveConversationId,
+      otherUserId: widget.args.otherUserId,
+      content: caption,
+      payload: isHd ? <String, dynamic>{'isHd': true} : null,
+      mediaMetadata: mediaMetadata,
+      localFilePath: filePath,
+      localThumbnailPath: localThumbnailPath,
+      uploadFilename: uploadFilename,
+      uploadContentType: contentType,
+    );
   }
 
   void _openMediaPreview(ChatMessage msg) {
@@ -1333,7 +1317,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   /// Gallery: open gallery only for photos and videos; add optimistic bubble with loader, then upload.
   Future<void> _handleGallery() async {
     debugPrint('[ChatScreen] _handleGallery called');
-    if (_effectiveConversationId == null) {
+    if (_effectiveConversationId == null &&
+        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
       debugPrint('[ChatScreen] _effectiveConversationId is null');
       return;
     }
@@ -1422,9 +1407,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         fileSize: await file.length(),
       );
 
-      final uploadKey =
-          'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
-
       String? localThumb;
       if (isVideo) {
         localThumb = await _generateVideoThumbnailJpeg(file.path);
@@ -1443,30 +1425,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ? captions[i].trim()
           : '';
 
-      _addOptimisticMediaMessage(
-        type: isVideo ? MessageType.video : MessageType.image,
-        localPath: file.path,
-        text: itemCaption,
-        uploadKey: uploadKey,
-        mediaMetadata: mediaMetadata,
-        extraData: {
-          ...?(localThumb == null ? null : {'thumbnail': localThumb}),
-        },
-      );
-      _scheduleScrollToBottom();
-      _uploadAndUpdateMediaMessage(
+      await _queueOutgoingMediaMessage(
         filePath: file.path,
         uploadFilename: uploadFilename,
         caption: itemCaption,
         contentType: mimeType,
         messageType: isVideo ? MessageType.video : MessageType.image,
-        uploadKey: uploadKey,
         mediaMetadata: mediaMetadata,
+        localThumbnailPath: localThumb,
         isHd: isHd,
       );
+      _scheduleScrollToBottom();
     }
   }
 
+  // ignore: unused_element
   void _addOptimisticMediaMessage({
     required MessageType type,
     required String localPath,
@@ -1492,6 +1465,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _chatSn.appendOutgoingMessage(sentMessage);
   }
 
+  // ignore: unused_element
   Future<void> _uploadAndUpdateMediaMessage({
     required String filePath,
     required String uploadFilename,
@@ -1808,44 +1782,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _retryUploadMediaMessage(String uploadKey) {
     final idx = _msg.indexWhere((m) => m.data?['uploadKey'] == uploadKey);
     if (idx < 0) return;
-    final msg = _msg[idx];
-    final filePath = msg.data?['path'] as String?;
-    final uploadFilename = msg.data?['uploadFilename'] as String?;
-    final contentType = msg.data?['uploadContentType'] as String?;
-    if (filePath == null || uploadFilename == null || contentType == null) {
-      return;
-    }
-    final fallbackMetadata =
-        msg.mediaMetadata ??
-        _buildChatMediaMetadata(
-          originalFilename: uploadFilename,
-          contentType: contentType,
-          fileSize: File(filePath).existsSync()
-              ? File(filePath).lengthSync()
-              : 0,
-        );
-    final updated = msg.copyWith(
-      data: {
-        'path': filePath,
-        'thumbnail': null,
-        'uploading': true,
-        'uploadKey': uploadKey,
-      },
-    );
-    _chatSn.updateMessageAt(idx, updated);
-    _uploadAndUpdateMediaMessage(
-      filePath: filePath,
-      uploadFilename: uploadFilename,
-      caption: msg.text?.trim() ?? '',
-      contentType: contentType,
-      messageType: msg.type,
-      uploadKey: uploadKey,
-      mediaMetadata: fallbackMetadata,
-    );
+    _retryQueuedMessage(_msg[idx]);
   }
 
   Future<void> _handleCamera() async {
-    if (_effectiveConversationId == null) return;
+    if (_effectiveConversationId == null &&
+        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
+      return;
+    }
     final Map<String, dynamic>? result = await context
         .push<Map<String, dynamic>>(
           AppRoutes.camera,
@@ -1892,8 +1836,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ? file.name
           : 'camera_${DateTime.now().millisecondsSinceEpoch}$ext';
       final uploadFilename = _normalizeFilenameExtension(rawName, mimeType);
-      final uploadKey =
-          'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}';
       final caption = captions != null && captions.length > i
           ? captions[i].trim()
           : '';
@@ -1912,26 +1854,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       } else {
         localThumb = await _generateImageThumbnailJpeg(file.path);
       }
-      _addOptimisticMediaMessage(
-        type: actualIsVideo ? MessageType.video : MessageType.image,
-        localPath: file.path,
-        text: caption,
-        uploadKey: uploadKey,
-        mediaMetadata: mediaMetadata,
-        extraData: {
-          ...?(localThumb == null ? null : {'thumbnail': localThumb}),
-        },
-      );
-      _scheduleScrollToBottom();
-      _uploadAndUpdateMediaMessage(
+      await _queueOutgoingMediaMessage(
         filePath: file.path,
         uploadFilename: uploadFilename,
         caption: caption,
         contentType: mimeType,
         messageType: actualIsVideo ? MessageType.video : MessageType.image,
-        uploadKey: uploadKey,
         mediaMetadata: mediaMetadata,
+        localThumbnailPath: localThumb,
       );
+      _scheduleScrollToBottom();
     }
   }
 
@@ -1967,25 +1899,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final placeId = picked.placeId;
     final thumbPath = picked.snapshotPath;
 
-    String? thumbUrl;
-    if (thumbPath != null &&
-        thumbPath.isNotEmpty &&
-        File(thumbPath).existsSync()) {
-      final up = await _uploadMediaFile(
-        filePath: thumbPath,
-        filename: 'thumb_${DateTime.now().microsecondsSinceEpoch}.jpg',
-        contentType: 'image/jpeg',
-        messageType: MessageType.image,
-      );
-      if (up.error == null && up.mediaUrl != null) {
-        thumbUrl = _normalizeMediaUrl(up.mediaUrl) ?? up.mediaUrl;
-      }
-    }
-
     final label = address.isNotEmpty ? address : name;
     final geo = _geoUrl(lat, lng, label: label);
 
-    _sendMessage(
+    await _sendMessage(
       address.isNotEmpty ? address : label,
       type: MessageType.location,
       data: {
@@ -1995,10 +1912,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         'address': address.isNotEmpty ? address : label,
         'placeId': placeId,
         'geo': geo,
-        'thumbnail': thumbUrl,
+        'thumbnail': thumbPath,
       },
       mediaUrl: geo,
-      mediaThumbnailUrl: thumbUrl,
     );
   }
 
@@ -2012,7 +1928,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _handleFile() async {
-    if (_effectiveConversationId == null) return;
+    if (_effectiveConversationId == null &&
+        (widget.args.otherUserId?.trim().isEmpty ?? true)) {
+      return;
+    }
 
     showModalBottomSheet(
       context: context,
@@ -2186,9 +2105,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             contentType: sniffed.contentType,
             fileSize: await File(file.path).length(),
           );
-          final uploadKey =
-              'upload_${file.path}_${DateTime.now().millisecondsSinceEpoch}_$i';
-
           String? localThumb;
           if (isVideo) {
             await MediaExportTracker.waitFor(file.path);
@@ -2200,20 +2116,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             localThumb = await _generateImageThumbnailJpeg(file.path);
           }
 
-          _addOptimisticMediaMessage(
-            type: isDocSource
-                ? MessageType.file
-                : (isVideo ? MessageType.video : MessageType.image),
-            localPath: file.path,
-            text: caption,
-            uploadKey: uploadKey,
-            mediaMetadata: mediaMetadata,
-            extraData: {
-              ...?(localThumb == null ? null : {'thumbnail': localThumb}),
-            },
-          );
-
-          _uploadAndUpdateMediaMessage(
+          await _queueOutgoingMediaMessage(
             filePath: file.path,
             uploadFilename: uploadFilename,
             caption: caption,
@@ -2221,8 +2124,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             messageType: isDocSource
                 ? MessageType.file
                 : (isVideo ? MessageType.video : MessageType.image),
-            uploadKey: uploadKey,
             mediaMetadata: mediaMetadata,
+            localThumbnailPath: localThumb,
           );
         }
       }
@@ -2256,30 +2159,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           }
           continue;
         }
-        final uploadKey =
-            'upload_doc_${path}_${DateTime.now().millisecondsSinceEpoch}_$i';
         final mediaMetadata = _buildChatMediaMetadata(
           originalFilename: file.name,
           contentType: contentType,
           fileSize: file.size,
         );
-        _addOptimisticMediaMessage(
-          type: MessageType.file,
-          localPath: path,
-          text: '',
-          uploadKey: uploadKey,
-          mediaMetadata: mediaMetadata,
-        );
-        _scheduleScrollToBottom();
-        _uploadAndUpdateMediaMessage(
+        await _queueOutgoingMediaMessage(
           filePath: path,
           uploadFilename: file.name,
           caption: '',
           contentType: contentType,
           messageType: MessageType.file,
-          uploadKey: uploadKey,
           mediaMetadata: mediaMetadata,
         );
+        _scheduleScrollToBottom();
       }
       if (mounted) setState(() => _isSendingMedia = false);
     }
@@ -3762,11 +3655,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? (msg.data?['sendFailed'] == true
-                    ? () => _retrySendMediaMessage(msg)
-                    : () => _retryUploadMediaMessage(
-                        msg.data!['uploadKey'] as String,
-                      ))
+              ? () => _retryQueuedMessage(msg)
               : null,
           mediaToken: mediaToken,
         );
@@ -3779,11 +3668,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? (msg.data?['sendFailed'] == true
-                    ? () => _retrySendMediaMessage(msg)
-                    : () => _retryUploadMediaMessage(
-                        msg.data!['uploadKey'] as String,
-                      ))
+              ? () => _retryQueuedMessage(msg)
               : null,
           mediaToken: mediaToken,
         );
@@ -3822,11 +3707,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               msg.isMe &&
                   (msg.data?['sendFailed'] == true ||
                       msg.data?['uploadFailed'] == true)
-              ? (msg.data?['sendFailed'] == true
-                    ? () => _retrySendMediaMessage(msg)
-                    : () => _retryUploadMediaMessage(
-                        msg.data!['uploadKey'] as String,
-                      ))
+              ? () => _retryQueuedMessage(msg)
               : null,
         );
       case MessageType.schedule:

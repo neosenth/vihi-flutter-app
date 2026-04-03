@@ -140,6 +140,7 @@
   "noChatsYet": "ചാറ്റുകൾ ഒന്നുമില്ല",
   "noChatsDescription": "നിങ്ങൾ ഒരാളുമായി ബന്ധപ്പെടുമ്പോൾ, നിങ്ങളുടെ സംഭാഷണങ്ങൾ ഇവിടെ കാണാം.",
   "accept": "സ്വീകരിക്കുക",
+  "reject": "നിരസിക്കുക",
   "decline": "നിരസിക്കുക",
   "connectionRequest": "കണക്ഷൻ അഭ്യർത്ഥന",
   "viewProfile": "പ്രೊഫൈൽ കാണുക",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "നിങ്ങൾക്ക് പുതിയ അപ്‌ഡേറ്റ് ഉണ്ട്.",
   "alertSubtitleDefaultActor": "{actor} ഒരു അപ്‌ഡേറ്റ് അയച്ചു.",
   "alertQuoteBestMatch": "ഏറ്റവും അനുയോജ്യമായത്",
+  "alertQuoteHighlyRated": "ഉയർന്ന റേറ്റിംഗ്",
   "alertQuoteSubtitle": "{actor} ഒരു ക്വോട്ട് അയച്ചു.",
   "alertQuoteAccepted": "സ്വീകരിച്ചു",
   "alertQuoteDenied": "നിരസിച്ചു",
@@ -593,6 +595,10 @@
   "alertActionDefault": "പ്രവർത്തനം",
   "alertActionMessage": "സന്ദേശം",
   "alertActionFollowBack": "തിരികെ പിന്തുടരുക",
+  "viewQuoteTitle": "ക്വോട്ട് കാണുക",
+  "viewQuoteSeeOriginal": "അസൽ കാണുക",
+  "viewQuoteQuotedPrice": "ക്വോട്ട് ചെയ്ത വില",
+  "viewQuoteWithdrawn": "പിൻവലിച്ചു",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

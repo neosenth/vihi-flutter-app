@@ -145,7 +145,8 @@ class NotificationsRealtimeSessionNotifier
           onConnectivityRestored: ref
               .read(networkRecoveryServiceProvider)
               .onConnectivityRestored,
-          openStream: (input) => _repo.notificationStream(input),
+          openStream: (input, {signal}) =>
+              _repo.notificationStream(input, signal: signal),
           buildInitialRequest: () => notification.NotificationStreamCommand(
             ping: notification.Ping(
               clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),

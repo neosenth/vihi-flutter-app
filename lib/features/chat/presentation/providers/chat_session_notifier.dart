@@ -16,6 +16,7 @@ import '../../domain/entities/chat_message.dart';
 import '../../domain/direct_conversation_dedupe.dart';
 import '../chat_pending_stream_buffer.dart';
 import '../chat_stream_connection.dart';
+import 'chat_outbox_provider.dart';
 import 'chat_providers.dart';
 import 'inbox_state_notifier.dart';
 
@@ -237,6 +238,32 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
       (prev, next) => _syncStreamConnection(next),
       fireImmediately: true,
     );
+    ref.listen<AsyncValue<List<ChatMessage>>>(
+      chatOutboxProjectedMessagesProvider(_familyKey),
+      (prev, next) {
+        final messages = next.whenOrNull(data: (value) => value);
+        if (messages == null) return;
+        _syncProjectedOutboxMessages(messages);
+      },
+      fireImmediately: true,
+    );
+    ref.listen<AsyncValue<ChatOutboxSendEvent>>(chatOutboxSendEventsProvider, (
+      prev,
+      next,
+    ) {
+      final event = next.whenOrNull(data: (value) => value);
+      if (event == null || !_matchesOutboxSendEvent(event)) return;
+      reconcileOutgoingMessageWithServerMessage(
+        optimistic: ChatMessage(
+          text: event.serverMessage.content,
+          isMe: true,
+          time: DateTime.now(),
+          type: _messageTypeFromOutboxEvent(event.serverMessage),
+          data: {'localMessageId': event.localMessageId},
+        ),
+        serverMessage: event.serverMessage,
+      );
+    });
 
     if (!_bootstrapped) {
       _bootstrapped = true;
@@ -709,6 +736,47 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     return message.conversationSeq ?? message.time.microsecondsSinceEpoch;
   }
 
+  String? _localMessageIdOf(ChatMessage message) {
+    final data = message.data;
+    if (data == null) return null;
+    final value = data['localMessageId'];
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
+  bool _matchesOutboxSendEvent(ChatOutboxSendEvent event) {
+    final conversationId = state.effectiveConversationId?.trim();
+    if (conversationId != null && conversationId.isNotEmpty) {
+      return (event.conversationId ?? '').trim() == conversationId;
+    }
+    final otherUserId = state.otherUserIdFromArgs?.trim();
+    if (otherUserId == null || otherUserId.isEmpty) return false;
+    return (event.otherUserId ?? '').trim() == otherUserId;
+  }
+
+  MessageType _messageTypeFromOutboxEvent(chatpb.Message message) {
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_IMAGE) {
+      return MessageType.image;
+    }
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_VIDEO) {
+      return MessageType.video;
+    }
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_CONTENT_SHARE) {
+      return MessageType.contentShare;
+    }
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_PROFILE_SHARE) {
+      return MessageType.profileShare;
+    }
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_LOCATION) {
+      return MessageType.location;
+    }
+    if (message.messageType == chatpb.MessageType.MESSAGE_TYPE_DOCUMENT) {
+      return MessageType.file;
+    }
+    return MessageType.text;
+  }
+
   List<ChatMessage> _insertMessageInCanonicalOrder(
     List<ChatMessage> messages,
     ChatMessage incoming,
@@ -763,9 +831,16 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     ChatMessage? optimistic,
     required ChatMessage server,
   }) {
+    final optimisticLocalMessageId = optimistic == null
+        ? null
+        : _localMessageIdOf(optimistic);
     for (int i = messages.length - 1; i >= 0; i--) {
       final candidate = messages[i];
       if (!candidate.isMe || candidate.isPersisted) continue;
+      if (optimisticLocalMessageId != null &&
+          _localMessageIdOf(candidate) == optimisticLocalMessageId) {
+        return i;
+      }
       if (optimistic != null && identical(candidate, optimistic)) {
         return i;
       }
@@ -826,6 +901,17 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     }
 
     next = _insertMessageInCanonicalOrder(next, persisted);
+    _setMessagesAndPersist(next);
+  }
+
+  void _syncProjectedOutboxMessages(List<ChatMessage> projectedMessages) {
+    final next = state.messages
+        .where((message) => _localMessageIdOf(message) == null)
+        .toList(growable: true);
+    for (final message in projectedMessages) {
+      next.add(message);
+    }
+    next.sort((a, b) => _messageSortKey(a).compareTo(_messageSortKey(b)));
     _setMessagesAndPersist(next);
   }
 

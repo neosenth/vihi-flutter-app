@@ -48,6 +48,7 @@ class VideoInteractionCallbacks {
   final FeedRepository? _feedRepo;
   final ProfileRepository? _profileRepo;
   final void Function()? _onBookmarkChanged;
+  final Map<String, LikeResult> _commentLikeOverrides = <String, LikeResult>{};
 
   String _contentIdOf(FeedContent video) => video.contentId.trim();
 
@@ -192,14 +193,18 @@ class VideoInteractionCallbacks {
   /// Fetch comments for the comment sheet.
   Future<List<ContentComment>> fetchComments(String videoId) async {
     final result = await _repo.getContentComments(videoId);
-    if (result.isSuccess && result.data != null) return result.data!;
+    if (result.isSuccess && result.data != null) {
+      return _applyCommentLikeOverrides(result.data!);
+    }
     return [];
   }
 
   /// Fetch replies for a comment.
   Future<List<ContentComment>> fetchReplies(String commentId) async {
     final result = await _repo.getCommentReplies(commentId);
-    if (result.isSuccess && result.data != null) return result.data!;
+    if (result.isSuccess && result.data != null) {
+      return _applyCommentLikeOverrides(result.data!);
+    }
     return [];
   }
 
@@ -606,6 +611,9 @@ class VideoInteractionCallbacks {
       if (!result.isSuccess) {
         throw Exception(result.error);
       }
+      if (result.data != null) {
+        _commentLikeOverrides[comment.id] = result.data!;
+      }
     } else {
       // Offline: Queue it
       await _queueService.queueAction(
@@ -613,7 +621,33 @@ class VideoInteractionCallbacks {
         actionType: comment.isLiked ? 'unlike_comment' : 'like_comment',
         payload: {'commentId': comment.id},
       );
+      _commentLikeOverrides[comment.id] = _nextCommentLikeState(comment);
     }
+  }
+
+  List<ContentComment> _applyCommentLikeOverrides(
+    List<ContentComment> comments,
+  ) {
+    return comments.map(_applyCommentLikeOverride).toList(growable: false);
+  }
+
+  ContentComment _applyCommentLikeOverride(ContentComment comment) {
+    final override = _commentLikeOverrides[comment.id];
+    if (override == null) {
+      return comment;
+    }
+    return comment.copyWith(
+      isLiked: override.isLiked,
+      likeCount: override.likeCount,
+    );
+  }
+
+  LikeResult _nextCommentLikeState(ContentComment comment) {
+    final isLiked = !comment.isLiked;
+    final likeCount = isLiked
+        ? comment.likeCount + 1
+        : (comment.likeCount > 0 ? comment.likeCount - 1 : 0);
+    return LikeResult(isLiked: isLiked, likeCount: likeCount);
   }
 }
 

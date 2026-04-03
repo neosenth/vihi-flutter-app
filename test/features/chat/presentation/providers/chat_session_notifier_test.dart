@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
 import 'package:vihi/features/chat/domain/entities/chat_message.dart';
+import 'package:vihi/features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_providers.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_session_notifier.dart';
 import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
@@ -271,6 +272,7 @@ ProviderContainer _buildContainer({
   return ProviderContainer(
     overrides: [
       chatRepositoryProvider.overrideWith((ref) => chatRepository),
+      chatOutboxServiceProvider.overrideWith((ref) => null),
       gigRepositoryProvider.overrideWith(
         (ref) => gigRepository ?? _FakeGigRepository(),
       ),

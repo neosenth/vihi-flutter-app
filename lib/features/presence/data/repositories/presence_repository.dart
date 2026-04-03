@@ -55,9 +55,10 @@ class PresenceRepository {
   }
 
   Stream<userv1.PresenceEvent> presenceStream(
-    Stream<userv1.PresenceCommand> input,
-  ) {
-    return _client.presenceStream(input);
+    Stream<userv1.PresenceCommand> input, {
+    AbortSignal? signal,
+  }) {
+    return _client.presenceStream(input, signal: signal);
   }
 }
 

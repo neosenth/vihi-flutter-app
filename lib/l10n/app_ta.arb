@@ -140,6 +140,7 @@
   "noChatsYet": "இன்னும் அரட்டைகள் இல்லை",
   "noChatsDescription": "நீங்கள் ஒருவருடன் இணைந்தால், உங்கள் உரையாடல்கள் இங்கே தோன்றும்.",
   "accept": "ஏற்றுக்கொள்",
+  "reject": "நிராகரிக்கவும்",
   "decline": "நிராகரி",
   "connectionRequest": "இணைப்பு கோரிக்கை",
   "viewProfile": "சுயவிவரத்தைப் பார்",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "உங்களுக்கு புதிய அப்டேட் உள்ளது.",
   "alertSubtitleDefaultActor": "{actor} அப்டேட் அனுப்பியுள்ளார்.",
   "alertQuoteBestMatch": "சிறந்த பொருத்தம்",
+  "alertQuoteHighlyRated": "உயர் மதிப்பீடு",
   "alertQuoteSubtitle": "{actor} ஒரு கோட் அனுப்பியுள்ளார்.",
   "alertQuoteAccepted": "ஏற்கப்பட்டது",
   "alertQuoteDenied": "மறுக்கப்பட்டது",
@@ -593,6 +595,10 @@
   "alertActionDefault": "செயல்",
   "alertActionMessage": "செய்தி",
   "alertActionFollowBack": "பின்தொடரவும்",
+  "viewQuoteTitle": "கோட்டை பார்க்க",
+  "viewQuoteSeeOriginal": "அசலை பார்க்க",
+  "viewQuoteQuotedPrice": "கோட் செய்யப்பட்ட விலை",
+  "viewQuoteWithdrawn": "திரும்பப் பெறப்பட்டது",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

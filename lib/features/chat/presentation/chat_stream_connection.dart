@@ -77,13 +77,6 @@ class ChatStreamPresenceEvent {
   });
 }
 
-bool _isExpectedPeerStreamClose(Object error) {
-  final message = error.toString().toLowerCase();
-  return (message.contains('stream was terminated by peer') &&
-          message.contains('errorcode: 0')) ||
-      message.contains('http/2 stream closed with error code no_error');
-}
-
 /// Converts a stream Message to a domain ChatMessage.
 String? _normalizeMediaUrl(String? url) {
   if (url == null || url.isEmpty) return url;
@@ -341,7 +334,8 @@ class ChatStreamConnection {
       connectAttemptTimeout: _connectAttemptTimeout,
       stableConnectionDelay: const Duration(milliseconds: 5000),
       onConnectivityRestored: onConnectivityRestored,
-      openStream: repo.openMessageStream,
+      openStream: (input, {signal}) =>
+          repo.openMessageStream(input, signal: signal),
       buildInitialRequest: () => chatv1.ChatEvent(
         ping: chatv1.Ping(
           clientTimeMs: Int64(DateTime.now().millisecondsSinceEpoch),
@@ -378,11 +372,7 @@ class ChatStreamConnection {
       },
       onError: (error, stackTrace) {
         if (!kDebugMode) return;
-        if (_isExpectedPeerStreamClose(error)) {
-          debugPrint('ChatStream peer closed gracefully: $error');
-        } else {
-          debugPrint('ChatStream error: $error');
-        }
+        debugPrint('ChatStream error: $error');
       },
       onEvent: _handleEvent,
     );

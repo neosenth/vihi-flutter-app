@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:connectrpc/connect.dart' show AbortSignal, CancelableSignal;
 import 'package:flutter/foundation.dart';
 
 /// Shared lifecycle driver for long-lived foreground bidi streams.
@@ -11,7 +12,8 @@ import 'package:flutter/foundation.dart';
 class RealtimeBidiSession<Req, Res> {
   RealtimeBidiSession({
     required this.debugLabel,
-    required Stream<Res> Function(Stream<Req> input) openStream,
+    required Stream<Res> Function(Stream<Req> input, {AbortSignal? signal})
+    openStream,
     required void Function(Res event) onEvent,
     required void Function(bool isReconnect) onAttemptStarted,
     required void Function(bool isReconnect) onConnected,
@@ -35,7 +37,8 @@ class RealtimeBidiSession<Req, Res> {
        _backoffMs = baseBackoffMs;
 
   final String debugLabel;
-  final Stream<Res> Function(Stream<Req> input) _openStream;
+  final Stream<Res> Function(Stream<Req> input, {AbortSignal? signal})
+  _openStream;
   final void Function(Res event) _onEvent;
   final void Function(bool isReconnect) _onAttemptStarted;
   final void Function(bool isReconnect) _onConnected;
@@ -57,6 +60,7 @@ class RealtimeBidiSession<Req, Res> {
   Timer? _connectAttemptTimer;
   Timer? _stableConnectionTimer;
   Future<void>? _runTask;
+  _ActiveRealtimeAttempt? _activeAttempt;
   bool _active = false;
   bool _disposed = false;
   bool _hasConnectedOnce = false;
@@ -77,7 +81,7 @@ class RealtimeBidiSession<Req, Res> {
     if (_disposed || !_active) return;
     _active = false;
     _loopGeneration++;
-    _cancelLiveWork();
+    _cancelLiveWork(cancelReason: '$debugLabel paused');
     _onDisconnected();
   }
 
@@ -98,7 +102,7 @@ class RealtimeBidiSession<Req, Res> {
       return;
     }
     _loopGeneration++;
-    _cancelLiveWork();
+    _cancelLiveWork(cancelReason: '$debugLabel restarted');
     _ensureLoopRunning();
   }
 
@@ -120,7 +124,7 @@ class RealtimeBidiSession<Req, Res> {
     _disposed = true;
     _active = false;
     _loopGeneration++;
-    _cancelLiveWork();
+    _cancelLiveWork(cancelReason: '$debugLabel disposed');
   }
 
   int _backoffDelayMs() {
@@ -133,7 +137,12 @@ class RealtimeBidiSession<Req, Res> {
     return !_disposed && _loopGeneration == generation;
   }
 
-  void _cancelLiveWork() {
+  void _cancelLiveWork({Object? cancelReason}) {
+    final attempt = _activeAttempt;
+    if (attempt != null) {
+      attempt.cancel(cancelReason ?? '$debugLabel stopped');
+    }
+    _activeAttempt = null;
     final done = _attemptDoneCompleter;
     if (done != null && !done.isCompleted) {
       done.complete();
@@ -197,7 +206,9 @@ class RealtimeBidiSession<Req, Res> {
     while (_active && _isCurrentGeneration(generation)) {
       final attemptWasReconnect = _hasConnectedOnce;
       _onAttemptStarted(attemptWasReconnect);
-      _cancelLiveWork();
+      _cancelLiveWork(cancelReason: '$debugLabel starting new attempt');
+      final attempt = _ActiveRealtimeAttempt();
+      _activeAttempt = attempt;
       _requestController = StreamController<Req>();
       try {
         final done = Completer<void>();
@@ -215,12 +226,15 @@ class RealtimeBidiSession<Req, Res> {
             );
           }
           onConnectTimeout?.call();
-          _cancelLiveWork();
+          _cancelLiveWork(cancelReason: '$debugLabel connect timeout');
           if (!done.isCompleted) {
             done.complete();
           }
         });
-        final responseStream = _openStream(_requestController!.stream);
+        final responseStream = _openStream(
+          _requestController!.stream,
+          signal: attempt.signal,
+        );
         _subscription = responseStream.listen(
           (event) {
             if (!_active || !_isCurrentGeneration(generation)) {
@@ -249,10 +263,19 @@ class RealtimeBidiSession<Req, Res> {
             _onEvent(event);
           },
           onError: (Object error, StackTrace stackTrace) {
+            final isExpectedClose = _isExpectedAttemptClosure(
+              generation: generation,
+              attempt: attempt,
+            );
             if (kDebugMode) {
-              debugPrint('$debugLabel error: $error');
+              final message = isExpectedClose
+                  ? '$debugLabel closed during local shutdown: $error'
+                  : '$debugLabel error: $error';
+              debugPrint(message);
             }
-            onError?.call(error, stackTrace);
+            if (!isExpectedClose) {
+              onError?.call(error, stackTrace);
+            }
             if (!done.isCompleted) done.complete();
           },
           onDone: () {
@@ -263,13 +286,22 @@ class RealtimeBidiSession<Req, Res> {
         _sendInitialRequest();
         await done.future;
       } catch (error, stackTrace) {
+        final isExpectedClose = _isExpectedAttemptClosure(
+          generation: generation,
+          attempt: attempt,
+        );
         if (kDebugMode) {
-          debugPrint('$debugLabel exception: $error $stackTrace');
+          final message = isExpectedClose
+              ? '$debugLabel shut down cleanly during local cancellation'
+              : '$debugLabel exception: $error $stackTrace';
+          debugPrint(message);
         }
-        onError?.call(error, stackTrace);
+        if (!isExpectedClose) {
+          onError?.call(error, stackTrace);
+        }
       }
       _attemptDoneCompleter = null;
-      _cancelLiveWork();
+      _cancelLiveWork(cancelReason: '$debugLabel attempt finished');
       if (!_active || !_isCurrentGeneration(generation)) break;
 
       _onReconnectScheduled();
@@ -292,5 +324,27 @@ class RealtimeBidiSession<Req, Res> {
     if (_isCurrentGeneration(generation)) {
       _onDisconnected();
     }
+  }
+
+  bool _isExpectedAttemptClosure({
+    required int generation,
+    required _ActiveRealtimeAttempt attempt,
+  }) {
+    return attempt.canceledLocally ||
+        !_active ||
+        _disposed ||
+        !_isCurrentGeneration(generation);
+  }
+}
+
+final class _ActiveRealtimeAttempt {
+  _ActiveRealtimeAttempt() : signal = CancelableSignal();
+
+  final CancelableSignal signal;
+  bool canceledLocally = false;
+
+  void cancel([Object? reason]) {
+    canceledLocally = true;
+    signal.cancel(reason);
   }
 }

@@ -22,7 +22,9 @@ class AppRealtimeSupervisor {
 
   void onAppLifecycleChanged(AppLifecycleState state) {
     switch (state) {
+      case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
         _chatSession?.pause();
         _presenceSession?.pause();
         _notificationsSession.onAppPaused();

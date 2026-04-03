@@ -140,6 +140,7 @@
   "noChatsYet": "No chats yet",
   "noChatsDescription": "When you connect with someone, your conversations will appear here.",
   "accept": "Accept",
+  "reject": "Reject",
   "decline": "Decline",
   "connectionRequest": "Connection Request",
   "viewProfile": "View Profile",
@@ -690,6 +691,7 @@
     }
   },
   "alertQuoteBestMatch": "Best match",
+  "alertQuoteHighlyRated": "Highly Rated",
   "alertQuoteSubtitle": "{actor} sent a quote.",
   "@alertQuoteSubtitle": {
     "placeholders": {
@@ -737,6 +739,10 @@
   "alertActionDefault": "Action",
   "alertActionMessage": "Message",
   "alertActionFollowBack": "Follow back",
+  "viewQuoteTitle": "View Quote",
+  "viewQuoteSeeOriginal": "See Original",
+  "viewQuoteQuotedPrice": "Quoted Price",
+  "viewQuoteWithdrawn": "Withdrawn",
   "chatUnknownUser": "Unknown",
   "chatPeerUnknown": "Chat",
   "chatPeerLoadFailed": "Could not load profile",

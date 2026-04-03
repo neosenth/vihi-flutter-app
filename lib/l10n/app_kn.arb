@@ -140,6 +140,7 @@
   "noChatsYet": "ಇನ್ನೂ ಯಾವುದೇ ಚಾಟ್‌ಗಳಿಲ್ಲ",
   "noChatsDescription": "ನೀವು ಯಾರೊಂದಿಗಾದರೂ ಸಂಪರ್ಕ ಹೊಂದಿದಾಗ, ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳು ಇಲ್ಲಿ ಗೋಚರಿಸುತ್ತವೆ.",
   "accept": "ಸ್ವೀಕರಿಸಿ",
+  "reject": "ನಿರಾಕರಿಸಿ",
   "decline": "ನಿರಾಕರಿಸಿ",
   "connectionRequest": "ಸಂಪರ್ಕ ವಿನಂತಿ",
   "viewProfile": "ಪ್ರೊಫೈಲ್ ವೀಕ್ಷಿಸಿ",
@@ -580,6 +581,7 @@
   "alertSubtitleDefaultNoActor": "ನೀವು ಹೊಸ ಅಪ್‌ಡೇಟ್ ಹೊಂದಿದ್ದೀರಿ.",
   "alertSubtitleDefaultActor": "{actor} ಅಪ್‌ಡೇಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteBestMatch": "ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ",
+  "alertQuoteHighlyRated": "ಉನ್ನತ ರೇಟಿಂಗ್",
   "alertQuoteSubtitle": "{actor} ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteAccepted": "ಅಂಗೀಕರಿಸಲಾಗಿದೆ",
   "alertQuoteDenied": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
@@ -593,6 +595,10 @@
   "alertActionDefault": "ಕ್ರಿಯೆ",
   "alertActionMessage": "ಸಂದೇಶ",
   "alertActionFollowBack": "ಮರಳಿ ಅನುಸರಿಸಿ",
+  "viewQuoteTitle": "ಕೋಟ್ ನೋಡಿ",
+  "viewQuoteSeeOriginal": "ಮೂಲವನ್ನು ನೋಡಿ",
+  "viewQuoteQuotedPrice": "ಉಲ್ಲೇಖಿತ ಬೆಲೆ",
+  "viewQuoteWithdrawn": "ಹಿಂತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ",
   "@alertSubtitleNewFollowerActor": {
     "placeholders": {
       "actor": {

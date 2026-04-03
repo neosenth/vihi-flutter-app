@@ -431,6 +431,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get accept => 'സ്വീകരിക്കുക';
 
   @override
+  String get reject => 'നിരസിക്കുക';
+
+  @override
   String get decline => 'നിരസിക്കുക';
 
   @override
@@ -1637,6 +1640,9 @@ class AppLocalizationsMl extends AppLocalizations {
   String get alertQuoteBestMatch => 'ഏറ്റവും അനുയോജ്യമായത്';
 
   @override
+  String get alertQuoteHighlyRated => 'ഉയർന്ന റേറ്റിംഗ്';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor ഒരു ക്വോട്ട് അയച്ചു.';
   }
@@ -1742,6 +1748,18 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'തിരികെ പിന്തുടരുക';
+
+  @override
+  String get viewQuoteTitle => 'ക്വോട്ട് കാണുക';
+
+  @override
+  String get viewQuoteSeeOriginal => 'അസൽ കാണുക';
+
+  @override
+  String get viewQuoteQuotedPrice => 'ക്വോട്ട് ചെയ്ത വില';
+
+  @override
+  String get viewQuoteWithdrawn => 'പിൻവലിച്ചു';
 
   @override
   String get chatUnknownUser => 'അജ്ഞാതം';

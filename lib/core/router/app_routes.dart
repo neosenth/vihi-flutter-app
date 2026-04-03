@@ -35,6 +35,8 @@ class AppRoutes {
   /// Gig detail (view gig, place quote). Use [gigDetailWith] to build.
   static const String gigDetailPath = '/gig/:gigId';
   static String gigDetailWith(String gigId) => '/gig/$gigId';
+  static const String viewQuotePath = '/quote/:quoteId';
+  static String viewQuoteWith(String quoteId) => '/quote/$quoteId';
   static const String blockedAccounts = '/blockedAccounts';
   static const String appLanguage = '/appLanguage';
   static const String appUpdate = '/appUpdate';

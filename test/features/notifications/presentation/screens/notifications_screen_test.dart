@@ -1,25 +1,20 @@
-import 'dart:ui' as ui;
-
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/core/router/chat_route_args.dart';
+import 'package:vihi/core/router/shell_branch_index_scope.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:vihi/features/profile/presentation/providers/followers_following_provider.dart';
 import 'package:vihi/l10n/app_localizations.dart';
-import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
+import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import 'package:vihi_api/notification/v1/notification.pb.dart' as notification;
 import 'package:vihi_api/user/v1/user.pb.dart';
-
-import 'package:vihi/shared/providers/auth_state_provider.dart';
 
 String _plainTextOfRichText(WidgetTester tester, String contains) {
   final richTexts = tester.widgetList<RichText>(find.byType(RichText));
@@ -48,6 +43,22 @@ class _StaticNotificationsNotifier extends NotificationsNotifier {
 
   @override
   Future<void> markSeenOnView() async {}
+}
+
+class _CountingNotificationsNotifier extends NotificationsNotifier {
+  _CountingNotificationsNotifier(this.initialState);
+
+  final NotificationsState initialState;
+  int markSeenCalls = 0;
+
+  @override
+  NotificationsState build() => initialState;
+
+  @override
+  Future<void> markSeenOnView() async {
+    markSeenCalls++;
+    state = state.copyWith(unreadCount: 0);
+  }
 }
 
 class _StaticMediaTokenNotifier extends MediaTokenNotifier {
@@ -82,43 +93,15 @@ notification.NotificationActor _actor({
   );
 }
 
-notification.NotificationTarget _target(
-  notification.NotificationTargetType type,
-  String id, {
-  String parentId = '',
-}) {
-  return notification.NotificationTarget(
-    type: type,
-    id: id,
-    parentId: parentId,
-  );
-}
-
-notification.NotificationAction _action(
-  notification.NotificationActionType type,
-  String label, {
-  notification.NotificationActionStyle style = notification
-      .NotificationActionStyle
-      .NOTIFICATION_ACTION_STYLE_UNSPECIFIED,
-}) {
-  return notification.NotificationAction(
-    actionType: type,
-    label: label,
-    style: style,
-  );
-}
-
 notification.NotificationPresentation _presentation({
-  String headline = '',
-  String messageKey = '',
+  required String messageKey,
   List<notification.NotificationActor> actorPreviews = const [],
   int additionalActorCount = 0,
-  String? snippet,
+  String snippet = '',
   int groupedCount = 1,
-  int lastActivityAt = 1730000001,
+  required int lastActivityAt,
 }) {
   return notification.NotificationPresentation(
-    headline: headline,
     messageKey: messageKey,
     actorPreviews: actorPreviews,
     additionalActorCount: additionalActorCount,
@@ -128,59 +111,130 @@ notification.NotificationPresentation _presentation({
   );
 }
 
-notification.NotificationThread _thread({
-  required String id,
-  required notification.NotificationKind kind,
-  required notification.NotificationState state,
-  required String actorId,
-  required String actorName,
-  required String targetId,
-  required notification.NotificationTargetType targetType,
-  String title = '',
-  String body = '',
+notification.AlertNavigationTarget _target({
+  required notification.AlertRouteTargetType routeType,
+  String userId = '',
+  String contentId = '',
   String conversationId = '',
   String gigId = '',
   String quoteId = '',
-  String videoId = '',
-  Map<String, String> metadata = const {},
-  notification.NotificationPresentation? presentation,
-  notification.NotificationAction? primaryAction,
-  notification.NotificationAction? secondaryAction,
+  String parentId = '',
 }) {
-  return notification.NotificationThread(
-    id: id,
-    sourceEventId: 'event-$id',
-    kind: kind,
-    state: state,
-    title: title,
-    body: body,
-    metadata: metadata,
-    actor: _actor(
-      userId: actorId,
-      username: actorName.toLowerCase().replaceAll(' ', '.'),
-      displayName: actorName,
-    ),
-    target: _target(targetType, targetId),
-    primaryAction: primaryAction,
-    secondaryAction: secondaryAction,
+  return notification.AlertNavigationTarget(
+    routeType: routeType,
+    userId: userId,
+    contentId: contentId,
     conversationId: conversationId,
     gigId: gigId,
     quoteId: quoteId,
-    contentId: videoId,
-    isRead: false,
-    createdAt: Int64(1730000000),
-    updatedAt: Int64(1730000001),
-    presentation: presentation,
+    parentId: parentId,
   );
 }
 
-contentv1.NotificationContentView _contentView({
-  required String contentId,
-  required String thumbnailUrl,
+notification.NotificationThread _activityThread({
+  required String id,
+  required notification.NotificationKind kind,
+  required notification.AlertNavigationTarget target,
+  required notification.NotificationPresentation presentation,
+  String thumbnailUrl = '',
+  int? createdAt,
+  int? updatedAt,
 }) {
-  return contentv1.NotificationContentView(
+  final timestamp = createdAt ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final updated = updatedAt ?? timestamp;
+  return notification.NotificationThread(
+    id: id,
+    kind: kind,
+    state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+    isRead: false,
+    createdAt: Int64(timestamp),
+    updatedAt: Int64(updated),
+    presentation: presentation,
+    media: thumbnailUrl.isEmpty
+        ? null
+        : notification.AlertMedia(thumbnailUrl: thumbnailUrl),
+    navigationTarget: target,
+  );
+}
+
+notification.NotificationThread _quoteThread({
+  required String id,
+  required String quoteId,
+  required String gigId,
+  required notification.NotificationKind kind,
+  required notification.NotificationState state,
+  required notification.NotificationPresentation presentation,
+  required List<gigv1.QuoteBadge> badges,
+  required int price,
+  String currency = 'INR',
+  String actorId = '',
+  String thumbnailUrl = '',
+  int? createdAt,
+  int? updatedAt,
+}) {
+  final timestamp = createdAt ?? DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final updated = updatedAt ?? timestamp;
+  return notification.NotificationThread(
+    id: id,
+    kind: kind,
+    state: state,
+    isRead: false,
+    createdAt: Int64(timestamp),
+    updatedAt: Int64(updated),
+    presentation: presentation,
+    media: thumbnailUrl.isEmpty
+        ? null
+        : notification.AlertMedia(thumbnailUrl: thumbnailUrl),
+    navigationTarget: _target(
+      routeType: notification
+          .AlertRouteTargetType
+          .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL,
+      userId: actorId,
+      gigId: gigId,
+      quoteId: quoteId,
+    ),
+    quoteCard: notification.AlertQuoteCard(
+      quoteId: quoteId,
+      gigId: gigId,
+      price: Int64(price),
+      currency: currency,
+      badges: badges,
+      canOpenQuoteDetail: true,
+    ),
+  );
+}
+
+gigv1.QuoteNotificationView _quoteView({
+  required String quoteId,
+  required String gigId,
+  required gigv1.QuoteNotificationViewState state,
+  required String quoterId,
+  required String quoterName,
+  required int price,
+  String conversationId = '',
+  String mediaUrl = '',
+  String contentId = '',
+  List<gigv1.QuoteBadge> badges = const [],
+}) {
+  return gigv1.QuoteNotificationView(
+    quoteId: quoteId,
+    gigId: gigId,
+    viewerId: 'viewer-1',
+    conversationId: conversationId,
+    state: state,
+    gigTitle: 'Sink Repair Job',
+    price: Int64(price),
+    currency: 'INR',
+    mediaUrl: mediaUrl,
     contentId: contentId,
-    thumbnailUrl: thumbnailUrl,
+    quoter: gigv1.UserSummary(
+      userId: quoterId,
+      username: quoterName.toLowerCase().replaceAll(' ', '.'),
+      displayName: quoterName,
+      avatarUrl: '',
+    ),
+    badges: badges,
+    canOpenQuoteDetail: true,
   );
 }
 
@@ -198,126 +252,72 @@ NotificationActorView _actorView({
   );
 }
 
-gigv1.QuoteNotificationAction _quoteAction(
-  gigv1.QuoteNotificationActionType type,
-  String label, {
-  gigv1.QuoteNotificationActionStyle style = gigv1
-      .QuoteNotificationActionStyle
-      .QUOTE_NOTIFICATION_ACTION_STYLE_UNSPECIFIED,
-}) {
-  return gigv1.QuoteNotificationAction(
-    actionType: type,
-    label: label,
-    style: style,
-    enabled: true,
-  );
-}
-
-gigv1.QuoteNotificationView _quoteView({
-  required String quoteId,
-  required String gigId,
-  required gigv1.QuoteNotificationViewState state,
-  String title = '',
-  String body = '',
-  String conversationId = '',
-  String gigTitle = '',
-  int price = 0,
-  List<gigv1.QuoteNotificationAction> actions = const [],
-  String contentId = '',
-  String mediaUrl = '',
-}) {
-  return gigv1.QuoteNotificationView(
-    quoteId: quoteId,
-    gigId: gigId,
-    viewerId: 'viewer-1',
-    conversationId: conversationId,
-    state: state,
-    title: title,
-    body: body,
-    gigTitle: gigTitle,
-    price: Int64(price),
-    currency: 'INR',
-    mediaUrl: mediaUrl,
-    actions: actions,
-    contentId: contentId,
-  );
-}
-
-Widget _alertsHarness(
+Widget _notificationsHarness(
   NotificationsState state, {
-  Set<String> followedUserIds = const {},
   String? mediaToken,
+  GoRouter? router,
+  NotificationsNotifier? notifier,
+  int shellBranchIndex = 2,
 }) {
-  const currentUserId = 'viewer-1';
-  final followingUsers = followedUserIds
-      .map((userId) => PublicUser(id: userId, username: userId))
-      .toList(growable: false);
+  final authState = AuthState(
+    status: AuthStatus.authenticated,
+    user: User(id: 'viewer-1', username: 'viewer'),
+  );
+
+  final child = router == null
+      ? MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const NotificationsScreen(),
+        )
+      : MaterialApp.router(
+          routerConfig: router,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        );
+
   return ProviderScope(
     overrides: [
       notificationsNotifierProvider.overrideWith(
-        () => _StaticNotificationsNotifier(state),
+        () => notifier ?? _StaticNotificationsNotifier(state),
       ),
       mediaTokenProvider.overrideWith(
         () => _StaticMediaTokenNotifier(mediaToken),
       ),
-      authStateProvider.overrideWith(
-        () => _StaticAuthNotifier(
-          AuthState(
-            status: AuthStatus.authenticated,
-            user: User(id: currentUserId, username: 'viewer'),
-          ),
-        ),
-      ),
-      followingProvider(
-        currentUserId,
-      ).overrideWith((ref) async => followingUsers),
+      authStateProvider.overrideWith(() => _StaticAuthNotifier(authState)),
     ],
-    child: MaterialApp(
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: const NotificationsScreen(),
-    ),
+    child: ShellBranchIndexScope(currentIndex: shellBranchIndex, child: child),
   );
 }
 
-Widget _alertsRouterHarness(
-  NotificationsState state, {
-  Set<String> followedUserIds = const {},
-}) {
-  final router = GoRouter(
-    initialLocation: '/',
+GoRouter _routerHarness({String initialLocation = '/'}) {
+  return GoRouter(
+    initialLocation: initialLocation,
     routes: [
+      GoRoute(path: '/', builder: (_, state) => const NotificationsScreen()),
       GoRoute(
-        path: '/',
-        builder: (context, state) => const NotificationsScreen(),
+        path: AppRoutes.notifications,
+        builder: (_, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: AppRoutes.chat,
-        builder: (_, routeState) {
-          final extra = routeState.extra;
-          final ChatRouteArgs args;
-          if (extra is ChatRouteArgs) {
-            args = extra;
-          } else if (extra is Map<String, Object?>) {
-            args = ChatRouteArgs(
-              conversationId: extra['conversationId'] as String?,
-              otherUserId: extra['otherUserId'] as String?,
-              hintDisplayName: extra['userName'] as String?,
-              hintAvatarUrl: extra['userAvatar'] as String?,
-            );
-          } else {
-            throw StateError('Expected ChatRouteArgs or Map extra');
-          }
+        builder: (_, state) {
+          final extra = state.extra;
+          final args = extra as ChatRouteArgs;
           return Scaffold(
             body: Center(
               child: Text(
                 'chat:${args.conversationId ?? ''}:${args.otherUserId ?? ''}',
-                textDirection: ui.TextDirection.ltr,
               ),
             ),
           );
@@ -325,131 +325,175 @@ Widget _alertsRouterHarness(
       ),
       GoRoute(
         path: AppRoutes.viewProfilePath,
-        builder: (_, routeState) {
-          final userId = routeState.pathParameters['userId'] ?? '';
-          return Scaffold(
-            body: Center(
-              child: Text(
-                'profile:$userId',
-                textDirection: ui.TextDirection.ltr,
-              ),
-            ),
-          );
-        },
+        builder: (_, state) => Scaffold(
+          body: Center(
+            child: Text('profile:${state.pathParameters['userId'] ?? ''}'),
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.chatSharedVideoFeedPath,
-        builder: (_, routeState) {
-          final contentId = routeState.pathParameters['contentId'] ?? '';
-          return Scaffold(
-            body: Center(
-              child: Text(
-                'video:$contentId',
-                textDirection: ui.TextDirection.ltr,
-              ),
-            ),
-          );
-        },
+        builder: (_, state) => Scaffold(
+          body: Center(
+            child: Text('video:${state.pathParameters['contentId'] ?? ''}'),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.viewQuotePath,
+        builder: (_, state) => Scaffold(
+          body: Center(
+            child: Text('quote:${state.pathParameters['quoteId'] ?? ''}'),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.followersFollowing,
+        builder: (_, state) =>
+            const Scaffold(body: Center(child: Text('followers'))),
       ),
     ],
-  );
-
-  return ProviderScope(
-    overrides: [
-      notificationsNotifierProvider.overrideWith(
-        () => _StaticNotificationsNotifier(state),
-      ),
-      mediaTokenProvider.overrideWith(() => _StaticMediaTokenNotifier(null)),
-      for (final userId in followedUserIds)
-        doesCurrentUserFollowProvider(userId).overrideWith((ref) => true),
-    ],
-    child: MaterialApp.router(
-      routerConfig: router,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-    ),
   );
 }
 
 void main() {
-  testWidgets('renders server-driven alert actions', (tester) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'alert-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SYSTEM,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'user-1',
-          actorName: 'Taylor Swift',
-          targetId: 'user-2',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          primaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE,
-            'View profile',
-            style: notification
-                .NotificationActionStyle
-                .NOTIFICATION_ACTION_STYLE_PRIMARY,
-          ),
-          secondaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_DISMISS,
-            'Dismiss',
-            style: notification
-                .NotificationActionStyle
-                .NOTIFICATION_ACTION_STYLE_SUBTLE,
-          ),
-        ),
-      ],
-      actorViews: {
-        'actor-1': _actorView(
-          userId: 'actor-1',
-          displayName: 'Maya Chen',
-          isFollowing: false,
-        ),
-      },
-      unreadCount: 0,
+  testWidgets('empty state shows no notifications copy', (tester) async {
+    const state = NotificationsState(
+      alerts: [],
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
 
-    expect(find.text('View profile'), findsOneWidget);
-    expect(find.text('Dismiss'), findsOneWidget);
+    expect(find.text('No notifications yet'), findsOneWidget);
+    expect(
+      find.text("When you get notifications, they'll show up here."),
+      findsOneWidget,
+    );
+    expect(find.text('You have a new update.'), findsNothing);
   });
 
-  testWidgets('follower alert chip shows follow back when not followed', (
+  testWidgets('renders Notifications filters without followers chip', (
     tester,
   ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
+        _activityThread(
+          id: 'like-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
+          target: _target(
+            routeType:
+                notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
+            contentId: 'video-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'social_like',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'ava.patel',
+                displayName: 'Ava Patel',
+              ),
+            ],
+            lastActivityAt: now - 60,
+          ),
+        ),
+      ],
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_notificationsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Quotes'), findsOneWidget);
+    expect(find.text('Likes'), findsOneWidget);
+    expect(find.text('Comments'), findsOneWidget);
+    expect(find.text('Followers'), findsNothing);
+  });
+
+  testWidgets(
+    'does not mark notifications seen when notifications shell branch is hidden',
+    (tester) async {
+      final notifier = _CountingNotificationsNotifier(
+        const NotificationsState(
+          alerts: [],
+          unreadCount: 1,
+          isLoading: false,
+          hasMore: false,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _notificationsHarness(
+          notifier.initialState,
+          notifier: notifier,
+          router: _routerHarness(initialLocation: AppRoutes.notifications),
+          shellBranchIndex: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(notifier.markSeenCalls, 0);
+    },
+  );
+
+  testWidgets(
+    'marks notifications seen once when notifications route is visible',
+    (tester) async {
+      final notifier = _CountingNotificationsNotifier(
+        const NotificationsState(
+          alerts: [],
+          unreadCount: 1,
+          isLoading: false,
+          hasMore: false,
+        ),
+      );
+
+      await tester.pumpWidget(
+        _notificationsHarness(
+          notifier.initialState,
+          notifier: notifier,
+          router: _routerHarness(initialLocation: AppRoutes.notifications),
+          shellBranchIndex: 2,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(notifier.markSeenCalls, 1);
+    },
+  );
+
+  testWidgets('single follow alert shows follow back when not followed', (
+    tester,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
           id: 'follow-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-1',
-          actorName: 'Maya Chen',
-          targetId: 'actor-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          primaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_FOLLOW_BACK,
-            'Follow back',
-            style: notification
-                .NotificationActionStyle
-                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          target: _target(
+            routeType: notification
+                .AlertRouteTargetType
+                .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'maya.chen',
+                displayName: 'Maya Chen',
+              ),
+            ],
+            lastActivityAt: now - 180,
           ),
         ),
       ],
@@ -460,39 +504,41 @@ void main() {
           isFollowing: false,
         ),
       },
-      unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
+
     expect(find.text('Follow back'), findsOneWidget);
-    expect(find.text('Message'), findsNothing);
   });
 
-  testWidgets('follower alert chip switches to message when followed', (
+  testWidgets('single follow alert shows message when already followed', (
     tester,
   ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
+        _activityThread(
           id: 'follow-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-1',
-          actorName: 'Maya Chen',
-          targetId: 'actor-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          primaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-            'Message',
-            style: notification
-                .NotificationActionStyle
-                .NOTIFICATION_ACTION_STYLE_PRIMARY,
+          target: _target(
+            routeType: notification
+                .AlertRouteTargetType
+                .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'maya.chen',
+                displayName: 'Maya Chen',
+              ),
+            ],
+            lastActivityAt: now - 180,
           ),
         ),
       ],
@@ -503,147 +549,31 @@ void main() {
           isFollowing: true,
         ),
       },
-      unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
+
     expect(find.text('Message'), findsOneWidget);
   });
 
-  testWidgets('accepted quote card tap routes by conversation id', (
+  testWidgets('grouped like renders grouped actor copy with inline time', (
     tester,
   ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
-          id: 'quote-1',
-          kind:
-              notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_OUTCOME,
-          state: notification.NotificationState.NOTIFICATION_STATE_ACCEPTED,
-          actorId: 'freelancer-1',
-          actorName: 'Ava Patel',
-          targetId: 'gig-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_CONVERSATION,
-          conversationId: 'conversation-123',
-          gigId: 'gig-1',
-          quoteId: 'quote-1',
-        ),
-      ],
-      quoteViews: {
-        'quote-1': _quoteView(
-          quoteId: 'quote-1',
-          gigId: 'gig-1',
-          conversationId: 'conversation-123',
-          state: gigv1
-              .QuoteNotificationViewState
-              .QUOTE_NOTIFICATION_VIEW_STATE_ACCEPTED,
-          title: 'Quote accepted',
-          body: 'Open chat to continue.',
-          actions: [
-            _quoteAction(
-              gigv1
-                  .QuoteNotificationActionType
-                  .QUOTE_NOTIFICATION_ACTION_TYPE_OPEN_CHAT,
-              'Chat',
-              style: gigv1
-                  .QuoteNotificationActionStyle
-                  .QUOTE_NOTIFICATION_ACTION_STYLE_PRIMARY,
-            ),
-          ],
-        ),
-      },
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsRouterHarness(state));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Quote accepted'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('chat:conversation-123:freelancer-1'), findsOneWidget);
-  });
-
-  testWidgets('pending quote card shows only View Quote CTA', (tester) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'quote-pending-1',
-          kind: notification
-              .NotificationKind
-              .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'freelancer-1',
-          actorName: 'Ava Patel',
-          targetId: 'gig-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG,
-          gigId: 'gig-1',
-          quoteId: 'quote-pending-1',
-          title: 'Quote alert',
-          body: 'Ava sent a quote.',
-        ),
-      ],
-      quoteViews: {
-        'quote-pending-1': _quoteView(
-          quoteId: 'quote-pending-1',
-          gigId: 'gig-1',
-          state: gigv1
-              .QuoteNotificationViewState
-              .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
-          title: 'Quote alert',
-          body: 'A quote was placed on your gig',
-          actions: [
-            _quoteAction(
-              gigv1
-                  .QuoteNotificationActionType
-                  .QUOTE_NOTIFICATION_ACTION_TYPE_ACCEPT_QUOTE,
-              'Accept',
-            ),
-            _quoteAction(
-              gigv1
-                  .QuoteNotificationActionType
-                  .QUOTE_NOTIFICATION_ACTION_TYPE_REJECT_QUOTE,
-              'Reject',
-            ),
-          ],
-        ),
-      },
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsHarness(state));
-    await tester.pumpAndSettle();
-
-    expect(find.text('View Quote'), findsOneWidget);
-    expect(find.text('Accept'), findsNothing);
-    expect(find.text('Reject'), findsNothing);
-  });
-
-  testWidgets('grouped like renders grouped actor copy', (tester) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
+        _activityThread(
           id: 'like-group-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-1',
-          actorName: 'Ava Patel',
-          targetId: 'video-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_VIDEO,
-          videoId: 'video-1',
-          body: 'Ava Patel, Maya Chen and 5 others liked your video',
+          target: _target(
+            routeType:
+                notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
+            contentId: 'video-1',
+          ),
+          thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
           presentation: _presentation(
             messageKey: 'social_like',
             actorPreviews: [
@@ -660,480 +590,277 @@ void main() {
             ],
             additionalActorCount: 5,
             groupedCount: 7,
+            lastActivityAt: now - 2100,
           ),
         ),
       ],
-      unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('liked your video'), findsOneWidget);
-    expect(find.text('New like'), findsNothing);
-  });
-
-  testWidgets('single like keeps actor name and inline time in one sentence', (
-    tester,
-  ) async {
-    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'like-single-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: '',
-          actorName: '',
-          targetId: 'video-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_VIDEO,
-          videoId: 'video-1',
-          metadata: const {
-            'actor_display_name': 'Anuj Upadhyay',
-            'thumbnail_url':
-                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
-          },
-          presentation: _presentation(
-            messageKey: 'social_like',
-            lastActivityAt: nowSeconds - 120,
-          ),
-        ),
-      ],
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
 
     final plain = _plainTextOfRichText(tester, 'liked your video');
-    expect(plain, contains('Anuj liked your video'));
-    expect(plain, contains('2m'));
+    expect(plain, contains('Ava, Maya and 5 others liked your video'));
+    expect(plain, contains('35m'));
   });
 
-  testWidgets('hydrated actor view supplies missing social actor name', (
+  testWidgets('single comment shows actor, snippet, and inline time', (
     tester,
   ) async {
-    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
-          id: 'like-hydrated-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_LIKE,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-42',
-          actorName: '',
-          targetId: 'video-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_VIDEO,
-          videoId: 'video-1',
-          metadata: const {
-            'thumbnail_url':
-                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
-          },
-          presentation: _presentation(
-            messageKey: 'social_like',
-            lastActivityAt: nowSeconds - 480,
-          ),
-        ),
-      ],
-      actorViews: {
-        'actor-42': _actorView(
-          userId: 'actor-42',
-          displayName: 'Anuj Upadhyay',
-          isFollowing: false,
-          avatarUrl: 'https://cdn.example.com/anuj.png',
-        ),
-      },
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsHarness(state));
-    await tester.pumpAndSettle();
-
-    final plain = _plainTextOfRichText(tester, 'liked your video');
-    expect(plain, contains('Anuj liked your video'));
-    expect(find.byType(CircleAvatar), findsWidgets);
-  });
-
-  testWidgets('single comment shows actor name, snippet, and inline time', (
-    tester,
-  ) async {
-    final nowSeconds = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'comment-single-1',
+        _activityThread(
+          id: 'comment-1',
           kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-9',
-          actorName: 'Anuj Upadhyay',
-          targetId: 'video-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_VIDEO,
-          videoId: 'video-1',
-          metadata: const {
-            'thumbnail_url':
-                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
-          },
+          target: _target(
+            routeType:
+                notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
+            contentId: 'video-1',
+          ),
+          thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
           presentation: _presentation(
             messageKey: 'social_comment',
             actorPreviews: [
               _actor(
                 userId: 'actor-9',
                 username: 'anuj.upadhyay',
-                displayName: '',
+                displayName: 'Anuj Upadhyay',
               ),
             ],
             snippet: 'nice fan',
-            lastActivityAt: nowSeconds - 180,
+            lastActivityAt: now - 180,
           ),
         ),
       ],
-      unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
 
-    final plain = _plainTextOfRichText(tester, 'commented:');
-    expect(plain, contains('Anuj commented:'));
-    expect(plain, contains('“nice fan”'));
-    expect(plain, contains('3m'));
+    final primary = _plainTextOfRichText(tester, 'commented:');
+    final secondary = _plainTextOfRichText(tester, 'nice fan');
+    expect(primary, contains('Anuj commented:'));
+    expect(secondary, contains('“nice fan”'));
+    expect(secondary, contains('3m'));
   });
 
-  testWidgets('quote received uses first-name subtitle copy', (tester) async {
+  testWidgets('quote alert renders badges and routes to View Quote', (
+    tester,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
-          id: 'quote-copy-1',
+        _quoteThread(
+          id: 'quote-1',
+          quoteId: 'quote-1',
+          gigId: 'gig-1',
           kind: notification
               .NotificationKind
               .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
           state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'freelancer-1',
-          actorName: 'Moreca Sharma',
-          targetId: 'gig-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG,
-          gigId: 'gig-1',
-          quoteId: 'quote-copy-1',
+          actorId: 'worker-1',
           presentation: _presentation(
-            headline: 'Quote alert',
             messageKey: 'quote_received',
             actorPreviews: [
               _actor(
-                userId: 'freelancer-1',
+                userId: 'worker-1',
                 username: 'moreca',
                 displayName: 'Moreca Sharma',
               ),
             ],
+            lastActivityAt: now - 120,
           ),
+          badges: const [
+            gigv1.QuoteBadge.QUOTE_BADGE_BEST_MATCH,
+            gigv1.QuoteBadge.QUOTE_BADGE_HIGHLY_RATED,
+          ],
+          price: 1000,
+          thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
         ),
       ],
-      unreadCount: 0,
+      quoteViews: {
+        'quote-1': _quoteView(
+          quoteId: 'quote-1',
+          gigId: 'gig-1',
+          state: gigv1
+              .QuoteNotificationViewState
+              .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+          quoterId: 'worker-1',
+          quoterName: 'Moreca Sharma',
+          price: 1000,
+          badges: const [
+            gigv1.QuoteBadge.QUOTE_BADGE_BEST_MATCH,
+            gigv1.QuoteBadge.QUOTE_BADGE_HIGHLY_RATED,
+          ],
+          mediaUrl: 'https://cdn.example.com/thumb.jpg',
+        ),
+      },
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.pumpWidget(
+      _notificationsHarness(state, router: _routerHarness()),
+    );
     await tester.pumpAndSettle();
 
+    expect(find.text('Quote alert'), findsOneWidget);
     expect(find.text('Moreca sent a quote.'), findsOneWidget);
-  });
+    expect(find.text('Best match'), findsOneWidget);
+    expect(find.text('Highly Rated'), findsOneWidget);
+    expect(find.text('₹1000'), findsOneWidget);
 
-  testWidgets('older activity switches to an absolute date', (tester) async {
-    final oldDate = DateTime.now().subtract(const Duration(days: 8));
-    final now = DateTime.now();
-    final expectedDate = oldDate.year == now.year
-        ? intl.DateFormat('MMM d', 'en').format(oldDate)
-        : intl.DateFormat('MMM d, y', 'en').format(oldDate);
-
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'comment-older-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-7',
-          actorName: 'Ava Patel',
-          targetId: 'video-1',
-          targetType: notification
-              .NotificationTargetType
-              .NOTIFICATION_TARGET_TYPE_VIDEO,
-          videoId: 'video-1',
-          presentation: _presentation(
-            messageKey: 'social_comment',
-            snippet: 'old note',
-            lastActivityAt: oldDate.millisecondsSinceEpoch ~/ 1000,
-          ),
-        ),
-      ],
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsHarness(state));
+    await tester.tap(find.widgetWithText(FilledButton, 'View Quote'));
     await tester.pumpAndSettle();
 
-    final plain = _plainTextOfRichText(tester, 'commented:');
-    expect(plain, contains(expectedDate));
+    expect(find.text('quote:quote-1'), findsOneWidget);
   });
 
-  testWidgets('grouped follow card hides single-user follow action', (
+  testWidgets('quote alert expands price pill for large amounts', (
     tester,
   ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final state = NotificationsState(
       alerts: [
-        _thread(
-          id: 'follow-group-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+        _quoteThread(
+          id: 'quote-2',
+          quoteId: 'quote-2',
+          gigId: 'gig-2',
+          kind: notification
+              .NotificationKind
+              .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
           state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-1',
-          actorName: 'Ava Patel',
-          targetId: 'viewer-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          body: 'Ava Patel, Maya Chen and 2 others started following you',
+          actorId: 'worker-2',
           presentation: _presentation(
-            messageKey: 'follow_received',
+            messageKey: 'quote_received',
+            actorPreviews: [
+              _actor(
+                userId: 'worker-2',
+                username: 'savinay',
+                displayName: 'Savinay',
+              ),
+            ],
+            lastActivityAt: now - 300,
+          ),
+          badges: const [],
+          price: 10000,
+        ),
+      ],
+      quoteViews: {
+        'quote-2': _quoteView(
+          quoteId: 'quote-2',
+          gigId: 'gig-2',
+          state: gigv1
+              .QuoteNotificationViewState
+              .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+          quoterId: 'worker-2',
+          quoterName: 'Savinay',
+          price: 0,
+        ),
+      },
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_notificationsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(find.text('₹10000'), findsOneWidget);
+    final pricePillSize = tester.getSize(
+      find.byKey(const ValueKey<String>('notification-quote-price-pill')),
+    );
+    expect(pricePillSize.width, greaterThan(72));
+  });
+
+  testWidgets('activity card tap opens video and quote avatar opens profile', (
+    tester,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
+          id: 'comment-video-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
+          target: _target(
+            routeType:
+                notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_VIDEO,
+            contentId: 'video-123',
+            userId: 'actor-1',
+          ),
+          thumbnailUrl: 'https://cdn.example.com/video-thumb.jpg',
+          presentation: _presentation(
+            messageKey: 'social_comment',
             actorPreviews: [
               _actor(
                 userId: 'actor-1',
-                username: 'ava.patel',
-                displayName: 'Ava Patel',
-              ),
-              _actor(
-                userId: 'actor-2',
-                username: 'maya.chen',
-                displayName: 'Maya Chen',
+                username: 'anuj',
+                displayName: 'Anuj Upadhyay',
               ),
             ],
-            additionalActorCount: 2,
-            groupedCount: 4,
+            snippet: 'Looks good',
+            lastActivityAt: now - 90,
           ),
         ),
-      ],
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsHarness(state));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('started following you'), findsOneWidget);
-    expect(find.text('Follow back'), findsNothing);
-    expect(find.text('Message'), findsNothing);
-  });
-
-  testWidgets(
-    'follow message routes by other user id when conversation is absent',
-    (tester) async {
-      final state = NotificationsState(
-        alerts: [
-          _thread(
-            id: 'follow-2',
-            kind:
-                notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
-            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-            actorId: 'actor-2',
-            actorName: 'Savinay Kumar',
-            targetId: 'actor-2',
-            targetType: notification
-                .NotificationTargetType
-                .NOTIFICATION_TARGET_TYPE_USER,
-          ),
-        ],
-        actorViews: {
-          'actor-2': _actorView(
-            userId: 'actor-2',
-            displayName: 'Savinay Kumar',
-            isFollowing: true,
-          ),
-        },
-        unreadCount: 0,
-        isLoading: false,
-        hasMore: false,
-      );
-
-      await tester.pumpWidget(_alertsRouterHarness(state));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Message'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('chat::actor-2'), findsOneWidget);
-    },
-  );
-
-  testWidgets('quote avatar routes to actor profile, not target id', (
-    tester,
-  ) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'quote-avatar-1',
+        _quoteThread(
+          id: 'quote-profile-1',
+          quoteId: 'quote-profile-1',
+          gigId: 'gig-9',
           kind: notification
               .NotificationKind
               .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
           state: notification.NotificationState.NOTIFICATION_STATE_INFO,
           actorId: 'worker-42',
-          actorName: 'Riya Sharma',
-          targetId: 'gig-abc',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_GIG,
-          gigId: 'gig-abc',
-          quoteId: 'quote-avatar-1',
+          presentation: _presentation(
+            messageKey: 'quote_received',
+            actorPreviews: [
+              _actor(
+                userId: 'worker-42',
+                username: 'riya.sharma',
+                displayName: 'Riya Sharma',
+              ),
+            ],
+            lastActivityAt: now - 60,
+          ),
+          badges: const [],
+          price: 800,
         ),
       ],
       quoteViews: {
-        'quote-avatar-1': _quoteView(
-          quoteId: 'quote-avatar-1',
-          gigId: 'gig-abc',
+        'quote-profile-1': _quoteView(
+          quoteId: 'quote-profile-1',
+          gigId: 'gig-9',
           state: gigv1
               .QuoteNotificationViewState
               .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
-          title: 'Quote alert',
-          body: 'A quote was placed on your gig',
+          quoterId: 'worker-42',
+          quoterName: 'Riya Sharma',
+          price: 800,
         ),
       },
-      unreadCount: 0,
       isLoading: false,
       hasMore: false,
     );
 
-    await tester.pumpWidget(_alertsRouterHarness(state));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(CircleAvatar).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('profile:worker-42'), findsOneWidget);
-  });
-
-  testWidgets('social video notification hides actions and opens video', (
-    tester,
-  ) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'social-video-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_COMMENT,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'commenter-1',
-          actorName: 'Aarav Singh',
-          targetId: 'commenter-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          title: 'New comment',
-          body: 'Great work on this video',
-          videoId: 'video-123',
-          metadata: const {
-            'thumbnail_url':
-                'https://media.dev.vihi.neosenth.com/videos/test/thumb.jpg',
-          },
-          primaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_OPEN_PROFILE,
-            'View profile',
-          ),
-          secondaryAction: _action(
-            notification
-                .NotificationActionType
-                .NOTIFICATION_ACTION_TYPE_DISMISS,
-            'Dismiss',
-          ),
-        ),
-      ],
-      actorViews: {
-        'commenter-1': _actorView(
-          userId: 'commenter-1',
-          displayName: 'Aarav Singh',
-          isFollowing: false,
-        ),
-      },
-      contentViews: {
-        'video-123': _contentView(
-          contentId: 'video-123',
-          thumbnailUrl:
-              'https://media.dev.vihi.neosenth.com/videos/test/hydrated-thumb.jpg',
-        ),
-      },
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
+    await tester.pumpWidget(
+      _notificationsHarness(state, router: _routerHarness()),
     );
-
-    await tester.pumpWidget(_alertsRouterHarness(state));
     await tester.pumpAndSettle();
 
-    expect(find.text('View profile'), findsNothing);
-    expect(find.text('Dismiss'), findsNothing);
-
-    await tester.tap(find.textContaining('Great work on this video'));
+    await tester.tap(find.textContaining('Looks good'));
     await tester.pumpAndSettle();
-
     expect(find.text('video:video-123'), findsOneWidget);
-  });
 
-  testWidgets('social video notification avatar routes to actor profile', (
-    tester,
-  ) async {
-    final state = NotificationsState(
-      alerts: [
-        _thread(
-          id: 'social-avatar-1',
-          kind: notification.NotificationKind.NOTIFICATION_KIND_SOCIAL_REPLY,
-          state: notification.NotificationState.NOTIFICATION_STATE_INFO,
-          actorId: 'actor-77',
-          actorName: 'Neha Kapoor',
-          targetId: 'content-owner-1',
-          targetType:
-              notification.NotificationTargetType.NOTIFICATION_TARGET_TYPE_USER,
-          title: 'New reply',
-          body: 'Thanks for sharing',
-          videoId: 'video-777',
-        ),
-      ],
-      actorViews: {
-        'actor-77': _actorView(
-          userId: 'actor-77',
-          displayName: 'Neha Kapoor',
-          isFollowing: false,
-        ),
-      },
-      contentViews: {
-        'video-777': _contentView(
-          contentId: 'video-777',
-          thumbnailUrl:
-              'https://media.dev.vihi.neosenth.com/videos/test/reply-thumb.jpg',
-        ),
-      },
-      unreadCount: 0,
-      isLoading: false,
-      hasMore: false,
-    );
-
-    await tester.pumpWidget(_alertsRouterHarness(state));
+    final router = _routerHarness();
+    await tester.pumpWidget(_notificationsHarness(state, router: router));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(CircleAvatar).first);
     await tester.pumpAndSettle();
-
-    expect(find.text('profile:actor-77'), findsOneWidget);
+    expect(find.text('profile:actor-1'), findsOneWidget);
   });
 }

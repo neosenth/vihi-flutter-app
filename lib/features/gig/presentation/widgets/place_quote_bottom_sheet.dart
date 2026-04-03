@@ -391,31 +391,36 @@ class _ConfirmQuoteDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxDialogHeight = MediaQuery.sizeOf(context).height * 0.85;
+
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 40),
-      child: Container(
-        width: 340,
-        height: 330,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: 0,
-              top: 0,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(false),
-                child: const Icon(Icons.close, color: Colors.grey, size: 24),
-              ),
-            ),
-            Column(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 340, maxHeight: maxDialogHeight),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(false),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.grey,
+                      size: 24,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
                 Container(
                   width: 48,
                   height: 48,
@@ -435,15 +440,15 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  width: 296,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     'Confirm Your Quote',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF212529),
+                      color: const Color(0xFF212529),
                       height: 1.4,
                       fontFamily: Theme.of(
                         context,
@@ -452,14 +457,13 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  width: 295,
-                  child: RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text.rich(
+                    TextSpan(
                       style: TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF6C757D),
+                        color: const Color(0xFF6C757D),
                         height: 1.6,
                         letterSpacing: 16 * 0.02,
                         fontFamily: Theme.of(
@@ -472,7 +476,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         ),
                         TextSpan(
                           text: ' ₹$amount ',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF212529),
                           ),
@@ -480,11 +484,12 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         const TextSpan(text: 'for this job?'),
                       ],
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
-                  width: 295,
+                  width: double.infinity,
                   height: 42,
                   child: FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
@@ -494,7 +499,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                         borderRadius: BorderRadius.circular(28),
                       ),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Submit Quote',
                       style: TextStyle(
                         fontSize: 16,
@@ -510,7 +515,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                   child: Text(
                     'Cancel',
                     style: TextStyle(
-                      color: Color(0xFFF16D34),
+                      color: const Color(0xFFF16D34),
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       height: 1.4,
@@ -523,7 +528,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

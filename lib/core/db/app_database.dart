@@ -7,9 +7,11 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'daos/api_cache_dao.dart';
+import 'daos/chat_outbox_dao.dart';
 import 'daos/feature_cache_dao.dart';
 import 'daos/preferences_dao.dart';
 import 'tables/api_cache_entries.dart';
+import 'tables/chat_outbox_entries.dart';
 import 'tables/feature_cache_entries.dart';
 import 'tables/preference_entries.dart';
 import 'tables/offline_actions.dart';
@@ -28,18 +30,25 @@ LazyDatabase _openConnection() {
 @DriftDatabase(
   tables: [
     ApiCacheEntries,
+    ChatOutboxEntries,
     FeatureCacheEntries,
     PreferenceEntries,
     OfflineActions,
   ],
-  daos: [ApiCacheDao, FeatureCacheDao, PreferencesDao, OfflineActionsDao],
+  daos: [
+    ApiCacheDao,
+    ChatOutboxDao,
+    FeatureCacheDao,
+    PreferencesDao,
+    OfflineActionsDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +62,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.deleteTable('offline_actions');
         await m.createTable(offlineActions);
+      }
+      if (from < 4) {
+        await m.createTable(chatOutboxEntries);
       }
     },
   );

@@ -422,6 +422,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accept => 'Accept';
 
   @override
+  String get reject => 'Reject';
+
+  @override
   String get decline => 'Decline';
 
   @override
@@ -1614,6 +1617,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertQuoteBestMatch => 'Best match';
 
   @override
+  String get alertQuoteHighlyRated => 'Highly Rated';
+
+  @override
   String alertQuoteSubtitle(String actor) {
     return '$actor sent a quote.';
   }
@@ -1715,6 +1721,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertActionFollowBack => 'Follow back';
+
+  @override
+  String get viewQuoteTitle => 'View Quote';
+
+  @override
+  String get viewQuoteSeeOriginal => 'See Original';
+
+  @override
+  String get viewQuoteQuotedPrice => 'Quoted Price';
+
+  @override
+  String get viewQuoteWithdrawn => 'Withdrawn';
 
   @override
   String get chatUnknownUser => 'Unknown';
