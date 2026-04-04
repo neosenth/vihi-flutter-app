@@ -136,7 +136,7 @@ gigv1.QuoteDetailView _view(gigv1.QuoteDetailActionState actionState) {
       userId: 'worker-1',
       avgRating: 4.8,
       totalRatings: 12,
-      completedGigsAsWorker: 12,
+      completedGigsAsPro: 12,
     ),
     badges: const [gigv1.QuoteBadge.QUOTE_BADGE_BEST_MATCH],
     conversationId: 'conversation-1',

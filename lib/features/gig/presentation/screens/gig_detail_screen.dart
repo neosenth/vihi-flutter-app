@@ -78,7 +78,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
-          final isPoster = auth?.user?.id == gig.posterId;
+          final isClient = auth?.user?.id == gig.clientId;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -197,7 +197,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                 const SizedBox(height: 40),
 
                 // Quotes Summary Box (for professionals) or Quotes List (for posters)
-                if (!isPoster) ...[
+                if (!isClient) ...[
                   _QuotesSummaryBox(
                     quoteCount: gig.totalQuoteCount,
                     quoters: quotesAsync.maybeWhen(

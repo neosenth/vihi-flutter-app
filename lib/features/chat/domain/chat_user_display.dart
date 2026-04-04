@@ -3,8 +3,7 @@ import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 /// Returns the display name for a chat participant using the priority pipeline:
 /// 1. Full name (firstName + lastName, trimmed)
 /// 2. Username
-/// 3. Truncated userId (first 8 chars + '…')
-/// 4. [l10nFallback] string (e.g. AppLocalizations.of(context).chatUnknownUser)
+/// 3. [l10nFallback] string (e.g. AppLocalizations.of(context).chatUnknownUser)
 ///
 /// This is the **single place** in the app where participant display names are built.
 /// Never return an empty string — always produces at least the l10n fallback.
@@ -26,23 +25,14 @@ String chatUserDisplayName({
   String username = '',
   String Function()? l10nFallback,
 }) {
-  // 1. Full name
   final first = firstName.trim();
   final last = lastName.trim();
   final full = [first, last].where((s) => s.isNotEmpty).join(' ').trim();
   if (full.isNotEmpty) return full;
 
-  // 2. Username
   final uname = username.trim();
   if (uname.isNotEmpty) return uname;
 
-  // 3. Truncated userId
-  final uid = userId.trim();
-  if (uid.isNotEmpty) {
-    return uid.length > 12 ? '${uid.substring(0, 8)}…' : uid;
-  }
-
-  // 4. l10n fallback
   return l10nFallback?.call() ?? 'Unknown';
 }
 

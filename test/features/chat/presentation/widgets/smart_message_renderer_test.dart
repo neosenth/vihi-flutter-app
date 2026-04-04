@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/chat/domain/entities/chat_message.dart';
 import 'package:vihi/features/chat/presentation/widgets/smart_message_renderer.dart';
+import 'package:vihi/shared/widgets/vihi_pressable.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
@@ -11,6 +12,7 @@ Widget _harness(
   chatv1.ConversationWorkflowView? activeView,
   bool isLatestWorkflowCard = false,
   bool actionsLocked = false,
+  String peerFirstName = 'Aman',
   void Function(gigv1.WorkflowCard, gigv1.WorkflowAction)?
   onWorkflowActionPressed,
   void Function(gigv1.WorkflowCard)? onGigTitlePressed,
@@ -23,6 +25,7 @@ Widget _harness(
           activeView: activeView,
           isLatestWorkflowCard: isLatestWorkflowCard,
           actionsLocked: actionsLocked,
+          peerFirstName: peerFirstName,
           onWorkflowActionPressed: onWorkflowActionPressed,
           onGigTitlePressed: onGigTitlePressed,
         ),
@@ -33,8 +36,8 @@ Widget _harness(
 
 ChatMessage _workflowEventMessage({
   required int version,
-  String title = 'Quote accepted',
-  String body = 'This quote was accepted.',
+  required gigv1.GigWorkflowState state,
+  required gigv1.GigWorkflowViewerRole viewerRole,
 }) {
   return ChatMessage(
     id: 'workflow-$version',
@@ -47,11 +50,15 @@ ChatMessage _workflowEventMessage({
       gigId: 'gig-1',
       quoteId: 'quote-1',
       conversationId: 'conv-1',
+      viewerRole: viewerRole,
+      workflowState: state,
       version: Int64(version),
       gigTitle: 'MacBook repair and diagnostics',
-      title: title,
-      body: body,
-      stateLabel: 'Awaiting hire',
+      title: 'Backend title',
+      body: 'Backend body',
+      stateLabel: 'Backend state',
+      price: Int64(1000),
+      currency: 'INR',
     ),
     workflowInstanceId: 'wf-1',
     workflowEventId: 'evt-$version',
@@ -62,6 +69,8 @@ ChatMessage _workflowEventMessage({
 
 chatv1.ConversationWorkflowView _workflowView({
   required int version,
+  required gigv1.GigWorkflowState state,
+  required gigv1.GigWorkflowViewerRole viewerRole,
   required List<gigv1.WorkflowAction> actions,
 }) {
   return chatv1.ConversationWorkflowView(
@@ -73,8 +82,10 @@ chatv1.ConversationWorkflowView _workflowView({
       workflowInstanceId: 'wf-1',
       gigId: 'gig-1',
       quoteId: 'quote-1',
+      viewerRole: viewerRole,
+      workflowState: state,
       title: 'MacBook repair and diagnostics',
-      stateLabel: 'Awaiting hire',
+      stateLabel: 'Backend state',
       requiresAttention: true,
     ),
     detailCard: gigv1.WorkflowCard(
@@ -82,12 +93,16 @@ chatv1.ConversationWorkflowView _workflowView({
       gigId: 'gig-1',
       quoteId: 'quote-1',
       conversationId: 'conv-1',
+      viewerRole: viewerRole,
+      workflowState: state,
       version: Int64(version),
       gigTitle: 'MacBook repair and diagnostics',
-      title: 'MacBook repair and diagnostics',
-      body: 'Choose whether to hire or reject this path.',
-      stateLabel: 'Awaiting hire',
+      title: 'Backend title',
+      body: 'Backend body',
+      stateLabel: 'Backend state',
       requiresAttention: true,
+      price: Int64(1000),
+      currency: 'INR',
       actions: actions,
     ),
   );
@@ -95,19 +110,31 @@ chatv1.ConversationWorkflowView _workflowView({
 
 void main() {
   testWidgets(
-    'latest workflow card merges current view actions and keeps milestone headline',
+    'latest workflow card renders mapped copy and equal action widths',
     (tester) async {
       gigv1.WorkflowAction? tappedAction;
       gigv1.WorkflowCard? tappedTitleCard;
-      final message = _workflowEventMessage(version: 2);
+      final message = _workflowEventMessage(
+        version: 2,
+        state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE,
+        viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
+      );
       final activeView = _workflowView(
         version: 2,
+        state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_HIRE,
+        viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
         actions: [
           gigv1.WorkflowAction(
             actionType:
                 gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE,
             label: 'Hire',
             style: gigv1.WorkflowActionStyle.WORKFLOW_ACTION_STYLE_PRIMARY,
+          ),
+          gigv1.WorkflowAction(
+            actionType:
+                gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REJECT,
+            label: 'Reject',
+            style: gigv1.WorkflowActionStyle.WORKFLOW_ACTION_STYLE_DESTRUCTIVE,
           ),
         ],
       );
@@ -123,12 +150,31 @@ void main() {
       );
 
       expect(find.text('MacBook repair and diagnostics'), findsOneWidget);
-      expect(find.text('Quote accepted'), findsOneWidget);
+      expect(find.text('Quote Accepted'), findsOneWidget);
       expect(
-        find.text('Choose whether to hire or reject this path.'),
+        find.text(
+          "You accepted Aman's quote. Choose what you'd like to do next.",
+        ),
         findsOneWidget,
       );
+      expect(find.text('₹1000'), findsOneWidget);
       expect(find.text('Hire'), findsOneWidget);
+      expect(find.text('Reject'), findsOneWidget);
+
+      final hireButton = find.ancestor(
+        of: find.text('Hire'),
+        matching: find.byType(VihiPressable),
+      );
+      final rejectButton = find.ancestor(
+        of: find.text('Reject'),
+        matching: find.byType(VihiPressable),
+      );
+      expect(
+        (tester.getSize(hireButton).width - tester.getSize(rejectButton).width)
+                .abs() <
+            1,
+        isTrue,
+      );
 
       await tester.tap(find.text('MacBook repair and diagnostics'));
       await tester.pump();
@@ -144,21 +190,23 @@ void main() {
   );
 
   testWidgets(
-    'stale workflow history card stays informational when active view is newer',
+    'stale workflow history card stays informational when view is newer',
     (tester) async {
       final message = _workflowEventMessage(
         version: 1,
-        title: 'Quote accepted',
-        body: 'This quote was accepted.',
+        state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED,
+        viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
       );
       final activeView = _workflowView(
         version: 3,
+        state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED,
+        viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
         actions: [
           gigv1.WorkflowAction(
             actionType: gigv1
                 .GigWorkflowActionType
-                .GIG_WORKFLOW_ACTION_TYPE_REQUEST_START,
-            label: 'Request Start',
+                .GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION,
+            label: 'Accept Completion',
           ),
         ],
       );
@@ -167,18 +215,29 @@ void main() {
         _harness(message, activeView: activeView, isLatestWorkflowCard: false),
       );
 
-      expect(find.text('Quote accepted'), findsOneWidget);
-      expect(find.text('This quote was accepted.'), findsOneWidget);
-      expect(find.text('Request Start'), findsNothing);
+      expect(find.text('Completion Requested'), findsOneWidget);
+      expect(
+        find.text(
+          'Aman requested completion and is waiting for you to approve.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Approve Completion'), findsNothing);
     },
   );
 
   testWidgets('locked latest workflow card hides inline actions', (
     tester,
   ) async {
-    final message = _workflowEventMessage(version: 5, title: 'Gig completed');
+    final message = _workflowEventMessage(
+      version: 5,
+      state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED,
+      viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
+    );
     final activeView = _workflowView(
       version: 5,
+      state: gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED,
+      viewerRole: gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
       actions: [
         gigv1.WorkflowAction(
           actionType: gigv1
@@ -198,6 +257,6 @@ void main() {
       ),
     );
 
-    expect(find.text('Rate and Review'), findsNothing);
+    expect(find.text('Leave a Review'), findsNothing);
   });
 }

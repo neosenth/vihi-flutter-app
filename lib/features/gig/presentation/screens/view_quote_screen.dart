@@ -233,7 +233,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
   Widget _quoteCard(BuildContext context, gigv1.QuoteDetailView view) {
     final quoter = view.quoter;
     final rating = view.quoterRatingSummary;
-    final completedGigs = rating.completedGigsAsWorker.toInt();
+    final completedGigs = rating.completedGigsAsPro.toInt();
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),

@@ -6,6 +6,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_message.dart';
+import 'workflow_surface_presentation.dart';
 
 class SmartMessageRenderer extends StatelessWidget {
   const SmartMessageRenderer({
@@ -14,6 +15,7 @@ class SmartMessageRenderer extends StatelessWidget {
     this.activeView,
     this.isLatestWorkflowCard = false,
     this.actionsLocked = false,
+    this.peerFirstName = 'They',
     this.onWorkflowActionPressed,
     this.onGigTitlePressed,
   });
@@ -22,6 +24,7 @@ class SmartMessageRenderer extends StatelessWidget {
   final chatv1.ConversationWorkflowView? activeView;
   final bool isLatestWorkflowCard;
   final bool actionsLocked;
+  final String peerFirstName;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onWorkflowActionPressed;
   final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
@@ -45,6 +48,7 @@ class SmartMessageRenderer extends StatelessWidget {
 
     return _WorkflowCardRenderer(
       card: renderedCard,
+      peerFirstName: peerFirstName,
       showInlineActions: canShowInlineActions,
       onActionPressed: onWorkflowActionPressed,
       onGigTitlePressed: onGigTitlePressed,
@@ -64,6 +68,7 @@ class SmartMessageRenderer extends StatelessWidget {
       return snapshot;
     }
     return (gigv1.WorkflowCard()..mergeFromMessage(snapshot))
+      ..viewerRole = detailCard.viewerRole
       ..workflowState = detailCard.workflowState
       ..version = detailCard.version
       ..cardKind = detailCard.cardKind
@@ -80,179 +85,322 @@ class SmartMessageRenderer extends StatelessWidget {
 class _WorkflowCardRenderer extends StatelessWidget {
   const _WorkflowCardRenderer({
     required this.card,
+    required this.peerFirstName,
     required this.showInlineActions,
     this.onActionPressed,
     this.onGigTitlePressed,
   });
 
   final gigv1.WorkflowCard card;
+  final String peerFirstName;
   final bool showInlineActions;
   final void Function(gigv1.WorkflowCard card, gigv1.WorkflowAction action)?
   onActionPressed;
   final void Function(gigv1.WorkflowCard card)? onGigTitlePressed;
 
-  Color _background() {
-    switch (card.workflowState) {
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED:
-        return AppColors.success.withValues(alpha: 0.10);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_SUPERSEDED:
-        return const Color(0xFFFFF1F2);
-      default:
-        return AppColors.primary.withValues(alpha: 0.08);
-    }
-  }
-
-  Color _border() {
-    switch (card.workflowState) {
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED:
-        return AppColors.success.withValues(alpha: 0.30);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_SUPERSEDED:
-        return const Color(0xFFFECACA);
-      default:
-        return AppColors.primary.withValues(alpha: 0.22);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final palette = workflowPalette(card.workflowState);
     final gigTitle = card.gigTitle.trim().isNotEmpty
         ? card.gigTitle.trim()
         : card.title.trim();
-    final primaryTitle = card.title.trim();
-    final shouldShowPrimaryTitle =
-        primaryTitle.isNotEmpty && primaryTitle != gigTitle;
+    final headline = workflowHeadline(card.workflowState);
+    final hasReviewAction = card.actions.any(
+      (action) =>
+          action.actionType ==
+          gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
+    );
+    final body = workflowBody(
+      state: card.workflowState,
+      viewerRole: card.viewerRole,
+      peerFirstName: peerFirstName,
+      hasReviewAction: hasReviewAction,
+      fallbackBody: card.body,
+    );
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: _background(),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        border: Border.all(color: _border()),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _GigTitle(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+            decoration: BoxDecoration(
+              color: palette.cardBackground,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: palette.cardBorder),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 22,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _CardTitleRow(
                   title: gigTitle,
+                  accent: palette.accent,
                   onTap: onGigTitlePressed == null
                       ? null
                       : () => onGigTitlePressed!(card),
                 ),
-              ),
-              if (card.price.toInt() > 0)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.sm),
-                  child: Text(
-                    '${card.currency.trim().toUpperCase() == 'INR' ? '₹' : '${card.currency} '}${card.price.toInt()}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                    ),
+                const SizedBox(height: 20),
+                _StageIllustration(
+                  icon: workflowIllustrationIcon(card.workflowState),
+                  tint: palette.iconTint,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  headline,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF152033),
+                    height: 1.15,
                   ),
                 ),
-            ],
-          ),
-          if (shouldShowPrimaryTitle) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              primaryTitle,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            card.stateLabel,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: card.requiresAttention
-                  ? AppColors.primary
-                  : AppColors.textSecondary,
-            ),
-          ),
-          if (card.body.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              card.body.trim(),
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.35,
-              ),
-            ),
-          ],
-          if (showInlineActions) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: card.actions
-                  .map(
-                    (action) => _WorkflowActionButton(
-                      action: action,
-                      onPressed: onActionPressed == null
-                          ? null
-                          : () => onActionPressed!(card, action),
+                if (card.price.toInt() > 0) ...[
+                  const SizedBox(height: 16),
+                  _PricePill(
+                    accent: palette.accent,
+                    label: workflowPriceLabel(
+                      card.price.toInt(),
+                      card.currency,
                     ),
-                  )
-                  .toList(growable: false),
+                  ),
+                ],
+                if (body.trim().isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    body.trim(),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF4B5563),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+                if (showInlineActions) ...[
+                  const SizedBox(height: 22),
+                  _WorkflowActionLayout(
+                    actions: card.actions,
+                    accent: palette.accent,
+                    onPressed: onActionPressed == null
+                        ? null
+                        : (action) => onActionPressed!(card, action),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CardTitleRow extends StatelessWidget {
+  const _CardTitleRow({required this.title, required this.accent, this.onTap});
+
+  final String title;
+  final Color accent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final titleText = Text(
+      title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w800,
+        color: const Color(0xFF1C2738),
+        decoration: onTap == null ? null : TextDecoration.underline,
+        decorationColor: const Color(0xFF1C2738),
+      ),
+    );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          child: const Icon(
+            Icons.work_outline_rounded,
+            color: Colors.white,
+            size: 17,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: onTap == null
+              ? titleText
+              : VihiPressable(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 2,
+                  ),
+                  child: titleText,
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StageIllustration extends StatelessWidget {
+  const _StageIllustration({required this.icon, required this.tint});
+
+  final IconData icon;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 104,
+      height: 104,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: 0.9),
+        boxShadow: [
+          BoxShadow(
+            color: tint.withValues(alpha: 0.12),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Icon(icon, size: 48, color: tint),
+    );
+  }
+}
+
+class _PricePill extends StatelessWidget {
+  const _PricePill({required this.accent, required this.label});
+
+  final Color accent;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            color: AppColors.success,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: accent == AppColors.success ? accent : AppColors.success,
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _GigTitle extends StatelessWidget {
-  const _GigTitle({required this.title, this.onTap});
+class _WorkflowActionLayout extends StatelessWidget {
+  const _WorkflowActionLayout({
+    required this.actions,
+    required this.accent,
+    this.onPressed,
+  });
 
-  final String title;
-  final VoidCallback? onTap;
+  final List<gigv1.WorkflowAction> actions;
+  final Color accent;
+  final void Function(gigv1.WorkflowAction action)? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(
-      title,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        color: onTap == null ? AppColors.textSecondary : AppColors.primary,
-        decoration: onTap == null ? null : TextDecoration.underline,
-        decorationColor: onTap == null ? null : AppColors.primary,
-      ),
-    );
-    if (onTap == null) return text;
-    return VihiPressable(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: text,
+    if (actions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (actions.length == 1) {
+      final action = actions.first;
+      return _WorkflowActionButton(
+        action: action,
+        accent: accent,
+        onPressed: onPressed == null ? null : () => onPressed!(action),
+      );
+    }
+
+    if (actions.length == 2) {
+      return Row(
+        children: [
+          for (var i = 0; i < actions.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: _WorkflowActionButton(
+                action: actions[i],
+                accent: accent,
+                onPressed: onPressed == null
+                    ? null
+                    : () => onPressed!(actions[i]),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _WorkflowActionButton(
+            action: actions[i],
+            accent: accent,
+            onPressed: onPressed == null ? null : () => onPressed!(actions[i]),
+          ),
+        ],
+      ],
     );
   }
 }
 
 class _WorkflowActionButton extends StatelessWidget {
-  const _WorkflowActionButton({required this.action, this.onPressed});
+  const _WorkflowActionButton({
+    required this.action,
+    required this.accent,
+    this.onPressed,
+  });
 
   final gigv1.WorkflowAction action;
+  final Color accent;
   final VoidCallback? onPressed;
 
   @override
@@ -262,33 +410,45 @@ class _WorkflowActionButton extends StatelessWidget {
     final isDestructive =
         action.style ==
         gigv1.WorkflowActionStyle.WORKFLOW_ACTION_STYLE_DESTRUCTIVE;
+
+    final background = isDestructive
+        ? const Color(0xFFFFE7E4)
+        : (isPrimary ? accent : Colors.white);
     final foreground = isDestructive
         ? const Color(0xFFB42318)
-        : (isPrimary ? Colors.white : AppColors.textPrimary);
-    final background = isDestructive
-        ? const Color(0xFFFEE4E2)
-        : (isPrimary ? AppColors.primary : Colors.white);
+        : (isPrimary ? Colors.white : const Color(0xFF1C2738));
     final border = isDestructive
-        ? const Color(0xFFFECACA)
-        : (isPrimary
-              ? AppColors.primary
-              : AppColors.primary.withValues(alpha: 0.2));
+        ? const Color(0xFFF5C5BF)
+        : (isPrimary ? accent : accent.withValues(alpha: 0.22));
 
-    return VihiPressable(
-      decoration: BoxDecoration(
-        color: background,
+    return SizedBox(
+      width: double.infinity,
+      child: VihiPressable(
+        decoration: BoxDecoration(
+          color: onPressed == null
+              ? background.withValues(alpha: 0.55)
+              : background,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: onPressed == null ? border.withValues(alpha: 0.55) : border,
+          ),
+        ),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: border),
-      ),
-      borderRadius: BorderRadius.circular(999),
-      onTap: onPressed,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Text(
-        action.label,
-        style: TextStyle(
-          color: foreground,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
+        onTap: onPressed,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: Center(
+          child: Text(
+            workflowActionLabel(action),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: onPressed == null
+                  ? foreground.withValues(alpha: 0.55)
+                  : foreground,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              height: 1.1,
+            ),
+          ),
         ),
       ),
     );

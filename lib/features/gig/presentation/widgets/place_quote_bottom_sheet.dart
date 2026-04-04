@@ -94,7 +94,7 @@ class _PlaceQuoteSheetContentState
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
-          final isPoster = auth?.user?.id == gig.posterId;
+          final isClient = auth?.user?.id == gig.clientId;
           final isOpen = gig.status == gigv1.GigStatus.GIG_STATUS_OPEN;
           final remaining =
               quotaAsync.hasValue &&
@@ -141,7 +141,7 @@ class _PlaceQuoteSheetContentState
                 ],
               ),
               const SizedBox(height: 20),
-              if (isPoster)
+              if (isClient)
                 Text(
                   context.l10n.gigPostedByYou,
                   style: Theme.of(context).textTheme.bodyMedium,

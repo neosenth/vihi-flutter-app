@@ -17,6 +17,31 @@ import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../providers/viewer_profile_provider.dart';
 
+String _firstNameOrUsername(String? displayName, {String? username}) {
+  final primary = (displayName ?? '').trim();
+  if (primary.isNotEmpty) {
+    final parts = primary.split(RegExp(r'\s+'));
+    if (parts.isNotEmpty && parts.first.trim().isNotEmpty) {
+      return parts.first.trim();
+    }
+  }
+
+  final handle = (username ?? '').trim();
+  if (handle.isNotEmpty) {
+    return handle;
+  }
+
+  return 'User';
+}
+
+String _profileUsernameLabel(String? username, {String? displayName}) {
+  final handle = (username ?? '').trim();
+  if (handle.isNotEmpty) {
+    return '@$handle';
+  }
+  return _firstNameOrUsername(displayName, username: username);
+}
+
 class QuoteHistoryScreen extends ConsumerStatefulWidget {
   const QuoteHistoryScreen({super.key});
 
@@ -244,17 +269,20 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
   }
 
   void _openChat(gigv1.Quote quote, gigv1.Gig? gig) {
-    final posterAsync = ref.read(viewerProfileProvider(gig?.posterId ?? ''));
-    final poster = posterAsync.maybeWhen(data: (p) => p, orElse: () => null);
+    final clientAsync = ref.read(viewerProfileProvider(gig?.clientId ?? ''));
+    final client = clientAsync.maybeWhen(data: (p) => p, orElse: () => null);
+    final clientName = _firstNameOrUsername(
+      client?.displayName ?? gig?.client.displayName,
+      username: client?.username ?? gig?.client.username,
+    );
 
     context.push(
       AppRoutes.chat,
       extra: {
         'conversationId': quote.conversationId,
-        'otherUserId': gig?.posterId,
-        'userName':
-            poster?.displayName ?? (gig?.poster.displayName ?? 'Employer'),
-        'userAvatar': poster?.avatarUrl ?? gig?.poster.avatarUrl,
+        'otherUserId': gig?.clientId,
+        'userName': clientName,
+        'userAvatar': client?.avatarUrl ?? gig?.client.avatarUrl,
         'gigId': quote.gigId,
       },
     );
@@ -952,10 +980,18 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
     final locale = Localizations.localeOf(context).toString();
     final dateStr = DateFormat.yMMMd(locale).format(createdAt);
 
-    final posterAsync = ref.watch(viewerProfileProvider(gig.posterId));
-    final poster = posterAsync.maybeWhen(data: (p) => p, orElse: () => null);
+    final clientAsync = ref.watch(viewerProfileProvider(gig.clientId));
+    final client = clientAsync.maybeWhen(data: (p) => p, orElse: () => null);
+    final clientName = _firstNameOrUsername(
+      client?.displayName ?? gig.client.displayName,
+      username: client?.username ?? gig.client.username,
+    );
+    final clientLabel = _profileUsernameLabel(
+      client?.username ?? gig.client.username,
+      displayName: client?.displayName ?? gig.client.displayName,
+    );
 
-    final ratingDouble = double.tryParse(poster?.rating ?? '0') ?? 0.0;
+    final ratingDouble = double.tryParse(client?.rating ?? '0') ?? 0.0;
 
     final contentId = (gig.contentId).trim();
     final thumbAsync = contentId.isEmpty
@@ -1036,17 +1072,17 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                 ),
                 const SizedBox(height: 20),
 
-                // Poster Profile
+                // Peer profile
                 GestureDetector(
                   onTap: () =>
-                      context.push(AppRoutes.viewProfileWithUser(gig.posterId)),
+                      context.push(AppRoutes.viewProfileWithUser(gig.clientId)),
                   behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(100),
                         child: VihiImage(
-                          url: poster?.avatarUrl ?? '',
+                          url: client?.avatarUrl ?? '',
                           height: 48,
                           width: 48,
                           fit: BoxFit.cover,
@@ -1065,7 +1101,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              poster?.displayName ?? 'Employer',
+                              clientName,
                               style: TextStyle(
                                 fontFamily:
                                     context.appFontScheme.bodyFontFamily,
@@ -1077,7 +1113,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                               ),
                             ),
                             Text(
-                              context.l10n.quoteDetailsEmployer,
+                              clientLabel,
                               style: TextStyle(
                                 fontFamily:
                                     context.appFontScheme.bodyFontFamily,
@@ -1091,7 +1127,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                           ],
                         ),
                       ),
-                      if (poster != null && ratingDouble > 0)
+                      if (client != null && ratingDouble > 0)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -1389,7 +1425,7 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       ),
                       icon: const Icon(Iconsax.message, size: 22),
                       label: Text(
-                        context.l10n.quoteDetailsChatWithClient,
+                        'Chat with $clientName',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,

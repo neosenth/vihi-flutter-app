@@ -72,6 +72,7 @@ import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
 import '../widgets/message_bubbles/profile_share_message_bubble.dart';
 import '../widgets/smart_message_renderer.dart';
+import '../widgets/workflow_surface_presentation.dart';
 import '../widgets/message_bubbles/schedule_message_bubble.dart';
 import '../widgets/message_bubbles/video_message_bubble.dart';
 import '../widgets/message_bubbles/video_share_message_bubble.dart';
@@ -246,6 +247,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   String _peerDisplayName = '';
   String _peerUserId = '';
   String? _peerAvatarUrl;
+
+  String get _peerTitleName {
+    final trimmed = _peerDisplayName.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed;
+    }
+    return 'User';
+  }
+
+  String get _peerFirstName => workflowPeerFirstName(_peerDisplayName);
 
   bool _showAttributes = false;
   bool _isTyping = false;
@@ -610,7 +621,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final decision = await ChatBlockBottomSheet.show(
       context,
-      username: _peerDisplayName,
+      username: _peerTitleName,
     );
     if (!mounted || decision == null) return;
 
@@ -627,7 +638,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (!mounted) return;
       AppSnackbar.show(
         context,
-        message: context.l10n.chatBlockSuccess(_peerDisplayName),
+        message: context.l10n.chatBlockSuccess(_peerFirstName),
       );
       return;
     }
@@ -645,7 +656,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final rootNavigator = Navigator.of(context, rootNavigator: true);
     return ChatReportBottomSheet.show(
       context,
-      username: _peerDisplayName,
+      username: _peerFirstName,
       initialAlsoBlock: initialAlsoBlock,
       onSubmit: (reason, details, alsoBlock) async {
         final repo = ref.read(profileRepositoryProvider);
@@ -754,7 +765,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final confirmed = await ChatConfirmationBottomSheet.show(
       context,
-      title: context.l10n.chatUnblockTitle(_peerDisplayName),
+      title: context.l10n.chatUnblockTitle(_peerTitleName),
       message: context.l10n.chatUnblockMessage,
       confirmLabel: context.l10n.unblock,
       confirmColor: AppColors.success,
@@ -771,7 +782,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (!mounted) return;
       AppSnackbar.show(
         context,
-        message: context.l10n.chatUnblockSuccess(_peerDisplayName),
+        message: context.l10n.chatUnblockSuccess(_peerFirstName),
       );
       return;
     }
@@ -2234,6 +2245,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       gigId: card.gigId,
       quoteId: card.quoteId,
       conversationId: card.conversationId,
+      viewerRole: card.viewerRole,
       workflowState: card.workflowState,
       version: card.version,
       title: card.gigTitle.isNotEmpty ? card.gigTitle : card.title,
@@ -2269,6 +2281,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         sessionKey: _sessionKey,
         workflowInstanceId: workflowId,
         fallbackItem: item,
+        peerFirstName: _peerFirstName,
         onActionPressed: (currentItem, action) {
           _handleWorkflowRibbonAction(currentItem, action);
         },
@@ -2329,7 +2342,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }) async {
     if (workflowInstanceId.trim().isEmpty || gigId.trim().isEmpty) {
       if (mounted) {
-        AppSnackbar.show(context, message: 'Workflow context is unavailable');
+        AppSnackbar.show(context, message: 'Gig context is unavailable');
       }
       return;
     }
@@ -2366,7 +2379,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final successMessage = switch (action.actionType) {
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_HIRE =>
-        'Worker hired',
+        '$_peerFirstName hired',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REJECT =>
         'Quote rejected',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_REQUEST_START =>
@@ -2377,7 +2390,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         'Completion requested',
       gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_ACCEPT_COMPLETION =>
         'Gig completed',
-      _ => action.label.trim().isEmpty ? 'Workflow updated' : action.label,
+      _ => action.label.trim().isEmpty ? 'Gig updated' : action.label,
     };
     AppSnackbar.show(context, message: successMessage);
   }
@@ -2513,7 +2526,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (!mounted) return null;
 
       if (!result.isSuccess || result.data == null) {
-        final errorMessage = result.error ?? 'Failed to update workflow';
+        final errorMessage = result.error ?? 'Failed to update gig';
         if (_shouldRefreshWorkflowContext(errorMessage)) {
           await _refreshWorkflowViewFromSnapshot(
             workflowId,
@@ -2559,8 +2572,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final updatedGig = gig;
     if (updatedGig != null) {
-      if (updatedGig.posterId.isNotEmpty) {
-        ref.invalidate(userGigPostedVideosListProvider(updatedGig.posterId));
+      if (updatedGig.clientId.isNotEmpty) {
+        ref.invalidate(userGigPostedVideosListProvider(updatedGig.clientId));
       }
       if (updatedGig.hiredUserId.isNotEmpty) {
         ref.invalidate(userGigDoneVideosListProvider(updatedGig.hiredUserId));
@@ -2579,7 +2592,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     await showDialog(
       context: context,
       builder: (context) => RatingDialog(
-        engineerName: _peerDisplayName,
+        engineerName: _peerTitleName,
         onSubmit: (rating, review, attachments) async {
           await _submitGigRating(
             gigId: gigId ?? widget.args.gigId,
@@ -2695,7 +2708,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           final confirmed = await context.push<bool>(
             AppRoutes.confirmHiring,
-            extra: {'engineerName': _peerDisplayName, 'isGigSeeker': true},
+            extra: {'engineerName': _peerFirstName, 'isGigSeeker': true},
           );
 
           if (confirmed == true && mounted) {
@@ -2936,8 +2949,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         backgroundColor: AppColors.divider,
                         radius: 24,
                         child: Text(
-                          _peerDisplayName.isNotEmpty
-                              ? _peerDisplayName[0].toUpperCase()
+                          _peerTitleName.isNotEmpty
+                              ? _peerTitleName[0].toUpperCase()
                               : '?',
                           style: TextStyle(
                             fontSize: 16,
@@ -2952,7 +2965,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      _peerDisplayName,
+                      _peerTitleName,
                       style: TextStyle(
                         fontFamily: context.appFontScheme.headingFontFamily,
                         color: AppColors.textPrimary,
@@ -3031,6 +3044,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   return GigRibbon(
                     items: items,
                     currentIndex: ribbonIndex,
+                    peerFirstName: _peerFirstName,
                     onIndexChanged: (i) => setState(() => _ribbonIndex = i),
                     onViewDetails: (item) => _showGigDetailsDialog(item),
                   );
@@ -3224,9 +3238,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                                                     .divider,
                                                             radius: 16,
                                                             child: Text(
-                                                              _peerDisplayName
+                                                              _peerFirstName
                                                                       .isNotEmpty
-                                                                  ? _peerDisplayName[0]
+                                                                  ? _peerFirstName[0]
                                                                         .toUpperCase()
                                                                   : '?',
                                                               style: TextStyle(
@@ -3724,6 +3738,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           actionsLocked:
               msg.workflowInstanceId != null &&
               _isWorkflowActionLocked(msg.workflowInstanceId!),
+          peerFirstName: _peerFirstName,
           onWorkflowActionPressed: (card, action) {
             _handleWorkflowCardAction(card, action);
           },

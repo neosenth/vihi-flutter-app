@@ -1,22 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import 'workflow_surface_presentation.dart';
 
 class GigRibbon extends StatefulWidget {
   const GigRibbon({
     super.key,
     required this.items,
     this.currentIndex = 0,
+    this.peerFirstName = 'They',
     this.onIndexChanged,
     required this.onViewDetails,
   });
 
   final List<gigv1.WorkflowRibbonItem> items;
   final int currentIndex;
+  final String peerFirstName;
   final ValueChanged<int>? onIndexChanged;
   final ValueChanged<gigv1.WorkflowRibbonItem> onViewDetails;
 
@@ -59,43 +61,27 @@ class _GigRibbonState extends State<GigRibbon> {
     super.dispose();
   }
 
-  Color _backgroundFor(gigv1.WorkflowRibbonItem item) {
-    switch (item.workflowState) {
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS:
-        return const Color(0xFF0B8F55);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETION_REQUESTED:
-        return const Color(0xFFE65100);
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_COMPLETED:
-        return AppColors.success;
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_POSTER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_CANCELLED_BY_WORKER:
-      case gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_SUPERSEDED:
-        return const Color(0xFF6B7280);
-      default:
-        return item.requiresAttention
-            ? AppColors.primary
-            : const Color(0xFF1F6FEB);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
 
     final activeItem = widget.items[_effectiveIndex];
-    final background = _backgroundFor(activeItem);
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final pageHeight = textScale > 1.15 ? 78.0 : 66.0;
+    final palette = workflowPalette(activeItem.workflowState);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      color: background,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, 0),
+      color: palette.ribbonBackground,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: pageHeight,
+            height: 62,
             child: PageView.builder(
               controller: _pageController,
               itemCount: widget.items.length,
@@ -104,13 +90,14 @@ class _GigRibbonState extends State<GigRibbon> {
                 final ribbonItem = widget.items[index];
                 return _RibbonPage(
                   item: ribbonItem,
+                  peerFirstName: widget.peerFirstName,
                   onTap: () => widget.onViewDetails(ribbonItem),
                 );
               },
             ),
           ),
           if (widget.items.length > 1) ...[
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(widget.items.length, (index) {
@@ -122,7 +109,7 @@ class _GigRibbonState extends State<GigRibbon> {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(
-                      alpha: isActive ? 0.95 : 0.4,
+                      alpha: isActive ? 0.95 : 0.38,
                     ),
                     borderRadius: BorderRadius.circular(999),
                   ),
@@ -137,145 +124,150 @@ class _GigRibbonState extends State<GigRibbon> {
 }
 
 class _RibbonPage extends StatelessWidget {
-  const _RibbonPage({required this.item, required this.onTap});
+  const _RibbonPage({
+    required this.item,
+    required this.peerFirstName,
+    required this.onTap,
+  });
 
   final gigv1.WorkflowRibbonItem item;
+  final String peerFirstName;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final palette = workflowPalette(item.workflowState);
+    final hasReviewAction =
+        (item.hasPrimaryAction() &&
+            item.primaryAction.actionType ==
+                gigv1
+                    .GigWorkflowActionType
+                    .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW) ||
+        item.secondaryActions.any(
+          (action) =>
+              action.actionType ==
+              gigv1
+                  .GigWorkflowActionType
+                  .GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
+        );
+    final headline = workflowHeadline(item.workflowState);
+    final subtitle = workflowRibbonSubtitle(
+      state: item.workflowState,
+      viewerRole: item.viewerRole,
+      peerFirstName: peerFirstName,
+      hasReviewAction: hasReviewAction,
+      fallbackBody: item.description.isNotEmpty
+          ? item.description
+          : item.truncatedDescription,
+    );
+
     return VihiPressable(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final thumbnailWidth = constraints.maxHeight * 0.68;
-          return Padding(
-            padding: EdgeInsets.zero,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+      child: Row(
+        children: [
+          _RibbonThumb(item: item, accent: palette.accent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      width: thumbnailWidth,
-                      height: constraints.maxHeight - 8,
-                      child: item.mediaUrl.isNotEmpty
-                          ? VihiImage(
-                              url: item.mediaUrl,
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) =>
-                                  _RibbonThumbnailShell(
-                                    child: _buildFallbackIcon(),
-                                  ),
-                              errorWidget: (context, url, error) =>
-                                  _RibbonThumbnailShell(
-                                    child: _buildFallbackIcon(),
-                                  ),
-                            )
-                          : _RibbonThumbnailShell(child: _buildFallbackIcon()),
-                    ),
+                Text(
+                  headline,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    height: 1.05,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item.stateLabel.isNotEmpty
-                            ? item.stateLabel
-                            : item.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          height: 1.05,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.title.isNotEmpty
-                            ? item.title
-                            : (item.truncatedDescription.isNotEmpty
-                                  ? item.truncatedDescription
-                                  : item.description),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          height: 1.08,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    height: 1.15,
                   ),
                 ),
-                if (item.price.toInt() > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpacing.sm),
-                    child: Text(
-                      _formatPrice(item.price.toInt(), item.currency),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        height: 1,
-                      ),
-                    ),
-                  ),
               ],
             ),
-          );
-        },
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              'View',
+              style: TextStyle(
+                color: palette.accent,
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _RibbonThumbnailShell extends StatelessWidget {
-  const _RibbonThumbnailShell({required this.child});
+class _RibbonThumb extends StatelessWidget {
+  const _RibbonThumb({required this.item, required this.accent});
 
-  final Widget child;
+  final gigv1.WorkflowRibbonItem item;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = item.mediaUrl.isNotEmpty
+        ? VihiImage(
+            url: item.mediaUrl,
+            fit: BoxFit.cover,
+            placeholder: (context, url) =>
+                _RibbonThumbFallback(accent: accent, state: item.workflowState),
+            errorWidget: (context, url, error) =>
+                _RibbonThumbFallback(accent: accent, state: item.workflowState),
+          )
+        : _RibbonThumbFallback(accent: accent, state: item.workflowState);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(width: 44, height: 44, child: child),
+    );
+  }
+}
+
+class _RibbonThumbFallback extends StatelessWidget {
+  const _RibbonThumbFallback({required this.accent, required this.state});
+
+  final Color accent;
+  final gigv1.GigWorkflowState state;
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.34),
-            Colors.white.withValues(alpha: 0.14),
-          ],
-        ),
+        color: Colors.white.withValues(alpha: 0.18),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.26)),
       ),
-      child: ColoredBox(
-        color: Colors.white.withValues(alpha: 0.08),
-        child: Center(child: child),
+      child: Center(
+        child: Icon(
+          workflowIllustrationIcon(state),
+          color: Colors.white,
+          size: 22,
+        ),
       ),
     );
   }
-}
-
-Widget _buildFallbackIcon() {
-  return const Icon(Icons.work_outline, color: Colors.white, size: 24);
-}
-
-String _formatPrice(int amount, String currency) {
-  final normalized = currency.trim().toUpperCase();
-  final prefix = switch (normalized) {
-    'USD' => '\$',
-    'EUR' => 'EUR ',
-    _ => '₹',
-  };
-  return '$prefix$amount';
 }

@@ -16,6 +16,7 @@ import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/router/shell_branch_index_scope.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
@@ -629,7 +630,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ? null
             : sanitizedConversationId,
         otherUserId: sanitizedOtherUserId.isEmpty ? null : sanitizedOtherUserId,
-        hintDisplayName: actor?.name,
+        hintDisplayName: actor?.titleName,
         hintAvatarUrl: actor?.avatarUrl.isNotEmpty == true
             ? actor!.avatarUrl
             : null,
@@ -1157,7 +1158,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return [
       _ResolvedActor(
         userId: fallbackUserId,
-        name: _firstName(actorView.displayName),
+        name: userFirstNameOrUsername(
+          displayName: actorView.displayName,
+          fallback: 'User',
+        ),
+        titleName: userFullNameOrUsername(
+          displayName: actorView.displayName,
+          fallback: 'User',
+        ),
         avatarUrl: actorView.avatarUrl.trim(),
       ),
     ];
@@ -1184,17 +1192,32 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         : ref
               .read(notificationsNotifierProvider.notifier)
               .getActorView(actorId);
-    final name = _firstName(
-      actorView?.displayName ?? actor.displayName,
-      fallback: actor.username,
+    final displayName = actorView?.displayName ?? actor.displayName;
+    final name = userFirstNameOrUsername(
+      displayName: displayName,
+      username: actor.username,
+      fallback: 'User',
+    );
+    final titleName = userFullNameOrUsername(
+      displayName: displayName,
+      username: actor.username,
+      fallback: 'User',
     );
     final avatarUrl = (actorView?.avatarUrl.trim().isNotEmpty == true)
         ? actorView!.avatarUrl.trim()
         : actor.avatarUrl.trim();
-    if (actorId.isEmpty && name.isEmpty && avatarUrl.isEmpty) {
+    if (actorId.isEmpty &&
+        name.isEmpty &&
+        titleName.isEmpty &&
+        avatarUrl.isEmpty) {
       return null;
     }
-    return _ResolvedActor(userId: actorId, name: name, avatarUrl: avatarUrl);
+    return _ResolvedActor(
+      userId: actorId,
+      name: name,
+      titleName: titleName,
+      avatarUrl: avatarUrl,
+    );
   }
 
   String? _quoteActorName(
@@ -1204,7 +1227,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   ) {
     final quoter = quoteView?.quoter;
     if (quoter != null) {
-      final name = _firstName(quoter.displayName, fallback: quoter.username);
+      final name = userFirstNameOrUsername(
+        displayName: quoter.displayName,
+        username: quoter.username,
+        fallback: 'User',
+      );
       if (name.isNotEmpty) {
         return name;
       }
@@ -1367,17 +1394,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return labels;
   }
 
-  String _firstName(String? value, {String? fallback}) {
-    final primary = (value ?? '').trim();
-    if (primary.isNotEmpty) {
-      final pieces = primary.split(RegExp(r'\s+'));
-      if (pieces.isNotEmpty && pieces.first.trim().isNotEmpty) {
-        return pieces.first.trim();
-      }
-    }
-    return (fallback ?? '').trim();
-  }
-
   String _firstNonEmpty(String? first, [String? second, String? third]) {
     for (final value in <String?>[first, second, third]) {
       final trimmed = value?.trim() ?? '';
@@ -1491,11 +1507,13 @@ class _ResolvedActor {
   const _ResolvedActor({
     required this.userId,
     this.name = '',
+    this.titleName = '',
     this.avatarUrl = '',
   });
 
   final String userId;
   final String name;
+  final String titleName;
   final String avatarUrl;
 }
 

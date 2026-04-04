@@ -317,7 +317,7 @@ GoRouter _routerHarness({String initialLocation = '/'}) {
           return Scaffold(
             body: Center(
               child: Text(
-                'chat:${args.conversationId ?? ''}:${args.otherUserId ?? ''}',
+                'chat:${args.conversationId ?? ''}:${args.otherUserId ?? ''}:${args.hintDisplayName ?? ''}',
               ),
             ),
           );
@@ -557,6 +557,88 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Message'), findsOneWidget);
+  });
+
+  testWidgets('notification sentence falls back to username when needed', (
+    tester,
+  ) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
+          id: 'follow-username-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          target: _target(
+            routeType: notification
+                .AlertRouteTargetType
+                .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(userId: 'actor-1', username: 'maya.chen', displayName: ''),
+            ],
+            lastActivityAt: now - 180,
+          ),
+        ),
+      ],
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_notificationsHarness(state));
+    await tester.pumpAndSettle();
+
+    final plain = _plainTextOfRichText(tester, 'started following you');
+    expect(plain, contains('maya.chen started following you'));
+  });
+
+  testWidgets('notification opens chat with full-name hint', (tester) async {
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
+          id: 'follow-chat-1',
+          kind: notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          target: _target(
+            routeType:
+                notification.AlertRouteTargetType.ALERT_ROUTE_TARGET_TYPE_CHAT,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'maya.chen',
+                displayName: 'Maya Chen',
+              ),
+            ],
+            lastActivityAt: now - 120,
+          ),
+        ),
+      ],
+      actorViews: {
+        'actor-1': _actorView(
+          userId: 'actor-1',
+          displayName: 'Maya Chen',
+          isFollowing: true,
+        ),
+      },
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(
+      _notificationsHarness(state, router: _routerHarness()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Message'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('chat::actor-1:Maya Chen'), findsOneWidget);
   });
 
   testWidgets('grouped like renders grouped actor copy with inline time', (

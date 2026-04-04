@@ -1,6 +1,6 @@
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fixnum/fixnum.dart';
 import 'package:vihi/features/chat/presentation/widgets/gig_ribbon.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
@@ -16,11 +16,16 @@ void main() {
     await tester.pumpWidget(
       _harness(
         GigRibbon(
+          peerFirstName: 'Aman',
           items: [
             gigv1.WorkflowRibbonItem(
               workflowInstanceId: 'wf-1',
               title: 'MacBook repair',
-              stateLabel: 'Awaiting worker start',
+              viewerRole:
+                  gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
+              workflowState: gigv1
+                  .GigWorkflowState
+                  .GIG_WORKFLOW_STATE_AWAITING_START_APPROVAL,
             ),
           ],
           onViewDetails: (item) => opened = item,
@@ -28,7 +33,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Awaiting worker start'));
+    expect(find.text('Start Requested'), findsOneWidget);
+    expect(find.text('View'), findsOneWidget);
+
+    await tester.tap(find.text('Start Requested'));
     await tester.pump();
 
     expect(opened?.workflowInstanceId, 'wf-1');
@@ -41,16 +49,24 @@ void main() {
         builder: (context, setState) {
           return _harness(
             GigRibbon(
+              peerFirstName: 'Aman',
               items: [
                 gigv1.WorkflowRibbonItem(
                   workflowInstanceId: 'wf-1',
                   title: 'MacBook repair',
-                  stateLabel: 'Awaiting worker start',
+                  viewerRole:
+                      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO,
+                  workflowState: gigv1
+                      .GigWorkflowState
+                      .GIG_WORKFLOW_STATE_AWAITING_PRO_START,
                 ),
                 gigv1.WorkflowRibbonItem(
                   workflowInstanceId: 'wf-2',
                   title: 'Home cleaning',
-                  stateLabel: 'In progress',
+                  viewerRole:
+                      gigv1.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO,
+                  workflowState:
+                      gigv1.GigWorkflowState.GIG_WORKFLOW_STATE_IN_PROGRESS,
                 ),
               ],
               currentIndex: currentIndex,
@@ -62,12 +78,12 @@ void main() {
       ),
     );
 
-    expect(find.text('MacBook repair'), findsOneWidget);
+    expect(find.text('Hired'), findsOneWidget);
 
     await tester.fling(find.byType(PageView), const Offset(-1000, 0), 1200);
     await tester.pumpAndSettle();
 
-    expect(find.text('Home cleaning'), findsOneWidget);
+    expect(find.text('Gig Started'), findsOneWidget);
     expect(currentIndex, 1);
   });
 
@@ -79,11 +95,17 @@ void main() {
           SizedBox(
             width: 320,
             child: GigRibbon(
+              peerFirstName: 'Aman',
               items: [
                 gigv1.WorkflowRibbonItem(
                   workflowInstanceId: 'wf-1',
                   title: 'MacBook Performance Troubleshooting and Optimization',
-                  stateLabel: 'Awaiting worker start',
+                  viewerRole: gigv1
+                      .GigWorkflowViewerRole
+                      .GIG_WORKFLOW_VIEWER_ROLE_CLIENT,
+                  workflowState: gigv1
+                      .GigWorkflowState
+                      .GIG_WORKFLOW_STATE_COMPLETION_REQUESTED,
                   price: Int64(100),
                   currency: 'INR',
                 ),
@@ -96,6 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('View'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

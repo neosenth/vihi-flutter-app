@@ -223,7 +223,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     );
   }
 
-  /// Prefer first name + last name; else username; else short userId or "User".
+  /// Prefer first name + last name; else username; else "User".
   String _participantDisplayName(
     String? firstName,
     String? lastName,
@@ -236,8 +236,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     ].where((s) => s != null && s.isNotEmpty).join(' ').trim();
     if (fullName.isNotEmpty) return fullName;
     if (username != null && username.isNotEmpty) return username;
-    if (userId == null || userId.isEmpty) return 'User';
-    return userId.length > 12 ? '${userId.substring(0, 8)}…' : userId;
+    return 'User';
   }
 
   List<Map<String, dynamic>> _conversationsToListItems(

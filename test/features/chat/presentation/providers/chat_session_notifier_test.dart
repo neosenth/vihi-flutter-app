@@ -24,16 +24,16 @@ chatpb.ConversationWorkflowView _activeWorkflowView(String workflowId) {
     updatedAt: Int64(1700000000000),
     ribbonItem: gigpb.WorkflowRibbonItem(
       workflowInstanceId: workflowId,
-      stateLabel: 'Awaiting worker start',
+      stateLabel: 'Awaiting pro start',
       title: 'MacBook repair',
       requiresAttention: true,
       isTerminal: false,
     ),
     detailCard: gigpb.WorkflowCard(
       workflowInstanceId: workflowId,
-      title: 'Awaiting worker start',
-      body: 'Worker can request start from the latest card.',
-      stateLabel: 'Awaiting worker start',
+      title: 'Awaiting pro start',
+      body: 'The pro can request start from the latest card.',
+      stateLabel: 'Awaiting pro start',
       version: Int64(3),
       isTerminal: false,
       actions: [
@@ -114,21 +114,21 @@ chatpb.Message _workflowEventMessage(String workflowId) {
   return chatpb.Message(
     id: 'event-$workflowId',
     conversationId: 'conv-1',
-    senderId: 'poster-1',
+    senderId: 'client-1',
     messageType: chatpb.MessageType.MESSAGE_TYPE_WORKFLOW_EVENT,
     workflowInstanceId: workflowId,
     workflowEventId: 'evt-$workflowId',
     workflowVersion: Int64(3),
-    workflowEventType: 'workflow.worker_hired',
+    workflowEventType: 'workflow.pro_hired',
     conversationSeq: Int64(11),
     visibleToUserId: 'viewer-1',
     createdAt: Int64(1700000004000),
     updatedAt: Int64(1700000004000),
     workflowCardSnapshot: gigpb.WorkflowCard(
       workflowInstanceId: workflowId,
-      title: 'Worker hired',
-      body: 'The poster hired this quoter for the gig.',
-      stateLabel: 'Awaiting worker start',
+      title: 'Pro hired',
+      body: 'The client hired this quoter for the gig.',
+      stateLabel: 'Awaiting pro start',
       version: Int64(3),
       gigTitle: 'MacBook repair',
     ),
@@ -143,12 +143,12 @@ gigpb.GetWorkflowSnapshotResponse _workflowSnapshotResponse(String workflowId) {
         conversationId: 'conv-1',
         gigId: 'gig-1',
         quoteId: 'quote-1',
-        viewerRole: gigpb.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_WORKER,
+        viewerRole: gigpb.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO,
         workflowState:
-            gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_WORKER_START,
+            gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START,
         version: Int64(3),
         title: 'MacBook repair',
-        stateLabel: 'Awaiting worker start',
+        stateLabel: 'Awaiting pro start',
         requiresAttention: true,
       ),
       cards: [
@@ -157,14 +157,13 @@ gigpb.GetWorkflowSnapshotResponse _workflowSnapshotResponse(String workflowId) {
           conversationId: 'conv-1',
           gigId: 'gig-1',
           quoteId: 'quote-1',
-          viewerRole:
-              gigpb.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_WORKER,
+          viewerRole: gigpb.GigWorkflowViewerRole.GIG_WORKFLOW_VIEWER_ROLE_PRO,
           workflowState:
-              gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_WORKER_START,
+              gigpb.GigWorkflowState.GIG_WORKFLOW_STATE_AWAITING_PRO_START,
           version: Int64(3),
           title: 'MacBook repair',
           body: 'Request start when you are ready.',
-          stateLabel: 'Awaiting worker start',
+          stateLabel: 'Awaiting pro start',
           actions: [
             gigpb.WorkflowAction(
               actionType: gigpb

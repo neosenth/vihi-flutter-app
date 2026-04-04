@@ -43,22 +43,17 @@ void main() {
       );
     });
 
-    test('returns truncated userId when name and username are both empty', () {
-      const uid = 'abcdefghijklmnopqrstuvwx';
+    test('returns l10n fallback when name and username are both empty', () {
       expect(
         chatUserDisplayName(
-          userId: uid,
+          userId: 'abcdefghijklmnopqrstuvwx',
           firstName: '',
           lastName: '',
           username: '',
+          l10nFallback: () => 'Unknown',
         ),
-        '${uid.substring(0, 8)}…',
+        'Unknown',
       );
-    });
-
-    test('returns userId verbatim when it is <= 12 chars', () {
-      const uid = 'short123';
-      expect(chatUserDisplayName(userId: uid), uid);
     });
 
     test('returns l10n fallback when all fields are empty', () {
@@ -113,7 +108,7 @@ void main() {
       );
     });
 
-    test('priority: username wins over userId', () {
+    test('priority: username wins over fallback', () {
       expect(
         chatUserDisplayName(
           userId: 'uid-very-long-id',

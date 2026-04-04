@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
+import '../../../../../core/util/user_display_name.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../profile/presentation/providers/viewer_profile_provider.dart';
@@ -29,9 +30,11 @@ class ProfileShareMessageBubble extends ConsumerWidget {
     final avatarUrl = profile?.avatarUrl != null
         ? SafeUrl.sanitizeNetworkUrl(profile!.avatarUrl)
         : null;
-    final title = displayName.isNotEmpty
-        ? displayName
-        : (username.isNotEmpty ? '@$username' : 'Shared profile');
+    final title = userFullNameOrUsername(
+      displayName: displayName,
+      username: username,
+      fallback: 'Shared profile',
+    );
     final subtitle = profile != null
         ? (displayName.isNotEmpty && username.isNotEmpty
               ? '@$username'

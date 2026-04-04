@@ -817,8 +817,8 @@ class ProfileRepository {
         user.lastName,
       ].where((s) => s.isNotEmpty).join(' ').trim();
       final totalGigsDone =
-          ratingSummary.completedGigsAsWorker +
-          ratingSummary.completedGigsAsPoster;
+          ratingSummary.completedGigsAsPro +
+          ratingSummary.completedGigsAsClient;
       final data = ViewerProfileData(
         userId: user.id,
         username: user.username,

@@ -56,7 +56,7 @@ class _VerificationDialogState extends State<VerificationDialog>
             ),
             const SizedBox(height: 12),
             Text(
-              isVerifiedLocal ? 'Verified' : 'Verify the worker',
+              isVerifiedLocal ? 'Verified' : 'Verify arrival',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
@@ -189,8 +189,8 @@ class _VerificationDialogState extends State<VerificationDialog>
             const SizedBox(height: 18),
             Text(
               isVerifiedLocal
-                  ? 'Worker has been successfully verified! Starting the gig now.'
-                  : 'Please verify the worker before starting the gig. This helps ensure safety and confirms the right person is present.',
+                  ? 'Arrival verified successfully. Starting the gig now.'
+                  : 'Please verify the person before starting the gig. This helps ensure safety and confirms the right person is present.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: isVerifiedLocal

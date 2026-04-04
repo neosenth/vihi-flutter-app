@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../../core/constants/app_colors.dart';
-import '../../../../../core/constants/app_spacing.dart';
 import '../../../../../core/router/app_routes.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
@@ -13,6 +11,7 @@ import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../feed/domain/feed_content.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
 import '../../providers/chat_gig_ribbon_provider.dart';
+import '../workflow_surface_presentation.dart';
 
 class WorkflowDetailsDialog extends ConsumerWidget {
   const WorkflowDetailsDialog({
@@ -20,6 +19,7 @@ class WorkflowDetailsDialog extends ConsumerWidget {
     required this.sessionKey,
     required this.workflowInstanceId,
     required this.fallbackItem,
+    required this.peerFirstName,
     required this.onActionPressed,
     this.onOpenGig,
   });
@@ -27,6 +27,7 @@ class WorkflowDetailsDialog extends ConsumerWidget {
   final String sessionKey;
   final String workflowInstanceId;
   final gigv1.WorkflowRibbonItem fallbackItem;
+  final String peerFirstName;
   final void Function(
     gigv1.WorkflowRibbonItem item,
     gigv1.WorkflowAction action,
@@ -55,172 +56,311 @@ class WorkflowDetailsDialog extends ConsumerWidget {
       if (item.hasPrimaryAction()) item.primaryAction,
       ...item.secondaryActions,
     ];
+    final hasReviewAction = actions.any(
+      (action) =>
+          action.actionType ==
+          gigv1.GigWorkflowActionType.GIG_WORKFLOW_ACTION_TYPE_RATE_AND_REVIEW,
+    );
+    final palette = workflowPalette(item.workflowState);
+    final gigTitle = item.title.trim().isEmpty ? 'Gig' : item.title.trim();
+    final headline = workflowHeadline(item.workflowState);
+    final body = workflowBody(
+      state: item.workflowState,
+      viewerRole: item.viewerRole,
+      peerFirstName: peerFirstName,
+      hasReviewAction: hasReviewAction,
+      fallbackBody: item.description,
+    );
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 430),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+          decoration: BoxDecoration(
+            color: palette.cardBackground,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: palette.cardBorder),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.10),
+                blurRadius: 26,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: onOpenGig == null
+                          ? const SizedBox.shrink()
+                          : TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                onOpenGig?.call(item);
+                              },
+                              child: Text(
+                                'Open gig',
+                                style: TextStyle(
+                                  color: palette.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _StatePill(
-              label: item.stateLabel,
-              attention: item.requiresAttention,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (item.mediaUrl.isNotEmpty || item.contentId.isNotEmpty) ...[
-                  _WorkflowMediaThumbnail(
-                    contentId: item.contentId,
-                    mediaUrl: item.mediaUrl,
-                    conversationId: item.conversationId,
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
                   ),
-                  const SizedBox(width: AppSpacing.md),
                 ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (item.description.trim().isNotEmpty)
-                        Text(
-                          item.description.trim(),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                            height: 1.35,
-                          ),
-                        ),
-                      if (item.locationName.trim().isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          item.locationName.trim(),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                      if (item.scheduledTime.toInt() > 0) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          DateFormat('MMM d, h:mm a').format(
-                            DateTime.fromMillisecondsSinceEpoch(
-                              item.scheduledTime.toInt(),
-                            ),
-                          ),
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ],
+              ),
+              _DialogTitleRow(title: gigTitle, accent: palette.accent),
+              const SizedBox(height: 18),
+              _DialogStageIllustration(
+                icon: workflowIllustrationIcon(item.workflowState),
+                tint: palette.iconTint,
+              ),
+              const SizedBox(height: 18),
+              Text(
+                headline,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF152033),
+                  height: 1.1,
+                ),
+              ),
+              if (item.price.toInt() > 0) ...[
+                const SizedBox(height: 16),
+                _DialogPricePill(
+                  label: workflowPriceLabel(item.price.toInt(), item.currency),
+                ),
+              ],
+              if (body.trim().isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  body.trim(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF4B5563),
+                    height: 1.45,
                   ),
                 ),
               ],
-            ),
-            if (item.price.toInt() > 0) ...[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                _formatPrice(item.price.toInt(), item.currency),
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.primary,
+              if (item.mediaUrl.isNotEmpty || item.contentId.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                _WorkflowMediaThumbnail(
+                  contentId: item.contentId,
+                  mediaUrl: item.mediaUrl,
+                  conversationId: item.conversationId,
                 ),
-              ),
+              ],
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                _DialogActionLayout(
+                  actions: actions,
+                  accent: palette.accent,
+                  actionsLocked: actionsLocked,
+                  onPressed: (action) {
+                    Navigator.of(context).pop();
+                    onActionPressed(item, action);
+                  },
+                ),
+              ],
             ],
-            const SizedBox(height: AppSpacing.lg),
-            if (actions.isNotEmpty)
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: actions
-                    .map(
-                      (action) => _ActionButton(
-                        action: action,
-                        onPressed: actionsLocked
-                            ? null
-                            : () {
-                                Navigator.of(context).pop();
-                                onActionPressed(item, action);
-                              },
-                      ),
-                    )
-                    .toList(growable: false),
-              ),
-            if (onOpenGig != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  onOpenGig?.call(item);
-                },
-                child: const Text('View Gig'),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _StatePill extends StatelessWidget {
-  const _StatePill({required this.label, required this.attention});
+class _DialogTitleRow extends StatelessWidget {
+  const _DialogTitleRow({required this.title, required this.accent});
 
-  final String label;
-  final bool attention;
+  final String title;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+          child: const Icon(
+            Icons.work_outline_rounded,
+            color: Colors.white,
+            size: 17,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF1C2738),
+              decoration: TextDecoration.underline,
+              decorationColor: Color(0xFF1C2738),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DialogStageIllustration extends StatelessWidget {
+  const _DialogStageIllustration({required this.icon, required this.tint});
+
+  final IconData icon;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      width: 112,
+      height: 112,
       decoration: BoxDecoration(
-        color: attention
-            ? AppColors.primary.withValues(alpha: 0.10)
-            : const Color(0xFFF3F4F6),
-        borderRadius: BorderRadius.circular(999),
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: 0.94),
+        boxShadow: [
+          BoxShadow(
+            color: tint.withValues(alpha: 0.12),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: attention ? AppColors.primary : AppColors.textSecondary,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
+      child: Icon(icon, size: 52, color: tint),
+    );
+  }
+}
+
+class _DialogPricePill extends StatelessWidget {
+  const _DialogPricePill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.account_balance_wallet_outlined,
+            color: AppColors.success,
+            size: 18,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.success,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({required this.action, required this.onPressed});
+class _DialogActionLayout extends StatelessWidget {
+  const _DialogActionLayout({
+    required this.actions,
+    required this.accent,
+    required this.actionsLocked,
+    required this.onPressed,
+  });
+
+  final List<gigv1.WorkflowAction> actions;
+  final Color accent;
+  final bool actionsLocked;
+  final void Function(gigv1.WorkflowAction action) onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (actions.length == 1) {
+      return _DialogActionButton(
+        action: actions.first,
+        accent: accent,
+        onPressed: actionsLocked ? null : () => onPressed(actions.first),
+      );
+    }
+
+    if (actions.length == 2) {
+      return Row(
+        children: [
+          for (var i = 0; i < actions.length; i++) ...[
+            if (i > 0) const SizedBox(width: 10),
+            Expanded(
+              child: _DialogActionButton(
+                action: actions[i],
+                accent: accent,
+                onPressed: actionsLocked ? null : () => onPressed(actions[i]),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _DialogActionButton(
+            action: actions[i],
+            accent: accent,
+            onPressed: actionsLocked ? null : () => onPressed(actions[i]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _DialogActionButton extends StatelessWidget {
+  const _DialogActionButton({
+    required this.action,
+    required this.accent,
+    this.onPressed,
+  });
 
   final gigv1.WorkflowAction action;
+  final Color accent;
   final VoidCallback? onPressed;
 
   @override
@@ -230,47 +370,49 @@ class _ActionButton extends StatelessWidget {
     final isDestructive =
         action.style ==
         gigv1.WorkflowActionStyle.WORKFLOW_ACTION_STYLE_DESTRUCTIVE;
+
     final background = isDestructive
-        ? const Color(0xFFFEE4E2)
-        : (isPrimary ? AppColors.primary : const Color(0xFFF4F4F5));
+        ? const Color(0xFFFFE7E4)
+        : (isPrimary ? accent : Colors.white);
     final foreground = isDestructive
         ? const Color(0xFFB42318)
-        : (isPrimary ? Colors.white : AppColors.textPrimary);
+        : (isPrimary ? Colors.white : const Color(0xFF1C2738));
     final border = isDestructive
-        ? const Color(0xFFFECACA)
-        : (isPrimary ? AppColors.primary : const Color(0xFFE4E4E7));
-    final disabled = onPressed == null;
+        ? const Color(0xFFF5C5BF)
+        : (isPrimary ? accent : accent.withValues(alpha: 0.22));
 
-    return VihiPressable(
-      decoration: BoxDecoration(
-        color: disabled ? background.withValues(alpha: 0.5) : background,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: disabled ? border.withValues(alpha: 0.5) : border,
+    return SizedBox(
+      width: double.infinity,
+      child: VihiPressable(
+        decoration: BoxDecoration(
+          color: onPressed == null
+              ? background.withValues(alpha: 0.55)
+              : background,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: onPressed == null ? border.withValues(alpha: 0.55) : border,
+          ),
         ),
-      ),
-      borderRadius: BorderRadius.circular(999),
-      onTap: onPressed,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Text(
-        action.label,
-        style: TextStyle(
-          color: disabled ? foreground.withValues(alpha: 0.55) : foreground,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
+        borderRadius: BorderRadius.circular(999),
+        onTap: onPressed,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: Center(
+          child: Text(
+            workflowActionLabel(action),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: onPressed == null
+                  ? foreground.withValues(alpha: 0.55)
+                  : foreground,
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              height: 1.1,
+            ),
+          ),
         ),
       ),
     );
   }
-}
-
-String _formatPrice(int amount, String currency) {
-  final symbol = switch (currency.trim().toUpperCase()) {
-    'USD' => '\$',
-    'EUR' => 'EUR ',
-    _ => '₹',
-  };
-  return '$symbol$amount';
 }
 
 class _WorkflowMediaThumbnail extends ConsumerWidget {
@@ -304,10 +446,10 @@ class _WorkflowMediaThumbnail extends ConsumerWidget {
     final displayUrl = previewThumbnail ?? fallbackUrl;
 
     final child = ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(18),
       child: SizedBox(
-        width: 80,
-        height: 104,
+        width: 132,
+        height: 112,
         child: Stack(
           fit: StackFit.expand,
           children: [
