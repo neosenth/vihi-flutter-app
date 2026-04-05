@@ -20,6 +20,7 @@ import '../../domain/overlay_layer.dart';
 import '../../domain/video_editor_callbacks.dart';
 import '../../domain/video_editor_composition.dart';
 import '../../domain/video_editor_config.dart';
+import '../../domain/video_duration_limit.dart';
 import '../../domain/video_segment.dart';
 import '../../data/video_export_native.dart';
 import '../providers/video_editor_provider.dart';
@@ -902,6 +903,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     if (!mounted) return;
 
     final composition = ref.read(videoEditorProvider);
+    final durationLimit = _durationLimitFor(composition);
+    if (durationLimit != null &&
+        durationLimit.remainingDuration <= Duration.zero) {
+      _showDurationLimitSnackBar(
+        durationLimit.isOverLimit
+            ? 'Trim to 60s before adding another clip.'
+            : 'You have reached the 60s limit. Trim or delete to add another clip.',
+      );
+      return;
+    }
     final existingAssetIds = composition.segments
         .map((s) => s.assetId)
         .where((id) => id != null)
@@ -1043,6 +1054,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
           context,
         ).showSnackBar(const SnackBar(content: Text('Add a video first')));
       }
+      return;
+    }
+    final durationLimit = _durationLimitFor(composition);
+    if (durationLimit != null && durationLimit.isOverLimit) {
+      _showDurationLimitSnackBar('Trim to 60s to continue.');
       return;
     }
 
@@ -1251,10 +1267,55 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
   }
 
+  VideoDurationLimit? _durationLimitFor(VideoEditorComposition composition) {
+    final maxDuration = widget.config.maxDuration;
+    if (maxDuration == null) return null;
+    return VideoDurationLimit.fromComposition(
+      composition,
+      maxDuration: maxDuration,
+    );
+  }
+
+  void _showDurationLimitSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  static String _formatLimitDuration(Duration duration) {
+    if (duration <= Duration.zero) return '0s';
+    final totalSeconds = (duration.inMilliseconds / 1000).ceil();
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+    if (minutes == 0) {
+      return '${totalSeconds}s';
+    }
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  static String _buildDurationLimitMessage(VideoDurationLimit limit) {
+    final maxLabel = _formatLimitDuration(limit.maxDuration);
+    if (limit.isOverLimit) {
+      return 'Trim to $maxLabel to continue • ${_formatLimitDuration(limit.overflowDuration)} over';
+    }
+    if (limit.remainingDuration <= Duration.zero) {
+      return 'Limit reached • ${_formatLimitDuration(limit.currentDuration)} / $maxLabel';
+    }
+    return '${_formatLimitDuration(limit.remainingDuration)} remaining • ${_formatLimitDuration(limit.currentDuration)} / $maxLabel';
+  }
+
   Widget _buildUnifiedLayout(
     BuildContext context,
     VideoEditorComposition composition,
   ) {
+    final durationLimit = _durationLimitFor(composition);
+    final canAddClip =
+        durationLimit == null ||
+        durationLimit.remainingDuration > Duration.zero;
+    final canExport =
+        !_isExportFlowBusy &&
+        (durationLimit == null || durationLimit.isWithinLimit);
     final media = MediaQuery.of(context);
     final statusBarHeight = media.viewPadding.top;
     final bottomPadding = media.viewPadding.bottom;
@@ -1641,12 +1702,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                           child: Opacity(
                             opacity: editOverlayOpacity,
                             child: IconButton(
-                              onPressed: _isExportFlowBusy ? null : _onExport,
+                              key: const ValueKey('video_editor_export_button'),
+                              onPressed: canExport ? _onExport : null,
                               icon: CircleAvatar(
                                 radius: 18,
-                                backgroundColor: _isExportFlowBusy
-                                    ? const Color(0xFF5B5B5F)
-                                    : AppColors.primary,
+                                backgroundColor: canExport
+                                    ? AppColors.primary
+                                    : const Color(0xFF5B5B5F),
                                 child: _isExportFlowBusy
                                     ? const SizedBox(
                                         width: 16,
@@ -1656,9 +1718,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                           color: Colors.white,
                                         ),
                                       )
-                                    : const Icon(
+                                    : Icon(
                                         Icons.arrow_forward,
-                                        color: Colors.white,
+                                        color: canExport
+                                            ? Colors.white
+                                            : Colors.white54,
                                         size: 20,
                                       ),
                               ),
@@ -1760,7 +1824,9 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                               _onToolTap(VideoEditorTool.voice),
                                           onAddText: () =>
                                               _onToolTap(VideoEditorTool.text),
-                                          onAddClip: _onAddClip,
+                                          onAddClip: canAddClip
+                                              ? _onAddClip
+                                              : null,
                                           onMuteOriginal: (m) => ref
                                               .read(
                                                 videoEditorProvider.notifier,
@@ -1853,76 +1919,96 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                Opacity(
-                                  opacity: _isOverlayActive
-                                      ? 0.0
-                                      : (1 - _expansion).clamp(0.0, 1.0),
-                                  child: IgnorePointer(
-                                    ignoring:
-                                        _expansion >= 0.5 || _isOverlayActive,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 24,
+                                if (durationLimit != null)
+                                  Positioned(
+                                    top: 0,
+                                    left: 24,
+                                    right: 24,
+                                    child: _DurationLimitBanner(
+                                      message: _buildDurationLimitMessage(
+                                        durationLimit,
                                       ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: FilledButton(
-                                              onPressed: _expandToEditMode,
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor:
-                                                    AppColors.primary,
-                                                foregroundColor: Colors.white,
-                                                elevation: 0,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      vertical: 12,
+                                      isOverLimit: durationLimit.isOverLimit,
+                                    ),
+                                  ),
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Opacity(
+                                    opacity: _isOverlayActive
+                                        ? 0.0
+                                        : (1 - _expansion).clamp(0.0, 1.0),
+                                    child: IgnorePointer(
+                                      ignoring:
+                                          _expansion >= 0.5 || _isOverlayActive,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 24,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: FilledButton(
+                                                onPressed: _expandToEditMode,
+                                                style: FilledButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColors.primary,
+                                                  foregroundColor: Colors.white,
+                                                  elevation: 0,
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 12,
+                                                      ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          24,
+                                                        ),
+                                                    side: BorderSide.none,
+                                                  ),
+                                                ),
+                                                child: const Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Text('Next'),
+                                                    SizedBox(width: 4),
+                                                    Icon(
+                                                      Icons.arrow_forward,
+                                                      size: 18,
                                                     ),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(24),
-                                                  side: BorderSide.none,
+                                                  ],
                                                 ),
                                               ),
-                                              child: const Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text('Next'),
-                                                  SizedBox(width: 4),
-                                                  Icon(
-                                                    Icons.arrow_forward,
-                                                    size: 18,
-                                                  ),
-                                                ],
-                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                                Opacity(
-                                  opacity: _expansion >= 0.8
-                                      ? ((_expansion - 0.8) / 0.2).clamp(
-                                          0.0,
-                                          1.0,
-                                        )
-                                      : 0.0,
-                                  child: IgnorePointer(
-                                    ignoring: _expansion < 0.8,
-                                    child: VideoEditorToolsBar(
-                                      config: widget.config,
-                                      onToolTap: _onToolTap,
-                                      isEditMode: _isEditToolsExpanded,
-                                      onBack: () {
-                                        setState(() {
-                                          _isEditToolsExpanded = false;
-                                          _selectedTimelineSegmentId = null;
-                                        });
-                                      },
-                                      onEditAction: _onEditAction,
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Opacity(
+                                    opacity: _expansion >= 0.8
+                                        ? ((_expansion - 0.8) / 0.2).clamp(
+                                            0.0,
+                                            1.0,
+                                          )
+                                        : 0.0,
+                                    child: IgnorePointer(
+                                      ignoring: _expansion < 0.8,
+                                      child: VideoEditorToolsBar(
+                                        config: widget.config,
+                                        onToolTap: _onToolTap,
+                                        isEditMode: _isEditToolsExpanded,
+                                        onBack: () {
+                                          setState(() {
+                                            _isEditToolsExpanded = false;
+                                            _selectedTimelineSegmentId = null;
+                                          });
+                                        },
+                                        onEditAction: _onEditAction,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1954,6 +2040,16 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
         });
         break;
       case VideoEditorTool.addClip:
+        final durationLimit = _durationLimitFor(ref.read(videoEditorProvider));
+        if (durationLimit != null &&
+            durationLimit.remainingDuration <= Duration.zero) {
+          _showDurationLimitSnackBar(
+            durationLimit.isOverLimit
+                ? 'Trim to 60s before adding another clip.'
+                : 'You have reached the 60s limit. Trim or delete to add another clip.',
+          );
+          break;
+        }
         _onAddClip();
         break;
       case VideoEditorTool.text:
@@ -2230,5 +2326,41 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       p.dispose();
     }
     _audioPlayers.clear();
+  }
+}
+
+class _DurationLimitBanner extends StatelessWidget {
+  const _DurationLimitBanner({
+    required this.message,
+    required this.isOverLimit,
+  });
+
+  final String message;
+  final bool isOverLimit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('video_editor_duration_limit_banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isOverLimit ? const Color(0xFF5C1D1D) : const Color(0xFF1F2937),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isOverLimit
+              ? const Color(0xFFF87171)
+              : Colors.white.withValues(alpha: 0.12),
+        ),
+      ),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: isOverLimit ? const Color(0xFFFDE68A) : Colors.white70,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
   }
 }

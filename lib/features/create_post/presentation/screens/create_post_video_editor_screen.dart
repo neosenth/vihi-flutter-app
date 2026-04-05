@@ -8,6 +8,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../data/create_post_audio_provider.dart';
+import '../../domain/create_post_constraints.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../../../video_editor/domain/video_editor_callbacks.dart';
 import '../../../video_editor/domain/video_editor_composition.dart';
@@ -229,6 +230,7 @@ class _CreatePostVideoEditorScreenState
     final config = VideoEditorConfig(
       initialVideoPath: _videoPath,
       initialAssetId: widget.asset.id,
+      maxDuration: CreatePostConstraints.maxVideoDuration,
       showSwipeUpPreviewFirst: true,
       audioProvider: CreatePostEditorAudioProvider(),
       allowedTools: const {

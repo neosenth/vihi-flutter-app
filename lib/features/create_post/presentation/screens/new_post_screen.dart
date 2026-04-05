@@ -14,6 +14,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ import '../../../gig/data/repositories/gig_repository.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
+import '../../domain/create_post_constraints.dart';
 import '../../domain/entities/post_metadata.dart';
 import '../../domain/entities/create_post_flow.dart';
 import '../../domain/entities/post_location.dart';
@@ -32,6 +34,8 @@ import '../providers/video_export_provider.dart';
 import '../providers/create_post_draft_provider.dart';
 import '../providers/post_location_capture_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
+import '../../../video_editor/domain/video_duration_limit.dart';
+import '../../../video_editor/domain/video_editor_composition.dart';
 import '../widgets/post_input_widgets.dart';
 import '../widgets/post_location_confirmation_sheet.dart';
 import '../widgets/urgency_selection_widgets.dart';
@@ -2089,6 +2093,21 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     // Description-first: use draft cover (selected or auto preview). Submit step: metadata thumbnail.
     final draft = ref.read(createPostDraftProvider);
+    final durationLimit = await _resolveSubmissionDurationLimit(
+      composition: draft.composition,
+      fileToUpload: fileToUpload,
+    );
+    if (!mounted || durationLimit == null) return;
+    if (durationLimit.isOverLimit) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Posts must be 60s or shorter. Trim ${_formatVideoDuration(durationLimit.overflowDuration)} to continue.',
+          ),
+        ),
+      );
+      return;
+    }
     final thumbToUpload =
         widget.metadata?.thumbnailFile ??
         draft.selectedThumbnailFile ??
@@ -2151,6 +2170,60 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     if (mounted) {
       context.go(AppRoutes.feed);
     }
+  }
+
+  Future<VideoDurationLimit?> _resolveSubmissionDurationLimit({
+    required VideoEditorComposition? composition,
+    required File fileToUpload,
+  }) async {
+    if (composition != null) {
+      return VideoDurationLimit.fromComposition(
+        composition,
+        maxDuration: CreatePostConstraints.maxVideoDuration,
+      );
+    }
+    final duration = await _readVideoDuration(fileToUpload.path);
+    if (!mounted) return null;
+    if (duration == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not verify video length. Please reopen the editor and try again.',
+          ),
+        ),
+      );
+      return null;
+    }
+    return VideoDurationLimit.fromDuration(
+      duration,
+      maxDuration: CreatePostConstraints.maxVideoDuration,
+    );
+  }
+
+  Future<Duration?> _readVideoDuration(String path) async {
+    final file = File(path);
+    if (!file.existsSync()) return null;
+    final controller = createShutdownAwareFileVideoController(file);
+    try {
+      final initialized = await initializeShutdownAwareVideoController(
+        controller,
+      );
+      if (!initialized) return null;
+      return controller.value.duration;
+    } catch (_) {
+      return null;
+    } finally {
+      await disposeShutdownAwareVideoController(controller, pauseFirst: false);
+    }
+  }
+
+  static String _formatVideoDuration(Duration duration) {
+    if (duration <= Duration.zero) return '0s';
+    final totalSeconds = (duration.inMilliseconds / 1000).ceil();
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+    if (minutes == 0) return '${totalSeconds}s';
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
   }
 
   Widget _buildAiActionBadge({

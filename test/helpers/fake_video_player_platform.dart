@@ -8,10 +8,12 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   FakeVideoPlayerPlatform({
     this.failInitialization = false,
     this.initializationDelay = Duration.zero,
+    this.initializedDuration = const Duration(seconds: 1),
   });
 
   final bool failInitialization;
   final Duration initializationDelay;
+  final Duration initializedDuration;
   int nextPlayerId = 0;
   final List<String> calls = <String>[];
   final List<DataSource> dataSources = <DataSource>[];
@@ -47,7 +49,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
         VideoEvent(
           eventType: VideoEventType.initialized,
           size: const Size(640, 360),
-          duration: const Duration(seconds: 1),
+          duration: initializedDuration,
         ),
       );
     });
