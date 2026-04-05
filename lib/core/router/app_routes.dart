@@ -49,7 +49,6 @@ class AppRoutes {
   static const String quoteSent = '/quoteSent';
   static const String termsAndPrivacy = '/termsAndPrivacy';
   static const String ratingsReviews = '/ratingsReviews';
-  static const String customerReviews = '/customerReviews';
   static const String followersFollowing = '/followersFollowing';
 
   // Chat

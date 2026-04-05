@@ -19,6 +19,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/storage/auth_storage.dart';
 import '../../domain/entities/viewer_profile_data.dart';
+import '../../domain/entities/profile_review.dart';
 import '../../../feed/domain/feed_content.dart';
 
 /// Result wrapper for profile operations
@@ -790,6 +791,126 @@ class ProfileRepository {
       );
       final response = await _feedService.getBookmarkFeed(request);
       return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<ProfileReviewSummary>> getProfileReviewSummary(
+    String userId,
+  ) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final response = await _gigService.getUserRatingSummary(
+        gigv1.GetUserRatingSummaryRequest(userId: userId),
+      );
+      final summary = response.summary;
+      final distribution = summary.distribution;
+      return ProfileResult.success(
+        ProfileReviewSummary(
+          userId: summary.userId,
+          averageRating: summary.avgRating,
+          totalRatings: summary.totalRatings,
+          totalReviews: summary.totalReviews,
+          completedGigsAsPro: summary.completedGigsAsPro,
+          completedGigsAsClient: summary.completedGigsAsClient,
+          cancellationCount: summary.cancellationCount,
+          fiveStarCount: distribution.fiveStar,
+          fourStarCount: distribution.fourStar,
+          threeStarCount: distribution.threeStar,
+          twoStarCount: distribution.twoStar,
+          oneStarCount: distribution.oneStar,
+        ),
+      );
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<ProfileReviewPage>> getProfileReviews({
+    required String userId,
+    int page = 1,
+    int pageSize = 10,
+    bool reviewsOnly = true,
+    ProfileReviewSortOrder sortOrder = ProfileReviewSortOrder.newest,
+  }) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final response = await _gigService.getUserRatings(
+        gigv1.GetUserRatingsRequest(
+          userId: userId,
+          pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+          reviewsOnly: reviewsOnly,
+          sortOrder: sortOrder == ProfileReviewSortOrder.oldest
+              ? gigv1.RatingSortOrder.RATING_SORT_ORDER_OLDEST
+              : gigv1.RatingSortOrder.RATING_SORT_ORDER_NEWEST,
+        ),
+      );
+
+      final reviews = response.ratings
+          .map((rating) {
+            final rater = rating.rater;
+            final displayName = rater.displayName.trim().isNotEmpty
+                ? rater.displayName.trim()
+                : (rater.username.trim().isNotEmpty
+                      ? rater.username.trim()
+                      : 'Anonymous');
+            final media = <ProfileReviewMedia>[
+              ...rating.photoUrls
+                  .where((url) => url.trim().isNotEmpty)
+                  .map(
+                    (url) => ProfileReviewMedia(
+                      url: url.trim(),
+                      type: ProfileReviewMediaType.image,
+                    ),
+                  ),
+              ...rating.videoUrls
+                  .where((url) => url.trim().isNotEmpty)
+                  .map(
+                    (url) => ProfileReviewMedia(
+                      url: url.trim(),
+                      type: ProfileReviewMediaType.video,
+                    ),
+                  ),
+            ];
+            return ProfileReview(
+              id: rating.id,
+              reviewerUserId: rater.userId.trim().isNotEmpty
+                  ? rater.userId.trim()
+                  : rating.raterId.trim(),
+              reviewerName: displayName,
+              reviewerUsername: rater.username.trim().isEmpty
+                  ? null
+                  : rater.username.trim(),
+              reviewerAvatarUrl: rater.avatarUrl.trim().isEmpty
+                  ? null
+                  : rater.avatarUrl.trim(),
+              score: rating.score,
+              createdAt: DateTime.fromMillisecondsSinceEpoch(
+                rating.createdAt.toInt() * 1000,
+                isUtc: true,
+              ).toLocal(),
+              reviewText: rating.reviewText.trim(),
+              media: media,
+            );
+          })
+          .toList(growable: false);
+
+      return ProfileResult.success(
+        ProfileReviewPage(
+          reviews: reviews,
+          hasNext: response.pagination.hasNext,
+          totalItems: response.pagination.totalItems.toInt(),
+        ),
+      );
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {

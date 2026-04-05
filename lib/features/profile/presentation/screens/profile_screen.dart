@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:vihi_api/user/v1/user.pb.dart' as userpb;
-import 'dart:ui';
 
 import '../../../../app.dart';
 import '../../../../core/cache/api_cache_policy.dart';
@@ -17,11 +17,13 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../domain/entities/viewer_profile_data.dart';
+import '../../domain/entities/profile_review.dart';
 import '../../../chat/domain/presence_state.dart';
 import '../../../chat/presentation/providers/presence_store.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../presence/presentation/widgets/presence_status_text.dart';
 import '../providers/current_user_profile_provider.dart';
+import '../providers/profile_reviews_provider.dart';
 import '../providers/viewer_profile_provider.dart';
 import '../../../chat/presentation/widgets/dialogs/report_block_dialogs.dart';
 import '../providers/followers_following_provider.dart';
@@ -32,6 +34,7 @@ import '../widgets/profile_videos_grid.dart';
 import '../widgets/remove_follower_bottom_sheet.dart';
 import '../widgets/report_user_bottom_sheet.dart';
 import '../widgets/share_profile_bottom_sheet.dart';
+import 'ratings_reviews_screen.dart';
 
 String _formatCount(int n) {
   if (n >= 1000000) {
@@ -237,14 +240,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
-class _OwnProfileContent extends StatelessWidget {
+class _OwnProfileContent extends ConsumerWidget {
   final userpb.User user;
 
   const _OwnProfileContent({required this.user});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final reviewSummaryAsync = ref.watch(profileReviewSummaryProvider(user.id));
+    final reviewSummary = reviewSummaryAsync.asData?.value;
     final displayName = [
       user.firstName,
       user.lastName,
@@ -255,6 +260,12 @@ class _OwnProfileContent extends StatelessWidget {
       user.avatarUrl.isNotEmpty ? user.avatarUrl : null,
     );
     final followers = user.followerCount;
+    final ratingValue = reviewSummary == null
+        ? '0'
+        : (reviewSummary.averageRating == 0
+              ? '0'
+              : reviewSummary.averageRating.toStringAsFixed(1));
+    final gigsDoneValue = reviewSummary?.gigsDone.toString() ?? '0';
 
     return DefaultTabController(
       length: 4,
@@ -369,10 +380,13 @@ class _OwnProfileContent extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => context.push(
                         AppRoutes.ratingsReviews,
-                        extra: 'profile',
+                        extra: RatingsReviewsRouteArgs(
+                          userId: user.id,
+                          returnTo: RatingsReviewsReturnTo.profile,
+                        ),
                       ),
                       child: _ProfileStat(
-                        value: '0',
+                        value: ratingValue,
                         label: context.l10n.profileRatings,
                         showStar: true,
                       ),
@@ -383,7 +397,7 @@ class _OwnProfileContent extends StatelessWidget {
                       onTap: () =>
                           context.push(AppRoutes.gigHistory, extra: 'profile'),
                       child: _ProfileStat(
-                        value: '0',
+                        value: gigsDoneValue,
                         label: context.l10n.profileGigsDone,
                         showStar: false,
                       ),
@@ -496,8 +510,7 @@ class _OwnProfileContent extends StatelessWidget {
                         const SizedBox(height: AppSpacing.lg),
                         _ProfileReviewsStrip(
                           userId: user.id,
-                          rating: '0',
-                          totalRatings: '0',
+                          returnTo: RatingsReviewsReturnTo.profile,
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
@@ -713,7 +726,10 @@ class _ViewerProfileContent extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => context.push(
                         AppRoutes.ratingsReviews,
-                        extra: 'profile',
+                        extra: RatingsReviewsRouteArgs(
+                          userId: profile.userId,
+                          returnTo: RatingsReviewsReturnTo.viewProfile,
+                        ),
                       ),
                       child: _ProfileStat(
                         value: profile.rating,
@@ -881,8 +897,8 @@ class _ViewerProfileContent extends StatelessWidget {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         _ProfileReviewsStrip(
-                          rating: profile.rating,
-                          totalRatings: profile.totalRatings,
+                          userId: profile.userId,
+                          returnTo: RatingsReviewsReturnTo.viewProfile,
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
@@ -1084,15 +1100,10 @@ class _ViewerProfileContent extends StatelessWidget {
 }
 
 class _ProfileReviewsStrip extends ConsumerStatefulWidget {
-  const _ProfileReviewsStrip({
-    this.userId,
-    required this.rating,
-    required this.totalRatings,
-  });
+  const _ProfileReviewsStrip({required this.userId, required this.returnTo});
 
-  final String? userId;
-  final String rating;
-  final String totalRatings;
+  final String userId;
+  final RatingsReviewsReturnTo returnTo;
 
   @override
   ConsumerState<_ProfileReviewsStrip> createState() =>
@@ -1100,43 +1111,10 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
 }
 
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
-  // Controls how much of the previous/next card peeks in.
-  // Lower value => more side cards visible, higher value => less peek.
-  final PageController _pageController = PageController(viewportFraction: 0.85);
+  late final PageController _pageController = PageController(
+    viewportFraction: 0.88,
+  );
   int _currentPage = 0;
-
-  final List<_Review> _mockReviews = const [
-    _Review(
-      name: 'Saksham',
-      date: '2 weeks ago',
-      rating: 4,
-      text:
-          '“Arrived on time and fixed the issue quickly. Very professional. They diagnosed the issue with my ceiling fan within minutes and had it spinning silently again in no time. Highly recommended!”',
-      gigTitle: 'Switchboard Repair',
-      gigDescription:
-          'My sink is broken and causing leak due\nto which whole floor is getting wet.',
-    ),
-    _Review(
-      name: 'Charu',
-      date: '1 week ago',
-      rating: 5,
-      text:
-          '“Great experience! Explained the problem well and shared useful tips. Fixed things quickly and left everything neat and clean after completing the work.”',
-      gigTitle: 'Kitchen Sink Fix',
-      gigDescription:
-          'Need urgent sink leak repair and drain\ncleaning in kitchen area.',
-    ),
-    _Review(
-      name: 'Aryan',
-      date: '3 days ago',
-      rating: 4,
-      text:
-          '“Smooth installation and clean setup. Happy with the overall service. Clear communication and punctual arrival.”',
-      gigTitle: 'Ceiling Fan Service',
-      gigDescription:
-          'Fan making noise and rotating slowly.\nNeed inspection and repair.',
-    ),
-  ];
 
   @override
   void dispose() {
@@ -1144,568 +1122,412 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
     super.dispose();
   }
 
+  void _openAllReviews() {
+    if (widget.userId.isEmpty) return;
+    context.push(
+      AppRoutes.ratingsReviews,
+      extra: RatingsReviewsRouteArgs(
+        userId: widget.userId,
+        returnTo: widget.returnTo,
+      ),
+    );
+  }
+
+  void _retry() {
+    ref.invalidate(profileReviewSummaryProvider(widget.userId));
+    ref.invalidate(profileReviewStripProvider(widget.userId));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
+    final summaryAsync = ref.watch(profileReviewSummaryProvider(widget.userId));
+    final reviewsAsync = ref.watch(profileReviewStripProvider(widget.userId));
+    final summary = summaryAsync.asData?.value;
+    final reviewCount =
+        summary?.totalReviews ?? reviewsAsync.asData?.value.length ?? 0;
 
-    return SizedBox(
-      width: double.infinity,
-      child: Stack(
-        clipBehavior: Clip.none,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              Text(
+                'Reviews',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.fontFamily,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+              ),
+              const Spacer(),
+              if (reviewCount > 0)
+                TextButton(
+                  onPressed: _openAllReviews,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 0),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'See all',
+                    style: TextStyle(
+                      color: const Color(0xFFF16D34),
+                      fontFamily: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.fontFamily,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        reviewsAsync.when(
+          data: (reviews) {
+            if (reviewCount == 0 || reviews.isEmpty) {
+              return const _EmptyReviewStrip();
+            }
+
+            final activePage = _currentPage.clamp(0, reviews.length - 1);
+            return Column(
+              children: [
+                SizedBox(
+                  height: 152,
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: reviews.length,
+                    padEnds: false,
+                    onPageChanged: (index) {
+                      setState(() => _currentPage = index);
+                    },
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          left: index == 0 ? 20 : 8,
+                          right: index == reviews.length - 1 ? 20 : 8,
+                        ),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _openAllReviews,
+                          child: _StripReviewCard(review: reviews[index]),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                if (reviews.length > 1) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(reviews.length, (index) {
+                      final isActive = index == activePage;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: isActive
+                              ? const Color(0xFFF16D34)
+                              : const Color(0xFFDADDE2),
+                          shape: BoxShape.circle,
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              ],
+            );
+          },
+          loading: () => const _ReviewStripLoadingState(),
+          error: (_, _) => reviewCount == 0
+              ? const _EmptyReviewStrip()
+              : _ReviewStripError(onRetry: _retry),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReviewStripLoadingState extends StatelessWidget {
+  const _ReviewStripLoadingState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        height: 136,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE9ECEF)),
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+}
+
+class _ReviewStripError extends StatelessWidget {
+  const _ReviewStripError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE9ECEF)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Iconsax.warning_2_copy,
+              size: 20,
+              color: Color(0xFFF16D34),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Unable to load reviews right now.',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.fontFamily,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            TextButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyReviewStrip extends StatelessWidget {
+  const _EmptyReviewStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: const Color(0xFFE9ECEF)),
+        ),
+        child: Column(
+          children: [
+            const Icon(Iconsax.star_copy, size: 24, color: Color(0xFFF16D34)),
+            const SizedBox(height: 10),
+            Text(
+              'No reviews yet',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Completed gig reviews will appear here.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StripReviewCard extends StatelessWidget {
+  const _StripReviewCard({required this.review});
+
+  final ProfileReview review;
+
+  @override
+  Widget build(BuildContext context) {
+    final reviewBody = review.reviewText.trim().isNotEmpty
+        ? review.reviewText.trim()
+        : (review.hasMedia ? 'Shared photo/video feedback.' : 'Left a rating.');
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE9ECEF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(15, 23, 42, 0.06),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
+              _StripReviewAvatar(review: review),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            review.reviewerName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.fontFamily,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        _StripReviewStars(score: review.score),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
                     Text(
-                      l10n.customerReviews,
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      DateFormat('dd MMM yyyy').format(review.createdAt),
+                      style: TextStyle(
+                        fontSize: 12,
                         fontFamily: Theme.of(
                           context,
                         ).textTheme.bodyMedium?.fontFamily,
-                        fontSize: 18,
-                        color: Colors.black,
-                        fontWeight: FontWeight.w400,
-                        height: 1.6,
-                        letterSpacing: 0.36,
-                      ),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        context.push(
-                          AppRoutes.ratingsReviews,
-                          extra: 'profile',
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 0),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        'See all',
-                        style: TextStyle(
-                          color: Color(0xFFF16D34),
-                          fontFamily: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.fontFamily,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          height: 1.6,
-                          letterSpacing: 0.32,
-                        ),
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 4), // Top space: 4px per Figma spec
-              SizedBox(
-                width: double.infinity,
-                height:
-                    118, // Slightly increased from 108px per "increase box size" request
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: SizedBox.expand(
-                        child: PageView.builder(
-                          controller: PageController(
-                            initialPage: 500 * _mockReviews.length,
-                            viewportFraction:
-                                0.85, // Adjusted for slightly wider cards
-                          ),
-                          padEnds: true,
-                          itemCount:
-                              1000 * _mockReviews.length, // Simulate infinite
-                          onPageChanged: (index) {
-                            setState(
-                              () => _currentPage = index % _mockReviews.length,
-                            );
-                          },
-                          itemBuilder: (context, index) {
-                            final review =
-                                _mockReviews[index % _mockReviews.length];
-                            return GestureDetector(
-                              onTap: () {
-                                _showCustomerReviewsOverlay(review);
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                ), // 12+12 = 24px gap between cards
-                                child: _ReviewCard(review: review),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8), // Reduced bottom margin
-              Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(_mockReviews.length, (index) {
-                    final isActive = index == _currentPage;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? const Color(0xFFF16D34)
-                            : const Color(0xFFDEE2E6),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    );
-                  }),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: Text(
+              reviewBody,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontWeight: FontWeight.w500,
+                height: 1.45,
+                color: const Color(0xFF343A40),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
-
-  Future<void> _showCustomerReviewsOverlay(_Review review) async {
-    if (!mounted) return;
-    await showGeneralDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      barrierLabel: 'customer_reviews_overlay',
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 180),
-      pageBuilder: (ctx, animation, secondaryAnimation) {
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(ctx).pop(),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: Container(
-                    color: AppColors.backgroundSecondary.withValues(
-                      alpha: 0.45,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: _CustomerReviewsOverlayCard(
-                review: review,
-                onClose: () => Navigator.of(ctx).pop(),
-              ),
-            ),
-          ],
-        );
-      },
-      transitionBuilder: (ctx, anim, secondaryAnim, child) {
-        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.98, end: 1).animate(curved),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
 }
 
-class _CustomerReviewsOverlayCard extends StatelessWidget {
-  const _CustomerReviewsOverlayCard({
-    required this.review,
-    required this.onClose,
-  });
+class _StripReviewAvatar extends StatelessWidget {
+  const _StripReviewAvatar({required this.review});
 
-  final _Review review;
-  final VoidCallback onClose;
+  final ProfileReview review;
+
+  String get _fallbackInitial {
+    final trimmed = review.reviewerName.trim();
+    if (trimmed.isEmpty) return 'U';
+    return trimmed.substring(0, 1).toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 359,
-      child: Container(
-        padding: const EdgeInsets.only(
-          top: 11,
-          left: 10,
-          right: 10,
-          bottom: 20,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.08),
-              offset: Offset(0, 4),
-              blurRadius: 16,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFFE0E0E0),
-                  ),
-                  child: const Icon(
-                    Iconsax.user_copy,
-                    size: 22,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        review.name,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 20,
-                          fontFamily: Theme.of(
-                            context,
-                          ).textTheme.titleLarge?.fontFamily,
-                          fontWeight: FontWeight.w400,
-                          height: 1.5,
-                          letterSpacing: 0.20,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                      Text(
-                        review.date,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 16,
-                          fontFamily: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.fontFamily,
-                          fontWeight: FontWeight.w500,
-                          height: 1.60,
-                          letterSpacing: 0.32,
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: onClose,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                  icon: const Icon(
-                    Icons.close,
-                    size: 26,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(5, (index) {
-                final filled = index < review.rating;
-                return Icon(
-                  Icons.star_rounded,
-                  size: 42,
-                  color: filled
-                      ? const Color(0xFFF6B11E)
-                      : const Color(0xFFD0D5DB),
-                );
-              }),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              review.text,
-              style: TextStyle(
-                color: Color(0xFF343A40),
-                fontSize: 16,
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                fontWeight: FontWeight.w500,
-                height: 1.60,
-                letterSpacing: 0.32,
-                decoration: TextDecoration.none,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundSecondary,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 61,
-                    height: 85,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFB8C2CC), Color(0xFF86939E)],
-                      ),
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: const Color(0xBA212529),
-                          borderRadius: BorderRadius.circular(54),
-                        ),
-                        child: const Icon(
-                          Iconsax.play_copy,
-                          size: 13,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          review.gigTitle,
-                          style: TextStyle(
-                            color: Color(0xFF1D1B20),
-                            fontSize: 16,
-                            fontFamily: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.fontFamily,
-                            fontWeight: FontWeight.w700,
-                            height: 1.60,
-                            letterSpacing: 0.32,
-                            decoration: TextDecoration.none,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          review.gigDescription,
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontFamily: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.fontFamily,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w400,
-                            height: 1.50,
-                            letterSpacing: 0.42,
-                            decoration: TextDecoration.none,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    final avatarUrl = SafeUrl.sanitizeNetworkUrl(review.reviewerAvatarUrl);
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [Color(0xFF9DBBE8), Color(0xFFF6B11E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
       ),
-    );
-  }
-}
-
-class _Review {
-  final String name;
-  final String date;
-  final int rating;
-  final String text;
-  final String gigTitle;
-  final String gigDescription;
-
-  const _Review({
-    required this.name,
-    required this.date,
-    required this.rating,
-    required this.text,
-    required this.gigTitle,
-    required this.gigDescription,
-  });
-}
-
-class _ReviewCard extends StatelessWidget {
-  final _Review review;
-
-  const _ReviewCard({required this.review});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width:
-            330, // Slightly increased from 315px per "increase box size" request
-        height:
-            118, // Slightly increased from 108px per "increase box size" request
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE9ECEF), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment
-                .center, // Center vertically in 118px high card
-            crossAxisAlignment:
-                CrossAxisAlignment.start, // Left align by default
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.start, // Align header content to the left
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44, // Reverted to 44px for better balance
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF9DBBE8),
-                    ),
-                    child: const Icon(
-                      Iconsax.profile_circle_copy,
-                      size: 24,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(
-                    width: 12,
-                  ), // Reduced from 17 to match mockup balance
-                  Expanded(
-                    // Restored to Expanded to allow full header width
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment
-                              .spaceBetween, // Push stars and name to extremes
-                          children: [
-                            Flexible(
-                              child: Text(
-                                review.name,
-                                style: TextStyle(
-                                  fontSize:
-                                      18, // Restored to 18px per Figma spec
-                                  fontFamily: Theme.of(
-                                    context,
-                                  ).textTheme.titleLarge?.fontFamily,
-                                  fontWeight: FontWeight
-                                      .w400, // Regular (400) weight per Figma spec
-                                  color: AppColors.textPrimary,
-                                  height:
-                                      1.5, // 150% line height per Figma spec
-                                  letterSpacing:
-                                      0.18, // 1% of 18px per Figma spec
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                right: 5,
-                              ), // Added requested padding from right
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: List.generate(5, (index) {
-                                  return const Icon(
-                                    Icons.star_rounded,
-                                    size: 20, // Strict 20px height from Figma
-                                    color: Color(0xFFF6B11E),
-                                  );
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          review.date,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontFamily: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.fontFamily,
-                            fontWeight: FontWeight.w300,
-                            color: AppColors.textSecondary,
-                            height: 1.4,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10), // Internal gap: 10px per Figma spec
-              Text(
-                review.text,
-                maxLines: 2,
-                textAlign: TextAlign.start, // Left aligned per user request
-                overflow: TextOverflow.ellipsis,
+      child: avatarUrl != null
+          ? ClipOval(
+              child: VihiImage(url: avatarUrl, fit: BoxFit.cover),
+            )
+          : Center(
+              child: Text(
+                _fallbackInitial,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 18,
                   fontFamily: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.fontFamily,
-                  fontWeight:
-                      FontWeight.w300, // Light (300) weight per Figma spec
-                  color: Color(0xFF343A40),
-                  height: 1.4, // 140% line height per Figma spec
-                  letterSpacing: 0.6, // 5% of 12px per Figma spec
+                  ).textTheme.titleLarge?.fontFamily,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
-            ],
+            ),
+    );
+  }
+}
+
+class _StripReviewStars extends StatelessWidget {
+  const _StripReviewStars({required this.score});
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) {
+    final clampedScore = score.clamp(0, 5);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(5, (index) {
+        final filled = index < clampedScore;
+        return Padding(
+          padding: EdgeInsets.only(right: index == 4 ? 0 : 1),
+          child: Icon(
+            Icons.star_rounded,
+            size: 18,
+            color: filled ? const Color(0xFFF6B11E) : const Color(0xFFD7DCE1),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 }

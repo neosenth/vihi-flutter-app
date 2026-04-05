@@ -9,10 +9,12 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/l10n/locale_provider.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
+import 'ratings_reviews_screen.dart';
 
 extension _L10nX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this)!;
@@ -32,6 +34,8 @@ class SettingsScreen extends ConsumerWidget {
       ref.watch(appVersionProvider).asData?.value,
     );
     final activityStatusState = ref.watch(activityStatusSettingsProvider);
+    final currentUserId =
+        ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -85,7 +89,13 @@ class SettingsScreen extends ConsumerWidget {
                   _SettingsRow(
                     icon: Iconsax.star_1_copy,
                     label: l10n.ratingsAndReviews,
-                    onTap: () => context.push(AppRoutes.ratingsReviews),
+                    onTap: () => context.push(
+                      AppRoutes.ratingsReviews,
+                      extra: RatingsReviewsRouteArgs(
+                        userId: currentUserId,
+                        returnTo: RatingsReviewsReturnTo.settings,
+                      ),
+                    ),
                   ),
                   const _RowDivider(),
                   _SettingsRow(

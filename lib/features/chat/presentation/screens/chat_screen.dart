@@ -28,7 +28,9 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/app_media_cache.dart';
+import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
@@ -82,8 +84,10 @@ import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
+import '../../../profile/presentation/providers/profile_reviews_provider.dart';
 import '../../../profile/presentation/providers/user_gig_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import '../../../profile/presentation/providers/viewer_profile_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -2676,8 +2680,37 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Thanks for your feedback!')));
+    final ratedUserId =
+        (result.data?.rating.ratedUserId ?? '').trim().isNotEmpty
+        ? result.data!.rating.ratedUserId.trim()
+        : _peerUserId.trim();
+    await _invalidateProfileReviewData(ratedUserId);
     _invalidateWorkflowViews(jid);
     await _chatSn.refreshWorkflowViews();
+  }
+
+  Future<void> _invalidateProfileReviewData(String ratedUserId) async {
+    final trimmedRatedUserId = ratedUserId.trim();
+    if (trimmedRatedUserId.isEmpty) return;
+
+    final currentUserId =
+        ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+    if (currentUserId.isNotEmpty) {
+      final cache = ref.read(sqliteApiCacheServiceProvider);
+      await cache.invalidate(
+        namespace: ApiCachePolicies.viewerProfile.namespace,
+        userScope: '$currentUserId::$trimmedRatedUserId',
+      );
+    }
+
+    ref.invalidate(profileReviewSummaryProvider(trimmedRatedUserId));
+    ref.invalidate(profileReviewStripProvider(trimmedRatedUserId));
+    ref.invalidate(
+      profileReviewListControllerProvider(
+        ProfileReviewListQuery(userId: trimmedRatedUserId),
+      ),
+    );
+    ref.invalidate(viewerProfileProvider(trimmedRatedUserId));
   }
 
   void _showScheduleDialog() {

@@ -60,7 +60,6 @@ import '../../features/profile/presentation/screens/location_screen.dart';
 import '../../features/profile/presentation/screens/report_problem_screen.dart';
 import '../../features/profile/presentation/screens/terms_and_privacy_screen.dart';
 import '../../features/profile/presentation/screens/ratings_reviews_screen.dart';
-import '../../features/profile/presentation/screens/customer_reviews_screen.dart';
 import '../../features/profile/presentation/screens/app_language_screen.dart'
     as profile_language;
 import '../../features/profile/presentation/screens/app_update_screen.dart';
@@ -732,22 +731,17 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.ratingsReviews,
         parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: RatingsReviewsScreen(returnTo: state.extra as String?),
-        ),
+        pageBuilder: (context, state) {
+          final args = state.extra is RatingsReviewsRouteArgs
+              ? state.extra as RatingsReviewsRouteArgs
+              : const RatingsReviewsRouteArgs(userId: '');
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: RatingsReviewsScreen(args: args),
+          );
+        },
       ),
-      GoRoute(
-        path: AppRoutes.customerReviews,
-        parentNavigatorKey: rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlideTransition(
-          context: context,
-          state: state,
-          child: const CustomerReviewsScreen(),
-        ),
-      ),
-
       GoRoute(
         path: AppRoutes.userVideosPath,
         parentNavigatorKey: rootNavigatorKey,

@@ -44,6 +44,7 @@ User decodeUserFromCache(Map<String, dynamic> json) {
 Map<String, dynamic> encodeViewerProfileForCache(ViewerProfileData data) {
   return {
     'userId': data.userId,
+    'username': data.username,
     'displayName': data.displayName,
     'bio': data.bio,
     'avatarUrl': data.avatarUrl,
