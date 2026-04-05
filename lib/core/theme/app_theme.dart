@@ -11,6 +11,7 @@ class AppTheme {
   static const double _pressedOverlayOpacity = 0.14;
   static const double _hoveredOverlayOpacity = 0.08;
   static const double _focusedOverlayOpacity = 0.10;
+  static const double _buttonMinimumWidth = 64;
 
   static WidgetStateProperty<Color?> overlayColorFor(Color baseColor) {
     return WidgetStateProperty.resolveWith<Color?>(
@@ -42,6 +43,10 @@ class AppTheme {
     final surfaceOverlay = overlayColorFor(AppColors.primary);
     final fontScheme = AppTypography.resolveFontScheme(locale);
     final typography = AppTypography.forLocale(locale);
+    const buttonMinimumSize = Size(
+      _buttonMinimumWidth,
+      AppSpacing.buttonHeight,
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -107,7 +112,7 @@ class AppTheme {
               foregroundColor: AppColors.textOnPrimary,
               disabledBackgroundColor: AppColors.buttonDisabled,
               disabledForegroundColor: AppColors.buttonTextDisabled,
-              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              minimumSize: buttonMinimumSize,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
               ),
@@ -122,7 +127,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style:
             FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              minimumSize: buttonMinimumSize,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
               ),
@@ -137,7 +142,7 @@ class AppTheme {
             OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: const BorderSide(color: AppColors.primary, width: 1.5),
-              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              minimumSize: buttonMinimumSize,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
               ),

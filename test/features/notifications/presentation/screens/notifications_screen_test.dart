@@ -8,6 +8,7 @@ import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/core/router/chat_route_args.dart';
 import 'package:vihi/core/router/shell_branch_index_scope.dart';
+import 'package:vihi/core/theme/app_theme.dart';
 import 'package:vihi/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:vihi/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
@@ -258,6 +259,7 @@ Widget _notificationsHarness(
   GoRouter? router,
   NotificationsNotifier? notifier,
   int shellBranchIndex = 2,
+  TextScaler? textScaler,
 }) {
   final authState = AuthState(
     status: AuthStatus.authenticated,
@@ -266,6 +268,15 @@ Widget _notificationsHarness(
 
   final child = router == null
       ? MaterialApp(
+          builder: textScaler == null
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: textScaler),
+                  child: child!,
+                ),
+          theme: AppTheme.lightTheme(const Locale('en')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -277,6 +288,15 @@ Widget _notificationsHarness(
         )
       : MaterialApp.router(
           routerConfig: router,
+          builder: textScaler == null
+              ? null
+              : (context, child) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: textScaler),
+                  child: child!,
+                ),
+          theme: AppTheme.lightTheme(const Locale('en')),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -511,6 +531,7 @@ void main() {
     await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
     expect(find.text('Follow back'), findsOneWidget);
   });
 
@@ -557,6 +578,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Message'), findsOneWidget);
+  });
+
+  testWidgets('grouped follow alert does not render a trailing thumbnail', (
+    tester,
+  ) async {
+    final state = NotificationsState(
+      alerts: [
+        _activityThread(
+          id: 'follow-grouped-1',
+          kind:
+              notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+          thumbnailUrl: 'https://cdn.example.com/follow-group-thumb.jpg',
+          target: _target(
+            routeType: notification
+                .AlertRouteTargetType
+                .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+            userId: 'actor-1',
+          ),
+          presentation: _presentation(
+            messageKey: 'follow_received',
+            actorPreviews: [
+              _actor(
+                userId: 'actor-1',
+                username: 'anuj',
+                displayName: 'Anuj Upadhyay',
+              ),
+            ],
+            groupedCount: 2,
+            additionalActorCount: 1,
+            lastActivityAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          ),
+        ),
+      ],
+      actorViews: {
+        'actor-1': _actorView(
+          userId: 'actor-1',
+          displayName: 'Anuj Upadhyay',
+          isFollowing: false,
+        ),
+      },
+      isLoading: false,
+      hasMore: false,
+    );
+
+    await tester.pumpWidget(_notificationsHarness(state));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'notification-trailing-thumbnail:follow-grouped-1',
+        ),
+      ),
+      findsNothing,
+    );
+    expect(
+      _plainTextOfRichText(tester, 'started following you'),
+      contains('Anuj and 1 others started following you'),
+    );
   });
 
   testWidgets('notification sentence falls back to username when needed', (
@@ -791,6 +871,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
     expect(find.text('Quote alert'), findsOneWidget);
     final quoteLine = _plainTextOfRichText(tester, 'Moreca sent a quote.');
     expect(quoteLine, contains('Moreca sent a quote.'));
@@ -807,6 +888,185 @@ void main() {
 
     expect(find.text('quote:quote-1'), findsOneWidget);
   });
+
+  testWidgets(
+    'notification compact actions stay layout-safe on narrow screens',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final state = NotificationsState(
+        alerts: [
+          _activityThread(
+            id: 'follow-safe-1',
+            kind:
+                notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+            target: _target(
+              routeType: notification
+                  .AlertRouteTargetType
+                  .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+              userId: 'actor-1',
+            ),
+            presentation: _presentation(
+              messageKey: 'follow_received',
+              actorPreviews: [
+                _actor(
+                  userId: 'actor-1',
+                  username: 'maya.chen',
+                  displayName: 'Maya Chen',
+                ),
+              ],
+              lastActivityAt: now - 180,
+            ),
+          ),
+          _quoteThread(
+            id: 'quote-safe-1',
+            quoteId: 'quote-safe-1',
+            gigId: 'gig-safe-1',
+            kind: notification
+                .NotificationKind
+                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            actorId: 'worker-1',
+            presentation: _presentation(
+              messageKey: 'quote_received',
+              actorPreviews: [
+                _actor(
+                  userId: 'worker-1',
+                  username: 'moreca',
+                  displayName: 'Moreca Sharma',
+                ),
+              ],
+              lastActivityAt: now - 120,
+            ),
+            badges: const [],
+            price: 1000,
+          ),
+        ],
+        actorViews: {
+          'actor-1': _actorView(
+            userId: 'actor-1',
+            displayName: 'Maya Chen',
+            isFollowing: false,
+          ),
+        },
+        quoteViews: {
+          'quote-safe-1': _quoteView(
+            quoteId: 'quote-safe-1',
+            gigId: 'gig-safe-1',
+            state: gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+            quoterId: 'worker-1',
+            quoterName: 'Moreca Sharma',
+            price: 1000,
+          ),
+        },
+        isLoading: false,
+        hasMore: false,
+      );
+
+      await tester.pumpWidget(_notificationsHarness(state));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Follow back'), findsOneWidget);
+      expect(find.text('View Quote'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'notification compact actions stay layout-safe with large text on narrow screens',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final state = NotificationsState(
+        alerts: [
+          _activityThread(
+            id: 'follow-safe-large-text',
+            kind:
+                notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED,
+            target: _target(
+              routeType: notification
+                  .AlertRouteTargetType
+                  .ALERT_ROUTE_TARGET_TYPE_PROFILE,
+              userId: 'actor-1',
+            ),
+            presentation: _presentation(
+              messageKey: 'follow_received',
+              actorPreviews: [
+                _actor(
+                  userId: 'actor-1',
+                  username: 'maya.chen',
+                  displayName: 'Maya Chen',
+                ),
+              ],
+              lastActivityAt: now - 180,
+            ),
+          ),
+          _quoteThread(
+            id: 'quote-safe-large-text',
+            quoteId: 'quote-safe-large-text',
+            gigId: 'gig-safe-large-text',
+            kind: notification
+                .NotificationKind
+                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            actorId: 'worker-1',
+            presentation: _presentation(
+              messageKey: 'quote_received',
+              actorPreviews: [
+                _actor(
+                  userId: 'worker-1',
+                  username: 'moreca',
+                  displayName: 'Moreca Sharma',
+                ),
+              ],
+              lastActivityAt: now - 120,
+            ),
+            badges: const [],
+            price: 1000,
+          ),
+        ],
+        actorViews: {
+          'actor-1': _actorView(
+            userId: 'actor-1',
+            displayName: 'Maya Chen',
+            isFollowing: false,
+          ),
+        },
+        quoteViews: {
+          'quote-safe-large-text': _quoteView(
+            quoteId: 'quote-safe-large-text',
+            gigId: 'gig-safe-large-text',
+            state: gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+            quoterId: 'worker-1',
+            quoterName: 'Moreca Sharma',
+            price: 1000,
+          ),
+        },
+        isLoading: false,
+        hasMore: false,
+      );
+
+      await tester.pumpWidget(
+        _notificationsHarness(
+          state,
+          textScaler: const TextScaler.linear(1.5),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Follow back'), findsOneWidget);
+      expect(find.text('View Quote'), findsOneWidget);
+    },
+  );
 
   testWidgets('quote alert expands price pill for large amounts', (
     tester,

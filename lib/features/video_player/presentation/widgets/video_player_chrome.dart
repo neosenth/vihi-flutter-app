@@ -237,9 +237,7 @@ class VideoPlayerChrome extends ConsumerWidget {
                   disabledBackgroundColor: Colors.white.withValues(alpha: 0.24),
                   foregroundColor: Colors.white,
                   disabledForegroundColor: Colors.white70,
-                  minimumSize: const Size.fromHeight(
-                    40.0,
-                  ), // Replaced AppSpacing.buttonHeight
+                  minimumSize: const Size(64, 40.0),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16.0, // Replaced AppSpacing.lg
                     vertical: 8.0, // Replaced AppSpacing.md

@@ -202,41 +202,44 @@ class _VerificationDialogState extends State<VerificationDialog>
             ),
             const SizedBox(height: 24),
             if (!isVerifiedLocal)
-              ElevatedButton(
-                onPressed: () async {
-                  setState(() {
-                    isVerifiedLocal = true;
-                  });
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    setState(() {
+                      isVerifiedLocal = true;
+                    });
 
-                  await Future.delayed(const Duration(milliseconds: 1500));
+                    await Future.delayed(const Duration(milliseconds: 1500));
 
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    widget.onVerificationComplete();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(double.infinity, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  elevation: 0,
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Iconsax.camera_copy, size: 20),
-                    SizedBox(width: 10),
-                    Text(
-                      'Open camera',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      widget.onVerificationComplete();
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(64, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                  ],
+                    elevation: 0,
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Iconsax.camera_copy, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        'Open camera',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               )
             else

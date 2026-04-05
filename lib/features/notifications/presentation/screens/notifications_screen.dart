@@ -323,26 +323,31 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  SizedBox(
-                    height: 34,
-                    width: 196,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        padding: EdgeInsets.zero,
-                        elevation: 0,
-                      ),
-                      onPressed: () => _openQuoteDetail(item),
-                      child: Text(
-                        context.l10n.viewQuoteTitle,
-                        style: context.appTypography.buttonMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 196),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 34,
+                        child: FilledButton(
+                          style: _compactFilledButtonStyle(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            height: 34,
+                            padding: EdgeInsets.zero,
+                          ),
+                          onPressed: () => _openQuoteDetail(item),
+                          child: Text(
+                            context.l10n.viewQuoteTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.appTypography.buttonMedium.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -374,6 +379,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     NotificationsState state,
     notification.NotificationThread item,
   ) {
+    final isGroupedFollow = _isGroupedFollow(item);
     final primaryActorId = _primaryActorId(item);
     final actorView = primaryActorId.isEmpty
         ? null
@@ -383,52 +389,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final isSingleFollow =
         item.kind ==
             notification.NotificationKind.NOTIFICATION_KIND_FOLLOW_RECEIVED &&
-        !_isGroupedFollow(item);
+        !isGroupedFollow;
     final isFollowing = actorView?.isFollowing ?? false;
     final followActionBusy = _followActionInFlight.contains(item.id);
-
-    Widget trailing;
-    if (isSingleFollow && primaryActorId.isNotEmpty) {
-      trailing = SizedBox(
-        height: 36,
-        child: FilledButton(
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            elevation: 0,
-          ),
-          onPressed: followActionBusy
-              ? null
-              : () => _handleFollowAction(item, isFollowing: isFollowing),
-          child: followActionBusy
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(
-                  isFollowing
-                      ? context.l10n.alertActionMessage
-                      : context.l10n.alertActionFollowBack,
-                  style: context.appTypography.buttonMedium.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-        ),
-      );
-    } else {
-      trailing = _thumbnail(state, item, quoteView: null, compact: true);
-    }
-
     final message = _activityMessage(context, state, item);
 
     return VihiPressable(
@@ -437,47 +400,140 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: _cardDecoration(),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _openPrimaryActorProfile(item),
-              child: _leadingAvatar(state, item, radius: 27),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text.rich(
-                    message.primary,
-                    style: context.appTypography.bodyMedium.copyWith(
-                      fontSize: 14,
-                      height: 1.25,
-                      color: AppColors.textPrimary,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale =
+                MediaQuery.textScalerOf(context).scale(14) / 14;
+            final shouldStackFollowAction =
+                isSingleFollow &&
+                primaryActorId.isNotEmpty &&
+                (constraints.maxWidth < 280 || textScale > 1.25);
+
+            final Widget? trailing;
+            if (isSingleFollow && primaryActorId.isNotEmpty) {
+              trailing = _buildFollowActionButton(
+                context,
+                item: item,
+                isFollowing: isFollowing,
+                followActionBusy: followActionBusy,
+              );
+            } else if (isGroupedFollow) {
+              trailing = null;
+            } else {
+              trailing = _thumbnail(state, item, quoteView: null, compact: true);
+            }
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openPrimaryActorProfile(item),
+                      child: _leadingAvatar(state, item, radius: 27),
                     ),
-                    softWrap: true,
-                  ),
-                  if (message.secondary != null) ...[
-                    const SizedBox(height: 3),
-                    Text.rich(
-                      message.secondary!,
-                      style: context.appTypography.bodySmall.copyWith(
-                        fontSize: 14,
-                        height: 1.25,
-                        color: AppColors.textSecondary,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text.rich(
+                            message.primary,
+                            style: context.appTypography.bodyMedium.copyWith(
+                              fontSize: 14,
+                              height: 1.25,
+                              color: AppColors.textPrimary,
+                            ),
+                            softWrap: true,
+                          ),
+                          if (message.secondary != null) ...[
+                            const SizedBox(height: 3),
+                            Text.rich(
+                              message.secondary!,
+                              style: context.appTypography.bodySmall.copyWith(
+                                fontSize: 14,
+                                height: 1.25,
+                                color: AppColors.textSecondary,
+                              ),
+                              softWrap: true,
+                            ),
+                          ],
+                        ],
                       ),
-                      softWrap: true,
                     ),
+                    if (!shouldStackFollowAction && trailing != null) ...[
+                      const SizedBox(width: 10),
+                      trailing,
+                    ],
                   ],
+                ),
+                if (shouldStackFollowAction) ...[
+                  const SizedBox(height: 12),
+                  _buildFollowActionButton(
+                    context,
+                    item: item,
+                    isFollowing: isFollowing,
+                    followActionBusy: followActionBusy,
+                    alignment: Alignment.centerLeft,
+                  ),
                 ],
-              ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFollowActionButton(
+    BuildContext context, {
+    required notification.NotificationThread item,
+    required bool isFollowing,
+    required bool followActionBusy,
+    AlignmentGeometry alignment = Alignment.centerRight,
+  }) {
+    return Align(
+      alignment: alignment,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 160),
+        child: SizedBox(
+          width: double.infinity,
+          height: 36,
+          child: FilledButton(
+            style: _compactFilledButtonStyle(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
             ),
-            const SizedBox(width: 10),
-            trailing,
-          ],
+            onPressed: followActionBusy
+                ? null
+                : () => _handleFollowAction(item, isFollowing: isFollowing),
+            child: followActionBusy
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    isFollowing
+                        ? context.l10n.alertActionMessage
+                        : context.l10n.alertActionFollowBack,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.appTypography.buttonMedium.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+          ),
         ),
       ),
     );
@@ -494,6 +550,24 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           offset: const Offset(0, 3),
         ),
       ],
+    );
+  }
+
+  ButtonStyle _compactFilledButtonStyle({
+    required Color backgroundColor,
+    required Color foregroundColor,
+    required double height,
+    required EdgeInsetsGeometry padding,
+  }) {
+    return FilledButton.styleFrom(
+      backgroundColor: backgroundColor,
+      foregroundColor: foregroundColor,
+      minimumSize: Size(0, height),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+      padding: padding,
+      elevation: 0,
     );
   }
 
@@ -716,6 +790,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     Widget child;
     if (resolved == null) {
       child = Container(
+        key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
         width: width,
         height: height,
         decoration: BoxDecoration(
@@ -727,6 +802,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       );
     } else {
       child = ClipRRect(
+        key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
         borderRadius: BorderRadius.circular(14),
         child: SizedBox(
           width: width,

@@ -333,7 +333,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                       ? null
                       : () => _handleReject(view.quoteId),
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
+                    minimumSize: const Size(64, 54),
                     side: const BorderSide(color: AppColors.primary),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),
@@ -349,7 +349,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                       ? null
                       : () => _handleAccept(view.quoteId),
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(54),
+                    minimumSize: const Size(64, 54),
                     backgroundColor: AppColors.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(999),
@@ -367,7 +367,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
           child: FilledButton(
             onPressed: _actionInFlight ? null : () => _handleMessage(view),
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(54),
+              minimumSize: const Size(64, 54),
               backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(999),

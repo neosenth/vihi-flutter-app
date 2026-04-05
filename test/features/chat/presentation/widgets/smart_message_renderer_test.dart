@@ -112,6 +112,9 @@ void main() {
   testWidgets(
     'latest workflow card renders mapped copy and equal action widths',
     (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
       gigv1.WorkflowAction? tappedAction;
       gigv1.WorkflowCard? tappedTitleCard;
       final message = _workflowEventMessage(
@@ -169,12 +172,17 @@ void main() {
         of: find.text('Reject'),
         matching: find.byType(VihiPressable),
       );
+      final card = find.byKey(
+        const ValueKey<String>('smart-message-card:wf-1:2'),
+      );
+      expect(card, findsOneWidget);
       expect(
         (tester.getSize(hireButton).width - tester.getSize(rejectButton).width)
                 .abs() <
             1,
         isTrue,
       );
+      expect((tester.getSize(card).width - 320).abs() < 1, isTrue);
 
       await tester.tap(find.text('MacBook repair and diagnostics'));
       await tester.pump();

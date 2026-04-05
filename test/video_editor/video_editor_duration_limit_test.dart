@@ -48,7 +48,6 @@ void main() {
         ]);
         await tester.pump();
 
-        expect(find.textContaining('Trim to 1:00 to continue'), findsOneWidget);
         final exportButton = tester.widget<IconButton>(
           find.byKey(const ValueKey('video_editor_export_button')),
         );
@@ -65,7 +64,6 @@ void main() {
         ]);
         await tester.pump();
 
-        expect(find.textContaining('Limit reached'), findsOneWidget);
         final enabledExportButton = tester.widget<IconButton>(
           find.byKey(const ValueKey('video_editor_export_button')),
         );

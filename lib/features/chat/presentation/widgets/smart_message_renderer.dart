@@ -120,86 +120,98 @@ class _WorkflowCardRenderer extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
-            decoration: BoxDecoration(
-              color: palette.cardBackground,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: palette.cardBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 22,
-                  offset: const Offset(0, 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final availableWidth =
+              constraints.maxWidth.isFinite && constraints.maxWidth > 0
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
+          final cardWidth = availableWidth * 0.8;
+
+          return Center(
+            child: SizedBox(
+              width: cardWidth,
+              child: Container(
+                key: ValueKey<String>(
+                  'smart-message-card:${card.workflowInstanceId}:${card.version}',
                 ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _CardTitleRow(
-                  title: gigTitle,
-                  accent: palette.accent,
-                  onTap: onGigTitlePressed == null
-                      ? null
-                      : () => onGigTitlePressed!(card),
-                ),
-                const SizedBox(height: 20),
-                _StageIllustration(
-                  icon: workflowIllustrationIcon(card.workflowState),
-                  tint: palette.iconTint,
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  headline,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF152033),
-                    height: 1.15,
-                  ),
-                ),
-                if (card.price.toInt() > 0) ...[
-                  const SizedBox(height: 16),
-                  _PricePill(
-                    accent: palette.accent,
-                    label: workflowPriceLabel(
-                      card.price.toInt(),
-                      card.currency,
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                decoration: BoxDecoration(
+                  color: palette.cardBackground,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: palette.cardBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
                     ),
-                  ),
-                ],
-                if (body.trim().isNotEmpty) ...[
-                  const SizedBox(height: 18),
-                  Text(
-                    body.trim(),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF4B5563),
-                      height: 1.45,
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _CardTitleRow(
+                      title: gigTitle,
+                      accent: palette.accent,
+                      onTap: onGigTitlePressed == null
+                          ? null
+                          : () => onGigTitlePressed!(card),
                     ),
-                  ),
-                ],
-                if (showInlineActions) ...[
-                  const SizedBox(height: 22),
-                  _WorkflowActionLayout(
-                    actions: card.actions,
-                    accent: palette.accent,
-                    onPressed: onActionPressed == null
-                        ? null
-                        : (action) => onActionPressed!(card, action),
-                  ),
-                ],
-              ],
+                    const SizedBox(height: 14),
+                    _StageIllustration(
+                      icon: workflowIllustrationIcon(card.workflowState),
+                      tint: palette.iconTint,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      headline,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF152033),
+                        height: 1.15,
+                      ),
+                    ),
+                    if (card.price.toInt() > 0) ...[
+                      const SizedBox(height: 12),
+                      _PricePill(
+                        accent: palette.accent,
+                        label: workflowPriceLabel(
+                          card.price.toInt(),
+                          card.currency,
+                        ),
+                      ),
+                    ],
+                    if (body.trim().isNotEmpty) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        body.trim(),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF4B5563),
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                    if (showInlineActions) ...[
+                      const SizedBox(height: 16),
+                      _WorkflowActionLayout(
+                        actions: card.actions,
+                        accent: palette.accent,
+                        onPressed: onActionPressed == null
+                            ? null
+                            : (action) => onActionPressed!(card, action),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -220,7 +232,7 @@ class _CardTitleRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       style: TextStyle(
-        fontSize: 14,
+        fontSize: 13,
         fontWeight: FontWeight.w800,
         color: const Color(0xFF1C2738),
         decoration: onTap == null ? null : TextDecoration.underline,
@@ -233,16 +245,16 @@ class _CardTitleRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 30,
-          height: 30,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
           child: const Icon(
             Icons.work_outline_rounded,
             color: Colors.white,
-            size: 17,
+            size: 15,
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Flexible(
           child: onTap == null
               ? titleText
@@ -270,20 +282,20 @@ class _StageIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 104,
-      height: 104,
+      width: 84,
+      height: 84,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withValues(alpha: 0.9),
         boxShadow: [
           BoxShadow(
             color: tint.withValues(alpha: 0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Icon(icon, size: 48, color: tint),
+      child: Icon(icon, size: 38, color: tint),
     );
   }
 }
@@ -297,15 +309,15 @@ class _PricePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -315,13 +327,13 @@ class _PricePill extends StatelessWidget {
           Icon(
             Icons.account_balance_wallet_outlined,
             color: AppColors.success,
-            size: 18,
+            size: 16,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w800,
               color: accent == AppColors.success ? accent : AppColors.success,
             ),
@@ -362,7 +374,7 @@ class _WorkflowActionLayout extends StatelessWidget {
       return Row(
         children: [
           for (var i = 0; i < actions.length; i++) ...[
-            if (i > 0) const SizedBox(width: 10),
+            if (i > 0) const SizedBox(width: 8),
             Expanded(
               child: _WorkflowActionButton(
                 action: actions[i],
@@ -380,7 +392,7 @@ class _WorkflowActionLayout extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < actions.length; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
+          if (i > 0) const SizedBox(height: 8),
           _WorkflowActionButton(
             action: actions[i],
             accent: accent,
@@ -435,7 +447,7 @@ class _WorkflowActionButton extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(999),
         onTap: onPressed,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Center(
           child: Text(
             workflowActionLabel(action),
@@ -445,7 +457,7 @@ class _WorkflowActionButton extends StatelessWidget {
                   ? foreground.withValues(alpha: 0.55)
                   : foreground,
               fontWeight: FontWeight.w800,
-              fontSize: 15,
+              fontSize: 14,
               height: 1.1,
             ),
           ),

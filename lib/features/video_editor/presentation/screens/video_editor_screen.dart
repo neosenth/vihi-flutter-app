@@ -1283,28 +1283,6 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  static String _formatLimitDuration(Duration duration) {
-    if (duration <= Duration.zero) return '0s';
-    final totalSeconds = (duration.inMilliseconds / 1000).ceil();
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    if (minutes == 0) {
-      return '${totalSeconds}s';
-    }
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  static String _buildDurationLimitMessage(VideoDurationLimit limit) {
-    final maxLabel = _formatLimitDuration(limit.maxDuration);
-    if (limit.isOverLimit) {
-      return 'Trim to $maxLabel to continue • ${_formatLimitDuration(limit.overflowDuration)} over';
-    }
-    if (limit.remainingDuration <= Duration.zero) {
-      return 'Limit reached • ${_formatLimitDuration(limit.currentDuration)} / $maxLabel';
-    }
-    return '${_formatLimitDuration(limit.remainingDuration)} remaining • ${_formatLimitDuration(limit.currentDuration)} / $maxLabel';
-  }
-
   Widget _buildUnifiedLayout(
     BuildContext context,
     VideoEditorComposition composition,
@@ -1919,18 +1897,6 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                if (durationLimit != null)
-                                  Positioned(
-                                    top: 0,
-                                    left: 24,
-                                    right: 24,
-                                    child: _DurationLimitBanner(
-                                      message: _buildDurationLimitMessage(
-                                        durationLimit,
-                                      ),
-                                      isOverLimit: durationLimit.isOverLimit,
-                                    ),
-                                  ),
                                 Align(
                                   alignment: Alignment.bottomCenter,
                                   child: Opacity(
@@ -2326,41 +2292,5 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
       p.dispose();
     }
     _audioPlayers.clear();
-  }
-}
-
-class _DurationLimitBanner extends StatelessWidget {
-  const _DurationLimitBanner({
-    required this.message,
-    required this.isOverLimit,
-  });
-
-  final String message;
-  final bool isOverLimit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const ValueKey('video_editor_duration_limit_banner'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isOverLimit ? const Color(0xFF5C1D1D) : const Color(0xFF1F2937),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isOverLimit
-              ? const Color(0xFFF87171)
-              : Colors.white.withValues(alpha: 0.12),
-        ),
-      ),
-      child: Text(
-        message,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: isOverLimit ? const Color(0xFFFDE68A) : Colors.white70,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
   }
 }

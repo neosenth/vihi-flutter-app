@@ -86,5 +86,29 @@ void main() {
       expect(hindiFonts!.headingFontFamily, AppFontFamilies.notoSansDevanagari);
       expect(hindiFonts.bodyFontFamily, AppFontFamilies.notoSansDevanagari);
     });
+
+    test('button themes keep finite minimum widths', () {
+      final theme = AppTheme.lightTheme(const Locale('en'));
+
+      final elevatedMin = theme.elevatedButtonTheme.style?.minimumSize?.resolve(
+        <WidgetState>{},
+      );
+      final filledMin = theme.filledButtonTheme.style?.minimumSize?.resolve(
+        <WidgetState>{},
+      );
+      final outlinedMin = theme.outlinedButtonTheme.style?.minimumSize?.resolve(
+        <WidgetState>{},
+      );
+
+      expect(elevatedMin, isNotNull);
+      expect(filledMin, isNotNull);
+      expect(outlinedMin, isNotNull);
+      expect(elevatedMin!.width.isFinite, isTrue);
+      expect(filledMin!.width.isFinite, isTrue);
+      expect(outlinedMin!.width.isFinite, isTrue);
+      expect(elevatedMin.height, greaterThan(0));
+      expect(filledMin.height, greaterThan(0));
+      expect(outlinedMin.height, greaterThan(0));
+    });
   });
 }
