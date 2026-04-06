@@ -13,6 +13,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/services/permission_service.dart';
+import 'camera_capture_result.dart';
 import '../vihi_button.dart';
 import '../vihi_pressable.dart';
 import 'media_picker_config.dart';
@@ -216,7 +217,7 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       return;
     }
 
-    final result = await context.push(
+    final result = await context.push<CameraCaptureResult>(
       AppRoutes.camera,
       extra: {
         'fromMediaPicker': true,
@@ -225,28 +226,15 @@ class _MediaPickerBottomSheetState extends State<MediaPickerBottomSheet> {
       },
     );
     if (!mounted) return;
-    if (result is Map) {
-      final list = result['files'] as List?;
-      if (list != null) {
-        final files = list.cast<XFile>();
-        final captions = (result['captions'] as List?)?.cast<String>();
-        final vThumbs = result['videoThumbnails'] as Map<int, String>?;
-        if (files.isNotEmpty) {
-          widget.onResult(
-            MediaPickerResult(
-              files: files,
-              isHd: _isHd,
-              captions: captions,
-              videoThumbnails: vThumbs,
-            ),
-          );
-        }
-      }
-    } else if (result is List<XFile> && result.isNotEmpty) {
-      // Camera returned List<XFile> (e.g. user closed media preview with X).
-      // These are newly captured files not in gallery - sync would clear them.
-      // Return them to the caller instead.
-      widget.onResult(MediaPickerResult(files: result));
+    if (result != null && result.files.isNotEmpty) {
+      widget.onResult(
+        MediaPickerResult(
+          files: result.files,
+          isHd: _isHd,
+          captions: result.captions,
+          videoThumbnails: result.videoThumbnails,
+        ),
+      );
     }
   }
 

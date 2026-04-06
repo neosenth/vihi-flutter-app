@@ -56,6 +56,7 @@ import '../widgets/dialogs/workflow_details_dialog.dart';
 import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 
+import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
@@ -1810,24 +1811,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         (widget.args.otherUserId?.trim().isEmpty ?? true)) {
       return;
     }
-    final Map<String, dynamic>? result = await context
-        .push<Map<String, dynamic>>(
-          AppRoutes.camera,
-          extra: {'mediaFlow': MediaFlow.chat},
-        );
+    final CameraCaptureResult? result = await context.push<CameraCaptureResult>(
+      AppRoutes.camera,
+      extra: {'mediaFlow': MediaFlow.chat},
+    );
     if (result == null || !mounted) return;
 
-    final List<XFile> files = [];
-    if (result.containsKey('files')) {
-      files.addAll((result['files'] as List).cast<XFile>());
-    } else if (result.containsKey('file')) {
-      files.add(result['file'] as XFile);
-    }
-
+    final files = result.files;
     if (files.isEmpty) return;
 
-    final captions = (result['captions'] as List?)?.cast<String>();
-    final videoThumbnails = result['videoThumbnails'] as Map<int, String>?;
+    final captions = result.captions;
+    final videoThumbnails = result.videoThumbnails;
 
     for (int i = 0; i < files.length; i++) {
       final file = files[i];

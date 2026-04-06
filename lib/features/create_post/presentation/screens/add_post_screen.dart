@@ -11,6 +11,8 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
+import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/media_picker_filter.dart';
@@ -270,6 +272,108 @@ class _AddPostScreenState extends State<AddPostScreen> {
     }
     setState(() => _currentFilter = newFilter);
     await _loadMediaForCurrentFilter(append: false);
+  }
+
+  Future<void> _handlePickedAssets(List<AssetEntity> assets) async {
+    if (assets.isEmpty || !mounted) return;
+
+    final nextAssets = widget.allowMultiSelect ? assets : [assets.first];
+    if (widget.title != null && widget.title!.isNotEmpty) {
+      context.pop(widget.allowMultiSelect ? nextAssets : nextAssets.first);
+      return;
+    }
+
+    await context.push(
+      AppRoutes.editPost,
+      extra: PostEditorRouteArgs(
+        asset: nextAssets.first,
+        flowKind: widget.flowKind,
+      ),
+    );
+  }
+
+  Future<AssetEntity?> _findLoadedAssetByPath(String path) async {
+    final targetPath = File(path).absolute.path;
+    final seenAssetIds = <String>{};
+    final candidates = <AssetEntity>[..._selectedMediaList, ..._mediaList];
+
+    for (final asset in candidates) {
+      if (!seenAssetIds.add(asset.id)) continue;
+      final file = await asset.file;
+      if (file != null && File(file.path).absolute.path == targetPath) {
+        return asset;
+      }
+    }
+
+    return null;
+  }
+
+  Future<AssetEntity?> _findRecentVideoAssetByPath(String path) async {
+    final targetPath = File(path).absolute.path;
+    final candidates = <AssetPathEntity?>[_pathVideos, _pathRecents];
+    final seenAlbumIds = <String>{};
+
+    for (final album in candidates.whereType<AssetPathEntity>()) {
+      if (!seenAlbumIds.add(album.id)) continue;
+      final assets = await album.getAssetListPaged(page: 0, size: 20);
+      for (final asset in assets) {
+        final file = await asset.file;
+        if (file != null && File(file.path).absolute.path == targetPath) {
+          return asset;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  Future<AssetEntity?> _assetForPickedVideo(XFile file) async {
+    final existingAsset =
+        await _findLoadedAssetByPath(file.path) ??
+        await _findRecentVideoAssetByPath(file.path);
+    if (existingAsset != null) {
+      return existingAsset;
+    }
+
+    final savedAsset = await PhotoManager.editor.saveVideo(
+      File(file.path),
+      title: 'vihi_${DateTime.now().millisecondsSinceEpoch}',
+    );
+    return savedAsset;
+  }
+
+  Future<void> _openSharedCamera() async {
+    final cameraOutcome = await PermissionService.requestPermission(
+      context,
+      kind: AppPermissionKind.camera,
+    );
+    if (cameraOutcome != PermissionRequestOutcome.granted || !mounted) {
+      return;
+    }
+
+    final result = await context.push<CameraCaptureResult>(
+      AppRoutes.camera,
+      extra: {
+        'fromMediaPicker': true,
+        'pickerRequestType': RequestType.video,
+        'mediaFlow': MediaFlow.attachments,
+      },
+    );
+    if (!mounted) return;
+
+    final files = result?.files ?? const <XFile>[];
+    if (files.isEmpty) return;
+
+    final assets = <AssetEntity>[];
+    for (final file in files) {
+      final asset = await _assetForPickedVideo(file);
+      if (asset != null) {
+        assets.add(asset);
+      }
+    }
+    if (!mounted || assets.isEmpty) return;
+
+    await _handlePickedAssets(assets);
   }
 
   Future<void> _openAllAlbumsSheet() async {
@@ -629,25 +733,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                         child: ElevatedButton(
                           onPressed: _selectedMediaList.isNotEmpty
                               ? () async {
-                                  if (mounted) {
-                                    if (widget.title != null &&
-                                        widget.title!.isNotEmpty) {
-                                      // Used as a pure picker (e.g. Replace Video) — pop back with the asset
-                                      context.pop(
-                                        widget.allowMultiSelect
-                                            ? _selectedMediaList
-                                            : _selectedMediaList.first,
-                                      );
-                                    } else {
-                                      await context.push(
-                                        AppRoutes.editPost,
-                                        extra: PostEditorRouteArgs(
-                                          asset: _selectedMediaList.first,
-                                          flowKind: widget.flowKind,
-                                        ),
-                                      );
-                                    }
-                                  }
+                                  await _handlePickedAssets(
+                                    List<AssetEntity>.from(_selectedMediaList),
+                                  );
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
@@ -681,37 +769,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
   Widget _buildCameraItem() {
     return VihiPressable(
-      onTap: () async {
-        final cameraOutcome = await PermissionService.requestPermission(
-          context,
-          kind: AppPermissionKind.camera,
-        );
-        if (cameraOutcome != PermissionRequestOutcome.granted || !mounted) {
-          return;
-        }
-        final microphoneOutcome = await PermissionService.requestPermission(
-          context,
-          kind: AppPermissionKind.microphone,
-        );
-        if (microphoneOutcome != PermissionRequestOutcome.granted || !mounted) {
-          return;
-        }
-        final ImagePicker picker = ImagePicker();
-        final XFile? video = await picker.pickVideo(source: ImageSource.camera);
-        if (video == null || !mounted) return;
-
-        // Save to gallery and get AssetEntity so we can open the editor
-        final AssetEntity asset = await PhotoManager.editor.saveVideo(
-          File(video.path),
-          title: 'vihi_${DateTime.now().millisecondsSinceEpoch}',
-        );
-        if (!mounted) return;
-
-        await context.push(
-          AppRoutes.editPost,
-          extra: PostEditorRouteArgs(asset: asset, flowKind: widget.flowKind),
-        );
-      },
+      onTap: _openSharedCamera,
       color: _darkSurface,
       child: Center(
         child: Container(

@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -173,12 +174,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           _videoMetadatas[index] = metadata;
 
           final proController = ProVideoController(
-            videoPlayer: Center(
-              child: AspectRatio(
-                aspectRatio: videoController.value.aspectRatio,
-                child: VideoPlayer(videoController),
-              ),
-            ),
+            videoPlayer: _buildVideoPlayerSurface(videoController),
             initialResolution: metadata.resolution,
             videoDuration: metadata.duration,
             fileSize: metadata.fileSize,
@@ -201,6 +197,37 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     } catch (e) {
       debugPrint('Error initializing pro video: $e');
     }
+  }
+
+  Widget _buildVideoPlayerSurface(VideoPlayerController controller) {
+    if (widget.source != MediaPreviewSource.camera) {
+      return Center(
+        child: AspectRatio(
+          aspectRatio: controller.value.aspectRatio,
+          child: VideoPlayer(controller),
+        ),
+      );
+    }
+
+    final aspectRatio = controller.value.aspectRatio;
+    final portraitAspectRatio = aspectRatio > 1 ? 1 / aspectRatio : aspectRatio;
+
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 9 / 16,
+        child: ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: portraitAspectRatio * 1000,
+              height: 1000,
+              child: VideoPlayer(controller),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _generateThumbnails(
@@ -546,12 +573,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                     // Show the video directly while the editor controller initializes.
                     final controller = _videoControllers[index];
                     if (controller != null && controller.value.isInitialized) {
-                      return Center(
-                        child: AspectRatio(
-                          aspectRatio: controller.value.aspectRatio,
-                          child: VideoPlayer(controller),
-                        ),
-                      );
+                      return _buildVideoPlayerSurface(controller);
                     }
                     return const SizedBox.shrink();
                   }
@@ -1440,7 +1462,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         break;
 
       case MediaPreviewSource.camera:
-        final result = await context.push(
+        final result = await context.push<CameraCaptureResult>(
           AppRoutes.camera,
           extra: {
             'isAddingMore': true,
@@ -1448,8 +1470,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
             'mediaFlow': widget.mediaFlow,
           },
         );
-        if (result != null && result is List) {
-          newPicked = result.cast<XFile>();
+        if (result != null && result.files.isNotEmpty) {
+          newPicked = result.files;
         }
         break;
     }
