@@ -151,7 +151,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
               summaryAsync.when(
                 data: (value) => _ReviewSummaryCard(summary: value),
                 loading: () => const _SummaryCardSkeleton(),
-                error: (_, _) => const _SummaryCardSkeleton(),
+                error: (_, _) => _SummaryCardError(onRetry: _refresh),
               ),
               const SizedBox(height: 20),
               Row(
@@ -380,6 +380,40 @@ class _SummaryCardSkeleton extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
       ),
       child: const Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _SummaryCardError extends StatelessWidget {
+  const _SummaryCardError({required this.onRetry});
+
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Row(
+        children: [
+          const Icon(Iconsax.warning_2_copy, color: Color(0xFFF16D34)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Unable to load rating summary right now.',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          TextButton(onPressed: () => onRetry(), child: const Text('Retry')),
+        ],
+      ),
     );
   }
 }

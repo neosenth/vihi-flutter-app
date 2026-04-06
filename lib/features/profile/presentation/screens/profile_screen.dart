@@ -1134,17 +1134,28 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
   }
 
   void _retry() {
-    ref.invalidate(profileReviewSummaryProvider(widget.userId));
     ref.invalidate(profileReviewStripProvider(widget.userId));
+  }
+
+  void _ensureCurrentPageInRange(int reviewCount) {
+    if (reviewCount <= 0 || _currentPage < reviewCount) {
+      return;
+    }
+    final targetPage = reviewCount - 1;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_currentPage != targetPage) {
+        setState(() => _currentPage = targetPage);
+      }
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(targetPage);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final summaryAsync = ref.watch(profileReviewSummaryProvider(widget.userId));
     final reviewsAsync = ref.watch(profileReviewStripProvider(widget.userId));
-    final summary = summaryAsync.asData?.value;
-    final reviewCount =
-        summary?.totalReviews ?? reviewsAsync.asData?.value.length ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1165,7 +1176,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
                 ),
               ),
               const Spacer(),
-              if (reviewCount > 0)
+              if (reviewsAsync.asData?.value.isNotEmpty == true)
                 TextButton(
                   onPressed: _openAllReviews,
                   style: TextButton.styleFrom(
@@ -1191,10 +1202,11 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
         const SizedBox(height: 10),
         reviewsAsync.when(
           data: (reviews) {
-            if (reviewCount == 0 || reviews.isEmpty) {
+            if (reviews.isEmpty) {
               return const _EmptyReviewStrip();
             }
 
+            _ensureCurrentPageInRange(reviews.length);
             final activePage = _currentPage.clamp(0, reviews.length - 1);
             return Column(
               children: [
@@ -1247,9 +1259,7 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
             );
           },
           loading: () => const _ReviewStripLoadingState(),
-          error: (_, _) => reviewCount == 0
-              ? const _EmptyReviewStrip()
-              : _ReviewStripError(onRetry: _retry),
+          error: (_, _) => _ReviewStripError(onRetry: _retry),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/features/profile/data/profile_cache_codecs.dart';
+import 'package:vihi/features/profile/domain/entities/viewer_profile_data.dart';
 import 'package:vihi_api/user/v1/user.pb.dart';
 
 void main() {
@@ -38,5 +39,29 @@ void main() {
     expect(decoded[1].lastName, 'Smith');
     expect(decoded[1].avatarUrl, isEmpty);
     expect(decoded[1].isFollowing, isFalse);
+  });
+
+  test('viewer profile cache codec preserves username field', () {
+    const profile = ViewerProfileData(
+      userId: 'user-1',
+      username: 'rahul.singh',
+      displayName: 'Rahul Singh',
+      bio: 'Trusted local electrician',
+      avatarUrl: 'https://media.vihi.neosenth.com/avatar.jpg',
+      postsCount: '24',
+      followersCount: '2100',
+      rating: '4.5',
+      gigsDone: '20',
+      totalRatings: '23',
+      isFollowing: false,
+    );
+
+    final encoded = encodeViewerProfileForCache(profile);
+    final decoded = decodeViewerProfileFromCache(encoded);
+
+    expect(decoded.userId, profile.userId);
+    expect(decoded.username, profile.username);
+    expect(decoded.displayName, profile.displayName);
+    expect(decoded.totalRatings, profile.totalRatings);
   });
 }

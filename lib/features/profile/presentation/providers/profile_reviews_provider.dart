@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/repositories/profile_repository.dart';
@@ -66,6 +68,7 @@ class ProfileReviewListController extends Notifier<ProfileReviewListState> {
   bool _bootstrapped = false;
   bool _disposed = false;
   bool _disposeRegistered = false;
+  int _requestGeneration = 0;
 
   bool get _canUseRef => !_disposed && ref.mounted;
   ProfileRepository get _repo => ref.read(profileRepositoryProvider);
@@ -88,14 +91,16 @@ class ProfileReviewListController extends Notifier<ProfileReviewListState> {
 
   Future<void> _loadInitial() async {
     if (!_canUseRef) return;
+    final sortOrder = state.sortOrder;
+    final requestGeneration = ++_requestGeneration;
     state = state.copyWith(isLoading: true, clearError: true);
     final result = await _repo.getProfileReviews(
       userId: query.userId,
       page: 1,
       pageSize: 10,
-      sortOrder: state.sortOrder,
+      sortOrder: sortOrder,
     );
-    if (!_canUseRef) return;
+    if (!_canUseRef || requestGeneration != _requestGeneration) return;
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(
         isLoading: false,
@@ -106,7 +111,7 @@ class ProfileReviewListController extends Notifier<ProfileReviewListState> {
     }
     state = ProfileReviewListState(
       reviews: result.data!.reviews,
-      sortOrder: state.sortOrder,
+      sortOrder: sortOrder,
       page: 2,
       hasMore: result.data!.hasNext,
       isLoading: false,
@@ -137,14 +142,17 @@ class ProfileReviewListController extends Notifier<ProfileReviewListState> {
     if (!_canUseRef || query.userId.isEmpty) return;
     if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
 
+    final currentPage = state.page;
+    final currentSortOrder = state.sortOrder;
+    final requestGeneration = ++_requestGeneration;
     state = state.copyWith(isLoadingMore: true, clearError: true);
     final result = await _repo.getProfileReviews(
       userId: query.userId,
-      page: state.page,
+      page: currentPage,
       pageSize: 10,
-      sortOrder: state.sortOrder,
+      sortOrder: currentSortOrder,
     );
-    if (!_canUseRef) return;
+    if (!_canUseRef || requestGeneration != _requestGeneration) return;
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(
         isLoadingMore: false,
@@ -153,10 +161,15 @@ class ProfileReviewListController extends Notifier<ProfileReviewListState> {
       return;
     }
 
-    final merged = [...state.reviews, ...result.data!.reviews];
+    final mergedById = LinkedHashMap<String, ProfileReview>.fromEntries(
+      state.reviews.map((review) => MapEntry(review.id, review)),
+    );
+    for (final review in result.data!.reviews) {
+      mergedById.putIfAbsent(review.id, () => review);
+    }
     state = state.copyWith(
-      reviews: merged,
-      page: state.page + 1,
+      reviews: mergedById.values.toList(growable: false),
+      page: currentPage + 1,
       hasMore: result.data!.hasNext,
       isLoadingMore: false,
     );
