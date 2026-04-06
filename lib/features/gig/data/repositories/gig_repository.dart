@@ -430,16 +430,14 @@ class GigRepository {
     required String gigId,
     required int score,
     String reviewText = '',
-    List<String> photoUrls = const [],
-    List<String> videoUrls = const [],
+    List<String> confirmedUploadIds = const [],
   }) async {
     try {
       final req = gigv1.SubmitRatingRequest(
         gigId: gigId,
         score: score,
         reviewText: reviewText,
-        photoUrls: photoUrls,
-        videoUrls: videoUrls,
+        confirmedUploadIds: confirmedUploadIds,
       );
       final response = await _client.submitRating(req);
       return GigResult.success(response);
@@ -497,19 +495,29 @@ class GigRepository {
 
   Future<GigResult<gigv1.InitiateReviewMediaUploadResponse>>
   initiateReviewMediaUpload({
-    required String filename,
-    required int fileSize,
-    required String contentType,
+    required String sourceFilename,
+    required int sourceFileSize,
+    required String sourceContentType,
+    required String thumbnailFilename,
+    required int thumbnailFileSize,
+    required String thumbnailContentType,
     required bool isVideo,
   }) async {
     try {
       final req = gigv1.InitiateReviewMediaUploadRequest(
-        filename: filename,
-        fileSize: Int64(fileSize),
-        contentType: contentType,
         mediaKind: isVideo
             ? gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_VIDEO
             : gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_IMAGE,
+        sourceSpec: gigv1.ReviewUploadAssetSpec(
+          filename: sourceFilename,
+          fileSize: Int64(sourceFileSize),
+          contentType: sourceContentType,
+        ),
+        thumbnailSpec: gigv1.ReviewUploadAssetSpec(
+          filename: thumbnailFilename,
+          fileSize: Int64(thumbnailFileSize),
+          contentType: thumbnailContentType,
+        ),
       );
       final response = await _client.initiateReviewMediaUpload(req);
       return GigResult.success(response);
@@ -522,12 +530,23 @@ class GigRepository {
 
   Future<GigResult<gigv1.ConfirmReviewMediaUploadResponse>>
   confirmReviewMediaUpload({
-    required String uploadId,
-    required String etag,
+    required bool isVideo,
+    required String sourceUploadId,
+    required String sourceEtag,
+    required String thumbnailUploadId,
+    required String thumbnailEtag,
   }) async {
     try {
       final response = await _client.confirmReviewMediaUpload(
-        gigv1.ConfirmReviewMediaUploadRequest(uploadId: uploadId, etag: etag),
+        gigv1.ConfirmReviewMediaUploadRequest(
+          mediaKind: isVideo
+              ? gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_VIDEO
+              : gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_IMAGE,
+          sourceUploadId: sourceUploadId,
+          sourceEtag: sourceEtag,
+          thumbnailUploadId: thumbnailUploadId,
+          thumbnailEtag: thumbnailEtag,
+        ),
       );
       return GigResult.success(response);
     } on connect.ConnectException catch (e) {

@@ -28,9 +28,7 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/app_media_cache.dart';
-import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/services/background_media_queue.dart';
 import '../../../../core/services/image_compression_service.dart';
@@ -52,8 +50,6 @@ import 'media_preview_screen.dart';
 import '../widgets/gig_ribbon.dart';
 import '../widgets/dialogs/gig_offer_dialog.dart';
 import '../widgets/dialogs/workflow_details_dialog.dart';
-
-import '../widgets/dialogs/rating_dialog.dart';
 import '../widgets/dialogs/schedule_dialog.dart';
 
 import '../../../../shared/widgets/media_picker/camera_capture_result.dart';
@@ -85,10 +81,12 @@ import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
-import '../../../profile/presentation/providers/profile_reviews_provider.dart';
 import '../../../profile/presentation/providers/user_gig_done_videos_list_provider.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
-import '../../../profile/presentation/providers/viewer_profile_provider.dart';
+import '../../../reviews/data/repositories/reviews_repository.dart';
+import '../../../reviews/domain/entities/review_models.dart';
+import '../../../reviews/presentation/providers/reviews_providers.dart';
+import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
@@ -1136,89 +1134,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       } finally {
         await progressSub?.cancel();
       }
-    } catch (e) {
-      return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
-    }
-  }
-
-  Future<({String? mediaUrl, String? thumbnailUrl, String? error})>
-  _uploadReviewMediaFile({
-    required String filePath,
-    required String filename,
-    required String contentType,
-    required bool isVideo,
-  }) async {
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      return (mediaUrl: null, thumbnailUrl: null, error: 'File not found');
-    }
-    final fileSize = await file.length();
-    final repo = ref.read(gigRepositoryProvider);
-    final initResult = await repo.initiateReviewMediaUpload(
-      filename: filename,
-      fileSize: fileSize,
-      contentType: contentType,
-      isVideo: isVideo,
-    );
-    if (!initResult.isSuccess || initResult.data == null) {
-      return (
-        mediaUrl: null,
-        thumbnailUrl: null,
-        error: initResult.error ?? 'Upload not allowed',
-      );
-    }
-    final uploadId = initResult.data!.uploadId;
-    final uploadUrl = initResult.data!.uploadUrl;
-    final headers = initResult.data!.headers;
-    if (uploadUrl.isEmpty) {
-      return (mediaUrl: null, thumbnailUrl: null, error: 'No upload URL');
-    }
-    try {
-      final queue = BackgroundMediaQueue.instance;
-      final task = await queue.enqueueUpload(
-        filePath: filePath,
-        uploadUrl: uploadUrl,
-        headers: Map<String, String>.from(headers),
-        fileSize: fileSize,
-        tag: 'review_media',
-      );
-
-      final completed = await queue.awaitTask(task.id);
-      if (completed.status != MediaTaskStatus.completed) {
-        return (
-          mediaUrl: null,
-          thumbnailUrl: null,
-          error: completed.error ?? 'Upload failed',
-        );
-      }
-
-      var etag = (completed as UploadTask).etag ?? '';
-      etag = etag.replaceAll('"', '');
-      if (etag.isEmpty) {
-        return (
-          mediaUrl: null,
-          thumbnailUrl: null,
-          error: 'Upload response invalid',
-        );
-      }
-      final confirmResult = await repo.confirmReviewMediaUpload(
-        uploadId: uploadId,
-        etag: etag,
-      );
-      if (!confirmResult.isSuccess || confirmResult.data == null) {
-        return (
-          mediaUrl: null,
-          thumbnailUrl: null,
-          error: confirmResult.error ?? 'Confirm failed',
-        );
-      }
-      return (
-        mediaUrl: confirmResult.data!.mediaUrl,
-        thumbnailUrl: confirmResult.data!.thumbnailUrl.isNotEmpty
-            ? confirmResult.data!.thumbnailUrl
-            : null,
-        error: null,
-      );
     } catch (e) {
       return (mediaUrl: null, thumbnailUrl: null, error: e.toString());
     }
@@ -2587,124 +2502,68 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _showRatingDialog([String? gigId]) async {
-    await showDialog(
-      context: context,
-      builder: (context) => RatingDialog(
-        engineerName: _peerTitleName,
-        onSubmit: (rating, review, attachments) async {
-          await _submitGigRating(
-            gigId: gigId ?? widget.args.gigId,
-            rating: rating,
-            review: review,
-            attachments: attachments,
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _submitGigRating({
-    String? gigId,
-    required int rating,
-    required String review,
-    required List<XFile> attachments,
-  }) async {
     final jid = gigId ?? widget.args.gigId;
     if (jid == null || jid.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No gig context found for rating')),
-      );
-      return;
-    }
-    if (rating < 1 || rating > 5) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a rating between 1 and 5')),
-      );
-      return;
-    }
-
-    final photoUrls = <String>[];
-    final videoUrls = <String>[];
-    for (var i = 0; i < attachments.length; i++) {
-      final item = attachments[i];
-      final isVideo = _looksLikeVideoPath(item.path);
-      final contentType = _contentTypeFromPath(item.path, isVideo: isVideo);
-      final ext = _preferredExtensionForContentType(contentType);
-      final filename =
-          'review_${isVideo ? 'video' : 'image'}_${DateTime.now().millisecondsSinceEpoch}_$i$ext';
-
-      final upload = await _uploadReviewMediaFile(
-        filePath: item.path,
-        filename: filename,
-        contentType: contentType,
-        isVideo: isVideo,
-      );
-      if (!mounted) return;
-      if (upload.error != null || upload.mediaUrl == null) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(upload.error ?? 'Failed to upload attachment'),
-          ),
+          const SnackBar(content: Text('No gig context found for rating')),
         );
-        return;
       }
-      if (isVideo) {
-        videoUrls.add(upload.mediaUrl!);
-      } else {
-        photoUrls.add(upload.mediaUrl!);
-      }
-    }
-
-    final result = await ref
-        .read(gigRepositoryProvider)
-        .submitRating(
-          gigId: jid,
-          score: rating,
-          reviewText: review,
-          photoUrls: photoUrls,
-          videoUrls: videoUrls,
-        );
-    if (!mounted) return;
-    if (!result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Failed to submit rating')),
-      );
       return;
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Thanks for your feedback!')));
-    final ratedUserId =
-        (result.data?.rating.ratedUserId ?? '').trim().isNotEmpty
-        ? result.data!.rating.ratedUserId.trim()
-        : _peerUserId.trim();
-    await _invalidateProfileReviewData(ratedUserId);
-    _invalidateWorkflowViews(jid);
-    await _chatSn.refreshWorkflowViews();
-  }
 
-  Future<void> _invalidateProfileReviewData(String ratedUserId) async {
-    final trimmedRatedUserId = ratedUserId.trim();
-    if (trimmedRatedUserId.isEmpty) return;
-
-    final currentUserId =
-        ref.read(authStateProvider).value?.user?.id.trim() ?? '';
-    if (currentUserId.isNotEmpty) {
-      final cache = ref.read(sqliteApiCacheServiceProvider);
-      await cache.invalidate(
-        namespace: ApiCachePolicies.viewerProfile.namespace,
-        userScope: '$currentUserId::$trimmedRatedUserId',
+    final existingReviewResult = await ref
+        .read(reviewsRepositoryProvider)
+        .getMyReviewForGig(jid);
+    if (!mounted) {
+      return;
+    }
+    final existingReview = existingReviewResult.isSuccess
+        ? existingReviewResult.data
+        : null;
+    if (!existingReviewResult.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            existingReviewResult.error ??
+                'Could not load your previous review. You can still submit a new one.',
+          ),
+        ),
       );
     }
-
-    ref.invalidate(profileReviewSummaryProvider(trimmedRatedUserId));
-    ref.invalidate(profileReviewStripProvider(trimmedRatedUserId));
-    ref.invalidate(
-      profileReviewListControllerProvider(
-        ProfileReviewListQuery(userId: trimmedRatedUserId),
+    final submittedReview = await showDialog<Review>(
+      context: context,
+      builder: (context) => ReviewComposerDialog(
+        engineerName: _peerTitleName,
+        gigId: jid,
+        ratedUserId: existingReview?.ratedUserId.trim().isNotEmpty == true
+            ? existingReview!.ratedUserId
+            : _peerUserId,
+        existingReview: existingReview,
       ),
     );
-    ref.invalidate(viewerProfileProvider(trimmedRatedUserId));
+    if (submittedReview == null || !mounted) {
+      return;
+    }
+
+    final ratedUserId = submittedReview.ratedUserId.trim().isNotEmpty
+        ? submittedReview.ratedUserId.trim()
+        : _peerUserId.trim();
+    await invalidateReviewData(ref, ratedUserId: ratedUserId, gigId: jid);
+    _invalidateWorkflowViews(jid);
+    await _chatSn.refreshWorkflowViews();
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          existingReview == null
+              ? 'Thanks for your feedback!'
+              : 'Review updated successfully',
+        ),
+      ),
+    );
   }
 
   void _showScheduleDialog() {

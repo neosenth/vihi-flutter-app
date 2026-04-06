@@ -2086,11 +2086,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.0.135"
-      resolved-ref: cac208d889aaa0a952a2188dc6f994ca73a36c5c
+      ref: "v0.0.136"
+      resolved-ref: "598e38b7f52e3e5e52dbe0bc7a1bc1f361f5d04a"
       url: "https://git.xsenth.com/neosenth/vihi-gen-dart.git"
     source: git
-    version: "0.0.135"
+    version: "0.0.136"
   visibility_detector:
     dependency: "direct main"
     description:

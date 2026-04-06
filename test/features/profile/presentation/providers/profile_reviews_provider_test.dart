@@ -6,9 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vihi/core/storage/auth_storage.dart';
-import 'package:vihi/features/profile/data/repositories/profile_repository.dart';
-import 'package:vihi/features/profile/domain/entities/profile_review.dart';
 import 'package:vihi/features/profile/presentation/providers/profile_reviews_provider.dart';
+import 'package:vihi/features/reviews/data/repositories/reviews_repository.dart';
+import 'package:vihi/features/reviews/domain/entities/review_models.dart';
 
 class _FakeTransport implements connect.Transport {
   @override
@@ -29,47 +29,45 @@ class _FakeTransport implements connect.Transport {
   }
 }
 
-class _FakeProfileRepository extends ProfileRepository {
-  _FakeProfileRepository()
+class _FakeReviewsRepository extends ReviewsRepository {
+  _FakeReviewsRepository()
     : super(_FakeTransport(), AuthStorage(const FlutterSecureStorage()));
 
-  final Queue<Future<ProfileResult<ProfileReviewPage>>> _reviewResults =
-      Queue();
-  final List<({int page, ProfileReviewSortOrder sortOrder})> calls = [];
+  final Queue<Future<ReviewResult<ReviewPage>>> _reviewResults = Queue();
+  final List<({int page, ReviewSortOrder sortOrder})> calls = [];
 
-  void enqueueReviewResult(Future<ProfileResult<ProfileReviewPage>> result) {
+  void enqueueReviewResult(Future<ReviewResult<ReviewPage>> result) {
     _reviewResults.add(result);
   }
 
   @override
-  Future<ProfileResult<ProfileReviewPage>> getProfileReviews({
+  Future<ReviewResult<ReviewPage>> getReviews({
     required String userId,
     int page = 1,
     int pageSize = 10,
     bool reviewsOnly = true,
-    ProfileReviewSortOrder sortOrder = ProfileReviewSortOrder.newest,
+    ReviewSortOrder sortOrder = ReviewSortOrder.newest,
   }) async {
     calls.add((page: page, sortOrder: sortOrder));
     if (_reviewResults.isEmpty) {
-      return ProfileResult.success(
-        ProfileReviewPage(reviews: [], hasNext: false, totalItems: 0),
+      return const ReviewResult.success(
+        ReviewPage(reviews: [], hasNext: false, totalItems: 0),
       );
     }
     return _reviewResults.removeFirst();
   }
 }
 
-ProfileReview _review(
-  String id, {
-  required String reviewerName,
-  required int score,
-}) {
-  return ProfileReview(
+Review _review(String id, {required String reviewerName, required int score}) {
+  return Review(
     id: id,
+    gigId: 'gig-$id',
     reviewerUserId: 'reviewer-$id',
+    ratedUserId: 'user-1',
     reviewerName: reviewerName,
     score: score,
     createdAt: DateTime(2025, 12, 15),
+    updatedAt: DateTime(2025, 12, 15),
     reviewText: 'Review $id',
   );
 }
@@ -82,19 +80,19 @@ Future<void> _pumpAsync() async {
 
 void main() {
   test('sort changes ignore stale in-flight responses', () async {
-    final repository = _FakeProfileRepository();
-    final newestResult = Completer<ProfileResult<ProfileReviewPage>>();
-    final oldestResult = Completer<ProfileResult<ProfileReviewPage>>();
+    final repository = _FakeReviewsRepository();
+    final newestResult = Completer<ReviewResult<ReviewPage>>();
+    final oldestResult = Completer<ReviewResult<ReviewPage>>();
     repository
       ..enqueueReviewResult(newestResult.future)
       ..enqueueReviewResult(oldestResult.future);
 
     final container = ProviderContainer(
-      overrides: [profileRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [reviewsRepositoryProvider.overrideWith((ref) => repository)],
     );
     addTearDown(container.dispose);
 
-    const query = ProfileReviewListQuery(userId: 'user-1');
+    const query = ReviewListQuery(userId: 'user-1');
     final sub = container.listen(
       profileReviewListControllerProvider(query),
       (_, _) {},
@@ -106,18 +104,21 @@ void main() {
 
     final sortFuture = container
         .read(profileReviewListControllerProvider(query).notifier)
-        .setSortOrder(ProfileReviewSortOrder.oldest);
+        .setSortOrder(ReviewSortOrder.oldest);
 
     oldestResult.complete(
-      ProfileResult.success(
-        ProfileReviewPage(
+      ReviewResult.success(
+        ReviewPage(
           reviews: [
-            ProfileReview(
+            Review(
               id: 'oldest',
+              gigId: 'gig-oldest',
               reviewerUserId: 'reviewer-oldest',
+              ratedUserId: 'user-1',
               reviewerName: 'Oldest Reviewer',
               score: 4,
               createdAt: DateTime(2025, 12, 10),
+              updatedAt: DateTime(2025, 12, 10),
               reviewText: 'Oldest review',
             ),
           ],
@@ -129,8 +130,8 @@ void main() {
     await sortFuture;
 
     newestResult.complete(
-      ProfileResult.success(
-        ProfileReviewPage(
+      ReviewResult.success(
+        ReviewPage(
           reviews: [
             _review('newest', reviewerName: 'Newest Reviewer', score: 5),
           ],
@@ -142,21 +143,21 @@ void main() {
     await _pumpAsync();
 
     expect(repository.calls, [
-      (page: 1, sortOrder: ProfileReviewSortOrder.newest),
-      (page: 1, sortOrder: ProfileReviewSortOrder.oldest),
+      (page: 1, sortOrder: ReviewSortOrder.newest),
+      (page: 1, sortOrder: ReviewSortOrder.oldest),
     ]);
-    expect(sub.read().sortOrder, ProfileReviewSortOrder.oldest);
+    expect(sub.read().sortOrder, ReviewSortOrder.oldest);
     expect(sub.read().reviews, hasLength(1));
     expect(sub.read().reviews.single.id, 'oldest');
   });
 
   test('loadMore de-duplicates overlapping review ids', () async {
-    final repository = _FakeProfileRepository();
+    final repository = _FakeReviewsRepository();
     repository
       ..enqueueReviewResult(
         Future.value(
-          ProfileResult.success(
-            ProfileReviewPage(
+          ReviewResult.success(
+            ReviewPage(
               reviews: [
                 _review('r1', reviewerName: 'First Reviewer', score: 5),
               ],
@@ -168,8 +169,8 @@ void main() {
       )
       ..enqueueReviewResult(
         Future.value(
-          ProfileResult.success(
-            ProfileReviewPage(
+          ReviewResult.success(
+            ReviewPage(
               reviews: [
                 _review('r1', reviewerName: 'First Reviewer', score: 5),
                 _review('r2', reviewerName: 'Second Reviewer', score: 4),
@@ -182,11 +183,11 @@ void main() {
       );
 
     final container = ProviderContainer(
-      overrides: [profileRepositoryProvider.overrideWith((ref) => repository)],
+      overrides: [reviewsRepositoryProvider.overrideWith((ref) => repository)],
     );
     addTearDown(container.dispose);
 
-    const query = ProfileReviewListQuery(userId: 'user-1');
+    const query = ReviewListQuery(userId: 'user-1');
     final sub = container.listen(
       profileReviewListControllerProvider(query),
       (_, _) {},

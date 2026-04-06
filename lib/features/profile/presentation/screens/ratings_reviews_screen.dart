@@ -4,15 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/util/safe_url.dart';
-import '../../../../shared/widgets/vihi_image.dart';
+import '../../../reviews/data/repositories/reviews_repository.dart';
+import '../../../reviews/presentation/widgets/report_review_bottom_sheet.dart';
+import '../../../reviews/presentation/widgets/review_card.dart';
+import '../../../reviews/presentation/widgets/review_composer_dialog.dart';
 import '../../domain/entities/profile_review.dart';
+import '../../domain/entities/viewer_profile_data.dart';
 import '../providers/profile_reviews_provider.dart';
+import '../providers/viewer_profile_provider.dart';
 
 enum RatingsReviewsReturnTo { profile, settings, viewProfile }
 
@@ -36,8 +39,7 @@ class RatingsReviewsScreen extends ConsumerStatefulWidget {
 class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
   late final ScrollController _scrollController;
 
-  ProfileReviewListQuery get _query =>
-      ProfileReviewListQuery(userId: widget.args.userId);
+  ReviewListQuery get _query => ReviewListQuery(userId: widget.args.userId);
 
   @override
   void initState() {
@@ -67,6 +69,150 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
     await ref
         .read(profileReviewListControllerProvider(_query).notifier)
         .refresh();
+  }
+
+  String _reviewedUserName(ViewerProfileData? profile) {
+    if (profile == null) {
+      return 'Professional';
+    }
+    if (profile.displayName.trim().isNotEmpty) {
+      return profile.displayName.trim();
+    }
+    if (profile.username.trim().isNotEmpty) {
+      return profile.username.trim();
+    }
+    return 'Professional';
+  }
+
+  Future<void> _openEditReview(Review review, String reviewedUserName) async {
+    final updated = await showDialog<Review>(
+      context: context,
+      builder: (context) => ReviewComposerDialog(
+        engineerName: reviewedUserName,
+        gigId: review.gigId,
+        ratedUserId: review.ratedUserId,
+        existingReview: review,
+      ),
+    );
+    if (updated == null || !mounted) {
+      return;
+    }
+    ref
+        .read(profileReviewListControllerProvider(_query).notifier)
+        .upsertReview(updated);
+    await invalidateReviewData(
+      ref,
+      ratedUserId: review.ratedUserId,
+      gigId: review.gigId,
+      invalidateList: false,
+    );
+  }
+
+  Future<void> _deleteReview(Review review) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete review?'),
+        content: const Text(
+          'This removes your review and rating from the profile.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    final result = await ref
+        .read(reviewsRepositoryProvider)
+        .deleteReview(review.id);
+    if (!mounted) {
+      return;
+    }
+    if (!result.isSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error ?? 'Failed to delete review')),
+      );
+      return;
+    }
+
+    ref
+        .read(profileReviewListControllerProvider(_query).notifier)
+        .removeReview(review.id);
+    await invalidateReviewData(
+      ref,
+      ratedUserId: review.ratedUserId,
+      gigId: review.gigId,
+      invalidateList: false,
+    );
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Review deleted')));
+  }
+
+  Future<void> _reportReview(Review review) async {
+    await ReportReviewBottomSheet.show(
+      context,
+      reviewerName: review.reviewerName,
+      onReport: (reason, otherText) async {
+        final result = await ref
+            .read(reviewsRepositoryProvider)
+            .reportReview(
+              ratingId: review.id,
+              reason: reason,
+              details: otherText,
+            );
+        if (!mounted) {
+          return false;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.isSuccess
+                  ? 'Report submitted'
+                  : (result.error ?? 'Failed to submit report'),
+            ),
+          ),
+        );
+        return result.isSuccess;
+      },
+    );
+  }
+
+  Future<ReviewFeedback?> _setReviewFeedback(
+    Review review,
+    ReviewFeedbackVote vote,
+  ) async {
+    final result = await ref
+        .read(reviewsRepositoryProvider)
+        .setHelpfulVote(ratingId: review.id, vote: vote);
+    if (!result.isSuccess || result.data == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.error ?? 'Failed to update feedback')),
+        );
+      }
+      return null;
+    }
+    ref
+        .read(profileReviewListControllerProvider(_query).notifier)
+        .upsertReview(review.copyWith(feedback: result.data));
+    return result.data;
   }
 
   void _handleBack() {
@@ -99,6 +245,12 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
       profileReviewSummaryProvider(widget.args.userId),
     );
     final listState = ref.watch(profileReviewListControllerProvider(_query));
+    final reviewedProfileAsync = ref.watch(
+      viewerProfileProvider(widget.args.userId),
+    );
+    final reviewedUserName = _reviewedUserName(
+      reviewedProfileAsync.asData?.value,
+    );
     final summary = summaryAsync.asData?.value;
     final titleCount = summary?.totalReviews ?? listState.reviews.length;
 
@@ -168,7 +320,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                     ),
                   ),
                   const Spacer(),
-                  PopupMenuButton<ProfileReviewSortOrder>(
+                  PopupMenuButton<ReviewSortOrder>(
                     initialValue: listState.sortOrder,
                     onSelected: (value) {
                       ref
@@ -181,11 +333,11 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                     },
                     itemBuilder: (context) => const [
                       PopupMenuItem(
-                        value: ProfileReviewSortOrder.newest,
+                        value: ReviewSortOrder.newest,
                         child: Text('Newest'),
                       ),
                       PopupMenuItem(
-                        value: ProfileReviewSortOrder.oldest,
+                        value: ReviewSortOrder.oldest,
                         child: Text('Oldest'),
                       ),
                     ],
@@ -196,7 +348,7 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                     child: Row(
                       children: [
                         Text(
-                          listState.sortOrder == ProfileReviewSortOrder.newest
+                          listState.sortOrder == ReviewSortOrder.newest
                               ? 'Newest'
                               : 'Oldest',
                           style: TextStyle(
@@ -233,7 +385,14 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                     padding: EdgeInsets.only(
                       bottom: index == listState.reviews.length - 1 ? 0 : 14,
                     ),
-                    child: _ProfileReviewCard(review: listState.reviews[index]),
+                    child: ReviewCard(
+                      review: listState.reviews[index],
+                      onEdit: (review) =>
+                          _openEditReview(review, reviewedUserName),
+                      onDelete: _deleteReview,
+                      onReport: _reportReview,
+                      onSetFeedback: _setReviewFeedback,
+                    ),
                   ),
                 if (listState.isLoadingMore) ...[
                   const SizedBox(height: 16),
@@ -489,218 +648,6 @@ class _EmptyReviewsState extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProfileReviewCard extends StatelessWidget {
-  const _ProfileReviewCard({required this.review});
-
-  final ProfileReview review;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE9ECEF)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(15, 23, 42, 0.06),
-            blurRadius: 18,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _ReviewerAvatar(review: review, radius: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      review.reviewerName,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: Theme.of(
-                          context,
-                        ).textTheme.titleLarge?.fontFamily,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Text(
-                      DateFormat('dd MMM yyyy').format(review.createdAt),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontFamily: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.fontFamily,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _RatingStars(score: review.score, size: 18),
-            ],
-          ),
-          if (review.hasText) ...[
-            const SizedBox(height: 10),
-            Text(
-              review.reviewText.trim(),
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                color: const Color(0xFF343A40),
-                height: 1.55,
-              ),
-            ),
-          ],
-          if (review.hasMedia) ...[
-            const SizedBox(height: 14),
-            _ReviewMediaPreview(review: review),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewMediaPreview extends StatelessWidget {
-  const _ReviewMediaPreview({required this.review});
-
-  final ProfileReview review;
-
-  @override
-  Widget build(BuildContext context) {
-    final media = review.primaryMedia;
-    if (media == null) {
-      return const SizedBox.shrink();
-    }
-
-    final safeUrl = SafeUrl.sanitizeNetworkUrl(media.url);
-    final isVideo = media.isVideo;
-
-    return Container(
-      width: 176,
-      height: 176,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        color: const Color(0xFFF3F4F6),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (!isVideo && safeUrl != null)
-            VihiImage(url: safeUrl, fit: BoxFit.cover)
-          else
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFFCBD5E1), Color(0xFF94A3B8)],
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                isVideo ? 'Video review' : 'Media unavailable',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontFamily: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.fontFamily,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          if (isVideo)
-            Center(
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.92),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Iconsax.play_copy,
-                  size: 18,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewerAvatar extends StatelessWidget {
-  const _ReviewerAvatar({required this.review, required this.radius});
-
-  final ProfileReview review;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) {
-    final safeAvatar = SafeUrl.sanitizeNetworkUrl(review.reviewerAvatarUrl);
-    final trimmedName = review.reviewerName.trim();
-    final fallbackInitial = trimmedName.isEmpty
-        ? '?'
-        : trimmedName.substring(0, 1).toUpperCase();
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: const Color(0xFFDDEAFE),
-      backgroundImage: safeAvatar != null
-          ? VihiImage.provider(safeAvatar)
-          : null,
-      child: safeAvatar == null
-          ? Text(
-              fallbackInitial,
-              style: TextStyle(
-                fontSize: radius * 0.72,
-                fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF1F2937),
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-class _RatingStars extends StatelessWidget {
-  const _RatingStars({required this.score, required this.size});
-
-  final int score;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
-        return Icon(
-          Iconsax.star_copy,
-          size: size,
-          color: index < score
-              ? const Color(0xFFF6B11E)
-              : const Color(0xFFD5DCE3),
-        );
-      }),
     );
   }
 }

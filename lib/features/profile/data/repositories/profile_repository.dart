@@ -798,7 +798,7 @@ class ProfileRepository {
     }
   }
 
-  Future<ProfileResult<ProfileReviewSummary>> getProfileReviewSummary(
+  Future<ProfileResult<ReviewSummary>> getProfileReviewSummary(
     String userId,
   ) async {
     if (userId.isEmpty) {
@@ -811,7 +811,7 @@ class ProfileRepository {
       final summary = response.summary;
       final distribution = summary.distribution;
       return ProfileResult.success(
-        ProfileReviewSummary(
+        ReviewSummary(
           userId: summary.userId,
           averageRating: summary.avgRating,
           totalRatings: summary.totalRatings,
@@ -833,12 +833,12 @@ class ProfileRepository {
     }
   }
 
-  Future<ProfileResult<ProfileReviewPage>> getProfileReviews({
+  Future<ProfileResult<ReviewPage>> getProfileReviews({
     required String userId,
     int page = 1,
     int pageSize = 10,
     bool reviewsOnly = true,
-    ProfileReviewSortOrder sortOrder = ProfileReviewSortOrder.newest,
+    ReviewSortOrder sortOrder = ReviewSortOrder.newest,
   }) async {
     if (userId.isEmpty) {
       return ProfileResult.failure('User ID is required');
@@ -849,7 +849,7 @@ class ProfileRepository {
           userId: userId,
           pagination: common.PaginationRequest(page: page, pageSize: pageSize),
           reviewsOnly: reviewsOnly,
-          sortOrder: sortOrder == ProfileReviewSortOrder.oldest
+          sortOrder: sortOrder == ReviewSortOrder.oldest
               ? gigv1.RatingSortOrder.RATING_SORT_ORDER_OLDEST
               : gigv1.RatingSortOrder.RATING_SORT_ORDER_NEWEST,
         ),
@@ -863,29 +863,32 @@ class ProfileRepository {
                 : (rater.username.trim().isNotEmpty
                       ? rater.username.trim()
                       : 'Anonymous');
-            final media = <ProfileReviewMedia>[
-              ...rating.photoUrls
-                  .where((url) => url.trim().isNotEmpty)
-                  .map(
-                    (url) => ProfileReviewMedia(
-                      url: url.trim(),
-                      type: ProfileReviewMediaType.image,
-                    ),
+            final media = rating.media
+                .map(
+                  (item) => ReviewMediaAttachment(
+                    id: item.id,
+                    type:
+                        item.kind ==
+                            gigv1.ReviewMediaKind.REVIEW_MEDIA_KIND_VIDEO
+                        ? ReviewMediaType.video
+                        : ReviewMediaType.image,
+                    sourceUrl: item.sourceUrl.trim(),
+                    thumbnailUrl: item.thumbnailUrl.trim(),
+                    mimeType: item.mimeType.trim(),
+                    width: item.width,
+                    height: item.height,
+                    durationMs: item.durationMs.toInt(),
+                    sortOrder: item.sortOrder,
                   ),
-              ...rating.videoUrls
-                  .where((url) => url.trim().isNotEmpty)
-                  .map(
-                    (url) => ProfileReviewMedia(
-                      url: url.trim(),
-                      type: ProfileReviewMediaType.video,
-                    ),
-                  ),
-            ];
-            return ProfileReview(
+                )
+                .toList(growable: false);
+            return Review(
               id: rating.id,
+              gigId: rating.gigId,
               reviewerUserId: rater.userId.trim().isNotEmpty
                   ? rater.userId.trim()
                   : rating.raterId.trim(),
+              ratedUserId: rating.ratedUserId.trim(),
               reviewerName: displayName,
               reviewerUsername: rater.username.trim().isEmpty
                   ? null
@@ -898,14 +901,38 @@ class ProfileRepository {
                 rating.createdAt.toInt() * 1000,
                 isUtc: true,
               ).toLocal(),
+              updatedAt: DateTime.fromMillisecondsSinceEpoch(
+                rating.updatedAt.toInt() * 1000,
+                isUtc: true,
+              ).toLocal(),
               reviewText: rating.reviewText.trim(),
               media: media,
+              feedback: ReviewFeedback(
+                helpfulCount: rating.feedback.helpfulCount,
+                notHelpfulCount: rating.feedback.notHelpfulCount,
+                viewerVote:
+                    rating.feedback.viewerVote ==
+                        gigv1.RatingFeedbackVote.RATING_FEEDBACK_VOTE_HELPFUL
+                    ? ReviewFeedbackVote.helpful
+                    : rating.feedback.viewerVote ==
+                          gigv1
+                              .RatingFeedbackVote
+                              .RATING_FEEDBACK_VOTE_NOT_HELPFUL
+                    ? ReviewFeedbackVote.notHelpful
+                    : ReviewFeedbackVote.none,
+              ),
+              permissions: ReviewViewerPermissions(
+                canEdit: rating.viewerPermissions.canEdit,
+                canDelete: rating.viewerPermissions.canDelete,
+                canVote: rating.viewerPermissions.canVote,
+                canReport: rating.viewerPermissions.canReport,
+              ),
             );
           })
           .toList(growable: false);
 
       return ProfileResult.success(
-        ProfileReviewPage(
+        ReviewPage(
           reviews: reviews,
           hasNext: response.pagination.hasNext,
           totalItems: response.pagination.totalItems.toInt(),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -1208,10 +1210,13 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
 
             _ensureCurrentPageInRange(reviews.length);
             final activePage = _currentPage.clamp(0, reviews.length - 1);
+            final stripHeight = reviews.any((review) => review.hasMedia)
+                ? 224.0
+                : 152.0;
             return Column(
               children: [
                 SizedBox(
-                  height: 152,
+                  height: stripHeight,
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: reviews.length,
@@ -1385,6 +1390,7 @@ class _StripReviewCard extends StatelessWidget {
     final reviewBody = review.reviewText.trim().isNotEmpty
         ? review.reviewText.trim()
         : (review.hasMedia ? 'Shared photo/video feedback.' : 'Left a rating.');
+    final media = review.primaryMedia;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1452,19 +1458,102 @@ class _StripReviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Expanded(
-            child: Text(
-              reviewBody,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                fontWeight: FontWeight.w500,
-                height: 1.45,
-                color: const Color(0xFF343A40),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  reviewBody,
+                  maxLines: media == null ? 2 : 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.fontFamily,
+                    fontWeight: FontWeight.w500,
+                    height: 1.45,
+                    color: const Color(0xFF343A40),
+                  ),
+                ),
+                if (media != null) ...[
+                  const SizedBox(height: 12),
+                  _StripReviewMediaPreview(
+                    media: media,
+                    extraCount: math.max(0, review.media.length - 1),
+                  ),
+                ],
+              ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StripReviewMediaPreview extends StatelessWidget {
+  const _StripReviewMediaPreview({
+    required this.media,
+    required this.extraCount,
+  });
+
+  final ProfileReviewMedia media;
+  final int extraCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final previewUrl = SafeUrl.sanitizeNetworkUrl(media.previewUrl);
+    return Container(
+      width: 86,
+      height: 86,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        color: const Color(0xFFF3F4F6),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (previewUrl != null)
+            VihiImage(url: previewUrl, fit: BoxFit.cover)
+          else
+            const ColoredBox(color: Color(0xFFE9ECEF)),
+          if (media.isVideo)
+            Center(
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.92),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Iconsax.play_copy,
+                  size: 18,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          if (extraCount > 0)
+            Positioned(
+              right: 8,
+              top: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '+$extraCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
