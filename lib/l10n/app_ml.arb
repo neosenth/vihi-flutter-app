@@ -61,6 +61,17 @@
   "following": "ഫോളോ ചെയ്യുന്നു",
   "profileTitle": "പ്രൊഫൈൽ",
   "settings": "ക്രമീകരണങ്ങൾ",
+  "gigRadius": "Gig Radius",
+  "showOnlyNearbyGigs": "Show only nearby gigs",
+  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
+  "gigRadiusValue": "{value} km",
+  "@gigRadiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "helpSupport": "സഹായവും പിന്തുണയും",
   "about": "വിവരം",
   "welcomeToVihi": "ViHi-യിലേക്ക് സ്വാഗതം!",

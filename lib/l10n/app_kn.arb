@@ -61,6 +61,17 @@
   "following": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
   "profileTitle": "ಪ್ರೊಫೈಲ್",
   "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "gigRadius": "Gig Radius",
+  "showOnlyNearbyGigs": "Show only nearby gigs",
+  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
+  "gigRadiusValue": "{value} km",
+  "@gigRadiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "helpSupport": "ಸಹಾಯ ಮತ್ತು ಬೆಂಬಲ",
   "about": "ಬಗ್ಗೆ",
   "welcomeToVihi": "ViHi ಗೆ ಸುಸ್ವಾಗತ!",

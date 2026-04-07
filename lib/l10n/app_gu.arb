@@ -61,6 +61,17 @@
   "following": "ફોલો કરી રહ્યા છો",
   "profileTitle": "પ્રોફાઇલ",
   "settings": "સેટિંગ્સ",
+  "gigRadius": "Gig Radius",
+  "showOnlyNearbyGigs": "Show only nearby gigs",
+  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
+  "gigRadiusValue": "{value} km",
+  "@gigRadiusValue": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "helpSupport": "મદદ અને સહાય",
   "about": "વિશે",
   "welcomeToVihi": "ViHi માં સ્વાગત છે!",

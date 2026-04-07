@@ -233,6 +233,61 @@ void main() {
     });
   });
 
+  group('ProfileRepository feed discovery settings', () {
+    test('maps get feed discovery settings response into app model', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/GetFeedDiscoverySettings',
+          (message) => userv1.GetFeedDiscoverySettingsResponse(
+            settings: userv1.FeedDiscoverySettings(
+              showOnlyNearbyGigs: true,
+              gigRadiusKm: 125,
+            ),
+          ),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.getFeedDiscoverySettings();
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, isNotNull);
+      expect(result.data!.showOnlyNearbyGigs, isTrue);
+      expect(result.data!.gigRadiusKm, 125);
+    });
+
+    test('sends full replacement settings update payload', () async {
+      final transport = _FakeTransport()
+        ..registerUnary(
+          '/user.v1.UserService/UpdateFeedDiscoverySettings',
+          (message) => userv1.UpdateFeedDiscoverySettingsResponse(
+            settings:
+                (message as userv1.UpdateFeedDiscoverySettingsRequest).settings,
+          ),
+        );
+
+      final repository = ProfileRepository(transport, _FakeAuthStorage());
+
+      final result = await repository.updateFeedDiscoverySettings(
+        showOnlyNearbyGigs: false,
+        gigRadiusKm: 175,
+      );
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, isNotNull);
+      expect(result.data!.showOnlyNearbyGigs, isFalse);
+      expect(result.data!.gigRadiusKm, 175);
+
+      final request = transport
+          .lastRequestFor<userv1.UpdateFeedDiscoverySettingsRequest>(
+            '/user.v1.UserService/UpdateFeedDiscoverySettings',
+          );
+      expect(request, isNotNull);
+      expect(request!.settings.showOnlyNearbyGigs, isFalse);
+      expect(request.settings.gigRadiusKm, 175);
+    });
+  });
+
   group('ProfileRepository support ticket', () {
     test('submits support ticket without attachments', () async {
       final transport = _FakeTransport()

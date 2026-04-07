@@ -180,6 +180,21 @@ class AppLocalizationsTe extends AppLocalizations {
   String get settings => 'సెట్టింగ్‌లు';
 
   @override
+  String get gigRadius => 'Gig Radius';
+
+  @override
+  String get showOnlyNearbyGigs => 'Show only nearby gigs';
+
+  @override
+  String get gigRadiusPreferenceSubtitle =>
+      'Limits your job discovery to the immediate local area for faster travel.';
+
+  @override
+  String gigRadiusValue(int value) {
+    return '$value km';
+  }
+
+  @override
   String get helpSupport => 'సహాయం & మద్దతు';
 
   @override

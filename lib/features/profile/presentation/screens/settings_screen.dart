@@ -14,6 +14,7 @@ import '../../../../shared/providers/session_teardown_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../presence/presentation/providers/global_presence_providers.dart';
 import '../providers/app_version_provider.dart';
+import '../providers/feed_discovery_settings_provider.dart';
 import 'ratings_reviews_screen.dart';
 
 extension _L10nX on BuildContext {
@@ -34,8 +35,10 @@ class SettingsScreen extends ConsumerWidget {
       ref.watch(appVersionProvider).asData?.value,
     );
     final activityStatusState = ref.watch(activityStatusSettingsProvider);
+    final feedDiscoverySettingsState = ref.watch(feedDiscoverySettingsProvider);
     final currentUserId =
         ref.watch(authStateProvider).value?.user?.id.trim() ?? '';
+    final canEditFeedDiscoverySettings = currentUserId.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
@@ -70,6 +73,39 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _FeedDiscoverySettingsCard(
+                state: feedDiscoverySettingsState,
+                isAuthenticated: canEditFeedDiscoverySettings,
+                onToggleChanged: (value) async {
+                  final error = await ref
+                      .read(feedDiscoverySettingsProvider.notifier)
+                      .setShowOnlyNearbyGigs(value);
+                  if (error != null && context.mounted) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error)));
+                  }
+                },
+                onRadiusChanged: (value) {
+                  ref
+                      .read(feedDiscoverySettingsProvider.notifier)
+                      .setGigRadiusPreview(value);
+                },
+                onRadiusChangeEnd: (value) async {
+                  ref
+                      .read(feedDiscoverySettingsProvider.notifier)
+                      .setGigRadiusPreview(value);
+                  final error = await ref
+                      .read(feedDiscoverySettingsProvider.notifier)
+                      .saveGigRadius();
+                  if (error != null && context.mounted) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(error)));
+                  }
+                },
+              ),
+              SizedBox(height: AppSpacing.xl),
               _SectionHeader(title: l10n.account),
               SizedBox(height: AppSpacing.sm),
               _SettingsCard(
@@ -195,6 +231,184 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FeedDiscoverySettingsCard extends StatelessWidget {
+  const _FeedDiscoverySettingsCard({
+    required this.state,
+    required this.isAuthenticated,
+    required this.onToggleChanged,
+    required this.onRadiusChanged,
+    required this.onRadiusChangeEnd,
+  });
+
+  final FeedDiscoverySettingsState state;
+  final bool isAuthenticated;
+  final ValueChanged<bool> onToggleChanged;
+  final ValueChanged<int> onRadiusChanged;
+  final ValueChanged<int> onRadiusChangeEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final selectedIndex = kGigRadiusOptions.indexOf(state.gigRadiusKm);
+    final sliderIndex = selectedIndex >= 0 ? selectedIndex : 1;
+    final isBusy = state.isLoading || state.isSaving;
+    final canEdit = isAuthenticated && !isBusy;
+
+    return _SettingsCard(
+      children: [
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.lg),
+          child: AnimatedOpacity(
+            opacity: isBusy ? 0.8 : 1,
+            duration: const Duration(milliseconds: 180),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.gigRadius,
+                        style: TextStyle(
+                          fontFamily: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.fontFamily,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (isBusy) ...[
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                    ],
+                    Text(
+                      l10n.gigRadiusValue(state.gigRadiusKm),
+                      style: TextStyle(
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.fontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.showOnlyNearbyGigs,
+                            style: TextStyle(
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            l10n.gigRadiusPreferenceSubtitle,
+                            style: TextStyle(
+                              fontFamily: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.fontFamily,
+                              fontSize: 13,
+                              height: 1.4,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Switch.adaptive(
+                      value: state.showOnlyNearbyGigs,
+                      onChanged: canEdit ? onToggleChanged : null,
+                      activeTrackColor: AppColors.primary,
+                      activeThumbColor: Colors.white,
+                    ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.lg),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 6,
+                    activeTrackColor: AppColors.primary,
+                    inactiveTrackColor: const Color(0xFFE5E7EB),
+                    thumbColor: AppColors.primary,
+                    overlayColor: AppColors.primary.withValues(alpha: 0.16),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 11,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 18,
+                    ),
+                  ),
+                  child: Slider(
+                    value: sliderIndex.toDouble(),
+                    min: 0,
+                    max: (kGigRadiusOptions.length - 1).toDouble(),
+                    divisions: kGigRadiusOptions.length - 1,
+                    onChanged: canEdit
+                        ? (value) =>
+                              onRadiusChanged(kGigRadiusOptions[value.round()])
+                        : null,
+                    onChangeEnd: canEdit
+                        ? (value) => onRadiusChangeEnd(
+                            kGigRadiusOptions[value.round()],
+                          )
+                        : null,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    for (final option in kGigRadiusOptions)
+                      Expanded(
+                        child: Text(
+                          option == state.gigRadiusKm
+                              ? l10n.gigRadiusValue(option)
+                              : option.toString(),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: Theme.of(
+                              context,
+                            ).textTheme.bodyMedium?.fontFamily,
+                            fontSize: option == state.gigRadiusKm ? 12 : 11,
+                            fontWeight: option == state.gigRadiusKm
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: option == state.gigRadiusKm
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

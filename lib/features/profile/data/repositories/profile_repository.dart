@@ -106,6 +106,26 @@ class NotificationPreferences {
   }
 }
 
+class FeedDiscoverySettingsPreference {
+  final bool showOnlyNearbyGigs;
+  final int gigRadiusKm;
+
+  const FeedDiscoverySettingsPreference({
+    required this.showOnlyNearbyGigs,
+    required this.gigRadiusKm,
+  });
+
+  FeedDiscoverySettingsPreference copyWith({
+    bool? showOnlyNearbyGigs,
+    int? gigRadiusKm,
+  }) {
+    return FeedDiscoverySettingsPreference(
+      showOnlyNearbyGigs: showOnlyNearbyGigs ?? this.showOnlyNearbyGigs,
+      gigRadiusKm: gigRadiusKm ?? this.gigRadiusKm,
+    );
+  }
+}
+
 /// Repository for fetching user profile by ID (e.g. for profile viewer / deep links).
 class ProfileRepository {
   final Transport _transport;
@@ -143,6 +163,12 @@ class ProfileRepository {
         follows: true,
         replies: true,
         videoUpdates: true,
+      );
+
+  FeedDiscoverySettingsPreference get _defaultFeedDiscoverySettings =>
+      const FeedDiscoverySettingsPreference(
+        showOnlyNearbyGigs: false,
+        gigRadiusKm: 50,
       );
 
   NotificationPreferences _mapNotificationPreferences(
@@ -192,6 +218,18 @@ class ProfileRepository {
     );
   }
 
+  FeedDiscoverySettingsPreference _mapFeedDiscoverySettings(
+    FeedDiscoverySettings? settings,
+  ) {
+    if (settings == null) {
+      return _defaultFeedDiscoverySettings;
+    }
+    return FeedDiscoverySettingsPreference(
+      showOnlyNearbyGigs: settings.showOnlyNearbyGigs,
+      gigRadiusKm: settings.gigRadiusKm,
+    );
+  }
+
   /// Get notification preferences for the current user.
   Future<ProfileResult<NotificationPreferences>>
   getNotificationPreferences() async {
@@ -237,6 +275,57 @@ class ProfileRepository {
       );
 
       return ProfileResult.success(null);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<FeedDiscoverySettingsPreference>>
+  getFeedDiscoverySettings() async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final response = await _userService.getFeedDiscoverySettings(
+        GetFeedDiscoverySettingsRequest(),
+      );
+      return ProfileResult.success(
+        _mapFeedDiscoverySettings(response.settings),
+      );
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<FeedDiscoverySettingsPreference>>
+  updateFeedDiscoverySettings({
+    required bool showOnlyNearbyGigs,
+    required int gigRadiusKm,
+  }) async {
+    try {
+      final userId = await _storage.getUserId();
+      if (userId == null) {
+        return ProfileResult.failure('User not logged in');
+      }
+
+      final response = await _userService.updateFeedDiscoverySettings(
+        UpdateFeedDiscoverySettingsRequest(
+          settings: FeedDiscoverySettings(
+            showOnlyNearbyGigs: showOnlyNearbyGigs,
+            gigRadiusKm: gigRadiusKm,
+          ),
+        ),
+      );
+
+      return ProfileResult.success(
+        _mapFeedDiscoverySettings(response.settings),
+      );
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {

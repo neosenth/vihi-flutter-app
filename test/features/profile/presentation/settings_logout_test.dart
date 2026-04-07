@@ -9,6 +9,7 @@ import 'package:vihi/core/theme/app_theme.dart';
 import 'package:vihi/features/profile/presentation/providers/app_version_provider.dart';
 import 'package:vihi/features/profile/presentation/screens/settings_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi/shared/providers/session_teardown_provider.dart';
 
 class _StaticLocaleNotifier extends LocaleNotifier {
@@ -46,12 +47,20 @@ class _FakeSessionTeardownNotifier extends SessionTeardownNotifier {
   }
 }
 
+class _StaticAuthStateNotifier extends AuthStateNotifier {
+  @override
+  Future<AuthState> build() async {
+    return const AuthState(status: AuthStatus.unauthenticated);
+  }
+}
+
 Widget _buildHarness(_FakeSessionTeardownNotifier notifier) {
   return ProviderScope(
     overrides: [
       localeProvider.overrideWith(
         () => _StaticLocaleNotifier(const Locale('en')),
       ),
+      authStateProvider.overrideWith(() => _StaticAuthStateNotifier()),
       appVersionProvider.overrideWith((ref) async => 'v1.0.0'),
       sessionTeardownProvider.overrideWith(() => notifier),
     ],

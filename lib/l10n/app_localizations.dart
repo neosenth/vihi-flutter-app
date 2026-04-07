@@ -436,6 +436,30 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @gigRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig Radius'**
+  String get gigRadius;
+
+  /// No description provided for @showOnlyNearbyGigs.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only nearby gigs'**
+  String get showOnlyNearbyGigs;
+
+  /// No description provided for @gigRadiusPreferenceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits your job discovery to the immediate local area for faster travel.'**
+  String get gigRadiusPreferenceSubtitle;
+
+  /// No description provided for @gigRadiusValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} km'**
+  String gigRadiusValue(int value);
+
   /// No description provided for @helpSupport.
   ///
   /// In en, this message translates to:
