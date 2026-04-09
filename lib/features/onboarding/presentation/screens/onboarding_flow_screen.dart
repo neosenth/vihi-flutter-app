@@ -11,7 +11,6 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/media_picker/media_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/media_picker/media_picker_config.dart';
 import '../../../../shared/widgets/vihi_button.dart';
@@ -288,7 +287,9 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
         );
     if (!mounted) return;
     if (success) {
-      context.go(AppRoutes.feed);
+      // Router redirect handles the transition once onboarding completion
+      // flips auth state to authenticated. Avoid issuing a second go().
+      return;
     }
   }
 

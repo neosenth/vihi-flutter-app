@@ -425,7 +425,7 @@ class _ChooseThumbnailScreenState extends ConsumerState<ChooseThumbnailScreen> {
         .read(createPostDraftProvider.notifier)
         .cleanupMediaOutputsButKeepDetails();
     if (!mounted) return;
-    context.go(
+    context.pushReplacement(
       AppRoutes.editPost,
       extra: PostEditorRouteArgs(
         asset: widget.asset,

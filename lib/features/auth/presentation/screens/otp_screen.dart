@@ -10,8 +10,6 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/router/app_router.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_button.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../providers/auth_provider.dart';
@@ -139,17 +137,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       _resendSeconds = seconds;
       _startResendTimer(initialSeconds: seconds);
     }
-
-    ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
-      if (!mounted) return;
-      final s = next.value;
-      if (s == null) return;
-      if (s.status == AuthStatus.authenticated) {
-        context.go(AppRoutes.feed);
-      } else if (s.status == AuthStatus.onboarding) {
-        context.go(AppRoutes.onboardingName);
-      }
-    });
 
     return AuthStepScaffold(
       appBar: AppBar(

@@ -15,6 +15,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../ai_post_analysis/domain/ai_analysis_contract.dart';
@@ -158,14 +159,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   // Gig post fields
   String _selectedUrgency = gigUrgencyRegularKey;
   String _selectedGigType = gigTypeOnsiteKey;
-  bool _allowPop = false;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
+  bool _isExitingScreen = false;
+  bool _routeExitScheduled = false;
   final Set<String> _editedFields = <String>{};
   String? _mentionValidationMessage;
+  int _suggestionRequestGeneration = 0;
 
   Future<void> _backCleanupIfExporting() async {
-    if (_allowPop) return;
+    if (_routeExitScheduled) return;
     // In description-first step: always confirm before going back to editor
     // (whether export is still running or already ready). Then stop export
     // and cleanup all exported/partial files and thumbnails.
@@ -181,22 +184,32 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           .read(createPostDraftProvider.notifier)
           .cleanupMediaOutputsButKeepDetails();
       if (!mounted) return;
-      setState(() => _allowPop = true);
-      // Use context.go to navigate back to editor; Navigator.pop can empty the
-      // go_router stack and crash when coming from pushReplacement.
-      context.go(
-        AppRoutes.editPost,
-        extra: PostEditorRouteArgs(
-          asset: widget.asset!,
-          flowKind: widget.flowKind,
-        ),
-      );
+      _scheduleRouteExit((router) {
+        router.pushReplacement(
+          AppRoutes.editPost,
+          extra: PostEditorRouteArgs(
+            asset: widget.asset!,
+            flowKind: widget.flowKind,
+          ),
+        );
+      });
       return;
     }
-    // Submit step: allow pop without confirmation.
-    setState(() => _allowPop = true);
-    if (!mounted) return;
-    context.pop();
+    _scheduleRouteExit((router) {
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go(AppRoutes.feed);
+      }
+    });
+  }
+
+  void _scheduleRouteExit(void Function(GoRouter router) action) {
+    if (_routeExitScheduled || !mounted) return;
+    _routeExitScheduled = true;
+    final router = ref.read(appRouterProvider);
+    _prepareForRouteExit();
+    WidgetsBinding.instance.addPostFrameCallback((_) => action(router));
   }
 
   Future<bool> _showBackToEditorConfirmation() async {
@@ -256,13 +269,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       );
     }
     if (!mounted) return;
-    context.go(
-      AppRoutes.editPost,
-      extra: PostEditorRouteArgs(
-        asset: widget.asset!,
-        flowKind: widget.flowKind,
-      ),
-    );
+    _scheduleRouteExit((router) {
+      router.pushReplacement(
+        AppRoutes.editPost,
+        extra: PostEditorRouteArgs(
+          asset: widget.asset!,
+          flowKind: widget.flowKind,
+        ),
+      );
+    });
   }
 
   @override
@@ -376,12 +391,20 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _estimatedDurationController.dispose();
     _descriptionFocusNode.dispose();
     _tagsFocusNode.dispose();
-    _removeOverlay();
-    _debounce?.cancel();
+    _cancelSuggestionWork(clearSuggestions: false);
     super.dispose();
   }
 
+  @override
+  void deactivate() {
+    // Ensure suggestion overlays are torn down before the route is covered or
+    // removed so late async callbacks cannot touch a deactivating subtree.
+    _cancelSuggestionWork(clearSuggestions: false);
+    super.deactivate();
+  }
+
   void _onTextChanged() {
+    if (_isExitingScreen) return;
     _markEdited('description');
     if (_mentionValidationMessage != null && mounted) {
       setState(() => _mentionValidationMessage = null);
@@ -396,6 +419,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _onTagsChanged() {
+    if (_isExitingScreen) return;
     _markEdited('tags');
     if (mounted) setState(() {});
     _debounce?.cancel();
@@ -434,7 +458,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   Future<void> _animateAiAutofill(AiPostAnalysisData data) async {
-    if (!mounted || _aiFillStarted || !data.hasContent) return;
+    if (!mounted || _isExitingScreen || _aiFillStarted || !data.hasContent) {
+      return;
+    }
     _aiFillStarted = true;
 
     Future<void> applyField(
@@ -442,7 +468,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       String value,
       TextEditingController controller,
     ) async {
-      if (!mounted || value.trim().isEmpty) return;
+      if (!mounted || _isExitingScreen || value.trim().isEmpty) return;
       if (_editedFields.contains(key)) return;
       setState(() {
         controller.text = value.trim();
@@ -577,7 +603,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
     final result = await ref.read(gigRepositoryProvider).getGig(gigId);
-    if (!mounted || !result.isSuccess || result.data == null) {
+    if (!mounted || _isExitingScreen || !result.isSuccess || result.data == null) {
       return;
     }
     final gig = result.data!.gig;
@@ -619,8 +645,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _handleMentions() {
+    if (_isExitingScreen) {
+      _cancelSuggestionWork(clearSuggestions: true);
+      return;
+    }
     if (!_descriptionFocusNode.hasFocus) {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
       return;
     }
 
@@ -636,7 +666,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
 
     if (start >= cursor) {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
       return;
     }
 
@@ -644,15 +674,20 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     if (word.startsWith('@') && word.length > 1) {
       final query = word.substring(1);
-      _searchUsers(query);
+      final requestGeneration = ++_suggestionRequestGeneration;
+      unawaited(_searchUsers(query, requestGeneration));
     } else {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
     }
   }
 
   void _handleHashtagSuggestions() {
+    if (_isExitingScreen) {
+      _cancelSuggestionWork(clearSuggestions: true);
+      return;
+    }
     if (!_tagsFocusNode.hasFocus) {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
       return;
     }
 
@@ -671,7 +706,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
 
     if (start >= cursor) {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
       return;
     }
 
@@ -681,17 +716,23 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
 
     if (word.isNotEmpty) {
-      _searchHashtags(word);
+      final requestGeneration = ++_suggestionRequestGeneration;
+      unawaited(_searchHashtags(word, requestGeneration));
     } else {
-      _removeOverlay();
+      _cancelSuggestionWork(clearSuggestions: true);
     }
   }
 
-  Future<void> _searchHashtags(String query) async {
+  Future<void> _searchHashtags(String query, int requestGeneration) async {
     final result = await ref
         .read(searchRepositoryProvider)
         .search(query: query);
-    if (result.isSuccess && mounted) {
+    if (!mounted ||
+        _isExitingScreen ||
+        requestGeneration != _suggestionRequestGeneration) {
+      return;
+    }
+    if (result.isSuccess) {
       final hashtagResults = (result.data ?? [])
           .whereType<DiscoverResultHashtag>()
           .map((e) => e.hashtag)
@@ -705,14 +746,19 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (_hashtagSuggestions.isNotEmpty) {
         _showOverlay();
       } else {
-        _removeOverlay();
+        _cancelSuggestionWork(clearSuggestions: false);
       }
     }
   }
 
-  Future<void> _searchUsers(String query) async {
+  Future<void> _searchUsers(String query, int requestGeneration) async {
     final result = await ref.read(profileRepositoryProvider).searchUsers(query);
-    if (result.isSuccess && mounted) {
+    if (!mounted ||
+        _isExitingScreen ||
+        requestGeneration != _suggestionRequestGeneration) {
+      return;
+    }
+    if (result.isSuccess) {
       setState(() {
         _mentionSuggestions = result.data?.users ?? [];
         _hashtagSuggestions = []; // Clear other suggestions
@@ -720,12 +766,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       if (_mentionSuggestions.isNotEmpty) {
         _showOverlay();
       } else {
-        _removeOverlay();
+        _cancelSuggestionWork(clearSuggestions: false);
       }
     }
   }
 
   void _showOverlay() {
+    if (!mounted || _isExitingScreen) return;
     if (_overlayEntry != null) {
       _overlayEntry!.markNeedsBuild();
       return;
@@ -831,7 +878,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ),
     );
 
-    Overlay.of(context).insert(_overlayEntry!);
+    final overlayState = Overlay.maybeOf(context);
+    if (overlayState == null) {
+      _overlayEntry = null;
+      return;
+    }
+    try {
+      overlayState.insert(_overlayEntry!);
+    } on AssertionError {
+      _overlayEntry = null;
+    }
   }
 
   void _removeOverlay() {
@@ -858,9 +914,44 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     detach();
   }
 
+  void _cancelSuggestionWork({required bool clearSuggestions}) {
+    _debounce?.cancel();
+    _debounce = null;
+    _suggestionRequestGeneration++;
+    if (clearSuggestions) {
+      _mentionSuggestions = [];
+      _hashtagSuggestions = [];
+    }
+    _removeOverlay();
+  }
+
   void _dismissTransientUi() {
     FocusManager.instance.primaryFocus?.unfocus();
-    _removeOverlay();
+    _cancelSuggestionWork(clearSuggestions: true);
+  }
+
+  void _prepareForRouteExit() {
+    if (_isExitingScreen) return;
+    _isExitingScreen = true;
+    _dismissTransientUi();
+  }
+
+  void _returnToFeedAfterSubmit() {
+    if (!mounted || _routeExitScheduled) return;
+    final branchIndex = ShellPathHolder.currentBranchIndex.value;
+    _scheduleRouteExit((router) {
+      final navigator = router.routerDelegate.navigatorKey.currentState;
+      if (navigator != null) {
+        navigator.popUntil((route) => route.isFirst);
+      } else if (router.canPop()) {
+        router.pop();
+      }
+      if (branchIndex != 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          router.go(AppRoutes.feed);
+        });
+      }
+    });
   }
 
   void _insertMention(PublicUser user) {
@@ -1036,6 +1127,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   Future<void> _pickLocation() async {
     if (ref.read(videoPostProvider).isUploading) return;
+    _dismissTransientUi();
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final captureState = ref.read(postLocationCaptureProvider);
     final picked = await context.push<SharedLocationPickerResult>(
@@ -1190,7 +1282,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   /// When export completes, replace the preview thumbnail with a frame from the
   /// exported (edited) video so the description page shows the user's edits.
   Future<void> _replacePreviewWithEditedThumbnail(File processedFile) async {
-    if (!processedFile.existsSync()) return;
+    if (_isExitingScreen || !processedFile.existsSync()) return;
     try {
       final dir = await getTemporaryDirectory();
       final thumbPath = await VideoThumbnail.thumbnailFile(
@@ -1200,11 +1292,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         maxWidth: 180,
         quality: 80,
       );
-      if (thumbPath == null || !mounted) return;
+      if (thumbPath == null || !mounted || _isExitingScreen) return;
       final file = File(thumbPath);
       if (!file.existsSync()) return;
       ref.read(createPostDraftProvider.notifier).setPreviewThumbnailFile(file);
-      if (mounted) setState(() {});
+      if (mounted && !_isExitingScreen) setState(() {});
     } catch (_) {
       // Ignore; keep showing the pre-export thumbnail
     }
@@ -1226,6 +1318,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     // exported video so the thumbnail reflects the user's edits (trim, crop, filters).
     if (isDescriptionFirst) {
       ref.listen<VideoExportState>(videoExportProvider, (prev, next) {
+        if (_isExitingScreen) return;
         final wasExporting = prev?.isExporting ?? false;
         if (wasExporting && !next.isExporting && next.processedFile != null) {
           unawaited(_replacePreviewWithEditedThumbnail(next.processedFile!));
@@ -1235,7 +1328,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
     if (isDescriptionFirst && widget.isTask) {
       ref.listen<AiPostAnalysisState>(aiPostAnalysisProvider, (prev, next) {
-        if (!mounted) return;
+        if (!mounted || _isExitingScreen) return;
         if (next.phase == AiAnalysisPhase.succeeded && next.data != null) {
           unawaited(_animateAiAutofill(next.data!));
         }
@@ -1266,7 +1359,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       previous,
       next,
     ) {
-      if (!mounted || widget.content != null) return;
+      if (!mounted || _isExitingScreen || widget.content != null) return;
       final location = next.location;
       if (location == null) return;
       final prevLocation = previous?.location;
@@ -1279,7 +1372,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     });
 
     return PopScope(
-      canPop: _allowPop,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         _backCleanupIfExporting();
@@ -2158,7 +2251,15 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                       child: SizedBox(
                         height: 48,
                         child: TextButton(
-                          onPressed: isUploading ? null : () => context.pop(),
+                          onPressed: isUploading
+                              ? null
+                              : () => _scheduleRouteExit((router) {
+                                  if (router.canPop()) {
+                                    router.pop();
+                                  } else {
+                                    router.go(AppRoutes.feed);
+                                  }
+                                }),
                           style: TextButton.styleFrom(
                             backgroundColor: Colors.grey.shade200,
                             shape: RoundedRectangleBorder(
@@ -2243,6 +2344,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   void _goToChangeCover() {
     if (widget.asset == null) return;
+    _dismissTransientUi();
     context.push(
       AppRoutes.chooseThumbnail,
       extra: PostThumbnailRouteArgs(
@@ -2357,7 +2459,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Post updated successfully')),
         );
-        context.pop();
+        _scheduleRouteExit((router) {
+          if (router.canPop()) {
+            router.pop();
+          } else {
+            router.go(AppRoutes.feed);
+          }
+        });
       }
       return;
     }
@@ -2447,9 +2555,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         );
 
     // Navigate to feed immediately
-    if (mounted) {
-      context.go(AppRoutes.feed);
-    }
+    _returnToFeedAfterSubmit();
   }
 
   Future<VideoDurationLimit?> _resolveSubmissionDurationLimit({

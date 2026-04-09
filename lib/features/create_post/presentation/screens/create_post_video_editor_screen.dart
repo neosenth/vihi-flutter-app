@@ -132,7 +132,7 @@ class _CreatePostVideoEditorScreenState
 
       if (widget.isTask) {
         ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
-        context.go(
+        context.pushReplacement(
           AppRoutes.exportAndAnalysisProgress,
           extra: PostExportAndAnalysisRouteArgs(
             asset: widget.asset,
@@ -140,7 +140,7 @@ class _CreatePostVideoEditorScreenState
           ),
         );
       } else {
-        context.go(
+        context.pushReplacement(
           AppRoutes.newGigPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
@@ -163,7 +163,7 @@ class _CreatePostVideoEditorScreenState
 
     if (widget.isTask) {
       ref.read(aiPostAnalysisProvider.notifier).markWaitingForExport();
-      context.go(
+      context.pushReplacement(
         AppRoutes.exportAndAnalysisProgress,
         extra: PostExportAndAnalysisRouteArgs(
           asset: widget.asset,
@@ -171,7 +171,7 @@ class _CreatePostVideoEditorScreenState
         ),
       );
     } else {
-      context.go(
+      context.pushReplacement(
         AppRoutes.newGigPost,
         extra: PostDescriptionRouteArgs.descriptionFirst(
           asset: widget.asset,

@@ -62,7 +62,7 @@ class _ExportAndAnalysisProgressScreenState
       if (!mounted) return;
       if (!widget.isTask) {
         ref.read(aiPostAnalysisProvider.notifier).reset();
-        context.go(
+        context.pushReplacement(
           AppRoutes.newGigPost,
           extra: PostDescriptionRouteArgs.descriptionFirst(
             asset: widget.asset,
@@ -166,9 +166,7 @@ class _ExportAndAnalysisProgressScreenState
     unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
     ref.read(videoExportProvider.notifier).reset();
     if (!mounted) return;
-    // Use context.go to return to editor; context.pop can empty the stack
-    // when we arrived via context.go(exportAndAnalysisProgress).
-    context.go(
+    context.pushReplacement(
       AppRoutes.editPost,
       extra: PostEditorRouteArgs(
         asset: widget.asset,

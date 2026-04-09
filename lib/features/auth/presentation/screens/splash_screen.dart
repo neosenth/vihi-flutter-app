@@ -116,7 +116,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               ),
         );
       }
-      context.go(AppRoutes.feed);
       return;
     }
 
@@ -132,7 +131,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               ),
         );
       }
-      context.go(AppRoutes.onboardingName);
       return;
     }
 

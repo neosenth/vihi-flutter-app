@@ -8,6 +8,8 @@ import 'package:vihi/features/auth/presentation/providers/auth_phone_country_pro
 import 'package:vihi/features/auth/presentation/screens/language_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/otp_screen.dart';
 import 'package:vihi/features/auth/presentation/screens/phone_screen.dart';
+import 'package:vihi/features/onboarding/presentation/providers/onboarding_provider.dart';
+import 'package:vihi/features/onboarding/presentation/screens/onboarding_flow_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
 import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi/shared/widgets/vihi_phone_field.dart';
@@ -32,6 +34,48 @@ class _StaticAuthStateNotifier extends AuthStateNotifier {
   @override
   Future<AuthState> build() async {
     return const AuthState(status: AuthStatus.unauthenticated);
+  }
+}
+
+class _TestOnboardingNotifier extends OnboardingNotifier {
+  _TestOnboardingNotifier({
+    required this.onSubmit,
+    this.usernameAvailable = true,
+  });
+
+  final Future<bool> Function({
+    required String firstName,
+    required String lastName,
+    required String dateOfBirth,
+    required String username,
+    dynamic imageFile,
+  }) onSubmit;
+  final bool usernameAvailable;
+
+  int submitCalls = 0;
+
+  @override
+  OnboardingState build() => const OnboardingState();
+
+  @override
+  Future<bool> checkUsername(String username) async => usernameAvailable;
+
+  @override
+  Future<bool> submitOnboarding({
+    required String firstName,
+    required String lastName,
+    required String dateOfBirth,
+    required String username,
+    imageFile,
+  }) async {
+    submitCalls += 1;
+    return onSubmit(
+      firstName: firstName,
+      lastName: lastName,
+      dateOfBirth: dateOfBirth,
+      username: username,
+      imageFile: imageFile,
+    );
   }
 }
 
@@ -207,4 +251,51 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'OnboardingFlowScreen submit succeeds without requiring imperative router navigation',
+    (tester) async {
+      final onboardingNotifier = _TestOnboardingNotifier(
+        onSubmit: ({
+          required firstName,
+          required lastName,
+          required dateOfBirth,
+          required username,
+          imageFile,
+        }) async {
+          expect(firstName, 'Code');
+          expect(lastName, 'Sark');
+          expect(username, 'codesark');
+          return true;
+        },
+      );
+
+      await tester.pumpWidget(
+        _buildHarness(
+          const OnboardingFlowScreen(),
+          overrides: [
+            onboardingProvider.overrideWith(() => onboardingNotifier),
+          ],
+        ),
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextFormField).at(0), 'Code');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Sark');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).first, 'codesark');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
+      await tester.pumpAndSettle();
+
+      expect(onboardingNotifier.submitCalls, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
