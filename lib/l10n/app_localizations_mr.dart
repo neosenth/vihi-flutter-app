@@ -294,7 +294,7 @@ class AppLocalizationsMr extends AppLocalizations {
   String get profileRatings => 'रेटिंग';
 
   @override
-  String get profileGigsDone => 'केलेली कामे';
+  String get profileGigs => 'नोकऱ्या';
 
   @override
   String get postUploadedSuccess => 'पोस्ट यशस्वीरित्या अपलोड झाली!';

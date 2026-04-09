@@ -25,7 +25,7 @@ class _TrackingGigRepository extends GigRepository {
   _TrackingGigRepository({this.createGigShouldSucceed = true})
     : super(_NoopTransport());
 
-  final bool createGigShouldSucceed;
+  bool createGigShouldSucceed;
   int reserveCount = 0;
   int releaseCount = 0;
   final List<String> releasedReservationIds = [];
@@ -59,7 +59,6 @@ class _TrackingGigRepository extends GigRepository {
     required String contentId,
     required String title,
     String? description,
-    List<String>? tags,
     String? gigType,
     String? urgency,
     int? estimatedPrice,
@@ -67,10 +66,6 @@ class _TrackingGigRepository extends GigRepository {
     required double locationLat,
     required double locationLng,
     String? locationName,
-    double? serviceRadiusKm,
-    int? deadline,
-    int? gigStartBy,
-    int? gigEndBy,
     String? estimatedDuration,
     String? reservationId,
   }) async {
@@ -409,6 +404,7 @@ void main() {
             longitude: 77.6,
             estimatedAmount: '0',
             currency: 'USD',
+            gigType: 'onsite',
             isGig: true,
           );
 
@@ -459,6 +455,7 @@ void main() {
             longitude: 77.6,
             estimatedAmount: '1200',
             currency: 'USD',
+            gigType: 'onsite',
             isGig: true,
           );
 
@@ -469,11 +466,63 @@ void main() {
       expect(state.gigCreateFailed, isTrue);
       expect(
         state.gigFailureMessage,
-        'Video is live but gig creation failed. You can retry from your post.',
+        'Video is live but gig creation failed. Retry now.',
       );
       expect(state.isSuccess, isTrue);
     },
   );
+
+  test('gig post retry recreates gig without re-uploading media', () async {
+    final gigRepository = _TrackingGigRepository(createGigShouldSucceed: false);
+    final container = ProviderContainer(
+      overrides: [
+        videoRepositoryProvider.overrideWith((ref) {
+          return _ReadyPlaybackVideoRepository();
+        }),
+        contentRepositoryProvider.overrideWith((ref) {
+          return _FakeContentRepository();
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return gigRepository;
+        }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final initialOk = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          title: 'Need help with sink repair',
+          description: 'Need help with sink repair',
+          latitude: 12.9,
+          longitude: 77.6,
+          estimatedAmount: '1200',
+          currency: 'USD',
+          gigType: 'onsite',
+          isGig: true,
+        );
+
+    expect(initialOk, isTrue);
+    expect(container.read(videoPostProvider).pendingGigRetry, isNotNull);
+    expect(gigRepository.reserveCount, 1);
+
+    gigRepository.createGigShouldSucceed = true;
+    final retryOk = await container
+        .read(videoPostProvider.notifier)
+        .retryPendingGigCreation();
+
+    expect(retryOk, isTrue);
+    final state = container.read(videoPostProvider);
+    expect(state.gigCreateFailed, isFalse);
+    expect(state.pendingGigRetry, isNull);
+    expect(state.processingMessage, 'Gig created successfully.');
+    expect(gigRepository.reserveCount, 2);
+    expect(gigRepository.lastCreateGigTitle, 'Need help with sink repair');
+  });
 
   test('gig post requires a title before reserving or uploading', () async {
     final gigRepository = _TrackingGigRepository();
@@ -505,6 +554,7 @@ void main() {
           longitude: 77.6,
           estimatedAmount: '1200',
           currency: 'USD',
+          gigType: 'onsite',
           isGig: true,
         );
 
@@ -518,7 +568,7 @@ void main() {
   });
 
   test(
-    'gig post keeps body-only description and defaults invalid urgency to regular',
+    'gig post rejects invalid urgency instead of coercing it',
     () async {
       final gigRepository = _TrackingGigRepository();
       final container = ProviderContainer(
@@ -549,14 +599,17 @@ void main() {
             longitude: 77.6,
             estimatedAmount: '1200',
             currency: 'USD',
+            gigType: 'onsite',
             urgency: 'not-a-priority',
             isGig: true,
           );
 
-      expect(ok, isTrue);
-      expect(gigRepository.lastCreateGigTitle, 'MacBook Repair');
-      expect(gigRepository.lastCreateGigDescription, 'Body only description');
-      expect(gigRepository.lastCreateGigUrgency, 'regular');
+      expect(ok, isFalse);
+      expect(gigRepository.lastCreateGigTitle, isNull);
+      expect(
+        container.read(videoPostProvider).error,
+        contains('Gig urgency must be regular, high_priority, or urgent.'),
+      );
     },
   );
 }

@@ -182,7 +182,7 @@ class FeedRepository {
   }
 
   /// Get gig done feed (Gigs Done tab). Auth required.
-  /// [userId] = whose completed gigs to show (own or viewed user).
+  /// [userId] = whose completed gigs as the hired pro to show (own or viewed user).
   Future<FeedResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
     required String userId,
     int page = 1,

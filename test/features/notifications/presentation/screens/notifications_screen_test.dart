@@ -877,7 +877,7 @@ void main() {
     expect(quoteLine, contains('Moreca sent a quote.'));
     expect(find.text('Best match'), findsOneWidget);
     expect(find.text('Highly Rated'), findsOneWidget);
-    expect(find.text('₹1000'), findsOneWidget);
+    expect(find.text('₹10'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('notification-time-dot')),
       findsOneWidget,
@@ -1117,7 +1117,7 @@ void main() {
     await tester.pumpWidget(_notificationsHarness(state));
     await tester.pumpAndSettle();
 
-    expect(find.text('₹10000'), findsOneWidget);
+    expect(find.text('₹100'), findsOneWidget);
     final pricePillSize = tester.getSize(
       find.byKey(const ValueKey<String>('notification-quote-price-pill')),
     );

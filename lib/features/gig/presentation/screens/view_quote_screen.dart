@@ -11,6 +11,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/util/compact_time_formatter.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
@@ -628,11 +629,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
   }
 
   String _priceLabel(int amount, String currency) {
-    final normalizedCurrency = currency.trim().toUpperCase();
-    if (normalizedCurrency == 'INR' || normalizedCurrency.isEmpty) {
-      return '₹$amount';
-    }
-    return '$normalizedCurrency $amount';
+    return formatMinorCurrencyAmount(amount, currency);
   }
 
   Widget _quoteBadge(BuildContext context, gigv1.QuoteBadge badge) {

@@ -252,6 +252,8 @@ class _OwnProfileContent extends ConsumerWidget {
     final theme = Theme.of(context);
     final reviewSummaryAsync = ref.watch(profileReviewSummaryProvider(user.id));
     final reviewSummary = reviewSummaryAsync.asData?.value;
+    final gigSummaryAsync = ref.watch(profileGigSummaryProvider(user.id));
+    final gigSummary = gigSummaryAsync.asData?.value;
     final displayName = [
       user.firstName,
       user.lastName,
@@ -267,7 +269,7 @@ class _OwnProfileContent extends ConsumerWidget {
         : (reviewSummary.averageRating == 0
               ? '0'
               : reviewSummary.averageRating.toStringAsFixed(1));
-    final gigsDoneValue = reviewSummary?.gigsDone.toString() ?? '0';
+    final gigsCountValue = gigSummary?.gigsCount.toString() ?? '0';
 
     return DefaultTabController(
       length: 4,
@@ -394,15 +396,10 @@ class _OwnProfileContent extends ConsumerWidget {
                       ),
                     ),
                     SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () =>
-                          context.push(AppRoutes.gigHistory, extra: 'profile'),
-                      child: _ProfileStat(
-                        value: gigsDoneValue,
-                        label: context.l10n.profileGigsDone,
-                        showStar: false,
-                      ),
+                    _ProfileStat(
+                      value: gigsCountValue,
+                      label: context.l10n.profileGigs,
+                      showStar: false,
                     ),
                   ],
                 ),
@@ -522,21 +519,13 @@ class _OwnProfileContent extends ConsumerWidget {
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _PinnedTabBarDelegate(
-                    child: Material(
-                      color: Colors.white,
-                      child: TabBar(
-                        isScrollable: true,
-                        labelColor: Colors.orange,
-                        unselectedLabelColor: Colors.grey,
-                        indicatorColor: Colors.orange,
-                        tabAlignment: TabAlignment.center,
-                        tabs: [
-                          Tab(text: context.l10n.profileTabVideos),
-                          Tab(text: context.l10n.profileTabGigsPosted),
-                          Tab(text: context.l10n.profileTabGigsDone),
-                          Tab(text: context.l10n.profileTabSaved),
-                        ],
-                      ),
+                    child: _ProfileScreenTabBar(
+                      labels: [
+                        context.l10n.profileTabVideos,
+                        context.l10n.profileTabGigsPosted,
+                        context.l10n.profileTabGigsDone,
+                        context.l10n.profileTabSaved,
+                      ],
                     ),
                   ),
                 ),
@@ -740,15 +729,10 @@ class _ViewerProfileContent extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: AppSpacing.xxl),
-                    GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () =>
-                          context.push(AppRoutes.gigHistory, extra: 'profile'),
-                      child: _ProfileStat(
-                        value: profile.gigsDone,
-                        label: context.l10n.profileGigsDone,
-                        showStar: false,
-                      ),
+                    _ProfileStat(
+                      value: profile.gigsCount,
+                      label: context.l10n.profileGigs,
+                      showStar: false,
                     ),
                   ],
                 ),
@@ -910,20 +894,12 @@ class _ViewerProfileContent extends StatelessWidget {
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _PinnedTabBarDelegate(
-                    child: Material(
-                      color: Colors.white,
-                      child: TabBar(
-                        isScrollable: true,
-                        labelColor: Colors.orange,
-                        unselectedLabelColor: Colors.grey,
-                        indicatorColor: Colors.orange,
-                        tabAlignment: TabAlignment.center,
-                        tabs: [
-                          Tab(text: context.l10n.profileTabVideos),
-                          Tab(text: context.l10n.profileTabGigsPosted),
-                          Tab(text: context.l10n.profileTabGigsDone),
-                        ],
-                      ),
+                    child: _ProfileScreenTabBar(
+                      labels: [
+                        context.l10n.profileTabVideos,
+                        context.l10n.profileTabGigsPosted,
+                        context.l10n.profileTabGigsDone,
+                      ],
                     ),
                   ),
                 ),
@@ -1744,5 +1720,72 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _PinnedTabBarDelegate oldDelegate) {
     return oldDelegate.child != child;
+  }
+}
+
+class _ProfileScreenTabBar extends StatelessWidget {
+  const _ProfileScreenTabBar({required this.labels});
+
+  static const EdgeInsets _scrollLabelPadding = EdgeInsets.symmetric(
+    horizontal: AppSpacing.md,
+  );
+  static const double _minimumTabWidth = 72;
+
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final baseStyle =
+        theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500) ??
+        const TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+
+    return Material(
+      color: Colors.white,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final shouldScroll = _shouldScroll(
+            context: context,
+            availableWidth: constraints.maxWidth,
+            labels: labels,
+            style: baseStyle,
+          );
+
+          return TabBar(
+            isScrollable: shouldScroll,
+            labelColor: Colors.orange,
+            unselectedLabelColor: Colors.grey,
+            indicatorColor: Colors.orange,
+            tabAlignment: shouldScroll ? TabAlignment.start : TabAlignment.fill,
+            labelPadding: shouldScroll ? _scrollLabelPadding : EdgeInsets.zero,
+            tabs: [for (final label in labels) Tab(text: label)],
+          );
+        },
+      ),
+    );
+  }
+
+  bool _shouldScroll({
+    required BuildContext context,
+    required double availableWidth,
+    required List<String> labels,
+    required TextStyle style,
+  }) {
+    final textDirection = Directionality.of(context);
+    final textScaler = MediaQuery.textScalerOf(context);
+    final requiredWidth = labels.fold<double>(0, (sum, label) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        maxLines: 1,
+        textDirection: textDirection,
+        textScaler: textScaler,
+      )..layout();
+      return sum +
+          math.max(
+            painter.width + _scrollLabelPadding.horizontal,
+            _minimumTabWidth,
+          );
+    });
+    return requiredWidth > availableWidth;
   }
 }

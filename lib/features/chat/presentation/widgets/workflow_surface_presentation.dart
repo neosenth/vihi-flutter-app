@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/user_display_name.dart';
 
 String workflowPeerFirstName(String displayName, {String? userId}) {
@@ -255,13 +256,10 @@ WorkflowStagePalette workflowPalette(gigv1.GigWorkflowState state) {
 }
 
 String workflowPriceLabel(int amount, String currency) {
-  final normalized = currency.trim().toUpperCase();
-  final prefix = switch (normalized) {
-    'USD' => '\$',
-    'EUR' => 'EUR ',
-    _ => '₹',
-  };
-  return '$prefix$amount';
+  if (amount <= 0) {
+    return '—';
+  }
+  return formatMinorCurrencyAmount(amount, currency);
 }
 
 String _sanitizeWorkflowFallback(

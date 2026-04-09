@@ -9,6 +9,7 @@ import '../../../../app.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
+import '../../../../core/util/currency_format.dart';
 
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -136,7 +137,10 @@ class _PlaceQuoteSheetContentState
                   _Chip(label: context.l10n.gigQuoteCount(gig.totalQuoteCount)),
                   if (gig.currency.isNotEmpty && gig.estimatedPrice.toInt() > 0)
                     _Chip(
-                      label: '${gig.currency} ${gig.estimatedPrice.toInt()}',
+                      label: formatMinorCurrencyAmount(
+                        gig.estimatedPrice.toInt(),
+                        gig.currency,
+                      ),
                     ),
                 ],
               ),
@@ -220,8 +224,8 @@ class _PlaceQuoteSheetContentState
   Future<void> _submitQuote() async {
     if (_isSubmitting) return;
     final pitch = _pitchController.text.trim();
-    final amount = int.tryParse(_amountController.text.trim());
-    if (amount == null || amount <= 0) {
+    final amountWholeUnits = int.tryParse(_amountController.text.trim());
+    if (amountWholeUnits == null || amountWholeUnits <= 0) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.enterValidAmount)));
@@ -236,10 +240,34 @@ class _PlaceQuoteSheetContentState
 
     HapticFeedback.lightImpact();
 
+    final gigSnapshot = ref.read(gigDetailProvider(widget.gigId));
+    final gigResult = gigSnapshot.asData?.value;
+    final gigResponse = gigResult?.data is gigv1.GetGigResponse
+        ? gigResult!.data as gigv1.GetGigResponse
+        : null;
+    final currencyCode = canonicalCurrencyCode(gigResponse?.gig.currency);
+    if (currencyCode.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gig currency is not available yet.')),
+      );
+      return;
+    }
+    final amountMinorUnits = wholeUnitsToMinorUnits(
+      amountWholeUnits,
+      currency: currencyCode,
+    );
+    final formattedAmount = formatMinorCurrencyAmount(
+      amountMinorUnits,
+      currencyCode,
+    );
+
     final confirmed = await showDialog<bool>(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => _ConfirmQuoteDialog(amount: amount),
+      builder: (ctx) => _ConfirmQuoteDialog(
+        formattedAmount: formattedAmount,
+        currencyCode: currencyCode,
+      ),
     );
 
     if (confirmed != true) return;
@@ -259,7 +287,7 @@ class _PlaceQuoteSheetContentState
             actionType: 'place_quote',
             payload: {
               'gigId': widget.gigId,
-              'amount': amount,
+              'amount': amountMinorUnits,
               'pitch': pitch.isEmpty ? null : pitch,
             },
           );
@@ -273,7 +301,7 @@ class _PlaceQuoteSheetContentState
     final repo = ref.read(gigRepositoryProvider);
     final res = await repo.placeQuote(
       gigId: widget.gigId,
-      amount: amount,
+      amount: amountMinorUnits,
       pitch: pitch.isEmpty ? null : pitch,
     );
     if (!mounted) return;
@@ -309,7 +337,7 @@ class _PlaceQuoteSheetContentState
         QuoteSentBottomSheet.show(
           context,
           QuoteSentArguments(
-            amount: amount,
+            formattedAmount: formattedAmount,
             recipientName: widget.recipientName ?? 'the user',
             contentId: widget.contentId,
           ),
@@ -385,9 +413,13 @@ class _Chip extends StatelessWidget {
 }
 
 class _ConfirmQuoteDialog extends StatelessWidget {
-  final int amount;
+  final String formattedAmount;
+  final String currencyCode;
 
-  const _ConfirmQuoteDialog({required this.amount});
+  const _ConfirmQuoteDialog({
+    required this.formattedAmount,
+    required this.currencyCode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -428,9 +460,9 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                     color: Color(0xFFF16D34),
                     shape: BoxShape.circle,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      '₹',
+                      currencySymbolForCode(currencyCode),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
@@ -475,7 +507,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                           text: 'Are you sure you want to submit a quote of',
                         ),
                         TextSpan(
-                          text: ' ₹$amount ',
+                          text: ' $formattedAmount ',
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF212529),

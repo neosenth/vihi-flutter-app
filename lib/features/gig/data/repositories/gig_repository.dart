@@ -240,7 +240,6 @@ class GigRepository {
     required String contentId,
     required String title,
     String? description,
-    List<String>? tags,
     String? gigType,
     String? urgency,
     int? estimatedPrice,
@@ -248,10 +247,6 @@ class GigRepository {
     required double locationLat,
     required double locationLng,
     String? locationName,
-    double? serviceRadiusKm,
-    int? deadline,
-    int? gigStartBy,
-    int? gigEndBy,
     String? estimatedDuration,
     String? reservationId,
   }) async {
@@ -267,7 +262,6 @@ class GigRepository {
         contentId: contentId,
         title: title,
         description: description ?? '',
-        tags: tags ?? [],
         gigType: gigType != null
             ? _parseGigType(gigType)
             : gigv1.GigType.GIG_TYPE_UNSPECIFIED,
@@ -275,14 +269,10 @@ class GigRepository {
             ? _parseUrgency(urgency)
             : gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
         estimatedPrice: Int64(estimatedPrice ?? 0),
-        currency: currency ?? 'INR',
+        currency: currency ?? '',
         locationLat: locationLat,
         locationLng: locationLng,
         locationName: locationName ?? '',
-        serviceRadiusKm: serviceRadiusKm ?? 0,
-        deadline: Int64(deadline ?? 0),
-        gigStartBy: Int64(gigStartBy ?? 0),
-        gigEndBy: Int64(gigEndBy ?? 0),
         estimatedDuration: estimatedDuration ?? '',
         reservationId: reservationId ?? '',
       );
@@ -299,7 +289,6 @@ class GigRepository {
     required String gigId,
     String? title,
     String? description,
-    List<String>? tags,
     String? gigType,
     String? urgency,
     int? estimatedPrice,
@@ -307,20 +296,12 @@ class GigRepository {
     double? locationLat,
     double? locationLng,
     String? locationName,
-    double? serviceRadiusKm,
-    int? deadline,
-    int? gigStartBy,
-    int? gigEndBy,
     String? estimatedDuration,
   }) async {
     try {
       final request = gigv1.UpdateGigRequest(gigId: gigId);
       if (title != null) request.title = title;
       if (description != null) request.description = description;
-      if (tags != null) {
-        request.tags.clear();
-        request.tags.addAll(tags);
-      }
       if (gigType != null) request.gigType = _parseGigType(gigType);
       if (urgency != null) request.urgency = _parseUrgency(urgency);
       if (estimatedPrice != null) {
@@ -330,10 +311,6 @@ class GigRepository {
       if (locationLat != null) request.locationLat = locationLat;
       if (locationLng != null) request.locationLng = locationLng;
       if (locationName != null) request.locationName = locationName;
-      if (serviceRadiusKm != null) request.serviceRadiusKm = serviceRadiusKm;
-      if (deadline != null) request.deadline = Int64(deadline);
-      if (gigStartBy != null) request.gigStartBy = Int64(gigStartBy);
-      if (gigEndBy != null) request.gigEndBy = Int64(gigEndBy);
       if (estimatedDuration != null) {
         request.estimatedDuration = estimatedDuration;
       }
@@ -592,8 +569,8 @@ class GigRepository {
 
   gigv1.GigType _parseGigType(String s) {
     switch (s.toLowerCase()) {
-      case 'on_site':
-        return gigv1.GigType.GIG_TYPE_ON_SITE;
+      case 'onsite':
+        return gigv1.GigType.GIG_TYPE_ONSITE;
       case 'remote':
         return gigv1.GigType.GIG_TYPE_REMOTE;
       case 'hybrid':

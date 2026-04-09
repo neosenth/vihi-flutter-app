@@ -13,7 +13,7 @@ class ViewerProfileData {
   final String postsCount;
   final String followersCount;
   final String rating;
-  final String gigsDone;
+  final String gigsCount;
   final String totalRatings;
 
   /// True if the current user follows this profile; from API.
@@ -28,7 +28,7 @@ class ViewerProfileData {
     this.postsCount = '0',
     this.followersCount = '0',
     this.rating = '0',
-    this.gigsDone = '0',
+    this.gigsCount = '0',
     this.totalRatings = '0',
     this.isFollowing = false,
   });

@@ -294,7 +294,7 @@ class AppLocalizationsGu extends AppLocalizations {
   String get profileRatings => 'રેટિંગ્સ';
 
   @override
-  String get profileGigsDone => 'કરેલા કામ';
+  String get profileGigs => 'નોકરીઓ';
 
   @override
   String get postUploadedSuccess => 'પોસ્ટ સફળતાપૂર્વક અપલોડ થઈ!';

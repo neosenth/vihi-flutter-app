@@ -293,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileRatings => 'Ratings';
 
   @override
-  String get profileGigsDone => 'Gigs Done';
+  String get profileGigs => 'Gigs';
 
   @override
   String get postUploadedSuccess => 'Post uploaded successfully!';

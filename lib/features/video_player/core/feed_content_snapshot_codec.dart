@@ -34,7 +34,6 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
         : {
             'gigId': v.gigSummary!.gigId,
             'title': v.gigSummary!.title,
-            'tags': v.gigSummary!.tags,
             'estimatedPrice': v.gigSummary!.estimatedPrice,
             'acceptedPrice': v.gigSummary!.acceptedPrice,
             'currency': v.gigSummary!.currency,
@@ -42,7 +41,6 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
             'quoteCount': v.gigSummary!.quoteCount,
             'gigType': v.gigSummary!.gigType,
             'locationName': v.gigSummary!.locationName,
-            'deadline': v.gigSummary!.deadline,
             'urgency': v.gigSummary!.urgency.value,
             'hasQuote': v.gigSummary!.hasQuote,
             'myQuoteId': v.gigSummary!.myQuoteId,
@@ -58,9 +56,6 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
       : FeedGigSummary(
           gigId: (gigJson['gigId'] as String?) ?? '',
           title: (gigJson['title'] as String?) ?? '',
-          tags: ((gigJson['tags'] as List<dynamic>?) ?? const [])
-              .map((e) => e.toString())
-              .toList(growable: false),
           estimatedPrice: (gigJson['estimatedPrice'] as num?)?.toInt() ?? 0,
           acceptedPrice: (gigJson['acceptedPrice'] as num?)?.toInt() ?? 0,
           currency: (gigJson['currency'] as String?) ?? '',
@@ -68,7 +63,6 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
           quoteCount: (gigJson['quoteCount'] as num?)?.toInt() ?? 0,
           gigType: (gigJson['gigType'] as String?) ?? '',
           locationName: (gigJson['locationName'] as String?) ?? '',
-          deadline: (gigJson['deadline'] as num?)?.toInt() ?? 0,
           urgency:
               gigv1.GigUrgency.valueOf(
                 (gigJson['urgency'] as num?)?.toInt() ?? 0,

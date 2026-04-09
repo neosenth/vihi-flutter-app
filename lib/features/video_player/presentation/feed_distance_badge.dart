@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../feed/domain/feed_content.dart';
+import '../../gig/domain/gig_type.dart';
 
 enum FeedDistanceBadgeKind { distance, remote }
 
@@ -17,10 +18,7 @@ class FeedDistanceBadge {
 }
 
 FeedDistanceBadge? buildFeedDistanceBadge(FeedContent video) {
-  final normalizedGigType = (video.gigSummary?.gigType ?? '')
-      .trim()
-      .toUpperCase();
-  if (normalizedGigType == 'GIG_TYPE_REMOTE') {
+  if (gigTypeIsRemote(video.gigSummary?.gigType)) {
     return const FeedDistanceBadge.remote();
   }
 

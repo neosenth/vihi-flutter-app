@@ -843,6 +843,7 @@ class ProfileRepository {
   }
 
   /// Get gig done feed for a user (profile Gigs Done tab). [userId] = current user for own profile, or viewed user for viewer.
+  /// Returns gigs completed by the user as the hired pro.
   Future<ProfileResult<feedv1.GetGigDoneFeedResponse>> getGigDoneFeed({
     required String userId,
     int page = 1,
@@ -915,6 +916,24 @@ class ProfileRepository {
           oneStarCount: distribution.oneStar,
         ),
       );
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<gigv1.UserGigSummary>> getUserGigSummary(
+    String userId,
+  ) async {
+    if (userId.isEmpty) {
+      return ProfileResult.failure('User ID is required');
+    }
+    try {
+      final response = await _gigService.getUserGigSummary(
+        gigv1.GetUserGigSummaryRequest(userId: userId),
+      );
+      return ProfileResult.success(response.summary);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);
     } catch (e) {
@@ -1040,22 +1059,40 @@ class ProfileRepository {
       return ProfileResult.failure('User ID is required');
     }
     try {
-      final futures = await Future.wait([
+      final futures = await Future.wait<Object>([
         _userService.getUser(GetUserRequest(id: userId)),
-        _gigService.getUserRatingSummary(
-          gigv1.GetUserRatingSummaryRequest(userId: userId),
-        ),
+        () async {
+          try {
+            return await _gigService.getUserRatingSummary(
+              gigv1.GetUserRatingSummaryRequest(userId: userId),
+            );
+          } catch (_) {
+            return gigv1.GetUserRatingSummaryResponse(
+              summary: gigv1.UserRatingSummary(),
+            );
+          }
+        }(),
+        () async {
+          try {
+            return await _gigService.getUserGigSummary(
+              gigv1.GetUserGigSummaryRequest(userId: userId),
+            );
+          } catch (_) {
+            return gigv1.GetUserGigSummaryResponse(
+              summary: gigv1.UserGigSummary(),
+            );
+          }
+        }(),
       ]);
       final user = (futures[0] as GetUserResponse).user;
       final ratingSummary =
           (futures[1] as gigv1.GetUserRatingSummaryResponse).summary;
+      final gigSummary =
+          (futures[2] as gigv1.GetUserGigSummaryResponse).summary;
       final displayName = [
         user.firstName,
         user.lastName,
       ].where((s) => s.isNotEmpty).join(' ').trim();
-      final totalGigsDone =
-          ratingSummary.completedGigsAsPro +
-          ratingSummary.completedGigsAsClient;
       final data = ViewerProfileData(
         userId: user.id,
         username: user.username,
@@ -1066,7 +1103,7 @@ class ProfileRepository {
         postsCount:
             '0', // Not in PublicUser; can be wired from feed/video API later
         rating: ratingSummary.avgRating.toStringAsFixed(1),
-        gigsDone: totalGigsDone.toString(),
+        gigsCount: gigSummary.gigsCount.toString(),
         totalRatings: ratingSummary.totalRatings.toString(),
         isFollowing: user.isFollowing,
       );
@@ -1126,6 +1163,25 @@ class ProfileRepository {
         pagination: common.PaginationRequest(page: 1, pageSize: 20),
       );
       final response = await _userService.searchUsers(request);
+      return ProfileResult.success(response);
+    } on ConnectException catch (e) {
+      return ProfileResult.failure(e.message);
+    } catch (e) {
+      return ProfileResult.failure(_extractErrorMessage(e));
+    }
+  }
+
+  Future<ProfileResult<GetUserByUsernameResponse>> getUserByUsername(
+    String username,
+  ) async {
+    try {
+      final normalized = username.trim();
+      if (normalized.isEmpty) {
+        return ProfileResult.failure('Username is required');
+      }
+      final response = await _userService.getUserByUsername(
+        GetUserByUsernameRequest(username: normalized),
+      );
       return ProfileResult.success(response);
     } on ConnectException catch (e) {
       return ProfileResult.failure(e.message);

@@ -105,7 +105,7 @@
   "profilePosts": "பதிவுகள்",
   "profileFollowers": "பின்தொடர்பவர்கள்",
   "profileRatings": "மதிப்பீடுகள்",
-  "profileGigsDone": "முடித்த பணிகள்",
+  "profileGigs": "பணிகள்",
   "postUploadedSuccess": "பதிவு வெற்றிகரமாக பதிவேற்றப்பட்டது!",
   "videoFeedComingSoon": "வீடியோ ஃபீட் விரைவில் வருகிறது",
   "connectBackendToLoadVideos": "வீடியோக்களை ஏற்ற பேக்கெண்டுடன் இணைக்கவும்",

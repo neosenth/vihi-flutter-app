@@ -297,7 +297,7 @@ class AppLocalizationsTe extends AppLocalizations {
   String get profileRatings => 'రేటింగ్‌లు';
 
   @override
-  String get profileGigsDone => 'పూర్తయిన పనులు';
+  String get profileGigs => 'ఉద్యోగాలు';
 
   @override
   String get postUploadedSuccess => 'పోస్ట్ విజయవంతంగా అప్‌లోడ్ చేయబడింది!';

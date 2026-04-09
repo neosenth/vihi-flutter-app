@@ -105,7 +105,7 @@
   "profilePosts": "Posts",
   "profileFollowers": "Followers",
   "profileRatings": "Ratings",
-  "profileGigsDone": "Gigs Done",
+  "profileGigs": "Gigs",
   "postUploadedSuccess": "Post uploaded successfully!",
   "videoFeedComingSoon": "Video Feed Coming Soon",
   "connectBackendToLoadVideos": "Connect to backend to load videos",

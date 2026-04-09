@@ -115,6 +115,39 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     await ref.read(feedFeedNotifierProvider(currentMode).notifier).refresh();
   }
 
+  Future<void> _retryPendingGigCreation({required FeedMode mode}) async {
+    final ok = await ref.read(videoPostProvider.notifier).retryPendingGigCreation();
+    if (!mounted) return;
+
+    final latest = ref.read(videoPostProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    final message = ok
+        ? 'Gig created successfully.'
+        : (latest.gigFailureMessage ??
+              latest.error ??
+              'Failed to retry gig creation.');
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: ok ? Colors.green : Colors.orange,
+        action: !ok && latest.pendingGigRetry != null
+            ? SnackBarAction(
+                label: 'Retry',
+                onPressed: () {
+                  unawaited(_retryPendingGigCreation(mode: mode));
+                },
+              )
+            : null,
+      ),
+    );
+
+    if (ok) {
+      await ref.read(feedFeedNotifierProvider(mode).notifier).refresh();
+      if (!mounted) return;
+      ref.read(videoPostProvider.notifier).reset();
+    }
+  }
+
   Future<void> _maybeScheduleProactivePermissionPrompt({
     required bool isFeedTabVisible,
   }) async {
@@ -383,6 +416,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               SnackBar(
                 content: Text(next.gigFailureMessage!),
                 backgroundColor: Colors.orange,
+                action: next.pendingGigRetry != null
+                    ? SnackBarAction(
+                        label: 'Retry',
+                        onPressed: () {
+                          unawaited(_retryPendingGigCreation(mode: mode));
+                        },
+                      )
+                    : null,
               ),
             );
           }

@@ -1107,9 +1107,7 @@ class VideoPlayerPool extends ChangeNotifier {
     }
     _disposed = true;
     final controllers = _prepareForShutdown();
-    if (_shutdownFuture == null) {
-      _shutdownFuture = _disposeControllers(controllers);
-    }
+    _shutdownFuture ??= _disposeControllers(controllers);
     currentPosition.dispose();
     currentDuration.dispose();
     super.dispose();

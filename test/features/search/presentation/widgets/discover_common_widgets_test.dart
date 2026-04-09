@@ -27,7 +27,7 @@ void main() {
           userId: 'user-1',
           caption: 'Remote plumbing help',
           creatorUsername: 'sarah_styles',
-          gigType: 'GIG_TYPE_REMOTE',
+          gigType: 'remote',
         ),
         onTap: () {},
       ),

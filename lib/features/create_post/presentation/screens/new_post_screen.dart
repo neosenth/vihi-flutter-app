@@ -16,14 +16,16 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/util/currency_format.dart';
+import '../../../ai_post_analysis/domain/ai_analysis_contract.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/domain/gig_type.dart';
 import '../../../gig/domain/gig_urgency.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
@@ -92,7 +94,22 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     return result;
   }
 
-  static int _parseEstimatedPriceRupees(String? estimatedAmount) {
+  static List<String> _extractHashtagTokens(
+    String text, {
+    bool requirePrefix = false,
+  }) {
+    final pattern = requirePrefix
+        ? RegExp(r'(?<![A-Za-z0-9_])#([A-Za-z0-9][A-Za-z0-9_-]*)')
+        : RegExp(r'(?<![A-Za-z0-9_])#?([A-Za-z0-9][A-Za-z0-9_-]*)');
+    final matches = pattern.allMatches(text);
+    return matches
+        .map((match) => (match.group(1) ?? '').trim())
+        .where((tag) => tag.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+  }
+
+  static int _parseEstimatedPriceWholeUnits(String? estimatedAmount) {
     if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
       return 0;
     }
@@ -107,16 +124,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     return normalized.isEmpty ? null : normalized;
   }
 
-  static String _normalizeCurrency(String? currency) {
-    final normalized = (currency ?? '').trim().toUpperCase();
-    switch (normalized) {
-      case 'USD':
-        return 'USD';
-      case 'INR':
-        return 'INR';
-      default:
-        return 'INR';
-    }
+  static String? _mapGigTypeForGig(String? gigType) {
+    final normalized = gigTypeKey(gigTypeFromKey(gigType));
+    return normalized.isEmpty ? null : normalized;
   }
 
   late final MentionTextEditingController _descriptionController;
@@ -147,10 +157,12 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   // Gig post fields
   String _selectedUrgency = gigUrgencyRegularKey;
+  String _selectedGigType = gigTypeOnsiteKey;
   bool _allowPop = false;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
   final Set<String> _editedFields = <String>{};
+  String? _mentionValidationMessage;
 
   Future<void> _backCleanupIfExporting() async {
     if (_allowPop) return;
@@ -293,14 +305,22 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         if (_tagsController.text.isEmpty && v.hashtags.isNotEmpty) {
           _tagsController.text = v.hashtags.join(', ');
         }
-        if (widget.isTask && v.hasGig() && _titleController.text.isEmpty) {
-          _titleController.text = v.gig.title;
+        if (_selectedMentions.isEmpty && v.mentions.isNotEmpty) {
+          _selectedMentions.addAll(v.mentions);
+        }
+        if (widget.isTask && v.hasGig()) {
+          if (_titleController.text.isEmpty) {
+            _titleController.text = v.gig.title;
+          }
           if (_estimatedAmountController.text.isEmpty &&
               v.gig.estimatedPrice > 0) {
-            _estimatedAmountController.text = (v.gig.estimatedPrice ~/ 100)
-                .toString();
+            _estimatedAmountController.text = minorUnitsToWholeUnitsString(
+              v.gig.estimatedPrice.toInt(),
+              currency: v.gig.currency,
+            );
           }
-          if (_currencyController.text.isEmpty && v.gig.currency.isNotEmpty) {
+          if (v.gig.currency.isNotEmpty &&
+              !_editedFields.contains('currency')) {
             _currencyController.text = v.gig.currency;
           }
           if (_selectedUrgency == gigUrgencyRegularKey) {
@@ -309,6 +329,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
               _selectedUrgency = urgencyKey;
             }
           }
+          unawaited(_hydrateGigDraftFromFullGig(v.gig.gigId));
         }
       }
 
@@ -349,8 +370,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     _descriptionScrollController.dispose();
     _titleController.dispose();
     _locationController.dispose();
+    _estimatedAmountController.dispose();
     _currencyController.dispose();
     _tagsController.dispose();
+    _estimatedDurationController.dispose();
     _descriptionFocusNode.dispose();
     _tagsFocusNode.dispose();
     _removeOverlay();
@@ -360,6 +383,9 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   void _onTextChanged() {
     _markEdited('description');
+    if (_mentionValidationMessage != null && mounted) {
+      setState(() => _mentionValidationMessage = null);
+    }
     ref
         .read(createPostDraftProvider.notifier)
         .updateDetails(descriptionText: _descriptionController.text);
@@ -448,54 +474,148 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       }
     }
 
-    if (!_editedFields.contains('tags') && data.tags.isNotEmpty) {
-      _tagsController.text = data.tags.map((t) => '#${t.trim()}').join(' ');
+    if (!_editedFields.contains('gigType')) {
+      final normalized = canonicalAiGigTypeKey(data.gigType);
+      if (normalized.isNotEmpty) {
+        setState(() {
+          _selectedGigType = normalized;
+        });
+      }
+    }
+
+    if (!_editedFields.contains('tags') && data.hashtags.isNotEmpty) {
+      _tagsController.text = data.hashtags.map((t) => '#${t.trim()}').join(' ');
     }
   }
 
-  String _getCurrencySymbol() {
-    final c = _currencyController.text.toUpperCase();
-    if (c == 'USD') return '\$';
-    return '₹'; // Default to INR
+  String _getCurrencyLabel() {
+    return currencyPickerLabel(_currencyController.text);
   }
 
-  void _toggleCurrency() {
-    if (mounted) {
-      setState(() {
-        if (_currencyController.text.toUpperCase() == 'INR') {
-          _currencyController.text = 'USD';
-        } else {
-          _currencyController.text = 'INR';
-        }
-      });
-      _markEdited('currency');
+  Future<void> _pickCurrency() async {
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) {
+        final searchController = TextEditingController();
+        var filtered = validIsoCurrencyCodes;
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            void applyFilter(String query) {
+              final normalized = query.trim().toUpperCase();
+              setSheetState(() {
+                filtered = validIsoCurrencyCodes
+                    .where((code) {
+                      if (normalized.isEmpty) {
+                        return true;
+                      }
+                      return code.contains(normalized);
+                    })
+                    .toList(growable: false);
+              });
+            }
+
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: searchController,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(
+                        labelText: 'Currency code',
+                        hintText: 'Search ISO code',
+                      ),
+                      onChanged: applyFilter,
+                    ),
+                    const SizedBox(height: 12),
+                    Flexible(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final code = filtered[index];
+                          return ListTile(
+                            title: Text(code),
+                            subtitle: Text(currencyPickerLabel(code)),
+                            onTap: () => Navigator.of(context).pop(code),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    if (!mounted || selected == null || selected.isEmpty) {
+      return;
     }
+    setState(() {
+      _currencyController.text = selected;
+    });
+    _markEdited('currency');
   }
 
   String _normalizeUrgency(String urgency) {
-    final u = urgency.toLowerCase().trim();
-    if (u.isEmpty) return 'regular'; // Default if empty
-    if (u.contains('urgent') || u.contains('emergency') || u.contains('asap')) {
-      return 'urgent';
+    return canonicalAiUrgencyKey(urgency);
+  }
+
+  Future<void> _hydrateGigDraftFromFullGig(String gigId) async {
+    if (!widget.isTask || gigId.trim().isEmpty) {
+      return;
     }
-    if (u.contains('high')) {
-      return 'high_priority';
+    final result = await ref.read(gigRepositoryProvider).getGig(gigId);
+    if (!mounted || !result.isSuccess || result.data == null) {
+      return;
     }
-    if (u.contains('low') ||
-        u.contains('medium') ||
-        u.contains('standard') ||
-        u.contains('normal') ||
-        u.contains('regular')) {
-      return 'regular';
-    }
-    // If it just says "priority", check for "low" or "med" before defaulting to high
-    if (u.contains('priority')) {
-      if (u.contains('low') || u.contains('reg') || u.contains('norm')) {
-        return 'regular';
+    final gig = result.data!.gig;
+    setState(() {
+      if (!_editedFields.contains('title') &&
+          _titleController.text.trim().isEmpty) {
+        _titleController.text = gig.title;
       }
-      return 'high_priority';
-    }
-    return 'regular'; // Final fallback
+      if (!_editedFields.contains('estimatedAmount') &&
+          _estimatedAmountController.text.trim().isEmpty &&
+          gig.estimatedPrice.toInt() > 0) {
+        _estimatedAmountController.text = minorUnitsToWholeUnitsString(
+          gig.estimatedPrice.toInt(),
+          currency: gig.currency,
+        );
+      }
+      if (!_editedFields.contains('currency') &&
+          gig.currency.trim().isNotEmpty) {
+        _currencyController.text = gig.currency.trim();
+      }
+      if (!_editedFields.contains('urgency')) {
+        final urgencyKey = gigUrgencyKey(gig.urgency);
+        if (urgencyKey.isNotEmpty) {
+          _selectedUrgency = urgencyKey;
+        }
+      }
+      if (!_editedFields.contains('gigType')) {
+        final gigTypeKeyValue = gigTypeKey(gig.gigType);
+        if (gigTypeKeyValue.isNotEmpty) {
+          _selectedGigType = gigTypeKeyValue;
+        }
+      }
+      if (!_editedFields.contains('duration') &&
+          _estimatedDurationController.text.trim().isEmpty &&
+          gig.estimatedDuration.trim().isNotEmpty) {
+        _estimatedDurationController.text = gig.estimatedDuration.trim();
+      }
+    });
   }
 
   void _handleMentions() {
@@ -761,8 +881,63 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ),
     );
 
-    _selectedMentions.add(user.id);
+    if (!_selectedMentions.contains(user.id)) {
+      _selectedMentions.add(user.id);
+    }
     _removeOverlay();
+  }
+
+  String? _validateSubmissionInputs({
+    required String description,
+    required List<String> hashtags,
+  }) {
+    if (description.length > CreatePostConstraints.maxDescriptionLength) {
+      return 'Description must be ${CreatePostConstraints.maxDescriptionLength} characters or fewer.';
+    }
+    if (hashtags.length > CreatePostConstraints.maxHashtagCount) {
+      return 'You can add up to ${CreatePostConstraints.maxHashtagCount} hashtags.';
+    }
+    if (hashtags.any(
+      (tag) => tag.trim().length > CreatePostConstraints.maxHashtagLength,
+    )) {
+      return 'Each hashtag must be ${CreatePostConstraints.maxHashtagLength} characters or fewer.';
+    }
+    if (!widget.isTask) {
+      return null;
+    }
+
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      return 'Please add a gig title.';
+    }
+    if (title.length > CreatePostConstraints.maxGigTitleLength) {
+      return 'Gig title must be ${CreatePostConstraints.maxGigTitleLength} characters or fewer.';
+    }
+
+    final estimatedAmount = _parseEstimatedPriceWholeUnits(
+      _estimatedAmountController.text.trim(),
+    );
+    if (estimatedAmount <= 0) {
+      return 'Please enter a valid estimated amount for the gig.';
+    }
+
+    final currencyCode = canonicalCurrencyCode(_currencyController.text.trim());
+    if (currencyCode.isEmpty) {
+      return 'Please choose a valid ISO currency code.';
+    }
+
+    if (_mapGigTypeForGig(_selectedGigType) == null) {
+      return 'Please choose a gig type.';
+    }
+
+    final estimatedDuration = _estimatedDurationController.text.trim();
+    if (estimatedDuration.isNotEmpty &&
+        estimatedDuration.length >
+            CreatePostConstraints.maxEstimatedDurationLength) {
+      return 'Estimated duration must be ${CreatePostConstraints.maxEstimatedDurationLength} characters or fewer.';
+    }
+
+    return null;
   }
 
   void _insertHashtag(HashtagSearchResult hashtag) {
@@ -786,6 +961,77 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ),
     );
     _removeOverlay();
+  }
+
+  List<String> _extractMentionHandles(String text) {
+    final matches = RegExp(
+      r'(?<![A-Za-z0-9_])@([A-Za-z0-9._]+)',
+    ).allMatches(text);
+    final handles = matches
+        .map((match) => (match.group(1) ?? '').trim())
+        .where((handle) => handle.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    handles.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return handles;
+  }
+
+  Future<List<String>?> _resolveMentionIdsForSubmission() async {
+    final mentionIds = <String>{..._selectedMentions};
+    final unresolved = <String>[];
+    final handles = _extractMentionHandles(_descriptionController.text);
+    final profileRepository = ref.read(profileRepositoryProvider);
+    final results = await Future.wait(
+      handles.map((handle) async {
+        final result = await profileRepository.getUserByUsername(handle);
+        return (handle: handle, result: result);
+      }),
+    );
+    for (final entry in results) {
+      final handle = entry.handle;
+      final result = entry.result;
+      if (!result.isSuccess || result.data == null) {
+        unresolved.add('@$handle');
+        continue;
+      }
+      final resolvedUser = result.data!.user;
+      final resolvedUsername = resolvedUser.username.trim().toLowerCase();
+      if (resolvedUsername != handle.toLowerCase()) {
+        unresolved.add('@$handle');
+        continue;
+      }
+      if (resolvedUser.id.trim().isEmpty) {
+        unresolved.add('@$handle');
+        continue;
+      }
+      mentionIds.add(resolvedUser.id.trim());
+    }
+
+    if (unresolved.isNotEmpty) {
+      unresolved.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      if (mounted) {
+        setState(() {
+          _mentionValidationMessage =
+              'Could not resolve: ${unresolved.join(', ')}';
+        });
+      }
+      return null;
+    }
+
+    if (mounted && _mentionValidationMessage != null) {
+      setState(() => _mentionValidationMessage = null);
+    }
+    if (mentionIds.length > CreatePostConstraints.maxMentionCount) {
+      if (mounted) {
+        setState(() {
+          _mentionValidationMessage =
+              'You can mention up to ${CreatePostConstraints.maxMentionCount} people.';
+        });
+      }
+      return null;
+    }
+    final resolvedIds = mentionIds.toList(growable: false)..sort();
+    return resolvedIds;
   }
 
   Future<void> _pickLocation() async {
@@ -967,7 +1213,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   @override
   Widget build(BuildContext context) {
     final postState = ref.watch(videoPostProvider);
-    final authState = ref.watch(authStateProvider).value;
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
     final isExporting = ref.watch(videoExportProvider).isExporting;
@@ -1450,6 +1695,20 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         ),
                       ),
                     ),
+                    if (_mentionValidationMessage != null) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _mentionValidationMessage!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.error,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
 
                     if (_tagsController.text.isNotEmpty ||
                         _tagsFocusNode.hasFocus) ...[
@@ -1552,15 +1811,26 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 GestureDetector(
-                                  onTap: _toggleCurrency,
+                                  onTap: _pickCurrency,
                                   behavior: HitTestBehavior.opaque,
-                                  child: Text(
-                                    _getCurrencySymbol(),
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _getCurrencyLabel(),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: Colors.black54,
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -1571,7 +1841,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 ),
                                 const SizedBox(width: 10),
                                 SizedBox(
-                                  width: 60,
+                                  width: 72,
                                   child: TextField(
                                     controller: _estimatedAmountController,
                                     enabled: !isUploading,
@@ -1624,8 +1894,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               final normalized = _normalizeUrgency(
                                 aiState.data!.urgency,
                               );
-                              setState(() => _selectedUrgency = normalized);
-                              _markEdited('urgency');
+                              if (normalized.isNotEmpty) {
+                                setState(() => _selectedUrgency = normalized);
+                                _markEdited('urgency');
+                              }
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -1637,7 +1909,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Ai Suggests ${aiState.data!.currency.toUpperCase() == 'USD' ? '\$' : '₹'}${aiState.data!.estimatedAmount}',
+                                  'Ai Suggests ${formatAiSuggestedAmount(currency: aiState.data!.currency, amount: aiState.data!.estimatedAmount)}',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
@@ -1800,6 +2072,64 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 24),
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Gig Type',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          UrgencyButton(
+                            label: 'Onsite',
+                            icon: Icons.home_repair_service_outlined,
+                            value: gigTypeOnsiteKey,
+                            baseColor: const Color(0xFF2E7D32),
+                            isSelected: _selectedGigType == gigTypeOnsiteKey,
+                            onTap: () {
+                              _markEdited('gigType');
+                              setState(
+                                () => _selectedGigType = gigTypeOnsiteKey,
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 12),
+                          UrgencyButton(
+                            label: 'Remote',
+                            icon: Icons.language_outlined,
+                            value: gigTypeRemoteKey,
+                            baseColor: const Color(0xFF1565C0),
+                            isSelected: _selectedGigType == gigTypeRemoteKey,
+                            onTap: () {
+                              _markEdited('gigType');
+                              setState(
+                                () => _selectedGigType = gigTypeRemoteKey,
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 12),
+                          UrgencyButton(
+                            label: 'Hybrid',
+                            icon: Icons.sync_alt_rounded,
+                            value: gigTypeHybridKey,
+                            baseColor: const Color(0xFF7B1FA2),
+                            isSelected: _selectedGigType == gigTypeHybridKey,
+                            onTap: () {
+                              _markEdited('gigType');
+                              setState(
+                                () => _selectedGigType = gigTypeHybridKey,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ],
 
                     const SizedBox(height: 24),
@@ -1855,7 +2185,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                               isUploading ||
                                   (isExporting && widget.content == null)
                               ? null
-                              : () => _handlePost(authState?.username ?? ''),
+                              : _handlePost,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFF16D34),
                             elevation: 0,
@@ -1923,7 +2253,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     );
   }
 
-  void _handlePost(String username) async {
+  void _handlePost() async {
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
     if (description.isEmpty) {
@@ -1932,42 +2262,35 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ).showSnackBar(const SnackBar(content: Text('Please add a description')));
       return;
     }
-    if (widget.isTask && title.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please add a gig title.')));
-      return;
-    }
-    if (widget.isTask) {
-      final estimatedAmount = _estimatedAmountController.text.trim();
-      final estimatedAmountValue = int.tryParse(
-        estimatedAmount.replaceAll(RegExp(r'[^\d]'), ''),
-      );
-      if (estimatedAmountValue == null || estimatedAmountValue <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please enter a valid estimated amount for the gig.'),
-          ),
-        );
-        return;
-      }
-    }
 
     // Extract hashtags locally and sanitize for API (alphanumeric, underscore, hyphen only)
-    final regex = RegExp(r'\#\w+');
-    final matches = regex.allMatches(description);
-    final hashtags = matches
-        .map((m) => (m.group(0) ?? '').replaceFirst('#', '').toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
-    final manualTags = _tagsController.text
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .where((s) => s.isNotEmpty)
-        .toSet()
-        .toList(growable: false);
+    final hashtags = _extractHashtagTokens(description, requirePrefix: true);
+    final manualTags = _extractHashtagTokens(_tagsController.text);
     final allTags = _sanitizeHashtagsForApi([...hashtags, ...manualTags]);
+    final validationMessage = _validateSubmissionInputs(
+      description: description,
+      hashtags: allTags,
+    );
+    if (validationMessage != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(validationMessage)));
+      return;
+    }
+    final resolvedMentionIds = await _resolveMentionIdsForSubmission();
+    if (resolvedMentionIds == null || !mounted) {
+      return;
+    }
+    final selectedCurrency = canonicalCurrencyCode(_currencyController.text);
+    final selectedGigType = _mapGigTypeForGig(_selectedGigType);
+    final estimatedPriceMinorUnits = widget.isTask
+        ? wholeUnitsToMinorUnits(
+            _parseEstimatedPriceWholeUnits(
+              _estimatedAmountController.text.trim(),
+            ),
+            currency: selectedCurrency,
+          )
+        : 0;
 
     final export = ref.read(videoExportProvider);
     final fileToUpload = export.processedFile ?? widget.metadata?.processedFile;
@@ -1983,7 +2306,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         contentId: widget.content!.contentId,
         caption: description,
         hashtags: allTags,
-        mentions: _selectedMentions,
+        mentions: resolvedMentionIds,
         locationName: _selectedLocation?.displayLabel,
         latitude: _selectedLocation?.latitude,
         longitude: _selectedLocation?.longitude,
@@ -2004,25 +2327,18 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
       if (widget.isTask && widget.content!.hasGig()) {
         final gigRepo = ref.read(gigRepositoryProvider);
-        final estimatedPriceRupees = _parseEstimatedPriceRupees(
-          _estimatedAmountController.text.trim(),
-        );
         final gigResult = await gigRepo.updateGig(
           gigId: widget.content!.gig.gigId,
           title: title,
           description: description,
-          tags: allTags,
-          estimatedPrice: estimatedPriceRupees > 0
-              ? estimatedPriceRupees * 100
-              : 0,
-          currency: _normalizeCurrency(_currencyController.text.trim()),
+          gigType: selectedGigType,
+          estimatedPrice: estimatedPriceMinorUnits,
+          currency: selectedCurrency,
           urgency: _mapUrgencyForGig(_selectedUrgency),
           locationLat: _selectedLocation?.latitude,
           locationLng: _selectedLocation?.longitude,
           locationName: _selectedLocation?.displayLabel,
-          estimatedDuration: _estimatedDurationController.text.trim().isNotEmpty
-              ? _estimatedDurationController.text.trim()
-              : null,
+          estimatedDuration: _estimatedDurationController.text.trim(),
         );
         if (!gigResult.isSuccess) {
           if (mounted) {
@@ -2117,12 +2433,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           longitude: longitude,
           placeId: placeId,
           hashtags: allTags,
-          mentions: _selectedMentions,
+          mentions: resolvedMentionIds,
           estimatedAmount: widget.isTask
               ? _estimatedAmountController.text.trim()
               : null,
-          currency: widget.isTask ? _currencyController.text.trim() : null,
+          currency: widget.isTask ? selectedCurrency : null,
           urgency: widget.isTask ? _selectedUrgency : null,
+          gigType: widget.isTask ? selectedGigType : null,
           estimatedDuration: widget.isTask
               ? _estimatedDurationController.text.trim()
               : null,

@@ -1,6 +1,7 @@
 import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 
 import '../../feed/domain/feed_content.dart';
+import '../../gig/domain/gig_type.dart';
 
 FeedContent feedProtoToDomain(feedv1.FeedItem p) {
   final creator = p.hasCreator() ? p.creator : null;
@@ -46,15 +47,13 @@ FeedGigSummary gigSummaryFromProto(feedv1.GigSummary j) {
   return FeedGigSummary(
     gigId: j.gigId,
     title: j.title,
-    tags: j.tags,
     estimatedPrice: j.estimatedPrice.toInt(),
     acceptedPrice: j.acceptedPrice.toInt(),
     currency: j.currency,
     gigStatus: j.gigStatus,
     quoteCount: j.quoteCount.toInt(),
-    gigType: j.gigType,
+    gigType: gigTypeKey(j.gigType),
     locationName: j.locationName,
-    deadline: j.deadline.toInt(),
     urgency: j.urgency,
     hasQuote: j.hasQuote,
     myQuoteId: j.myQuoteId,

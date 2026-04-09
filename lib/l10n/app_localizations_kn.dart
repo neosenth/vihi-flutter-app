@@ -296,7 +296,7 @@ class AppLocalizationsKn extends AppLocalizations {
   String get profileRatings => 'ರೇಟಿಂಗ್‌ಗಳು';
 
   @override
-  String get profileGigsDone => 'ಮುಗಿಸಿದ ಕೆಲಸಗಳು';
+  String get profileGigs => 'ಕೆಲಸಗಳು';
 
   @override
   String get postUploadedSuccess =>

@@ -105,7 +105,7 @@
   "profilePosts": "પોસ્ટ્સ",
   "profileFollowers": "ફોલોઅર્સ",
   "profileRatings": "રેટિંગ્સ",
-  "profileGigsDone": "કરેલા કામ",
+  "profileGigs": "નોકરીઓ",
   "postUploadedSuccess": "પોસ્ટ સફળતાપૂર્વક અપલોડ થઈ!",
   "videoFeedComingSoon": "વીડિયો ફીડ ટૂંક સમયમાં આવી રહ્યું છે",
   "connectBackendToLoadVideos": "વીડિયો લોડ કરવા માટે બેકએન્ડ સાથે કનેક્ટ કરો",

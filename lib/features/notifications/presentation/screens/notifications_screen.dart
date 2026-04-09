@@ -15,6 +15,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../core/router/shell_branch_index_scope.dart';
 import '../../../../core/util/compact_time_formatter.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -248,7 +249,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final resolvedCurrency = _firstNonEmpty(
       quoteView?.currency,
       item.hasQuoteCard() ? item.quoteCard.currency : '',
-      'INR',
     );
     final priceLabel = _priceLabel(resolvedPrice, resolvedCurrency);
     final badgeLabels = _quoteBadgeLabels(context, quoteView, item);
@@ -402,8 +402,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         decoration: _cardDecoration(),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final textScale =
-                MediaQuery.textScalerOf(context).scale(14) / 14;
+            final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
             final shouldStackFollowAction =
                 isSingleFollow &&
                 primaryActorId.isNotEmpty &&
@@ -420,7 +419,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             } else if (isGroupedFollow) {
               trailing = null;
             } else {
-              trailing = _thumbnail(state, item, quoteView: null, compact: true);
+              trailing = _thumbnail(
+                state,
+                item,
+                quoteView: null,
+                compact: true,
+              );
             }
 
             return Column(
@@ -1437,11 +1441,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   String _priceLabel(int amount, String currency) {
-    final normalizedCurrency = currency.trim().toUpperCase();
-    if (normalizedCurrency == 'INR' || normalizedCurrency.isEmpty) {
-      return '₹$amount';
+    if (amount <= 0) {
+      return '—';
     }
-    return '$normalizedCurrency $amount';
+    return formatMinorCurrencyAmount(amount, currency);
   }
 
   List<String> _quoteBadgeLabels(

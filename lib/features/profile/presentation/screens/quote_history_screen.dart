@@ -11,6 +11,7 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
@@ -635,7 +636,10 @@ class _QuoteCard extends ConsumerWidget {
     final effectiveAmount = showAcceptedPrice
         ? gig.acceptedPrice.toInt()
         : quote.amount.toInt();
-    final amountText = '\u20b9$effectiveAmount';
+    final amountText = formatMinorCurrencyAmount(
+      effectiveAmount,
+      quote.currency.isNotEmpty ? quote.currency : (gig?.currency ?? ''),
+    );
     final contentId = (gig?.contentId ?? '').trim();
     final title = (gig?.title ?? '').trim().isNotEmpty
         ? gig!.title
@@ -1192,7 +1196,10 @@ class _QuoteDetailsDialogState extends ConsumerState<_QuoteDetailsDialog> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '\u20b9${quote.amount.toInt()}',
+                        formatMinorCurrencyAmount(
+                          quote.amount.toInt(),
+                          quote.currency,
+                        ),
                         style: TextStyle(
                           fontFamily: context.appFontScheme.headingFontFamily,
                           fontSize: 39.33,

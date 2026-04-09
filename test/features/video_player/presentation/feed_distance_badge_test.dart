@@ -7,7 +7,7 @@ void main() {
     const video = FeedContent(
       id: 'gig-1',
       contentType: 'gig_post',
-      gigSummary: FeedGigSummary(gigId: 'gig-1', gigType: 'GIG_TYPE_REMOTE'),
+      gigSummary: FeedGigSummary(gigId: 'gig-1', gigType: 'remote'),
       distanceKm: 12.4,
     );
 
@@ -32,7 +32,7 @@ void main() {
     const video = FeedContent(
       id: 'gig-2',
       contentType: 'gig_post',
-      gigSummary: FeedGigSummary(gigId: 'gig-2', gigType: 'GIG_TYPE_ON_SITE'),
+      gigSummary: FeedGigSummary(gigId: 'gig-2', gigType: 'onsite'),
       distanceKm: 0.2,
     );
 
@@ -47,7 +47,7 @@ void main() {
     const video = FeedContent(
       id: 'gig-3',
       contentType: 'gig_post',
-      gigSummary: FeedGigSummary(gigId: 'gig-3', gigType: 'GIG_TYPE_HYBRID'),
+      gigSummary: FeedGigSummary(gigId: 'gig-3', gigType: 'hybrid'),
     );
 
     expect(buildFeedDistanceBadge(video), isNull);

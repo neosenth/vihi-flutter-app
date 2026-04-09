@@ -6,15 +6,45 @@ import 'package:vihi_api/feed/v1/feed.pb.dart' as feedv1;
 import 'package:vihi_api/video/v1/video.pbenum.dart';
 
 import '../../../../core/services/server_processing_hold.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/domain/gig_type.dart';
 import '../../../gig/domain/gig_urgency.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/video_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
+
+class PendingGigRetryRequest {
+  const PendingGigRetryRequest({
+    required this.contentId,
+    required this.title,
+    required this.description,
+    required this.estimatedAmount,
+    required this.currency,
+    required this.urgency,
+    required this.gigType,
+    required this.latitude,
+    required this.longitude,
+    this.estimatedDuration,
+    this.locationName,
+  });
+
+  final String contentId;
+  final String title;
+  final String description;
+  final String estimatedAmount;
+  final String currency;
+  final String urgency;
+  final String gigType;
+  final String? estimatedDuration;
+  final String? locationName;
+  final double latitude;
+  final double longitude;
+}
 
 class VideoPostState {
   static const _unset = Object();
@@ -37,6 +67,7 @@ class VideoPostState {
 
   /// User-safe message when gigCreateFailed is true (e.g. for snackbar).
   final String? gigFailureMessage;
+  final PendingGigRetryRequest? pendingGigRetry;
 
   bool get isPostInProgress => isUploading || isProcessing;
 
@@ -54,6 +85,7 @@ class VideoPostState {
     this.thumbnailUrl,
     this.gigCreateFailed = false,
     this.gigFailureMessage,
+    this.pendingGigRetry,
   });
 
   VideoPostState copyWith({
@@ -70,6 +102,7 @@ class VideoPostState {
     String? thumbnailUrl,
     bool? gigCreateFailed,
     Object? gigFailureMessage = _unset,
+    Object? pendingGigRetry = _unset,
   }) {
     return VideoPostState(
       isUploading: isUploading ?? this.isUploading,
@@ -87,6 +120,9 @@ class VideoPostState {
       gigFailureMessage: gigFailureMessage == _unset
           ? this.gigFailureMessage
           : gigFailureMessage as String?,
+      pendingGigRetry: pendingGigRetry == _unset
+          ? this.pendingGigRetry
+          : pendingGigRetry as PendingGigRetryRequest?,
     );
   }
 }
@@ -114,6 +150,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? estimatedAmount,
     String? currency,
     String? urgency,
+    String? gigType,
     String? estimatedDuration,
     bool isGig = false,
   }) async {
@@ -130,6 +167,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       thumbnailUrl: null,
       gigCreateFailed: false,
       gigFailureMessage: null,
+      pendingGigRetry: null,
     );
 
     try {
@@ -147,6 +185,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         estimatedAmount: estimatedAmount,
         currency: currency,
         urgency: urgency,
+        gigType: gigType,
         estimatedDuration: estimatedDuration,
         isGig: isGig,
       );
@@ -174,19 +213,41 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? estimatedAmount,
     String? currency,
     String? urgency,
+    String? gigType,
     String? estimatedDuration,
     bool isGig = false,
   }) async {
     final normalizedGigTitle = (title ?? '').trim();
     final normalizedGigUrgency = isGig
-        ? (_mapUrgencyForGig(urgency) ?? gigUrgencyRegularKey)
+        ? _mapUrgencyForGig(
+            (urgency == null || urgency.trim().isEmpty)
+                ? gigUrgencyRegularKey
+                : urgency,
+          )
         : null;
+    final normalizedGigType = isGig ? _mapGigTypeForGig(gigType) : null;
 
     if (isGig && normalizedGigTitle.isEmpty) {
       state = state.copyWith(
         isUploading: false,
         isProcessing: false,
         error: 'Gig title is required to create a gig post.',
+      );
+      return false;
+    }
+    if (isGig && normalizedGigUrgency == null) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'Gig urgency must be regular, high_priority, or urgent.',
+      );
+      return false;
+    }
+    if (isGig && normalizedGigType == null) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'Gig type is required to create a gig post.',
       );
       return false;
     }
@@ -318,6 +379,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
           estimatedAmount: estimatedAmount,
           currency: currency,
           urgency: normalizedGigUrgency,
+          gigType: normalizedGigType,
           estimatedDuration: estimatedDuration,
           locationName: locationName,
           latitude: latitude,
@@ -404,6 +466,64 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     state = const VideoPostState();
   }
 
+  Future<bool> retryPendingGigCreation() async {
+    final pending = state.pendingGigRetry;
+    if (pending == null) {
+      state = state.copyWith(error: 'No pending gig creation is available to retry.');
+      return false;
+    }
+
+    final gigRepo = ref.read(gigRepositoryProvider);
+    final reserveResult = await gigRepo.reserveGigPostSlot();
+    if (!reserveResult.isSuccess || reserveResult.data == null) {
+      state = state.copyWith(
+        error:
+            reserveResult.error ??
+            'Unable to reserve gig posting slot right now.',
+      );
+      return false;
+    }
+    final reserveResp = reserveResult.data!;
+    if (!reserveResp.allowed || reserveResp.reservationId.isEmpty) {
+      state = state.copyWith(
+        error: 'Daily gig posting limit reached. Try again tomorrow.',
+      );
+      return false;
+    }
+
+    state = state.copyWith(
+      error: null,
+      gigCreateFailed: false,
+      gigFailureMessage: null,
+      processingMessage: 'Retrying gig creation...',
+    );
+
+    final ok = await _createGigWithReservation(
+      contentId: pending.contentId,
+      reservationId: reserveResp.reservationId,
+      title: pending.title,
+      description: pending.description,
+      estimatedAmount: pending.estimatedAmount,
+      currency: pending.currency,
+      urgency: pending.urgency,
+      gigType: pending.gigType,
+      estimatedDuration: pending.estimatedDuration,
+      locationName: pending.locationName,
+      latitude: pending.latitude,
+      longitude: pending.longitude,
+    );
+    if (ok) {
+      state = state.copyWith(
+        pendingGigRetry: null,
+        gigCreateFailed: false,
+        gigFailureMessage: null,
+        processingMessage: 'Gig created successfully.',
+      );
+      return true;
+    }
+    return false;
+  }
+
   static const _maxRetries = 3;
   static const _retryDelays = [
     Duration(seconds: 1),
@@ -421,6 +541,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? estimatedAmount,
     String? currency,
     String? urgency,
+    String? gigType,
     String? estimatedDuration,
     String? locationName,
     required double latitude,
@@ -428,9 +549,34 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }) async {
     final gigRepo = ref.read(gigRepositoryProvider);
 
-    final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
-    final estimatedPricePaisa = estimatedPriceRupees * 100;
-    if (estimatedPricePaisa <= 0) {
+    final estimatedPriceWholeUnits = _parseEstimatedPriceWholeUnits(
+      estimatedAmount,
+    );
+    final normalizedCurrency = canonicalCurrencyCode(currency);
+    if (estimatedPriceWholeUnits <= 0) {
+      await gigRepo.releaseGigPostSlot(reservationId);
+      state = state.copyWith(
+        gigCreateFailed: true,
+        gigFailureMessage:
+            'Estimated amount is required and must be greater than 0.',
+      );
+      return false;
+    }
+    if (normalizedCurrency.isEmpty) {
+      await gigRepo.releaseGigPostSlot(reservationId);
+      state = state.copyWith(
+        gigCreateFailed: true,
+        gigFailureMessage: 'A valid ISO currency is required.',
+      );
+      return false;
+    }
+    final estimatedPriceMinorUnits = normalizedCurrency.isEmpty
+        ? 0
+        : wholeUnitsToMinorUnits(
+            estimatedPriceWholeUnits,
+            currency: normalizedCurrency,
+          );
+    if (estimatedPriceMinorUnits <= 0) {
       await gigRepo.releaseGigPostSlot(reservationId);
       state = state.copyWith(
         gigCreateFailed: true,
@@ -440,6 +586,15 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return false;
     }
     final gigUrgency = _mapUrgencyForGig(urgency);
+    final mappedGigType = _mapGigTypeForGig(gigType);
+    if (mappedGigType == null) {
+      await gigRepo.releaseGigPostSlot(reservationId);
+      state = state.copyWith(
+        gigCreateFailed: true,
+        gigFailureMessage: 'Gig type is required to create a gig post.',
+      );
+      return false;
+    }
 
     for (var i = 0; i < _maxRetries; i++) {
       if (i > 0) await Future.delayed(_retryDelays[i]);
@@ -448,10 +603,10 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         reservationId: reservationId,
         title: title.trim(),
         description: description,
-        tags: hashtags ?? [],
-        estimatedPrice: estimatedPricePaisa,
-        currency: _normalizeCurrency(currency),
+        estimatedPrice: estimatedPriceMinorUnits,
+        currency: normalizedCurrency,
         urgency: gigUrgency,
+        gigType: mappedGigType,
         locationLat: latitude,
         locationLng: longitude,
         locationName: locationName ?? '',
@@ -462,22 +617,39 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         if (userId != null && userId.isNotEmpty) {
           ref.invalidate(userGigPostedVideosListProvider(userId));
         }
+        state = state.copyWith(
+          pendingGigRetry: null,
+          gigCreateFailed: false,
+          gigFailureMessage: null,
+        );
         return true;
       }
       if (i == _maxRetries - 1) {
         await gigRepo.releaseGigPostSlot(reservationId);
         state = state.copyWith(
           gigCreateFailed: true,
+          pendingGigRetry: PendingGigRetryRequest(
+            contentId: contentId,
+            title: title.trim(),
+            description: description,
+            estimatedAmount: estimatedAmount?.trim() ?? '',
+            currency: normalizedCurrency,
+            urgency: gigUrgency ?? gigUrgencyRegularKey,
+            gigType: mappedGigType,
+            estimatedDuration: estimatedDuration,
+            locationName: locationName,
+            latitude: latitude,
+            longitude: longitude,
+          ),
           gigFailureMessage:
-              'Video is live but gig creation failed. You can retry from your post.',
+              'Video is live but gig creation failed. Retry now.',
         );
       }
     }
     return false;
   }
 
-  /// Parse a single estimated price (rupees). Returns 0 if invalid.
-  static int _parseEstimatedPriceRupees(String? estimatedAmount) {
+  static int _parseEstimatedPriceWholeUnits(String? estimatedAmount) {
     if (estimatedAmount == null || estimatedAmount.trim().isEmpty) {
       return 0;
     }
@@ -494,16 +666,9 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     return normalized.isEmpty ? null : normalized;
   }
 
-  static String _normalizeCurrency(String? currency) {
-    final normalized = (currency ?? '').trim().toUpperCase();
-    switch (normalized) {
-      case 'USD':
-        return 'USD';
-      case 'INR':
-        return 'INR';
-      default:
-        return 'INR';
-    }
+  static String? _mapGigTypeForGig(String? gigType) {
+    final normalized = gigTypeKey(gigTypeFromKey(gigType));
+    return normalized.isEmpty ? null : normalized;
   }
 
   Future<_PlaybackReadyResolution> _waitForReadyPlayback({

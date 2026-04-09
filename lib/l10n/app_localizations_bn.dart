@@ -295,7 +295,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get profileRatings => 'রেটিং';
 
   @override
-  String get profileGigsDone => 'সম্পন্ন কাজ';
+  String get profileGigs => 'কাজ';
 
   @override
   String get postUploadedSuccess => 'পোস্ট সফলভাবে আপলোড করা হয়েছে!';

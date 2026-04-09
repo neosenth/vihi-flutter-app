@@ -175,7 +175,6 @@ class ReviewSummary {
   final int twoStarCount;
   final int oneStarCount;
 
-  int get gigsDone => completedGigsAsPro + completedGigsAsClient;
   List<int> get distributionCounts => [
     fiveStarCount,
     fourStarCount,

@@ -29,10 +29,11 @@ class _FakeSuccessRepo implements AiPostAnalysisRepository {
         analysis: AiPostAnalysisData(
           title: 'Fix leaking sink',
           description: 'Sink is leaking and needs immediate repair.',
-          tags: ['plumbing'],
+          hashtags: ['plumbing'],
           estimatedAmount: '500',
           currency: 'INR',
           urgency: 'urgent',
+          gigType: 'onsite',
         ),
       ),
     );

@@ -1,20 +1,22 @@
 class AiPostAnalysisData {
   final String title;
   final String description;
-  final List<String> tags;
+  final List<String> hashtags;
   final String estimatedAmount;
   final String currency;
   final String urgency;
+  final String gigType;
   final String estimatedDuration;
   final String category;
 
   const AiPostAnalysisData({
     this.title = '',
     this.description = '',
-    this.tags = const [],
+    this.hashtags = const [],
     this.estimatedAmount = '',
-    this.currency = 'INR',
+    this.currency = '',
     this.urgency = '',
+    this.gigType = '',
     this.estimatedDuration = '',
     this.category = '',
   });
@@ -22,6 +24,6 @@ class AiPostAnalysisData {
   bool get hasContent =>
       title.trim().isNotEmpty ||
       description.trim().isNotEmpty ||
-      tags.isNotEmpty ||
+      hashtags.isNotEmpty ||
       estimatedAmount.trim().isNotEmpty;
 }

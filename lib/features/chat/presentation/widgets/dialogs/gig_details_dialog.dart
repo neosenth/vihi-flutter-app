@@ -9,6 +9,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/router/app_routes.dart';
+import '../../../../../core/util/currency_format.dart';
 import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../feed/domain/feed_content.dart';
@@ -217,8 +218,8 @@ class GigDetailsDialog extends ConsumerWidget {
                     const SizedBox(width: 6),
                     Text(
                       _formatPrice(
-                        ribbonItem?.price.toInt() ?? 1000,
-                        ribbonItem?.currency ?? 'INR',
+                        ribbonItem?.price.toInt() ?? 0,
+                        ribbonItem?.currency ?? '',
                       ),
                       style: const TextStyle(
                         color: AppColors.success,
@@ -363,11 +364,11 @@ class GigDetailsDialog extends ConsumerWidget {
     );
   }
 
-  static String _formatPrice(int pricePaise, String currency) {
-    if (currency.toUpperCase() == 'INR') {
-      return '₹${(pricePaise / 100).toStringAsFixed(0)}';
+  static String _formatPrice(int priceMinorUnits, String currency) {
+    if (priceMinorUnits <= 0) {
+      return '—';
     }
-    return '$currency $pricePaise';
+    return formatMinorCurrencyAmount(priceMinorUnits, currency);
   }
 
   Widget _buildInfoChip(IconData icon, String label) {

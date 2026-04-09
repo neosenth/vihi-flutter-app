@@ -47,6 +47,20 @@ class UserGigDoneVideosListState {
   }
 }
 
+class _GigDoneFetchResult {
+  const _GigDoneFetchResult({
+    required this.videos,
+    required this.nextPage,
+    required this.hasMore,
+    this.error,
+  });
+
+  final List<feedv1.FeedItem> videos;
+  final int nextPage;
+  final bool hasMore;
+  final String? error;
+}
+
 /// Notifier for paginated gig done feed. [userId] = whose completed gigs to show.
 class UserGigDoneVideosListNotifier
     extends Notifier<UserGigDoneVideosListState> {
@@ -90,22 +104,17 @@ class UserGigDoneVideosListNotifier
   }
 
   Future<void> _loadInitialInternal() async {
-    final repository = ref.read(feedRepositoryProvider);
-    final result = await repository.getGigDoneFeed(
-      userId: userId,
-      page: 1,
+    final result = await _fetchSkippingEmptyPages(
+      startPage: 1,
       pageSize: kGigDoneFeedPageSize,
     );
     if (!_canUseRef) return;
 
-    if (result.isSuccess && result.data != null) {
-      final list = result.data!.items;
-      final pagination = result.data!.pagination;
-      final hasNext = pagination.hasNext;
+    if (result.error == null) {
       state = UserGigDoneVideosListState(
-        videos: list,
-        page: 2,
-        hasMore: hasNext,
+        videos: result.videos,
+        page: result.nextPage,
+        hasMore: result.hasMore,
         isLoading: false,
       );
     } else {
@@ -133,23 +142,19 @@ class UserGigDoneVideosListNotifier
 
     state = state.copyWith(isLoadingMore: true, error: null);
 
-    final repository = ref.read(feedRepositoryProvider);
-    final result = await repository.getGigDoneFeed(
-      userId: userId,
-      page: state.page,
+    final result = await _fetchSkippingEmptyPages(
+      startPage: state.page,
       pageSize: kGigDoneFeedPageSize,
+      existingVideos: state.videos,
     );
     if (!_canUseRef) return;
 
-    if (result.isSuccess && result.data != null) {
-      final newVideos = result.data!.items;
-      final pagination = result.data!.pagination;
-      final hasNext = pagination.hasNext;
-      final merged = _appendWithDedupe(state.videos, newVideos);
+    if (result.error == null) {
+      final merged = _appendWithDedupe(state.videos, result.videos);
       state = state.copyWith(
         videos: merged,
-        page: state.page + 1,
-        hasMore: hasNext,
+        page: result.nextPage,
+        hasMore: result.hasMore,
         isLoadingMore: false,
       );
     } else {
@@ -158,6 +163,65 @@ class UserGigDoneVideosListNotifier
         error: result.error ?? 'Failed to load more',
       );
     }
+  }
+
+  Future<_GigDoneFetchResult> _fetchSkippingEmptyPages({
+    required int startPage,
+    required int pageSize,
+    List<feedv1.FeedItem> existingVideos = const [],
+  }) async {
+    final repository = ref.read(feedRepositoryProvider);
+    final existingIdentities = existingVideos
+        .map(feedVideoIdentity)
+        .where((identity) => identity.isNotEmpty)
+        .toSet();
+
+    var page = startPage;
+    while (true) {
+      final result = await repository.getGigDoneFeed(
+        userId: userId,
+        page: page,
+        pageSize: pageSize,
+      );
+      if (!result.isSuccess || result.data == null) {
+        return _GigDoneFetchResult(
+          videos: const [],
+          nextPage: page,
+          hasMore: false,
+          error: result.error ?? 'Failed to load gigs done',
+        );
+      }
+
+      final response = result.data!;
+      final pageVideos = _filterUnseenVideos(
+        response.items,
+        existingIdentities,
+      );
+      if (pageVideos.isNotEmpty || !response.pagination.hasNext) {
+        return _GigDoneFetchResult(
+          videos: pageVideos,
+          nextPage: page + 1,
+          hasMore: response.pagination.hasNext,
+        );
+      }
+      page++;
+    }
+  }
+
+  static List<feedv1.FeedItem> _filterUnseenVideos(
+    List<feedv1.FeedItem> incoming,
+    Set<String> seenIdentities,
+  ) {
+    if (incoming.isEmpty) return const [];
+    final out = <feedv1.FeedItem>[];
+    for (final video in incoming) {
+      final identity = feedVideoIdentity(video);
+      if (identity.isEmpty || !seenIdentities.add(identity)) {
+        continue;
+      }
+      out.add(video);
+    }
+    return out;
   }
 
   static List<feedv1.FeedItem> _appendWithDedupe(

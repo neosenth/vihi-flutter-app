@@ -24,7 +24,6 @@ class FeedGigSummary {
   const FeedGigSummary({
     required this.gigId,
     this.title = '',
-    this.tags = const [],
     this.estimatedPrice = 0,
     this.acceptedPrice = 0,
     this.currency = '',
@@ -32,7 +31,6 @@ class FeedGigSummary {
     this.quoteCount = 0,
     this.gigType = '',
     this.locationName = '',
-    this.deadline = 0,
     this.urgency = gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
     this.hasQuote = false,
     this.myQuoteId = '',
@@ -41,7 +39,6 @@ class FeedGigSummary {
 
   final String gigId;
   final String title;
-  final List<String> tags;
   final int estimatedPrice;
   final int acceptedPrice;
   final String currency;
@@ -49,7 +46,6 @@ class FeedGigSummary {
   final int quoteCount;
   final String gigType;
   final String locationName;
-  final int deadline;
   final gigv1.GigUrgency urgency;
   final bool hasQuote;
   final String myQuoteId;
@@ -58,7 +54,6 @@ class FeedGigSummary {
   FeedGigSummary copyWith({
     String? gigId,
     String? title,
-    List<String>? tags,
     int? estimatedPrice,
     int? acceptedPrice,
     String? currency,
@@ -66,7 +61,6 @@ class FeedGigSummary {
     int? quoteCount,
     String? gigType,
     String? locationName,
-    int? deadline,
     gigv1.GigUrgency? urgency,
     bool? hasQuote,
     String? myQuoteId,
@@ -75,7 +69,6 @@ class FeedGigSummary {
     return FeedGigSummary(
       gigId: gigId ?? this.gigId,
       title: title ?? this.title,
-      tags: tags ?? this.tags,
       estimatedPrice: estimatedPrice ?? this.estimatedPrice,
       acceptedPrice: acceptedPrice ?? this.acceptedPrice,
       currency: currency ?? this.currency,
@@ -83,7 +76,6 @@ class FeedGigSummary {
       quoteCount: quoteCount ?? this.quoteCount,
       gigType: gigType ?? this.gigType,
       locationName: locationName ?? this.locationName,
-      deadline: deadline ?? this.deadline,
       urgency: urgency ?? this.urgency,
       hasQuote: hasQuote ?? this.hasQuote,
       myQuoteId: myQuoteId ?? this.myQuoteId,

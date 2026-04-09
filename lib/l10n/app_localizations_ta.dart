@@ -300,7 +300,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get profileRatings => 'மதிப்பீடுகள்';
 
   @override
-  String get profileGigsDone => 'முடித்த பணிகள்';
+  String get profileGigs => 'பணிகள்';
 
   @override
   String get postUploadedSuccess => 'பதிவு வெற்றிகரமாக பதிவேற்றப்பட்டது!';

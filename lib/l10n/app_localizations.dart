@@ -658,11 +658,11 @@ abstract class AppLocalizations {
   /// **'Ratings'**
   String get profileRatings;
 
-  /// No description provided for @profileGigsDone.
+  /// No description provided for @profileGigs.
   ///
   /// In en, this message translates to:
-  /// **'Gigs Done'**
-  String get profileGigsDone;
+  /// **'Gigs'**
+  String get profileGigs;
 
   /// No description provided for @postUploadedSuccess.
   ///

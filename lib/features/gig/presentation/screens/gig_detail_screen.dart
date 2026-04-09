@@ -6,6 +6,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
+import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
@@ -246,6 +247,7 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                               (quote) => _QuoteTile(
                                 quote: quote,
                                 acceptedPrice: gig.acceptedPrice.toInt(),
+                                quoteCurrency: gig.currency,
                                 onAccept: () => _acceptQuote(quote.id),
                                 onReject: () => _rejectQuote(quote.id),
                                 onHire: () => _hireQuoter(quote.id, quote),
@@ -405,6 +407,7 @@ class _QuoteTile extends StatelessWidget {
   const _QuoteTile({
     required this.quote,
     required this.acceptedPrice,
+    required this.quoteCurrency,
     required this.onAccept,
     required this.onReject,
     required this.onHire,
@@ -413,6 +416,7 @@ class _QuoteTile extends StatelessWidget {
 
   final gigv1.Quote quote;
   final int acceptedPrice;
+  final String quoteCurrency;
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final VoidCallback onHire;
@@ -476,7 +480,12 @@ class _QuoteTile extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${quote.currency.isNotEmpty ? quote.currency : 'INR'} $effectiveAmount',
+                        formatMinorCurrencyAmount(
+                          effectiveAmount,
+                          quote.currency.isNotEmpty
+                              ? quote.currency
+                              : quoteCurrency,
+                        ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],

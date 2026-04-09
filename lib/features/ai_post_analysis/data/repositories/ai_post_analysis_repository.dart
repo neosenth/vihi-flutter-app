@@ -6,10 +6,10 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/ai/v1/ai.connect.client.dart';
 import 'package:vihi_api/ai/v1/ai.pb.dart' as aiv1;
-import 'package:vihi_api/ai/v1/ai.pbenum.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/background_media_queue.dart';
+import '../../domain/ai_analysis_contract.dart';
 import '../../domain/entities/ai_post_analysis.dart';
 
 class AiPostAnalysisResult<T> {
@@ -181,7 +181,7 @@ class AiPostAnalysisRepository {
 
           final polled = poll.gig;
           switch (polled.status) {
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_SUCCEEDED:
               if (!polled.hasResult()) {
                 return AiPostAnalysisResult.failure(
@@ -192,23 +192,23 @@ class AiPostAnalysisRepository {
                 AiAnalysisGigResult(
                   gigId: polled.id,
                   deduplicated: submitResp.deduplicated,
-                  analysis: _toAnalysisData(polled.result),
+                  analysis: aiAnalysisDataFromProto(polled.result),
                 ),
               );
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_FAILED:
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_CANCELLED:
               return AiPostAnalysisResult.failure(
                 polled.errorMessage.isNotEmpty
                     ? polled.errorMessage
                     : 'AI analysis failed.',
               );
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_QUEUED:
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_PROCESSING:
-            case GigPostVideoAnalysisGigStatus
+            case aiv1.GigPostVideoAnalysisGigStatus
                 .GIG_POST_VIDEO_ANALYSIS_GIG_STATUS_UNSPECIFIED:
               await Future.delayed(pollInterval);
               break;
@@ -230,46 +230,27 @@ class AiPostAnalysisRepository {
       return AiPostAnalysisResult.failure(e.toString());
     }
   }
+}
 
-  AiPostAnalysisData _toAnalysisData(aiv1.TaskAnalysisResult result) {
-    final tags = result.tags
-        .map((t) => t.trim())
-        .where((t) => t.isNotEmpty)
-        .toList(growable: false);
-    final estimatedAmount = _toDisplayAmount(result.estimatedPrice.toInt());
+AiPostAnalysisData aiAnalysisDataFromProto(aiv1.TaskAnalysisResult result) {
+  final hashtags = result.hashtags
+      .map((t) => t.trim())
+      .where((t) => t.isNotEmpty)
+      .toList(growable: false);
 
-    return AiPostAnalysisData(
-      title: result.title.trim(),
-      description: result.description.trim(),
-      tags: tags,
-      estimatedAmount: estimatedAmount,
-      currency: result.currency.trim().isEmpty
-          ? 'INR'
-          : result.currency.trim().toUpperCase(),
-      urgency: _mapUrgency(result.urgency),
-      estimatedDuration: result.estimatedDuration.trim(),
-      category: result.category.trim(),
-    );
-  }
-
-  static String _toDisplayAmount(int smallestUnitValue) {
-    if (smallestUnitValue <= 0) return '';
-    // Existing gig-post amount UI is integer-only.
-    return (smallestUnitValue ~/ 100).toString();
-  }
-
-  static String _mapUrgency(Urgency urgency) {
-    switch (urgency) {
-      case Urgency.URGENCY_URGENT:
-        return 'urgent';
-      case Urgency.URGENCY_HIGH_PRIORITY:
-        return 'high_priority';
-      case Urgency.URGENCY_REGULAR:
-      case Urgency.URGENCY_UNSPECIFIED:
-        return 'regular';
-    }
-    return 'regular';
-  }
+  return AiPostAnalysisData(
+    title: result.title.trim(),
+    description: result.description.trim(),
+    hashtags: hashtags,
+    estimatedAmount: aiAnalysisDisplayAmountFromWholeUnits(
+      result.estimatedPrice.toInt(),
+    ),
+    currency: canonicalAiCurrencyCode(result.currency),
+    urgency: aiAnalysisUrgencyFromProto(result.urgency),
+    gigType: aiAnalysisGigTypeFromProto(result.gigType),
+    estimatedDuration: result.estimatedDuration.trim(),
+    category: result.category.trim(),
+  );
 }
 
 final aiPostAnalysisRepositoryProvider = Provider<AiPostAnalysisRepository>((

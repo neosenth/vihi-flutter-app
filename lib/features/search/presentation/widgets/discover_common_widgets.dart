@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../feed/domain/feed_content.dart';
+import '../../../gig/domain/gig_type.dart';
 import '../../../video_player/presentation/feed_distance_badge.dart';
 import '../../domain/entities/content_search_result.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -26,8 +27,7 @@ String? discoverDistanceLabelForSearchResult(
   BuildContext context,
   ContentSearchResult video,
 ) {
-  final normalizedGigType = video.gigType.trim().toUpperCase();
-  if (normalizedGigType == 'GIG_TYPE_REMOTE') {
+  if (gigTypeIsRemote(video.gigType)) {
     return AppLocalizations.of(context)!.remoteLabel;
   }
   final distanceKm = video.distanceKm;
@@ -38,10 +38,7 @@ String? discoverDistanceLabelForSearchResult(
   return AppLocalizations.of(context)!.kmAwayLabel(rounded);
 }
 
-String? _discoverDistanceLabel(
-  BuildContext context,
-  FeedDistanceBadge? badge,
-) {
+String? _discoverDistanceLabel(BuildContext context, FeedDistanceBadge? badge) {
   if (badge == null) {
     return null;
   }
@@ -63,11 +60,7 @@ String discoverCompactCount(num value) {
 }
 
 class DiscoverSectionHeader extends StatelessWidget {
-  const DiscoverSectionHeader({
-    super.key,
-    required this.title,
-    this.onSeeAll,
-  });
+  const DiscoverSectionHeader({super.key, required this.title, this.onSeeAll});
 
   final String title;
   final VoidCallback? onSeeAll;
@@ -88,10 +81,7 @@ class DiscoverSectionHeader extends StatelessWidget {
           ),
         ),
         if (onSeeAll != null)
-          TextButton(
-            onPressed: onSeeAll,
-            child: Text(l10n.seeAllLabel),
-          ),
+          TextButton(onPressed: onSeeAll, child: Text(l10n.seeAllLabel)),
       ],
     );
   }
@@ -160,16 +150,20 @@ class DiscoverUserTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final fullName = user.displayName.trim().isNotEmpty
         ? user.displayName.trim()
-        : [user.firstName, user.lastName]
-              .where((value) => value.trim().isNotEmpty)
-              .join(' ');
+        : [
+            user.firstName,
+            user.lastName,
+          ].where((value) => value.trim().isNotEmpty).join(' ');
 
     return VihiPressable(
       onTap: onTap,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          _CircularAvatar(imageUrl: user.avatarUrl, fallbackIcon: Iconsax.user_copy),
+          _CircularAvatar(
+            imageUrl: user.avatarUrl,
+            fallbackIcon: Iconsax.user_copy,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -211,10 +205,7 @@ class DiscoverUserTile extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 12),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
     );
@@ -258,9 +249,9 @@ class DiscoverHashtagTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  AppLocalizations.of(context)!.postsCountLabel(
-                    discoverCompactCount(hashtag.useCount),
-                  ),
+                  AppLocalizations.of(
+                    context,
+                  )!.postsCountLabel(discoverCompactCount(hashtag.useCount)),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -351,12 +342,12 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   [
-                    AppLocalizations.of(context)!.viewsCountLabel(
-                      discoverCompactCount(video.viewCount),
-                    ),
-                    AppLocalizations.of(context)!.likesCountLabel(
-                      discoverCompactCount(video.likeCount),
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
+                    AppLocalizations.of(
+                      context,
+                    )!.likesCountLabel(discoverCompactCount(video.likeCount)),
                   ].join(' • '),
                   style: const TextStyle(
                     fontSize: 12,
@@ -450,12 +441,12 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   [
-                    AppLocalizations.of(context)!.viewsCountLabel(
-                      discoverCompactCount(video.viewCount),
-                    ),
-                    AppLocalizations.of(context)!.likesCountLabel(
-                      discoverCompactCount(video.likeCount),
-                    ),
+                    AppLocalizations.of(
+                      context,
+                    )!.viewsCountLabel(discoverCompactCount(video.viewCount)),
+                    AppLocalizations.of(
+                      context,
+                    )!.likesCountLabel(discoverCompactCount(video.likeCount)),
                   ].join(' • '),
                   style: const TextStyle(
                     fontSize: 12,
@@ -472,11 +463,7 @@ class DiscoverFeedVideoTile extends StatelessWidget {
 }
 
 class DiscoverRailCard extends StatelessWidget {
-  const DiscoverRailCard({
-    super.key,
-    required this.video,
-    required this.onTap,
-  });
+  const DiscoverRailCard({super.key, required this.video, required this.onTap});
 
   final FeedContent video;
   final VoidCallback onTap;
@@ -619,7 +606,10 @@ class DiscoverGridVideoTile extends StatelessWidget {
               top: 10,
               right: 10,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(999),
@@ -651,11 +641,7 @@ class DiscoverGridVideoTile extends StatelessWidget {
             bottom: 10,
             child: Row(
               children: [
-                const Icon(
-                  Iconsax.eye_copy,
-                  size: 16,
-                  color: Colors.white,
-                ),
+                const Icon(Iconsax.eye_copy, size: 16, color: Colors.white),
                 const SizedBox(width: 6),
                 Text(
                   discoverCompactCount(video.viewCount),
@@ -675,10 +661,7 @@ class DiscoverGridVideoTile extends StatelessWidget {
 }
 
 class _CircularAvatar extends StatelessWidget {
-  const _CircularAvatar({
-    required this.imageUrl,
-    required this.fallbackIcon,
-  });
+  const _CircularAvatar({required this.imageUrl, required this.fallbackIcon});
 
   final String? imageUrl;
   final IconData fallbackIcon;
@@ -707,10 +690,7 @@ class _CircularAvatar extends StatelessWidget {
 }
 
 class _BadgePill extends StatelessWidget {
-  const _BadgePill({
-    required this.label,
-    required this.icon,
-  });
+  const _BadgePill({required this.label, required this.icon});
 
   final String label;
   final IconData icon;

@@ -127,7 +127,7 @@ void main() {
               text: 'Original',
             ),
           ],
-          updateComment: (_, __) => completer.future,
+          updateComment: (_, _) => completer.future,
         ),
       ),
     );
@@ -169,7 +169,7 @@ void main() {
               text: 'Delete me',
             ),
           ],
-          deleteComment: (_, __, {amount}) => completer.future,
+          deleteComment: (_, _, {amount}) => completer.future,
         ),
       ),
     );

@@ -294,7 +294,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileRatings => 'रेटिंग';
 
   @override
-  String get profileGigsDone => 'नौकरियां पूरी';
+  String get profileGigs => 'नौकरियां';
 
   @override
   String get postUploadedSuccess => 'पोस्ट सफलतापूर्वक अपलोड हो गई!';

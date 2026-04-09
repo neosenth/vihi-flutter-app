@@ -299,7 +299,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String get profileRatings => 'റേറ്റിംഗുകൾ';
 
   @override
-  String get profileGigsDone => 'പൂർത്തിയാക്കിയ ജോലികൾ';
+  String get profileGigs => 'ജോലികൾ';
 
   @override
   String get postUploadedSuccess => 'പോസ്റ്റ് വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!';

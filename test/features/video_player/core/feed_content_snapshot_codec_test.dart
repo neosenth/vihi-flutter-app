@@ -10,7 +10,7 @@ void main() {
       distanceKm: 4.2,
       gigSummary: FeedGigSummary(
         gigId: 'gig-1',
-        gigType: 'GIG_TYPE_ON_SITE',
+        gigType: 'onsite',
         locationName: 'Dwarka',
       ),
     );
@@ -22,7 +22,7 @@ void main() {
     expect(decoded.contentId, 'content-1');
     expect(decoded.distanceKm, 4.2);
     expect(decoded.gigSummary, isNotNull);
-    expect(decoded.gigSummary!.gigType, 'GIG_TYPE_ON_SITE');
+    expect(decoded.gigSummary!.gigType, 'onsite');
     expect(decoded.gigSummary!.locationName, 'Dwarka');
   });
 }

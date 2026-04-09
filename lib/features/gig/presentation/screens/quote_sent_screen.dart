@@ -5,13 +5,13 @@ import 'package:intl/intl.dart';
 import '../../../../core/router/app_routes.dart';
 
 class QuoteSentArguments {
-  final int amount;
+  final String formattedAmount;
   final String recipientName;
   final String? contentId;
   final String date;
 
   QuoteSentArguments({
-    required this.amount,
+    required this.formattedAmount,
     required this.recipientName,
     this.contentId,
     String? date,
@@ -107,7 +107,7 @@ class QuoteSentBottomSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Text(
-                  'Your quote of ₹${arguments.amount} has been sent to ${arguments.recipientName} for this job.',
+                  'Your quote of ${arguments.formattedAmount} has been sent to ${arguments.recipientName} for this job.',
                   style: const TextStyle(
                     fontSize: 15,
                     color: Color(0xFF6B7280),
