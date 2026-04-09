@@ -177,6 +177,19 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
     String? estimatedDuration,
     bool isGig = false,
   }) async {
+    final normalizedGigTitle = (title ?? '').trim();
+    final normalizedGigUrgency = isGig
+        ? (_mapUrgencyForGig(urgency) ?? gigUrgencyRegularKey)
+        : null;
+
+    if (isGig && normalizedGigTitle.isEmpty) {
+      state = state.copyWith(
+        isUploading: false,
+        isProcessing: false,
+        error: 'Gig title is required to create a gig post.',
+      );
+      return false;
+    }
     if (latitude == null || longitude == null) {
       state = state.copyWith(
         isUploading: false,
@@ -299,12 +312,12 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         final created = await _createGigWithReservation(
           contentId: contentId,
           reservationId: reservationId ?? '',
-          title: title ?? '',
+          title: normalizedGigTitle,
           description: description,
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
           currency: currency,
-          urgency: urgency,
+          urgency: normalizedGigUrgency,
           estimatedDuration: estimatedDuration,
           locationName: locationName,
           latitude: latitude,

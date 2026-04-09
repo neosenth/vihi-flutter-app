@@ -26,12 +26,17 @@ class _TrackingGigRepository extends GigRepository {
     : super(_NoopTransport());
 
   final bool createGigShouldSucceed;
+  int reserveCount = 0;
   int releaseCount = 0;
   final List<String> releasedReservationIds = [];
+  String? lastCreateGigTitle;
+  String? lastCreateGigDescription;
+  String? lastCreateGigUrgency;
 
   @override
   Future<GigResult<gigv1.ReserveGigPostSlotResponse>>
   reserveGigPostSlot() async {
+    reserveCount += 1;
     return GigResult.success(
       gigv1.ReserveGigPostSlotResponse(
         allowed: true,
@@ -69,6 +74,9 @@ class _TrackingGigRepository extends GigRepository {
     String? estimatedDuration,
     String? reservationId,
   }) async {
+    lastCreateGigTitle = title;
+    lastCreateGigDescription = description;
+    lastCreateGigUrgency = urgency;
     if (!createGigShouldSucceed) {
       return GigResult.failure('createGig failed');
     }
@@ -395,6 +403,7 @@ void main() {
           .read(videoPostProvider.notifier)
           .createPost(
             file: io.File('/tmp/fake.mp4'),
+            title: 'Need help with sink repair',
             description: 'Need help with sink repair',
             latitude: 12.9,
             longitude: 77.6,
@@ -444,6 +453,7 @@ void main() {
           .read(videoPostProvider.notifier)
           .createPost(
             file: io.File('/tmp/fake.mp4'),
+            title: 'Need help with sink repair',
             description: 'Need help with sink repair',
             latitude: 12.9,
             longitude: 77.6,
@@ -462,6 +472,91 @@ void main() {
         'Video is live but gig creation failed. You can retry from your post.',
       );
       expect(state.isSuccess, isTrue);
+    },
+  );
+
+  test('gig post requires a title before reserving or uploading', () async {
+    final gigRepository = _TrackingGigRepository();
+    final container = ProviderContainer(
+      overrides: [
+        videoRepositoryProvider.overrideWith((ref) {
+          return _ReadyPlaybackVideoRepository();
+        }),
+        contentRepositoryProvider.overrideWith((ref) {
+          return _FakeContentRepository();
+        }),
+        gigRepositoryProvider.overrideWith((ref) {
+          return gigRepository;
+        }),
+        serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+          return const _FakeHoldCoordinator();
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final ok = await container
+        .read(videoPostProvider.notifier)
+        .createPost(
+          file: io.File('/tmp/fake.mp4'),
+          title: '   ',
+          description: 'Need help with sink repair',
+          latitude: 12.9,
+          longitude: 77.6,
+          estimatedAmount: '1200',
+          currency: 'USD',
+          isGig: true,
+        );
+
+    expect(ok, isFalse);
+    expect(gigRepository.reserveCount, 0);
+    expect(gigRepository.lastCreateGigTitle, isNull);
+    expect(
+      container.read(videoPostProvider).error,
+      contains('Gig title is required'),
+    );
+  });
+
+  test(
+    'gig post keeps body-only description and defaults invalid urgency to regular',
+    () async {
+      final gigRepository = _TrackingGigRepository();
+      final container = ProviderContainer(
+        overrides: [
+          videoRepositoryProvider.overrideWith((ref) {
+            return _ReadyPlaybackVideoRepository();
+          }),
+          contentRepositoryProvider.overrideWith((ref) {
+            return _FakeContentRepository();
+          }),
+          gigRepositoryProvider.overrideWith((ref) {
+            return gigRepository;
+          }),
+          serverProcessingHoldCoordinatorProvider.overrideWith((ref) {
+            return const _FakeHoldCoordinator();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final ok = await container
+          .read(videoPostProvider.notifier)
+          .createPost(
+            file: io.File('/tmp/fake.mp4'),
+            title: 'MacBook Repair',
+            description: 'Body only description',
+            latitude: 12.9,
+            longitude: 77.6,
+            estimatedAmount: '1200',
+            currency: 'USD',
+            urgency: 'not-a-priority',
+            isGig: true,
+          );
+
+      expect(ok, isTrue);
+      expect(gigRepository.lastCreateGigTitle, 'MacBook Repair');
+      expect(gigRepository.lastCreateGigDescription, 'Body only description');
+      expect(gigRepository.lastCreateGigUrgency, 'regular');
     },
   );
 }

@@ -2009,7 +2009,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         );
         final gigResult = await gigRepo.updateGig(
           gigId: widget.content!.gig.gigId,
-          title: title.isNotEmpty ? title : 'Gig',
+          title: title,
           description: description,
           tags: allTags,
           estimatedPrice: estimatedPriceRupees > 0
