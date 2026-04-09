@@ -13,6 +13,8 @@ import '../../../../../core/util/safe_url.dart';
 import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../feed/domain/feed_content.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
+import '../../../../gig/domain/gig_urgency.dart';
+import '../../../../gig/presentation/widgets/gig_urgency_badge.dart';
 
 class GigDetailsDialog extends ConsumerWidget {
   final bool isGigCompleted;
@@ -96,36 +98,17 @@ class GigDetailsDialog extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (ribbonItem?.isUrgent ?? true) ...[
+                  if (ribbonItem != null &&
+                      gigUrgencyHasPriorityBadge(ribbonItem!.urgency)) ...[
                     const SizedBox(width: 10),
-                    Container(
+                    GigUrgencyBadge(
+                      urgency: ribbonItem!.urgency,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE53935),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Iconsax.danger_copy,
-                            color: Colors.white,
-                            size: 10,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            context.l10n.gigDetailsUrgent,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                      fontSize: 9,
+                      iconSize: 10,
                     ),
                   ],
                 ],

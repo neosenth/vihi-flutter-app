@@ -1,3 +1,5 @@
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+
 import '../../interaction/presentation/content_interaction_overrides.dart';
 
 /// Minimal creator info for feed/profile display. Resolved by creator_id via GetUserSummaries.
@@ -31,7 +33,7 @@ class FeedGigSummary {
     this.gigType = '',
     this.locationName = '',
     this.deadline = 0,
-    this.urgency = '',
+    this.urgency = gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
     this.hasQuote = false,
     this.myQuoteId = '',
     this.canQuote = true,
@@ -48,7 +50,7 @@ class FeedGigSummary {
   final String gigType;
   final String locationName;
   final int deadline;
-  final String urgency;
+  final gigv1.GigUrgency urgency;
   final bool hasQuote;
   final String myQuoteId;
   final bool canQuote;
@@ -65,7 +67,7 @@ class FeedGigSummary {
     String? gigType,
     String? locationName,
     int? deadline,
-    String? urgency,
+    gigv1.GigUrgency? urgency,
     bool? hasQuote,
     String? myQuoteId,
     bool? canQuote,

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../feed/domain/feed_content.dart';
+import '../../../gig/domain/gig_urgency.dart';
+import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../../gig/presentation/widgets/place_quote_bottom_sheet.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_captions_provider.dart';
@@ -148,44 +150,21 @@ class VideoPlayerChrome extends ConsumerWidget {
 
         if (video.isGigPost &&
             video.gigSummary != null &&
-            (video.gigSummary!.urgency.toLowerCase() == 'gig_urgency_urgent' ||
-                video.gigSummary!.urgency.toLowerCase() == 'urgent'))
+            gigUrgencyHasPriorityBadge(video.gigSummary!.urgency))
           Positioned(
             top: 138,
             left: 0,
             right: 0,
             child: Center(
-              child: Container(
+              child: GigUrgencyBadge(
+                urgency: video.gigSummary!.urgency,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 4.5,
+                  vertical: 5,
                 ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEF3C3C),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.error_outline, color: Colors.white, size: 20),
-                    SizedBox(width: 4),
-                    Text(
-                      'Urgent',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
+                fontSize: 14,
+                iconSize: 20,
+                showShadow: true,
               ),
             ),
           ),

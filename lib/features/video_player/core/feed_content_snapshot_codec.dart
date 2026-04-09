@@ -1,3 +1,5 @@
+import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+
 import '../../feed/domain/feed_content.dart';
 
 Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
@@ -41,7 +43,7 @@ Map<String, dynamic> encodeFeedContentSnapshot(FeedContent v) {
             'gigType': v.gigSummary!.gigType,
             'locationName': v.gigSummary!.locationName,
             'deadline': v.gigSummary!.deadline,
-            'urgency': v.gigSummary!.urgency,
+            'urgency': v.gigSummary!.urgency.value,
             'hasQuote': v.gigSummary!.hasQuote,
             'myQuoteId': v.gigSummary!.myQuoteId,
             'canQuote': v.gigSummary!.canQuote,
@@ -67,7 +69,11 @@ FeedContent decodeFeedContentSnapshot(Map<String, dynamic> json) {
           gigType: (gigJson['gigType'] as String?) ?? '',
           locationName: (gigJson['locationName'] as String?) ?? '',
           deadline: (gigJson['deadline'] as num?)?.toInt() ?? 0,
-          urgency: (gigJson['urgency'] as String?) ?? '',
+          urgency:
+              gigv1.GigUrgency.valueOf(
+                (gigJson['urgency'] as num?)?.toInt() ?? 0,
+              ) ??
+              gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED,
           hasQuote: (gigJson['hasQuote'] as bool?) ?? false,
           myQuoteId: (gigJson['myQuoteId'] as String?) ?? '',
           canQuote: (gigJson['canQuote'] as bool?) ?? true,

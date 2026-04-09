@@ -7,6 +7,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
@@ -15,14 +16,11 @@ import '../../../../core/router/app_router.dart';
 /// Filter for gig history list
 enum GigHistoryFilter { all, thisMonth, completed }
 
-/// Gig urgency for status tag
-enum GigUrgency { urgent, regular }
-
 class GigHistoryEntry {
   final String id;
   final String title;
   final String providerName;
-  final GigUrgency urgency;
+  final gigv1.GigUrgency urgency;
   final String date;
   final double rating;
 
@@ -58,9 +56,6 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
   static const Color _textMuted = Color(0xFF6C757D);
   static const Color _borderGrey = Color(0xFFAAAAAA);
   static const Color _dividerColor = Color(0xFFE9ECEF);
-  static const Color _urgentBg = Color(0xFFFFF3ED);
-  static const Color _regularBg = Color(0xFFE8F4FD);
-  static const Color _regularText = Color(0xFF2196F3);
 
   @override
   void initState() {
@@ -115,15 +110,12 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
         ? DateTime.fromMillisecondsSinceEpoch(createdAtSec * 1000)
         : DateTime.now();
     final dateStr = DateFormat('d MMM yyyy').format(date);
-    final urgency = gig.urgency == gigv1.GigUrgency.GIG_URGENCY_URGENT
-        ? GigUrgency.urgent
-        : GigUrgency.regular;
     final providerName = gig.hiredUserId.isNotEmpty ? 'Hired' : '—';
     return GigHistoryEntry(
       id: gig.id,
       title: gig.title.isNotEmpty ? gig.title : 'Gig',
       providerName: providerName,
-      urgency: urgency,
+      urgency: gig.urgency,
       date: dateStr,
       rating: 0.0,
     );
@@ -277,9 +269,6 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
                             textTitle: _textTitle,
                             textBody: _textBody,
                             dividerColor: _dividerColor,
-                            urgentBg: _urgentBg,
-                            regularBg: _regularBg,
-                            regularText: _regularText,
                             onViewDetails: () =>
                                 context.push(AppRoutes.gigDetailWith(entry.id)),
                           ),
@@ -346,9 +335,6 @@ class _GigHistoryCard extends StatelessWidget {
   final Color textTitle;
   final Color textBody;
   final Color dividerColor;
-  final Color urgentBg;
-  final Color regularBg;
-  final Color regularText;
   final VoidCallback onViewDetails;
 
   const _GigHistoryCard({
@@ -357,15 +343,11 @@ class _GigHistoryCard extends StatelessWidget {
     required this.textTitle,
     required this.textBody,
     required this.dividerColor,
-    required this.urgentBg,
-    required this.regularBg,
-    required this.regularText,
     required this.onViewDetails,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isUrgent = entry.urgency == GigUrgency.urgent;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -417,25 +399,15 @@ class _GigHistoryCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: isUrgent ? urgentBg : regularBg,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                  GigUrgencyBadge(
+                    urgency: entry.urgency,
+                    showRegular: true,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,
-                      vertical: 6,
+                      vertical: 7,
                     ),
-                    child: Text(
-                      isUrgent ? 'Urgent' : 'Regular',
-                      style: TextStyle(
-                        fontFamily: context.appFontScheme.bodyFontFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal,
-                        height: 1.5,
-                        color: isUrgent ? orangeAccent : regularText,
-                      ),
-                    ),
+                    fontSize: 14,
+                    iconSize: 15,
                   ),
                   const SizedBox(height: 18),
                   Text(

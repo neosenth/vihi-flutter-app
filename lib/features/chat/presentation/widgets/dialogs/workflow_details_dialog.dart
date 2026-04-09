@@ -10,6 +10,8 @@ import '../../../../../shared/widgets/vihi_image.dart';
 import '../../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../feed/domain/feed_content.dart';
 import '../../../../feed/presentation/providers/feed_providers.dart';
+import '../../../../gig/domain/gig_urgency.dart';
+import '../../../../gig/presentation/widgets/gig_urgency_badge.dart';
 import '../../providers/chat_gig_ribbon_provider.dart';
 import '../workflow_surface_presentation.dart';
 
@@ -123,6 +125,18 @@ class WorkflowDetailsDialog extends ConsumerWidget {
                 ],
               ),
               _DialogTitleRow(title: gigTitle, accent: palette.accent),
+              if (gigUrgencyHasPriorityBadge(item.urgency)) ...[
+                const SizedBox(height: 12),
+                GigUrgencyBadge(
+                  urgency: item.urgency,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  fontSize: 12,
+                  iconSize: 14,
+                ),
+              ],
               const SizedBox(height: 18),
               _DialogStageIllustration(
                 icon: workflowIllustrationIcon(item.workflowState),

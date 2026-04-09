@@ -14,6 +14,7 @@ import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
+import '../widgets/gig_urgency_badge.dart';
 
 class ViewQuoteScreen extends ConsumerStatefulWidget {
   const ViewQuoteScreen({super.key, required this.quoteId});
@@ -138,8 +139,8 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                                 ),
                               ),
                             ),
-                            if (_isUrgent(view))
-                              _urgencyPill(context.l10n.gigDetailsUrgent),
+                            if (_showsUrgencyBadge(view))
+                              _urgencyPill(view.urgency),
                           ],
                         ),
                         const SizedBox(height: 20),
@@ -491,25 +492,17 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     }
   }
 
-  bool _isUrgent(gigv1.QuoteDetailView view) {
-    return view.urgency == gigv1.GigUrgency.GIG_URGENCY_URGENT;
+  bool _showsUrgencyBadge(gigv1.QuoteDetailView view) {
+    return view.urgency == gigv1.GigUrgency.GIG_URGENCY_URGENT ||
+        view.urgency == gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY;
   }
 
-  Widget _urgencyPill(String label) {
-    return Container(
+  Widget _urgencyPill(gigv1.GigUrgency urgency) {
+    return GigUrgencyBadge(
+      urgency: urgency,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFF5A5A),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      fontSize: 13,
+      iconSize: 15,
     );
   }
 

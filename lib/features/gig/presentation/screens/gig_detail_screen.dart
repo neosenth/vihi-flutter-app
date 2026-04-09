@@ -10,6 +10,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
+import '../widgets/gig_urgency_badge.dart';
 import '../providers/gig_providers.dart';
 import '../../../../app.dart';
 
@@ -105,9 +106,10 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
                         ),
                       ),
                     ),
-                    if (gig.urgency == gigv1.GigUrgency.GIG_URGENCY_URGENT) ...[
+                    if (gig.urgency !=
+                        gigv1.GigUrgency.GIG_URGENCY_REGULAR) ...[
                       const SizedBox(width: 12),
-                      _UrgentBadge(),
+                      GigUrgencyBadge(urgency: gig.urgency),
                     ],
                   ],
                 ),
@@ -573,38 +575,6 @@ class _QuoteTile extends StatelessWidget {
       default:
         return '—';
     }
-  }
-}
-
-class _UrgentBadge extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE53935),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.error_outline_rounded,
-            color: Colors.white,
-            size: 14,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            'Urgent',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

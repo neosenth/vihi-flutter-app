@@ -266,9 +266,9 @@ class AiPostAnalysisRepository {
         return 'high_priority';
       case Urgency.URGENCY_REGULAR:
       case Urgency.URGENCY_UNSPECIFIED:
-        return 'custom';
+        return 'regular';
     }
-    return 'custom';
+    return 'regular';
   }
 }
 

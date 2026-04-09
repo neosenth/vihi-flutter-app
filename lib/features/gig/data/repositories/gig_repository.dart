@@ -605,12 +605,12 @@ class GigRepository {
 
   gigv1.GigUrgency _parseUrgency(String s) {
     switch (s.toLowerCase()) {
-      case 'normal':
-        return gigv1.GigUrgency.GIG_URGENCY_NORMAL;
+      case 'regular':
+        return gigv1.GigUrgency.GIG_URGENCY_REGULAR;
+      case 'high_priority':
+        return gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY;
       case 'urgent':
         return gigv1.GigUrgency.GIG_URGENCY_URGENT;
-      case 'flexible':
-        return gigv1.GigUrgency.GIG_URGENCY_FLEXIBLE;
       default:
         return gigv1.GigUrgency.GIG_URGENCY_UNSPECIFIED;
     }

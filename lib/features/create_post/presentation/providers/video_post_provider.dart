@@ -10,6 +10,7 @@ import '../../../../core/util/server_convergence.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../feed/data/repositories/feed_repository.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/domain/gig_urgency.dart';
 import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/video_repository.dart';
@@ -102,6 +103,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   Future<bool> createPost({
     required io.File file,
     io.File? thumbnailFile,
+    String? title,
     required String description,
     String? locationName,
     double? latitude,
@@ -134,6 +136,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       return await _createPostImpl(
         file: file,
         thumbnailFile: thumbnailFile,
+        title: title,
         description: description,
         locationName: locationName,
         latitude: latitude,
@@ -160,6 +163,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   Future<bool> _createPostImpl({
     required io.File file,
     io.File? thumbnailFile,
+    String? title,
     required String description,
     String? locationName,
     double? latitude,
@@ -295,6 +299,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
         final created = await _createGigWithReservation(
           contentId: contentId,
           reservationId: reservationId ?? '',
+          title: title ?? '',
           description: description,
           hashtags: hashtags,
           estimatedAmount: estimatedAmount,
@@ -397,6 +402,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   Future<bool> _createGigWithReservation({
     required String contentId,
     required String reservationId,
+    required String title,
     required String description,
     List<String>? hashtags,
     String? estimatedAmount,
@@ -409,8 +415,6 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   }) async {
     final gigRepo = ref.read(gigRepositoryProvider);
 
-    // Create gig entry (separate request per plan).
-    final title = description.split('\n').first.trim();
     final estimatedPriceRupees = _parseEstimatedPriceRupees(estimatedAmount);
     final estimatedPricePaisa = estimatedPriceRupees * 100;
     if (estimatedPricePaisa <= 0) {
@@ -429,7 +433,7 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
       final createResult = await gigRepo.createGig(
         contentId: contentId,
         reservationId: reservationId,
-        title: title.isNotEmpty ? title : 'Gig',
+        title: title.trim(),
         description: description,
         tags: hashtags ?? [],
         estimatedPrice: estimatedPricePaisa,
@@ -473,16 +477,8 @@ class VideoPostNotifier extends Notifier<VideoPostState> {
   /// Map UI urgency to gig service enum string.
   static String? _mapUrgencyForGig(String? urgency) {
     if (urgency == null || urgency.isEmpty) return null;
-    switch (urgency.toLowerCase()) {
-      case 'urgent':
-        return 'urgent';
-      case 'high_priority':
-        return 'urgent';
-      case 'custom':
-        return 'flexible';
-      default:
-        return 'normal';
-    }
+    final normalized = gigUrgencyKey(gigUrgencyFromKey(urgency));
+    return normalized.isEmpty ? null : normalized;
   }
 
   static String _normalizeCurrency(String? currency) {

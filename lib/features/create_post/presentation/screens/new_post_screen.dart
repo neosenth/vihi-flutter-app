@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
@@ -23,6 +24,7 @@ import '../../../../shared/widgets/location/shared_location_picker_types.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../../gig/domain/gig_urgency.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -101,17 +103,8 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   static String? _mapUrgencyForGig(String? urgency) {
-    if (urgency == null || urgency.isEmpty) return null;
-    switch (urgency.toLowerCase()) {
-      case 'urgent':
-        return 'urgent';
-      case 'high_priority':
-        return 'urgent';
-      case 'custom':
-        return 'flexible';
-      default:
-        return 'normal';
-    }
+    final normalized = gigUrgencyKey(gigUrgencyFromKey(urgency));
+    return normalized.isEmpty ? null : normalized;
   }
 
   static String _normalizeCurrency(String? currency) {
@@ -153,7 +146,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   PostLocation? _selectedLocation;
 
   // Gig post fields
-  String _selectedUrgency = ''; // 'urgent', 'high_priority', or 'custom'
+  String _selectedUrgency = gigUrgencyRegularKey;
   bool _allowPop = false;
   bool _aiFillStarted = false;
   bool _aiFailureNoticeShown = false;
@@ -310,8 +303,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           if (_currencyController.text.isEmpty && v.gig.currency.isNotEmpty) {
             _currencyController.text = v.gig.currency;
           }
-          if (_selectedUrgency.isEmpty && v.gig.urgency.isNotEmpty) {
-            _selectedUrgency = v.gig.urgency;
+          if (_selectedUrgency == gigUrgencyRegularKey) {
+            final urgencyKey = gigUrgencyKey(v.gig.urgency);
+            if (urgencyKey.isNotEmpty) {
+              _selectedUrgency = urgencyKey;
+            }
           }
         }
       }
@@ -719,8 +715,32 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   }
 
   void _removeOverlay() {
-    _overlayEntry?.remove();
+    final entry = _overlayEntry;
+    if (entry == null) return;
     _overlayEntry = null;
+
+    void detach() {
+      if (!entry.mounted) return;
+      try {
+        entry.remove();
+      } on AssertionError {
+        // Route teardown can invalidate the overlay owner before this state is
+        // disposed. Ignore the debug-only assertion in that case.
+      }
+    }
+
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => detach());
+      return;
+    }
+    detach();
+  }
+
+  void _dismissTransientUi() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _removeOverlay();
   }
 
   void _insertMention(PublicUser user) {
@@ -1076,57 +1096,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           ),
                         ),
                       ),
-                    // Export progress (description-first step only). Isolated in Consumer
-                    // so progress updates don't rebuild the thumbnail and cause flashing.
-                    if (isDescriptionFirst)
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final export = ref.watch(videoExportProvider);
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: export.progress.clamp(0.0, 1.0),
-                                  minHeight: 6,
-                                  backgroundColor: Colors.grey.shade200,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                export.isExporting
-                                    ? 'Exporting… ${(export.progress * 100).toStringAsFixed(0)}%'
-                                    : (export.error != null
-                                          ? 'Export failed'
-                                          : 'Export ready'),
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: export.error != null
-                                      ? Colors.red
-                                      : Colors.black54,
-                                ),
-                              ),
-                              if (export.error != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Text(
-                                    export.error!,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.red,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              const SizedBox(height: 16),
-                            ],
-                          );
-                        },
-                      ),
                     // Video Preview: thumbnail, export loader on thumbnail, play icon when ready, tap to full-screen
                     Consumer(
                       builder: (context, ref, _) {
@@ -1223,29 +1192,22 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                           child: Container(
                                             color: Colors.black54,
                                             child: Center(
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const SizedBox(
-                                                    width: 40,
-                                                    height: 40,
-                                                    child: CircularProgressIndicator(
-                                                      strokeWidth: 3,
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                            Color
-                                                          >(Colors.white),
-                                                    ),
+                                              child: SizedBox(
+                                                width: 56,
+                                                height: 56,
+                                                child: CircularProgressIndicator(
+                                                  value: export.progress.clamp(
+                                                    0.0,
+                                                    1.0,
                                                   ),
-                                                  const SizedBox(height: 8),
-                                                  Text(
-                                                    '${(export.progress * 100).toStringAsFixed(0)}%',
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
-                                                      fontSize: 14,
-                                                    ),
-                                                  ),
-                                                ],
+                                                  strokeWidth: 4,
+                                                  backgroundColor:
+                                                      Colors.white24,
+                                                  valueColor:
+                                                      const AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(Colors.white),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -2140,15 +2102,16 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
 
+    _dismissTransientUi();
+
     // Start upload in background and navigate immediately
     ref
         .read(videoPostProvider.notifier)
         .createPost(
           file: fileToUpload,
           thumbnailFile: thumbToUpload,
-          description: widget.isTask && title.isNotEmpty
-              ? '$title\n$description'
-              : description,
+          title: widget.isTask ? title : null,
+          description: description,
           locationName: locationName,
           latitude: latitude,
           longitude: longitude,

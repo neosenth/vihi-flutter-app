@@ -4,6 +4,7 @@ import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../gig/domain/gig_urgency.dart';
 import 'workflow_surface_presentation.dart';
 
 class GigRibbon extends StatefulWidget {
@@ -184,6 +185,22 @@ class _RibbonPage extends StatelessWidget {
                     height: 1.05,
                   ),
                 ),
+                if (gigUrgencyHasPriorityBadge(item.urgency)) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    item.urgency == gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY
+                        ? 'High Priority'
+                        : 'Urgent',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
