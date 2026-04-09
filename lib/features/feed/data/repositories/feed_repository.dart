@@ -52,11 +52,13 @@ class FeedRepository {
     int page = 1,
     int pageSize = 20,
     bool includeSeen = false,
+    feedv1.Location? userLocation,
   }) async {
     try {
       final request = feedv1.GetFollowingFeedRequest(
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
         includeSeen: includeSeen,
+        userLocation: userLocation,
       );
       final response = await _client.getFollowingFeed(request);
       return FeedResult.success(response);
@@ -83,6 +85,48 @@ class FeedRepository {
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
       );
       final response = await _client.getCreatorFeed(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  Future<FeedResult<feedv1.GetDiscoverHomeResponse>> getDiscoverHome({
+    feedv1.Location? userLocation,
+    int? page,
+    int? pageSize,
+  }) async {
+    try {
+      final request = feedv1.GetDiscoverHomeRequest(
+        userLocation: userLocation,
+        pagination: (page != null && pageSize != null)
+            ? common.PaginationRequest(page: page, pageSize: pageSize)
+            : null,
+      );
+      final response = await _client.getDiscoverHome(request);
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  Future<FeedResult<feedv1.GetDiscoverSectionResponse>> getDiscoverSection({
+    required feedv1.DiscoverSectionType sectionType,
+    feedv1.Location? userLocation,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    try {
+      final request = feedv1.GetDiscoverSectionRequest(
+        sectionType: sectionType,
+        userLocation: userLocation,
+        pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      final response = await _client.getDiscoverSection(request);
       return FeedResult.success(response);
     } on ConnectException catch (e) {
       return FeedResult.failure(e.message);
@@ -172,6 +216,21 @@ class FeedRepository {
     try {
       final response = await _client.getFeedItem(
         feedv1.GetFeedItemRequest(contentId: contentId),
+      );
+      return FeedResult.success(response);
+    } on ConnectException catch (e) {
+      return FeedResult.failure(e.message);
+    } catch (e) {
+      return FeedResult.failure(e.toString());
+    }
+  }
+
+  Future<FeedResult<feedv1.UpdateLocationResponse>> updateLocation({
+    required feedv1.Location location,
+  }) async {
+    try {
+      final response = await _client.updateLocation(
+        feedv1.UpdateLocationRequest(location: location),
       );
       return FeedResult.success(response);
     } on ConnectException catch (e) {

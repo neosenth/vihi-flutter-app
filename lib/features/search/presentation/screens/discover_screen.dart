@@ -1,29 +1,21 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:visibility_detector/visibility_detector.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/router/app_router.dart';
-import '../../../../core/util/safe_url.dart';
-import '../../../../shared/widgets/vihi_image.dart';
-import '../../../../shared/widgets/vihi_pressable.dart';
-import '../../../../shared/widgets/vihi_search_field.dart';
-import '../../../chat/domain/presence_state.dart';
-import '../../../chat/presentation/providers/presence_store.dart';
-import '../../../presence/presentation/providers/global_presence_providers.dart';
-import '../../../presence/presentation/widgets/presence_status_text.dart';
-import '../../domain/entities/discover_result_item.dart';
-import '../../domain/entities/user_search_result.dart';
-import '../../domain/entities/content_search_result.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../core/services/viewer_location_coordinator.dart';
+import '../../../feed/domain/feed_content.dart';
+import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/hashtag_search_result.dart';
-import '../providers/user_search_provider.dart';
+import '../../domain/entities/user_search_result.dart';
+import '../discover_route_args.dart';
+import '../providers/discover_home_provider.dart';
+import '../widgets/discover_common_widgets.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
@@ -33,104 +25,11 @@ class DiscoverScreen extends ConsumerStatefulWidget {
 }
 
 class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-  Timer? _searchDebounce;
-  Timer? _autocompleteDebounce;
-  static const String _presenceScopeId = 'discover';
-  List<String> _pendingPresenceUserIds = const <String>[];
-  bool _presenceSyncScheduled = false;
-  bool _presenceCallbacksEnabled = true;
-  PresenceViewportDemandNotifier? _presenceViewportDemandNotifier;
-
-  static const _searchDebounceMs = 400;
-  static const _autocompleteDebounceMs = 250;
-
-  @override
-  void dispose() {
-    _presenceCallbacksEnabled = false;
-    _presenceViewportDemandNotifier = null;
-    _pendingPresenceUserIds = const <String>[];
-    _searchDebounce?.cancel();
-    _autocompleteDebounce?.cancel();
-    _searchController.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  void activate() {
-    super.activate();
-    _presenceCallbacksEnabled = true;
-  }
-
-  @override
-  void deactivate() {
-    _presenceCallbacksEnabled = false;
-    super.deactivate();
-  }
-
-  void _onQueryChanged(String value) {
-    _searchDebounce?.cancel();
-    _autocompleteDebounce?.cancel();
-    final notifier = ref.read(userSearchProvider.notifier);
-    if (value.trim().length >= 2) {
-      _autocompleteDebounce = Timer(
-        const Duration(milliseconds: _autocompleteDebounceMs),
-        () => notifier.fetchAutocomplete(value),
-      );
-    } else {
-      notifier.clearSuggestions();
-    }
-    _searchDebounce = Timer(
-      const Duration(milliseconds: _searchDebounceMs),
-      () => notifier.search(value),
-    );
-  }
-
-  void _onSuggestionTap(String suggestion) {
-    _searchController.text = suggestion;
-    ref.read(userSearchProvider.notifier).clearSuggestions();
-    ref.read(userSearchProvider.notifier).search(suggestion);
-    setState(() {});
-  }
-
-  void _onHashtagTap(HashtagSearchResult hashtag) {
-    _searchController.text = '#${hashtag.name}';
-    ref.read(userSearchProvider.notifier).clearSuggestions();
-    ref.read(userSearchProvider.notifier).search('#${hashtag.name}');
-    setState(() {});
-  }
-
-  void _schedulePresenceDemandSync(List<String> orderedUserIds) {
-    if (!_presenceCallbacksEnabled) return;
-    if (listEquals(_pendingPresenceUserIds, orderedUserIds)) return;
-    _pendingPresenceUserIds = List<String>.unmodifiable(orderedUserIds);
-    if (_presenceSyncScheduled) return;
-    _presenceSyncScheduled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _presenceSyncScheduled = false;
-      if (!mounted || !_presenceCallbacksEnabled) return;
-      _presenceViewportDemandNotifier?.setOrderedUserIds(
-        _pendingPresenceUserIds,
-      );
-    });
-  }
-
-  void _capturePresenceViewportDemandNotifier() {
-    _presenceViewportDemandNotifier = ref.read(
-      presenceViewportDemandProvider(_presenceScopeId).notifier,
-    );
-  }
-
-  void _setPresenceIndexVisible(int index, bool isVisible) {
-    if (!_presenceCallbacksEnabled) return;
-    _presenceViewportDemandNotifier?.setIndexVisible(index, isVisible);
-  }
+  DiscoverTab _activeTab = DiscoverTab.videos;
 
   @override
   Widget build(BuildContext context) {
-    final searchState = ref.watch(userSearchProvider);
+    final homeAsync = ref.watch(discoverHomeProvider);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -140,450 +39,637 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
         elevation: 0,
         shadowColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        centerTitle: false,
         titleSpacing: AppSpacing.pagePaddingHorizontal,
-        toolbarHeight: 64,
+        toolbarHeight: 78,
         title: Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: SizedBox(
-            height: 48,
-            child: VihiSearchBar(
-              controller: _searchController,
-              focusNode: _focusNode,
-              hintText: context.l10n.searchGigsPeopleOrServices,
-              onChanged: _onQueryChanged,
-              textInputAction: TextInputAction.search,
-            ),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: _DiscoverSearchTrigger(
+            hintText: context.l10n.searchGigsPeopleOrServices,
+            onTap: _openSearchOverlay,
           ),
         ),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (searchState.autocompleteSuggestions.isNotEmpty)
-            _buildSuggestionsList(searchState.autocompleteSuggestions),
-          if (searchState.autocompleteLoading &&
-              searchState.autocompleteSuggestions.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primary,
-                  ),
-                ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _DiscoverTabs(
+              activeTab: _activeTab,
+              onChanged: (tab) => setState(() {
+                _activeTab = tab;
+              }),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: homeAsync.when(
+              data: _buildLoadedBody,
+              loading: () => const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              ),
+              error: (error, _) => _DiscoverErrorState(
+                message: error.toString(),
+                onRetry: () => ref.read(discoverHomeProvider.notifier).refresh(),
               ),
             ),
-          Expanded(child: _buildBody(searchState)),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSuggestionsList(List<String> suggestions) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: suggestions.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, index) {
-          final s = suggestions[index];
-          return ListTile(
-            leading: const Icon(
-              Iconsax.search_normal_copy,
-              size: 20,
-              color: AppColors.textSecondary,
+  Widget _buildLoadedBody(DiscoverHomeData home) {
+    switch (_activeTab) {
+      case DiscoverTab.videos:
+        return _DiscoverVideosTab(
+          home: home,
+          notice: _effectiveNotice(home),
+          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
+          onSearchTap: _openSearchOverlay,
+        );
+      case DiscoverTab.people:
+        return _DiscoverPeopleTab(
+          home: home,
+          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
+          onTapUser: _openProfile,
+          onSeeAll: () => _openSection(
+            DiscoverSectionRouteArgs(
+              sectionType: feedv1
+                  .DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
+              title: context.l10n.peopleTabLabel,
             ),
-            title: Text(
-              s,
-              style: const TextStyle(
-                fontSize: 15,
-                color: AppColors.textPrimary,
-              ),
+          ),
+        );
+      case DiscoverTab.topics:
+        return _DiscoverTopicsTab(
+          home: home,
+          onRefresh: () => ref.read(discoverHomeProvider.notifier).refresh(),
+          onTapTopic: _openTopic,
+          onSeeAll: () => _openSection(
+            DiscoverSectionRouteArgs(
+              sectionType: feedv1
+                  .DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
+              title: context.l10n.topicsTabLabel,
             ),
-            onTap: () => _onSuggestionTap(s),
-          );
-        },
+          ),
+        );
+    }
+  }
+
+  DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
+    final availability = ref.read(viewerLocationCoordinatorProvider).availabilityState;
+    if (availability == ViewerLocationAvailabilityState.permissionDenied) {
+      return DiscoverNoticeData(
+        type: feedv1
+            .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+        title: context.l10n.locationPermissionNeededTitle,
+        message: context.l10n.locationPermissionNeededMessage,
+      );
+    }
+    if (availability == ViewerLocationAvailabilityState.servicesDisabled) {
+      return DiscoverNoticeData(
+        type: feedv1
+            .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+        title: context.l10n.locationServiceOffTitle,
+        message: context.l10n.locationServiceOffMessage,
+      );
+    }
+    return home.notice;
+  }
+
+  void _openSearchOverlay({
+    DiscoverSearchOverlayArgs args = const DiscoverSearchOverlayArgs(),
+  }) {
+    context.push(AppRoutes.discoverSearchOverlay, extra: args);
+  }
+
+  void _openSection(DiscoverSectionRouteArgs args) {
+    context.push(AppRoutes.discoverSection, extra: args);
+  }
+
+  void _openProfile(UserSearchResult user) {
+    final userId = user.id.trim();
+    if (userId.isEmpty) {
+      return;
+    }
+    context.push(AppRoutes.viewProfileWithUser(userId));
+  }
+
+  void _openTopic(HashtagSearchResult hashtag) {
+    _openSearchOverlay(
+      args: DiscoverSearchOverlayArgs(
+        initialQuery: '#${hashtag.name}',
+        initialTab: DiscoverTab.videos,
+        submitOnOpen: true,
       ),
     );
   }
+}
 
-  Widget _buildBody(UserSearchState searchState) {
-    if (searchState.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
-    }
+class _DiscoverVideosTab extends StatelessWidget {
+  const _DiscoverVideosTab({
+    required this.home,
+    required this.notice,
+    required this.onRefresh,
+    required this.onSearchTap,
+  });
 
-    if (!searchState.hasSearched && searchState.results.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.searchGigsPeopleOrServices,
-          style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
+  final DiscoverHomeData home;
+  final DiscoverNoticeData? notice;
+  final Future<void> Function() onRefresh;
+  final void Function({DiscoverSearchOverlayArgs args}) onSearchTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final urgentSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_URGENT_GIGS,
+    );
+    final nearbySection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_NEARBY_GIGS,
+    );
+    final remoteHybridSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_REMOTE_AND_HYBRID_GIGS,
+    );
+    final videosSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_VIDEOS,
+    );
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: onRefresh,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          if (notice != null) ...[
+            DiscoverNoticeCard(title: notice!.title, message: notice!.message),
+            const SizedBox(height: 20),
+          ],
+          if (urgentSection != null && urgentSection.feedItems.isNotEmpty) ...[
+            _ContentRailSection(
+              title: urgentSection.title.isNotEmpty
+                  ? urgentSection.title
+                  : context.l10n.urgentJobsTitle,
+              sectionArgs: DiscoverSectionRouteArgs(
+                sectionType: urgentSection.type,
+                title: urgentSection.title.isNotEmpty
+                    ? urgentSection.title
+                    : context.l10n.urgentJobsTitle,
+              ),
+              items: urgentSection.feedItems,
+            ),
+            const SizedBox(height: 24),
+          ],
+          if (nearbySection != null && nearbySection.feedItems.isNotEmpty) ...[
+            _ContentRailSection(
+              title: nearbySection.title.isNotEmpty
+                  ? nearbySection.title
+                  : context.l10n.nearbyJobsTitle,
+              sectionArgs: DiscoverSectionRouteArgs(
+                sectionType: nearbySection.type,
+                title: nearbySection.title.isNotEmpty
+                    ? nearbySection.title
+                    : context.l10n.nearbyJobsTitle,
+              ),
+              items: nearbySection.feedItems,
+            ),
+            const SizedBox(height: 24),
+          ],
+          if (remoteHybridSection != null &&
+              remoteHybridSection.feedItems.isNotEmpty) ...[
+            _ContentRailSection(
+              title: remoteHybridSection.title.isNotEmpty
+                  ? remoteHybridSection.title
+                  : context.l10n.remoteHybridJobsTitle,
+              sectionArgs: DiscoverSectionRouteArgs(
+                sectionType: remoteHybridSection.type,
+                title: remoteHybridSection.title.isNotEmpty
+                    ? remoteHybridSection.title
+                    : context.l10n.remoteHybridJobsTitle,
+              ),
+              items: remoteHybridSection.feedItems,
+            ),
+            const SizedBox(height: 24),
+          ],
+          if (videosSection != null && videosSection.feedItems.isNotEmpty) ...[
+            DiscoverSectionHeader(
+              title: videosSection.title.isNotEmpty
+                  ? videosSection.title
+                  : context.l10n.videosTabLabel,
+              onSeeAll: () => context.push(
+                AppRoutes.discoverSection,
+                extra: DiscoverSectionRouteArgs(
+                  sectionType: videosSection.type,
+                  title: videosSection.title.isNotEmpty
+                      ? videosSection.title
+                      : context.l10n.videosTabLabel,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _VideoGridSection(items: videosSection.feedItems),
+          ],
+          if ((urgentSection?.feedItems.isEmpty ?? true) &&
+              (nearbySection?.feedItems.isEmpty ?? true) &&
+              (remoteHybridSection?.feedItems.isEmpty ?? true) &&
+              (videosSection?.feedItems.isEmpty ?? true))
+            _DiscoverEmptyState(
+              message: context.l10n.discoverEmptyStateMessage,
+              onAction: () => onSearchTap(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContentRailSection extends StatelessWidget {
+  const _ContentRailSection({
+    required this.title,
+    required this.sectionArgs,
+    required this.items,
+  });
+
+  final String title;
+  final DiscoverSectionRouteArgs sectionArgs;
+  final List<FeedContent> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DiscoverSectionHeader(
+          title: title,
+          onSeeAll: () => context.push(AppRoutes.discoverSection, extra: sectionArgs),
         ),
-      );
-    }
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 210,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final video = items[index];
+              return DiscoverRailCard(
+                video: video,
+                onTap: () => _openVideo(context, video),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-    if (searchState.error != null && searchState.results.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            searchState.error!,
+class _VideoGridSection extends StatelessWidget {
+  const _VideoGridSection({
+    required this.items,
+  });
+
+  final List<FeedContent> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final previewItems = items.take(18).toList(growable: false);
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: previewItems.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.78,
+      ),
+      itemBuilder: (context, index) {
+        final video = previewItems[index];
+        return DiscoverGridVideoTile(
+          video: video,
+          onTap: () => _openVideo(context, video),
+        );
+      },
+    );
+  }
+}
+
+class _DiscoverPeopleTab extends StatelessWidget {
+  const _DiscoverPeopleTab({
+    required this.home,
+    required this.onRefresh,
+    required this.onTapUser,
+    required this.onSeeAll,
+  });
+
+  final DiscoverHomeData home;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<UserSearchResult> onTapUser;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final peopleSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
+    );
+    final people = peopleSection?.creators ?? const <UserSearchResult>[];
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: onRefresh,
+      child: people.isEmpty
+          ? ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                _DiscoverEmptyState(
+                  message: context.l10n.discoverPeopleEmptyMessage,
+                ),
+              ],
+            )
+          : ListView(
+              padding: const EdgeInsets.only(top: 4, bottom: 24),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: DiscoverSectionHeader(
+                    title: peopleSection?.title.isNotEmpty == true
+                        ? peopleSection!.title
+                        : context.l10n.peopleTabLabel,
+                    onSeeAll: onSeeAll,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...people.map(
+                  (user) => DiscoverUserTile(
+                    user: user,
+                    onTap: () => onTapUser(user),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _DiscoverTopicsTab extends StatelessWidget {
+  const _DiscoverTopicsTab({
+    required this.home,
+    required this.onRefresh,
+    required this.onTapTopic,
+    required this.onSeeAll,
+  });
+
+  final DiscoverHomeData home;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<HashtagSearchResult> onTapTopic;
+  final VoidCallback onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final topicsSection = home.sectionFor(
+      feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
+    );
+    final topics = topicsSection?.hashtags ?? const <HashtagSearchResult>[];
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: onRefresh,
+      child: topics.isEmpty
+          ? ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                _DiscoverEmptyState(
+                  message: context.l10n.discoverTopicsEmptyMessage,
+                ),
+              ],
+            )
+          : ListView(
+              padding: const EdgeInsets.only(top: 4, bottom: 24),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: DiscoverSectionHeader(
+                    title: topicsSection?.title.isNotEmpty == true
+                        ? topicsSection!.title
+                        : context.l10n.topicsTabLabel,
+                    onSeeAll: onSeeAll,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ...topics.map(
+                  (topic) => DiscoverHashtagTile(
+                    hashtag: topic,
+                    onTap: () => onTapTopic(topic),
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _DiscoverSearchTrigger extends StatelessWidget {
+  const _DiscoverSearchTrigger({
+    required this.hintText,
+    required this.onTap,
+  });
+
+  final String hintText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8F9FA),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                hintText,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            const Icon(Iconsax.search_normal_copy, color: AppColors.textPrimary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiscoverTabs extends StatelessWidget {
+  const _DiscoverTabs({
+    required this.activeTab,
+    required this.onChanged,
+  });
+
+  final DiscoverTab activeTab;
+  final ValueChanged<DiscoverTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _DiscoverTabButton(
+            label: context.l10n.videosTabLabel,
+            isSelected: activeTab == DiscoverTab.videos,
+            onTap: () => onChanged(DiscoverTab.videos),
+          ),
+        ),
+        Expanded(
+          child: _DiscoverTabButton(
+            label: context.l10n.peopleTabLabel,
+            isSelected: activeTab == DiscoverTab.people,
+            onTap: () => onChanged(DiscoverTab.people),
+          ),
+        ),
+        Expanded(
+          child: _DiscoverTabButton(
+            label: context.l10n.topicsTabLabel,
+            isSelected: activeTab == DiscoverTab.topics,
+            onTap: () => onChanged(DiscoverTab.topics),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DiscoverTabButton extends StatelessWidget {
+  const _DiscoverTabButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            height: 2.5,
+            width: isSelected ? 44 : 0,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DiscoverEmptyState extends StatelessWidget {
+  const _DiscoverEmptyState({
+    required this.message,
+    this.onAction,
+  });
+
+  final String message;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+      child: Column(
+        children: [
+          Text(
+            message,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
             ),
           ),
-        ),
-      );
-    }
-
-    if (searchState.results.isEmpty) {
-      return const Center(
-        child: Text(
-          'No results found',
-          style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
-        ),
-      );
-    }
-
-    final orderedUserIds = <String>[];
-    final seenUserIds = <String>{};
-    for (final item in searchState.results) {
-      switch (item) {
-        case DiscoverResultUser(:final user):
-          final userId = user.id.trim();
-          if (userId.isEmpty || !seenUserIds.add(userId)) continue;
-          orderedUserIds.add(userId);
-        default:
-          continue;
-      }
-    }
-    final presenceIndexByUserId = <String, int>{
-      for (var i = 0; i < orderedUserIds.length; i++) orderedUserIds[i]: i,
-    };
-
-    ref.watch(presenceViewportDemandProvider(_presenceScopeId));
-    _capturePresenceViewportDemandNotifier();
-    _schedulePresenceDemandSync(orderedUserIds);
-
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: searchState.results.length,
-      itemBuilder: (context, index) {
-        final item = searchState.results[index];
-        return switch (item) {
-          DiscoverResultUser(:final user) => VisibilityDetector(
-            key: ValueKey('discover-presence-${user.id}'),
-            onVisibilityChanged: (info) {
-              final presenceIndex = presenceIndexByUserId[user.id];
-              if (presenceIndex == null) return;
-              _setPresenceIndexVisible(
-                presenceIndex,
-                info.visibleFraction > 0.01,
-              );
-            },
-            child: _UserTile(user: user),
-          ),
-          DiscoverResultVideo(:final video) => _VideoTile(
-            video: video,
-            onTap: () =>
-                context.push(AppRoutes.viewProfileWithUser(video.userId)),
-          ),
-          DiscoverResultHashtag(:final hashtag) => _HashtagTile(
-            hashtag: hashtag,
-            onTap: () => _onHashtagTap(hashtag),
-          ),
-        };
-      },
-    );
-  }
-}
-
-class _UserTile extends ConsumerWidget {
-  final UserSearchResult user;
-
-  const _UserTile({required this.user});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final username = user.username;
-    final fullName = [
-      user.firstName,
-      user.lastName,
-    ].where((s) => s.isNotEmpty).join(' ');
-    final presence = ref.watch(presenceForUserProvider(user.id));
-
-    return VihiPressable(
-      onTap: () => context.push(AppRoutes.viewProfileWithUser(user.id)),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          _buildAvatar(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fullName.isNotEmpty
-                      ? fullName
-                      : (username.isNotEmpty ? username : 'user'),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  username.isNotEmpty ? '@$username' : '',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                if (PresenceStatusText.isVisible(presence)) ...[
-                  const SizedBox(height: 2),
-                  PresenceStatusText(
-                    presence: presence,
-                    showDot: true,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: presence is PresenceOnline
-                          ? AppColors.success
-                          : AppColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ],
+          if (onAction != null) ...[
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: onAction,
+              child: Text(context.l10n.searchActionLabel),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
-
-  Widget _buildAvatar() {
-    final rawUrl = user.avatarUrl;
-    final avatarUrl = rawUrl != null && rawUrl.isNotEmpty
-        ? SafeUrl.sanitizeNetworkUrl(rawUrl)
-        : null;
-    if (avatarUrl != null) {
-      return Container(
-        width: 50,
-        height: 50,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.border, width: 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: VihiImage(
-          url: avatarUrl,
-          fit: BoxFit.cover,
-          placeholder: (_, _) => const Icon(
-            Iconsax.user_copy,
-            size: 28,
-            color: AppColors.textSecondary,
-          ),
-          errorWidget: (_, _, _) => const Icon(
-            Iconsax.user_copy,
-            size: 28,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        color: AppColors.backgroundSecondary,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: const Icon(
-        Iconsax.user_copy,
-        size: 28,
-        color: AppColors.textSecondary,
-      ),
-    );
-  }
 }
 
-class _VideoTile extends StatelessWidget {
-  final ContentSearchResult video;
-  final VoidCallback onTap;
+class _DiscoverErrorState extends StatelessWidget {
+  const _DiscoverErrorState({
+    required this.message,
+    required this.onRetry,
+  });
 
-  const _VideoTile({required this.video, required this.onTap});
-
-  static String _videoStatsLine(ContentSearchResult v) {
-    final parts = <String>['${v.viewCount} views', '${v.likeCount} likes'];
-    if (v.commentCount > 0) parts.add('${v.commentCount} comments');
-    return parts.join(' · ');
-  }
+  final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final captionPreview = video.caption.length > 80
-        ? '${video.caption.substring(0, 80)}...'
-        : video.caption;
-
-    final thumbUrl = SafeUrl.sanitizeNetworkUrl(video.thumbnailUrl);
-    return VihiPressable(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: thumbUrl != null
-                ? VihiImage(
-                    url: thumbUrl,
-                    width: 80,
-                    height: 80,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      width: 80,
-                      height: 80,
-                      color: AppColors.backgroundSecondary,
-                      child: const Icon(
-                        Iconsax.play_circle_copy,
-                        color: AppColors.textSecondary,
-                        size: 32,
-                      ),
-                    ),
-                    errorWidget: (_, _, _) => Container(
-                      width: 80,
-                      height: 80,
-                      color: AppColors.backgroundSecondary,
-                      child: const Icon(
-                        Iconsax.play_circle_copy,
-                        color: AppColors.textSecondary,
-                        size: 32,
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: 80,
-                    height: 80,
-                    color: AppColors.backgroundSecondary,
-                    child: const Icon(
-                      Iconsax.play_circle_copy,
-                      color: AppColors.textSecondary,
-                      size: 32,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (captionPreview.isNotEmpty)
-                  Text(
-                    captionPreview,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.textPrimary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                const SizedBox(height: 4),
-                if (video.creatorUsername.isNotEmpty)
-                  Text(
-                    video.creatorUsername,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                const SizedBox(height: 2),
-                Text(
-                  _videoStatsLine(video),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              ],
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retryLabel),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _HashtagTile extends StatelessWidget {
-  final HashtagSearchResult hashtag;
-  final VoidCallback onTap;
-
-  const _HashtagTile({required this.hashtag, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return VihiPressable(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.backgroundSecondary,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Iconsax.hashtag_copy,
-              size: 24,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '#${hashtag.name}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (hashtag.useCount > 0) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    '${hashtag.useCount} uses',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+void _openVideo(BuildContext context, FeedContent video) {
+  final contentId = video.contentId.trim();
+  if (contentId.isEmpty) {
+    return;
   }
+  context.push(AppRoutes.videoShareWith(contentId));
 }

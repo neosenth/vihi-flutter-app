@@ -16,6 +16,8 @@ class AppRoutes {
   // Main tabs (shell)
   static const String feed = '/feed';
   static const String search = '/search';
+  static const String discoverSearchOverlay = '/search/overlay';
+  static const String discoverSection = '/discover/section';
   static const String notifications = '/notifications';
   static const String profile = '/profile';
 

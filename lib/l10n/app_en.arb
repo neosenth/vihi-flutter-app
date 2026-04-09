@@ -586,6 +586,15 @@
       }
     }
   },
+  "remoteLabel": "Remote",
+  "distanceAwayLabel": "{km} km away",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
   "moreLabel": "more",
   "lessLabel": "less",
   "editPostLabel": "Edit Post",
@@ -767,6 +776,62 @@
     }
   },
   "searchGigsPeopleOrServices": "Search gigs, people, or services...",
+  "searchHintShort": "Search",
+  "recentSearchesTitle": "Recent",
+  "suggestionsTitle": "Suggestions",
+  "continueTypingPrompt": "Keep typing to see suggestions.",
+  "searchOverlayEmptyMessage": "Search for jobs, people, or topics.",
+  "seeAllLabel": "See all",
+  "searchActionLabel": "Search",
+  "retryLabel": "Retry",
+  "noResultsFoundLabel": "No results found",
+  "videosTabLabel": "Videos",
+  "peopleTabLabel": "People",
+  "topicsTabLabel": "Topics",
+  "urgentJobsTitle": "Urgent Jobs",
+  "nearbyJobsTitle": "Nearby Jobs",
+  "remoteHybridJobsTitle": "Remote & Hybrid",
+  "discoverEmptyStateMessage": "We couldn't find anything to show here yet.",
+  "discoverPeopleEmptyMessage": "No people suggestions yet.",
+  "discoverTopicsEmptyMessage": "No topic suggestions yet.",
+  "locationPermissionNeededTitle": "Enable location for nearby jobs",
+  "locationPermissionNeededMessage": "Turn on location access to unlock nearby on-site gigs and better local suggestions.",
+  "locationServiceOffTitle": "Turn on location services",
+  "locationServiceOffMessage": "Location services are off right now, so nearby job sections may be limited.",
+  "remoteLabel": "Remote",
+  "gigLabel": "Gig",
+  "kmAwayLabel": "{count} km away",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} posts",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} views",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} likes",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "tryAgain": "Try Again",
   "useCamera": "Use Camera",
   "useGallery": "Use Gallery",

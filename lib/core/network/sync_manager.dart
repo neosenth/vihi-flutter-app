@@ -91,7 +91,7 @@ class SyncManager {
           final res = await _interactionRepo.likeContent(action.subjectId);
           return res.isSuccess;
         case 'unlike':
-          final res = await _interactionRepo.likeContent(action.subjectId);
+          final res = await _interactionRepo.unlikeContent(action.subjectId);
           return res.isSuccess;
         case 'comment':
           final payload = jsonDecode(action.payload ?? '{}');
@@ -186,6 +186,35 @@ class SyncManager {
             reason: reason,
           );
           return res.isSuccess;
+        case 'batch_track_events':
+          final payload = jsonDecode(action.payload ?? '{}');
+          final sessionId = payload['sessionId'] as String? ?? '';
+          final rawEvents = payload['events'] as List<dynamic>? ?? const [];
+          if (sessionId.trim().isEmpty || rawEvents.isEmpty) {
+            return true;
+          }
+          final events = rawEvents
+              .whereType<Map>()
+              .map(
+                (event) => BufferedContentEvent.fromJson(
+                  Map<String, dynamic>.from(event.cast<dynamic, dynamic>()),
+                ),
+              )
+              .where(
+                (event) =>
+                    event.contentId.trim().isNotEmpty &&
+                    event.sessionId.trim().isNotEmpty &&
+                    event.eventType.value != 0,
+              )
+              .toList(growable: false);
+          if (events.isEmpty) {
+            return true;
+          }
+          final res = await _interactionRepo.batchTrackEvents(
+            sessionId: sessionId,
+            events: events,
+          );
+          return res.isSuccess && (res.data?.rejectedCount ?? 0) == 0;
         default:
           return true; // Ignore unknown actions
       }

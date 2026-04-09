@@ -2644,6 +2644,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 quote} other{{count} quotes}}'**
   String quoteCountLabel(int count);
 
+  /// No description provided for @remoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get remoteLabel;
+
+  /// No description provided for @distanceAwayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String distanceAwayLabel(int km);
+
   /// No description provided for @moreLabel.
   ///
   /// In en, this message translates to:
@@ -3351,6 +3363,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search gigs, people, or services...'**
   String get searchGigsPeopleOrServices;
+
+  /// No description provided for @searchHintShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchHintShort;
+
+  /// No description provided for @recentSearchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recentSearchesTitle;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestionsTitle;
+
+  /// No description provided for @continueTypingPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep typing to see suggestions.'**
+  String get continueTypingPrompt;
+
+  /// No description provided for @searchOverlayEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for jobs, people, or topics.'**
+  String get searchOverlayEmptyMessage;
+
+  /// No description provided for @seeAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAllLabel;
+
+  /// No description provided for @searchActionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchActionLabel;
+
+  /// No description provided for @retryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryLabel;
+
+  /// No description provided for @noResultsFoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get noResultsFoundLabel;
+
+  /// No description provided for @videosTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get videosTabLabel;
+
+  /// No description provided for @peopleTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get peopleTabLabel;
+
+  /// No description provided for @topicsTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get topicsTabLabel;
+
+  /// No description provided for @urgentJobsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent Jobs'**
+  String get urgentJobsTitle;
+
+  /// No description provided for @nearbyJobsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Jobs'**
+  String get nearbyJobsTitle;
+
+  /// No description provided for @remoteHybridJobsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote & Hybrid'**
+  String get remoteHybridJobsTitle;
+
+  /// No description provided for @discoverEmptyStateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find anything to show here yet.'**
+  String get discoverEmptyStateMessage;
+
+  /// No description provided for @discoverPeopleEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No people suggestions yet.'**
+  String get discoverPeopleEmptyMessage;
+
+  /// No description provided for @discoverTopicsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No topic suggestions yet.'**
+  String get discoverTopicsEmptyMessage;
+
+  /// No description provided for @locationPermissionNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable location for nearby jobs'**
+  String get locationPermissionNeededTitle;
+
+  /// No description provided for @locationPermissionNeededMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location access to unlock nearby on-site gigs and better local suggestions.'**
+  String get locationPermissionNeededMessage;
+
+  /// No description provided for @locationServiceOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location services'**
+  String get locationServiceOffTitle;
+
+  /// No description provided for @locationServiceOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are off right now, so nearby job sections may be limited.'**
+  String get locationServiceOffMessage;
+
+  /// No description provided for @kmAwayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} km away'**
+  String kmAwayLabel(int count);
+
+  /// No description provided for @postsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} posts'**
+  String postsCountLabel(String count);
+
+  /// No description provided for @viewsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} views'**
+  String viewsCountLabel(String count);
+
+  /// No description provided for @likesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} likes'**
+  String likesCountLabel(String count);
 
   /// No description provided for @tryAgain.
   ///

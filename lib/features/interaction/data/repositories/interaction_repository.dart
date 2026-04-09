@@ -1,5 +1,6 @@
 import 'package:connectrpc/connect.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fixnum/fixnum.dart' as fixnum;
 import 'package:vihi_api/common/v1/pagination.pb.dart' as common;
 import 'package:vihi_api/interaction/v1/interaction.pb.dart' as iv1;
 import 'package:vihi_api/interaction/v1/interaction.connect.client.dart';
@@ -50,6 +51,89 @@ class TrackContentViewResult {
 
   final String viewId;
   final bool isNewView;
+}
+
+/// Buffered behavioral event emitted from playback or content chrome.
+class BufferedContentEvent {
+  const BufferedContentEvent({
+    required this.contentId,
+    required this.sessionId,
+    required this.eventType,
+    required this.timestampMs,
+    this.playbackPositionMs,
+    this.metadata = const {},
+    this.viewId,
+  });
+
+  final String contentId;
+  final String sessionId;
+  final iv1.ContentEventType eventType;
+  final int timestampMs;
+  final int? playbackPositionMs;
+  final Map<String, String> metadata;
+  final String? viewId;
+
+  iv1.ContentEvent toProto() {
+    final event = iv1.ContentEvent(
+      contentId: contentId,
+      eventType: eventType,
+      timestamp: fixnum.Int64(timestampMs),
+      metadata: Map<String, String>.from(metadata),
+    );
+    if (playbackPositionMs != null) {
+      event.playbackPositionMs = playbackPositionMs!;
+    }
+    final trimmedViewId = viewId?.trim();
+    if (trimmedViewId != null && trimmedViewId.isNotEmpty) {
+      event.viewId = trimmedViewId;
+    }
+    return event;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'contentId': contentId,
+      'sessionId': sessionId,
+      'eventType': eventType.value,
+      'timestampMs': timestampMs,
+      'playbackPositionMs': playbackPositionMs,
+      'metadata': metadata,
+      'viewId': viewId,
+    };
+  }
+
+  factory BufferedContentEvent.fromJson(Map<String, dynamic> json) {
+    final rawMetadata = json['metadata'];
+    final metadata = <String, String>{};
+    if (rawMetadata is Map) {
+      rawMetadata.forEach((key, value) {
+        metadata['$key'] = '$value';
+      });
+    }
+    return BufferedContentEvent(
+      contentId: json['contentId'] as String? ?? '',
+      sessionId: json['sessionId'] as String? ?? '',
+      eventType:
+          iv1.ContentEventType.valueOf((json['eventType'] as num?)?.toInt() ?? 0) ??
+          iv1.ContentEventType.CONTENT_EVENT_TYPE_UNSPECIFIED,
+      timestampMs: (json['timestampMs'] as num?)?.toInt() ?? 0,
+      playbackPositionMs: (json['playbackPositionMs'] as num?)?.toInt(),
+      metadata: metadata,
+      viewId: (json['viewId'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : (json['viewId'] as String).trim(),
+    );
+  }
+}
+
+class BatchTrackEventsResult {
+  const BatchTrackEventsResult({
+    required this.acceptedCount,
+    required this.rejectedCount,
+  });
+
+  final int acceptedCount;
+  final int rejectedCount;
 }
 
 /// Snapshot of aggregate counters/state for a content item.
@@ -167,6 +251,53 @@ class InteractionRepository {
     }
   }
 
+  Future<InteractionResult<bool>> trackContentEvent(
+    BufferedContentEvent event,
+  ) async {
+    try {
+      final response = await _client.trackContentEvent(
+        iv1.TrackContentEventRequest(
+          event: event.toProto(),
+          sessionId: event.sessionId,
+        ),
+      );
+      return InteractionResult.success(response.success);
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  Future<InteractionResult<BatchTrackEventsResult>> batchTrackEvents({
+    required String sessionId,
+    required List<BufferedContentEvent> events,
+  }) async {
+    if (events.isEmpty) {
+      return InteractionResult.success(
+        const BatchTrackEventsResult(acceptedCount: 0, rejectedCount: 0),
+      );
+    }
+    try {
+      final response = await _client.batchTrackEvents(
+        iv1.BatchTrackEventsRequest(
+          sessionId: sessionId,
+          events: events.map((event) => event.toProto()),
+        ),
+      );
+      return InteractionResult.success(
+        BatchTrackEventsResult(
+          acceptedCount: response.acceptedCount.toInt(),
+          rejectedCount: response.rejectedCount.toInt(),
+        ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
   /// Like a content item (idempotent toggle). Returns current isLiked and likeCount.
   Future<InteractionResult<LikeResult>> likeContent(String contentId) async {
     try {
@@ -178,6 +309,22 @@ class InteractionRepository {
           isLiked: response.isLiked,
           likeCount: response.likeCount.toInt(),
         ),
+      );
+    } on ConnectException catch (e) {
+      return InteractionResult.failure(e.message);
+    } catch (e) {
+      return InteractionResult.failure(e.toString());
+    }
+  }
+
+  /// Unlike a content item. Returns updated like state and count.
+  Future<InteractionResult<LikeResult>> unlikeContent(String contentId) async {
+    try {
+      final response = await _client.unlikeContent(
+        iv1.UnlikeContentRequest(contentId: contentId),
+      );
+      return InteractionResult.success(
+        LikeResult(isLiked: false, likeCount: response.likeCount.toInt()),
       );
     } on ConnectException catch (e) {
       return InteractionResult.failure(e.message);

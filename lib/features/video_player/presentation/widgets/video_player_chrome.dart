@@ -32,6 +32,9 @@ class VideoPlayerChrome extends ConsumerWidget {
     this.onShare,
     this.onSave,
     this.onMore,
+    this.onProfileTap,
+    this.onHashtagTap,
+    this.onSeekCommitted,
   });
 
   final FeedContent video;
@@ -47,6 +50,9 @@ class VideoPlayerChrome extends ConsumerWidget {
   final VoidCallback? onShare;
   final VoidCallback? onSave;
   final VoidCallback? onMore;
+  final ValueChanged<String>? onProfileTap;
+  final ValueChanged<String>? onHashtagTap;
+  final void Function(Duration from, Duration to)? onSeekCommitted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -74,7 +80,11 @@ class VideoPlayerChrome extends ConsumerWidget {
         bottomLeadingOverlay ??
         (bottomLeadingOverlayBuilder != null
             ? bottomLeadingOverlayBuilder!(video)
-            : VideoPlayerDefaultOverlay(video: video));
+            : VideoPlayerDefaultOverlay(
+                video: video,
+                onProfileTap: onProfileTap,
+                onHashtagTap: onHashtagTap,
+              ));
 
     return Stack(
       fit: StackFit.expand,
@@ -280,6 +290,7 @@ class VideoPlayerChrome extends ConsumerWidget {
               poolOwnerId: poolOwnerId,
               video: video,
               includeBottomSafeAreaPadding: includeBottomSafeAreaPadding,
+              onSeekCommitted: onSeekCommitted,
             ),
           ),
       ],

@@ -29,8 +29,11 @@ import '../../core/playback_lifecycle_coordinator.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_comment.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
+import '../../../interaction/presentation/content_behavioral_tracker.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
+import '../../../search/domain/entities/discover_home_data.dart';
+import '../../../search/presentation/discover_route_args.dart';
 import '../controllers/video_player_pool.dart';
 import '../providers/video_playback_preload_provider.dart';
 import 'content_comments_bottom_sheet.dart'
@@ -39,6 +42,7 @@ import 'video_player_chrome.dart';
 import 'video_player_page.dart';
 import '../../../interaction/data/repositories/interaction_repository.dart'
     show
+        BufferedContentEvent,
         InteractionResult,
         LikeResult,
         TrackContentViewResult,
@@ -224,11 +228,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       <int, iv1.ContentExitReason>{};
   String? _activeViewId;
   String? _activeViewContentId;
+  String? _activeBehavioralSessionId;
+  String? _pendingBehavioralSessionId;
   int _activeLoopCount = 0;
   Duration _lastObservedViewPosition = Duration.zero;
   Duration _lastReportedViewPosition = Duration.zero;
   bool _viewTrackingSyncScheduled = false;
   final Object _shutdownHookToken = Object();
+  bool _commentOpenTrackedForActiveView = false;
+  bool _skipTrackedForActiveView = false;
 
   @override
   void initState() {
@@ -265,6 +273,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_APP_BACKGROUND,
         ),
       );
+      unawaited(_flushBehavioralTracker());
     }
     _lifecycleCoordinator.onAppLifecycleChanged(
       state: state,
@@ -312,6 +321,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         exitReason: iv1.ContentExitReason.CONTENT_EXIT_REASON_BACK,
       ),
     );
+    unawaited(_flushBehavioralTracker());
     _pool.pauseAll(ownerId: widget.poolOwnerId);
     _pool.releaseOwner(widget.poolOwnerId);
     _pageController.dispose();
@@ -534,11 +544,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final token = ++_viewStartSequence;
     _pendingViewStartToken = token;
     _pendingViewStartContentId = contentId;
+    final sessionId = _uuid.v4();
+    _pendingBehavioralSessionId = sessionId;
 
     final interactionRepository = ref.read(interactionRepositoryProvider);
     final result = await interactionRepository.trackContentView(
       contentId,
-      sessionId: _uuid.v4(),
+      sessionId: sessionId,
       source: _viewTrackingSource(),
     );
 
@@ -558,6 +570,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
 
     _pendingViewStartToken = null;
     _pendingViewStartContentId = null;
+    _pendingBehavioralSessionId = null;
 
     if (!result.isSuccess || result.data == null) {
       return;
@@ -566,9 +579,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final response = result.data!;
     _activeViewId = response.viewId;
     _activeViewContentId = contentId;
+    _activeBehavioralSessionId = sessionId;
     _activeLoopCount = 0;
     _lastObservedViewPosition = _pool.currentPosition.value;
     _lastReportedViewPosition = Duration.zero;
+    _commentOpenTrackedForActiveView = false;
+    _skipTrackedForActiveView = false;
 
     if (response.isNewView) {
       ref
@@ -585,6 +601,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _cancelledViewStartReasons[token] = exitReason;
     _pendingViewStartToken = null;
     _pendingViewStartContentId = null;
+    _pendingBehavioralSessionId = null;
   }
 
   Future<void> _completeStaleTrackedViewStart({
@@ -618,10 +635,32 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       return;
     }
 
+    final activeContentId = _activeViewContentId?.trim();
+    final activeSessionId = _activeBehavioralSessionId?.trim();
     final position = _pool.currentPosition.value;
     final duration = _pool.currentDuration.value;
     final loopCount = _activeLoopCount;
+    final skipShouldBeTracked =
+        !_skipTrackedForActiveView &&
+        activeContentId != null &&
+        activeContentId.isNotEmpty &&
+        activeSessionId != null &&
+        activeSessionId.isNotEmpty &&
+        position.inMilliseconds < 2000 &&
+        _isSkipExitReason(exitReason);
     _resetActiveTrackedView();
+
+    if (skipShouldBeTracked) {
+      _skipTrackedForActiveView = true;
+      await _recordBehavioralEventForIds(
+        contentId: activeContentId,
+        sessionId: activeSessionId,
+        eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_SKIP,
+        playbackPositionMs: position.inMilliseconds,
+        viewId: activeViewId,
+        flushImmediately: true,
+      );
+    }
 
     final interactionRepository = ref.read(interactionRepositoryProvider);
     await interactionRepository.completeViewSession(
@@ -637,9 +676,13 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   void _resetActiveTrackedView() {
     _activeViewId = null;
     _activeViewContentId = null;
+    _activeBehavioralSessionId = null;
+    _pendingBehavioralSessionId = null;
     _activeLoopCount = 0;
     _lastObservedViewPosition = Duration.zero;
     _lastReportedViewPosition = Duration.zero;
+    _commentOpenTrackedForActiveView = false;
+    _skipTrackedForActiveView = false;
   }
 
   void _observeTrackedViewLoop({
@@ -654,8 +697,94 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         position + const Duration(seconds: 1) < _lastObservedViewPosition) {
       _activeLoopCount += 1;
       _lastReportedViewPosition = Duration.zero;
+      unawaited(
+        _recordBehavioralEvent(
+          eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_LOOP,
+          playbackPositionMs: position.inMilliseconds,
+        ),
+      );
     }
     _lastObservedViewPosition = position;
+  }
+
+  String _profileOverlayRoute(String creatorId) =>
+      '${AppRoutes.viewProfileWithUser(creatorId)}?overlay=1';
+
+  bool _isSkipExitReason(iv1.ContentExitReason exitReason) {
+    switch (exitReason) {
+      case iv1.ContentExitReason.CONTENT_EXIT_REASON_SCROLL_NEXT:
+      case iv1.ContentExitReason.CONTENT_EXIT_REASON_SCROLL_PREV:
+      case iv1.ContentExitReason.CONTENT_EXIT_REASON_BACK:
+      case iv1.ContentExitReason.CONTENT_EXIT_REASON_EXTERNAL:
+      case iv1.ContentExitReason.CONTENT_EXIT_REASON_OTHER:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  Future<void> _recordBehavioralEvent({
+    required iv1.ContentEventType eventType,
+    int? playbackPositionMs,
+    Map<String, String> metadata = const {},
+    String? dedupeKey,
+    Duration? dedupeWindow,
+    bool flushImmediately = false,
+  }) {
+    final contentId = _activeViewContentId?.trim();
+    final sessionId =
+        (_activeBehavioralSessionId ?? _pendingBehavioralSessionId)?.trim();
+    if (contentId == null ||
+        contentId.isEmpty ||
+        sessionId == null ||
+        sessionId.isEmpty) {
+      return Future<void>.value();
+    }
+    return _recordBehavioralEventForIds(
+      contentId: contentId,
+      sessionId: sessionId,
+      eventType: eventType,
+      playbackPositionMs: playbackPositionMs,
+      metadata: metadata,
+      dedupeKey: dedupeKey,
+      dedupeWindow: dedupeWindow,
+      flushImmediately: flushImmediately,
+    );
+  }
+
+  Future<void> _recordBehavioralEventForIds({
+    required String contentId,
+    required String sessionId,
+    required iv1.ContentEventType eventType,
+    int? playbackPositionMs,
+    Map<String, String> metadata = const {},
+    String? viewId,
+    String? dedupeKey,
+    Duration? dedupeWindow,
+    bool flushImmediately = false,
+  }) async {
+    final tracker = ref.read(contentBehavioralTrackerProvider);
+    tracker.recordEvent(
+      BufferedContentEvent(
+        contentId: contentId,
+        sessionId: sessionId,
+        eventType: eventType,
+        timestampMs: DateTime.now().millisecondsSinceEpoch,
+        playbackPositionMs: playbackPositionMs,
+        metadata: metadata,
+        viewId: viewId ?? _activeViewId,
+      ),
+      dedupeKey: dedupeKey,
+      dedupeWindow: dedupeWindow,
+      flushImmediately: flushImmediately,
+    );
+    if (flushImmediately) {
+      await tracker.flush();
+    }
+  }
+
+  Future<void> _flushBehavioralTracker() {
+    return ref.read(contentBehavioralTrackerProvider).flush();
   }
 
   void _maybeUpdateTrackedViewProgress({
@@ -703,6 +832,109 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       _currentPageIndex,
       expectedVideo: video,
       ownerId: widget.poolOwnerId,
+    );
+  }
+
+  Future<void> _handlePlayPauseToggle(bool wasPlaying) async {
+    final eventType = wasPlaying
+        ? iv1.ContentEventType.CONTENT_EVENT_TYPE_PAUSE
+        : iv1.ContentEventType.CONTENT_EVENT_TYPE_RESUME;
+    await _recordBehavioralEvent(
+      eventType: eventType,
+      playbackPositionMs: _pool.currentPosition.value.inMilliseconds,
+    );
+  }
+
+  Future<void> _handleSeekCommitted(Duration from, Duration to) async {
+    if (from == to) {
+      return;
+    }
+    _lastObservedViewPosition = to;
+    if (to < _lastReportedViewPosition) {
+      _lastReportedViewPosition = to;
+    }
+    await _recordBehavioralEvent(
+      eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_SEEK,
+      playbackPositionMs: to.inMilliseconds,
+      metadata: <String, String>{
+        'seek_from_ms': from.inMilliseconds.toString(),
+        'seek_to_ms': to.inMilliseconds.toString(),
+      },
+    );
+  }
+
+  Future<void> _handleCommentOpen() async {
+    if (_commentOpenTrackedForActiveView) {
+      return;
+    }
+    final sessionId =
+        (_activeBehavioralSessionId ?? _pendingBehavioralSessionId)?.trim();
+    if (sessionId == null || sessionId.isEmpty) {
+      return;
+    }
+    _commentOpenTrackedForActiveView = true;
+    await _recordBehavioralEvent(
+      eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_COMMENT_OPEN,
+      playbackPositionMs: _pool.currentPosition.value.inMilliseconds,
+    );
+  }
+
+  Future<void> _handleShareIntent(FeedContent video) async {
+    final contentId = video.contentId.trim();
+    if (contentId.isEmpty) {
+      return;
+    }
+    await _recordBehavioralEvent(
+      eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_SHARE_INTENT,
+      playbackPositionMs: _pool.currentPosition.value.inMilliseconds,
+      flushImmediately: true,
+    );
+  }
+
+  Future<void> _handleProfileTap(BuildContext context, FeedContent video) async {
+    final creatorId = video.creatorId.trim();
+    if (creatorId.isEmpty) {
+      return;
+    }
+    await _recordBehavioralEvent(
+      eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_PROFILE_TAP,
+      playbackPositionMs: _pool.currentPosition.value.inMilliseconds,
+      metadata: <String, String>{'target_user_id': creatorId},
+      dedupeKey:
+          'profile:${_activeViewId ?? _activeViewContentId ?? video.contentId}:$creatorId',
+      dedupeWindow: const Duration(seconds: 2),
+      flushImmediately: true,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    context.push(_profileOverlayRoute(creatorId));
+  }
+
+  Future<void> _handleHashtagTap(BuildContext context, String hashtag) async {
+    final trimmedHashtag = hashtag.trim();
+    if (trimmedHashtag.isEmpty) {
+      return;
+    }
+    await _recordBehavioralEvent(
+      eventType: iv1.ContentEventType.CONTENT_EVENT_TYPE_HASHTAG_TAP,
+      playbackPositionMs: _pool.currentPosition.value.inMilliseconds,
+      metadata: <String, String>{'hashtag': trimmedHashtag},
+      dedupeKey:
+          'hashtag:${_activeViewId ?? _activeViewContentId ?? _currentTrackedVideo?.contentId}:$trimmedHashtag',
+      dedupeWindow: const Duration(seconds: 2),
+      flushImmediately: true,
+    );
+    if (!context.mounted) {
+      return;
+    }
+    context.push(
+      AppRoutes.discoverSearchOverlay,
+      extra: DiscoverSearchOverlayArgs(
+        initialQuery: '#$trimmedHashtag',
+        initialTab: DiscoverTab.videos,
+        submitOnOpen: true,
+      ),
     );
   }
 
@@ -1041,19 +1273,22 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             top: false,
             child: commentBarBuilder(
               currentVideo,
-              () => _openCommentsSheet(
-                currentVideo,
-                fetchComments: effectiveFetchComments,
-                fetchReplies: effectiveFetchReplies,
-                fetchAuthoritativeCommentCount:
-                    effectiveFetchAuthoritativeCommentCount,
-                postComment: effectivePostComment,
-                updateComment: effectiveUpdateComment,
-                deleteComment: effectiveDeleteComment,
-                onLikeComment: effectiveOnLikeComment,
-                onReportComment: effectiveOnReportComment,
-                currentUsername: effectiveCurrentUsername,
-              ),
+              () {
+                unawaited(_handleCommentOpen());
+                _openCommentsSheet(
+                  currentVideo,
+                  fetchComments: effectiveFetchComments,
+                  fetchReplies: effectiveFetchReplies,
+                  fetchAuthoritativeCommentCount:
+                      effectiveFetchAuthoritativeCommentCount,
+                  postComment: effectivePostComment,
+                  updateComment: effectiveUpdateComment,
+                  deleteComment: effectiveDeleteComment,
+                  onLikeComment: effectiveOnLikeComment,
+                  onReportComment: effectiveOnReportComment,
+                  currentUsername: effectiveCurrentUsername,
+                );
+              },
             ),
           ),
         ],
@@ -1164,6 +1399,9 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   if (video.isLiked != true) effectiveOnLike(video);
                 }
               : null,
+          onPlayPauseToggled: (wasPlaying) {
+            unawaited(_handlePlayPauseToggle(wasPlaying));
+          },
           child: placeholder,
         ),
         VideoPlayerChrome(
@@ -1176,21 +1414,30 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           bottomLeadingOverlay: widget.bottomLeadingOverlay,
           bottomLeadingOverlayBuilder: widget.bottomLeadingOverlayBuilder,
           onLike: effectiveOnLike != null ? () => effectiveOnLike(video) : null,
-          onComment: () => _openCommentsSheet(
-            video,
-            fetchComments: effectiveFetchComments,
-            fetchReplies: effectiveFetchReplies,
-            fetchAuthoritativeCommentCount:
-                effectiveFetchAuthoritativeCommentCount,
-            postComment: effectivePostComment,
-            updateComment: effectiveUpdateComment,
-            deleteComment: effectiveDeleteComment,
-            onLikeComment: effectiveOnLikeComment,
-            onReportComment: effectiveOnReportComment,
-            currentUsername: effectiveCurrentUsername,
-          ),
+          onComment: () {
+            unawaited(_handleCommentOpen());
+            _openCommentsSheet(
+              video,
+              fetchComments: effectiveFetchComments,
+              fetchReplies: effectiveFetchReplies,
+              fetchAuthoritativeCommentCount:
+                  effectiveFetchAuthoritativeCommentCount,
+              postComment: effectivePostComment,
+              updateComment: effectiveUpdateComment,
+              deleteComment: effectiveDeleteComment,
+              onLikeComment: effectiveOnLikeComment,
+              onReportComment: effectiveOnReportComment,
+              currentUsername: effectiveCurrentUsername,
+            );
+          },
           onShare: effectiveOnShare != null
-              ? () => _showShareOptions(context, video, effectiveOnShare)
+              ? () async {
+                  await _handleShareIntent(video);
+                  if (!context.mounted) {
+                    return;
+                  }
+                  _showShareOptions(context, video, effectiveOnShare);
+                }
               : null,
           onSave: effectiveOnSave != null ? () => effectiveOnSave(video) : null,
           onMore: () => _showMoreOptions(
@@ -1200,6 +1447,15 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
             onReport: effectiveOnReport,
             onNotInterested: effectiveOnNotInterested,
           ),
+          onProfileTap: (_) {
+            unawaited(_handleProfileTap(context, video));
+          },
+          onHashtagTap: (hashtag) {
+            unawaited(_handleHashtagTap(context, hashtag));
+          },
+          onSeekCommitted: (from, to) {
+            unawaited(_handleSeekCommitted(from, to));
+          },
         ),
       ],
     );

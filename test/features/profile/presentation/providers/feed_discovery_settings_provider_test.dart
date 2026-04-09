@@ -19,6 +19,20 @@ class _StaticAuthNotifier extends AuthStateNotifier {
   Future<AuthState> build() async => authState;
 }
 
+class _MutableAuthNotifier extends AuthStateNotifier {
+  _MutableAuthNotifier(this._authState);
+
+  AuthState _authState;
+
+  @override
+  Future<AuthState> build() async => _authState;
+
+  void setAuthState(AuthState next) {
+    _authState = next;
+    state = AsyncValue.data(next);
+  }
+}
+
 class _NoopTransport implements Transport {
   @override
   Future<UnaryResponse<I, O>> unary<I extends Object, O extends Object>(
@@ -55,6 +69,8 @@ class _FakeProfileRepository extends ProfileRepository {
   int updateCalls = 0;
   bool failNextUpdate = false;
   FeedDiscoverySettingsPreference? lastUpdate;
+  Completer<ProfileResult<FeedDiscoverySettingsPreference>>?
+  pendingUpdateResult;
 
   @override
   Future<ProfileResult<FeedDiscoverySettingsPreference>>
@@ -78,6 +94,9 @@ class _FakeProfileRepository extends ProfileRepository {
       failNextUpdate = false;
       return ProfileResult.failure('backend said no');
     }
+    if (pendingUpdateResult != null) {
+      return pendingUpdateResult!.future;
+    }
     currentSettings = lastUpdate!;
     return ProfileResult.success(currentSettings);
   }
@@ -100,6 +119,18 @@ ProviderContainer _buildContainer(_FakeProfileRepository repository) {
           ),
         ),
       ),
+      profileRepositoryProvider.overrideWithValue(repository),
+    ],
+  );
+}
+
+ProviderContainer _buildContainerWithAuth(
+  _FakeProfileRepository repository,
+  AuthStateNotifier authNotifier,
+) {
+  return ProviderContainer(
+    overrides: [
+      authStateProvider.overrideWith(() => authNotifier),
       profileRepositoryProvider.overrideWithValue(repository),
     ],
   );
@@ -263,6 +294,60 @@ void main() {
       final state = secondContainer.read(feedDiscoverySettingsProvider);
       expect(state.showOnlyNearbyGigs, isTrue);
       expect(state.gigRadiusKm, 175);
+    });
+
+    test('stale save response is ignored after session change', () async {
+      final repository = _FakeProfileRepository(
+        const FeedDiscoverySettingsPreference(
+          showOnlyNearbyGigs: false,
+          gigRadiusKm: 50,
+        ),
+      );
+      repository.pendingUpdateResult =
+          Completer<ProfileResult<FeedDiscoverySettingsPreference>>();
+      final authNotifier = _MutableAuthNotifier(
+        AuthState(
+          status: AuthStatus.authenticated,
+          user: User(id: 'user-1', username: 'demo-user'),
+          onboardingCompleted: true,
+        ),
+      );
+
+      final container = _buildContainerWithAuth(repository, authNotifier);
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        feedDiscoverySettingsProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+
+      await _flush();
+
+      final notifier = container.read(feedDiscoverySettingsProvider.notifier);
+      final saveFuture = notifier.setShowOnlyNearbyGigs(true);
+
+      authNotifier.setAuthState(
+        const AuthState(status: AuthStatus.unauthenticated),
+      );
+      await _flush();
+
+      repository.pendingUpdateResult!.complete(
+        ProfileResult.success(
+          const FeedDiscoverySettingsPreference(
+            showOnlyNearbyGigs: true,
+            gigRadiusKm: 50,
+          ),
+        ),
+      );
+      final error = await saveFuture;
+      final state = container.read(feedDiscoverySettingsProvider);
+
+      expect(error, isNull);
+      expect(state.showOnlyNearbyGigs, isFalse);
+      expect(state.gigRadiusKm, kDefaultGigRadiusKm);
+      expect(state.isLoading, isFalse);
+      expect(state.isSaving, isFalse);
+      expect(state.error, isNull);
     });
   });
 }

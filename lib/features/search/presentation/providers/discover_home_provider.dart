@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/services/viewer_location_coordinator.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/providers/session_teardown_provider.dart';
+import '../../../feed/data/repositories/feed_repository.dart';
+import '../../domain/discover_mappers.dart';
+import '../../domain/entities/discover_home_data.dart';
+
+class DiscoverHomeNotifier extends AsyncNotifier<DiscoverHomeData> {
+  int _generation = 0;
+  String _sessionSignature = '';
+
+  @override
+  FutureOr<DiscoverHomeData> build() async {
+    final sessionEpoch = ref.watch(sessionTeardownEpochProvider);
+    final isSessionTeardownInProgress = ref.watch(
+      sessionTeardownInProgressProvider,
+    );
+    final authState = ref.watch(authStateProvider).value;
+    final viewerId = authState?.status == AuthStatus.authenticated
+        ? authState?.user?.id.trim() ?? ''
+        : '';
+    final sessionSignature =
+        '$sessionEpoch|$viewerId|${isSessionTeardownInProgress ? 1 : 0}';
+    if (_sessionSignature != sessionSignature) {
+      _sessionSignature = sessionSignature;
+      _generation++;
+    }
+    if (viewerId.isEmpty || isSessionTeardownInProgress) {
+      return const DiscoverHomeData();
+    }
+    return _load(generation: _generation, viewerId: viewerId);
+  }
+
+  Future<void> refresh() async {
+    final viewerId = _viewerId;
+    if (!_isSessionCurrent(generation: _generation, viewerId: viewerId)) {
+      return;
+    }
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => _load(generation: _generation, viewerId: viewerId),
+    );
+  }
+
+  Future<DiscoverHomeData> _load({
+    required int generation,
+    required String viewerId,
+  }) async {
+    final viewerLocationCoordinator = ref.read(viewerLocationCoordinatorProvider);
+    await viewerLocationCoordinator.ensureFreshLocationForFeed();
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return const DiscoverHomeData();
+    }
+
+    final result = await ref.read(feedRepositoryProvider).getDiscoverHome(
+      userLocation: viewerLocationCoordinator.freshLocationProtoForFeed(),
+    );
+    if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
+      return const DiscoverHomeData();
+    }
+    if (!result.isSuccess || result.data == null) {
+      throw Exception(result.error ?? 'Failed to load discover');
+    }
+    return discoverHomeFromProto(result.data!);
+  }
+
+  String get _viewerId {
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
+
+  bool _isSessionCurrent({required int generation, required String viewerId}) {
+    if (generation != _generation) return false;
+    if (viewerId.isEmpty) return false;
+    if (ref.read(sessionTeardownInProgressProvider)) return false;
+    final authState = ref.read(authStateProvider).value;
+    if (authState?.status != AuthStatus.authenticated) return false;
+    return (authState?.user?.id.trim() ?? '') == viewerId;
+  }
+}
+
+final discoverHomeProvider =
+    AsyncNotifierProvider<DiscoverHomeNotifier, DiscoverHomeData>(
+      DiscoverHomeNotifier.new,
+    );

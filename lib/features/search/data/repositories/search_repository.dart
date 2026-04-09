@@ -20,6 +20,18 @@ class SearchResult<T> {
   SearchResult.failure(this.error) : data = null, isSuccess = false;
 }
 
+class SearchPage<T> {
+  const SearchPage({
+    required this.items,
+    this.page = 1,
+    this.hasNext = false,
+  });
+
+  final T items;
+  final int page;
+  final bool hasNext;
+}
+
 /// Repository for search service (Search + SearchAutocomplete).
 class SearchRepository {
   final Transport _transport;
@@ -36,9 +48,28 @@ class SearchRepository {
     int page = 1,
     int pageSize = 20,
   }) async {
+    final result = await searchPage(
+      query: query,
+      page: page,
+      pageSize: pageSize,
+    );
+    if (!result.isSuccess || result.data == null) {
+      return SearchResult.failure(result.error);
+    }
+    return SearchResult.success(result.data!.items);
+  }
+
+  Future<SearchResult<SearchPage<List<DiscoverResultItem>>>> searchPage({
+    required String query,
+    int page = 1,
+    int pageSize = 20,
+    List<SearchType> types = const [],
+  }) async {
     var trimmed = query.trim();
     if (trimmed.isEmpty) {
-      return SearchResult.success([]);
+      return SearchResult.success(
+        SearchPage<List<DiscoverResultItem>>(items: const []),
+      );
     }
     if (trimmed.length > _maxQueryLength) {
       trimmed = trimmed.substring(0, _maxQueryLength);
@@ -46,6 +77,7 @@ class SearchRepository {
     try {
       final req = SearchRequest(
         query: trimmed,
+        types: types,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
       );
       final response = await _client.search(req);
@@ -58,6 +90,9 @@ class SearchRepository {
               UserSearchResult(
                 id: u.id,
                 username: u.username,
+                displayName: [u.firstName, u.lastName]
+                    .where((value) => value.trim().isNotEmpty)
+                    .join(' '),
                 firstName: u.firstName,
                 lastName: u.lastName,
                 avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
@@ -81,6 +116,13 @@ class SearchRepository {
                     ? v.creatorAvatarUrl
                     : null,
                 publishedAtMs: v.publishedAt.toInt(),
+                contentType: v.contentType,
+                visibilityState: v.visibilityState,
+                commentCount: v.commentCount.toInt(),
+                shareCount: v.shareCount.toInt(),
+                bookmarkCount: v.bookmarkCount.toInt(),
+                isLiked: v.isLiked,
+                isBookmarked: v.isBookmarked,
               ),
             ),
           );
@@ -97,7 +139,13 @@ class SearchRepository {
           );
         }
       }
-      return SearchResult.success(items);
+      return SearchResult.success(
+        SearchPage<List<DiscoverResultItem>>(
+          items: items,
+          page: response.pagination.page.toInt(),
+          hasNext: response.pagination.hasNext,
+        ),
+      );
     } on ConnectException catch (e) {
       return SearchResult.failure(e.message);
     } catch (e) {

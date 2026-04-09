@@ -196,6 +196,13 @@ void main() {
     expect(find.text('v1.2.3'), findsOneWidget);
     expect(find.text('v1.2.3+4'), findsNothing);
 
+    await tester.scrollUntilVisible(
+      find.text('App update'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('App update'));
     await tester.pumpAndSettle();
 

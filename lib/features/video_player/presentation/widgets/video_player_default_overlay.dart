@@ -10,14 +10,22 @@ import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../gig/presentation/screens/gig_detail_screen.dart';
 import '../../../feed/domain/feed_content.dart';
+import '../feed_distance_badge.dart';
 import '../../../../app.dart';
 
 /// Built-in overlay for the video player: creator avatar, username, and caption from [FeedContent].
 /// Caption is expandable: initially 2 lines with bold "more"; tap to expand, then bold "less" to shrink.
 class VideoPlayerDefaultOverlay extends StatefulWidget {
-  const VideoPlayerDefaultOverlay({super.key, required this.video});
+  const VideoPlayerDefaultOverlay({
+    super.key,
+    required this.video,
+    this.onProfileTap,
+    this.onHashtagTap,
+  });
 
   final FeedContent video;
+  final ValueChanged<String>? onProfileTap;
+  final ValueChanged<String>? onHashtagTap;
 
   @override
   State<VideoPlayerDefaultOverlay> createState() =>
@@ -26,13 +34,28 @@ class VideoPlayerDefaultOverlay extends StatefulWidget {
 
 class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
   bool _captionExpanded = false;
+  static final RegExp _hashtagRegex = RegExp(r'#[A-Za-z0-9_]+');
 
   String _profileOverlayRoute(String creatorId) =>
       '${AppRoutes.viewProfileWithUser(creatorId)}?overlay=1';
 
+  void _handleProfileTap(String creatorId) {
+    final trimmedCreatorId = creatorId.trim();
+    if (trimmedCreatorId.isEmpty) {
+      return;
+    }
+    final callback = widget.onProfileTap;
+    if (callback != null) {
+      callback(trimmedCreatorId);
+      return;
+    }
+    context.push(_profileOverlayRoute(trimmedCreatorId));
+  }
+
   @override
   Widget build(BuildContext context) {
     final video = widget.video;
+    final distanceBadge = buildFeedDistanceBadge(video);
     final avatarUrl = video.creatorAvatarUrl;
     final creatorId = video.creatorId;
     final username = video.username.isEmpty
@@ -44,69 +67,71 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (video.isGigPost) ...[
+        if (video.isGigPost || distanceBadge != null) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.45),
-                        Colors.white.withValues(alpha: 0.18),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        offset: const Offset(0, 2),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: VihiPressable(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: video.gigSummary?.gigId != null
-                        ? () => GigDetailScreen.showSheet(
-                            context,
-                            video.gigSummary!.gigId,
-                            forceDarkMode: true,
-                          )
-                        : null,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    child: Text(
-                      video.gigSummary != null &&
-                              video.gigSummary!.quoteCount > 0
-                          ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
-                          : context.l10n.gigLabel,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.8),
-                            offset: const Offset(0, 1),
-                            blurRadius: 4,
-                          ),
+                if (video.isGigPost)
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.45),
+                          Colors.white.withValues(alpha: 0.18),
                         ],
                       ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.25),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          offset: const Offset(0, 2),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: VihiPressable(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: video.gigSummary?.gigId != null
+                          ? () => GigDetailScreen.showSheet(
+                              context,
+                              video.gigSummary!.gigId,
+                              forceDarkMode: true,
+                            )
+                          : null,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        video.gigSummary != null &&
+                                video.gigSummary!.quoteCount > 0
+                            ? '${context.l10n.gigLabel} · ${context.l10n.quoteCountLabel(video.gigSummary!.quoteCount)}'
+                            : context.l10n.gigLabel,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black.withValues(alpha: 0.8),
+                                  offset: const Offset(0, 1),
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                      ),
                     ),
                   ),
-                ),
-                if (video.gigSummary != null) ...[
-                  const SizedBox(width: 8),
+                if (distanceBadge != null) ...[
+                  if (video.isGigPost) const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -137,10 +162,17 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('📍', style: TextStyle(fontSize: 12)),
-                        const SizedBox(width: 4),
+                        if (distanceBadge.kind ==
+                            FeedDistanceBadgeKind.distance) ...[
+                          const Text('📍', style: TextStyle(fontSize: 12)),
+                          const SizedBox(width: 4),
+                        ],
                         Text(
-                          '2.5 km away',
+                          distanceBadge.kind == FeedDistanceBadgeKind.remote
+                              ? context.l10n.remoteLabel
+                              : context.l10n.distanceAwayLabel(
+                                  distanceBadge.roundedKm!,
+                                ),
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
                                 color: Colors.white,
@@ -167,11 +199,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
           children: [
             VihiPressable(
               borderRadius: BorderRadius.circular(24),
-              onTap: () {
-                if (creatorId.isNotEmpty) {
-                  context.push(_profileOverlayRoute(creatorId));
-                }
-              },
+              onTap: () => _handleProfileTap(creatorId),
               child: CircleAvatar(
                 radius: 16,
                 backgroundColor: Colors.white24,
@@ -198,11 +226,7 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   GestureDetector(
-                    onTap: () {
-                      if (creatorId.isNotEmpty) {
-                        context.push(_profileOverlayRoute(creatorId));
-                      }
-                    },
+                    onTap: () => _handleProfileTap(creatorId),
                     child: Text(
                       username,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -327,68 +351,125 @@ class _VideoPlayerDefaultOverlayState extends State<VideoPlayerDefaultOverlay> {
 
     if (!_captionExpanded && combinedText.length > 55) {
       final truncated = combinedText.substring(0, 50);
+      final spans = <InlineSpan>[];
 
-      return TextSpan(
-        children: [
-          // If the truncated text starts with the title, bold the title part
-          if (title.isNotEmpty && truncated.startsWith(title)) ...[
-            TextSpan(
-              text: title,
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-            TextSpan(text: '${combinedText.substring(title.length, 50)}...'),
-          ] else ...[
-            TextSpan(text: '$truncated...'),
-          ],
+      if (title.isNotEmpty && truncated.startsWith(title)) {
+        spans.add(
           TextSpan(
-            text: ' ${context.l10n.moreLabel}',
-            style: const TextStyle(
-              fontWeight: FontWeight.w400,
-              color: Colors.white,
-            ),
-            recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                HapticFeedback.lightImpact();
-                setState(() => _captionExpanded = !_captionExpanded);
-              },
+            text: title,
+            style: const TextStyle(fontWeight: FontWeight.w900),
           ),
-        ],
+        );
+        _appendHashtagAwareText(
+          spans,
+          '${combinedText.substring(title.length, 50)}...',
+        );
+      } else {
+        _appendHashtagAwareText(spans, '$truncated...');
+      }
+      spans.add(
+        TextSpan(
+          text: ' ${context.l10n.moreLabel}',
+          style: const TextStyle(
+            fontWeight: FontWeight.w400,
+            color: Colors.white,
+          ),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () {
+              HapticFeedback.lightImpact();
+              setState(() => _captionExpanded = !_captionExpanded);
+            },
+        ),
       );
+      return TextSpan(children: spans);
     }
 
     if (!video.isGigPost ||
         video.gigSummary == null ||
         video.gigSummary!.title.isEmpty) {
+      final spans = <InlineSpan>[];
+      _appendHashtagAwareText(spans, video.caption);
+      if (video.caption.length > 55 || _captionExpanded) {
+        spans.add(toggleSpan);
+      }
       return TextSpan(
-        children: [
-          TextSpan(text: video.caption),
-          if (video.caption.length > 55 || _captionExpanded) toggleSpan,
-        ],
+        children: spans,
       );
     }
 
     if (caption.startsWith(title)) {
+      final spans = <InlineSpan>[
+        TextSpan(
+          text: title,
+          style: const TextStyle(fontWeight: FontWeight.w900),
+        ),
+      ];
+      final remainingCaption = caption.substring(title.length).trim();
+      if (remainingCaption.isNotEmpty) {
+        _appendHashtagAwareText(spans, '\n$remainingCaption');
+      }
+      if (combinedText.length > 55 || _captionExpanded) {
+        spans.add(toggleSpan);
+      }
       return TextSpan(
-        children: [
-          TextSpan(
-            text: title,
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-          TextSpan(text: '\n${caption.substring(title.length).trim()}'),
-          if (combinedText.length > 55 || _captionExpanded) toggleSpan,
-        ],
+        children: spans,
       );
-    } else {
-      return TextSpan(
-        children: [
-          TextSpan(
-            text: title,
-            style: const TextStyle(fontWeight: FontWeight.w900),
+    }
+
+    final spans = <InlineSpan>[
+      TextSpan(
+        text: title,
+        style: const TextStyle(fontWeight: FontWeight.w900),
+      ),
+    ];
+    if (caption.isNotEmpty) {
+      _appendHashtagAwareText(spans, '\n$caption');
+    }
+    if (combinedText.length > 55 || _captionExpanded) {
+      spans.add(toggleSpan);
+    }
+    return TextSpan(children: spans);
+  }
+
+  void _appendHashtagAwareText(List<InlineSpan> spans, String text) {
+    if (text.isEmpty) {
+      return;
+    }
+    final onHashtagTap = widget.onHashtagTap;
+    if (onHashtagTap == null) {
+      spans.add(TextSpan(text: text));
+      return;
+    }
+
+    var cursor = 0;
+    for (final match in _hashtagRegex.allMatches(text)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, match.start)));
+      }
+      final hashtagText = match.group(0) ?? '';
+      final normalized = hashtagText.replaceFirst('#', '');
+      spans.add(
+        TextSpan(
+          text: hashtagText,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
           ),
-          if (caption.isNotEmpty) TextSpan(text: '\n$caption'),
-          if (combinedText.length > 55 || _captionExpanded) toggleSpan,
-        ],
+          recognizer: TapGestureRecognizer()
+            ..onTap = () {
+              final trimmed = normalized.trim();
+              if (trimmed.isEmpty) {
+                return;
+              }
+              HapticFeedback.lightImpact();
+              onHashtagTap(trimmed);
+            },
+        ),
       );
+      cursor = match.end;
+    }
+    if (cursor < text.length) {
+      spans.add(TextSpan(text: text.substring(cursor)));
     }
   }
 }

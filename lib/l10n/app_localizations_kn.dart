@@ -1401,6 +1401,14 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
+  String get remoteLabel => 'Remote';
+
+  @override
+  String distanceAwayLabel(int km) {
+    return '$km km away';
+  }
+
+  @override
   String get moreLabel => 'ಹೆಚ್ಚು';
 
   @override
@@ -1787,6 +1795,95 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get searchGigsPeopleOrServices =>
       'ಉದ್ಯೋಗಗಳು, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...';
+
+  @override
+  String get searchHintShort => 'Search';
+
+  @override
+  String get recentSearchesTitle => 'Recent';
+
+  @override
+  String get suggestionsTitle => 'Suggestions';
+
+  @override
+  String get continueTypingPrompt => 'Keep typing to see suggestions.';
+
+  @override
+  String get searchOverlayEmptyMessage => 'Search for jobs, people, or topics.';
+
+  @override
+  String get seeAllLabel => 'See all';
+
+  @override
+  String get searchActionLabel => 'Search';
+
+  @override
+  String get retryLabel => 'Retry';
+
+  @override
+  String get noResultsFoundLabel => 'No results found';
+
+  @override
+  String get videosTabLabel => 'Videos';
+
+  @override
+  String get peopleTabLabel => 'People';
+
+  @override
+  String get topicsTabLabel => 'Topics';
+
+  @override
+  String get urgentJobsTitle => 'Urgent Jobs';
+
+  @override
+  String get nearbyJobsTitle => 'Nearby Jobs';
+
+  @override
+  String get remoteHybridJobsTitle => 'Remote & Hybrid';
+
+  @override
+  String get discoverEmptyStateMessage =>
+      'We couldn\'t find anything to show here yet.';
+
+  @override
+  String get discoverPeopleEmptyMessage => 'No people suggestions yet.';
+
+  @override
+  String get discoverTopicsEmptyMessage => 'No topic suggestions yet.';
+
+  @override
+  String get locationPermissionNeededTitle => 'Enable location for nearby jobs';
+
+  @override
+  String get locationPermissionNeededMessage =>
+      'Turn on location access to unlock nearby on-site gigs and better local suggestions.';
+
+  @override
+  String get locationServiceOffTitle => 'Turn on location services';
+
+  @override
+  String get locationServiceOffMessage =>
+      'Location services are off right now, so nearby job sections may be limited.';
+
+  @override
+  String kmAwayLabel(int count) {
+    return '$count km away';
+  }
+
+  @override
+  String postsCountLabel(String count) {
+    return '$count posts';
+  }
+
+  @override
+  String viewsCountLabel(String count) {
+    return '$count views';
+  }
+
+  @override
+  String likesCountLabel(String count) {
+    return '$count likes';
+  }
 
   @override
   String get tryAgain => 'Try Again';

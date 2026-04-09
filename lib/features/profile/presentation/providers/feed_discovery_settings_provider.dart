@@ -125,8 +125,7 @@ class FeedDiscoverySettingsNotifier
     required int generation,
   }) async {
     final result = await _repo.getFeedDiscoverySettings();
-    if (!ref.mounted) return;
-    if (_currentUserId != userId || _generation != generation) return;
+    if (!_isSessionCurrent(userId: userId, generation: generation)) return;
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(
         isLoading: false,
@@ -153,6 +152,8 @@ class FeedDiscoverySettingsNotifier
 
   Future<String?> setShowOnlyNearbyGigs(bool value) async {
     if (_currentUserId.isEmpty || state.isSaving) return null;
+    final userId = _currentUserId;
+    final generation = _generation;
     final previousShowOnlyNearbyGigs = state.showOnlyNearbyGigs;
     state = state.copyWith(
       showOnlyNearbyGigs: value,
@@ -163,7 +164,7 @@ class FeedDiscoverySettingsNotifier
       showOnlyNearbyGigs: value,
       gigRadiusKm: state.gigRadiusKm,
     );
-    if (!ref.mounted) return null;
+    if (!_isSessionCurrent(userId: userId, generation: generation)) return null;
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(
         showOnlyNearbyGigs: previousShowOnlyNearbyGigs,
@@ -188,13 +189,15 @@ class FeedDiscoverySettingsNotifier
   Future<String?> saveGigRadius() async {
     if (_currentUserId.isEmpty || state.isSaving) return null;
     if (state.gigRadiusKm == _persistedGigRadiusKm) return null;
+    final userId = _currentUserId;
+    final generation = _generation;
 
     state = state.copyWith(isSaving: true, clearError: true);
     final result = await _repo.updateFeedDiscoverySettings(
       showOnlyNearbyGigs: state.showOnlyNearbyGigs,
       gigRadiusKm: state.gigRadiusKm,
     );
-    if (!ref.mounted) return null;
+    if (!_isSessionCurrent(userId: userId, generation: generation)) return null;
     if (!result.isSuccess || result.data == null) {
       state = state.copyWith(
         showOnlyNearbyGigs: _persistedShowOnlyNearbyGigs,
@@ -214,6 +217,13 @@ class FeedDiscoverySettingsNotifier
       clearError: true,
     );
     return null;
+  }
+
+  bool _isSessionCurrent({required String userId, required int generation}) {
+    return ref.mounted &&
+        _currentUserId == userId &&
+        _generation == generation &&
+        userId.isNotEmpty;
   }
 }
 

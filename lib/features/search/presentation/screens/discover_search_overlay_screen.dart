@@ -1,0 +1,516 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
+
+import '../../../../app.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/vihi_search_field.dart';
+import '../../domain/entities/discover_home_data.dart';
+import '../../domain/entities/discover_result_item.dart';
+import '../discover_route_args.dart';
+import '../providers/search_overlay_provider.dart';
+import '../widgets/discover_common_widgets.dart';
+
+class DiscoverSearchOverlayScreen extends ConsumerStatefulWidget {
+  const DiscoverSearchOverlayScreen({
+    super.key,
+    this.args = const DiscoverSearchOverlayArgs(),
+  });
+
+  final DiscoverSearchOverlayArgs args;
+
+  @override
+  ConsumerState<DiscoverSearchOverlayScreen> createState() =>
+      _DiscoverSearchOverlayScreenState();
+}
+
+class _DiscoverSearchOverlayScreenState
+    extends ConsumerState<DiscoverSearchOverlayScreen> {
+  static const _autocompleteDebounce = Duration(milliseconds: 250);
+
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  Timer? _autocompleteTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialQuery = widget.args.initialQuery.trim();
+    if (initialQuery.isNotEmpty) {
+      _controller.text = initialQuery;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      _focusNode.requestFocus();
+      final notifier = ref.read(searchOverlayProvider.notifier);
+      await notifier.updateQuery(initialQuery);
+      if (widget.args.initialTab != DiscoverTab.videos) {
+        await notifier.setActiveTab(widget.args.initialTab);
+      }
+      if (widget.args.submitOnOpen && initialQuery.isNotEmpty) {
+        await notifier.submitSearch(
+          query: initialQuery,
+          tab: widget.args.initialTab,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _autocompleteTimer?.cancel();
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(searchOverlayProvider);
+    final notifier = ref.read(searchOverlayProvider.notifier);
+    final filteredRecents = _filteredRecents(state);
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: VihiSearchBar(
+                controller: _controller,
+                focusNode: _focusNode,
+                autofocus: true,
+                hintText: context.l10n.searchHintShort,
+                prefixIcon: IconButton(
+                  onPressed: () => context.pop(),
+                  icon: const Icon(Iconsax.arrow_left_2_copy, size: 22),
+                ),
+                suffixIcon: IconButton(
+                  onPressed: _submitCurrentQuery,
+                  icon: const Icon(Iconsax.search_normal_copy, size: 22),
+                ),
+                textInputAction: TextInputAction.search,
+                onChanged: _handleQueryChanged,
+                onSubmitted: (_) => _submitCurrentQuery(),
+              ),
+            ),
+            Expanded(
+              child: state.mode == DiscoverSearchMode.results &&
+                      state.submittedQuery.trim().isNotEmpty
+                  ? _SearchResultsView(
+                      state: state,
+                      onTabChanged: notifier.setActiveTab,
+                      onLoadMore: notifier.loadMoreActiveTab,
+                      onOpenUser: (userId) =>
+                          context.push(AppRoutes.viewProfileWithUser(userId)),
+                      onOpenVideo: (contentId) =>
+                          context.push(AppRoutes.videoShareWith(contentId)),
+                      onOpenTopic: _openTopicResult,
+                    )
+                  : _SearchSuggestionsView(
+                      query: state.query,
+                      recentSearches: filteredRecents,
+                      autocompleteSuggestions: state.autocompleteSuggestions,
+                      isAutocompleteLoading: state.autocompleteLoading,
+                      onTapRecent: (query) async {
+                        _controller.text = query;
+                        await notifier.updateQuery(query);
+                        await notifier.submitSearch(query: query);
+                      },
+                      onRemoveRecent: notifier.removeRecentSearch,
+                      onTapSuggestion: (query) async {
+                        _controller.text = query;
+                        await notifier.updateQuery(query);
+                        await notifier.submitSearch(query: query);
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _handleQueryChanged(String value) {
+    _autocompleteTimer?.cancel();
+    unawaited(ref.read(searchOverlayProvider.notifier).updateQuery(value));
+    if (value.trim().length < 2) {
+      return;
+    }
+    _autocompleteTimer = Timer(_autocompleteDebounce, () {
+      ref.read(searchOverlayProvider.notifier).fetchAutocomplete(value);
+    });
+  }
+
+  Future<void> _submitCurrentQuery() async {
+    await ref.read(searchOverlayProvider.notifier).submitSearch(
+      query: _controller.text,
+    );
+  }
+
+  Future<void> _openTopicResult(String hashtag) async {
+    final query = '#$hashtag';
+    _controller.text = query;
+    final notifier = ref.read(searchOverlayProvider.notifier);
+    await notifier.updateQuery(query);
+    await notifier.submitSearch(query: query, tab: DiscoverTab.videos);
+  }
+
+  List<String> _filteredRecents(SearchOverlayState state) {
+    final trimmed = state.query.trim().toLowerCase();
+    if (trimmed.isEmpty) {
+      return state.recentSearches;
+    }
+    return state.recentSearches.where((item) {
+      return item.toLowerCase().contains(trimmed);
+    }).toList(growable: false);
+  }
+}
+
+class _SearchSuggestionsView extends StatelessWidget {
+  const _SearchSuggestionsView({
+    required this.query,
+    required this.recentSearches,
+    required this.autocompleteSuggestions,
+    required this.isAutocompleteLoading,
+    required this.onTapRecent,
+    required this.onRemoveRecent,
+    required this.onTapSuggestion,
+  });
+
+  final String query;
+  final List<String> recentSearches;
+  final List<String> autocompleteSuggestions;
+  final bool isAutocompleteLoading;
+  final ValueChanged<String> onTapRecent;
+  final ValueChanged<String> onRemoveRecent;
+  final ValueChanged<String> onTapSuggestion;
+
+  @override
+  Widget build(BuildContext context) {
+    final showSuggestions = query.trim().length >= 2;
+    return ListView(
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
+      children: [
+        if (showSuggestions && autocompleteSuggestions.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              context.l10n.suggestionsTitle,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ...autocompleteSuggestions.map(
+            (suggestion) => _RecentSearchTile(
+              label: suggestion,
+              leadingIcon: Iconsax.search_normal_copy,
+              onTap: () => onTapSuggestion(suggestion),
+            ),
+          ),
+        ],
+        if (isAutocompleteLoading && autocompleteSuggestions.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+          ),
+        if (recentSearches.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              context.l10n.recentSearchesTitle,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          ...recentSearches.map(
+            (recent) => _RecentSearchTile(
+              label: recent,
+              leadingIcon: Iconsax.clock_copy,
+              onTap: () => onTapRecent(recent),
+              trailing: IconButton(
+                onPressed: () => onRemoveRecent(recent),
+                icon: const Icon(Icons.close, size: 18),
+              ),
+            ),
+          ),
+        ],
+        if (!showSuggestions &&
+            query.trim().isNotEmpty &&
+            recentSearches.isEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: Text(
+              context.l10n.continueTypingPrompt,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+        ],
+        if (query.trim().isEmpty && recentSearches.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: Text(
+              context.l10n.searchOverlayEmptyMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SearchResultsView extends StatelessWidget {
+  const _SearchResultsView({
+    required this.state,
+    required this.onTabChanged,
+    required this.onLoadMore,
+    required this.onOpenUser,
+    required this.onOpenVideo,
+    required this.onOpenTopic,
+  });
+
+  final SearchOverlayState state;
+  final ValueChanged<DiscoverTab> onTabChanged;
+  final Future<void> Function() onLoadMore;
+  final ValueChanged<String> onOpenUser;
+  final ValueChanged<String> onOpenVideo;
+  final ValueChanged<String> onOpenTopic;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabState = state.tabState(state.activeTab);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _SearchResultsTabs(
+            activeTab: state.activeTab,
+            onChanged: onTabChanged,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent - 200 &&
+                  tabState.hasMore &&
+                  !tabState.isLoading &&
+                  !tabState.isLoadingMore) {
+                unawaited(onLoadMore());
+              }
+              return false;
+            },
+            child: Builder(
+              builder: (context) {
+                if (tabState.isLoading && tabState.items.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
+                }
+                if (tabState.error != null && tabState.items.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        tabState.error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                if (tabState.items.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        context.l10n.noResultsFoundLabel,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+                  itemCount: tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index >= tabState.items.length) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      );
+                    }
+                    final item = tabState.items[index];
+                    return switch (item) {
+                      DiscoverResultVideo(:final video) => DiscoverSearchVideoTile(
+                        video: video,
+                        onTap: () => onOpenVideo(video.id),
+                      ),
+                      DiscoverResultUser(:final user) => DiscoverUserTile(
+                        user: user,
+                        onTap: () => onOpenUser(user.id),
+                      ),
+                      DiscoverResultHashtag(:final hashtag) => DiscoverHashtagTile(
+                        hashtag: hashtag,
+                        onTap: () => onOpenTopic(hashtag.name),
+                      ),
+                    };
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SearchResultsTabs extends StatelessWidget {
+  const _SearchResultsTabs({
+    required this.activeTab,
+    required this.onChanged,
+  });
+
+  final DiscoverTab activeTab;
+  final ValueChanged<DiscoverTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _SearchResultTabButton(
+            label: context.l10n.videosTabLabel,
+            isSelected: activeTab == DiscoverTab.videos,
+            onTap: () => onChanged(DiscoverTab.videos),
+          ),
+        ),
+        Expanded(
+          child: _SearchResultTabButton(
+            label: context.l10n.peopleTabLabel,
+            isSelected: activeTab == DiscoverTab.people,
+            onTap: () => onChanged(DiscoverTab.people),
+          ),
+        ),
+        Expanded(
+          child: _SearchResultTabButton(
+            label: context.l10n.topicsTabLabel,
+            isSelected: activeTab == DiscoverTab.topics,
+            onTap: () => onChanged(DiscoverTab.topics),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SearchResultTabButton extends StatelessWidget {
+  const _SearchResultTabButton({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            height: 2.5,
+            width: isSelected ? 44 : 0,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentSearchTile extends StatelessWidget {
+  const _RecentSearchTile({
+    required this.label,
+    required this.leadingIcon,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final String label;
+  final IconData leadingIcon;
+  final VoidCallback onTap;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(leadingIcon, color: AppColors.textSecondary),
+      title: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 15,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      trailing: trailing,
+    );
+  }
+}

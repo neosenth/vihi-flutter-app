@@ -24,6 +24,7 @@ class VideoScrubber extends StatefulWidget {
     required this.poolOwnerId,
     required this.video,
     this.includeBottomSafeAreaPadding = true,
+    this.onSeekCommitted,
   });
 
   final VideoPlayerPool pool;
@@ -32,6 +33,7 @@ class VideoScrubber extends StatefulWidget {
 
   /// When false, no bottom padding is added so the scrubber sticks to a bottom element.
   final bool includeBottomSafeAreaPadding;
+  final void Function(Duration from, Duration to)? onSeekCommitted;
 
   @override
   State<VideoScrubber> createState() => _VideoScrubberState();
@@ -40,6 +42,7 @@ class VideoScrubber extends StatefulWidget {
 class _VideoScrubberState extends State<VideoScrubber> {
   bool _isScrubbing = false;
   Duration? _scrubPosition;
+  Duration? _dragStartPosition;
   static const double _barHeightNormal = 3;
   static const double _barHeightScrubbing = 6;
   static const double _redDotRadius = 5;
@@ -60,6 +63,9 @@ class _VideoScrubberState extends State<VideoScrubber> {
     final progress = (details.localPosition.dx / barWidth).clamp(0.0, 1.0);
     setState(() {
       _isScrubbing = true;
+      _dragStartPosition = Duration(
+        milliseconds: (progress * dur.inMilliseconds).round(),
+      );
       _scrubPosition = Duration(
         milliseconds: (progress * dur.inMilliseconds).round(),
       );
@@ -84,12 +90,17 @@ class _VideoScrubberState extends State<VideoScrubber> {
   void _onDragEnd(DragEndDetails details) {
     if (!_isScrubbing) return;
     final position = _scrubPosition;
+    final fromPosition = _dragStartPosition;
     setState(() {
       _isScrubbing = false;
       _scrubPosition = null;
+      _dragStartPosition = null;
     });
     if (position != null) {
       widget.pool.seekTo(position, ownerId: widget.poolOwnerId);
+      if (fromPosition != null) {
+        widget.onSeekCommitted?.call(fromPosition, position);
+      }
     }
   }
 

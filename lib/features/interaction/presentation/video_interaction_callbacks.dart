@@ -76,7 +76,9 @@ class VideoInteractionCallbacks {
     );
 
     if (isOnline) {
-      final result = await _repo.likeContent(contentId);
+      final result = newIsLiked
+          ? await _repo.likeContent(contentId)
+          : await _repo.unlikeContent(contentId);
       if (!result.isSuccess) {
         // 3. Revert on failure
         _overrides.setLike(

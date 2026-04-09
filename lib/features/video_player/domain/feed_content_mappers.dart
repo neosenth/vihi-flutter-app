@@ -11,6 +11,7 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
       : null;
   final isResolved = hlsUrl != null;
   final gigSummary = p.hasGig() ? gigSummaryFromProto(p.gig) : null;
+  final distanceKm = p.distanceKm > 0 ? p.distanceKm : null;
 
   return FeedContent(
     id: p.contentId,
@@ -30,6 +31,7 @@ FeedContent feedProtoToDomain(feedv1.FeedItem p) {
     commentCount: p.commentCount.toInt(),
     shareCount: p.shareCount.toInt(),
     saveCount: p.bookmarkCount.toInt(),
+    distanceKm: distanceKm,
     isLiked: p.hasIsLiked() ? p.isLiked : null,
     isBookmarked: p.hasIsBookmarked() ? p.isBookmarked : null,
     isCommented: p.hasIsCommented() ? p.isCommented : null,

@@ -123,6 +123,7 @@ class FeedContent {
   final int commentCount;
   final int shareCount;
   final int saveCount;
+  final double? distanceKm;
 
   /// From feed API or local overrides after like.
   final bool? isLiked;
@@ -160,6 +161,7 @@ class FeedContent {
     this.commentCount = 0,
     this.shareCount = 0,
     this.saveCount = 0,
+    this.distanceKm,
     this.isLiked,
     this.isBookmarked,
     this.isCommented,
@@ -189,6 +191,7 @@ class FeedContent {
     int? commentCount,
     int? shareCount,
     int? saveCount,
+    double? distanceKm,
     bool? isLiked,
     bool? isBookmarked,
     bool? isCommented,
@@ -217,6 +220,7 @@ class FeedContent {
       commentCount: commentCount ?? this.commentCount,
       shareCount: shareCount ?? this.shareCount,
       saveCount: saveCount ?? this.saveCount,
+      distanceKm: distanceKm ?? this.distanceKm,
       isLiked: isLiked ?? this.isLiked,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       isCommented: isCommented ?? this.isCommented,

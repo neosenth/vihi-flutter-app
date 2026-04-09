@@ -45,6 +45,7 @@ class VideoPlayerPage extends StatefulWidget {
     required this.uploadLocalPath,
     required this.child,
     this.onDoubleTap,
+    this.onPlayPauseToggled,
   });
 
   final FeedContent video;
@@ -55,6 +56,7 @@ class VideoPlayerPage extends StatefulWidget {
   final String? uploadLocalPath;
   final Widget child;
   final VoidCallback? onDoubleTap;
+  final ValueChanged<bool>? onPlayPauseToggled;
 
   @override
   State<VideoPlayerPage> createState() => _VideoPlayerPageState();
@@ -104,6 +106,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     final wasPlaying = controller.value.isPlaying;
     HapticFeedback.lightImpact();
     widget.pool.togglePlayPauseCurrent(ownerId: widget.poolOwnerId);
+    widget.onPlayPauseToggled?.call(wasPlaying);
 
     _indicatorTimer?.cancel();
     setState(() {

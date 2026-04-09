@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:camera/camera.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
+import 'package:vihi_api/feed/v1/feed.pbenum.dart' as feedv1;
 
 import '../../main.dart' show initialAuthStatusProvider;
 import '../../shared/providers/auth_state_provider.dart';
@@ -39,6 +40,9 @@ import '../../features/chat/presentation/screens/confirm_hiring_screen.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import 'chat_route_args.dart';
 import '../../features/search/presentation/screens/discover_screen.dart';
+import '../../features/search/presentation/screens/discover_search_overlay_screen.dart';
+import '../../features/search/presentation/screens/discover_section_screen.dart';
+import '../../features/search/presentation/discover_route_args.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
@@ -572,6 +576,37 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           context: context,
           state: state,
           child: const SettingsScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.discoverSearchOverlay,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: DiscoverSearchOverlayScreen(
+            args: state.extra is DiscoverSearchOverlayArgs
+                ? state.extra as DiscoverSearchOverlayArgs
+                : const DiscoverSearchOverlayArgs(),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.discoverSection,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: DiscoverSectionScreen(
+            args: state.extra is DiscoverSectionRouteArgs
+                ? state.extra as DiscoverSectionRouteArgs
+                : const DiscoverSectionRouteArgs(
+                    sectionType:
+                        feedv1.DiscoverSectionType
+                            .DISCOVER_SECTION_TYPE_VIDEOS,
+                    title: 'Discover',
+                  ),
+          ),
         ),
       ),
       GoRoute(
