@@ -61,10 +61,10 @@
   "following": "ఫాలో అవుతున్నారు",
   "profileTitle": "ప్రొఫైల్",
   "settings": "సెట్టింగ్‌లు",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "గిగ్ పరిధి",
+  "showOnlyNearbyGigs": "సమీప గిగ్స్ మాత్రమే చూపించు",
+  "gigRadiusPreferenceSubtitle": "త్వరగా ప్రయాణించేందుకు మీ ఉద్యోగ అన్వేషణను సమీప ప్రాంతానికి మాత్రమే పరిమితం చేస్తుంది.",
+  "gigRadiusValue": "{value} కి.మీ",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -315,8 +315,8 @@
     }
   },
   "shareWith": "ఇతరులతో షేర్ చేయండి",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp స్థితి",
   "snapchat": "Snapchat",
   "copyLink": "లింక్ కాపీ చేయండి",
   "share": "షేర్ చేయండి",
@@ -529,10 +529,10 @@
   "userLabel": "వినియోగదారు",
   "searchHint": "వెతకండి",
   "copyLinkLabel": "లింక్ కాపీ చేయండి",
-  "whatsappLabel": "వాట్సాప్",
-  "smsLabel": "ఎస్ఎంఎస్",
-  "facebookLabel": "ఫేస్‌బుక్",
-  "threadsLabel": "థ్రెడ్స్",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
   "moreShareLabel": "మరింత",
   "linkCopiedMessage": "లింక్ క్లిప్‌బోర్డ్‌కు కాపీ చేయబడింది",
   "commentsTitle": "కామెంట్లు",
@@ -655,27 +655,27 @@
   "reportWhyPostTitle": "మీరు ఈ పోస్ట్‌ను ఎందుకు రిపోర్ట్ చేస్తున్నారు?",
   "reportWhyPostSubtitle": "మీ రిపోర్టు గోప్యంగా ఉంటుంది, మరియు Vihiని సురక్షితంగా ఉంచడంలో సహాయపడుతుంది.",
   "searchGigsPeopleOrServices": "ఉద్యోగాలు, వ్యక్తులు లేదా సేవలను శోధించండి...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "మళ్లీ ప్రయత్నించండి",
+  "useCamera": "కెమెరాను ఉపయోగించు",
+  "useGallery": "గ్యాలరీని ఉపయోగించు",
+  "photosTab": "ఫోటోలు",
+  "albumsTab": "ఆల్బమ్‌లు",
+  "permissionNotificationPrimerMessage": "మీకు ముఖ్యమైన సందేశాలు, బిడ్లు, కార్యకలాపాలపై తాజా సమాచారం కోసం నోటిఫికేషన్లను ఆన్ చేయండి.",
+  "permissionNotificationPrimerFooter": "గోప్యత ముందుగా: దీన్ని మీరు ఎప్పుడైనా సెట్టింగ్‌లలో మార్చవచ్చు.",
+  "permissionMicrophonePrimerMessage": "వాయిస్‌ఓవర్ రికార్డ్ చేయడానికి లేదా శబ్దంతో వీడియో తీయడానికి మైక్రోఫోన్ అనుమతిని ఇవ్వండి.",
+  "permissionMicrophonePrimerFooter": "గోప్యత ముందుగా: మీరు రికార్డ్ చేయాలని ఎంచుకున్నప్పుడే ఆడియో రికార్డ్ అవుతుంది.",
+  "permissionPhotosPrimerMessage": "కంటెంట్‌ను షేర్ చేయాలని లేదా అప్‌డేట్ చేయాలని అనుకున్నప్పుడు మీ లైబ్రరీలోని ఫోటోలు, వీడియోలను చూడటానికి ఫోటో అనుమతిని ఇవ్వండి.",
+  "permissionCameraPrimerMessage": "మీరు కొత్త కంటెంట్ సృష్టించాలని అనుకున్నప్పుడల్లా Vihi లో ఫోటోలు, వీడియోలు తీయడానికి కెమెరా అనుమతిని ఇవ్వండి.",
+  "permissionLocationTitle": "స్థాన అనుమతి",
+  "permissionLocationPrimerMessage": "పోస్టులను ట్యాగ్ చేయడానికి, సమీప సరిపోలికలను మెరుగుపరచడానికి, స్థానం ఆధారిత ఫీచర్లు ఉపయోగించడానికి స్థాన అనుమతిని ఇవ్వండి.",
+  "permissionMicrophoneBlockedTitle": "మైక్రోఫోన్ నిలిపివేయబడింది",
+  "permissionMicrophoneBlockedMessage": "మైక్రోఫోన్ అనుమతి నిలిపివేయబడింది. ఆడియో రికార్డ్ చేయడానికి సెట్టింగ్‌లలో దీన్ని ఆన్ చేయండి.",
+  "permissionMicrophoneRequired": "ఆడియో రికార్డ్ చేయడానికి మైక్రోఫోన్ అనుమతి అవసరం.",
+  "mediaPickerPermissionMessage": "మీ లైబ్రరీలోని ఫోటోలు, వీడియోలను చూడటానికి ఫోటో అనుమతిని ఇవ్వండి.",
+  "mediaPickerPermissionBlockedMessage": "ఫోటో అనుమతి ఆఫ్‌లో ఉంది. మీ లైబ్రరీని బ్రౌజ్ చేయడానికి సెట్టింగ్‌లు తెరవండి.",
+  "mediaPickerNoAlbumsFound": "ఏ ఆల్బమ్‌లు కనబడలేదు.",
+  "cameraScreenPermissionMessage": "Vihi లో ఫోటోలు, వీడియోలు తీయడానికి కెమెరా అనుమతిని ఇవ్వండి.",
+  "mediaPickerSelectedCount": "{count} ఎంపిక చేయబడింది",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -684,15 +684,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "వీడియో",
+  "cameraModePhoto": "ఫోటో",
+  "createPostLocationPermissionRequiredMessage": "పోస్టులు సృష్టించడానికి మరియు AI విశ్లేషణ నడిపించడానికి స్థాన అనుమతి అవసరం.",
+  "createPostInProgressMessage": "ప్రస్తుత పోస్ట్ పూర్తయ్యే వరకు దయచేసి వేచి ఉండండి.",
+  "createPostDialogTitle": "మీరు ఏమి\nపోస్ట్ చేయాలనుకుంటున్నారు?",
+  "createPostNormalOptionTitle": "సాధారణ పోస్ట్",
+  "createPostNormalOptionSubtitle": "ఒక సాధారణ వీడియోను పంచుకోండి",
+  "createPostGigOptionTitle": "గిగ్ పోస్ట్",
+  "createPostGigOptionSubtitle": "గిగ్ వీడియోను పంచుకోండి",
   "alertQuoteSubtitleFallback": "ఎవరో ఒక కోట్ పంపారు.",
   "alertQuoteOutcomeAccepted": "మీ కోట్ ఆమోదించబడింది.",
   "alertQuoteOutcomeRejected": "మీ కోట్ ఎంపిక కాలేదు.",
@@ -759,5 +759,103 @@
   },
   "chatAlsoBlockMessage": "వారు ఇకపై ViHi లో మిమ్మల్ని సంప్రదించలేరు.",
   "chatReportAndBlock": "రిపోర్ట్ చేసి బ్లాక్ చేయండి",
-  "chatBlockRestrictedByWorkflow": "మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు."
+  "chatBlockRestrictedByWorkflow": "మీ ఇద్దరి మధ్య యాక్టివ్‌గా హైర్ చేసిన గిగ్ ఉన్నప్పుడు ఈ వినియోగదారిని బ్లాక్ చేయలేరు.",
+  "chatSafetyActionError": "ఈ చర్యను ప్రస్తుతం పూర్తి చేయలేము.",
+  "chatSafetyStatusError": "ఈ సంభాషణకు సంబంధించిన బ్లాక్ స్థితిని నిర్ధారించలేకపోయాము.",
+  "chatDeleteChat": "చాట్ తొలగించు",
+  "chatDeleteChatTitle": "ఈ చాట్ తొలగించాలా?",
+  "chatDeleteChatMessage": "ఈ సంభాషణ మీ ఇన్‌బాక్స్ నుంచి తొలగించబడుతుంది.",
+  "chatDeleteChatSuccess": "చాట్ తొలగించబడింది",
+  "chatUnblockTitle": "{username} ను అన్‌బ్లాక్ చేయాలా?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "వారు మళ్లీ మీకు సందేశాలు పంపగలరు.",
+  "chatBlockedByPeerTitle": "మీరు ఈ ఖాతాకు సందేశం పంపలేరు",
+  "chatBlockedByPeerMessage": "ఈ ఖాతా ఈ సంభాషణను పరిమితం చేసింది.",
+  "chatBlockedByYouMessage": "మీరు ఈ ఖాతాను బ్లాక్ చేశారు. మళ్లీ సందేశాలు పంపడానికి అన్‌బ్లాక్ చేయండి.",
+  "chatBlockedSendMessageError": "ఈ సంభాషణలో ఇకపై మీరు సందేశాలు పంపలేరు.",
+  "chatBlockSuccess": "{username} బ్లాక్ చేయబడింది",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} అన్‌బ్లాక్ చేయబడింది",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "రిమోట్",
+  "distanceAwayLabel": "{km} కి.మీ దూరం",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "వెతకండి",
+  "recentSearchesTitle": "ఇటీవలి",
+  "suggestionsTitle": "సూచనలు",
+  "continueTypingPrompt": "సూచనలు చూడాలంటే టైప్ చేస్తూ ఉండండి.",
+  "searchOverlayEmptyMessage": "ఉద్యోగాలు, వ్యక్తులు లేదా అంశాలను వెతకండి.",
+  "seeAllLabel": "అన్నీ చూడండి",
+  "searchActionLabel": "వెతకండి",
+  "retryLabel": "మళ్లీ ప్రయత్నించండి",
+  "noResultsFoundLabel": "ఫలితాలు దొరకలేదు",
+  "videosTabLabel": "వీడియోలు",
+  "peopleTabLabel": "వ్యక్తులు",
+  "topicsTabLabel": "అంశాలు",
+  "urgentJobsTitle": "తక్షణ ఉద్యోగాలు",
+  "nearbyJobsTitle": "సమీప ఉద్యోగాలు",
+  "remoteHybridJobsTitle": "రిమోట్ & హైబ్రిడ్",
+  "discoverEmptyStateMessage": "ఇక్కడ చూపించడానికి ఇంకా ఏమీ దొరకలేదు.",
+  "discoverPeopleEmptyMessage": "ఇంకా వ్యక్తుల సూచనలు లేవు.",
+  "discoverTopicsEmptyMessage": "ఇంకా అంశాల సూచనలు లేవు.",
+  "locationPermissionNeededTitle": "సమీప ఉద్యోగాల కోసం స్థానాన్ని ఆన్ చేయండి",
+  "locationPermissionNeededMessage": "సమీప ఆన్-సైట్ గిగ్స్ మరియు మెరుగైన స్థానిక సూచనలను పొందడానికి స్థాన అనుమతిని ఆన్ చేయండి.",
+  "locationServiceOffTitle": "స్థాన సేవలను ఆన్ చేయండి",
+  "locationServiceOffMessage": "స్థాన సేవలు ప్రస్తుతం ఆఫ్‌లో ఉన్నాయి, కాబట్టి సమీప ఉద్యోగ విభాగాలు పరిమితమవచ్చు.",
+  "kmAwayLabel": "{count} కి.మీ దూరం",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} పోస్టులు",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} వీక్షణలు",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} లైకులు",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -287,6 +287,77 @@ void main() {
     },
   );
 
+  test(
+    'stale last-known position is not synced or exposed as fresh feed location',
+    () async {
+      final now = DateTime(2026, 4, 7, 10, 0, 0);
+      final repository = _FakeFeedRepository();
+      final deviceClient = _FakeViewerLocationDeviceClient()
+        ..lastKnownPosition = _position(
+          latitude: 12.9716,
+          longitude: 77.5946,
+          timestamp: now.subtract(const Duration(hours: 3)),
+        )
+        ..currentError = TimeoutException('timed out');
+      final container = _buildContainer(
+        repository: repository,
+        deviceClient: deviceClient,
+        clock: () => now,
+        config: const ViewerLocationSyncConfig(
+          freshSyncTtl: Duration(minutes: 30),
+        ),
+      );
+      addTearDown(container.dispose);
+      await _primeAuth(container);
+
+      final coordinator = container.read(viewerLocationCoordinatorProvider);
+      await coordinator.requestForegroundRefresh();
+
+      expect(repository.updateCalls, 0);
+      expect(coordinator.freshLocationProtoForFeed(), isNull);
+    },
+  );
+
+  test(
+    'stale last-known position is ignored when a fresh current fix is available',
+    () async {
+      final now = DateTime(2026, 4, 7, 10, 0, 0);
+      final repository = _FakeFeedRepository();
+      final deviceClient = _FakeViewerLocationDeviceClient()
+        ..lastKnownPosition = _position(
+          latitude: 12.9716,
+          longitude: 77.5946,
+          timestamp: now.subtract(const Duration(hours: 3)),
+        )
+        ..currentPosition = _position(
+          latitude: 12.9999,
+          longitude: 77.6001,
+          timestamp: now,
+        );
+      final container = _buildContainer(
+        repository: repository,
+        deviceClient: deviceClient,
+        clock: () => now,
+        config: const ViewerLocationSyncConfig(
+          freshSyncTtl: Duration(minutes: 30),
+        ),
+      );
+      addTearDown(container.dispose);
+      await _primeAuth(container);
+
+      final coordinator = container.read(viewerLocationCoordinatorProvider);
+      await coordinator.requestForegroundRefresh();
+
+      expect(repository.updateCalls, 1);
+      expect(repository.latitudes.single, 12.9999);
+      expect(repository.longitudes.single, 77.6001);
+      final freshLocation = coordinator.freshLocationProtoForFeed();
+      expect(freshLocation, isNotNull);
+      expect(freshLocation!.latitude, 12.9999);
+      expect(freshLocation.longitude, 77.6001);
+    },
+  );
+
   test('permission denied skips backend sync', () async {
     var now = DateTime(2026, 4, 7, 10, 0, 0);
     final repository = _FakeFeedRepository();

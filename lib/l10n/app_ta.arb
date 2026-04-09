@@ -61,10 +61,10 @@
   "following": "பின்தொடர்கிறீர்கள்",
   "profileTitle": "சுயவிவரம்",
   "settings": "அமைப்புகள்",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "கிக் வரம்பு",
+  "showOnlyNearbyGigs": "அருகிலுள்ள கிக்களை மட்டும் காட்டு",
+  "gigRadiusPreferenceSubtitle": "வேகமான பயணத்திற்காக உங்கள் வேலை தேடலை அருகிலுள்ள பகுதிக்குள் மட்டுப்படுத்துகிறது.",
+  "gigRadiusValue": "{value} கிமீ",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -315,8 +315,8 @@
     }
   },
   "shareWith": "பகிர்",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp நிலை",
   "snapchat": "Snapchat",
   "copyLink": "இணைப்பை நகலெடு",
   "share": "பகிர்",
@@ -529,10 +529,10 @@
   "userLabel": "பயனர்",
   "searchHint": "தேடுக",
   "copyLinkLabel": "லிங்க் காப்பி செய்க",
-  "whatsappLabel": "வாட்ஸ்அப்",
-  "smsLabel": "எஸ்எம்எஸ்",
-  "facebookLabel": "பேஸ்புக்",
-  "threadsLabel": "த்ரெட்ஸ்",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
   "moreShareLabel": "மேலும்",
   "linkCopiedMessage": "லிங்க் கிளிப்போர்டில் காப்பி செய்யப்பட்டது",
   "commentsTitle": "கருத்துகள்",
@@ -655,27 +655,27 @@
   "reportWhyPostTitle": "இந்தப் பதிவை ஏன் புகாரளிக்கிறீர்கள்?",
   "reportWhyPostSubtitle": "உங்கள் புகார் அநாமதேயமானது மற்றும் Vihi பாதுகாப்பாக இருக்க உதவுகிறது.",
   "searchGigsPeopleOrServices": "வேலைகள், நபர்கள் அல்லது சேவைகளைத் தேடுங்கள்...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "மீண்டும் முயற்சிக்கவும்",
+  "useCamera": "கேமராவைப் பயன்படுத்து",
+  "useGallery": "கேலரியைப் பயன்படுத்து",
+  "photosTab": "புகைப்படங்கள்",
+  "albumsTab": "ஆல்பங்கள்",
+  "permissionNotificationPrimerMessage": "உங்களுக்கு முக்கியமான செய்திகள், ஏலங்கள் மற்றும் செயல்பாடுகளை அறிய அறிவிப்புகளை இயக்கவும்.",
+  "permissionNotificationPrimerFooter": "தனியுரிமை முதலில்: இதை நீங்கள் எப்போது வேண்டுமானாலும் அமைப்புகளில் மாற்றலாம்.",
+  "permissionMicrophonePrimerMessage": "வாய்ஸ் ஓவர் பதிவு செய்ய அல்லது ஒலியுடன் வீடியோ பதிவு செய்ய மைக்ரோஃபோன் அணுகலை அனுமதிக்கவும்.",
+  "permissionMicrophonePrimerFooter": "தனியுரிமை முதலில்: நீங்கள் பதிவு செய்யத் தேர்வு செய்தால் மட்டுமே ஒலி பதிவு செய்யப்படும்.",
+  "permissionPhotosPrimerMessage": "உள்ளடக்கத்தை பகிர அல்லது புதுப்பிக்க விரும்பும் போது உங்கள் நூலகத்தில் உள்ள புகைப்படங்கள் மற்றும் வீடியோக்களை பார்ப்பதற்கு புகைப்பட அணுகலை அனுமதிக்கவும்.",
+  "permissionCameraPrimerMessage": "புதிய உள்ளடக்கம் உருவாக்க விரும்பும் போது Vihi இல் புகைப்படங்களையும் வீடியோக்களையும் பதிவு செய்ய கேமரா அணுகலை அனுமதிக்கவும்.",
+  "permissionLocationTitle": "இருப்பிட அணுகல்",
+  "permissionLocationPrimerMessage": "பதிவுகளை குறியிட, அருகிலுள்ள பொருத்தங்களை மேம்படுத்த மற்றும் இருப்பிடம் சார்ந்த அம்சங்களை பயன்படுத்த இருப்பிட அணுகலை அனுமதிக்கவும்.",
+  "permissionMicrophoneBlockedTitle": "மைக்ரோஃபோன் முடக்கப்பட்டுள்ளது",
+  "permissionMicrophoneBlockedMessage": "மைக்ரோஃபோன் அணுகல் முடக்கப்பட்டுள்ளது. ஒலியை பதிவு செய்ய அமைப்புகளில் இதை இயக்கவும்.",
+  "permissionMicrophoneRequired": "ஒலியை பதிவு செய்ய மைக்ரோஃபோன் அணுகல் அவசியம்.",
+  "mediaPickerPermissionMessage": "உங்கள் நூலகத்தில் உள்ள புகைப்படங்கள் மற்றும் வீடியோக்களை பார்ப்பதற்கு புகைப்பட அணுகலை அனுமதிக்கவும்.",
+  "mediaPickerPermissionBlockedMessage": "புகைப்பட அணுகல் முடக்கப்பட்டுள்ளது. நூலகத்தைத் தொடர அமைப்புகளைத் திறக்கவும்.",
+  "mediaPickerNoAlbumsFound": "ஆல்பங்கள் எதுவும் கிடைக்கவில்லை.",
+  "cameraScreenPermissionMessage": "Vihi இல் புகைப்படங்களையும் வீடியோக்களையும் பதிவு செய்ய கேமரா அணுகலை அனுமதிக்கவும்.",
+  "mediaPickerSelectedCount": "{count} தேர்ந்தெடுக்கப்பட்டது",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -684,15 +684,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "வீடியோ",
+  "cameraModePhoto": "புகைப்படம்",
+  "createPostLocationPermissionRequiredMessage": "பதிவுகளை உருவாக்கவும் AI பகுப்பாய்வை இயக்கவும் இருப்பிட அணுகல் அவசியம்.",
+  "createPostInProgressMessage": "தற்போதைய பதிவு முடியும் வரை தயவுசெய்து காத்திருக்கவும்.",
+  "createPostDialogTitle": "நீங்கள் எதை\nபதிவிட விரும்புகிறீர்கள்?",
+  "createPostNormalOptionTitle": "சாதாரண பதிவு",
+  "createPostNormalOptionSubtitle": "ஒரு சாதாரண வீடியோவை பகிரவும்",
+  "createPostGigOptionTitle": "கிக் பதிவு",
+  "createPostGigOptionSubtitle": "கிக் வீடியோவை பகிரவும்",
   "alertQuoteSubtitleFallback": "யாரோ ஒரு கோட் அனுப்பியுள்ளார்.",
   "alertQuoteOutcomeAccepted": "உங்கள் கோட் ஏற்கப்பட்டது.",
   "alertQuoteOutcomeRejected": "உங்கள் கோட் தேர்வு செய்யப்படவில்லை.",
@@ -759,5 +759,103 @@
   },
   "chatAlsoBlockMessage": "அவர்கள் இனி ViHi-ல் உங்களை தொடர்புகொள்ள முடியாது.",
   "chatReportAndBlock": "புகாரளித்து தடுக்கவும்",
-  "chatBlockRestrictedByWorkflow": "உங்களுக்குள் செயலில் இருக்கும் ஹயர் செய்யப்பட்ட கிக் இருக்கும் போது இந்த பயனரை தடுக்க முடியாது."
+  "chatBlockRestrictedByWorkflow": "உங்களுக்குள் செயலில் இருக்கும் ஹயர் செய்யப்பட்ட கிக் இருக்கும் போது இந்த பயனரை தடுக்க முடியாது.",
+  "chatSafetyActionError": "இந்த செயலை இப்போது முடிக்க முடியவில்லை.",
+  "chatSafetyStatusError": "இந்த உரையாடலின் தடை நிலையை சரிபார்க்க முடியவில்லை.",
+  "chatDeleteChat": "அரட்டையை நீக்கு",
+  "chatDeleteChatTitle": "இந்த அரட்டையை நீக்கவா?",
+  "chatDeleteChatMessage": "இந்த உரையாடல் உங்கள் இன்பாக்ஸில் இருந்து நீக்கப்படும்.",
+  "chatDeleteChatSuccess": "அரட்டை நீக்கப்பட்டது",
+  "chatUnblockTitle": "{username} ஐ தடை நீக்கவா?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "அவர்கள் மீண்டும் உங்களுக்கு செய்தி அனுப்ப முடியும்.",
+  "chatBlockedByPeerTitle": "இந்த கணக்குக்கு நீங்கள் செய்தி அனுப்ப முடியாது",
+  "chatBlockedByPeerMessage": "இந்த கணக்கு இந்த உரையாடலைக் கட்டுப்படுத்தியுள்ளது.",
+  "chatBlockedByYouMessage": "நீங்கள் இந்த கணக்கை தடை செய்துள்ளீர்கள். மீண்டும் செய்தி அனுப்ப தடை நீக்கவும்.",
+  "chatBlockedSendMessageError": "இந்த உரையாடலில் இனி நீங்கள் செய்தி அனுப்ப முடியாது.",
+  "chatBlockSuccess": "{username} தடுக்கப்பட்டார்",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} தடை நீக்கப்பட்டார்",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "ரிமோட்",
+  "distanceAwayLabel": "{km} கிமீ தூரத்தில்",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "தேடுக",
+  "recentSearchesTitle": "அண்மையவை",
+  "suggestionsTitle": "பரிந்துரைகள்",
+  "continueTypingPrompt": "பரிந்துரைகளை பார்க்க தொடர்ந்து தட்டச்சு செய்யுங்கள்.",
+  "searchOverlayEmptyMessage": "பணிகள், மக்கள் அல்லது தலைப்புகளைத் தேடுங்கள்.",
+  "seeAllLabel": "அனைத்தையும் காண்க",
+  "searchActionLabel": "தேடுக",
+  "retryLabel": "மீண்டும் முயற்சிக்கவும்",
+  "noResultsFoundLabel": "முடிவுகள் எதுவும் கிடைக்கவில்லை",
+  "videosTabLabel": "வீடியோக்கள்",
+  "peopleTabLabel": "மக்கள்",
+  "topicsTabLabel": "தலைப்புகள்",
+  "urgentJobsTitle": "அவசர பணிகள்",
+  "nearbyJobsTitle": "அருகிலுள்ள பணிகள்",
+  "remoteHybridJobsTitle": "ரிமோட் மற்றும் ஹைபிரிட்",
+  "discoverEmptyStateMessage": "இங்கு காட்டுவதற்கு இன்னும் எதுவும் கிடைக்கவில்லை.",
+  "discoverPeopleEmptyMessage": "இன்னும் மக்கள் பரிந்துரைகள் இல்லை.",
+  "discoverTopicsEmptyMessage": "இன்னும் தலைப்பு பரிந்துரைகள் இல்லை.",
+  "locationPermissionNeededTitle": "அருகிலுள்ள பணிகளுக்கு இருப்பிடத்தை இயக்கவும்",
+  "locationPermissionNeededMessage": "அருகிலுள்ள நேரடி கிக்கள் மற்றும் சிறந்த உள்ளூர் பரிந்துரைகளை பெற இருப்பிட அணுகலை இயக்கவும்.",
+  "locationServiceOffTitle": "இருப்பிட சேவைகளை இயக்கவும்",
+  "locationServiceOffMessage": "இருப்பிட சேவைகள் தற்போது முடக்கப்பட்டுள்ளன, அதனால் அருகிலுள்ள வேலை பிரிவுகள் குறைக்கப்படலாம்.",
+  "kmAwayLabel": "{count} கிமீ தூரத்தில்",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} பதிவுகள்",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} பார்வைகள்",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} லைக்குகள்",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

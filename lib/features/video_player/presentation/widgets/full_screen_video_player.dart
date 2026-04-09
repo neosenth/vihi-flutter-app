@@ -779,7 +779,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       flushImmediately: flushImmediately,
     );
     if (flushImmediately) {
-      await tracker.flush();
+      unawaited(tracker.flush());
     }
   }
 

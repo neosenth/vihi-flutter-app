@@ -61,10 +61,10 @@
   "following": "ಫಾಲೋ ಮಾಡುತ್ತಿದ್ದೀರಿ",
   "profileTitle": "ಪ್ರೊಫೈಲ್",
   "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "ಗಿಗ್ ವ್ಯಾಪ್ತಿ",
+  "showOnlyNearbyGigs": "ಹತ್ತಿರದ ಗಿಗ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಿ",
+  "gigRadiusPreferenceSubtitle": "ವೇಗವಾದ ಪ್ರಯಾಣಕ್ಕಾಗಿ ನಿಮ್ಮ ಕೆಲಸ ಹುಡುಕಾಟವನ್ನು ಹತ್ತಿರದ ಪ್ರದೇಶಕ್ಕೆ ಮಿತಿ ಮಾಡುತ್ತದೆ.",
+  "gigRadiusValue": "{value} ಕಿಮೀ",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -315,8 +315,8 @@
     }
   },
   "shareWith": "ಜೊತೆ ಹಂಚಿಕೊಳ್ಳಿ",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp ಸ್ಟೇಟಸ್",
   "snapchat": "Snapchat",
   "copyLink": "ಲಿಂಕ್ ನಕಲು ಮಾಡಿ",
   "share": "ಹಂಚಿಕೊಳ್ಳಿ",
@@ -529,10 +529,10 @@
   "userLabel": "ಬಳಕೆದಾರ",
   "searchHint": "ಹುಡುಕಿ",
   "copyLinkLabel": "ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ",
-  "whatsappLabel": "ವಾಟ್ಸಾಪ್",
-  "smsLabel": "ಎಸ್‌ಎಂಎಸ್",
-  "facebookLabel": "ಫೇಸ್‌ಬುಕ್",
-  "threadsLabel": "ಥ್ರೆಡ್ಸ್",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
   "moreShareLabel": "ಇನ್ನಷ್ಟು",
   "linkCopiedMessage": "ಲಿಂಕ್ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಕಾಪಿ ಮಾಡಲಾಗಿದೆ",
   "commentsTitle": "ಕಾಮೆಂಟ್‌ಗಳು",
@@ -655,27 +655,27 @@
   "reportWhyPostTitle": "ನೀವು ಈ ಪೋಸ್ಟ್ ಅನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?",
   "reportWhyPostSubtitle": "ನಿಮ್ಮ ವರದಿ ಅನಾಮಧೇಯವಾಗಿದೆ ಮತ್ತು Vihi ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
   "searchGigsPeopleOrServices": "ಉದ್ಯೋಗಗಳು, ಜನರು ಅಥವಾ ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "useCamera": "ಕ್ಯಾಮೆರಾ ಬಳಸಿ",
+  "useGallery": "ಗ್ಯಾಲರಿ ಬಳಸಿ",
+  "photosTab": "ಫೋಟೋಗಳು",
+  "albumsTab": "ಆಲ್ಬಂಗಳು",
+  "permissionNotificationPrimerMessage": "ನಿಮಗೆ ಮುಖ್ಯವಾದ ಸಂದೇಶಗಳು, ಬಿಡ್‌ಗಳು ಮತ್ತು ಚಟುವಟಿಕೆಗಳ ಬಗ್ಗೆ ತಿಳಿದುಕೊಳ್ಳಲು ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಿ.",
+  "permissionNotificationPrimerFooter": "ಗೌಪ್ಯತೆ ಮೊದಲು: ಇದನ್ನು ನೀವು ಯಾವಾಗ ಬೇಕಾದರೂ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು.",
+  "permissionMicrophonePrimerMessage": "ವಾಯ್ಸ್‌ಓವರ್ ದಾಖಲಿಸಲು ಅಥವಾ ಧ್ವನಿಯೊಂದಿಗೆ ವೀಡಿಯೊ ಹಿಡಿಯಲು ಮೈಕ್ರೋಫೋನ್ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "permissionMicrophonePrimerFooter": "ಗೌಪ್ಯತೆ ಮೊದಲು: ನೀವು ದಾಖಲಿಸಲು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಮಾತ್ರ ಧ್ವನಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ.",
+  "permissionPhotosPrimerMessage": "ನೀವು ವಿಷಯ ಹಂಚಿಕೊಳ್ಳಲು ಅಥವಾ ನವೀಕರಿಸಲು ಬಯಸುವಾಗ ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿರುವ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "permissionCameraPrimerMessage": "ಹೊಸ ವಿಷಯ ರಚಿಸಲು ಬಯಸಿದಾಗ Vihi ನಲ್ಲಿ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸೆರೆಹಿಡಿಯಲು ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "permissionLocationTitle": "ಸ್ಥಳ ಪ್ರವೇಶ",
+  "permissionLocationPrimerMessage": "ಪೋಸ್ಟ್‌ಗಳನ್ನು ಟ್ಯಾಗ್ ಮಾಡಲು, ಹತ್ತಿರದ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಉತ್ತಮಗೊಳಿಸಲು ಮತ್ತು ಸ್ಥಳಾಧಾರಿತ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಬಳಸಲು ಸ್ಥಳ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "permissionMicrophoneBlockedTitle": "ಮೈಕ್ರೋಫೋನ್ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ",
+  "permissionMicrophoneBlockedMessage": "ಮೈಕ್ರೋಫೋನ್ ಪ್ರವೇಶವನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ. ಧ್ವನಿ ದಾಖಲಿಸಲು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ.",
+  "permissionMicrophoneRequired": "ಧ್ವನಿ ದಾಖಲಿಸಲು ಮೈಕ್ರೋಫೋನ್ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
+  "mediaPickerPermissionMessage": "ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿರುವ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "mediaPickerPermissionBlockedMessage": "ಫೋಟೋ ಪ್ರವೇಶವನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಲೈಬ್ರರಿಯನ್ನು ವೀಕ್ಷಿಸಲು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ.",
+  "mediaPickerNoAlbumsFound": "ಯಾವುದೇ ಆಲ್ಬಂಗಳು ಸಿಕ್ಕಿಲ್ಲ.",
+  "cameraScreenPermissionMessage": "Vihi ನಲ್ಲಿ ಫೋಟೋಗಳು ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಸೆರೆಹಿಡಿಯಲು ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.",
+  "mediaPickerSelectedCount": "{count} ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -684,15 +684,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "ವೀಡಿಯೊ",
+  "cameraModePhoto": "ಫೋಟೋ",
+  "createPostLocationPermissionRequiredMessage": "ಪೋಸ್ಟ್‌ಗಳನ್ನು ರಚಿಸಲು ಮತ್ತು AI ವಿಶ್ಲೇಷಣೆ ನಡೆಸಲು ಸ್ಥಳ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ.",
+  "createPostInProgressMessage": "ಪ್ರಸ್ತುತ ಪೋಸ್ಟ್ ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ದಯವಿಟ್ಟು ಕಾಯಿರಿ.",
+  "createPostDialogTitle": "ನೀವು ಏನು\nಪೋಸ್ಟ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?",
+  "createPostNormalOptionTitle": "ಸಾಮಾನ್ಯ ಪೋಸ್ಟ್",
+  "createPostNormalOptionSubtitle": "ಸಾಮಾನ್ಯ ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+  "createPostGigOptionTitle": "ಗಿಗ್ ಪೋಸ್ಟ್",
+  "createPostGigOptionSubtitle": "ಗಿಗ್ ವೀಡಿಯೊವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
   "alertQuoteSubtitleFallback": "ಯಾರೋ ಒಂದು ಕೋಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ.",
   "alertQuoteOutcomeAccepted": "ನಿಮ್ಮ ಕೋಟ್ ಅಂಗೀಕರಿಸಲಾಗಿದೆ.",
   "alertQuoteOutcomeRejected": "ನಿಮ್ಮ ಕೋಟ್ ಆಯ್ಕೆಯಾಗಲಿಲ್ಲ.",
@@ -759,5 +759,103 @@
   },
   "chatAlsoBlockMessage": "ಅವರು ಇನ್ನು ಮುಂದೆ ViHi ನಲ್ಲಿ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುವುದಿಲ್ಲ.",
   "chatReportAndBlock": "ವರದಿ ಮಾಡಿ ಮತ್ತು ಬ್ಲಾಕ್ ಮಾಡಿ",
-  "chatBlockRestrictedByWorkflow": "ನಿಮ್ಮ ನಡುವೆ ಸಕ್ರಿಯವಾಗಿ ಹೈರ್ ಮಾಡಲಾದ ಗಿಗ್ ಇರುವವರೆಗೆ ನೀವು ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ."
+  "chatBlockRestrictedByWorkflow": "ನಿಮ್ಮ ನಡುವೆ ಸಕ್ರಿಯವಾಗಿ ಹೈರ್ ಮಾಡಲಾದ ಗಿಗ್ ಇರುವವರೆಗೆ ನೀವು ಈ ಬಳಕೆದಾರರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "chatSafetyActionError": "ಈ ಕ್ರಿಯೆಯನ್ನು ಇದೀಗ ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "chatSafetyStatusError": "ಈ ಸಂಭಾಷಣೆಯ ಬ್ಲಾಕ್ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "chatDeleteChat": "ಚಾಟ್ ಅಳಿಸಿ",
+  "chatDeleteChatTitle": "ಈ ಚಾಟ್ ಅಳಿಸಬೇಕೇ?",
+  "chatDeleteChatMessage": "ಈ ಸಂಭಾಷಣೆಯನ್ನು ನಿಮ್ಮ ಇನ್‌ಬಾಕ್ಸ್‌ನಿಂದ ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ.",
+  "chatDeleteChatSuccess": "ಚಾಟ್ ಅಳಿಸಲಾಗಿದೆ",
+  "chatUnblockTitle": "{username} ಅವರನ್ನು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಬೇಕೇ?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "ಅವರು ಮತ್ತೆ ನಿಮಗೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತದೆ.",
+  "chatBlockedByPeerTitle": "ಈ ಖಾತೆಗೆ ನೀವು ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+  "chatBlockedByPeerMessage": "ಈ ಖಾತೆಯು ಈ ಸಂಭಾಷಣೆಯನ್ನು ನಿರ್ಬಂಧಿಸಿದೆ.",
+  "chatBlockedByYouMessage": "ನೀವು ಈ ಖಾತೆಯನ್ನು ಬ್ಲಾಕ್ ಮಾಡಿದ್ದೀರಿ. ಮತ್ತೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಿ.",
+  "chatBlockedSendMessageError": "ಈ ಸಂಭಾಷಣೆಯಲ್ಲಿ ಇನ್ನು ಮುಂದೆ ಸಂದೇಶ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+  "chatBlockSuccess": "{username} ಅವರನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} ಅವರನ್ನು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "ರಿಮೋಟ್",
+  "distanceAwayLabel": "{km} ಕಿಮೀ ದೂರ",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "ಹುಡುಕಿ",
+  "recentSearchesTitle": "ಇತ್ತೀಚಿನ",
+  "suggestionsTitle": "ಸಲಹೆಗಳು",
+  "continueTypingPrompt": "ಸಲಹೆಗಳನ್ನು ನೋಡಲು ಟೈಪ್ ಮಾಡುತ್ತಿರಿ.",
+  "searchOverlayEmptyMessage": "ಕೆಲಸಗಳು, ಜನರು ಅಥವಾ ವಿಷಯಗಳನ್ನು ಹುಡುಕಿ.",
+  "seeAllLabel": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+  "searchActionLabel": "ಹುಡುಕಿ",
+  "retryLabel": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "noResultsFoundLabel": "ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಸಿಕ್ಕಿಲ್ಲ",
+  "videosTabLabel": "ವೀಡಿಯೊಗಳು",
+  "peopleTabLabel": "ಜನರು",
+  "topicsTabLabel": "ವಿಷಯಗಳು",
+  "urgentJobsTitle": "ತುರ್ತು ಕೆಲಸಗಳು",
+  "nearbyJobsTitle": "ಹತ್ತಿರದ ಕೆಲಸಗಳು",
+  "remoteHybridJobsTitle": "ರಿಮೋಟ್ ಮತ್ತು ಹೈಬ್ರಿಡ್",
+  "discoverEmptyStateMessage": "ಇಲ್ಲಿ ತೋರಿಸಲು ಇನ್ನೂ ಯಾವುದೂ ಸಿಕ್ಕಿಲ್ಲ.",
+  "discoverPeopleEmptyMessage": "ಇನ್ನೂ ಜನರ ಸಲಹೆಗಳು ಇಲ್ಲ.",
+  "discoverTopicsEmptyMessage": "ಇನ್ನೂ ವಿಷಯಗಳ ಸಲಹೆಗಳು ಇಲ್ಲ.",
+  "locationPermissionNeededTitle": "ಹತ್ತಿರದ ಕೆಲಸಗಳಿಗಾಗಿ ಸ್ಥಳ ಸೇವೆ ಆನ್ ಮಾಡಿ",
+  "locationPermissionNeededMessage": "ಹತ್ತಿರದ ಆನ್-ಸೈಟ್ ಗಿಗ್‌ಗಳು ಮತ್ತು ಉತ್ತಮ ಸ್ಥಳೀಯ ಸಲಹೆಗಳನ್ನು ಪಡೆಯಲು ಸ್ಥಳ ಅನುಮತಿ ನೀಡಿ.",
+  "locationServiceOffTitle": "ಸ್ಥಳ ಸೇವೆಗಳನ್ನು ಆನ್ ಮಾಡಿ",
+  "locationServiceOffMessage": "ಸ್ಥಳ ಸೇವೆಗಳು ಈಗ ಆಫ್ ಆಗಿರುವುದರಿಂದ ಹತ್ತಿರದ ಕೆಲಸ ವಿಭಾಗಗಳು ಮಿತವಾಗಿರಬಹುದು.",
+  "kmAwayLabel": "{count} ಕಿಮೀ ದೂರ",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} ಪೋಸ್ಟ್‌ಗಳು",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} ವೀಕ್ಷಣೆಗಳು",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} ಇಷ್ಟಗಳು",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -61,10 +61,10 @@
   "following": "ফলো করছেন",
   "profileTitle": "প্রোফাইল",
   "settings": "সেটিংস",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "কাজের পরিসর",
+  "showOnlyNearbyGigs": "শুধু কাছাকাছি কাজ দেখান",
+  "gigRadiusPreferenceSubtitle": "দ্রুত যাতায়াতের জন্য কাজ খোঁজাকে আপনার আশেপাশের এলাকায় সীমাবদ্ধ রাখে।",
+  "gigRadiusValue": "{value} কিমি",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -269,8 +269,8 @@
     }
   },
   "shareWith": "সাথে শেয়ার করুন",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp স্ট্যাটাস",
   "snapchat": "Snapchat",
   "copyLink": "লিংক কপি করুন",
   "share": "শেয়ার",
@@ -655,27 +655,27 @@
   "reportWhyPostTitle": "আপনি কেন এই পোস্টের রিপোর্ট করছেন?",
   "reportWhyPostSubtitle": "আপনার রিপোর্ট বেনামী এবং Vihi কে নিরাপদ রাখতে সাহায্য করে।",
   "searchGigsPeopleOrServices": "চাকরি, ব্যক্তি বা পরিষেবা অনুসন্ধান করুন...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "আবার চেষ্টা করুন",
+  "useCamera": "ক্যামেরা ব্যবহার করুন",
+  "useGallery": "গ্যালারি ব্যবহার করুন",
+  "photosTab": "ফটো",
+  "albumsTab": "অ্যালবাম",
+  "permissionNotificationPrimerMessage": "আপনার জন্য গুরুত্বপূর্ণ বার্তা, বিড এবং কার্যকলাপের খবর পেতে নোটিফিকেশন চালু করুন।",
+  "permissionNotificationPrimerFooter": "গোপনীয়তা আগে: সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।",
+  "permissionMicrophonePrimerMessage": "ভয়েসওভার রেকর্ড করতে বা শব্দসহ ভিডিও ধারণ করতে চাইলে মাইক্রোফোন অ্যাক্সেস দিন।",
+  "permissionMicrophonePrimerFooter": "গোপনীয়তা আগে: আপনি রেকর্ড করতে বেছে নিলে তবেই অডিও ধারণ করা হয়।",
+  "permissionPhotosPrimerMessage": "কন্টেন্ট শেয়ার বা আপডেট করতে চাইলে আপনার লাইব্রেরির ছবি ও ভিডিও দেখতে ফটো অ্যাক্সেস দিন।",
+  "permissionCameraPrimerMessage": "নতুন কন্টেন্ট তৈরি করতে চাইলে Vihi-তে ছবি ও ভিডিও তুলতে ক্যামেরা অ্যাক্সেস দিন।",
+  "permissionLocationTitle": "লোকেশন অ্যাক্সেস",
+  "permissionLocationPrimerMessage": "পোস্টে ট্যাগ যোগ করতে, কাছাকাছি মিল উন্নত করতে এবং লোকেশনভিত্তিক ফিচার ব্যবহার করতে লোকেশন অ্যাক্সেস দিন।",
+  "permissionMicrophoneBlockedTitle": "মাইক্রোফোন বন্ধ",
+  "permissionMicrophoneBlockedMessage": "মাইক্রোফোন অ্যাক্সেস বন্ধ আছে। অডিও রেকর্ড করতে সেটিংস থেকে এটি চালু করুন।",
+  "permissionMicrophoneRequired": "অডিও রেকর্ড করতে মাইক্রোফোন অ্যাক্সেস প্রয়োজন।",
+  "mediaPickerPermissionMessage": "আপনার লাইব্রেরির ছবি ও ভিডিও দেখতে ফটো অ্যাক্সেস দিন।",
+  "mediaPickerPermissionBlockedMessage": "ফটো অ্যাক্সেস বন্ধ আছে। লাইব্রেরি ব্রাউজ করতে সেটিংস খুলুন।",
+  "mediaPickerNoAlbumsFound": "কোনো অ্যালবাম পাওয়া যায়নি।",
+  "cameraScreenPermissionMessage": "Vihi-তে ছবি ও ভিডিও তুলতে ক্যামেরা অ্যাক্সেস দিন।",
+  "mediaPickerSelectedCount": "{count}টি নির্বাচিত",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -684,15 +684,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "ভিডিও",
+  "cameraModePhoto": "ফটো",
+  "createPostLocationPermissionRequiredMessage": "পোস্ট তৈরি ও AI বিশ্লেষণ চালাতে লোকেশন অ্যাক্সেস প্রয়োজন।",
+  "createPostInProgressMessage": "বর্তমান পোস্টটি শেষ হওয়া পর্যন্ত অনুগ্রহ করে অপেক্ষা করুন।",
+  "createPostDialogTitle": "আপনি কী\nপোস্ট করতে চান?",
+  "createPostNormalOptionTitle": "সাধারণ পোস্ট",
+  "createPostNormalOptionSubtitle": "একটি সাধারণ ভিডিও শেয়ার করুন",
+  "createPostGigOptionTitle": "কাজের পোস্ট",
+  "createPostGigOptionSubtitle": "কাজের ভিডিও শেয়ার করুন",
   "alertQuoteSubtitleFallback": "কেউ একজন একটি কোট পাঠিয়েছেন।",
   "alertQuoteOutcomeAccepted": "আপনার কোট গৃহীত হয়েছে।",
   "alertQuoteOutcomeRejected": "আপনার কোট নির্বাচিত হয়নি।",
@@ -759,5 +759,103 @@
   },
   "chatAlsoBlockMessage": "তারা আর ViHi-তে আপনার সঙ্গে যোগাযোগ করতে পারবে না।",
   "chatReportAndBlock": "রিপোর্ট করুন এবং ব্লক করুন",
-  "chatBlockRestrictedByWorkflow": "আপনাদের মধ্যে সক্রিয় নিয়োগকৃত কাজ থাকা অবস্থায় আপনি এই ব্যবহারকারীকে ব্লক করতে পারবেন না।"
+  "chatBlockRestrictedByWorkflow": "আপনাদের মধ্যে সক্রিয় নিয়োগকৃত কাজ থাকা অবস্থায় আপনি এই ব্যবহারকারীকে ব্লক করতে পারবেন না।",
+  "chatSafetyActionError": "এই কাজটি এখনই সম্পন্ন করা যাচ্ছে না।",
+  "chatSafetyStatusError": "এই কথোপকথনের ব্লক স্ট্যাটাস যাচাই করা যায়নি।",
+  "chatDeleteChat": "চ্যাট মুছুন",
+  "chatDeleteChatTitle": "এই চ্যাটটি মুছবেন?",
+  "chatDeleteChatMessage": "এই কথোপকথনটি আপনার ইনবক্স থেকে সরিয়ে দেওয়া হবে।",
+  "chatDeleteChatSuccess": "চ্যাট মুছে ফেলা হয়েছে",
+  "chatUnblockTitle": "{username}-কে আনব্লক করবেন?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "তারা আবার আপনাকে মেসেজ করতে পারবে।",
+  "chatBlockedByPeerTitle": "আপনি এই অ্যাকাউন্টে মেসেজ করতে পারবেন না",
+  "chatBlockedByPeerMessage": "এই অ্যাকাউন্টটি এই কথোপকথন সীমাবদ্ধ করেছে।",
+  "chatBlockedByYouMessage": "আপনি এই অ্যাকাউন্টটিকে ব্লক করেছেন। আবার মেসেজ পাঠাতে আনব্লক করুন।",
+  "chatBlockedSendMessageError": "এই কথোপকথনে আর মেসেজ পাঠানো যাবে না।",
+  "chatBlockSuccess": "{username} ব্লক করা হয়েছে",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} আনব্লক করা হয়েছে",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "রিমোট",
+  "distanceAwayLabel": "{km} কিমি দূরে",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "অনুসন্ধান",
+  "recentSearchesTitle": "সাম্প্রতিক",
+  "suggestionsTitle": "প্রস্তাবনা",
+  "continueTypingPrompt": "প্রস্তাবনা দেখতে টাইপ করতে থাকুন।",
+  "searchOverlayEmptyMessage": "কাজ, মানুষ বা বিষয় খুঁজুন।",
+  "seeAllLabel": "সব দেখুন",
+  "searchActionLabel": "অনুসন্ধান",
+  "retryLabel": "পুনরায় চেষ্টা করুন",
+  "noResultsFoundLabel": "কোনো ফল পাওয়া যায়নি",
+  "videosTabLabel": "ভিডিও",
+  "peopleTabLabel": "মানুষ",
+  "topicsTabLabel": "বিষয়",
+  "urgentJobsTitle": "জরুরি কাজ",
+  "nearbyJobsTitle": "কাছাকাছি কাজ",
+  "remoteHybridJobsTitle": "রিমোট ও হাইব্রিড",
+  "discoverEmptyStateMessage": "এখানে দেখানোর মতো কিছু এখনো পাওয়া যায়নি।",
+  "discoverPeopleEmptyMessage": "এখনো কোনো লোক-প্রস্তাবনা নেই।",
+  "discoverTopicsEmptyMessage": "এখনো কোনো বিষয়-প্রস্তাবনা নেই।",
+  "locationPermissionNeededTitle": "কাছাকাছি কাজের জন্য লোকেশন চালু করুন",
+  "locationPermissionNeededMessage": "কাছাকাছি অন-সাইট গিগ ও আরও ভালো স্থানীয় প্রস্তাবনা পেতে লোকেশন অ্যাক্সেস চালু করুন।",
+  "locationServiceOffTitle": "লোকেশন সার্ভিস চালু করুন",
+  "locationServiceOffMessage": "লোকেশন সার্ভিস এখন বন্ধ আছে, তাই কাছাকাছি কাজের বিভাগগুলো সীমিত হতে পারে।",
+  "kmAwayLabel": "{count} কিমি দূরে",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count}টি পোস্ট",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count}টি ভিউ",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count}টি লাইক",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

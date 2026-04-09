@@ -61,10 +61,10 @@
   "following": "ફોલો કરી રહ્યા છો",
   "profileTitle": "પ્રોફાઇલ",
   "settings": "સેટિંગ્સ",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "ગિગ વિસ્તાર",
+  "showOnlyNearbyGigs": "ફક્ત નજીકની ગિગ્સ બતાવો",
+  "gigRadiusPreferenceSubtitle": "ઝડપી મુસાફરી માટે તમારી નોકરી શોધને નજીકના વિસ્તાર સુધી મર્યાદિત કરે છે.",
+  "gigRadiusValue": "{value} કિમી",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -315,8 +315,8 @@
     }
   },
   "shareWith": "સાથે શેર કરો",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp સ્ટેટસ",
   "snapchat": "Snapchat",
   "copyLink": "લિંક કૉપિ કરો",
   "share": "શેર કરો",
@@ -529,10 +529,10 @@
   "userLabel": "વપરાશકર્તા",
   "searchHint": "શોધશો",
   "copyLinkLabel": "લિંક કોપી કરો",
-  "whatsappLabel": "વોટ્સએપ",
-  "smsLabel": "એસએમએસ",
-  "facebookLabel": "ફેસબુક",
-  "threadsLabel": "થ્રેડ્સ",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
   "moreShareLabel": "વધુ",
   "linkCopiedMessage": "લિંક ક્લિપબોર્ડ પર કોપી કરવામાં આવી છે",
   "commentsTitle": "ટિપ્પણીઓ",
@@ -655,27 +655,27 @@
   "reportWhyPostTitle": "તમે આ પોસ્ટનો રિપોર્ટ શા માટે કરી રહ્યા છો?",
   "reportWhyPostSubtitle": "તમારો ડેટા અનામી રહેશે અને તે Vihi ને સુરક્ષિત રાખવામાં મદદ કરે છે.",
   "searchGigsPeopleOrServices": "નોકરીઓ, લોકો અથવા સેવાઓ શોધો...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "ફરી પ્રયાસ કરો",
+  "useCamera": "કેમેરાનો ઉપયોગ કરો",
+  "useGallery": "ગેલેરીનો ઉપયોગ કરો",
+  "photosTab": "ફોટા",
+  "albumsTab": "આલ્બમ",
+  "permissionNotificationPrimerMessage": "તમારા માટે મહત્વના સંદેશા, બોલીઓ અને પ્રવૃત્તિઓ માટે અપડેટ રહેવા સૂચનાઓ ચાલુ કરો.",
+  "permissionNotificationPrimerFooter": "ગોપનીયતા પ્રથમ: તમે સેટિંગ્સમાં ક્યારેય પણ આ બદલી શકો છો.",
+  "permissionMicrophonePrimerMessage": "વૉઇસઓવર રેકોર્ડ કરવા અથવા અવાજ સાથે વિડિઓ કૅપ્ચર કરવા માઇક્રોફોનની પરવાનગી આપો.",
+  "permissionMicrophonePrimerFooter": "ગોપનીયતા પ્રથમ: તમે રેકોર્ડ કરવાનું પસંદ કરો ત્યારે જ ઑડિયો કૅપ્ચર થાય છે.",
+  "permissionPhotosPrimerMessage": "તમે સામગ્રી શેર અથવા અપડેટ કરવા માંગો ત્યારે તમારી લાઇબ્રેરીમાંથી તસવીરો અને વિડિઓઝ બ્રાઉઝ કરવા ફોટોની પરવાનગી આપો.",
+  "permissionCameraPrimerMessage": "તમે નવી સામગ્રી બનાવવાનું પસંદ કરો ત્યારે Vihi માં ફોટા અને વિડિઓઝ કૅપ્ચર કરવા કેમેરાની પરવાનગી આપો.",
+  "permissionLocationTitle": "સ્થાન ઍક્સેસ",
+  "permissionLocationPrimerMessage": "પોસ્ટને ટૅગ કરવા, નજીકના મેળાપ સુધારવા અને સ્થાન આધારિત સુવિધાઓ ઉપયોગ કરવા સ્થાનની પરવાનગી આપો.",
+  "permissionMicrophoneBlockedTitle": "માઇક્રોફોન નિષ્ક્રિય",
+  "permissionMicrophoneBlockedMessage": "માઇક્રોફોન ઍક્સેસ બંધ છે. ઑડિયો રેકોર્ડ કરવા સેટિંગ્સમાં તેને ચાલુ કરો.",
+  "permissionMicrophoneRequired": "ઑડિયો રેકોર્ડ કરવા માઇક્રોફોન ઍક્સેસ જરૂરી છે.",
+  "mediaPickerPermissionMessage": "તમારી લાઇબ્રેરીમાંથી તસવીરો અને વિડિઓઝ બ્રાઉઝ કરવા ફોટોની પરવાનગી આપો.",
+  "mediaPickerPermissionBlockedMessage": "ફોટો ઍક્સેસ બંધ છે. લાઇબ્રેરી બ્રાઉઝ કરવાનું ચાલુ રાખવા સેટિંગ્સ ખોલો.",
+  "mediaPickerNoAlbumsFound": "કોઈ આલ્બમ મળ્યા નથી.",
+  "cameraScreenPermissionMessage": "Vihi માં ફોટા અને વિડિઓઝ કૅપ્ચર કરવા કેમેરાની પરવાનગી આપો.",
+  "mediaPickerSelectedCount": "{count} પસંદ",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -684,15 +684,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "વિડિઓ",
+  "cameraModePhoto": "ફોટો",
+  "createPostLocationPermissionRequiredMessage": "પોસ્ટ બનાવવા અને AI વિશ્લેષણ ચલાવવા સ્થાનની પરવાનગી જરૂરી છે.",
+  "createPostInProgressMessage": "હાલની પોસ્ટ પૂર્ણ થાય ત્યાં સુધી રાહ જુઓ.",
+  "createPostDialogTitle": "તમે શું\nપોસ્ટ કરવા માંગો છો?",
+  "createPostNormalOptionTitle": "સામાન્ય પોસ્ટ",
+  "createPostNormalOptionSubtitle": "સામાન્ય વિડિઓ શેર કરો",
+  "createPostGigOptionTitle": "ગિગ પોસ્ટ",
+  "createPostGigOptionSubtitle": "ગિગ વિડિઓ શેર કરો",
   "alertQuoteSubtitleFallback": "કોઈએ ક્વોટ મોકલ્યો.",
   "alertQuoteOutcomeAccepted": "તમારો ક્વોટ સ્વીકારાયો.",
   "alertQuoteOutcomeRejected": "તમારો ક્વોટ પસંદ થયો નથી.",
@@ -759,5 +759,103 @@
   },
   "chatAlsoBlockMessage": "તેઓ હવે ViHi પર તમારો સંપર્ક કરી શકશે નહીં.",
   "chatReportAndBlock": "રિપોર્ટ કરો અને બ્લોક કરો",
-  "chatBlockRestrictedByWorkflow": "તમારા વચ્ચે સક્રિય રીતે હાયર કરાયેલ ગિગ હોય ત્યારે તમે આ યુઝરને બ્લોક કરી શકશો નહીં."
+  "chatBlockRestrictedByWorkflow": "તમારા વચ્ચે સક્રિય રીતે હાયર કરાયેલ ગિગ હોય ત્યારે તમે આ યુઝરને બ્લોક કરી શકશો નહીં.",
+  "chatSafetyActionError": "આ ક્રિયા હાલમાં પૂર્ણ કરી શકાતી નથી.",
+  "chatSafetyStatusError": "આ વાતચીત માટે બ્લોક સ્થિતિ ચકાસી શકાઈ નથી.",
+  "chatDeleteChat": "ચેટ કાઢી નાખો",
+  "chatDeleteChatTitle": "આ ચેટ કાઢી નાખવી?",
+  "chatDeleteChatMessage": "આ વાતચીત તમારા ઇનબોક્સમાંથી દૂર કરી દેવામાં આવશે.",
+  "chatDeleteChatSuccess": "ચેટ કાઢી નાખવામાં આવી",
+  "chatUnblockTitle": "{username} ને અનબ્લોક કરશો?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "તેઓ ફરીથી તમને સંદેશ મોકલી શકશે.",
+  "chatBlockedByPeerTitle": "તમે આ એકાઉન્ટને સંદેશ મોકલી શકતા નથી",
+  "chatBlockedByPeerMessage": "આ એકાઉન્ટે આ વાતચીતને મર્યાદિત કરી છે.",
+  "chatBlockedByYouMessage": "તમે આ એકાઉન્ટને બ્લોક કર્યું છે. ફરીથી સંદેશ મોકલવા માટે તેને અનબ્લોક કરો.",
+  "chatBlockedSendMessageError": "આ વાતચીતમાં હવે તમે સંદેશ મોકલી શકતા નથી.",
+  "chatBlockSuccess": "{username} બ્લોક કરવામાં આવ્યો",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} અનબ્લોક કરવામાં આવ્યો",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "રિમોટ",
+  "distanceAwayLabel": "{km} કિમી દૂર",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "શોધો",
+  "recentSearchesTitle": "તાજેતરનું",
+  "suggestionsTitle": "સૂચનો",
+  "continueTypingPrompt": "સૂચનો જોવા માટે ટાઇપ કરતા રહો.",
+  "searchOverlayEmptyMessage": "નોકરીઓ, લોકો અથવા વિષયો શોધો.",
+  "seeAllLabel": "બધું જુઓ",
+  "searchActionLabel": "શોધો",
+  "retryLabel": "ફરી પ્રયાસ કરો",
+  "noResultsFoundLabel": "કોઈ પરિણામ મળ્યું નથી",
+  "videosTabLabel": "વિડિઓ",
+  "peopleTabLabel": "લોકો",
+  "topicsTabLabel": "વિષયો",
+  "urgentJobsTitle": "તાત્કાલિક નોકરીઓ",
+  "nearbyJobsTitle": "નજીકની નોકરીઓ",
+  "remoteHybridJobsTitle": "રિમોટ અને હાઇબ્રિડ",
+  "discoverEmptyStateMessage": "હજુ અહીં બતાવવા જેવી કોઈ વસ્તુ મળી નથી.",
+  "discoverPeopleEmptyMessage": "હજુ સુધી લોકો માટે કોઈ સૂચન નથી.",
+  "discoverTopicsEmptyMessage": "હજુ સુધી વિષયોની કોઈ સૂચનાઓ નથી.",
+  "locationPermissionNeededTitle": "નજીકની નોકરીઓ માટે સ્થાન ચાલુ કરો",
+  "locationPermissionNeededMessage": "નજીકની ઑન-સાઇટ ગિગ્સ અને વધુ સારી સ્થાનિક સૂચનાઓ મેળવવા માટે સ્થાનની પરવાનગી ચાલુ કરો.",
+  "locationServiceOffTitle": "સ્થાન સેવાઓ ચાલુ કરો",
+  "locationServiceOffMessage": "સ્થાન સેવાઓ હાલમાં બંધ છે, તેથી નજીકની નોકરી વિભાગો મર્યાદિત હોઈ શકે છે.",
+  "kmAwayLabel": "{count} કિમી દૂર",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} પોસ્ટ",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} વ્યૂ",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} લાઇક",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

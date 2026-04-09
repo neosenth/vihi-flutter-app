@@ -179,18 +179,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settings => 'सेटिंग्स';
 
   @override
-  String get gigRadius => 'Gig Radius';
+  String get gigRadius => 'कार्य क्षेत्र';
 
   @override
-  String get showOnlyNearbyGigs => 'Show only nearby gigs';
+  String get showOnlyNearbyGigs => 'सिर्फ आसपास की गिग्स दिखाएं';
 
   @override
   String get gigRadiusPreferenceSubtitle =>
-      'Limits your job discovery to the immediate local area for faster travel.';
+      'तेज़ यात्रा के लिए आपकी नौकरी खोज को नजदीकी इलाके तक सीमित करता है।';
 
   @override
   String gigRadiusValue(int value) {
-    return '$value km';
+    return '$value किमी';
   }
 
   @override
@@ -636,57 +636,55 @@ class AppLocalizationsHi extends AppLocalizations {
       'क्या आप वाकई इस उपयोगकर्ता को ब्लॉक करना चाहते हैं? आपको उनसे संदेश नहीं मिलेंगे।';
 
   @override
-  String get chatSafetyActionError =>
-      'Unable to complete this action right now.';
+  String get chatSafetyActionError => 'यह कार्रवाई अभी पूरी नहीं की जा सकती।';
 
   @override
   String get chatSafetyStatusError =>
-      'We couldn\'t verify the block status for this conversation.';
+      'हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।';
 
   @override
-  String get chatDeleteChat => 'Delete chat';
+  String get chatDeleteChat => 'चैट हटाएं';
 
   @override
-  String get chatDeleteChatTitle => 'Delete this chat?';
+  String get chatDeleteChatTitle => 'यह चैट हटाएं?';
 
   @override
-  String get chatDeleteChatMessage =>
-      'This conversation will be removed from your inbox.';
+  String get chatDeleteChatMessage => 'यह बातचीत आपके इनबॉक्स से हटा दी जाएगी।';
 
   @override
-  String get chatDeleteChatSuccess => 'Chat deleted';
+  String get chatDeleteChatSuccess => 'चैट हटाई गई';
 
   @override
   String chatUnblockTitle(String username) {
-    return 'Unblock $username?';
+    return '$username को अनब्लॉक करें?';
   }
 
   @override
-  String get chatUnblockMessage => 'They will be able to message you again.';
+  String get chatUnblockMessage => 'वे फिर से आपको संदेश भेज सकेंगे।';
 
   @override
-  String get chatBlockedByPeerTitle => 'You can\'t message this account';
+  String get chatBlockedByPeerTitle => 'आप इस खाते को संदेश नहीं भेज सकते';
 
   @override
   String get chatBlockedByPeerMessage =>
-      'This account has restricted this conversation.';
+      'इस खाते ने इस बातचीत को प्रतिबंधित किया है।';
 
   @override
   String get chatBlockedByYouMessage =>
-      'You blocked this account. Unblock them to send messages again.';
+      'आपने इस खाते को ब्लॉक किया है। फिर से संदेश भेजने के लिए इसे अनब्लॉक करें।';
 
   @override
   String get chatBlockedSendMessageError =>
-      'You can no longer send messages in this conversation.';
+      'आप अब इस बातचीत में संदेश नहीं भेज सकते।';
 
   @override
   String chatBlockSuccess(String username) {
-    return '$username blocked';
+    return '$username ब्लॉक किया गया';
   }
 
   @override
   String chatUnblockSuccess(String username) {
-    return '$username unblocked';
+    return '$username अनब्लॉक किया गया';
   }
 
   @override
@@ -936,10 +934,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shareWith => 'साझा करें';
 
   @override
-  String get whatsapp => 'Whatsapp';
+  String get whatsapp => 'WhatsApp';
 
   @override
-  String get whatsappStatus => 'Whatsapp Status';
+  String get whatsappStatus => 'WhatsApp स्टेटस';
 
   @override
   String get snapchat => 'Snapchat';
@@ -1395,11 +1393,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get remoteLabel => 'Remote';
+  String get remoteLabel => 'रिमोट';
 
   @override
   String distanceAwayLabel(int km) {
-    return '$km km away';
+    return '$km किमी दूर';
   }
 
   @override
@@ -1502,16 +1500,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get copyLinkLabel => 'लिंक कॉपी करें';
 
   @override
-  String get whatsappLabel => 'व्हाट्सएप';
+  String get whatsappLabel => 'WhatsApp';
 
   @override
-  String get smsLabel => 'एसएमएस';
+  String get smsLabel => 'SMS';
 
   @override
-  String get facebookLabel => 'फेसबुक';
+  String get facebookLabel => 'Facebook';
 
   @override
-  String get threadsLabel => 'थ्रेड्स';
+  String get threadsLabel => 'Threads';
 
   @override
   String get moreShareLabel => 'अधिक';
@@ -1786,202 +1784,205 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchGigsPeopleOrServices => 'नौकरियां, लोग, या सेवाएं खोजें...';
 
   @override
-  String get searchHintShort => 'Search';
+  String get searchHintShort => 'खोजें';
 
   @override
-  String get recentSearchesTitle => 'Recent';
+  String get recentSearchesTitle => 'हाल के';
 
   @override
-  String get suggestionsTitle => 'Suggestions';
+  String get suggestionsTitle => 'सुझाव';
 
   @override
-  String get continueTypingPrompt => 'Keep typing to see suggestions.';
+  String get continueTypingPrompt => 'सुझाव देखने के लिए टाइप करते रहें।';
 
   @override
-  String get searchOverlayEmptyMessage => 'Search for jobs, people, or topics.';
+  String get searchOverlayEmptyMessage => 'नौकरियां, लोग या विषय खोजें।';
 
   @override
-  String get seeAllLabel => 'See all';
+  String get seeAllLabel => 'सभी देखें';
 
   @override
-  String get searchActionLabel => 'Search';
+  String get searchActionLabel => 'खोजें';
 
   @override
-  String get retryLabel => 'Retry';
+  String get retryLabel => 'पुनः प्रयास करें';
 
   @override
-  String get noResultsFoundLabel => 'No results found';
+  String get noResultsFoundLabel => 'कोई परिणाम नहीं मिला';
 
   @override
-  String get videosTabLabel => 'Videos';
+  String get videosTabLabel => 'वीडियो';
 
   @override
-  String get peopleTabLabel => 'People';
+  String get peopleTabLabel => 'लोग';
 
   @override
-  String get topicsTabLabel => 'Topics';
+  String get topicsTabLabel => 'विषय';
 
   @override
-  String get urgentJobsTitle => 'Urgent Jobs';
+  String get urgentJobsTitle => 'तत्काल नौकरियां';
 
   @override
-  String get nearbyJobsTitle => 'Nearby Jobs';
+  String get nearbyJobsTitle => 'आसपास की नौकरियां';
 
   @override
-  String get remoteHybridJobsTitle => 'Remote & Hybrid';
+  String get remoteHybridJobsTitle => 'रिमोट और हाइब्रिड';
 
   @override
   String get discoverEmptyStateMessage =>
-      'We couldn\'t find anything to show here yet.';
+      'यहां दिखाने के लिए अभी कुछ नहीं मिला।';
 
   @override
-  String get discoverPeopleEmptyMessage => 'No people suggestions yet.';
+  String get discoverPeopleEmptyMessage =>
+      'अभी लोगों के सुझाव उपलब्ध नहीं हैं।';
 
   @override
-  String get discoverTopicsEmptyMessage => 'No topic suggestions yet.';
+  String get discoverTopicsEmptyMessage =>
+      'अभी विषयों के सुझाव उपलब्ध नहीं हैं।';
 
   @override
-  String get locationPermissionNeededTitle => 'Enable location for nearby jobs';
+  String get locationPermissionNeededTitle =>
+      'आसपास की नौकरियों के लिए लोकेशन चालू करें';
 
   @override
   String get locationPermissionNeededMessage =>
-      'Turn on location access to unlock nearby on-site gigs and better local suggestions.';
+      'आसपास की ऑन-साइट गिग्स और बेहतर स्थानीय सुझावों के लिए लोकेशन एक्सेस चालू करें।';
 
   @override
-  String get locationServiceOffTitle => 'Turn on location services';
+  String get locationServiceOffTitle => 'लोकेशन सेवाएं चालू करें';
 
   @override
   String get locationServiceOffMessage =>
-      'Location services are off right now, so nearby job sections may be limited.';
+      'लोकेशन सेवाएं अभी बंद हैं, इसलिए आसपास की नौकरी वाली सूचियां सीमित हो सकती हैं।';
 
   @override
   String kmAwayLabel(int count) {
-    return '$count km away';
+    return '$count किमी दूर';
   }
 
   @override
   String postsCountLabel(String count) {
-    return '$count posts';
+    return '$count पोस्ट';
   }
 
   @override
   String viewsCountLabel(String count) {
-    return '$count views';
+    return '$count व्यू';
   }
 
   @override
   String likesCountLabel(String count) {
-    return '$count likes';
+    return '$count लाइक';
   }
 
   @override
-  String get tryAgain => 'Try Again';
+  String get tryAgain => 'फिर से कोशिश करें';
 
   @override
-  String get useCamera => 'Use Camera';
+  String get useCamera => 'कैमरा इस्तेमाल करें';
 
   @override
-  String get useGallery => 'Use Gallery';
+  String get useGallery => 'गैलरी इस्तेमाल करें';
 
   @override
-  String get photosTab => 'Photos';
+  String get photosTab => 'फोटो';
 
   @override
-  String get albumsTab => 'Albums';
+  String get albumsTab => 'एल्बम';
 
   @override
   String get permissionNotificationPrimerMessage =>
-      'Turn on notifications to stay on top of messages, quotes, and activity that matters to you.';
+      'आपके लिए महत्वपूर्ण संदेशों, बोलियों और गतिविधियों की जानकारी पाने के लिए सूचनाएं चालू करें।';
 
   @override
   String get permissionNotificationPrimerFooter =>
-      'PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.';
+      'प्राइवेसी पहले: आप इसे कभी भी सेटिंग्स में बदल सकते हैं।';
 
   @override
   String get permissionMicrophonePrimerMessage =>
-      'Allow microphone access when you want to record voiceovers or capture video with sound.';
+      'वॉइसओवर रिकॉर्ड करने या आवाज़ के साथ वीडियो कैप्चर करने के लिए माइक्रोफोन एक्सेस दें।';
 
   @override
   String get permissionMicrophonePrimerFooter =>
-      'PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.';
+      'प्राइवेसी पहले: ऑडियो केवल तभी रिकॉर्ड होता है जब आप रिकॉर्ड करना चुनते हैं।';
 
   @override
   String get permissionPhotosPrimerMessage =>
-      'Allow photo access to browse images and videos from your library when you want to share or update content.';
+      'जब आप सामग्री साझा या अपडेट करना चाहें, तब अपनी लाइब्रेरी की फोटो और वीडियो देखने के लिए फोटो एक्सेस दें।';
 
   @override
   String get permissionCameraPrimerMessage =>
-      'Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.';
+      'जब भी आप नया कंटेंट बनाना चाहें, Vihi में फोटो और वीडियो कैप्चर करने के लिए कैमरा एक्सेस दें।';
 
   @override
-  String get permissionLocationTitle => 'Location Access';
+  String get permissionLocationTitle => 'लोकेशन एक्सेस';
 
   @override
   String get permissionLocationPrimerMessage =>
-      'Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.';
+      'पोस्ट टैग करने, आसपास के बेहतर मैच पाने और लोकेशन-आधारित सुविधाओं का उपयोग करने के लिए लोकेशन एक्सेस दें।';
 
   @override
-  String get permissionMicrophoneBlockedTitle => 'Microphone Disabled';
+  String get permissionMicrophoneBlockedTitle => 'माइक्रोफोन अक्षम';
 
   @override
   String get permissionMicrophoneBlockedMessage =>
-      'Microphone access is disabled. Please enable it in Settings to record audio.';
+      'माइक्रोफोन एक्सेस अक्षम है। ऑडियो रिकॉर्ड करने के लिए इसे सेटिंग्स में सक्षम करें।';
 
   @override
   String get permissionMicrophoneRequired =>
-      'Microphone access is required to record audio.';
+      'ऑडियो रिकॉर्ड करने के लिए माइक्रोफोन एक्सेस आवश्यक है।';
 
   @override
   String get mediaPickerPermissionMessage =>
-      'Allow photo access to browse images and videos from your library.';
+      'अपनी लाइब्रेरी की फोटो और वीडियो देखने के लिए फोटो एक्सेस दें।';
 
   @override
   String get mediaPickerPermissionBlockedMessage =>
-      'Photo access is turned off. Open Settings to continue browsing your library.';
+      'फोटो एक्सेस बंद है। लाइब्रेरी ब्राउज़ करने के लिए सेटिंग्स खोलें।';
 
   @override
-  String get mediaPickerNoAlbumsFound => 'No albums found.';
+  String get mediaPickerNoAlbumsFound => 'कोई एल्बम नहीं मिला।';
 
   @override
   String get cameraScreenPermissionMessage =>
-      'Allow camera access to capture photos and videos in Vihi.';
+      'Vihi में फोटो और वीडियो कैप्चर करने के लिए कैमरा एक्सेस दें।';
 
   @override
   String mediaPickerSelectedCount(int count) {
-    return '$count selected';
+    return '$count चयनित';
   }
 
   @override
   String get mediaPickerHdLabel => 'HD';
 
   @override
-  String get cameraModeVideo => 'VIDEO';
+  String get cameraModeVideo => 'वीडियो';
 
   @override
-  String get cameraModePhoto => 'PHOTO';
+  String get cameraModePhoto => 'फोटो';
 
   @override
   String get createPostLocationPermissionRequiredMessage =>
-      'Location access is required to create posts and run AI analysis.';
+      'पोस्ट बनाने और AI विश्लेषण चलाने के लिए लोकेशन एक्सेस आवश्यक है।';
 
   @override
   String get createPostInProgressMessage =>
-      'Please wait for the current post to finish.';
+      'कृपया वर्तमान पोस्ट के पूरा होने तक प्रतीक्षा करें।';
 
   @override
-  String get createPostDialogTitle => 'What would you like to\npost?';
+  String get createPostDialogTitle => 'आप क्या\nपोस्ट करना चाहेंगे?';
 
   @override
-  String get createPostNormalOptionTitle => 'Normal Post';
+  String get createPostNormalOptionTitle => 'सामान्य पोस्ट';
 
   @override
-  String get createPostNormalOptionSubtitle => 'Share a regular video';
+  String get createPostNormalOptionSubtitle => 'एक सामान्य वीडियो साझा करें';
 
   @override
-  String get createPostGigOptionTitle => 'Gig Post';
+  String get createPostGigOptionTitle => 'गिग पोस्ट';
 
   @override
-  String get createPostGigOptionSubtitle => 'Share the gig video';
+  String get createPostGigOptionSubtitle => 'गिग वीडियो साझा करें';
 
   @override
   String get alertGenericLikedYourVideo => 'आपका वीडियो पसंद किया गया';

@@ -189,7 +189,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                     opacity: _showTapIndicator ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 150),
                     child: Icon(
-                      _isPlaying ? Iconsax.pause : Iconsax.play,
+                      _isPlaying ? Iconsax.pause_circle : Iconsax.play_circle,
                       color: Colors.white,
                       size: 56,
                     ),

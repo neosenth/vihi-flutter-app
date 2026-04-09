@@ -10,6 +10,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
@@ -38,9 +39,11 @@ class FeedScreen extends ConsumerStatefulWidget {
 
 class _FeedScreenState extends ConsumerState<FeedScreen> {
   static bool _notificationPrimerHandledThisSession = false;
+  static bool _locationPrimerHandledThisSession = false;
 
-  Timer? _notificationPromptTimer;
-  bool _notificationPromptScheduled = false;
+  Timer? _permissionPromptTimer;
+  bool _permissionPromptScheduled = false;
+  bool _permissionPromptCheckInFlight = false;
   bool _stuckLoadRetryScheduled = false;
   bool _openingReadyOverlay = false;
   static const int _readyVideoFetchAttempts = 5;
@@ -50,26 +53,119 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     super.initState();
   }
 
-  void _scheduleNotificationPermissionPrompt() {
-    if (_notificationPromptScheduled) return;
-    _notificationPromptScheduled = true;
-    _notificationPromptTimer = Timer(const Duration(seconds: 2), () async {
-      _notificationPromptTimer?.cancel();
-      _notificationPromptTimer = null;
+  void _schedulePermissionPrompt(AppPermissionKind kind) {
+    if (_permissionPromptScheduled) return;
+    _permissionPromptScheduled = true;
+    _permissionPromptTimer = Timer(const Duration(seconds: 2), () async {
+      _permissionPromptTimer?.cancel();
+      _permissionPromptTimer = null;
       if (!mounted) return;
-      _notificationPrimerHandledThisSession = true;
-      final ctx = context;
-      await PermissionService.requestPermission(
-        ctx,
-        kind: AppPermissionKind.notification,
-        trigger: PermissionRequestTrigger.proactive,
-      );
+
+      switch (kind) {
+        case AppPermissionKind.location:
+          _locationPrimerHandledThisSession = true;
+          break;
+        case AppPermissionKind.notification:
+          _notificationPrimerHandledThisSession = true;
+          break;
+        case AppPermissionKind.photos:
+        case AppPermissionKind.camera:
+        case AppPermissionKind.microphone:
+          break;
+      }
+
+      try {
+        final ctx = context;
+        await PermissionService.requestPermission(
+          ctx,
+          kind: kind,
+          trigger: PermissionRequestTrigger.proactive,
+          onGranted: kind == AppPermissionKind.location
+              ? () {
+                  unawaited(_handleLocationPermissionGranted());
+                }
+              : null,
+        );
+      } finally {
+        _permissionPromptScheduled = false;
+        if (mounted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            unawaited(
+              _maybeScheduleProactivePermissionPrompt(
+                isFeedTabVisible: _isFeedTabVisibleNow(),
+              ),
+            );
+          });
+        }
+      }
     });
+  }
+
+  bool _isFeedTabVisibleNow() {
+    final path = ref.read(currentRoutePathProvider);
+    final branchIndex = ShellPathHolder.currentBranchIndex.value;
+    return branchIndex == 0 && path == AppRoutes.feed;
+  }
+
+  Future<void> _handleLocationPermissionGranted() async {
+    final coordinator = ref.read(viewerLocationCoordinatorProvider);
+    await coordinator.requestForegroundRefresh();
+    if (!mounted || !_isFeedTabVisibleNow()) return;
+    final currentMode = ref.read(feedModeProvider);
+    await ref.read(feedFeedNotifierProvider(currentMode).notifier).refresh();
+  }
+
+  Future<void> _maybeScheduleProactivePermissionPrompt({
+    required bool isFeedTabVisible,
+  }) async {
+    if (_permissionPromptCheckInFlight || _permissionPromptScheduled || !mounted) {
+      return;
+    }
+
+    final authState = ref.read(authStateProvider).value;
+    final mode = ref.read(feedModeProvider);
+    final videosAsync = ref.read(feedVideosProvider(mode));
+    final feedLoadSettled = !videosAsync.isLoading;
+    final isAuthenticated = authState?.status == AuthStatus.authenticated;
+    if (!isFeedTabVisible || !isAuthenticated || !feedLoadSettled) {
+      return;
+    }
+
+    _permissionPromptCheckInFlight = true;
+    try {
+      if (!_locationPrimerHandledThisSession) {
+        final locationStatus = await PermissionService.getStatus(
+          AppPermissionKind.location,
+        );
+        if (!mounted) return;
+        if (locationStatus.hasAccess) {
+          _locationPrimerHandledThisSession = true;
+        } else {
+          _schedulePermissionPrompt(AppPermissionKind.location);
+          return;
+        }
+      }
+
+      if (!_notificationPrimerHandledThisSession) {
+        final notificationStatus = await PermissionService.getStatus(
+          AppPermissionKind.notification,
+        );
+        if (!mounted) return;
+        if (notificationStatus.hasAccess) {
+          _notificationPrimerHandledThisSession = true;
+        } else {
+          _schedulePermissionPrompt(AppPermissionKind.notification);
+          return;
+        }
+      }
+    } finally {
+      _permissionPromptCheckInFlight = false;
+    }
   }
 
   @override
   void dispose() {
-    _notificationPromptTimer?.cancel();
+    _permissionPromptTimer?.cancel();
     super.dispose();
   }
 
@@ -234,22 +330,23 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final path = ref.watch(currentRoutePathProvider);
     final branchIndex = ShellPathHolder.currentBranchIndex.value;
     final isFeedTabVisible = branchIndex == 0 && path == AppRoutes.feed;
-    final canPromptNotifications =
-        !_notificationPrimerHandledThisSession &&
-        !_notificationPromptScheduled &&
+    final canEvaluatePermissionPrompts =
+        !_permissionPromptScheduled &&
+        !_permissionPromptCheckInFlight &&
         isFeedTabVisible &&
-        authState != null &&
-        videosAsync.hasValue &&
-        (videosAsync.asData?.value.isNotEmpty ?? false);
+        authState?.status == AuthStatus.authenticated &&
+        !videosAsync.isLoading;
 
-    if (canPromptNotifications) {
+    if (canEvaluatePermissionPrompts) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted ||
-            _notificationPrimerHandledThisSession ||
-            _notificationPromptScheduled) {
+        if (!mounted || _permissionPromptScheduled || _permissionPromptCheckInFlight) {
           return;
         }
-        _scheduleNotificationPermissionPrompt();
+        unawaited(
+          _maybeScheduleProactivePermissionPrompt(
+            isFeedTabVisible: isFeedTabVisible,
+          ),
+        );
       });
     }
 

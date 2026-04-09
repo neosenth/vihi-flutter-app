@@ -184,7 +184,11 @@ class ViewerLocationCoordinator {
     if (lastSyncedLocation == null || lastSyncSucceededAt == null) {
       return null;
     }
-    if (_now().difference(lastSyncSucceededAt) > _config.freshSyncTtl) {
+    final now = _now();
+    if (now.difference(lastSyncSucceededAt) > _config.freshSyncTtl) {
+      return null;
+    }
+    if (!_isSnapshotFreshEnough(lastSyncedLocation, now: now)) {
       return null;
     }
     return lastSyncedLocation.toProto();
@@ -325,6 +329,14 @@ class ViewerLocationCoordinator {
 
     final now = _now();
     final snapshot = ViewerLocationSnapshot.fromPosition(position);
+    if (!_isSnapshotFreshEnough(snapshot, now: now)) {
+      if (kDebugMode) {
+        debugPrint(
+          '[ViewerLocation] ignoring stale device fix captured at ${snapshot.capturedAt.toIso8601String()}',
+        );
+      }
+      return false;
+    }
     if (!_shouldSyncSnapshot(
       snapshot,
       now: now,
@@ -462,5 +474,12 @@ class ViewerLocationCoordinator {
     return isLatitude
         ? value >= -90 && value <= 90
         : value >= -180 && value <= 180;
+  }
+
+  bool _isSnapshotFreshEnough(
+    ViewerLocationSnapshot snapshot, {
+    required DateTime now,
+  }) {
+    return now.difference(snapshot.capturedAt) <= _config.freshSyncTtl;
   }
 }

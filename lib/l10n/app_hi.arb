@@ -61,10 +61,10 @@
   "following": "फॉलो कर रहे हैं",
   "profileTitle": "प्रोफाइल",
   "settings": "सेटिंग्स",
-  "gigRadius": "Gig Radius",
-  "showOnlyNearbyGigs": "Show only nearby gigs",
-  "gigRadiusPreferenceSubtitle": "Limits your job discovery to the immediate local area for faster travel.",
-  "gigRadiusValue": "{value} km",
+  "gigRadius": "कार्य क्षेत्र",
+  "showOnlyNearbyGigs": "सिर्फ आसपास की गिग्स दिखाएं",
+  "gigRadiusPreferenceSubtitle": "तेज़ यात्रा के लिए आपकी नौकरी खोज को नजदीकी इलाके तक सीमित करता है।",
+  "gigRadiusValue": "{value} किमी",
   "@gigRadiusValue": {
     "placeholders": {
       "value": {
@@ -269,8 +269,8 @@
   "mediaPickerAllAlbums": "सभी एल्बम",
   "mediaPickerSelectAlbum": "एल्बम चुनें",
   "shareWith": "साझा करें",
-  "whatsapp": "Whatsapp",
-  "whatsappStatus": "Whatsapp Status",
+  "whatsapp": "WhatsApp",
+  "whatsappStatus": "WhatsApp स्टेटस",
   "snapchat": "Snapchat",
   "updateReadyTitle": "अपडेट तैयार",
   "updateReadyMessage": "नवीनतम बदलाव लागू करने के लिए अभी पुनः प्रारंभ करें।",
@@ -483,10 +483,10 @@
   "userLabel": "उपयोगकर्ता",
   "searchHint": "खोजें",
   "copyLinkLabel": "लिंक कॉपी करें",
-  "whatsappLabel": "व्हाट्सएप",
-  "smsLabel": "एसएमएस",
-  "facebookLabel": "फेसबुक",
-  "threadsLabel": "थ्रेड्स",
+  "whatsappLabel": "WhatsApp",
+  "smsLabel": "SMS",
+  "facebookLabel": "Facebook",
+  "threadsLabel": "Threads",
   "moreShareLabel": "अधिक",
   "linkCopiedMessage": "लिंक क्लिपबोर्ड पर कॉपी किया गया",
   "commentsTitle": "कमेंट",
@@ -641,27 +641,27 @@
   "reportWhyPostTitle": "आप इस पोस्ट की रिपोर्ट क्यों कर रहे हैं?",
   "reportWhyPostSubtitle": "आपकी रिपोर्ट अनाम है और Vihi को सुरक्षित रखने में मदद करती है।",
   "searchGigsPeopleOrServices": "नौकरियां, लोग, या सेवाएं खोजें...",
-  "tryAgain": "Try Again",
-  "useCamera": "Use Camera",
-  "useGallery": "Use Gallery",
-  "photosTab": "Photos",
-  "albumsTab": "Albums",
-  "permissionNotificationPrimerMessage": "Turn on notifications to stay on top of messages, quotes, and activity that matters to you.",
-  "permissionNotificationPrimerFooter": "PRIVACY FIRST: YOU CAN CHANGE THIS ANYTIME IN SETTINGS.",
-  "permissionMicrophonePrimerMessage": "Allow microphone access when you want to record voiceovers or capture video with sound.",
-  "permissionMicrophonePrimerFooter": "PRIVACY FIRST: AUDIO IS ONLY CAPTURED WHEN YOU CHOOSE TO RECORD.",
-  "permissionPhotosPrimerMessage": "Allow photo access to browse images and videos from your library when you want to share or update content.",
-  "permissionCameraPrimerMessage": "Allow camera access to capture photos and videos in Vihi whenever you choose to create new content.",
-  "permissionLocationTitle": "Location Access",
-  "permissionLocationPrimerMessage": "Allow location access to tag posts, improve nearby matches, and power location-based features when you use them.",
-  "permissionMicrophoneBlockedTitle": "Microphone Disabled",
-  "permissionMicrophoneBlockedMessage": "Microphone access is disabled. Please enable it in Settings to record audio.",
-  "permissionMicrophoneRequired": "Microphone access is required to record audio.",
-  "mediaPickerPermissionMessage": "Allow photo access to browse images and videos from your library.",
-  "mediaPickerPermissionBlockedMessage": "Photo access is turned off. Open Settings to continue browsing your library.",
-  "mediaPickerNoAlbumsFound": "No albums found.",
-  "cameraScreenPermissionMessage": "Allow camera access to capture photos and videos in Vihi.",
-  "mediaPickerSelectedCount": "{count} selected",
+  "tryAgain": "फिर से कोशिश करें",
+  "useCamera": "कैमरा इस्तेमाल करें",
+  "useGallery": "गैलरी इस्तेमाल करें",
+  "photosTab": "फोटो",
+  "albumsTab": "एल्बम",
+  "permissionNotificationPrimerMessage": "आपके लिए महत्वपूर्ण संदेशों, बोलियों और गतिविधियों की जानकारी पाने के लिए सूचनाएं चालू करें।",
+  "permissionNotificationPrimerFooter": "प्राइवेसी पहले: आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
+  "permissionMicrophonePrimerMessage": "वॉइसओवर रिकॉर्ड करने या आवाज़ के साथ वीडियो कैप्चर करने के लिए माइक्रोफोन एक्सेस दें।",
+  "permissionMicrophonePrimerFooter": "प्राइवेसी पहले: ऑडियो केवल तभी रिकॉर्ड होता है जब आप रिकॉर्ड करना चुनते हैं।",
+  "permissionPhotosPrimerMessage": "जब आप सामग्री साझा या अपडेट करना चाहें, तब अपनी लाइब्रेरी की फोटो और वीडियो देखने के लिए फोटो एक्सेस दें।",
+  "permissionCameraPrimerMessage": "जब भी आप नया कंटेंट बनाना चाहें, Vihi में फोटो और वीडियो कैप्चर करने के लिए कैमरा एक्सेस दें।",
+  "permissionLocationTitle": "लोकेशन एक्सेस",
+  "permissionLocationPrimerMessage": "पोस्ट टैग करने, आसपास के बेहतर मैच पाने और लोकेशन-आधारित सुविधाओं का उपयोग करने के लिए लोकेशन एक्सेस दें।",
+  "permissionMicrophoneBlockedTitle": "माइक्रोफोन अक्षम",
+  "permissionMicrophoneBlockedMessage": "माइक्रोफोन एक्सेस अक्षम है। ऑडियो रिकॉर्ड करने के लिए इसे सेटिंग्स में सक्षम करें।",
+  "permissionMicrophoneRequired": "ऑडियो रिकॉर्ड करने के लिए माइक्रोफोन एक्सेस आवश्यक है।",
+  "mediaPickerPermissionMessage": "अपनी लाइब्रेरी की फोटो और वीडियो देखने के लिए फोटो एक्सेस दें।",
+  "mediaPickerPermissionBlockedMessage": "फोटो एक्सेस बंद है। लाइब्रेरी ब्राउज़ करने के लिए सेटिंग्स खोलें।",
+  "mediaPickerNoAlbumsFound": "कोई एल्बम नहीं मिला।",
+  "cameraScreenPermissionMessage": "Vihi में फोटो और वीडियो कैप्चर करने के लिए कैमरा एक्सेस दें।",
+  "mediaPickerSelectedCount": "{count} चयनित",
   "@mediaPickerSelectedCount": {
     "placeholders": {
       "count": {
@@ -670,15 +670,15 @@
     }
   },
   "mediaPickerHdLabel": "HD",
-  "cameraModeVideo": "VIDEO",
-  "cameraModePhoto": "PHOTO",
-  "createPostLocationPermissionRequiredMessage": "Location access is required to create posts and run AI analysis.",
-  "createPostInProgressMessage": "Please wait for the current post to finish.",
-  "createPostDialogTitle": "What would you like to\npost?",
-  "createPostNormalOptionTitle": "Normal Post",
-  "createPostNormalOptionSubtitle": "Share a regular video",
-  "createPostGigOptionTitle": "Gig Post",
-  "createPostGigOptionSubtitle": "Share the gig video",
+  "cameraModeVideo": "वीडियो",
+  "cameraModePhoto": "फोटो",
+  "createPostLocationPermissionRequiredMessage": "पोस्ट बनाने और AI विश्लेषण चलाने के लिए लोकेशन एक्सेस आवश्यक है।",
+  "createPostInProgressMessage": "कृपया वर्तमान पोस्ट के पूरा होने तक प्रतीक्षा करें।",
+  "createPostDialogTitle": "आप क्या\nपोस्ट करना चाहेंगे?",
+  "createPostNormalOptionTitle": "सामान्य पोस्ट",
+  "createPostNormalOptionSubtitle": "एक सामान्य वीडियो साझा करें",
+  "createPostGigOptionTitle": "गिग पोस्ट",
+  "createPostGigOptionSubtitle": "गिग वीडियो साझा करें",
   "alertQuoteSubtitleFallback": "किसी ने एक कोट भेजा।",
   "alertQuoteOutcomeAccepted": "आपका कोट स्वीकार कर लिया गया।",
   "alertQuoteOutcomeRejected": "आपका कोट चयनित नहीं हुआ।",
@@ -745,5 +745,103 @@
   },
   "chatAlsoBlockMessage": "वे अब ViHi पर आपसे संपर्क नहीं कर पाएंगे।",
   "chatReportAndBlock": "रिपोर्ट करें और ब्लॉक करें",
-  "chatBlockRestrictedByWorkflow": "जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।"
+  "chatBlockRestrictedByWorkflow": "जब तक आपके बीच सक्रिय हायर किया गया गिग है, आप इस यूज़र को ब्लॉक नहीं कर सकते।",
+  "chatSafetyActionError": "यह कार्रवाई अभी पूरी नहीं की जा सकती।",
+  "chatSafetyStatusError": "हम इस बातचीत की ब्लॉक स्थिति सत्यापित नहीं कर सके।",
+  "chatDeleteChat": "चैट हटाएं",
+  "chatDeleteChatTitle": "यह चैट हटाएं?",
+  "chatDeleteChatMessage": "यह बातचीत आपके इनबॉक्स से हटा दी जाएगी।",
+  "chatDeleteChatSuccess": "चैट हटाई गई",
+  "chatUnblockTitle": "{username} को अनब्लॉक करें?",
+  "@chatUnblockTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockMessage": "वे फिर से आपको संदेश भेज सकेंगे।",
+  "chatBlockedByPeerTitle": "आप इस खाते को संदेश नहीं भेज सकते",
+  "chatBlockedByPeerMessage": "इस खाते ने इस बातचीत को प्रतिबंधित किया है।",
+  "chatBlockedByYouMessage": "आपने इस खाते को ब्लॉक किया है। फिर से संदेश भेजने के लिए इसे अनब्लॉक करें।",
+  "chatBlockedSendMessageError": "आप अब इस बातचीत में संदेश नहीं भेज सकते।",
+  "chatBlockSuccess": "{username} ब्लॉक किया गया",
+  "@chatBlockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnblockSuccess": "{username} अनब्लॉक किया गया",
+  "@chatUnblockSuccess": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteLabel": "रिमोट",
+  "distanceAwayLabel": "{km} किमी दूर",
+  "@distanceAwayLabel": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHintShort": "खोजें",
+  "recentSearchesTitle": "हाल के",
+  "suggestionsTitle": "सुझाव",
+  "continueTypingPrompt": "सुझाव देखने के लिए टाइप करते रहें।",
+  "searchOverlayEmptyMessage": "नौकरियां, लोग या विषय खोजें।",
+  "seeAllLabel": "सभी देखें",
+  "searchActionLabel": "खोजें",
+  "retryLabel": "पुनः प्रयास करें",
+  "noResultsFoundLabel": "कोई परिणाम नहीं मिला",
+  "videosTabLabel": "वीडियो",
+  "peopleTabLabel": "लोग",
+  "topicsTabLabel": "विषय",
+  "urgentJobsTitle": "तत्काल नौकरियां",
+  "nearbyJobsTitle": "आसपास की नौकरियां",
+  "remoteHybridJobsTitle": "रिमोट और हाइब्रिड",
+  "discoverEmptyStateMessage": "यहां दिखाने के लिए अभी कुछ नहीं मिला।",
+  "discoverPeopleEmptyMessage": "अभी लोगों के सुझाव उपलब्ध नहीं हैं।",
+  "discoverTopicsEmptyMessage": "अभी विषयों के सुझाव उपलब्ध नहीं हैं।",
+  "locationPermissionNeededTitle": "आसपास की नौकरियों के लिए लोकेशन चालू करें",
+  "locationPermissionNeededMessage": "आसपास की ऑन-साइट गिग्स और बेहतर स्थानीय सुझावों के लिए लोकेशन एक्सेस चालू करें।",
+  "locationServiceOffTitle": "लोकेशन सेवाएं चालू करें",
+  "locationServiceOffMessage": "लोकेशन सेवाएं अभी बंद हैं, इसलिए आसपास की नौकरी वाली सूचियां सीमित हो सकती हैं।",
+  "kmAwayLabel": "{count} किमी दूर",
+  "@kmAwayLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountLabel": "{count} पोस्ट",
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "viewsCountLabel": "{count} व्यू",
+  "@viewsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "likesCountLabel": "{count} लाइक",
+  "@likesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }
