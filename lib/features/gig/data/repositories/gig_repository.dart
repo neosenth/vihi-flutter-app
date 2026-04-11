@@ -176,6 +176,32 @@ class GigRepository {
     }
   }
 
+  Future<GigResult<gigv1.ListMyReceivedQuoteGigsResponse>>
+  listMyReceivedQuoteGigs({
+    gigv1.ReceivedQuoteGigState? stateFilter,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    try {
+      final request = gigv1.ListMyReceivedQuoteGigsRequest(
+        pagination: commonv1.PaginationRequest(page: page, pageSize: pageSize),
+      );
+      if (stateFilter != null &&
+          stateFilter !=
+              gigv1
+                  .ReceivedQuoteGigState
+                  .RECEIVED_QUOTE_GIG_STATE_UNSPECIFIED) {
+        request.stateFilter = stateFilter;
+      }
+      final response = await _client.listMyReceivedQuoteGigs(request);
+      return GigResult.success(response);
+    } on connect.ConnectException catch (e) {
+      return GigResult.failure(e.message);
+    } catch (e) {
+      return GigResult.failure(e.toString());
+    }
+  }
+
   Future<GigResult<gigv1.WithdrawQuoteResponse>> withdrawQuote({
     required String quoteId,
   }) async {

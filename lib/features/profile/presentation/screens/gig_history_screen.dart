@@ -12,6 +12,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 
 /// Filter for gig history list
 enum GigHistoryFilter { all, thisMonth, completed }
@@ -247,9 +248,9 @@ class _GigHistoryScreenState extends ConsumerState<GigHistoryScreen> {
                     )
                   : _gigs.isEmpty
                   ? Center(
-                      child: Text(
-                        context.l10n.gigHistoryEmpty,
-                        style: TextStyle(fontSize: 16, color: _textMuted),
+                      child: VihiEmptyState(
+                        title: context.l10n.gigHistoryEmpty,
+                        message: 'Completed gigs will show up here.',
                       ),
                     )
                   : ListView.builder(

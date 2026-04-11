@@ -8,16 +8,14 @@ import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/viewer_location_coordinator.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../presentation/discover_route_args.dart';
 import '../providers/discover_section_provider.dart';
 import '../widgets/discover_common_widgets.dart';
 
 class DiscoverSectionScreen extends ConsumerWidget {
-  const DiscoverSectionScreen({
-    super.key,
-    required this.args,
-  });
+  const DiscoverSectionScreen({super.key, required this.args});
 
   final DiscoverSectionRouteArgs args;
 
@@ -106,16 +104,18 @@ class DiscoverSectionScreen extends ConsumerWidget {
                     ...section.feedItems.map(
                       (video) => DiscoverFeedVideoTile(
                         video: video,
-                        onTap: () =>
-                            context.push(AppRoutes.videoShareWith(video.contentId)),
+                        onTap: () => context.push(
+                          AppRoutes.videoShareWith(video.contentId),
+                        ),
                       ),
                     ),
                   if (section.creators.isNotEmpty)
                     ...section.creators.map(
                       (user) => DiscoverUserTile(
                         user: user,
-                        onTap: () =>
-                            context.push(AppRoutes.viewProfileWithUser(user.id)),
+                        onTap: () => context.push(
+                          AppRoutes.viewProfileWithUser(user.id),
+                        ),
                       ),
                     ),
                   if (section.hashtags.isNotEmpty)
@@ -157,18 +157,22 @@ class DiscoverSectionScreen extends ConsumerWidget {
   ) {
     if (availability == ViewerLocationAvailabilityState.permissionDenied) {
       return DiscoverNoticeData(
-        type: serverNotice?.type ??
+        type:
+            serverNotice?.type ??
             feedv1
-                .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+                .DiscoverHomeNoticeType
+                .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
         title: context.l10n.locationPermissionNeededTitle,
         message: context.l10n.locationPermissionNeededMessage,
       );
     }
     if (availability == ViewerLocationAvailabilityState.servicesDisabled) {
       return DiscoverNoticeData(
-        type: serverNotice?.type ??
+        type:
+            serverNotice?.type ??
             feedv1
-                .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+                .DiscoverHomeNoticeType
+                .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
         title: context.l10n.locationServiceOffTitle,
         message: context.l10n.locationServiceOffMessage,
       );
@@ -187,13 +191,10 @@ class _SectionEmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
-          ),
+        child: VihiEmptyState(
+          title: message,
+          icon: Iconsax.search_normal_copy,
+          contentPadding: EdgeInsets.zero,
         ),
       ),
     );
@@ -201,10 +202,7 @@ class _SectionEmptyState extends StatelessWidget {
 }
 
 class _SectionErrorState extends StatelessWidget {
-  const _SectionErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _SectionErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

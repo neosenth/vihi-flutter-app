@@ -15,6 +15,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../data/repositories/profile_repository.dart';
@@ -1326,30 +1327,13 @@ class _EmptyReviewStrip extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: const Color(0xFFE9ECEF)),
         ),
-        child: Column(
-          children: [
-            const Icon(Iconsax.star_copy, size: 24, color: Color(0xFFF16D34)),
-            const SizedBox(height: 10),
-            Text(
-              'No reviews yet',
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Completed gig reviews will appear here.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+        child: const VihiEmptyState(
+          title: 'No reviews yet',
+          message: 'Completed gig reviews will appear here.',
+          icon: Iconsax.star_copy,
+          iconColor: Color(0xFFF16D34),
+          iconBackgroundColor: Color(0xFFFFF3ED),
+          contentPadding: EdgeInsets.zero,
         ),
       ),
     );

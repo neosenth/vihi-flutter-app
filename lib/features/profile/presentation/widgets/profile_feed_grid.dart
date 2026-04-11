@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_feed_list_providers.dart';
 import '../providers/user_feed_contents_provider.dart';
@@ -47,6 +48,41 @@ class ProfileFeedGrid extends ConsumerWidget {
     if (userId.isEmpty) {
       return const Center(child: Text('No user'));
     }
+    Future<void> refresh() async {
+      switch (feedType) {
+        case ProfileFeedGridType.gigPosted:
+          await ref
+              .read(gigPostedFeedListProvider(userId).notifier)
+              .loadInitial();
+          break;
+        case ProfileFeedGridType.gigDone:
+          await ref
+              .read(gigDoneFeedListProvider(userId).notifier)
+              .loadInitial();
+          break;
+        case ProfileFeedGridType.bookmark:
+          await ref
+              .read(bookmarkFeedListProvider(userId).notifier)
+              .loadInitial();
+          break;
+      }
+    }
+
+    final (emptyTitle, emptyMessage) = switch (feedType) {
+      ProfileFeedGridType.gigPosted => (
+        'No gigs posted yet',
+        'Posted gigs will show up here.',
+      ),
+      ProfileFeedGridType.gigDone => (
+        'No gigs done yet',
+        'Completed gigs will show up here.',
+      ),
+      ProfileFeedGridType.bookmark => (
+        'No saved videos yet',
+        'Videos you save will show up here.',
+      ),
+    };
+
     final listState = switch (feedType) {
       ProfileFeedGridType.gigPosted => ref.watch(
         gigPostedFeedListProvider(userId),
@@ -104,31 +140,17 @@ class ProfileFeedGrid extends ConsumerWidget {
       );
     }
     if (listState.videos.isEmpty) {
-      return Center(
-        child: Text('No items yet', style: TextStyle(color: Colors.grey[600])),
+      return RefreshIndicator(
+        onRefresh: refresh,
+        child: VihiScrollableEmptyState(
+          title: emptyTitle,
+          message: emptyMessage,
+        ),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
-        switch (feedType) {
-          case ProfileFeedGridType.gigPosted:
-            await ref
-                .read(gigPostedFeedListProvider(userId).notifier)
-                .loadInitial();
-            break;
-          case ProfileFeedGridType.gigDone:
-            await ref
-                .read(gigDoneFeedListProvider(userId).notifier)
-                .loadInitial();
-            break;
-          case ProfileFeedGridType.bookmark:
-            await ref
-                .read(bookmarkFeedListProvider(userId).notifier)
-                .loadInitial();
-            break;
-        }
-      },
+      onRefresh: refresh,
       child: GridView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),

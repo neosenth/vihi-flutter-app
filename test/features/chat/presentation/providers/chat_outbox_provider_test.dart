@@ -77,6 +77,9 @@ class _FakeChatRepository extends ChatRepository {
   Future<ChatResult<chatpb.GetConversationsResponse>> getConversations({
     int page = 1,
     int pageSize = 20,
+    bool unreadOnly = false,
+    chatpb.ConversationListScope scope =
+        chatpb.ConversationListScope.CONVERSATION_LIST_SCOPE_ALL,
   }) async {
     return ChatResult.success(chatpb.GetConversationsResponse());
   }
@@ -295,35 +298,43 @@ void main() {
       expect(repository.sendCalls.single.content, 'hello world');
     });
 
-    test('resolves direct chats by otherUserId and projects pending messages', () async {
-      final service = container.read(chatOutboxServiceProvider)!;
-      repository.sendHold = Completer<void>();
-      final projectedSub = container.listen(
-        chatOutboxProjectedMessagesProvider('u:peer-2'),
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(projectedSub.close);
+    test(
+      'resolves direct chats by otherUserId and projects pending messages',
+      () async {
+        final service = container.read(chatOutboxServiceProvider)!;
+        repository.sendHold = Completer<void>();
+        final projectedSub = container.listen(
+          chatOutboxProjectedMessagesProvider('u:peer-2'),
+          (_, _) {},
+          fireImmediately: true,
+        );
+        addTearDown(projectedSub.close);
 
-      await service.queueMessage(
-        type: MessageType.text,
-        otherUserId: 'peer-2',
-        content: '  hey there  ',
-      );
+        await service.queueMessage(
+          type: MessageType.text,
+          otherUserId: 'peer-2',
+          content: '  hey there  ',
+        );
 
-      await _waitFor(() => repository.resolvedOtherUserIds.contains('peer-2'));
-      await _waitFor(
-        () =>
-            projectedSub.read().whenOrNull(data: (value) => value.length) == 1,
-      );
-      final projected = projectedSub.read().whenOrNull(data: (value) => value);
-      expect(projected?.single.text, 'hey there');
+        await _waitFor(
+          () => repository.resolvedOtherUserIds.contains('peer-2'),
+        );
+        await _waitFor(
+          () =>
+              projectedSub.read().whenOrNull(data: (value) => value.length) ==
+              1,
+        );
+        final projected = projectedSub.read().whenOrNull(
+          data: (value) => value,
+        );
+        expect(projected?.single.text, 'hey there');
 
-      repository.sendHold?.complete();
-      await _waitFor(() => repository.sendCalls.length == 1);
-      expect(repository.sendCalls.single.conversationId, 'conv-peer-2');
-      expect(repository.sendCalls.single.content, 'hey there');
-    });
+        repository.sendHold?.complete();
+        await _waitFor(() => repository.sendCalls.length == 1);
+        expect(repository.sendCalls.single.conversationId, 'conv-peer-2');
+        expect(repository.sendCalls.single.content, 'hey there');
+      },
+    );
 
     test('retryLocalMessage requeues retryable send failures', () async {
       final service = container.read(chatOutboxServiceProvider)!;
@@ -364,7 +375,8 @@ void main() {
       final uploadServer = await _UploadServer.start();
       addTearDown(uploadServer.close);
       repository.uploadUri = uploadServer.uri;
-      repository.confirmedMediaUrl = 'https://cdn.example.com/contracts/doc.pdf';
+      repository.confirmedMediaUrl =
+          'https://cdn.example.com/contracts/doc.pdf';
 
       final tempDir = await Directory.systemTemp.createTemp('chat-outbox-test');
       addTearDown(() => tempDir.delete(recursive: true));

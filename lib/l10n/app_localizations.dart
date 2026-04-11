@@ -904,6 +904,78 @@ abstract class AppLocalizations {
   /// **'Search inbox...'**
   String get searchInbox;
 
+  /// No description provided for @inboxFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get inboxFilterAll;
+
+  /// No description provided for @inboxFilterUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get inboxFilterUnread;
+
+  /// No description provided for @inboxFilterGigs.
+  ///
+  /// In en, this message translates to:
+  /// **'Gigs'**
+  String get inboxFilterGigs;
+
+  /// No description provided for @inboxWorkflowQuoteAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote accepted'**
+  String get inboxWorkflowQuoteAccepted;
+
+  /// No description provided for @inboxWorkflowHired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hired'**
+  String get inboxWorkflowHired;
+
+  /// No description provided for @inboxWorkflowStartRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Start requested'**
+  String get inboxWorkflowStartRequested;
+
+  /// No description provided for @inboxWorkflowInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inboxWorkflowInProgress;
+
+  /// No description provided for @inboxWorkflowCompletionRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion requested'**
+  String get inboxWorkflowCompletionRequested;
+
+  /// No description provided for @inboxWorkflowReviewPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Review pending'**
+  String get inboxWorkflowReviewPending;
+
+  /// No description provided for @inboxWorkflowCancellationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation pending'**
+  String get inboxWorkflowCancellationPending;
+
+  /// No description provided for @inboxWorkflowGigUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig update'**
+  String get inboxWorkflowGigUpdate;
+
+  /// No description provided for @inboxWorkflowActiveGigs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active gigs'**
+  String inboxWorkflowActiveGigs(int count);
+
   /// No description provided for @typeAMessage.
   ///
   /// In en, this message translates to:

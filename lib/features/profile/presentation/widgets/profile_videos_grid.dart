@@ -7,6 +7,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
@@ -83,8 +84,13 @@ class ProfileVideosGrid extends ConsumerWidget {
       );
     }
     if (listState.videos.isEmpty) {
-      return Center(
-        child: Text('No videos yet', style: TextStyle(color: Colors.grey[600])),
+      return RefreshIndicator(
+        onRefresh: () =>
+            ref.read(userVideosListProvider(userId).notifier).loadInitial(),
+        child: const VihiScrollableEmptyState(
+          title: 'No videos yet',
+          message: 'Videos will show up here once they are posted.',
+        ),
       );
     }
 

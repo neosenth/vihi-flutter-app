@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/discover_result_item.dart';
@@ -100,7 +101,8 @@ class _DiscoverSearchOverlayScreenState
               ),
             ),
             Expanded(
-              child: state.mode == DiscoverSearchMode.results &&
+              child:
+                  state.mode == DiscoverSearchMode.results &&
                       state.submittedQuery.trim().isNotEmpty
                   ? _SearchResultsView(
                       state: state,
@@ -148,9 +150,9 @@ class _DiscoverSearchOverlayScreenState
   }
 
   Future<void> _submitCurrentQuery() async {
-    await ref.read(searchOverlayProvider.notifier).submitSearch(
-      query: _controller.text,
-    );
+    await ref
+        .read(searchOverlayProvider.notifier)
+        .submitSearch(query: _controller.text);
   }
 
   Future<void> _openTopicResult(String hashtag) async {
@@ -166,9 +168,11 @@ class _DiscoverSearchOverlayScreenState
     if (trimmed.isEmpty) {
       return state.recentSearches;
     }
-    return state.recentSearches.where((item) {
-      return item.toLowerCase().contains(trimmed);
-    }).toList(growable: false);
+    return state.recentSearches
+        .where((item) {
+          return item.toLowerCase().contains(trimmed);
+        })
+        .toList(growable: false);
   }
 }
 
@@ -336,30 +340,24 @@ class _SearchResultsView extends StatelessWidget {
                       child: Text(
                         tabState.error!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                   );
                 }
                 if (tabState.items.isEmpty) {
                   return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        context.l10n.noResultsFoundLabel,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
+                    child: VihiEmptyState(
+                      title: context.l10n.noResultsFoundLabel,
+                      message: context.l10n.searchOverlayEmptyMessage,
+                      icon: Iconsax.search_normal_copy,
                     ),
                   );
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.only(top: 4, bottom: 24),
-                  itemCount: tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
+                  itemCount:
+                      tabState.items.length + (tabState.isLoadingMore ? 1 : 0),
                   itemBuilder: (context, index) {
                     if (index >= tabState.items.length) {
                       return const Padding(
@@ -373,18 +371,20 @@ class _SearchResultsView extends StatelessWidget {
                     }
                     final item = tabState.items[index];
                     return switch (item) {
-                      DiscoverResultVideo(:final video) => DiscoverSearchVideoTile(
-                        video: video,
-                        onTap: () => onOpenVideo(video.id),
-                      ),
+                      DiscoverResultVideo(:final video) =>
+                        DiscoverSearchVideoTile(
+                          video: video,
+                          onTap: () => onOpenVideo(video.id),
+                        ),
                       DiscoverResultUser(:final user) => DiscoverUserTile(
                         user: user,
                         onTap: () => onOpenUser(user.id),
                       ),
-                      DiscoverResultHashtag(:final hashtag) => DiscoverHashtagTile(
-                        hashtag: hashtag,
-                        onTap: () => onOpenTopic(hashtag.name),
-                      ),
+                      DiscoverResultHashtag(:final hashtag) =>
+                        DiscoverHashtagTile(
+                          hashtag: hashtag,
+                          onTap: () => onOpenTopic(hashtag.name),
+                        ),
                     };
                   },
                 );
@@ -398,10 +398,7 @@ class _SearchResultsView extends StatelessWidget {
 }
 
 class _SearchResultsTabs extends StatelessWidget {
-  const _SearchResultsTabs({
-    required this.activeTab,
-    required this.onChanged,
-  });
+  const _SearchResultsTabs({required this.activeTab, required this.onChanged});
 
   final DiscoverTab activeTab;
   final ValueChanged<DiscoverTab> onChanged;
@@ -461,9 +458,7 @@ class _SearchResultTabButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
           ),
@@ -505,10 +500,7 @@ class _RecentSearchTile extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          fontSize: 15,
-          color: AppColors.textPrimary,
-        ),
+        style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
       ),
       trailing: trailing,
     );

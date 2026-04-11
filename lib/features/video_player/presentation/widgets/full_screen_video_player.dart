@@ -23,6 +23,7 @@ import '../../../../core/services/shutdown_aware_video_controller.dart';
 import '../../../../core/util/user_facing_error.dart';
 import '../../../../core/scroll/snappy_page_scroll_physics.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
@@ -891,7 +892,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     );
   }
 
-  Future<void> _handleProfileTap(BuildContext context, FeedContent video) async {
+  Future<void> _handleProfileTap(
+    BuildContext context,
+    FeedContent video,
+  ) async {
     final creatorId = video.creatorId.trim();
     if (creatorId.isEmpty) {
       return;
@@ -1271,25 +1275,22 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
           Expanded(child: videoStack),
           SafeArea(
             top: false,
-            child: commentBarBuilder(
-              currentVideo,
-              () {
-                unawaited(_handleCommentOpen());
-                _openCommentsSheet(
-                  currentVideo,
-                  fetchComments: effectiveFetchComments,
-                  fetchReplies: effectiveFetchReplies,
-                  fetchAuthoritativeCommentCount:
-                      effectiveFetchAuthoritativeCommentCount,
-                  postComment: effectivePostComment,
-                  updateComment: effectiveUpdateComment,
-                  deleteComment: effectiveDeleteComment,
-                  onLikeComment: effectiveOnLikeComment,
-                  onReportComment: effectiveOnReportComment,
-                  currentUsername: effectiveCurrentUsername,
-                );
-              },
-            ),
+            child: commentBarBuilder(currentVideo, () {
+              unawaited(_handleCommentOpen());
+              _openCommentsSheet(
+                currentVideo,
+                fetchComments: effectiveFetchComments,
+                fetchReplies: effectiveFetchReplies,
+                fetchAuthoritativeCommentCount:
+                    effectiveFetchAuthoritativeCommentCount,
+                postComment: effectivePostComment,
+                updateComment: effectiveUpdateComment,
+                deleteComment: effectiveDeleteComment,
+                onLikeComment: effectiveOnLikeComment,
+                onReportComment: effectiveOnReportComment,
+                currentUsername: effectiveCurrentUsername,
+              );
+            }),
           ),
         ],
       );
@@ -1982,29 +1983,23 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     return Container(
       color: Colors.black,
       child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Iconsax.video_play, size: 64, color: Colors.white54),
-            const SizedBox(height: 16),
-            Text(
-              'No videos yet',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Check back later or follow people to see their posts',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 14,
-              ),
-            ),
-          ],
+        child: const VihiEmptyState(
+          title: 'No videos yet',
+          message: 'Check back later or follow people to see their posts.',
+          icon: Iconsax.video_play,
+          iconBackgroundColor: Color(0x1AFFFFFF),
+          iconColor: Color(0x66FFFFFF),
+          titleStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+          messageStyle: TextStyle(
+            color: Colors.white70,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            height: 1.4,
+          ),
         ),
       ),
     );

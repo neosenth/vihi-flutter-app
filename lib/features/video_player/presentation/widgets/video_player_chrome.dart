@@ -141,8 +141,10 @@ class VideoPlayerChrome extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CaptionDisplayOverlay(pool: pool, videoText: video.caption),
-                const SizedBox(height: 12),
+                // Temporarily disable the on-video subtitle overlay because it is
+                // still rendering hardcoded caption text.
+                // _CaptionDisplayOverlay(pool: pool, videoText: video.caption),
+                // const SizedBox(height: 12),
                 overlayChild,
               ],
             ),
@@ -323,6 +325,7 @@ class _CCButton extends StatelessWidget {
   }
 }
 
+// ignore: unused_element
 class _CaptionDisplayOverlay extends ConsumerWidget {
   final VideoPlayerPool pool;
   final String videoText;

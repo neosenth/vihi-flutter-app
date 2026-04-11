@@ -32,7 +32,7 @@ void main() {
     }
 
     testWidgets(
-      'export stays disabled until composition is trimmed under the cap',
+      'export attempt shows a dialog until composition is trimmed under the cap',
       (tester) async {
         final container = await pumpEditor(tester);
         final notifier = container.read(videoEditorProvider.notifier);
@@ -51,7 +51,25 @@ void main() {
         final exportButton = tester.widget<IconButton>(
           find.byKey(const ValueKey('video_editor_export_button')),
         );
-        expect(exportButton.onPressed, isNull);
+        expect(exportButton.onPressed, isNotNull);
+
+        await tester.tap(
+          find.byKey(const ValueKey('video_editor_export_button')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(find.text('Video is too long'), findsOneWidget);
+        expect(
+          find.text(
+            'Your video is longer than 60 seconds. Please trim it to continue.',
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('OK'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
 
         notifier.setSegments(const [
           VideoSegment(

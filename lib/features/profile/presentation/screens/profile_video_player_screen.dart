@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../../create_post/domain/entities/create_post_flow.dart';
@@ -193,10 +194,25 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
   ) {
     return videosAsync.when(
       data: (videos) => Center(
-        child: Text(
-          videos.isEmpty ? 'No videos' : '',
-          style: const TextStyle(color: Colors.white70),
-        ),
+        child: videos.isEmpty
+            ? const VihiEmptyState(
+                title: 'No videos yet',
+                message: 'Videos will show up here once they are posted.',
+                iconBackgroundColor: Color(0x1AFFFFFF),
+                iconColor: Color(0x66FFFFFF),
+                titleStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+                messageStyle: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  height: 1.4,
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
       loading: () =>
           const Center(child: CircularProgressIndicator(color: Colors.white)),

@@ -48,6 +48,8 @@ import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/update_username_screen.dart';
 import '../../features/profile/presentation/screens/gig_history_screen.dart';
 import '../../features/profile/presentation/screens/quote_history_screen.dart';
+import '../../features/quotes/presentation/screens/quotes_hub_screen.dart';
+import '../../features/quotes/presentation/screens/received_quote_gig_screen.dart';
 import '../../features/gig/presentation/screens/gig_detail_screen.dart';
 import '../../features/gig/presentation/screens/view_quote_screen.dart';
 import '../../features/profile/presentation/screens/blocked_accounts_screen.dart';
@@ -602,8 +604,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
                 ? state.extra as DiscoverSectionRouteArgs
                 : const DiscoverSectionRouteArgs(
                     sectionType:
-                        feedv1.DiscoverSectionType
-                            .DISCOVER_SECTION_TYPE_VIDEOS,
+                        feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_VIDEOS,
                     title: 'Discover',
                   ),
           ),
@@ -639,6 +640,15 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.quotesHub,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) => buildSlideTransition(
+          context: context,
+          state: state,
+          child: const QuotesHubScreen(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.quoteHistory,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => buildSlideTransition(
@@ -646,6 +656,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const QuoteHistoryScreen(),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.receivedQuoteGigPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final gigId = state.pathParameters['gigId'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: ReceivedQuoteGigScreen(gigId: gigId),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.blockedAccounts,

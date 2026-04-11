@@ -235,6 +235,11 @@ final chatStreamConnectionProvider = Provider<ChatStreamConnection?>((ref) {
   final connection = ChatStreamConnection(
     currentUserId: userId,
     onConnectivityRestored: networkRecovery.onConnectivityRestored,
+    onWorkflowViewReceived: (_) {
+      ref
+          .read(inboxStateNotifierProvider.notifier)
+          .scheduleRefreshFromWorkflowViewEvent();
+    },
     onMessageReceived:
         (conversationId, content, createdAtMs, isFromMe, senderId) {
           ref

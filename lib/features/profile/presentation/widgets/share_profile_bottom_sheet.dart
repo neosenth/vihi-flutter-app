@@ -13,6 +13,7 @@ import '../../../chat/domain/entities/chat_message.dart';
 import '../../../chat/presentation/providers/chat_outbox_provider.dart';
 import '../../../interaction/data/repositories/share_link_repository.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/current_user_profile_provider.dart';
 import '../providers/followers_following_provider.dart';
@@ -296,23 +297,12 @@ class _ShareProfileBottomSheetState
     if (allUsers.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Iconsax.user_search_copy, size: 48, color: Colors.grey[300]),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'No followers or following yet',
-                style: TextStyle(
-                  fontFamily: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.fontFamily,
-                  fontSize: 14,
-                  color: Colors.grey[500],
-                ),
-              ),
-            ],
+        child: const Center(
+          child: VihiEmptyState(
+            title: 'No followers or following yet',
+            message: 'People you follow and followers will show up here.',
+            icon: Iconsax.user_search_copy,
+            contentPadding: EdgeInsets.zero,
           ),
         ),
       );

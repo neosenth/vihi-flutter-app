@@ -16,6 +16,8 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
+import '../../../quotes/presentation/providers/quotes_hub_providers.dart';
+import '../providers/gig_providers.dart';
 
 class ViewQuoteScreen extends ConsumerStatefulWidget {
   const ViewQuoteScreen({super.key, required this.quoteId});
@@ -175,14 +177,15 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                       ],
                     ),
                   ),
-                  Positioned(
-                    top: 150,
-                    right: 16,
-                    child: IgnorePointer(
-                      ignoring: true,
-                      child: _overlayPill(context.l10n.viewQuoteSeeOriginal),
+                  if (view.contentId.trim().isNotEmpty)
+                    Positioned(
+                      top: 150,
+                      right: 16,
+                      child: GestureDetector(
+                        onTap: () => _openOriginal(view.contentId),
+                        child: _overlayPill(context.l10n.viewQuoteSeeOriginal),
+                      ),
                     ),
-                  ),
                 ],
               );
             },
@@ -224,7 +227,12 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                 ),
               ),
               const SizedBox(width: 14),
-              _gigMediaThumb(view.gigMediaUrl),
+              GestureDetector(
+                onTap: view.contentId.trim().isEmpty
+                    ? null
+                    : () => _openOriginal(view.contentId),
+                child: _gigMediaThumb(view.gigMediaUrl),
+              ),
             ],
           ),
         ],
@@ -333,7 +341,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                 child: OutlinedButton(
                   onPressed: _actionInFlight
                       ? null
-                      : () => _handleReject(view.quoteId),
+                      : () => _handleReject(view.quoteId, view.gigId),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(64, 54),
                     side: const BorderSide(color: AppColors.primary),
@@ -349,7 +357,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                 child: FilledButton(
                   onPressed: _actionInFlight
                       ? null
-                      : () => _handleAccept(view.quoteId),
+                      : () => _handleAccept(view.quoteId, view.gigId),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(64, 54),
                     backgroundColor: AppColors.primary,
@@ -423,7 +431,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     return 0;
   }
 
-  Future<void> _handleAccept(String quoteId) async {
+  Future<void> _handleAccept(String quoteId, String gigId) async {
     await _runAction(() async {
       final repo = ref.read(gigRepositoryProvider);
       final result = await repo.acceptQuote(quoteId: quoteId);
@@ -436,11 +444,12 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
         );
         return;
       }
+      _invalidateQuotesHubData(gigId);
       await _reload();
     });
   }
 
-  Future<void> _handleReject(String quoteId) async {
+  Future<void> _handleReject(String quoteId, String gigId) async {
     await _runAction(() async {
       final repo = ref.read(gigRepositoryProvider);
       final result = await repo.rejectQuote(quoteId: quoteId);
@@ -453,6 +462,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
         );
         return;
       }
+      _invalidateQuotesHubData(gigId);
       await _reload();
     });
   }
@@ -481,6 +491,12 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     );
   }
 
+  void _openOriginal(String contentId) {
+    final trimmed = contentId.trim();
+    if (trimmed.isEmpty) return;
+    context.push(AppRoutes.chatSharedVideoFeedWith(trimmed));
+  }
+
   Future<void> _runAction(Future<void> Function() action) async {
     if (_actionInFlight) return;
     setState(() => _actionInFlight = true);
@@ -491,6 +507,15 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
         setState(() => _actionInFlight = false);
       }
     }
+  }
+
+  void _invalidateQuotesHubData(String gigId) {
+    if (gigId.trim().isNotEmpty) {
+      ref.invalidate(gigDetailProvider(gigId));
+      ref.invalidate(gigQuotesProvider(gigId));
+      ref.invalidate(receivedQuoteGigViewProvider(gigId));
+    }
+    ref.invalidate(receivedQuoteGigsProvider);
   }
 
   bool _showsUrgencyBadge(gigv1.QuoteDetailView view) {

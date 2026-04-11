@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:vihi/core/network/media_token_provider.dart';
 import 'package:vihi/core/network/media_url.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
@@ -19,6 +20,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../core/util/user_display_name.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
@@ -147,32 +149,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
 
     if (state.alerts.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
-        children: [
-          const SizedBox(height: 120),
-          Column(
-            children: [
-              Text(
-                context.l10n.noNotifications,
-                textAlign: TextAlign.center,
-                style: context.appTypography.h6.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.noNotificationsDescription,
-                textAlign: TextAlign.center,
-                style: context.appTypography.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ],
+      return VihiScrollableEmptyState(
+        title: context.l10n.noNotifications,
+        message: context.l10n.noNotificationsDescription,
+        icon: Iconsax.notification_copy,
       );
     }
 

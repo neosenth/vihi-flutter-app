@@ -33,6 +33,9 @@ class AppRoutes {
   static const String updateUsername = '/profile/updateUsername';
   static const String gigHistory = '/gigHistory';
   static const String quoteHistory = '/quoteHistory';
+  static const String quotesHub = '/quotes';
+  static const String receivedQuoteGigPath = '/quotes/received/:gigId';
+  static String receivedQuoteGigWith(String gigId) => '/quotes/received/$gigId';
 
   /// Gig detail (view gig, place quote). Use [gigDetailWith] to build.
   static const String gigDetailPath = '/gig/:gigId';

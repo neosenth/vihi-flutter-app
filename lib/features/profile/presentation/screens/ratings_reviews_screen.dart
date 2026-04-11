@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../reviews/data/repositories/reviews_repository.dart';
 import '../../../reviews/presentation/widgets/report_review_bottom_sheet.dart';
 import '../../../reviews/presentation/widgets/review_card.dart';
@@ -623,30 +624,13 @@ class _EmptyReviewsState extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
-        children: [
-          const Icon(Iconsax.star_copy, size: 28, color: Color(0xFFF16D34)),
-          const SizedBox(height: 12),
-          Text(
-            'No reviews yet',
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: Theme.of(context).textTheme.titleLarge?.fontFamily,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Completed gig reviews will appear here.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
+      child: const VihiEmptyState(
+        title: 'No reviews yet',
+        message: 'Completed gig reviews will appear here.',
+        icon: Iconsax.star_copy,
+        iconColor: Color(0xFFF16D34),
+        iconBackgroundColor: Color(0xFFFFF3ED),
+        contentPadding: EdgeInsets.zero,
       ),
     );
   }

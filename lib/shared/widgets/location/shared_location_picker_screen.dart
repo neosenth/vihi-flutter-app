@@ -14,6 +14,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/native/app_config_channel.dart';
 import '../../../core/services/google_maps_location_service.dart';
 import '../../../core/services/permission_service.dart';
+import '../vihi_empty_state.dart';
 import '../vihi_button.dart';
 import 'shared_location_picker_types.dart';
 
@@ -680,9 +681,11 @@ class _SharedLocationPickerScreenState
         return const [
           SizedBox(height: 24),
           Center(
-            child: Text(
-              'No results found',
-              style: TextStyle(color: Colors.black45, fontSize: 14),
+            child: VihiEmptyState(
+              title: 'No results found',
+              message: 'Try a different search term.',
+              icon: Iconsax.search_normal_1,
+              contentPadding: EdgeInsets.symmetric(horizontal: 24),
             ),
           ),
           SizedBox(height: 12),
@@ -723,10 +726,11 @@ class _SharedLocationPickerScreenState
         const Padding(
           padding: EdgeInsets.fromLTRB(0, 24, 0, 16),
           child: Center(
-            child: Text(
-              'No nearby places found for this area yet.',
-              style: TextStyle(color: Colors.black45, fontSize: 14),
-              textAlign: TextAlign.center,
+            child: VihiEmptyState(
+              title: 'No nearby places found',
+              message: 'Try moving the map or searching for a different area.',
+              icon: Iconsax.location,
+              contentPadding: EdgeInsets.symmetric(horizontal: 24),
             ),
           ),
         )

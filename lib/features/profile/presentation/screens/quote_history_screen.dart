@@ -13,9 +13,11 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
+import '../../../quotes/presentation/widgets/quote_filter_pill.dart';
 import '../providers/viewer_profile_provider.dart';
 
 String _firstNameOrUsername(String? displayName, {String? username}) {
@@ -43,14 +45,96 @@ String _profileUsernameLabel(String? username, {String? displayName}) {
   return _firstNameOrUsername(displayName, username: username);
 }
 
-class QuoteHistoryScreen extends ConsumerStatefulWidget {
+class QuoteHistoryScreen extends ConsumerWidget {
   const QuoteHistoryScreen({super.key});
 
   @override
-  ConsumerState<QuoteHistoryScreen> createState() => _QuoteHistoryScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quotaAsync = ref.watch(quoteQuotaProvider);
+    final quotaLabel = quotaAsync.maybeWhen(
+      data: (result) {
+        if (result != null && !result.isSuccess) {
+          return context.l10n.quotesQuotaUnavailable;
+        }
+        final quota = result?.data?.quota;
+        if (quota == null) return '--/-- Left';
+        return context.l10n.quotesLeft(quota.remaining, quota.dailyLimit);
+      },
+      loading: () => '.../... Left',
+      orElse: () => '--/-- Left',
+    );
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundSecondary,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        leadingWidth: 48,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: const Icon(
+              Iconsax.arrow_left_2_copy,
+              color: Colors.black,
+              size: 22,
+            ),
+            onPressed: () => context.pop(),
+          ),
+        ),
+        centerTitle: true,
+        title: Text(
+          context.l10n.quoteHistory,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF303030),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3ED),
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Text(
+                  quotaLabel,
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: const SafeArea(child: PlacedQuotesTabContent()),
+    );
+  }
 }
 
-class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
+class PlacedQuotesTabContent extends ConsumerStatefulWidget {
+  const PlacedQuotesTabContent({super.key});
+
+  @override
+  ConsumerState<PlacedQuotesTabContent> createState() =>
+      _PlacedQuotesTabContentState();
+}
+
+class _PlacedQuotesTabContentState
+    extends ConsumerState<PlacedQuotesTabContent> {
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -293,140 +377,61 @@ class _QuoteHistoryScreenState extends ConsumerState<QuoteHistoryScreen> {
   Widget build(BuildContext context) {
     final quotesState = ref.watch(myQuotesProvider);
     final quoteNotifier = ref.read(myQuotesProvider.notifier);
-    final quotaAsync = ref.watch(quoteQuotaProvider);
-
-    final quotaLabel = quotaAsync.maybeWhen(
-      data: (result) {
-        if (result != null && !result.isSuccess) {
-          return context.l10n.quotesQuotaUnavailable;
-        }
-        final quota = result?.data?.quota;
-        if (quota == null) return '--/-- Left';
-        return context.l10n.quotesLeft(quota.remaining, quota.dailyLimit);
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () async {
+        ref.invalidate(quoteQuotaProvider);
+        await ref.read(myQuotesProvider.notifier).refresh();
       },
-      loading: () => '.../... Left',
-      orElse: () => '--/-- Left',
-    );
-
-    return Scaffold(
-      backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leadingWidth: 48,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: IconButton(
-            icon: const Icon(
-              Iconsax.arrow_left_2_copy,
-              color: Colors.black,
-              size: 22,
-            ),
-            onPressed: () => context.pop(),
-          ),
-        ),
-        centerTitle: true,
-        title: Text(
-          context.l10n.quoteHistory,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF303030),
-          ),
-        ),
-        actions: [
+      child: Column(
+        children: [
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3ED),
-                  borderRadius: BorderRadius.circular(100),
-                  border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.pagePaddingHorizontal,
+              vertical: AppSpacing.md,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  QuoteFilterPill(
+                    label: context.l10n.quoteHistoryAll,
+                    isSelected: quotesState.selectedTab == MyQuotesTab.all,
+                    onTap: () => quoteNotifier.switchTab(MyQuotesTab.all),
                   ),
-                ),
-                child: Text(
-                  quotaLabel,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
+                  const SizedBox(width: 8),
+                  QuoteFilterPill(
+                    label: context.l10n.quoteHistoryHired,
+                    isSelected: quotesState.selectedTab == MyQuotesTab.hired,
+                    onTap: () => quoteNotifier.switchTab(MyQuotesTab.hired),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  QuoteFilterPill(
+                    label: context.l10n.quoteHistoryPending,
+                    isSelected: quotesState.selectedTab == MyQuotesTab.pending,
+                    onTap: () => quoteNotifier.switchTab(MyQuotesTab.pending),
+                  ),
+                  const SizedBox(width: 8),
+                  QuoteFilterPill(
+                    label: context.l10n.quoteHistoryRejected,
+                    isSelected: quotesState.selectedTab == MyQuotesTab.rejected,
+                    onTap: () => quoteNotifier.switchTab(MyQuotesTab.rejected),
+                  ),
+                ],
               ),
+            ),
+          ),
+          Expanded(
+            child: _buildBody(
+              context,
+              quotesState: quotesState,
+              scrollController: _scrollController,
+              onRetry: () => quoteNotifier.refresh(),
+              onCancelQuote: _confirmCancelQuote,
+              onViewDetails: _showQuoteDetails,
             ),
           ),
         ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: () async {
-            ref.invalidate(quoteQuotaProvider);
-            await ref.read(myQuotesProvider.notifier).refresh();
-          },
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.pagePaddingHorizontal,
-                  vertical: AppSpacing.md,
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterPill(
-                        label: context.l10n.quoteHistoryAll,
-                        isSelected: quotesState.selectedTab == MyQuotesTab.all,
-                        onTap: () => quoteNotifier.switchTab(MyQuotesTab.all),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterPill(
-                        label: context.l10n.quoteHistoryHired,
-                        isSelected:
-                            quotesState.selectedTab == MyQuotesTab.hired,
-                        onTap: () => quoteNotifier.switchTab(MyQuotesTab.hired),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterPill(
-                        label: context.l10n.quoteHistoryPending,
-                        isSelected:
-                            quotesState.selectedTab == MyQuotesTab.pending,
-                        onTap: () =>
-                            quoteNotifier.switchTab(MyQuotesTab.pending),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterPill(
-                        label: context.l10n.quoteHistoryRejected,
-                        isSelected:
-                            quotesState.selectedTab == MyQuotesTab.rejected,
-                        onTap: () =>
-                            quoteNotifier.switchTab(MyQuotesTab.rejected),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Expanded(
-                child: _buildBody(
-                  context,
-                  quotesState: quotesState,
-                  scrollController: _scrollController,
-                  onRetry: () => quoteNotifier.refresh(),
-                  onCancelQuote: _confirmCancelQuote,
-                  onViewDetails: _showQuoteDetails,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -447,75 +452,47 @@ Widget _buildBody(
   }
 
   if (quotesState.error != null && quotesState.visibleQuotes.isEmpty) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              quotesState.error!,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF4F4F4F)),
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.45,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    quotesState.error!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFF4F4F4F)),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(context.l10n.retry),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            TextButton(
-              onPressed: () => onRetry(),
-              child: Text(context.l10n.retry),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
   if (quotesState.visibleQuotes.isEmpty) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8F9FA),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Iconsax.note_2_copy,
-              size: 48,
-              color: const Color(0xFFADB5BD),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            context.l10n.quotesNoQuotes,
-            style: TextStyle(
-              color: Color(0xFF212529),
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
-            child: Text(
-              "You haven't placed any quotes yet. Explore gigs and start quoting!",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF6C757D),
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                height: 1.5,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return VihiScrollableEmptyState(
+      title: context.l10n.quotesNoQuotes,
+      message:
+          "You haven't placed any quotes yet. Explore gigs and start quoting!",
     );
   }
 
   return ListView.builder(
     controller: scrollController,
+    physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.only(
       left: AppSpacing.pagePaddingHorizontal,
       right: AppSpacing.pagePaddingHorizontal,
@@ -547,54 +524,6 @@ Widget _buildBody(
       );
     },
   );
-}
-
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.white,
-          borderRadius: BorderRadius.circular(100),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-          border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFE0E0E0),
-            width: 1,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: isSelected ? Colors.white : const Color(0xFF616161),
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _QuoteCard extends ConsumerWidget {

@@ -9,6 +9,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/services/viewer_location_coordinator.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/hashtag_search_result.dart';
@@ -69,7 +70,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
               error: (error, _) => _DiscoverErrorState(
                 message: error.toString(),
-                onRetry: () => ref.read(discoverHomeProvider.notifier).refresh(),
+                onRetry: () =>
+                    ref.read(discoverHomeProvider.notifier).refresh(),
               ),
             ),
           ),
@@ -94,8 +96,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           onTapUser: _openProfile,
           onSeeAll: () => _openSection(
             DiscoverSectionRouteArgs(
-              sectionType: feedv1
-                  .DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
+              sectionType:
+                  feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_PEOPLE,
               title: context.l10n.peopleTabLabel,
             ),
           ),
@@ -107,8 +109,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           onTapTopic: _openTopic,
           onSeeAll: () => _openSection(
             DiscoverSectionRouteArgs(
-              sectionType: feedv1
-                  .DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
+              sectionType:
+                  feedv1.DiscoverSectionType.DISCOVER_SECTION_TYPE_TOPICS,
               title: context.l10n.topicsTabLabel,
             ),
           ),
@@ -117,11 +119,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 
   DiscoverNoticeData? _effectiveNotice(DiscoverHomeData home) {
-    final availability = ref.read(viewerLocationCoordinatorProvider).availabilityState;
+    final availability = ref
+        .read(viewerLocationCoordinatorProvider)
+        .availabilityState;
     if (availability == ViewerLocationAvailabilityState.permissionDenied) {
       return DiscoverNoticeData(
         type: feedv1
-            .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+            .DiscoverHomeNoticeType
+            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
         title: context.l10n.locationPermissionNeededTitle,
         message: context.l10n.locationPermissionNeededMessage,
       );
@@ -129,7 +134,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     if (availability == ViewerLocationAvailabilityState.servicesDisabled) {
       return DiscoverNoticeData(
         type: feedv1
-            .DiscoverHomeNoticeType.DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
+            .DiscoverHomeNoticeType
+            .DISCOVER_HOME_NOTICE_TYPE_MISSING_LOCATION,
         title: context.l10n.locationServiceOffTitle,
         message: context.l10n.locationServiceOffMessage,
       );
@@ -300,7 +306,8 @@ class _ContentRailSection extends StatelessWidget {
       children: [
         DiscoverSectionHeader(
           title: title,
-          onSeeAll: () => context.push(AppRoutes.discoverSection, extra: sectionArgs),
+          onSeeAll: () =>
+              context.push(AppRoutes.discoverSection, extra: sectionArgs),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -324,9 +331,7 @@ class _ContentRailSection extends StatelessWidget {
 }
 
 class _VideoGridSection extends StatelessWidget {
-  const _VideoGridSection({
-    required this.items,
-  });
+  const _VideoGridSection({required this.items});
 
   final List<FeedContent> items;
 
@@ -377,13 +382,9 @@ class _DiscoverPeopleTab extends StatelessWidget {
       color: AppColors.primary,
       onRefresh: onRefresh,
       child: people.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                _DiscoverEmptyState(
-                  message: context.l10n.discoverPeopleEmptyMessage,
-                ),
-              ],
+          ? VihiScrollableEmptyState(
+              title: context.l10n.discoverPeopleEmptyMessage,
+              icon: Iconsax.search_normal_copy,
             )
           : ListView(
               padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -433,13 +434,9 @@ class _DiscoverTopicsTab extends StatelessWidget {
       color: AppColors.primary,
       onRefresh: onRefresh,
       child: topics.isEmpty
-          ? ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                _DiscoverEmptyState(
-                  message: context.l10n.discoverTopicsEmptyMessage,
-                ),
-              ],
+          ? VihiScrollableEmptyState(
+              title: context.l10n.discoverTopicsEmptyMessage,
+              icon: Iconsax.search_normal_copy,
             )
           : ListView(
               padding: const EdgeInsets.only(top: 4, bottom: 24),
@@ -467,10 +464,7 @@ class _DiscoverTopicsTab extends StatelessWidget {
 }
 
 class _DiscoverSearchTrigger extends StatelessWidget {
-  const _DiscoverSearchTrigger({
-    required this.hintText,
-    required this.onTap,
-  });
+  const _DiscoverSearchTrigger({required this.hintText, required this.onTap});
 
   final String hintText;
   final VoidCallback onTap;
@@ -499,7 +493,10 @@ class _DiscoverSearchTrigger extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Iconsax.search_normal_copy, color: AppColors.textPrimary),
+            const Icon(
+              Iconsax.search_normal_copy,
+              color: AppColors.textPrimary,
+            ),
           ],
         ),
       ),
@@ -508,10 +505,7 @@ class _DiscoverSearchTrigger extends StatelessWidget {
 }
 
 class _DiscoverTabs extends StatelessWidget {
-  const _DiscoverTabs({
-    required this.activeTab,
-    required this.onChanged,
-  });
+  const _DiscoverTabs({required this.activeTab, required this.onChanged});
 
   final DiscoverTab activeTab;
   final ValueChanged<DiscoverTab> onChanged;
@@ -571,9 +565,7 @@ class _DiscoverTabButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
           ),
@@ -594,10 +586,7 @@ class _DiscoverTabButton extends StatelessWidget {
 }
 
 class _DiscoverEmptyState extends StatelessWidget {
-  const _DiscoverEmptyState({
-    required this.message,
-    this.onAction,
-  });
+  const _DiscoverEmptyState({required this.message, this.onAction});
 
   final String message;
   final VoidCallback? onAction;
@@ -606,34 +595,23 @@ class _DiscoverEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
-      child: Column(
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          if (onAction != null) ...[
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: onAction,
-              child: Text(context.l10n.searchActionLabel),
-            ),
-          ],
-        ],
+      child: VihiEmptyState(
+        title: message,
+        icon: Iconsax.search_normal_copy,
+        contentPadding: EdgeInsets.zero,
+        action: onAction == null
+            ? null
+            : ElevatedButton(
+                onPressed: onAction,
+                child: Text(context.l10n.searchActionLabel),
+              ),
       ),
     );
   }
 }
 
 class _DiscoverErrorState extends StatelessWidget {
-  const _DiscoverErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _DiscoverErrorState({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

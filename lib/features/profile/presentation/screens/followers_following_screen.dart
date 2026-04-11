@@ -14,6 +14,7 @@ import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../chat/domain/presence_state.dart';
@@ -375,8 +376,23 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
 
   Widget _buildStatusView(
     BuildContext context, {
+    required String title,
+    String? message,
+    required Future<void> Function() onRefresh,
+  }) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: VihiScrollableEmptyState(
+        title: title,
+        message: message,
+        icon: Iconsax.user_search_copy,
+      ),
+    );
+  }
+
+  Widget _buildErrorView(
+    BuildContext context, {
     required String message,
-    String? error,
     required Future<void> Function() onRefresh,
   }) {
     return RefreshIndicator(
@@ -398,18 +414,6 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
             ),
             textAlign: TextAlign.center,
           ),
-          if (error != null && error.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              error,
-              style: TextStyle(
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
         ],
       ),
     );
@@ -479,18 +483,22 @@ class _FollowersListState extends ConsumerState<_FollowersList> {
 
     Widget body;
     if (me == null && items.isEmpty) {
-      body = _buildStatusView(
-        context,
-        message: listState.error != null && listState.error!.isNotEmpty
-            ? listState.error!
-            : widget.mode == FollowersTab.followers
-            ? 'No followers yet'
-            : 'Not following anyone yet',
-        error: listState.error != null && listState.error!.isNotEmpty
-            ? null
-            : null,
-        onRefresh: onRefresh,
-      );
+      body = listState.error != null && listState.error!.isNotEmpty
+          ? _buildErrorView(
+              context,
+              message: listState.error!,
+              onRefresh: onRefresh,
+            )
+          : _buildStatusView(
+              context,
+              title: widget.mode == FollowersTab.followers
+                  ? 'No followers yet'
+                  : 'Not following anyone yet',
+              message: widget.mode == FollowersTab.followers
+                  ? 'People who follow this account will show up here.'
+                  : 'Accounts you follow will show up here.',
+              onRefresh: onRefresh,
+            );
     } else {
       body = RefreshIndicator(
         onRefresh: onRefresh,

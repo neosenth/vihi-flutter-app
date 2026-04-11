@@ -32,10 +32,15 @@ class ChatRepository {
   Future<ChatResult<GetConversationsResponse>> getConversations({
     int page = 1,
     int pageSize = 20,
+    bool unreadOnly = false,
+    ConversationListScope scope =
+        ConversationListScope.CONVERSATION_LIST_SCOPE_ALL,
   }) async {
     try {
       final req = GetConversationsRequest(
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        unreadOnly: unreadOnly,
+        scope: scope,
       );
       final response = await _client.getConversations(req);
       return ChatResult.success(response);

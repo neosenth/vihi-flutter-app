@@ -146,6 +146,25 @@
   "ok": "OK",
   "inbox": "Inbox",
   "searchInbox": "Search inbox...",
+  "inboxFilterAll": "All",
+  "inboxFilterUnread": "Unread",
+  "inboxFilterGigs": "Gigs",
+  "inboxWorkflowQuoteAccepted": "Quote accepted",
+  "inboxWorkflowHired": "Hired",
+  "inboxWorkflowStartRequested": "Start requested",
+  "inboxWorkflowInProgress": "In progress",
+  "inboxWorkflowCompletionRequested": "Completion requested",
+  "inboxWorkflowReviewPending": "Review pending",
+  "inboxWorkflowCancellationPending": "Cancellation pending",
+  "inboxWorkflowGigUpdate": "Gig update",
+  "inboxWorkflowActiveGigs": "{count} active gigs",
+  "@inboxWorkflowActiveGigs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "typeAMessage": "Type a message...",
   "messages": "Messages",
   "noChatsYet": "No chats yet",

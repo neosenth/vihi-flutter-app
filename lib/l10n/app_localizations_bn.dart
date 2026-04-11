@@ -426,6 +426,44 @@ class AppLocalizationsBn extends AppLocalizations {
   String get searchInbox => 'ইনবক্স অনুসন্ধান করুন...';
 
   @override
+  String get inboxFilterAll => 'All';
+
+  @override
+  String get inboxFilterUnread => 'Unread';
+
+  @override
+  String get inboxFilterGigs => 'Gigs';
+
+  @override
+  String get inboxWorkflowQuoteAccepted => 'Quote accepted';
+
+  @override
+  String get inboxWorkflowHired => 'Hired';
+
+  @override
+  String get inboxWorkflowStartRequested => 'Start requested';
+
+  @override
+  String get inboxWorkflowInProgress => 'In progress';
+
+  @override
+  String get inboxWorkflowCompletionRequested => 'Completion requested';
+
+  @override
+  String get inboxWorkflowReviewPending => 'Review pending';
+
+  @override
+  String get inboxWorkflowCancellationPending => 'Cancellation pending';
+
+  @override
+  String get inboxWorkflowGigUpdate => 'Gig update';
+
+  @override
+  String inboxWorkflowActiveGigs(int count) {
+    return '$count active gigs';
+  }
+
+  @override
   String get typeAMessage => 'একটি বার্তা লিখুন...';
 
   @override

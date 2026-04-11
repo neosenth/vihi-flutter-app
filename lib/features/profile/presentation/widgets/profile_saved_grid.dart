@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../video_player/presentation/providers/video_playback_preload_provider.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
@@ -49,10 +50,12 @@ class ProfileSavedGrid extends ConsumerWidget {
       );
     }
     if (listState.videos.isEmpty) {
-      return Center(
-        child: Text(
-          'No saved videos yet',
-          style: TextStyle(color: Colors.grey[600]),
+      return RefreshIndicator(
+        onRefresh: () =>
+            ref.read(userBookmarkVideosListProvider.notifier).loadInitial(),
+        child: const VihiScrollableEmptyState(
+          title: 'No saved videos yet',
+          message: 'Videos you save will show up here.',
         ),
       );
     }

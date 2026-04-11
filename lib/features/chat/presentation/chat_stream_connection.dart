@@ -227,6 +227,9 @@ typedef OnMessageReceived =
 typedef OnPresenceReceived =
     void Function(String userId, bool isOnline, int lastSeenAtMs);
 
+typedef OnWorkflowViewReceived =
+    void Function(chatv1.ConversationWorkflowView view);
+
 /// Holds the real-time message stream connection and broadcasts incoming
 /// message_sent events. Calls [onMessageReceived] so the inbox can apply deltas in place (no refetch).
 ///
@@ -236,12 +239,14 @@ class ChatStreamConnection {
   ChatStreamConnection({
     required this.currentUserId,
     required this.onMessageReceived,
+    this.onWorkflowViewReceived,
     this.onPresenceReceived,
     this.onConnectivityRestored,
   });
 
   final String currentUserId;
   final OnMessageReceived onMessageReceived;
+  final OnWorkflowViewReceived? onWorkflowViewReceived;
 
   /// Optional callback invoked whenever a UserPresence event arrives.
   /// Connect this to [PresenceStoreNotifier] to update UI in real time.
@@ -442,6 +447,7 @@ class ChatStreamConnection {
       if (event.hasWorkflowViewUpdated()) {
         final view = event.workflowViewUpdated.view;
         if (view.conversationId.isEmpty) return;
+        onWorkflowViewReceived?.call(view);
         if (!_workflowViewController.isClosed) {
           _workflowViewController.add(ChatStreamWorkflowViewEvent(view: view));
         }

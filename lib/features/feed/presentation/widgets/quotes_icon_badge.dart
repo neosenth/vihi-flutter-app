@@ -24,7 +24,7 @@ class QuotesIconBadge extends ConsumerWidget {
         : (usedCount > 99 ? '99+' : usedCount.toString());
 
     return VihiIconPressable(
-      onTap: () => context.push(AppRoutes.quoteHistory),
+      onTap: () => context.push(AppRoutes.quotesHub),
       size: 44,
       tone: VihiPressableTone.inverse,
       expandChild: true,

@@ -7,6 +7,7 @@ import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/compact_time_formatter.dart';
 import '../../../../core/util/user_facing_error.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
@@ -1047,9 +1048,23 @@ class _ContentCommentsBottomSheetState
                       )
                     : _comments.isEmpty
                     ? Center(
-                        child: Text(
-                          context.l10n.noCommentsMessage,
-                          style: TextStyle(color: Colors.white54),
+                        child: VihiEmptyState(
+                          title: context.l10n.noCommentsMessage,
+                          message:
+                              'Start the conversation by leaving the first comment.',
+                          iconBackgroundColor: const Color(0x1AFFFFFF),
+                          iconColor: const Color(0x66FFFFFF),
+                          titleStyle: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          messageStyle: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            height: 1.4,
+                          ),
                         ),
                       )
                     : ListView.builder(

@@ -1058,7 +1058,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     }
     final durationLimit = _durationLimitFor(composition);
     if (durationLimit != null && durationLimit.isOverLimit) {
-      _showDurationLimitSnackBar('Trim to 60s to continue.');
+      await _showDurationLimitDialog();
       return;
     }
 
@@ -1283,6 +1283,26 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _showDurationLimitDialog() async {
+    if (!mounted) return;
+    final maxDurationSeconds = widget.config.maxDuration?.inSeconds ?? 60;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Video is too long'),
+        content: Text(
+          'Your video is longer than $maxDurationSeconds seconds. Please trim it to continue.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildUnifiedLayout(
     BuildContext context,
     VideoEditorComposition composition,
@@ -1291,9 +1311,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
     final canAddClip =
         durationLimit == null ||
         durationLimit.remainingDuration > Duration.zero;
-    final canExport =
+    final isExportAllowed =
         !_isExportFlowBusy &&
         (durationLimit == null || durationLimit.isWithinLimit);
+    final canTapExport = !_isExportFlowBusy;
     final media = MediaQuery.of(context);
     final statusBarHeight = media.viewPadding.top;
     final bottomPadding = media.viewPadding.bottom;
@@ -1681,10 +1702,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                             opacity: editOverlayOpacity,
                             child: IconButton(
                               key: const ValueKey('video_editor_export_button'),
-                              onPressed: canExport ? _onExport : null,
+                              onPressed: canTapExport ? _onExport : null,
                               icon: CircleAvatar(
                                 radius: 18,
-                                backgroundColor: canExport
+                                backgroundColor: isExportAllowed
                                     ? AppColors.primary
                                     : const Color(0xFF5B5B5F),
                                 child: _isExportFlowBusy
@@ -1698,7 +1719,7 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen>
                                       )
                                     : Icon(
                                         Icons.arrow_forward,
-                                        color: canExport
+                                        color: isExportAllowed
                                             ? Colors.white
                                             : Colors.white54,
                                         size: 20,

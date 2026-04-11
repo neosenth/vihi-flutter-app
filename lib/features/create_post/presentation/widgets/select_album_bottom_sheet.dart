@@ -5,6 +5,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 
 /// Bottom sheet that lists all photo/video albums. On tap, pops with the
@@ -118,9 +119,10 @@ class _SelectAlbumBottomSheetState extends State<SelectAlbumBottomSheet> {
                   ? const Center(child: CircularProgressIndicator())
                   : _albums.isEmpty
                   ? Center(
-                      child: Text(
-                        'No albums found',
-                        style: TextStyle(color: AppColors.textSecondary),
+                      child: VihiEmptyState(
+                        title: 'No albums found',
+                        message: 'Albums from your device will show up here.',
+                        icon: Iconsax.gallery_copy,
                       ),
                     )
                   : ListView.separated(

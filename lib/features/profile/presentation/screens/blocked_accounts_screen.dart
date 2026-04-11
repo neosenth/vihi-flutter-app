@@ -8,6 +8,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/util/safe_url.dart';
+import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../providers/current_user_profile_provider.dart';
@@ -148,11 +149,10 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
             else if (_blocked.isEmpty)
               Expanded(
                 child: Center(
-                  child: Text(
-                    'No blocked accounts',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
+                  child: VihiEmptyState(
+                    title: 'No blocked accounts',
+                    message: 'Accounts you block will show up here.',
+                    icon: Iconsax.user_copy,
                   ),
                 ),
               )
@@ -198,6 +198,7 @@ class _BlockedAccountsScreenState extends ConsumerState<BlockedAccountsScreen> {
                             ref.invalidate(followersProvider(currentUserId));
                             ref.invalidate(followingProvider(currentUserId));
                           }
+                          if (!mounted || !context.mounted) return;
                           ref.invalidate(currentUserProfileProvider);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(context.l10n.unblock)),

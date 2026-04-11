@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:vihi/features/chat/domain/inbox_workflow_summary_logic.dart';
 import 'package:vihi/features/chat/presentation/providers/inbox_state_notifier.dart';
 import 'package:vihi/features/chat/presentation/screens/inbox_screen.dart';
 import 'package:vihi/features/search/presentation/providers/user_search_provider.dart';
@@ -63,8 +65,41 @@ void main() {
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
   });
 
+  testWidgets('inbox empty state shows placeholder icon and helper text', (
+    tester,
+  ) async {
+    const merged = MergedInboxData(
+      filter: InboxFilter.all,
+      sortedConversations: [],
+      unreadCounts: {},
+      lastMessageOverrides: {},
+      restoredListItems: [],
+    );
+
+    await tester.pumpWidget(
+      _wrapInboxWithRouter(
+        overrides: [
+          inboxMergedProvider.overrideWith(
+            (ref) => const AsyncValue.data(merged),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Iconsax.note_2_copy), findsOneWidget);
+    expect(find.text('No chats yet'), findsOneWidget);
+    expect(
+      find.text(
+        'When you connect with someone, your conversations will appear here.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('inbox visibility callbacks no-op after unmount', (tester) async {
     final merged = MergedInboxData(
+      filter: InboxFilter.all,
       sortedConversations: const [],
       unreadCounts: const {'conv-1': 1},
       lastMessageOverrides: const {},
