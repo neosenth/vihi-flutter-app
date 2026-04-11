@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -235,7 +236,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-class _FeedDiscoverySettingsCard extends StatelessWidget {
+class _FeedDiscoverySettingsCard extends StatefulWidget {
   const _FeedDiscoverySettingsCard({
     required this.state,
     required this.isAuthenticated,
@@ -251,12 +252,47 @@ class _FeedDiscoverySettingsCard extends StatelessWidget {
   final ValueChanged<int> onRadiusChangeEnd;
 
   @override
+  State<_FeedDiscoverySettingsCard> createState() =>
+      _FeedDiscoverySettingsCardState();
+}
+
+class _FeedDiscoverySettingsCardState
+    extends State<_FeedDiscoverySettingsCard> {
+  late int _lastHapticSliderIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastHapticSliderIndex = _sliderIndexFor(widget.state.gigRadiusKm);
+  }
+
+  @override
+  void didUpdateWidget(covariant _FeedDiscoverySettingsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _lastHapticSliderIndex = _sliderIndexFor(widget.state.gigRadiusKm);
+  }
+
+  int _sliderIndexFor(int gigRadiusKm) {
+    final selectedIndex = kGigRadiusOptions.indexOf(gigRadiusKm);
+    return selectedIndex >= 0 ? selectedIndex : 1;
+  }
+
+  void _handleRadiusChanged(double value) {
+    final nextSliderIndex = value.round();
+    if (nextSliderIndex != _lastHapticSliderIndex) {
+      HapticFeedback.selectionClick();
+      _lastHapticSliderIndex = nextSliderIndex;
+    }
+    widget.onRadiusChanged(kGigRadiusOptions[nextSliderIndex]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final selectedIndex = kGigRadiusOptions.indexOf(state.gigRadiusKm);
-    final sliderIndex = selectedIndex >= 0 ? selectedIndex : 1;
+    final state = widget.state;
+    final sliderIndex = _sliderIndexFor(state.gigRadiusKm);
     final isBusy = state.isLoading || state.isSaving;
-    final canEdit = isAuthenticated && !isBusy;
+    final canEdit = widget.isAuthenticated && !isBusy;
 
     return _SettingsCard(
       children: [
@@ -341,7 +377,7 @@ class _FeedDiscoverySettingsCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.md),
                     Switch.adaptive(
                       value: state.showOnlyNearbyGigs,
-                      onChanged: canEdit ? onToggleChanged : null,
+                      onChanged: canEdit ? widget.onToggleChanged : null,
                       activeTrackColor: AppColors.primary,
                       activeThumbColor: Colors.white,
                     ),
@@ -367,12 +403,9 @@ class _FeedDiscoverySettingsCard extends StatelessWidget {
                     min: 0,
                     max: (kGigRadiusOptions.length - 1).toDouble(),
                     divisions: kGigRadiusOptions.length - 1,
-                    onChanged: canEdit
-                        ? (value) =>
-                              onRadiusChanged(kGigRadiusOptions[value.round()])
-                        : null,
+                    onChanged: canEdit ? _handleRadiusChanged : null,
                     onChangeEnd: canEdit
-                        ? (value) => onRadiusChangeEnd(
+                        ? (value) => widget.onRadiusChangeEnd(
                             kGigRadiusOptions[value.round()],
                           )
                         : null,

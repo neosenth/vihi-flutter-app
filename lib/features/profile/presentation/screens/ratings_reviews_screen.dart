@@ -384,7 +384,8 @@ class _RatingsReviewsScreenState extends ConsumerState<RatingsReviewsScreen> {
                 for (var index = 0; index < listState.reviews.length; index++)
                   Padding(
                     padding: EdgeInsets.only(
-                      bottom: index == listState.reviews.length - 1 ? 0 : 14,
+                      top: index == 0 ? 4 : 0,
+                      bottom: index == listState.reviews.length - 1 ? 4 : 14,
                     ),
                     child: ReviewCard(
                       review: listState.reviews[index],
@@ -619,7 +620,8 @@ class _EmptyReviewsState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
+      constraints: const BoxConstraints(minHeight: 136),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -631,6 +633,21 @@ class _EmptyReviewsState extends StatelessWidget {
         iconColor: Color(0xFFF16D34),
         iconBackgroundColor: Color(0xFFFFF3ED),
         contentPadding: EdgeInsets.zero,
+        iconSize: 20,
+        iconPadding: EdgeInsets.all(10),
+        spacingAfterIcon: 10,
+        spacingAfterTitle: 6,
+        titleStyle: TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+        messageStyle: TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          height: 1.35,
+        ),
       ),
     );
   }

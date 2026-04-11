@@ -1,3 +1,4 @@
+import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
 
 enum InboxFilter { all, unread, gigs }
@@ -63,13 +64,13 @@ chatpb.ConversationWorkflowSummary? mergeInboxWorkflowSummaries(
   final hasCurrent = current != null && current.liveWorkflowCount > 0;
   final hasIncoming = incoming != null && incoming.liveWorkflowCount > 0;
   if (!hasCurrent) {
-    return hasIncoming ? incoming!.clone() : null;
+    return hasIncoming ? incoming.deepCopy() : null;
   }
   if (!hasIncoming) {
-    return current!.clone();
+    return current.deepCopy();
   }
 
-  final preferred = compareInboxWorkflowSummaries(current!, incoming!) > 0
+  final preferred = compareInboxWorkflowSummaries(current, incoming) > 0
       ? incoming
       : current;
   return chatpb.ConversationWorkflowSummary(

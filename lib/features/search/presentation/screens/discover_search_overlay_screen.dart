@@ -10,6 +10,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_search_field.dart';
+import '../../../../shared/widgets/vihi_tab_count_badge.dart';
 import '../../domain/entities/discover_home_data.dart';
 import '../../domain/entities/discover_result_item.dart';
 import '../discover_route_args.dart';
@@ -310,6 +311,7 @@ class _SearchResultsView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _SearchResultsTabs(
             activeTab: state.activeTab,
+            tabCounts: state.tabCounts,
             onChanged: onTabChanged,
           ),
         ),
@@ -398,9 +400,14 @@ class _SearchResultsView extends StatelessWidget {
 }
 
 class _SearchResultsTabs extends StatelessWidget {
-  const _SearchResultsTabs({required this.activeTab, required this.onChanged});
+  const _SearchResultsTabs({
+    required this.activeTab,
+    required this.tabCounts,
+    required this.onChanged,
+  });
 
   final DiscoverTab activeTab;
+  final Map<DiscoverTab, int> tabCounts;
   final ValueChanged<DiscoverTab> onChanged;
 
   @override
@@ -410,6 +417,7 @@ class _SearchResultsTabs extends StatelessWidget {
         Expanded(
           child: _SearchResultTabButton(
             label: context.l10n.videosTabLabel,
+            badgeCount: tabCounts[DiscoverTab.videos] ?? 0,
             isSelected: activeTab == DiscoverTab.videos,
             onTap: () => onChanged(DiscoverTab.videos),
           ),
@@ -417,6 +425,7 @@ class _SearchResultsTabs extends StatelessWidget {
         Expanded(
           child: _SearchResultTabButton(
             label: context.l10n.peopleTabLabel,
+            badgeCount: tabCounts[DiscoverTab.people] ?? 0,
             isSelected: activeTab == DiscoverTab.people,
             onTap: () => onChanged(DiscoverTab.people),
           ),
@@ -424,6 +433,7 @@ class _SearchResultsTabs extends StatelessWidget {
         Expanded(
           child: _SearchResultTabButton(
             label: context.l10n.topicsTabLabel,
+            badgeCount: tabCounts[DiscoverTab.topics] ?? 0,
             isSelected: activeTab == DiscoverTab.topics,
             onTap: () => onChanged(DiscoverTab.topics),
           ),
@@ -438,11 +448,13 @@ class _SearchResultTabButton extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -453,13 +465,29 @@ class _SearchResultTabButton extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.textSecondary,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+                if (badgeCount > 0) ...[
+                  const SizedBox(width: 6),
+                  VihiTabCountBadge(count: badgeCount),
+                ],
+              ],
             ),
           ),
           AnimatedContainer(

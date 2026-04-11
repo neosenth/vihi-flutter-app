@@ -40,7 +40,7 @@ class _StaticAuthStateNotifier extends AuthStateNotifier {
 class _TestOnboardingNotifier extends OnboardingNotifier {
   _TestOnboardingNotifier({
     required this.onSubmit,
-    this.usernameAvailable = true,
+    required this.usernameAvailable,
   });
 
   final Future<bool> Function({
@@ -49,7 +49,8 @@ class _TestOnboardingNotifier extends OnboardingNotifier {
     required String dateOfBirth,
     required String username,
     dynamic imageFile,
-  }) onSubmit;
+  })
+  onSubmit;
   final bool usernameAvailable;
 
   int submitCalls = 0;
@@ -256,18 +257,20 @@ void main() {
     'OnboardingFlowScreen submit succeeds without requiring imperative router navigation',
     (tester) async {
       final onboardingNotifier = _TestOnboardingNotifier(
-        onSubmit: ({
-          required firstName,
-          required lastName,
-          required dateOfBirth,
-          required username,
-          imageFile,
-        }) async {
-          expect(firstName, 'Code');
-          expect(lastName, 'Sark');
-          expect(username, 'codesark');
-          return true;
-        },
+        usernameAvailable: true,
+        onSubmit:
+            ({
+              required firstName,
+              required lastName,
+              required dateOfBirth,
+              required username,
+              imageFile,
+            }) async {
+              expect(firstName, 'Code');
+              expect(lastName, 'Sark');
+              expect(username, 'codesark');
+              return true;
+            },
       );
 
       await tester.pumpWidget(

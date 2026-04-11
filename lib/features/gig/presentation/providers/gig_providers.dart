@@ -20,6 +20,16 @@ final quoteQuotaProvider =
       return repo.getMyQuoteQuota();
     });
 
+/// Fetches the total number of quotes placed by the current user.
+final myQuotesCountProvider = FutureProvider.autoDispose<int>((ref) async {
+  final repo = ref.watch(gigRepositoryProvider);
+  final result = await repo.getMyQuotes(page: 1, pageSize: 1);
+  if (!result.isSuccess || result.data == null) {
+    return 0;
+  }
+  return result.data!.pagination.totalItems.toInt();
+});
+
 /// Fetches quotes for a gig (for poster: list of quotes with Accept/Reject/Hire).
 final gigQuotesProvider = FutureProvider.autoDispose
     .family<GigResult<gigv1.GetGigQuotesResponse>?, String>((ref, gigId) async {
@@ -91,6 +101,7 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
 
   Future<void> refresh() async {
     ref.invalidate(quoteQuotaProvider);
+    ref.invalidate(myQuotesCountProvider);
     final token = ++_requestEpoch;
     state = state.copyWith(
       allQuotes: const [],
@@ -180,6 +191,7 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
       clearError: true,
     );
     ref.invalidate(quoteQuotaProvider);
+    ref.invalidate(myQuotesCountProvider);
     unawaited(refresh());
     return result;
   }

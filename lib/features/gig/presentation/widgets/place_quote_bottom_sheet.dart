@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../../../app.dart';
 
 import '../../../interaction/presentation/content_interaction_overrides.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/server_convergence.dart';
 import '../../../../core/network/action_queue_service.dart';
 import '../../../../core/util/currency_format.dart';
@@ -66,6 +68,7 @@ class _PlaceQuoteSheetContentState
   final _amountController = TextEditingController();
   final _pitchController = TextEditingController();
   bool _isSubmitting = false;
+  QuoteSentArguments? _successArguments;
 
   @override
   void dispose() {
@@ -76,6 +79,25 @@ class _PlaceQuoteSheetContentState
 
   @override
   Widget build(BuildContext context) {
+    final successArguments = _successArguments;
+    if (successArguments != null) {
+      return QuoteSentSheetBody(
+        arguments: successArguments,
+        primaryButtonLabel: 'Close',
+        onPrimaryPressed: () =>
+            Navigator.of(context, rootNavigator: true).pop(),
+        onSeePost: successArguments.contentId == null
+            ? null
+            : () {
+                final router = GoRouter.of(context);
+                Navigator.of(context, rootNavigator: true).pop();
+                router.push(
+                  AppRoutes.videoShareWith(successArguments.contentId!),
+                );
+              },
+      );
+    }
+
     final gigAsync = ref.watch(gigDetailProvider(widget.gigId));
     final quotaAsync = ref.watch(quoteQuotaProvider);
     final auth = ref.watch(authStateProvider).value;
@@ -135,13 +157,6 @@ class _PlaceQuoteSheetContentState
                 runSpacing: 8,
                 children: [
                   _Chip(label: context.l10n.gigQuoteCount(gig.totalQuoteCount)),
-                  if (gig.currency.isNotEmpty && gig.estimatedPrice.toInt() > 0)
-                    _Chip(
-                      label: formatMinorCurrencyAmount(
-                        gig.estimatedPrice.toInt(),
-                        gig.currency,
-                      ),
-                    ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -333,16 +348,14 @@ class _PlaceQuoteSheetContentState
               currentCount: currentQuoteCount,
             );
       }
-      if (context.mounted) {
-        QuoteSentBottomSheet.show(
-          context,
-          QuoteSentArguments(
-            formattedAmount: formattedAmount,
-            recipientName: widget.recipientName ?? 'the user',
-            contentId: widget.contentId,
-          ),
+      setState(() {
+        _isSubmitting = false;
+        _successArguments = QuoteSentArguments(
+          formattedAmount: formattedAmount,
+          recipientName: widget.recipientName ?? 'the user',
+          contentId: widget.contentId,
         );
-      }
+      });
       return;
     }
 
@@ -513,7 +526,7 @@ class _ConfirmQuoteDialog extends StatelessWidget {
                             color: Color(0xFF212529),
                           ),
                         ),
-                        const TextSpan(text: 'for this job?'),
+                        const TextSpan(text: 'for this gig?'),
                       ],
                     ),
                     textAlign: TextAlign.center,

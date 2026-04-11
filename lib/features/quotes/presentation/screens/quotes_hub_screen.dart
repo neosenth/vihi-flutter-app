@@ -14,6 +14,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../../shared/widgets/vihi_tab_count_badge.dart';
 import '../../../gig/presentation/providers/gig_providers.dart';
 import '../../../profile/presentation/screens/quote_history_screen.dart';
 import '../providers/quotes_hub_providers.dart';
@@ -35,6 +36,9 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
   @override
   Widget build(BuildContext context) {
     final receivedState = ref.watch(receivedQuoteGigsProvider);
+    final placedBadgeCount = ref
+        .watch(myQuotesCountProvider)
+        .maybeWhen(data: (count) => count, orElse: () => 0);
     final showQuotaPill = _selectedTab == _QuotesHubTab.placed;
     final quotaLabel = showQuotaPill
         ? ref
@@ -125,7 +129,7 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
                     child: _HubTopTab(
                       label: 'Quotes Received',
                       isSelected: _selectedTab == _QuotesHubTab.received,
-                      badgeCount: receivedState.pendingGigCount,
+                      badgeCount: receivedState.totalGigCount,
                       onTap: () {
                         if (_selectedTab == _QuotesHubTab.received) return;
                         setState(() => _selectedTab = _QuotesHubTab.received);
@@ -136,6 +140,7 @@ class _QuotesHubScreenState extends ConsumerState<QuotesHubScreen> {
                     child: _HubTopTab(
                       label: 'Quotes Placed',
                       isSelected: _selectedTab == _QuotesHubTab.placed,
+                      badgeCount: placedBadgeCount,
                       onTap: () {
                         if (_selectedTab == _QuotesHubTab.placed) return;
                         setState(() {
@@ -545,29 +550,7 @@ class _HubTopTab extends StatelessWidget {
                 ),
                 if (badgeCount > 0) ...[
                   const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 18,
-                      minHeight: 18,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE11D48),
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      badgeCount > 99 ? '99+' : badgeCount.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
+                  VihiTabCountBadge(count: badgeCount),
                 ],
               ],
             ),

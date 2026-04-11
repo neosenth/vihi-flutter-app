@@ -23,13 +23,29 @@ class SearchResult<T> {
 class SearchPage<T> {
   const SearchPage({
     required this.items,
+    this.summary = const SearchPageSummary(),
     this.page = 1,
     this.hasNext = false,
   });
 
   final T items;
+  final SearchPageSummary summary;
   final int page;
   final bool hasNext;
+}
+
+class SearchPageSummary {
+  const SearchPageSummary({
+    this.totalUsers = 0,
+    this.totalContents = 0,
+    this.totalHashtags = 0,
+    this.totalResults = 0,
+  });
+
+  final int totalUsers;
+  final int totalContents;
+  final int totalHashtags;
+  final int totalResults;
 }
 
 /// Repository for search service (Search + SearchAutocomplete).
@@ -64,6 +80,7 @@ class SearchRepository {
     int page = 1,
     int pageSize = 20,
     List<SearchType> types = const [],
+    bool includeAllTypeSummary = false,
   }) async {
     var trimmed = query.trim();
     if (trimmed.isEmpty) {
@@ -79,6 +96,7 @@ class SearchRepository {
         query: trimmed,
         types: types,
         pagination: common.PaginationRequest(page: page, pageSize: pageSize),
+        includeAllTypeSummary: includeAllTypeSummary,
       );
       final response = await _client.search(req);
       final items = <DiscoverResultItem>[];
@@ -90,9 +108,10 @@ class SearchRepository {
               UserSearchResult(
                 id: u.id,
                 username: u.username,
-                displayName: [u.firstName, u.lastName]
-                    .where((value) => value.trim().isNotEmpty)
-                    .join(' '),
+                displayName: [
+                  u.firstName,
+                  u.lastName,
+                ].where((value) => value.trim().isNotEmpty).join(' '),
                 firstName: u.firstName,
                 lastName: u.lastName,
                 avatarUrl: u.avatarUrl.isNotEmpty ? u.avatarUrl : null,
@@ -142,6 +161,12 @@ class SearchRepository {
       return SearchResult.success(
         SearchPage<List<DiscoverResultItem>>(
           items: items,
+          summary: SearchPageSummary(
+            totalUsers: response.summary.totalUsers.toInt(),
+            totalContents: response.summary.totalContents.toInt(),
+            totalHashtags: response.summary.totalHashtags.toInt(),
+            totalResults: response.summary.totalResults.toInt(),
+          ),
           page: response.pagination.page.toInt(),
           hasNext: response.pagination.hasNext,
         ),

@@ -25,6 +25,7 @@ class _FakeGigRepository extends GigRepository {
 
   gigv1.ReceivedQuoteGigState? lastReceivedFilter;
   int myQuotesCalls = 0;
+  final List<int> myQuotesPageSizes = [];
 
   @override
   Future<GigResult<gigv1.GetMyQuoteQuotaResponse>> getMyQuoteQuota() async {
@@ -42,9 +43,13 @@ class _FakeGigRepository extends GigRepository {
     int pageSize = 20,
   }) async {
     myQuotesCalls++;
+    myQuotesPageSizes.add(pageSize);
     return GigResult.success(
       gigv1.GetMyQuotesResponse(
-        pagination: commonv1.PaginationResponse(hasNext: false),
+        pagination: commonv1.PaginationResponse(
+          hasNext: false,
+          totalItems: Int64(1200),
+        ),
       ),
     );
   }
@@ -70,6 +75,7 @@ class _FakeGigRepository extends GigRepository {
         },
         pagination: commonv1.PaginationResponse(hasNext: false),
         pendingGigCount: 1,
+        totalGigCount: Int64(2),
       ),
     );
   }
@@ -194,15 +200,22 @@ void main() {
       reason: 'received tab should load the all filter by default',
     );
     expect(
-      repo.myQuotesCalls,
-      0,
-      reason: 'placed quotes should not fetch until the tab is opened',
+      repo.myQuotesPageSizes,
+      contains(1),
+      reason: 'placed badge count should fetch a lightweight total on open',
+    );
+    expect(
+      repo.myQuotesPageSizes,
+      isNot(contains(20)),
+      reason: 'placed tab content should stay lazy until the tab is opened',
     );
     expect(
       find.text('6/10 Left'),
       findsNothing,
       reason: 'quota pill should stay hidden on the received tab',
     );
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1K+'), findsOneWidget);
 
     await tester.tap(find.text('Accepted').first);
     await tester.pumpAndSettle();
@@ -217,7 +230,7 @@ void main() {
     await tester.tap(find.text('Quotes Placed'));
     await tester.pumpAndSettle();
 
-    expect(repo.myQuotesCalls, 1);
+    expect(repo.myQuotesPageSizes, contains(20));
     expect(
       find.text('6/10 Left'),
       findsOneWidget,

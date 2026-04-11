@@ -11,6 +11,7 @@ class ReceivedQuoteGigsState {
   const ReceivedQuoteGigsState({
     this.selectedFilter = QuotesHubReceivedFilter.all,
     this.gigs = const [],
+    this.totalGigCount = 0,
     this.pendingGigCount = 0,
     this.page = 1,
     this.hasMore = true,
@@ -21,6 +22,7 @@ class ReceivedQuoteGigsState {
 
   final QuotesHubReceivedFilter selectedFilter;
   final List<gigv1.ReceivedQuoteGigSummary> gigs;
+  final int totalGigCount;
   final int pendingGigCount;
   final int page;
   final bool hasMore;
@@ -31,6 +33,7 @@ class ReceivedQuoteGigsState {
   ReceivedQuoteGigsState copyWith({
     QuotesHubReceivedFilter? selectedFilter,
     List<gigv1.ReceivedQuoteGigSummary>? gigs,
+    int? totalGigCount,
     int? pendingGigCount,
     int? page,
     bool? hasMore,
@@ -42,6 +45,7 @@ class ReceivedQuoteGigsState {
     return ReceivedQuoteGigsState(
       selectedFilter: selectedFilter ?? this.selectedFilter,
       gigs: gigs ?? this.gigs,
+      totalGigCount: totalGigCount ?? this.totalGigCount,
       pendingGigCount: pendingGigCount ?? this.pendingGigCount,
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
@@ -110,6 +114,7 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
 
       state = state.copyWith(
         gigs: merged,
+        totalGigCount: response.totalGigCount.toInt(),
         pendingGigCount: response.pendingGigCount,
         page: page + 1,
         hasMore: hasNext,

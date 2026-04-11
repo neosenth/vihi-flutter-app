@@ -1089,6 +1089,9 @@ class _ProfileReviewsStrip extends ConsumerStatefulWidget {
       _ProfileReviewsStripState();
 }
 
+const double _kReviewStripCompactHeight = 152.0;
+const double _kReviewStripMediaHeight = 224.0;
+
 class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
   late final PageController _pageController = PageController(
     viewportFraction: 0.88,
@@ -1188,14 +1191,15 @@ class _ProfileReviewsStripState extends ConsumerState<_ProfileReviewsStrip> {
             _ensureCurrentPageInRange(reviews.length);
             final activePage = _currentPage.clamp(0, reviews.length - 1);
             final stripHeight = reviews.any((review) => review.hasMedia)
-                ? 224.0
-                : 152.0;
+                ? _kReviewStripMediaHeight
+                : _kReviewStripCompactHeight;
             return Column(
               children: [
                 SizedBox(
                   height: stripHeight,
                   child: PageView.builder(
                     controller: _pageController,
+                    clipBehavior: Clip.none,
                     itemCount: reviews.length,
                     padEnds: false,
                     onPageChanged: (index) {
@@ -1256,7 +1260,7 @@ class _ReviewStripLoadingState extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        height: 136,
+        height: _kReviewStripCompactHeight,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -1278,7 +1282,8 @@ class _ReviewStripError extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+        height: _kReviewStripCompactHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
@@ -1319,21 +1324,39 @@ class _EmptyReviewStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Container(
+      child: SizedBox(
+        height: _kReviewStripCompactHeight,
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 22),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFE9ECEF)),
-        ),
-        child: const VihiEmptyState(
-          title: 'No reviews yet',
-          message: 'Completed gig reviews will appear here.',
-          icon: Iconsax.star_copy,
-          iconColor: Color(0xFFF16D34),
-          iconBackgroundColor: Color(0xFFFFF3ED),
-          contentPadding: EdgeInsets.zero,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFE9ECEF)),
+          ),
+          child: const VihiEmptyState(
+            title: 'No reviews yet',
+            message: 'Completed gig reviews will appear here.',
+            icon: Iconsax.star_copy,
+            iconColor: Color(0xFFF16D34),
+            iconBackgroundColor: Color(0xFFFFF3ED),
+            contentPadding: EdgeInsets.zero,
+            iconSize: 20,
+            iconPadding: EdgeInsets.all(10),
+            spacingAfterIcon: 10,
+            spacingAfterTitle: 6,
+            titleStyle: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            messageStyle: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              height: 1.35,
+            ),
+          ),
         ),
       ),
     );

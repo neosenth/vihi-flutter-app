@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
 import '../../../../core/storage/inbox_cache_preferences.dart';
@@ -130,7 +131,7 @@ Conversation _conversationWithWorkflowSummary(
     return conversation;
   }
   final clone = Conversation()..mergeFromMessage(conversation);
-  clone.workflowSummary = summary.clone();
+  clone.workflowSummary = summary.deepCopy();
   return clone;
 }
 
