@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
 import '../../domain/gig_urgency.dart';
+import 'gig_urgency_visuals.dart';
 
 class GigUrgencyBadge extends StatelessWidget {
   const GigUrgencyBadge({
@@ -87,25 +88,29 @@ _GigUrgencyBadgeStyle? _styleForUrgency(
 }) {
   switch (urgency) {
     case gigv1.GigUrgency.GIG_URGENCY_URGENT:
-      return const _GigUrgencyBadgeStyle(
+      return _GigUrgencyBadgeStyle(
         label: 'Urgent',
         backgroundColor: Color(0xFFEF3C3C),
         foregroundColor: Colors.white,
-        icon: Icons.error_outline,
+        icon: gigUrgencyIcon(gigv1.GigUrgency.GIG_URGENCY_URGENT),
       );
     case gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY:
-      return const _GigUrgencyBadgeStyle(
+      return _GigUrgencyBadgeStyle(
         label: 'High Priority',
         backgroundColor: Color(0xFFF16D34),
         foregroundColor: Colors.white,
-        icon: Icons.priority_high_rounded,
+        icon: gigUrgencyIcon(gigv1.GigUrgency.GIG_URGENCY_HIGH_PRIORITY),
       );
     case gigv1.GigUrgency.GIG_URGENCY_REGULAR:
       if (!showRegular) return null;
-      return const _GigUrgencyBadgeStyle(
+      return _GigUrgencyBadgeStyle(
         label: 'Regular',
         backgroundColor: Color(0xFFF3F4F6),
         foregroundColor: Color(0xFF4B5563),
+        icon: gigUrgencyIcon(
+          gigv1.GigUrgency.GIG_URGENCY_REGULAR,
+          showRegular: true,
+        ),
       );
     default:
       if (!showRegular) return null;
@@ -115,6 +120,7 @@ _GigUrgencyBadgeStyle? _styleForUrgency(
             : gigUrgencyLabel(urgency),
         backgroundColor: const Color(0xFFF3F4F6),
         foregroundColor: const Color(0xFF4B5563),
+        icon: gigUrgencyIcon(urgency, showRegular: true),
       );
   }
 }

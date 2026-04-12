@@ -10,6 +10,7 @@ import '../../../../core/util/currency_format.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../quotes/data/quotes_cache.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
 import '../providers/gig_providers.dart';
@@ -294,6 +295,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
       final response = result.data as gigv1.AcceptQuoteResponse;
+      await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+      if (!mounted) return;
       ref.invalidate(gigDetailProvider(widget.gigId));
       ref.invalidate(gigQuotesProvider(widget.gigId));
       ref.invalidate(myQuotesProvider);
@@ -328,6 +331,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     final repo = ref.read(gigRepositoryProvider);
     final result = await repo.rejectQuote(quoteId: quoteId);
     if (!mounted) return;
+    await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+    if (!mounted) return;
     ref.invalidate(gigDetailProvider(widget.gigId));
     ref.invalidate(gigQuotesProvider(widget.gigId));
     ref.invalidate(myQuotesProvider);
@@ -351,6 +356,8 @@ class _GigDetailScreenState extends ConsumerState<GigDetailScreen> {
     if (!mounted) return;
     if (result.isSuccess && result.data != null) {
       final response = result.data as gigv1.HireQuoterResponse;
+      await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
+      if (!mounted) return;
       ref.invalidate(gigDetailProvider(widget.gigId));
       ref.invalidate(gigQuotesProvider(widget.gigId));
       ref.invalidate(myQuotesProvider);

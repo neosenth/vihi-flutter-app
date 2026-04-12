@@ -40,4 +40,44 @@ class ApiCachePolicies {
     namespace: 'notifications.list',
     ttl: Duration(minutes: 5),
   );
+
+  static const quotesReceivedList = ApiCachePolicy(
+    namespace: 'quotes.received_list',
+    ttl: Duration(minutes: 5),
+  );
+
+  static const quotesPlacedList = ApiCachePolicy(
+    namespace: 'quotes.placed_list',
+    ttl: Duration(minutes: 5),
+  );
+
+  static const quotesGigView = ApiCachePolicy(
+    namespace: 'quotes.gig_view',
+    ttl: Duration(minutes: 5),
+  );
+
+  static const inboxList = ApiCachePolicy(
+    namespace: 'inbox.list',
+    ttl: Duration(minutes: 3),
+  );
+
+  static const discoverSectionPage = ApiCachePolicy(
+    namespace: 'discover.section_page',
+    ttl: Duration(minutes: 5),
+  );
+
+  static const searchOverlayResults = ApiCachePolicy(
+    namespace: 'search.overlay.results',
+    ttl: Duration(minutes: 5),
+  );
+
+  static const searchMixedResults = ApiCachePolicy(
+    namespace: 'search.query.results',
+    ttl: Duration(minutes: 10),
+  );
+
+  static const searchAutocomplete = ApiCachePolicy(
+    namespace: 'search.autocomplete',
+    ttl: Duration(minutes: 5),
+  );
 }

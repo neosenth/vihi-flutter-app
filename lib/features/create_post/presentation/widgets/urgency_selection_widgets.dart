@@ -38,23 +38,25 @@ class UrgencyButton extends StatelessWidget {
         ),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, color: baseColor, size: 14),
-                const SizedBox(width: 4),
+                Icon(icon, color: baseColor, size: 15),
+                const SizedBox(width: 5),
               ],
               Flexible(
                 child: Text(
                   label,
                   style: TextStyle(
                     color: baseColor,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontSize: 13,
+                    height: 1,
                   ),
                   overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                 ),
               ),
             ],

@@ -7,6 +7,7 @@ import '../../../../core/cache/app_media_cache.dart';
 import '../../../../core/network/media_url.dart';
 import '../../../../core/network/network_recovery_notifier.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/chat_snapshot_cache.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
 import '../chat_stream_connection.dart';
@@ -28,6 +29,16 @@ class ChatMessagesCacheNotifier
 
   @override
   Map<String, List<ChatMessage>> build() => {};
+
+  Future<String> _viewerIdForCache() async {
+    final authState =
+        ref.read(authStateProvider).value ??
+        await ref.read(authStateProvider.future);
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
 
   Set<String> _allMediaCacheKeys(Map<String, List<ChatMessage>> cache) {
     final keys = <String>{};
@@ -85,6 +96,9 @@ class ChatMessagesCacheNotifier
       ..[key] = List<ChatMessage>.from(messages);
     state = next;
     _reconcileMediaDiskCache(before: before, after: next);
+    unawaited(
+      _persistRecentMessages(key: key, messages: messages, evict: evict),
+    );
   }
 
   void appendMessage(String key, ChatMessage message) {
@@ -101,6 +115,9 @@ class ChatMessagesCacheNotifier
       ..[key] = trimmed;
     state = next;
     _reconcileMediaDiskCache(before: before, after: next);
+    unawaited(
+      _persistRecentMessages(key: key, messages: trimmed, evict: evict),
+    );
   }
 
   /// Copy messages from one key to another (e.g. user:xyz -> conversationId when resolved).
@@ -114,6 +131,9 @@ class ChatMessagesCacheNotifier
       ..[toKey] = List<ChatMessage>.from(list);
     state = next;
     _reconcileMediaDiskCache(before: before, after: next);
+    unawaited(
+      _copyRecentMessages(fromKey: fromKey, toKey: toKey, evict: evict),
+    );
   }
 
   void clearKey(String key) {
@@ -123,6 +143,7 @@ class ChatMessagesCacheNotifier
     final next = Map<String, List<ChatMessage>>.from(state)..remove(key);
     state = next;
     _reconcileMediaDiskCache(before: before, after: next);
+    unawaited(_deleteRecentMessages(key));
   }
 
   void clearAll() {
@@ -131,6 +152,99 @@ class ChatMessagesCacheNotifier
     _keyOrder.clear();
     state = {};
     _reconcileMediaDiskCache(before: before, after: const {});
+  }
+
+  Future<List<ChatMessage>> hydratePersisted(String key) async {
+    final normalizedKey = key.trim();
+    if (normalizedKey.isEmpty || (state[normalizedKey]?.isNotEmpty ?? false)) {
+      return state[normalizedKey] ?? const <ChatMessage>[];
+    }
+    final viewerId = await _viewerIdForCache();
+    if (viewerId.isEmpty) {
+      return const <ChatMessage>[];
+    }
+    final persisted = await ref
+        .read(chatSnapshotCacheProvider)
+        .getRecentMessages(viewerId: viewerId, cacheKey: normalizedKey);
+    if (!ref.mounted) {
+      return const <ChatMessage>[];
+    }
+    if (persisted.isEmpty) {
+      return const <ChatMessage>[];
+    }
+    final evict = _touchKey(normalizedKey);
+    state = Map<String, List<ChatMessage>>.from(state)
+      ..remove(evict)
+      ..[normalizedKey] = persisted;
+    return persisted;
+  }
+
+  Future<void> _persistRecentMessages({
+    required String key,
+    required List<ChatMessage> messages,
+    required String? evict,
+  }) async {
+    try {
+      final viewerId = await _viewerIdForCache();
+      if (!ref.mounted || viewerId.isEmpty) {
+        return;
+      }
+      await ref
+          .read(chatSnapshotCacheProvider)
+          .putRecentMessages(
+            viewerId: viewerId,
+            cacheKey: key,
+            messages: messages,
+          );
+      if (evict != null) {
+        await ref
+            .read(chatSnapshotCacheProvider)
+            .deleteRecentMessages(viewerId: viewerId, cacheKey: evict);
+      }
+    } catch (_) {
+      // Best effort cache persistence.
+    }
+  }
+
+  Future<void> _copyRecentMessages({
+    required String fromKey,
+    required String toKey,
+    required String? evict,
+  }) async {
+    try {
+      final viewerId = await _viewerIdForCache();
+      if (!ref.mounted || viewerId.isEmpty) {
+        return;
+      }
+      await ref
+          .read(chatSnapshotCacheProvider)
+          .copyRecentMessages(
+            viewerId: viewerId,
+            fromCacheKey: fromKey,
+            toCacheKey: toKey,
+          );
+      if (evict != null) {
+        await ref
+            .read(chatSnapshotCacheProvider)
+            .deleteRecentMessages(viewerId: viewerId, cacheKey: evict);
+      }
+    } catch (_) {
+      // Best effort cache persistence.
+    }
+  }
+
+  Future<void> _deleteRecentMessages(String key) async {
+    try {
+      final viewerId = await _viewerIdForCache();
+      if (!ref.mounted || viewerId.isEmpty) {
+        return;
+      }
+      await ref
+          .read(chatSnapshotCacheProvider)
+          .deleteRecentMessages(viewerId: viewerId, cacheKey: key);
+    } catch (_) {
+      // Best effort cache persistence.
+    }
   }
 }
 
@@ -149,6 +263,16 @@ class ChatWorkflowViewsCacheNotifier
   @override
   Map<String, List<chatpb.ConversationWorkflowView>> build() => {};
 
+  Future<String> _viewerIdForCache() async {
+    final authState =
+        ref.read(authStateProvider).value ??
+        await ref.read(authStateProvider.future);
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
+
   String? _touchKey(String key) {
     _keyOrder.remove(key);
     _keyOrder.add(key);
@@ -163,6 +287,13 @@ class ChatWorkflowViewsCacheNotifier
     state = Map<String, List<chatpb.ConversationWorkflowView>>.from(state)
       ..remove(evict)
       ..[normalizedKey] = List<chatpb.ConversationWorkflowView>.from(views);
+    unawaited(
+      _persistWorkflowViews(
+        conversationId: normalizedKey,
+        views: views,
+        evict: evict,
+      ),
+    );
   }
 
   void clearKey(String key) {
@@ -171,12 +302,84 @@ class ChatWorkflowViewsCacheNotifier
     _keyOrder.remove(normalizedKey);
     state = Map<String, List<chatpb.ConversationWorkflowView>>.from(state)
       ..remove(normalizedKey);
+    unawaited(_deleteWorkflowViews(normalizedKey));
   }
 
   void clearAll() {
     if (state.isEmpty) return;
     _keyOrder.clear();
     state = {};
+  }
+
+  Future<List<chatpb.ConversationWorkflowView>> hydratePersisted(
+    String key,
+  ) async {
+    final normalizedKey = key.trim();
+    if (normalizedKey.isEmpty || (state[normalizedKey]?.isNotEmpty ?? false)) {
+      return state[normalizedKey] ?? const <chatpb.ConversationWorkflowView>[];
+    }
+    final viewerId = await _viewerIdForCache();
+    if (viewerId.isEmpty) {
+      return const <chatpb.ConversationWorkflowView>[];
+    }
+    final persisted = await ref
+        .read(chatSnapshotCacheProvider)
+        .getWorkflowViews(viewerId: viewerId, conversationId: normalizedKey);
+    if (!ref.mounted) {
+      return const <chatpb.ConversationWorkflowView>[];
+    }
+    if (persisted.isEmpty) {
+      return const <chatpb.ConversationWorkflowView>[];
+    }
+    final evict = _touchKey(normalizedKey);
+    state = Map<String, List<chatpb.ConversationWorkflowView>>.from(state)
+      ..remove(evict)
+      ..[normalizedKey] = persisted;
+    return persisted;
+  }
+
+  Future<void> _persistWorkflowViews({
+    required String conversationId,
+    required List<chatpb.ConversationWorkflowView> views,
+    required String? evict,
+  }) async {
+    try {
+      final viewerId = await _viewerIdForCache();
+      if (!ref.mounted || viewerId.isEmpty) {
+        return;
+      }
+      await ref
+          .read(chatSnapshotCacheProvider)
+          .putWorkflowViews(
+            viewerId: viewerId,
+            conversationId: conversationId,
+            views: views,
+          );
+      if (evict != null) {
+        await ref
+            .read(chatSnapshotCacheProvider)
+            .deleteWorkflowViews(viewerId: viewerId, conversationId: evict);
+      }
+    } catch (_) {
+      // Best effort cache persistence.
+    }
+  }
+
+  Future<void> _deleteWorkflowViews(String conversationId) async {
+    try {
+      final viewerId = await _viewerIdForCache();
+      if (!ref.mounted || viewerId.isEmpty) {
+        return;
+      }
+      await ref
+          .read(chatSnapshotCacheProvider)
+          .deleteWorkflowViews(
+            viewerId: viewerId,
+            conversationId: conversationId,
+          );
+    } catch (_) {
+      // Best effort cache persistence.
+    }
   }
 }
 

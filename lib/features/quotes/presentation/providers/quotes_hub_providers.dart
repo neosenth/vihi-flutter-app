@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../data/quotes_cache.dart';
 
 enum QuotesHubReceivedFilter { all, pending, accepted }
 
@@ -16,6 +18,7 @@ class ReceivedQuoteGigsState {
     this.page = 1,
     this.hasMore = true,
     this.isLoading = false,
+    this.isRefreshing = false,
     this.isLoadingMore = false,
     this.error,
   });
@@ -27,6 +30,7 @@ class ReceivedQuoteGigsState {
   final int page;
   final bool hasMore;
   final bool isLoading;
+  final bool isRefreshing;
   final bool isLoadingMore;
   final String? error;
 
@@ -38,6 +42,7 @@ class ReceivedQuoteGigsState {
     int? page,
     bool? hasMore,
     bool? isLoading,
+    bool? isRefreshing,
     bool? isLoadingMore,
     String? error,
     bool clearError = false,
@@ -50,6 +55,7 @@ class ReceivedQuoteGigsState {
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: clearError ? null : (error ?? this.error),
     );
@@ -62,17 +68,28 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
 
   @override
   ReceivedQuoteGigsState build() {
-    Future.microtask(refresh);
+    Future.microtask(_bootstrap);
     return const ReceivedQuoteGigsState(isLoading: true);
+  }
+
+  Future<void> _bootstrap() async {
+    final token = ++_requestEpoch;
+    await _restoreFromCache(filter: state.selectedFilter, token: token);
+    if (token != _requestEpoch) {
+      return;
+    }
+    await refresh();
   }
 
   Future<void> refresh() async {
     final token = ++_requestEpoch;
+    final hasVisibleData = state.gigs.isNotEmpty;
     state = state.copyWith(
-      gigs: const [],
-      page: 1,
-      hasMore: true,
-      isLoading: true,
+      gigs: hasVisibleData ? state.gigs : const [],
+      page: hasVisibleData ? state.page : 1,
+      hasMore: hasVisibleData ? state.hasMore : true,
+      isLoading: !hasVisibleData,
+      isRefreshing: hasVisibleData,
       isLoadingMore: false,
       clearError: true,
     );
@@ -81,7 +98,23 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
 
   Future<void> switchFilter(QuotesHubReceivedFilter filter) async {
     if (filter == state.selectedFilter) return;
-    state = state.copyWith(selectedFilter: filter);
+    final token = ++_requestEpoch;
+    state = state.copyWith(selectedFilter: filter, clearError: true);
+    final restored = await _restoreFromCache(filter: filter, token: token);
+    if (token != _requestEpoch) {
+      return;
+    }
+    if (!restored) {
+      state = state.copyWith(
+        gigs: const [],
+        page: 1,
+        hasMore: true,
+        isLoading: true,
+        isRefreshing: false,
+        isLoadingMore: false,
+        clearError: true,
+      );
+    }
     await refresh();
   }
 
@@ -119,14 +152,20 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
         page: page + 1,
         hasMore: hasNext,
         isLoading: false,
+        isRefreshing: false,
         isLoadingMore: false,
         clearError: true,
+      );
+      await _persistSnapshot(
+        totalGigCount: response.totalGigCount.toInt(),
+        pendingGigCount: response.pendingGigCount,
       );
       return;
     }
 
     state = state.copyWith(
       isLoading: false,
+      isRefreshing: false,
       isLoadingMore: false,
       error: result.error ?? 'Failed to load received quotes',
     );
@@ -155,6 +194,70 @@ class ReceivedQuoteGigsNotifier extends Notifier<ReceivedQuoteGigsState> {
       case QuotesHubReceivedFilter.accepted:
         return gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED;
     }
+  }
+
+  Future<bool> _restoreFromCache({
+    required QuotesHubReceivedFilter filter,
+    required int token,
+  }) async {
+    final viewerId = await _viewerId;
+    if (viewerId.isEmpty) {
+      return false;
+    }
+    final cached = await ref
+        .read(quotesCacheProvider)
+        .getReceivedQuoteGigs(viewerId: viewerId, filterKey: filter.name);
+    if (token != _requestEpoch || cached == null) {
+      return false;
+    }
+    final restored = cached.value.gigs.toList(growable: false)
+      ..sort(_compareReceivedGigSummaries);
+    state = state.copyWith(
+      selectedFilter: filter,
+      gigs: restored,
+      totalGigCount: cached.value.totalGigCount,
+      pendingGigCount: cached.value.pendingGigCount,
+      page: cached.value.page,
+      hasMore: cached.value.hasMore,
+      isLoading: false,
+      isRefreshing: false,
+      isLoadingMore: false,
+      clearError: true,
+    );
+    return true;
+  }
+
+  Future<void> _persistSnapshot({
+    required int totalGigCount,
+    required int pendingGigCount,
+  }) async {
+    final viewerId = await _viewerId;
+    if (viewerId.isEmpty) {
+      return;
+    }
+    await ref
+        .read(quotesCacheProvider)
+        .putReceivedQuoteGigs(
+          viewerId: viewerId,
+          filterKey: state.selectedFilter.name,
+          snapshot: ReceivedQuoteGigsCacheSnapshot(
+            gigs: state.gigs.take(_pageSize).toList(growable: false),
+            totalGigCount: totalGigCount,
+            pendingGigCount: pendingGigCount,
+            page: 2,
+            hasMore: state.hasMore || totalGigCount > _pageSize,
+          ),
+        );
+  }
+
+  Future<String> get _viewerId async {
+    final authState =
+        ref.read(authStateProvider).value ??
+        await ref.read(authStateProvider.future);
+    if (authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
   }
 }
 
@@ -197,16 +300,37 @@ class ReceivedQuoteGigViewData {
   final List<gigv1.Quote> quotes;
 }
 
-final receivedQuoteGigViewProvider = FutureProvider.autoDispose
-    .family<GigResult<ReceivedQuoteGigViewData>?, String>((ref, gigId) async {
+final receivedQuoteGigViewProvider = StreamProvider.autoDispose
+    .family<GigResult<ReceivedQuoteGigViewData>?, String>((ref, gigId) async* {
       if (gigId.trim().isEmpty) {
-        return GigResult.failure('Invalid gig');
+        yield GigResult.failure('Invalid gig');
+        return;
       }
 
       final repo = ref.watch(gigRepositoryProvider);
+      final authState = await ref.read(authStateProvider.future);
+      final viewerId = authState.status == AuthStatus.authenticated
+          ? authState.user?.id.trim() ?? ''
+          : '';
+      final cache = ref.read(quotesCacheProvider);
+      final cached = viewerId.isEmpty
+          ? null
+          : await cache.getGigView(viewerId: viewerId, gigId: gigId);
+      if (cached != null && cached.value.gig.id.trim().isNotEmpty) {
+        yield GigResult.success(
+          ReceivedQuoteGigViewData(
+            gig: cached.value.gig,
+            quotes: cached.value.quotes,
+          ),
+        );
+      }
+
       final gigResult = await repo.getGig(gigId);
       if (!gigResult.isSuccess || gigResult.data?.gig == null) {
-        return GigResult.failure(gigResult.error ?? 'Unable to load gig');
+        if (cached == null) {
+          yield GigResult.failure(gigResult.error ?? 'Unable to load gig');
+        }
+        return;
       }
 
       const pageSize = 50;
@@ -222,9 +346,12 @@ final receivedQuoteGigViewProvider = FutureProvider.autoDispose
           pageSize: pageSize,
         );
         if (!quotesResult.isSuccess || quotesResult.data == null) {
-          return GigResult.failure(
-            quotesResult.error ?? 'Unable to load received quotes',
-          );
+          if (cached == null) {
+            yield GigResult.failure(
+              quotesResult.error ?? 'Unable to load received quotes',
+            );
+          }
+          return;
         }
 
         final response = quotesResult.data!;
@@ -238,7 +365,17 @@ final receivedQuoteGigViewProvider = FutureProvider.autoDispose
       final quotes = quotesById.values.toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-      return GigResult.success(
+      if (viewerId.isNotEmpty) {
+        await cache.putGigView(
+          viewerId: viewerId,
+          gigId: gigId,
+          snapshot: ReceivedQuoteGigViewCacheSnapshot(
+            gig: gigResult.data!.gig,
+            quotes: quotes,
+          ),
+        );
+      }
+      yield GigResult.success(
         ReceivedQuoteGigViewData(gig: gigResult.data!.gig, quotes: quotes),
       );
     });

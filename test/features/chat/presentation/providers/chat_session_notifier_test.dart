@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:connectrpc/connect.dart' as connect;
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vihi/core/db/app_database.dart';
 import 'package:vihi/features/chat/data/repositories/chat_repository.dart';
+import 'package:vihi/features/chat/data/chat_snapshot_cache.dart';
 import 'package:vihi/features/chat/domain/entities/chat_message.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_outbox_provider.dart';
 import 'package:vihi/features/chat/presentation/providers/chat_providers.dart';
@@ -255,6 +259,28 @@ class _FakeGigRepository extends GigRepository {
   }
 }
 
+class _DelayedChatRepository extends ChatRepository {
+  _DelayedChatRepository() : super(_FakeTransport());
+
+  final Completer<ChatResult<chatpb.GetMessagesResponse>> messagesCompleter =
+      Completer<ChatResult<chatpb.GetMessagesResponse>>();
+
+  @override
+  Future<ChatResult<chatpb.GetMessagesResponse>> getMessages(
+    String conversationId, {
+    int page = 1,
+    int pageSize = 50,
+  }) {
+    return messagesCompleter.future;
+  }
+
+  @override
+  Future<ChatResult<chatpb.GetConversationWorkflowViewsResponse>>
+  getConversationWorkflowViews(String conversationId) async {
+    return ChatResult.success(chatpb.GetConversationWorkflowViewsResponse());
+  }
+}
+
 class _StaticAuthNotifier extends AuthStateNotifier {
   _StaticAuthNotifier(this._state);
 
@@ -264,27 +290,34 @@ class _StaticAuthNotifier extends AuthStateNotifier {
   Future<AuthState> build() async => _state;
 }
 
-ProviderContainer _buildContainer({
-  required _FakeChatRepository chatRepository,
+({ProviderContainer container, AppDatabase database}) _buildContainer({
+  required ChatRepository chatRepository,
   _FakeGigRepository? gigRepository,
+  AppDatabase? database,
 }) {
-  return ProviderContainer(
-    overrides: [
-      chatRepositoryProvider.overrideWith((ref) => chatRepository),
-      chatOutboxServiceProvider.overrideWith((ref) => null),
-      gigRepositoryProvider.overrideWith(
-        (ref) => gigRepository ?? _FakeGigRepository(),
-      ),
-      chatStreamConnectionProvider.overrideWith((ref) => null),
-      authStateProvider.overrideWith(
-        () => _StaticAuthNotifier(
-          AuthState(
-            status: AuthStatus.authenticated,
-            user: User(id: 'viewer-1', username: 'viewer'),
+  final effectiveDatabase =
+      database ?? AppDatabase.forTesting(NativeDatabase.memory());
+  return (
+    container: ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(effectiveDatabase),
+        chatRepositoryProvider.overrideWith((ref) => chatRepository),
+        chatOutboxServiceProvider.overrideWith((ref) => null),
+        gigRepositoryProvider.overrideWith(
+          (ref) => gigRepository ?? _FakeGigRepository(),
+        ),
+        chatStreamConnectionProvider.overrideWith((ref) => null),
+        authStateProvider.overrideWith(
+          () => _StaticAuthNotifier(
+            AuthState(
+              status: AuthStatus.authenticated,
+              user: User(id: 'viewer-1', username: 'viewer'),
+            ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
+    database: effectiveDatabase,
   );
 }
 
@@ -292,11 +325,25 @@ Future<void> _drainAsyncWork() async {
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(Duration.zero);
   await Future<void>.delayed(Duration.zero);
-  await Future<void>.delayed(const Duration(milliseconds: 10));
+  await Future<void>.delayed(const Duration(milliseconds: 50));
+}
+
+Future<void> _waitForCondition(
+  bool Function() condition, {
+  Duration timeout = const Duration(seconds: 1),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!condition()) {
+    if (DateTime.now().isAfter(deadline)) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   test('keeps active and review-pending workflow views in ribbon state', () {
     final state = ChatSessionState(
@@ -321,7 +368,8 @@ void main() {
           chatpb.GetConversationWorkflowViewsResponse(),
         ),
       );
-      final container = _buildContainer(chatRepository: chatRepository);
+      final harness = _buildContainer(chatRepository: chatRepository);
+      final container = harness.container;
       addTearDown(container.dispose);
       final provider = chatSessionNotifierProvider('c:conv-1');
       final subscription = container.listen(provider, (previous, next) {});
@@ -354,10 +402,11 @@ void main() {
       final gigRepository = _FakeGigRepository(
         snapshotResult: GigResult.success(_workflowSnapshotResponse('wf-1')),
       );
-      final container = _buildContainer(
+      final harness = _buildContainer(
         chatRepository: chatRepository,
         gigRepository: gigRepository,
       );
+      final container = harness.container;
       addTearDown(container.dispose);
       final provider = chatSessionNotifierProvider('c:conv-1');
       final subscription = container.listen(provider, (previous, next) {});
@@ -379,7 +428,8 @@ void main() {
     'reconcileOutgoingMessageWithServerMessage replaces optimistic outgoing message with persisted server message',
     () async {
       final chatRepository = _FakeChatRepository();
-      final container = _buildContainer(chatRepository: chatRepository);
+      final harness = _buildContainer(chatRepository: chatRepository);
+      final container = harness.container;
       addTearDown(container.dispose);
       final provider = chatSessionNotifierProvider('c:conv-1');
       final subscription = container.listen(provider, (previous, next) {});
@@ -413,6 +463,89 @@ void main() {
       expect(state.messages.single.id, equals('msg-1'));
       expect(state.messages.single.isPersisted, isTrue);
       expect(state.messages.single.conversationSeq, equals(42));
+    },
+  );
+
+  test(
+    'chat session hydrates persisted messages before API refresh completes',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final chatRepository = _DelayedChatRepository();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          chatRepositoryProvider.overrideWith((ref) => chatRepository),
+          chatOutboxServiceProvider.overrideWith((ref) => null),
+          gigRepositoryProvider.overrideWith((ref) => _FakeGigRepository()),
+          chatStreamConnectionProvider.overrideWith((ref) => null),
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1', username: 'viewer'),
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container
+          .read(chatSnapshotCacheProvider)
+          .putRecentMessages(
+            viewerId: 'viewer-1',
+            cacheKey: 'conv-1',
+            messages: [
+              ChatMessage(
+                id: 'cached-message',
+                text: 'Cached hello',
+                isMe: false,
+                time: DateTime.fromMillisecondsSinceEpoch(1700000000000),
+              ),
+            ],
+          );
+
+      final restoredMessages = await container
+          .read(chatSnapshotCacheProvider)
+          .getRecentMessages(viewerId: 'viewer-1', cacheKey: 'conv-1');
+      expect(restoredMessages, hasLength(1));
+
+      final provider = chatSessionNotifierProvider('c:conv-1');
+      final subscription = container.listen(provider, (previous, next) {});
+      addTearDown(subscription.close);
+
+      await _waitForCondition(() {
+        return container.read(provider).messages.isNotEmpty;
+      });
+
+      final hydrated = container.read(provider);
+      expect(hydrated.messages, hasLength(1));
+      expect(hydrated.messages.single.id, 'cached-message');
+      expect(hydrated.isLoadingMessagesInBackground, isTrue);
+
+      chatRepository.messagesCompleter.complete(
+        ChatResult.success(
+          chatpb.GetMessagesResponse(
+            messages: [
+              chatpb.Message(
+                id: 'server-message',
+                conversationId: 'conv-1',
+                senderId: 'peer-1',
+                content: 'Fresh hello',
+                createdAt: Int64(1700000001000),
+                updatedAt: Int64(1700000001000),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await _drainAsyncWork();
+
+      final refreshed = container.read(provider);
+      expect(refreshed.messages, hasLength(1));
+      expect(refreshed.messages.single.id, 'server-message');
+      expect(refreshed.isLoadingMessagesInBackground, isFalse);
     },
   );
 }

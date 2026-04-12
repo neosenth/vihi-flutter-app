@@ -47,13 +47,29 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   AppDatabase.forTesting(super.executor);
 
+  static const _apiCacheNamespaceLookupIndex = '''
+CREATE INDEX IF NOT EXISTS idx_api_cache_namespace_user_access
+ON api_cache_entries (namespace, user_scope, last_accessed_ms)
+''';
+
+  static const _apiCacheLastAccessedIndex = '''
+CREATE INDEX IF NOT EXISTS idx_api_cache_last_accessed
+ON api_cache_entries (last_accessed_ms)
+''';
+
+  static const _featureCacheNamespaceLookupIndex = '''
+CREATE INDEX IF NOT EXISTS idx_feature_cache_namespace_access
+ON feature_cache_entries (namespace, last_accessed_ms)
+''';
+
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await _createCacheIndexes(m);
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -66,8 +82,17 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await m.createTable(chatOutboxEntries);
       }
+      if (from < 5) {
+        await _createCacheIndexes(m);
+      }
     },
   );
+
+  Future<void> _createCacheIndexes(Migrator _) async {
+    await customStatement(_apiCacheNamespaceLookupIndex);
+    await customStatement(_apiCacheLastAccessedIndex);
+    await customStatement(_featureCacheNamespaceLookupIndex);
+  }
 }
 
 final appDatabaseSingleton = AppDatabase();

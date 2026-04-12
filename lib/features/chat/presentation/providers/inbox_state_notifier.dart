@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart';
 
-import '../../../../core/storage/inbox_cache_preferences.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../data/inbox_snapshot_cache.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/chat_participant_helpers.dart';
 import '../../domain/direct_conversation_dedupe.dart';
@@ -233,12 +233,14 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     _currentUserId = normalizedUserId;
     state = const AsyncValue.data(InboxState());
 
-    final restored = await InboxCachePreferences.load(userId: normalizedUserId);
+    final restored = await ref
+        .read(inboxSnapshotCacheProvider)
+        .get(viewerId: normalizedUserId);
     if (!_isCurrentSession(normalizedUserId, generation)) {
       return;
     }
-    if (restored != null && restored.isNotEmpty) {
-      state = AsyncValue.data(InboxState(restoredSnapshot: restored));
+    if (restored != null) {
+      state = AsyncValue.data(InboxState(restoredSnapshot: restored.value));
     }
 
     await _loadBase(userId: normalizedUserId, generation: generation);
@@ -271,11 +273,18 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     }
     final convResult = results[0] as ChatResult<GetConversationsResponse>;
     final unreadResult = results[1] as ChatResult<GetUnreadCountsResponse>;
+    final current = state.whenOrNull(data: (value) => value);
     if (!convResult.isSuccess || convResult.data == null) {
-      state = AsyncValue.error(
-        Exception(convResult.error ?? 'Failed to load conversations'),
-        StackTrace.current,
-      );
+      if (current != null &&
+          ((current.restoredSnapshot?.isNotEmpty ?? false) ||
+              (current.baseConversations?.isNotEmpty ?? false))) {
+        state = AsyncValue.data(current.copyWith(isRefreshing: false));
+      } else {
+        state = AsyncValue.error(
+          Exception(convResult.error ?? 'Failed to load conversations'),
+          StackTrace.current,
+        );
+      }
       return;
     }
     final unreadCounts = unreadResult.isSuccess && unreadResult.data != null
@@ -388,16 +397,15 @@ class InboxStateNotifier extends AsyncNotifier<InboxState> {
     if (s == null ||
         s.filter != InboxFilter.all ||
         normalizedUserId.isEmpty ||
-        s.baseConversations == null ||
-        s.baseConversations!.isEmpty) {
+        s.baseConversations == null) {
       return;
     }
     final items = _stateToListItems(s);
-    if (items.isNotEmpty) {
-      unawaited(
-        InboxCachePreferences.save(userId: normalizedUserId, items: items),
-      );
-    }
+    unawaited(
+      ref
+          .read(inboxSnapshotCacheProvider)
+          .put(viewerId: normalizedUserId, items: items),
+    );
   }
 
   List<Map<String, dynamic>> _stateToListItems(InboxState s) {

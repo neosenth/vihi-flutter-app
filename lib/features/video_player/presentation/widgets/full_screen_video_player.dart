@@ -39,6 +39,7 @@ import '../controllers/video_player_pool.dart';
 import '../providers/video_playback_preload_provider.dart';
 import 'content_comments_bottom_sheet.dart'
     show showContentCommentsBottomSheet, isContentCommentSheetOpen;
+import 'playback_bottom_sheet_actions.dart';
 import 'video_player_chrome.dart';
 import 'video_player_page.dart';
 import '../../../interaction/data/repositories/interaction_repository.dart'
@@ -1492,6 +1493,8 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
         currentUserId != null &&
         currentUserId.isNotEmpty &&
         video.creatorId == currentUserId;
+    final showOwnerActions =
+        isOwner && (widget.onEdit != null || widget.onDelete != null);
 
     showModalBottomSheet<void>(
       context: context,
@@ -1525,100 +1528,55 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   ),
                 ),
               ),
-              if (isOwner) ...[
-                // Owner: Edit Post
-                ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
-                  leading: const Icon(
-                    Icons.edit_outlined,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  title: Text(
-                    context.l10n.editPostLabel,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.fontFamily,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                      letterSpacing: 0.36,
-                    ),
-                  ),
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    if (widget.onEdit != null) {
-                      widget.onEdit!(video);
-                    }
-                  },
-                ),
-                Divider(
-                  height: 25,
-                  thickness: 1,
-                  indent: 32,
-                  endIndent: 26,
-                  color: Colors.white.withValues(alpha: 0.25),
-                ),
-                // Owner: Delete
-                ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
-                  leading: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                    size: 20,
-                  ),
-                  title: Text(
-                    context.l10n.deletePostLabel,
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.fontFamily,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                      letterSpacing: 0.36,
-                    ),
-                  ),
-                  onTap: () async {
-                    Navigator.of(ctx).pop();
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (dialogCtx) => AlertDialog(
-                        backgroundColor: const Color(0xFF1E1E1E),
-                        title: Text(
-                          context.l10n.deleteVideoTitle,
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        content: Text(
-                          context.l10n.deleteVideoConfirmation,
-                          style: TextStyle(color: Colors.white70),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(dialogCtx).pop(false),
-                            child: Text(context.l10n.cancel),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.of(dialogCtx).pop(true),
-                            child: Text(
-                              context.l10n.deletePostLabel,
-                              style: TextStyle(color: Colors.red),
+              if (showOwnerActions) ...[
+                PlaybackOwnerActionsSection(
+                  editLabel: context.l10n.editPostLabel,
+                  deleteLabel: context.l10n.deletePostLabel,
+                  onEdit: widget.onEdit == null
+                      ? null
+                      : () {
+                          Navigator.of(ctx).pop();
+                          widget.onEdit!(video);
+                        },
+                  onDelete: widget.onDelete == null
+                      ? null
+                      : () async {
+                          Navigator.of(ctx).pop();
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (dialogCtx) => AlertDialog(
+                              backgroundColor: const Color(0xFF1E1E1E),
+                              title: Text(
+                                context.l10n.deleteVideoTitle,
+                                style: TextStyle(color: Colors.white),
+                              ),
+                              content: Text(
+                                context.l10n.deleteVideoConfirmation,
+                                style: TextStyle(color: Colors.white70),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogCtx).pop(false),
+                                  child: Text(context.l10n.cancel),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogCtx).pop(true),
+                                  child: Text(
+                                    context.l10n.deletePostLabel,
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm == true && widget.onDelete != null) {
-                      widget.onDelete!(video);
-                    }
-                  },
+                          );
+                          if (confirm == true) {
+                            widget.onDelete!(video);
+                          }
+                        },
                 ),
-              ] else ...[
+              ] else if (!isOwner) ...[
                 // Viewer: Interested — commented out for now
                 // ListTile(
                 //   dense: true,
@@ -1649,27 +1607,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 //   color: Colors.white.withValues(alpha: 0.25),
                 // ),
                 // Viewer: Not Interested
-                ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
-                  leading: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  title: Text(
-                    context.l10n.notInterestedInPost,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.fontFamily,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                      letterSpacing: 0.36,
-                    ),
-                  ),
+                PlaybackBottomSheetActionTile(
+                  icon: Icons.close,
+                  label: context.l10n.notInterestedInPost,
+                  color: Colors.white,
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _showNotInterestedReasonSheet(
@@ -1687,27 +1628,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                   color: Colors.white.withValues(alpha: 0.25),
                 ),
                 // Viewer: Report
-                ListTile(
-                  dense: true,
-                  contentPadding: const EdgeInsets.only(left: 32, right: 26),
-                  leading: const Icon(
-                    Icons.info_outline,
-                    color: Colors.red,
-                    size: 20,
-                  ),
-                  title: Text(
-                    context.l10n.reportLabel,
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.fontFamily,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6,
-                      letterSpacing: 0.36,
-                    ),
-                  ),
+                PlaybackBottomSheetActionTile(
+                  icon: Icons.info_outline,
+                  label: context.l10n.reportLabel,
+                  color: Colors.red,
                   onTap: () {
                     Navigator.of(ctx).pop();
                     _showReportReasonSheet(context, video, onReport);
@@ -1806,15 +1730,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
                 final id = item['id'] as String;
                 final reason = item['reason'] as String;
 
-                return ListTile(
-                  title: Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                return PlaybackBottomSheetActionTile(
+                  label: label,
+                  color: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                   onTap: () {
                     Navigator.of(ctx).pop();
                     if (onNotInterested != null) {
@@ -2305,7 +2224,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Copy link
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.link_copy,
                     label: context.l10n.copyLinkLabel,
                     color: const Color(0xFF3A3A3A),
@@ -2328,7 +2247,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
                   const SizedBox(width: 20),
                   // WhatsApp
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.whatsapp_copy,
                     label: context.l10n.whatsappLabel,
                     color: const Color(0xFF25D366),
@@ -2348,7 +2267,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
                   const SizedBox(width: 20),
                   // SMS
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.sms_copy,
                     label: context.l10n.smsLabel,
                     color: const Color(0xFF34B7F1),
@@ -2363,7 +2282,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
                   const SizedBox(width: 20),
                   // Facebook
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.facebook_copy,
                     label: context.l10n.facebookLabel,
                     color: const Color(0xFF1877F2),
@@ -2378,7 +2297,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
                   const SizedBox(width: 20),
                   // Threads
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.instagram_copy,
                     label: context.l10n.threadsLabel,
                     color: const Color(0xFF101010),
@@ -2396,7 +2315,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
                   const SizedBox(width: 20),
                   // More (system share)
-                  _AppIconButton(
+                  PlaybackBottomSheetAppButton(
                     icon: Iconsax.more_copy,
                     label: context.l10n.moreShareLabel,
                     color: const Color(0xFF3A3A3A),
@@ -2410,54 +2329,6 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─── App Icon Button (bottom row) ────────────────────────────────────────────
-
-class _AppIconButton extends StatelessWidget {
-  const _AppIconButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              child: Icon(icon, color: Colors.white, size: 26),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

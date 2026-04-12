@@ -16,6 +16,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../widgets/gig_urgency_badge.dart';
+import '../../../quotes/data/quotes_cache.dart';
 import '../../../quotes/presentation/providers/quotes_hub_providers.dart';
 import '../providers/gig_providers.dart';
 
@@ -444,7 +445,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
         );
         return;
       }
-      _invalidateQuotesHubData(gigId);
+      await _invalidateQuotesHubData(gigId);
       await _reload();
     });
   }
@@ -462,7 +463,7 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
         );
         return;
       }
-      _invalidateQuotesHubData(gigId);
+      await _invalidateQuotesHubData(gigId);
       await _reload();
     });
   }
@@ -509,7 +510,8 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
     }
   }
 
-  void _invalidateQuotesHubData(String gigId) {
+  Future<void> _invalidateQuotesHubData(String gigId) async {
+    await invalidateQuotesCacheForCurrentViewer(ref, gigId: gigId);
     if (gigId.trim().isNotEmpty) {
       ref.invalidate(gigDetailProvider(gigId));
       ref.invalidate(gigQuotesProvider(gigId));

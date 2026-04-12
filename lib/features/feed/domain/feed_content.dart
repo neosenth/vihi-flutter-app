@@ -1,5 +1,6 @@
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
+import 'content_presentation_override.dart';
 import '../../interaction/presentation/content_interaction_overrides.dart';
 
 /// Minimal creator info for feed/profile display. Resolved by creator_id via GetUserSummaries.
@@ -248,6 +249,54 @@ class FeedContent {
       );
     }
     return merged;
+  }
+
+  /// Merge local presentation overrides from edit flows until canonical feed
+  /// projections catch up.
+  FeedContent mergePresentation(ContentPresentationOverride? o) {
+    if (o == null) return this;
+    final merged = copyWith(caption: o.caption ?? caption);
+    if (!isGigPost || gigSummary == null) {
+      return merged;
+    }
+    return merged.copyWith(
+      gigSummary: gigSummary!.copyWith(
+        title: o.gigTitle ?? gigSummary!.title,
+        estimatedPrice: o.estimatedPrice ?? gigSummary!.estimatedPrice,
+        currency: o.currency ?? gigSummary!.currency,
+        gigType: o.gigType ?? gigSummary!.gigType,
+        locationName: o.locationName ?? gigSummary!.locationName,
+        urgency: o.urgency ?? gigSummary!.urgency,
+      ),
+    );
+  }
+
+  bool matchesPresentation(ContentPresentationOverride override) {
+    if (override.caption != null && caption != override.caption) {
+      return false;
+    }
+    if (override.gigTitle != null && gigSummary?.title != override.gigTitle) {
+      return false;
+    }
+    if (override.estimatedPrice != null &&
+        gigSummary?.estimatedPrice != override.estimatedPrice) {
+      return false;
+    }
+    if (override.currency != null &&
+        gigSummary?.currency != override.currency) {
+      return false;
+    }
+    if (override.gigType != null && gigSummary?.gigType != override.gigType) {
+      return false;
+    }
+    if (override.locationName != null &&
+        gigSummary?.locationName != override.locationName) {
+      return false;
+    }
+    if (override.urgency != null && gigSummary?.urgency != override.urgency) {
+      return false;
+    }
+    return true;
   }
 
   bool get hasPlayableUrl =>

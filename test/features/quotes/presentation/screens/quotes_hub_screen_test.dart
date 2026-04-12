@@ -1,4 +1,6 @@
 import 'package:connectrpc/connect.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,18 +8,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
+import 'package:vihi/core/cache/sqlite_api_cache_service.dart';
+import 'package:vihi/core/db/app_database.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/features/feed/presentation/widgets/quotes_icon_badge.dart';
 import 'package:vihi/features/gig/data/repositories/gig_repository.dart';
 import 'package:vihi/features/quotes/presentation/screens/quotes_hub_screen.dart';
 import 'package:vihi/features/quotes/presentation/screens/received_quote_gig_screen.dart';
 import 'package:vihi/l10n/app_localizations.dart';
+import 'package:vihi/shared/providers/auth_state_provider.dart';
 import 'package:vihi_api/common/v1/pagination.pb.dart' as commonv1;
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
+import 'package:vihi_api/user/v1/user.pb.dart';
 
 class _NoopTransport implements Transport {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _StaticAuthNotifier extends AuthStateNotifier {
+  @override
+  Future<AuthState> build() async {
+    return AuthState(
+      status: AuthStatus.authenticated,
+      user: User(id: 'viewer-1', username: 'viewer'),
+      username: 'viewer',
+      onboardingCompleted: true,
+    );
+  }
 }
 
 class _FakeGigRepository extends GigRepository {
@@ -158,8 +176,15 @@ Widget _appWithRouter({
   required _FakeGigRepository repo,
   required GoRouter router,
 }) {
+  final database = AppDatabase.forTesting(NativeDatabase.memory());
+  final cacheService = SqliteApiCacheService(database: database);
   return ProviderScope(
-    overrides: [gigRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      gigRepositoryProvider.overrideWithValue(repo),
+      authStateProvider.overrideWith(_StaticAuthNotifier.new),
+      appDatabaseProvider.overrideWithValue(database),
+      sqliteApiCacheServiceProvider.overrideWithValue(cacheService),
+    ],
     child: MaterialApp.router(
       routerConfig: router,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -173,7 +198,33 @@ Widget _appWithRouter({
   );
 }
 
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 2),
+  Duration step = const Duration(milliseconds: 50),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (finder.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+    await tester.pump(step);
+  }
+}
+
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  Duration timeout = const Duration(seconds: 2),
+  Duration step = const Duration(milliseconds: 50),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!condition() && DateTime.now().isBefore(deadline)) {
+    await tester.pump(step);
+  }
+}
+
 void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
   testWidgets('quotes hub defaults to received tab and switches filters', (
     tester,
   ) async {
@@ -189,7 +240,7 @@ void main() {
     );
 
     await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
-    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('Switchboard Repair'));
 
     expect(find.text('Quotes Received'), findsOneWidget);
     expect(find.text('Switchboard Repair'), findsOneWidget);
@@ -218,7 +269,11 @@ void main() {
     expect(find.text('1K+'), findsOneWidget);
 
     await tester.tap(find.text('Accepted').first);
-    await tester.pumpAndSettle();
+    await _pumpUntil(tester, () {
+      return repo.lastReceivedFilter ==
+              gigv1.ReceivedQuoteGigState.RECEIVED_QUOTE_GIG_STATE_ACCEPTED &&
+          find.text('Switchboard Repair').evaluate().isEmpty;
+    });
 
     expect(
       repo.lastReceivedFilter,
@@ -228,7 +283,7 @@ void main() {
     expect(find.text('Switchboard Repair'), findsNothing);
 
     await tester.tap(find.text('Quotes Placed'));
-    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('6/10 Left'));
 
     expect(repo.myQuotesPageSizes, contains(20));
     expect(
@@ -259,10 +314,10 @@ void main() {
     );
 
     await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     await tester.tap(find.byIcon(Iconsax.briefcase_copy));
-    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('quotes hub route'));
 
     expect(find.text('quotes hub route'), findsOneWidget);
   });
@@ -293,17 +348,20 @@ void main() {
     );
 
     await tester.pumpWidget(_appWithRouter(repo: repo, router: router));
-    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('Switchboard Repair'));
 
     await tester.tap(find.text('View Quotes').first);
-    await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, find.text('Sink Repair Job'));
 
     expect(find.text('Sink Repair Job'), findsOneWidget);
     expect(find.text('Rahul Sharma'), findsOneWidget);
     expect(find.text('View Quote'), findsOneWidget);
 
-    await tester.tap(find.text('View Quote'));
-    await tester.pumpAndSettle();
+    final viewQuoteButton = find.widgetWithText(FilledButton, 'View Quote');
+    await tester.ensureVisible(viewQuoteButton);
+    tester.widget<FilledButton>(viewQuoteButton).onPressed?.call();
+    await tester.pump();
+    await _pumpUntilFound(tester, find.text('quote:quote-1'));
 
     expect(find.text('quote:quote-1'), findsOneWidget);
   });

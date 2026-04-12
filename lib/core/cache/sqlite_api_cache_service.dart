@@ -182,6 +182,40 @@ class SqliteApiCacheService {
 
   Future<void> close() async {}
 
+  Future<void> pruneNamespace({
+    required String namespace,
+    required int maxEntries,
+    String? userScope,
+  }) async {
+    try {
+      if (maxEntries <= 0) {
+        await _database.apiCacheDao.deleteByNamespace(
+          namespace,
+          userScope: userScope,
+        );
+        return;
+      }
+      final count = await _database.apiCacheDao.countByNamespace(
+        namespace,
+        userScope: userScope,
+      );
+      if (count <= maxEntries) {
+        return;
+      }
+      final overflow = count - maxEntries;
+      final victims = await _database.apiCacheDao.oldestByNamespace(
+        namespace,
+        overflow,
+        userScope: userScope,
+      );
+      for (final row in victims) {
+        await _database.apiCacheDao.deleteByCacheKey(row.cacheKey);
+      }
+    } catch (_) {
+      // Best effort prune.
+    }
+  }
+
   Future<void> _enforceBudget() async {
     try {
       final totalCount = await _database.apiCacheDao.countEntries();
@@ -219,7 +253,9 @@ class SqliteApiCacheService {
 }
 
 final sqliteApiCacheServiceProvider = Provider<SqliteApiCacheService>((ref) {
-  final service = SqliteApiCacheService();
+  final service = SqliteApiCacheService(
+    database: ref.read(appDatabaseProvider),
+  );
   ref.onDispose(() {
     unawaited(service.close());
   });

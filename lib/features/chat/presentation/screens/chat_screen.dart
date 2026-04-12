@@ -42,6 +42,7 @@ import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
 import '../../domain/entities/chat_media_item.dart';
 import '../../domain/entities/chat_message.dart';
+import '../../../quotes/data/quotes_cache.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../media/chat_file_sniffer.dart';
 import '../widgets/chat_input_widgets.dart';
@@ -2336,10 +2337,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
-  void _applyWorkflowActionSuccess({
+  Future<void> _applyWorkflowActionSuccess({
     required String workflowInstanceId,
     required gigv1.ExecuteWorkflowActionResponse response,
-  }) {
+  }) async {
     final resolvedGigId = response.gig.id.trim().isNotEmpty
         ? response.gig.id
         : (response.snapshot.hasRibbonItem()
@@ -2351,7 +2352,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ? response.snapshot.ribbonItem.quoteId
               : '');
     if (resolvedGigId.isNotEmpty) {
-      _invalidateWorkflowViews(
+      await _invalidateWorkflowViews(
         resolvedGigId,
         response.gig.id.trim().isNotEmpty ? response.gig : null,
       );
@@ -2401,7 +2402,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       quoteId: resolvedQuoteId,
     );
     if (invalidateGigProviders && resolvedGigId.isNotEmpty) {
-      _invalidateWorkflowViews(
+      await _invalidateWorkflowViews(
         resolvedGigId,
         response.gig.id.trim().isNotEmpty ? response.gig : null,
       );
@@ -2453,7 +2454,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
 
       final response = result.data!;
-      _applyWorkflowActionSuccess(
+      await _applyWorkflowActionSuccess(
         workflowInstanceId: workflowId,
         response: response,
       );
@@ -2477,7 +2478,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
-  void _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) {
+  Future<void> _invalidateWorkflowViews(String gigId, [gigv1.Gig? gig]) async {
+    await invalidateQuotesCacheForCurrentViewer(ref, gigId: gigId);
     ref.invalidate(gigDetailProvider(gigId));
     ref.invalidate(gigQuotesProvider(gigId));
     ref.invalidate(myQuotesProvider);
@@ -2550,7 +2552,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ? submittedReview.ratedUserId.trim()
         : _peerUserId.trim();
     await invalidateReviewData(ref, ratedUserId: ratedUserId, gigId: jid);
-    _invalidateWorkflowViews(jid);
+    await _invalidateWorkflowViews(jid);
     await _chatSn.refreshWorkflowViews();
     if (!mounted) {
       return;

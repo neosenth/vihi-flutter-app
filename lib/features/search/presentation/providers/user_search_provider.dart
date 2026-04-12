@@ -1,8 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/db/app_database.dart';
 import '../../../../core/cache/api_cache_policy.dart';
 import '../../../../core/cache/sqlite_api_cache_service.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
@@ -11,11 +8,10 @@ import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../profile/presentation/providers/current_user_profile_provider.dart';
 import '../../../profile/presentation/providers/followers_following_provider.dart';
 import '../../../profile/presentation/providers/viewer_profile_provider.dart';
+import '../../data/search_cache.dart';
 import '../../data/repositories/search_repository.dart';
 import '../../domain/entities/discover_result_item.dart';
-import '../../domain/entities/hashtag_search_result.dart';
 import '../../domain/entities/user_search_result.dart';
-import '../../domain/entities/content_search_result.dart';
 
 /// State for the discover screen (mixed user, video, hashtag results).
 class UserSearchState {
@@ -70,12 +66,6 @@ class UserSearchState {
 /// Notifier for managing user search (Riverpod 3 Notifier).
 /// Uses search service Search API for results; follow/unfollow via onboarding (user) service.
 class UserSearchNotifier extends Notifier<UserSearchState> {
-  static const _resultsNamespace = 'search_results';
-  static const _autocompleteNamespace = 'search_autocomplete';
-  static const Duration _resultsTtl = Duration(minutes: 10);
-  static const Duration _autocompleteTtl = Duration(minutes: 5);
-  static const int _maxResultEntries = 400;
-  static const int _maxAutocompleteEntries = 400;
   int _generation = 0;
   String _sessionSignature = '';
 
@@ -142,45 +132,45 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       autocompleteSuggestions: const [],
     );
 
-    final resultsEntryKey = '$viewerId::q=${trimmed.toLowerCase()}';
-    final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
-      namespace: _resultsNamespace,
-      entryKey: resultsEntryKey,
+    final cacheStore = ref.read(searchCacheStoreProvider);
+    final cached = await cacheStore.getMixedResults(
+      viewerId: viewerId,
+      query: trimmed,
     );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
     if (cached != null) {
-      final decoded = _decodeCachedResults(cached.payload, ttl: _resultsTtl);
-      if (decoded != null && decoded.isNotEmpty) {
-        state = state.copyWith(isLoading: true, results: decoded, error: null);
-      }
+      state = state.copyWith(
+        isLoading: true,
+        results: cached.value.items,
+        error: null,
+      );
     }
 
     final repository = ref.read(searchRepositoryProvider);
-    final result = await repository.search(query: trimmed);
+    final result = await repository.searchPage(query: trimmed);
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
 
     if (result.isSuccess && result.data != null) {
-      await appDatabaseSingleton.featureCacheDao.putEntry(
-        namespace: _resultsNamespace,
-        entryKey: resultsEntryKey,
-        payload: _encodeCachedResults(result.data!),
-        savedAtMs: DateTime.now().millisecondsSinceEpoch,
-        ttlMs: _resultsTtl.inMilliseconds,
-      );
-      await appDatabaseSingleton.featureCacheDao.pruneNamespace(
-        namespace: _resultsNamespace,
-        maxEntries: _maxResultEntries,
+      await cacheStore.putMixedResults(
+        viewerId: viewerId,
+        query: trimmed,
+        snapshot: SearchResultsCacheSnapshot(
+          items: result.data!.items,
+          summary: result.data!.summary,
+          page: result.data!.page,
+          hasMore: result.data!.hasNext,
+        ),
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
       }
       state = state.copyWith(
         isLoading: false,
-        results: result.data!,
+        results: result.data!.items,
         error: null,
       );
     } else {
@@ -290,20 +280,19 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
-    final entryKey = '$viewerId::q=${trimmed.toLowerCase()}';
-    final cached = await appDatabaseSingleton.featureCacheDao.getEntry(
-      namespace: _autocompleteNamespace,
-      entryKey: entryKey,
+    final cacheStore = ref.read(searchCacheStoreProvider);
+    var hadCachedSuggestions = false;
+    final cached = await cacheStore.getAutocomplete(
+      viewerId: viewerId,
+      query: trimmed,
     );
     if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
       return;
     }
     if (cached != null) {
-      final suggestions = _decodeCachedSuggestions(
-        cached.payload,
-        ttl: _autocompleteTtl,
-      );
-      if (suggestions != null && suggestions.isNotEmpty) {
+      final suggestions = cached.value;
+      if (suggestions.isNotEmpty) {
+        hadCachedSuggestions = true;
         state = state.copyWith(
           autocompleteSuggestions: suggestions,
           autocompleteLoading: true,
@@ -320,19 +309,10 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       return;
     }
     if (result.isSuccess && result.data != null) {
-      await appDatabaseSingleton.featureCacheDao.putEntry(
-        namespace: _autocompleteNamespace,
-        entryKey: entryKey,
-        payload: jsonEncode({
-          'savedAt': DateTime.now().millisecondsSinceEpoch,
-          'suggestions': result.data,
-        }),
-        savedAtMs: DateTime.now().millisecondsSinceEpoch,
-        ttlMs: _autocompleteTtl.inMilliseconds,
-      );
-      await appDatabaseSingleton.featureCacheDao.pruneNamespace(
-        namespace: _autocompleteNamespace,
-        maxEntries: _maxAutocompleteEntries,
+      await cacheStore.putAutocomplete(
+        viewerId: viewerId,
+        query: trimmed,
+        suggestions: result.data!,
       );
       if (!_isSessionCurrent(generation: generation, viewerId: viewerId)) {
         return;
@@ -343,7 +323,9 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
       );
     } else {
       state = state.copyWith(
-        autocompleteSuggestions: const [],
+        autocompleteSuggestions: hadCachedSuggestions
+            ? state.autocompleteSuggestions
+            : const [],
         autocompleteLoading: false,
       );
     }
@@ -351,126 +333,6 @@ class UserSearchNotifier extends Notifier<UserSearchState> {
 
   void clearSuggestions() {
     state = state.copyWith(autocompleteSuggestions: const []);
-  }
-
-  static String _encodeCachedResults(List<DiscoverResultItem> results) {
-    return jsonEncode({
-      'savedAt': DateTime.now().millisecondsSinceEpoch,
-      'results': results.map(_encodeResultItem).toList(growable: false),
-    });
-  }
-
-  static List<DiscoverResultItem>? _decodeCachedResults(
-    String payload, {
-    required Duration ttl,
-  }) {
-    try {
-      final json = jsonDecode(payload) as Map<String, dynamic>;
-      final savedAt = (json['savedAt'] as num?)?.toInt() ?? 0;
-      final age = DateTime.now().millisecondsSinceEpoch - savedAt;
-      if (savedAt <= 0 || age > ttl.inMilliseconds) return null;
-      final list = (json['results'] as List<dynamic>? ?? const []);
-      return list
-          .whereType<Map>()
-          .map((e) => _decodeResultItem(e.cast<String, dynamic>()))
-          .whereType<DiscoverResultItem>()
-          .toList(growable: false);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static List<String>? _decodeCachedSuggestions(
-    String payload, {
-    required Duration ttl,
-  }) {
-    try {
-      final json = jsonDecode(payload) as Map<String, dynamic>;
-      final savedAt = (json['savedAt'] as num?)?.toInt() ?? 0;
-      final age = DateTime.now().millisecondsSinceEpoch - savedAt;
-      if (savedAt <= 0 || age > ttl.inMilliseconds) return null;
-      return (json['suggestions'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .toList(growable: false);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  static Map<String, dynamic> _encodeResultItem(DiscoverResultItem item) {
-    if (item is DiscoverResultUser) {
-      return {
-        'type': 'user',
-        'id': item.user.id,
-        'username': item.user.username,
-        'firstName': item.user.firstName,
-        'lastName': item.user.lastName,
-        'avatarUrl': item.user.avatarUrl,
-      };
-    }
-    if (item is DiscoverResultVideo) {
-      return {
-        'type': 'video',
-        'id': item.video.id,
-        'heroMediaAssetId': item.video.heroMediaAssetId,
-        'userId': item.video.userId,
-        'caption': item.video.caption,
-        'thumbnailUrl': item.video.thumbnailUrl,
-        'viewCount': item.video.viewCount,
-        'likeCount': item.video.likeCount,
-        'creatorUsername': item.video.creatorUsername,
-        'creatorAvatarUrl': item.video.creatorAvatarUrl,
-        'publishedAtMs': item.video.publishedAtMs,
-      };
-    }
-    final hashtag = (item as DiscoverResultHashtag).hashtag;
-    return {
-      'type': 'hashtag',
-      'id': hashtag.id,
-      'name': hashtag.name,
-      'useCount': hashtag.useCount,
-    };
-  }
-
-  static DiscoverResultItem? _decodeResultItem(Map<String, dynamic> json) {
-    final type = json['type'] as String? ?? '';
-    switch (type) {
-      case 'user':
-        return DiscoverResultUser(
-          UserSearchResult(
-            id: json['id'] as String? ?? '',
-            username: json['username'] as String? ?? '',
-            firstName: json['firstName'] as String? ?? '',
-            lastName: json['lastName'] as String? ?? '',
-            avatarUrl: json['avatarUrl'] as String?,
-          ),
-        );
-      case 'video':
-        return DiscoverResultVideo(
-          ContentSearchResult(
-            id: json['id'] as String? ?? '',
-            heroMediaAssetId: json['heroMediaAssetId'] as String? ?? '',
-            userId: json['userId'] as String? ?? '',
-            caption: json['caption'] as String? ?? '',
-            thumbnailUrl: json['thumbnailUrl'] as String?,
-            viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
-            likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
-            creatorUsername: json['creatorUsername'] as String? ?? '',
-            creatorAvatarUrl: json['creatorAvatarUrl'] as String?,
-            publishedAtMs: (json['publishedAtMs'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      case 'hashtag':
-        return DiscoverResultHashtag(
-          HashtagSearchResult(
-            id: json['id'] as String? ?? '',
-            name: json['name'] as String? ?? '',
-            useCount: (json['useCount'] as num?)?.toInt() ?? 0,
-          ),
-        );
-      default:
-        return null;
-    }
   }
 }
 

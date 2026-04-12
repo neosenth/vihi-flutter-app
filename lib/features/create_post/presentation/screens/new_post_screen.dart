@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:world_countries/world_countries.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -17,17 +18,28 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/shell_path_holder.dart';
 import '../../../../core/services/shutdown_aware_video_controller.dart';
+import '../../../../core/util/server_convergence.dart';
+import '../../../../core/util/currency_catalog.dart';
 import '../../../../core/util/currency_format.dart';
 import '../../../ai_post_analysis/domain/ai_analysis_contract.dart';
 import '../../../ai_post_analysis/domain/entities/ai_post_analysis.dart';
 import '../../../ai_post_analysis/presentation/providers/ai_post_analysis_provider.dart';
+import '../../../feed/data/repositories/feed_repository.dart';
+import '../../../feed/domain/feed_content.dart';
+import '../../../feed/domain/content_presentation_override.dart';
+import '../../../feed/presentation/providers/content_presentation_overrides.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/location/shared_location_picker_types.dart';
+import '../../../../shared/widgets/currency_picker_bottom_sheet.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_text_field.dart';
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
 import '../../../gig/domain/gig_type.dart';
 import '../../../gig/domain/gig_urgency.dart';
+import '../../../gig/presentation/widgets/gig_type_visuals.dart';
+import '../../../gig/presentation/widgets/gig_urgency_visuals.dart';
 import '../providers/video_post_provider.dart';
 import '../../data/repositories/content_repository.dart';
 import 'package:vihi_api/content/v1/content.pb.dart' as contentv1;
@@ -41,9 +53,13 @@ import '../providers/post_location_capture_provider.dart';
 import '../../../video_editor/data/native_export_config.dart';
 import '../../../video_editor/domain/video_duration_limit.dart';
 import '../../../video_editor/domain/video_editor_composition.dart';
+import '../../../video_player/domain/feed_content_mappers.dart';
 import '../widgets/post_input_widgets.dart';
 import '../widgets/post_location_confirmation_sheet.dart';
 import '../widgets/urgency_selection_widgets.dart';
+import '../../../profile/presentation/providers/profile_feed_list_providers.dart';
+import '../../../profile/presentation/providers/user_gig_posted_videos_list_provider.dart';
+import '../../../profile/presentation/providers/user_videos_list_provider.dart';
 import '../../../search/data/repositories/search_repository.dart';
 import '../../../search/domain/entities/hashtag_search_result.dart';
 import '../../../search/domain/entities/discover_result_item.dart';
@@ -120,6 +136,92 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
         0;
   }
 
+  ContentPresentationOverride _buildContentPresentationOverride({
+    required String caption,
+    required String? gigTitle,
+    required int estimatedPrice,
+    required String currency,
+    required String? gigType,
+  }) {
+    if (!widget.isTask) {
+      return ContentPresentationOverride(caption: caption);
+    }
+    return ContentPresentationOverride(
+      caption: caption,
+      gigTitle: gigTitle,
+      estimatedPrice: estimatedPrice,
+      currency: currency,
+      gigType: gigType,
+      locationName: _selectedLocation?.displayLabel,
+      urgency: gigUrgencyFromKey(_selectedUrgency),
+    );
+  }
+
+  String _editedContentOwnerId() {
+    final viewerId = ref.read(authStateProvider).value?.user?.id.trim() ?? '';
+    return viewerId;
+  }
+
+  Future<void> _awaitEditedContentConvergence({
+    required ProviderContainer container,
+    required String contentId,
+    required String creatorId,
+    required ContentPresentationOverride presentationOverride,
+  }) async {
+    if (contentId.isEmpty) {
+      return;
+    }
+    final feedRepository = container.read(feedRepositoryProvider);
+    final convergence = await waitForServerConvergence<FeedContent>(
+      timeout: const Duration(seconds: 6),
+      pollInterval: const Duration(milliseconds: 700),
+      fetch: () async {
+        final result = await feedRepository.getFeedItem(contentId);
+        if (!result.isSuccess || result.data == null) {
+          return null;
+        }
+        final video = feedProtoToDomain(result.data!.item);
+        return video.matchesPresentation(presentationOverride) ? video : null;
+      },
+      isConverged: (_) => true,
+    );
+    if (!convergence.converged) {
+      return;
+    }
+
+    final refreshes = <Future<void>>[
+      container
+          .read(feedFeedNotifierProvider(FeedMode.forYou).notifier)
+          .refresh(),
+      container
+          .read(feedFeedNotifierProvider(FeedMode.following).notifier)
+          .refresh(),
+    ];
+    if (creatorId.isNotEmpty) {
+      refreshes.addAll([
+        container
+            .read(userVideosListProvider(creatorId).notifier)
+            .loadInitial(),
+        container
+            .read(userGigPostedVideosListProvider(creatorId).notifier)
+            .loadInitial(),
+        container
+            .read(gigPostedFeedListProvider(creatorId).notifier)
+            .loadInitial(),
+        container
+            .read(gigDoneFeedListProvider(creatorId).notifier)
+            .loadInitial(),
+        container
+            .read(bookmarkFeedListProvider(creatorId).notifier)
+            .loadInitial(),
+      ]);
+    }
+    await Future.wait(refreshes);
+    container
+        .read(contentPresentationOverridesProvider.notifier)
+        .clearOverride(contentId);
+  }
+
   static String? _mapUrgencyForGig(String? urgency) {
     final normalized = gigUrgencyKey(gigUrgencyFromKey(urgency));
     return normalized.isEmpty ? null : normalized;
@@ -166,6 +268,17 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   final Set<String> _editedFields = <String>{};
   String? _mentionValidationMessage;
   int _suggestionRequestGeneration = 0;
+
+  bool get _isEditingExistingPost => widget.content != null;
+
+  String _screenTitle(AppLocalizations? l10n) {
+    if (_isEditingExistingPost) {
+      return widget.isTask
+          ? 'Edit Gig Post'
+          : (l10n?.editPostLabel ?? 'Edit Post');
+    }
+    return widget.isTask ? 'New Gig Post' : (l10n?.newPost ?? 'New Post');
+  }
 
   Future<void> _backCleanupIfExporting() async {
     if (_routeExitScheduled) return;
@@ -238,46 +351,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       ),
     );
     return result == true;
-  }
-
-  Future<void> _editVideoWithConfirmation() async {
-    if (ref.read(videoPostProvider).isUploading) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Upload in progress. Please wait before editing.'),
-        ),
-      );
-      return;
-    }
-    if (widget.asset == null) return;
-    // In description-first step: always confirm, then cleanup and go to editor.
-    if (widget.isDescriptionFirstMode) {
-      final goBack = await _showBackToEditorConfirmation();
-      if (!goBack || !mounted) return;
-      ref.read(aiPostAnalysisProvider.notifier).cancel();
-      unawaited(ref.read(videoExportProvider.notifier).cleanupAiPreviewFile());
-      ref.read(videoExportProvider.notifier).reset();
-      await ref
-          .read(createPostDraftProvider.notifier)
-          .cleanupMediaOutputsButKeepDetails();
-      if (!mounted) return;
-    } else {
-      unawaited(
-        ref
-            .read(createPostDraftProvider.notifier)
-            .cleanupMediaOutputsButKeepDetails(),
-      );
-    }
-    if (!mounted) return;
-    _scheduleRouteExit((router) {
-      router.pushReplacement(
-        AppRoutes.editPost,
-        extra: PostEditorRouteArgs(
-          asset: widget.asset!,
-          flowKind: widget.flowKind,
-        ),
-      );
-    });
   }
 
   @override
@@ -514,76 +587,13 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
   }
 
-  String _getCurrencyLabel() {
-    return currencyPickerLabel(_currencyController.text);
-  }
+  CurrencyCatalogEntry? get _selectedCurrencyEntry =>
+      currencyCatalogEntryForCode(_currencyController.text);
 
   Future<void> _pickCurrency() async {
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) {
-        final searchController = TextEditingController();
-        var filtered = validIsoCurrencyCodes;
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            void applyFilter(String query) {
-              final normalized = query.trim().toUpperCase();
-              setSheetState(() {
-                filtered = validIsoCurrencyCodes
-                    .where((code) {
-                      if (normalized.isEmpty) {
-                        return true;
-                      }
-                      return code.contains(normalized);
-                    })
-                    .toList(growable: false);
-              });
-            }
-
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: searchController,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(
-                        labelText: 'Currency code',
-                        hintText: 'Search ISO code',
-                      ),
-                      onChanged: applyFilter,
-                    ),
-                    const SizedBox(height: 12),
-                    Flexible(
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: filtered.length,
-                        itemBuilder: (context, index) {
-                          final code = filtered[index];
-                          return ListTile(
-                            title: Text(code),
-                            subtitle: Text(currencyPickerLabel(code)),
-                            onTap: () => Navigator.of(context).pop(code),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final selected = await showCurrencyPickerBottomSheet(
+      context,
+      selectedCode: _currencyController.text,
     );
     if (!mounted || selected == null || selected.isEmpty) {
       return;
@@ -603,7 +613,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       return;
     }
     final result = await ref.read(gigRepositoryProvider).getGig(gigId);
-    if (!mounted || _isExitingScreen || !result.isSuccess || result.data == null) {
+    if (!mounted ||
+        _isExitingScreen ||
+        !result.isSuccess ||
+        result.data == null) {
       return;
     }
     final gig = result.data!.gig;
@@ -1304,6 +1317,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final postState = ref.watch(videoPostProvider);
     final draft = ref.watch(createPostDraftProvider);
     final isUploading = postState.isUploading;
@@ -1387,7 +1401,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             onPressed: _backCleanupIfExporting,
           ),
           title: Text(
-            widget.isTask ? 'New Gig Post' : 'New Post',
+            _screenTitle(l10n),
             style: const TextStyle(
               color: Colors.black,
               fontSize: 18,
@@ -1599,45 +1613,6 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                             ),
                                           ),
                                         ),
-
-                                      // "Edit" Button
-                                      Positioned(
-                                        bottom: 8,
-                                        left: 8,
-                                        child: GestureDetector(
-                                          onTap: _editVideoWithConfirmation,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 4,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                            ),
-                                            child: const Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(
-                                                  Iconsax.edit_2_copy,
-                                                  size: 14,
-                                                  color: Colors.black,
-                                                ),
-                                                SizedBox(width: 4),
-                                                Text(
-                                                  'Edit',
-                                                  style: TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                     ],
                                   ),
                                 ),
@@ -1906,24 +1881,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                                 GestureDetector(
                                   onTap: _pickCurrency,
                                   behavior: HitTestBehavior.opaque,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _getCurrencyLabel(),
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 2),
-                                      const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        size: 18,
-                                        color: Colors.black54,
-                                      ),
-                                    ],
+                                  child: _CurrencySelectorValue(
+                                    entry: _selectedCurrencyEntry,
+                                    fallbackLabel: currencyPickerLabel(
+                                      _currencyController.text,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -2129,38 +2091,51 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         children: [
                           UrgencyButton(
                             label: 'Urgent',
-                            icon: Icons.priority_high,
-                            value: 'urgent',
+                            icon: gigUrgencySelectionIcon(gigUrgencyUrgentKey),
+                            value: gigUrgencyUrgentKey,
                             baseColor: const Color(0xFFFF4444),
-                            isSelected: _selectedUrgency == 'urgent',
+                            isSelected: _selectedUrgency == gigUrgencyUrgentKey,
                             onTap: () {
                               _markEdited('urgency');
-                              setState(() => _selectedUrgency = 'urgent');
+                              setState(
+                                () => _selectedUrgency = gigUrgencyUrgentKey,
+                              );
                             },
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
                             label: 'High Priority',
-                            icon: Icons.bolt,
-                            value: 'high_priority',
+                            icon: gigUrgencySelectionIcon(
+                              gigUrgencyHighPriorityKey,
+                            ),
+                            value: gigUrgencyHighPriorityKey,
                             baseColor: const Color(0xFFF16D34),
-                            isSelected: _selectedUrgency == 'high_priority',
+                            isSelected:
+                                _selectedUrgency == gigUrgencyHighPriorityKey,
                             onTap: () {
                               _markEdited('urgency');
                               setState(
-                                () => _selectedUrgency = 'high_priority',
+                                () => _selectedUrgency =
+                                    gigUrgencyHighPriorityKey,
                               );
                             },
                           ),
                           const SizedBox(width: 12),
                           UrgencyButton(
                             label: 'Regular',
-                            value: 'regular',
+                            icon: gigUrgencySelectionIcon(
+                              gigUrgencyRegularKey,
+                              showRegular: true,
+                            ),
+                            value: gigUrgencyRegularKey,
                             baseColor: const Color(0xFF2196F3),
-                            isSelected: _selectedUrgency == 'regular',
+                            isSelected:
+                                _selectedUrgency == gigUrgencyRegularKey,
                             onTap: () {
                               _markEdited('urgency');
-                              setState(() => _selectedUrgency = 'regular');
+                              setState(
+                                () => _selectedUrgency = gigUrgencyRegularKey,
+                              );
                             },
                           ),
                         ],
@@ -2182,7 +2157,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                         children: [
                           UrgencyButton(
                             label: 'Onsite',
-                            icon: Icons.home_repair_service_outlined,
+                            icon: gigTypeSelectionStyle(
+                              gigTypeOnsiteKey,
+                              showFallback: true,
+                            )?.icon,
                             value: gigTypeOnsiteKey,
                             baseColor: const Color(0xFF2E7D32),
                             isSelected: _selectedGigType == gigTypeOnsiteKey,
@@ -2196,7 +2174,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           const SizedBox(width: 12),
                           UrgencyButton(
                             label: 'Remote',
-                            icon: Icons.language_outlined,
+                            icon: gigTypeSelectionStyle(
+                              gigTypeRemoteKey,
+                              showFallback: true,
+                            )?.icon,
                             value: gigTypeRemoteKey,
                             baseColor: const Color(0xFF1565C0),
                             isSelected: _selectedGigType == gigTypeRemoteKey,
@@ -2210,7 +2191,10 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
                           const SizedBox(width: 12),
                           UrgencyButton(
                             label: 'Hybrid',
-                            icon: Icons.sync_alt_rounded,
+                            icon: gigTypeSelectionStyle(
+                              gigTypeHybridKey,
+                              showFallback: true,
+                            )?.icon,
                             value: gigTypeHybridKey,
                             baseColor: const Color(0xFF7B1FA2),
                             isSelected: _selectedGigType == gigTypeHybridKey,
@@ -2456,12 +2440,33 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       }
 
       if (mounted) {
+        final contentId = widget.content!.contentId;
+        final creatorId = _editedContentOwnerId();
+        final presentationOverride = _buildContentPresentationOverride(
+          caption: description,
+          gigTitle: title.isEmpty ? null : title,
+          estimatedPrice: estimatedPriceMinorUnits,
+          currency: selectedCurrency,
+          gigType: selectedGigType,
+        );
+        final container = ProviderScope.containerOf(context, listen: false);
+        container
+            .read(contentPresentationOverridesProvider.notifier)
+            .setOverride(contentId, presentationOverride);
+        unawaited(
+          _awaitEditedContentConvergence(
+            container: container,
+            contentId: contentId,
+            creatorId: creatorId,
+            presentationOverride: presentationOverride,
+          ),
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Post updated successfully')),
         );
         _scheduleRouteExit((router) {
           if (router.canPop()) {
-            router.pop();
+            router.pop(PostEditResult(contentId: contentId));
           } else {
             router.go(AppRoutes.feed);
           }
@@ -2644,6 +2649,53 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CurrencySelectorValue extends StatelessWidget {
+  const _CurrencySelectorValue({
+    required this.entry,
+    required this.fallbackLabel,
+  });
+
+  final CurrencyCatalogEntry? entry;
+  final String fallbackLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final displayLabel = entry?.inlineLabel ?? fallbackLabel;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (entry?.primaryCountry != null) ...[
+          ClipOval(
+            child: CountryFlag.simplified(
+              entry!.primaryCountry!,
+              width: 18,
+              height: 18,
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+        Text(
+          displayLabel,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: Colors.black,
+          ),
+        ),
+        const SizedBox(width: 2),
+        const Icon(
+          Icons.keyboard_arrow_down_rounded,
+          size: 18,
+          color: Colors.black54,
+        ),
+      ],
     );
   }
 }

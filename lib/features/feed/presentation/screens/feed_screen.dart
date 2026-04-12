@@ -116,7 +116,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   }
 
   Future<void> _retryPendingGigCreation({required FeedMode mode}) async {
-    final ok = await ref.read(videoPostProvider.notifier).retryPendingGigCreation();
+    final ok = await ref
+        .read(videoPostProvider.notifier)
+        .retryPendingGigCreation();
     if (!mounted) return;
 
     final latest = ref.read(videoPostProvider);
@@ -151,7 +153,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   Future<void> _maybeScheduleProactivePermissionPrompt({
     required bool isFeedTabVisible,
   }) async {
-    if (_permissionPromptCheckInFlight || _permissionPromptScheduled || !mounted) {
+    if (_permissionPromptCheckInFlight ||
+        _permissionPromptScheduled ||
+        !mounted) {
       return;
     }
 
@@ -372,7 +376,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
 
     if (canEvaluatePermissionPrompts) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _permissionPromptScheduled || _permissionPromptCheckInFlight) {
+        if (!mounted ||
+            _permissionPromptScheduled ||
+            _permissionPromptCheckInFlight) {
           return;
         }
         unawaited(
@@ -512,13 +518,16 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                 if (result.isSuccess &&
                     result.data != null &&
                     context.mounted) {
-                  context.push(
+                  final editResult = await context.push<PostEditResult>(
                     AppRoutes.newGigPost,
                     extra: PostDescriptionRouteArgs.editExisting(
                       content: result.data!.content,
                       flowKind: PostFlowKind.fromIsGig(video.isGigPost),
                     ),
                   );
+                  if (editResult?.updated == true && context.mounted) {
+                    await feedNotifier.refresh();
+                  }
                 } else if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

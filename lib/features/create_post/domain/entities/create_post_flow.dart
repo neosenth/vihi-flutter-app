@@ -124,3 +124,11 @@ class PostDescriptionRouteArgs {
 
   bool get isTask => flowKind.isGig;
 }
+
+@immutable
+class PostEditResult {
+  const PostEditResult({required this.contentId, this.updated = true});
+
+  final String contentId;
+  final bool updated;
+}

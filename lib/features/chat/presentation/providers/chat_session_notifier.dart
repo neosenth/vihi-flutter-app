@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/widgets.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/chat/v1/chat.pb.dart' as chatpb;
@@ -11,6 +10,7 @@ import '../../../../core/util/server_convergence.dart';
 import '../../../../core/router/chat_route_args.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../gig/data/repositories/gig_repository.dart';
+import '../../data/chat_snapshot_cache.dart';
 import '../../data/repositories/chat_repository.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/direct_conversation_dedupe.dart';
@@ -187,20 +187,6 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
   bool get _mounted => ref.mounted;
 
-  List<chatpb.ConversationWorkflowView> _cachedWorkflowViewsFor(
-    String conversationId,
-  ) {
-    final cid = conversationId.trim();
-    if (cid.isEmpty) return const <chatpb.ConversationWorkflowView>[];
-    return ref.read(conversationWorkflowViewsCacheProvider(cid));
-  }
-
-  void _hydrateWorkflowViewsFromCache(String conversationId) {
-    final cachedViews = _cachedWorkflowViewsFor(conversationId);
-    if (cachedViews.isEmpty) return;
-    state = state.copyWith(workflowViews: _sortWorkflowViews(cachedViews));
-  }
-
   void _persistWorkflowViewsCache(
     List<chatpb.ConversationWorkflowView> workflowViews,
   ) {
@@ -267,7 +253,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
     if (!_bootstrapped) {
       _bootstrapped = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.microtask(() {
         if (_mounted) {
           unawaited(_bootstrap());
         }
@@ -282,7 +268,7 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
   Future<void> _bootstrap() async {
     if (state.conversationIdFromArgs != null) {
-      _hydrateFromCacheThenLoad();
+      await _hydrateFromCacheThenLoad();
     } else if (state.otherUserIdFromArgs != null &&
         state.otherUserIdFromArgs!.trim().isNotEmpty) {
       await resolveConversationAndLoadMessages();
@@ -294,19 +280,49 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     return list.sublist(list.length - ChatSessionState.kInitialPageSize);
   }
 
-  void _hydrateFromCacheThenLoad() {
+  Future<void> _hydrateFromCacheThenLoad() async {
+    final viewerId = await _currentViewerIdForCache();
+    if (!_mounted) {
+      return;
+    }
     final key = state.effectiveCacheKey;
-    if (key != null) {
-      final cached = ref.read(conversationMessagesProvider(key));
-      if (cached.isNotEmpty) {
+    if (key != null && viewerId.isNotEmpty) {
+      final cachedMessages = await ref
+          .read(chatSnapshotCacheProvider)
+          .getRecentMessages(viewerId: viewerId, cacheKey: key);
+      if (!_mounted) {
+        return;
+      }
+      if (cachedMessages.isNotEmpty) {
         state = state.copyWith(
-          messages: List<ChatMessage>.from(_trimToLastChunk(cached)),
+          messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
         );
+        ref
+            .read(chatMessagesCacheProvider.notifier)
+            .setMessages(key, List<ChatMessage>.from(cachedMessages));
       }
     }
     final conversationId = state.effectiveConversationId;
-    if (conversationId != null && conversationId.trim().isNotEmpty) {
-      _hydrateWorkflowViewsFromCache(conversationId);
+    if (conversationId != null &&
+        conversationId.trim().isNotEmpty &&
+        viewerId.isNotEmpty) {
+      final cachedWorkflowViews = await ref
+          .read(chatSnapshotCacheProvider)
+          .getWorkflowViews(viewerId: viewerId, conversationId: conversationId);
+      if (!_mounted) {
+        return;
+      }
+      if (cachedWorkflowViews.isNotEmpty) {
+        state = state.copyWith(
+          workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+        );
+        ref
+            .read(chatWorkflowViewsCacheProvider.notifier)
+            .setViews(conversationId, cachedWorkflowViews);
+      }
+    }
+    if (!_mounted) {
+      return;
     }
     loadMessagesFromApi();
     unawaited(loadWorkflowViews());
@@ -317,12 +333,27 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
     if (otherUserId.isEmpty) return;
     if (state.resolveConversationInProgress) return;
 
+    final viewerId = await _currentViewerIdForCache();
+    if (!_mounted) {
+      return;
+    }
+
     final userKey = 'user:$otherUserId';
-    final cached = ref.read(conversationMessagesProvider(userKey));
-    if (cached.isNotEmpty) {
+    final cachedMessages = viewerId.isEmpty
+        ? const <ChatMessage>[]
+        : await ref
+              .read(chatSnapshotCacheProvider)
+              .getRecentMessages(viewerId: viewerId, cacheKey: userKey);
+    if (!_mounted) {
+      return;
+    }
+    if (cachedMessages.isNotEmpty) {
       state = state.copyWith(
-        messages: List<ChatMessage>.from(_trimToLastChunk(cached)),
+        messages: List<ChatMessage>.from(_trimToLastChunk(cachedMessages)),
       );
+      ref
+          .read(chatMessagesCacheProvider.notifier)
+          .setMessages(userKey, List<ChatMessage>.from(cachedMessages));
     }
 
     state = state.copyWith(
@@ -352,7 +383,25 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
           resolveConversationInProgress: false,
           clearResolveConversationError: true,
         );
-        _hydrateWorkflowViewsFromCache(existingConversation.id);
+        final cachedWorkflowViews = viewerId.isEmpty
+            ? const <chatpb.ConversationWorkflowView>[]
+            : await ref
+                  .read(chatSnapshotCacheProvider)
+                  .getWorkflowViews(
+                    viewerId: viewerId,
+                    conversationId: existingConversation.id,
+                  );
+        if (!_mounted) {
+          return;
+        }
+        if (cachedWorkflowViews.isNotEmpty) {
+          state = state.copyWith(
+            workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+          );
+          ref
+              .read(chatWorkflowViewsCacheProvider.notifier)
+              .setViews(existingConversation.id, cachedWorkflowViews);
+        }
         loadMessagesFromApi();
         unawaited(loadWorkflowViews());
         return;
@@ -371,7 +420,22 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
         resolveConversationInProgress: false,
         clearResolveConversationError: true,
       );
-      _hydrateWorkflowViewsFromCache(cid);
+      final cachedWorkflowViews = viewerId.isEmpty
+          ? const <chatpb.ConversationWorkflowView>[]
+          : await ref
+                .read(chatSnapshotCacheProvider)
+                .getWorkflowViews(viewerId: viewerId, conversationId: cid);
+      if (!_mounted) {
+        return;
+      }
+      if (cachedWorkflowViews.isNotEmpty) {
+        state = state.copyWith(
+          workflowViews: _sortWorkflowViews(cachedWorkflowViews),
+        );
+        ref
+            .read(chatWorkflowViewsCacheProvider.notifier)
+            .setViews(cid, cachedWorkflowViews);
+      }
       loadMessagesFromApi();
       unawaited(loadWorkflowViews());
     } else {
@@ -676,6 +740,16 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
 
   String _currentUserId() => ref.read(authStateProvider).value?.user?.id ?? '';
 
+  Future<String> _currentViewerIdForCache() async {
+    final authState =
+        ref.read(authStateProvider).value ??
+        await ref.read(authStateProvider.future);
+    if (!_mounted || authState?.status != AuthStatus.authenticated) {
+      return '';
+    }
+    return authState?.user?.id.trim() ?? '';
+  }
+
   void _dispatchStreamMessage(ChatStreamMessageEvent event) {
     if (!_mounted) return;
     final cid = state.effectiveConversationId;
@@ -905,6 +979,9 @@ class ChatSessionNotifier extends Notifier<ChatSessionState> {
   }
 
   void _syncProjectedOutboxMessages(List<ChatMessage> projectedMessages) {
+    if (projectedMessages.isEmpty && state.messages.isEmpty) {
+      return;
+    }
     final next = state.messages
         .where((message) => _localMessageIdOf(message) == null)
         .toList(growable: true);

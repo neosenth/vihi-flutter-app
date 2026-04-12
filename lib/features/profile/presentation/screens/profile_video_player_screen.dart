@@ -136,12 +136,15 @@ class ProfileVideoPlayerScreen extends ConsumerWidget {
                   .read(contentRepositoryProvider)
                   .getContent(video.contentId);
               if (result.isSuccess && result.data != null && context.mounted) {
-                context.push(
+                final editResult = await context.push<PostEditResult>(
                   AppRoutes.newGigPost,
                   extra: PostDescriptionRouteArgs.editExisting(
                     content: result.data!.content,
                   ),
                 );
+                if (editResult?.updated == true && context.mounted) {
+                  refreshList();
+                }
               } else if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(

@@ -15,8 +15,10 @@ import '../../../../core/util/currency_format.dart';
 
 import '../../../../shared/widgets/vihi_text_field.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
+import '../../../quotes/data/quotes_cache.dart';
 import '../../data/repositories/gig_repository.dart';
 import '../providers/gig_providers.dart';
+import 'gig_type_visuals.dart';
 import '../screens/quote_sent_screen.dart';
 
 /// Shows a bottom sheet with gig information and a form to place a quote.
@@ -117,6 +119,7 @@ class _PlaceQuoteSheetContentState
           }
           final response = result.data as gigv1.GetGigResponse;
           final gig = response.gig;
+          final gigTypeStyle = gigTypeVisualStyle(gig.gigType);
           final isClient = auth?.user?.id == gig.clientId;
           final isOpen = gig.status == gigv1.GigStatus.GIG_STATUS_OPEN;
           final remaining =
@@ -157,6 +160,16 @@ class _PlaceQuoteSheetContentState
                 runSpacing: 8,
                 children: [
                   _Chip(label: context.l10n.gigQuoteCount(gig.totalQuoteCount)),
+                  if (gigTypeStyle != null)
+                    _Chip(
+                      label: gigTypeStyle.label,
+                      icon: gigTypeStyle.icon,
+                      backgroundColor: gigTypeStyle.color.withValues(
+                        alpha: 0.08,
+                      ),
+                      foregroundColor: gigTypeStyle.color,
+                      borderColor: gigTypeStyle.color.withValues(alpha: 0.3),
+                    ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -324,6 +337,7 @@ class _PlaceQuoteSheetContentState
       final placedQuoteId = res.data is gigv1.PlaceQuoteResponse
           ? (res.data as gigv1.PlaceQuoteResponse).quote.id.trim()
           : '';
+      await invalidateQuotesCacheForCurrentViewer(ref, gigId: widget.gigId);
       ref.invalidate(gigDetailProvider(widget.gigId));
       ref.invalidate(gigQuotesProvider(widget.gigId));
       ref.invalidate(quoteQuotaProvider);
@@ -408,19 +422,51 @@ class _PlaceQuoteSheetContentState
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label});
+  const _Chip({
+    required this.label,
+    this.icon,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.borderColor,
+  });
 
   final String label;
+  final IconData? icon;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedBackgroundColor =
+        backgroundColor ??
+        Theme.of(context).colorScheme.surfaceContainerHighest;
+    final resolvedForegroundColor =
+        foregroundColor ?? Theme.of(context).textTheme.labelMedium?.color;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: resolvedBackgroundColor,
         borderRadius: BorderRadius.circular(16),
+        border: borderColor == null ? null : Border.all(color: borderColor!),
       ),
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: resolvedForegroundColor),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: resolvedForegroundColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

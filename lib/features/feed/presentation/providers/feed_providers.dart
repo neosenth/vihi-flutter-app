@@ -21,6 +21,7 @@ import '../../../chat/data/repositories/chat_repository.dart';
 import '../../../profile/data/repositories/profile_repository.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
+import 'content_presentation_overrides.dart';
 import '../../../video_player/core/video_hydration_policy.dart';
 import '../../../video_player/core/platform_video_snapshot_cache.dart';
 import '../../../video_player/core/feed_content_snapshot_codec.dart';
@@ -96,6 +97,9 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         sessionTeardownInProgressProvider,
       );
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
       if (isSessionTeardownInProgress) {
         yield const [];
         keepAliveLink.close();
@@ -120,7 +124,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         return;
       }
       if (cached != null) {
-        yield [cached.mergeWith(overrides[cached.contentId])];
+        yield [
+          cached
+              .mergeWith(overrides[cached.contentId])
+              .mergePresentation(presentationOverrides[cached.contentId]),
+        ];
       }
 
       FeedContent fresh;
@@ -151,7 +159,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
               '[ShareVideo] resolver exception contentId=$contentId using cached: $e',
             );
           }
-          yield [cached.mergeWith(overrides[cached.contentId])];
+          yield [
+            cached
+                .mergeWith(overrides[cached.contentId])
+                .mergePresentation(presentationOverrides[cached.contentId]),
+          ];
           return;
         }
         yield [
@@ -160,7 +172,7 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
             contentId: contentId,
             isResolved: true,
             error: 'Failed to load content',
-          ),
+          ).mergePresentation(presentationOverrides[contentId]),
         ];
         keepAliveLink.close();
         return;
@@ -172,7 +184,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
           keepAliveLink.close();
           return;
         }
-        yield [cached.mergeWith(overrides[cached.contentId])];
+        yield [
+          cached
+              .mergeWith(overrides[cached.contentId])
+              .mergePresentation(presentationOverrides[cached.contentId]),
+        ];
         keepAliveLink.close();
         return;
       }
@@ -194,7 +210,11 @@ final singleVideoForShareProvider = StreamProvider.autoDispose
         keepAliveLink.close();
         return;
       }
-      yield [fresh.mergeWith(overrides[fresh.contentId])];
+      yield [
+        fresh
+            .mergeWith(overrides[fresh.contentId])
+            .mergePresentation(presentationOverrides[fresh.contentId]),
+      ];
       keepAliveLink.close();
     });
 
@@ -478,6 +498,9 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       );
       final feedAsync = ref.watch(feedVideosProvider(FeedMode.forYou));
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       final merged = <FeedContent>[];
       // Always anchor the experience on the requested shared video first.
@@ -486,22 +509,25 @@ final chatSharedFeedTimelineProvider = Provider.autoDispose
       if (sharedState.sharedVideos.isNotEmpty) {
         merged.addAll(
           sharedState.sharedVideos.map(
-            (v) => v.mergeWith(overrides[v.contentId]),
+            (v) => v
+                .mergeWith(overrides[v.contentId])
+                .mergePresentation(presentationOverrides[v.contentId]),
           ),
         );
       } else if (initialSharedAsync.hasValue &&
           initialSharedAsync.value!.isNotEmpty) {
         merged.addAll(
           initialSharedAsync.value!.map(
-            (v) => v.mergeWith(overrides[v.contentId]),
+            (v) => v
+                .mergeWith(overrides[v.contentId])
+                .mergePresentation(presentationOverrides[v.contentId]),
           ),
         );
       } else {
         merged.add(
-          FeedContent(
-            id: '',
-            contentId: args.contentId,
-          ).mergeWith(overrides[args.contentId]),
+          FeedContent(id: '', contentId: args.contentId)
+              .mergeWith(overrides[args.contentId])
+              .mergePresentation(presentationOverrides[args.contentId]),
         );
       }
       if (feedAsync.hasValue) {
@@ -1285,6 +1311,9 @@ final feedVideosProvider =
       }
       final state = ref.watch(feedFeedNotifierProvider(mode));
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
       if (state.isLoading && state.videos.isEmpty) {
         return const AsyncValue.loading();
       }
@@ -1292,7 +1321,11 @@ final feedVideosProvider =
         return AsyncValue.error(state.error!, StackTrace.current);
       }
       final merged = state.videos
-          .map((v) => v.mergeWith(overrides[v.contentId]))
+          .map(
+            (v) => v
+                .mergeWith(overrides[v.contentId])
+                .mergePresentation(presentationOverrides[v.contentId]),
+          )
           .toList();
       return AsyncValue.data(merged);
     });

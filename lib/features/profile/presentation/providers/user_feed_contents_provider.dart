@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../feed/domain/feed_content.dart';
+import '../../../feed/presentation/providers/content_presentation_overrides.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
 import '../../../video_player/domain/feed_content_mappers.dart';
 import 'profile_feed_list_providers.dart';
@@ -17,6 +18,9 @@ final userBookmarkFeedContentsProvider =
     Provider.autoDispose<AsyncValue<List<FeedContent>>>((ref) {
       final listState = ref.watch(userBookmarkVideosListProvider);
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       if (listState.isLoading && listState.videos.isEmpty) {
         return const AsyncValue.loading();
@@ -34,7 +38,11 @@ final userBookmarkFeedContentsProvider =
       for (var i = 0; i < protos.length; i++) {
         final p = protos[i];
         final video = feedProtoToDomain(p);
-        merged.add(video.mergeWith(overrides[video.contentId]));
+        merged.add(
+          video
+              .mergeWith(overrides[video.contentId])
+              .mergePresentation(presentationOverrides[video.contentId]),
+        );
       }
       return AsyncValue.data(merged);
     });
@@ -44,6 +52,9 @@ final userGigPostedFeedContentsProvider = Provider.autoDispose
     .family<AsyncValue<List<FeedContent>>, String>((ref, creatorId) {
       final listState = ref.watch(userGigPostedVideosListProvider(creatorId));
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       if (listState.isLoading && listState.videos.isEmpty) {
         return const AsyncValue.loading();
@@ -61,7 +72,11 @@ final userGigPostedFeedContentsProvider = Provider.autoDispose
       for (var i = 0; i < protos.length; i++) {
         final p = protos[i];
         final video = feedProtoToDomain(p);
-        merged.add(video.mergeWith(overrides[video.contentId]));
+        merged.add(
+          video
+              .mergeWith(overrides[video.contentId])
+              .mergePresentation(presentationOverrides[video.contentId]),
+        );
       }
       return AsyncValue.data(merged);
     });
@@ -71,6 +86,9 @@ final userGigDoneFeedContentsProvider = Provider.autoDispose
     .family<AsyncValue<List<FeedContent>>, String>((ref, userId) {
       final listState = ref.watch(userGigDoneVideosListProvider(userId));
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       if (listState.isLoading && listState.videos.isEmpty) {
         return const AsyncValue.loading();
@@ -88,7 +106,11 @@ final userGigDoneFeedContentsProvider = Provider.autoDispose
       for (var i = 0; i < protos.length; i++) {
         final p = protos[i];
         final video = feedProtoToDomain(p);
-        merged.add(video.mergeWith(overrides[video.contentId]));
+        merged.add(
+          video
+              .mergeWith(overrides[video.contentId])
+              .mergePresentation(presentationOverrides[video.contentId]),
+        );
       }
       return AsyncValue.data(merged);
     });
@@ -100,6 +122,9 @@ final userFeedContentsProvider = Provider.autoDispose
     .family<AsyncValue<List<FeedContent>>, String>((ref, userId) {
       final listState = ref.watch(userVideosListProvider(userId));
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       if (listState.isLoading && listState.videos.isEmpty) {
         return const AsyncValue.loading();
@@ -117,7 +142,11 @@ final userFeedContentsProvider = Provider.autoDispose
       for (var i = 0; i < protos.length; i++) {
         final p = protos[i];
         final video = feedProtoToDomain(p);
-        merged.add(video.mergeWith(overrides[video.contentId]));
+        merged.add(
+          video
+              .mergeWith(overrides[video.contentId])
+              .mergePresentation(presentationOverrides[video.contentId]),
+        );
       }
       return AsyncValue.data(merged);
     });
@@ -141,6 +170,9 @@ final profileFeedContentsProvider = Provider.autoDispose
       };
       final listState = ref.watch(listProvider);
       final overrides = ref.watch(contentInteractionOverridesProvider);
+      final presentationOverrides = ref.watch(
+        contentPresentationOverridesProvider,
+      );
 
       if (listState.isLoading && listState.videos.isEmpty) {
         return const AsyncValue.loading();
@@ -156,7 +188,11 @@ final profileFeedContentsProvider = Provider.autoDispose
       for (var i = 0; i < protos.length; i++) {
         final p = protos[i];
         final video = feedProtoToDomain(p);
-        merged.add(video.mergeWith(overrides[video.contentId]));
+        merged.add(
+          video
+              .mergeWith(overrides[video.contentId])
+              .mergePresentation(presentationOverrides[video.contentId]),
+        );
       }
       return AsyncValue.data(merged);
     });

@@ -94,6 +94,33 @@ class ApiCacheDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  Future<int> countByNamespace(String namespace, {String? userScope}) async {
+    final expr = apiCacheEntries.cacheKey.count();
+    final query = selectOnly(apiCacheEntries)
+      ..addColumns([expr])
+      ..where(apiCacheEntries.namespace.equals(namespace));
+    if (userScope != null) {
+      query.where(apiCacheEntries.userScope.equals(userScope));
+    }
+    final row = await query.getSingle();
+    return row.read(expr) ?? 0;
+  }
+
+  Future<List<ApiCacheEntry>> oldestByNamespace(
+    String namespace,
+    int limit, {
+    String? userScope,
+  }) {
+    final query = select(apiCacheEntries)
+      ..where((t) => t.namespace.equals(namespace))
+      ..orderBy([(t) => OrderingTerm.asc(t.lastAccessedMs)])
+      ..limit(limit);
+    if (userScope != null) {
+      query.where((t) => t.userScope.equals(userScope));
+    }
+    return query.get();
+  }
+
   Future<void> deleteByCacheKey(String cacheKey) async {
     await (delete(
       apiCacheEntries,

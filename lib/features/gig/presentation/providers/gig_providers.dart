@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vihi_api/gig/v1/gig.pb.dart' as gigv1;
 
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../data/repositories/gig_repository.dart';
+import '../../../quotes/data/quotes_cache.dart';
 
 /// Fetches a single gig by ID.
 final gigDetailProvider = FutureProvider.autoDispose
@@ -21,13 +23,28 @@ final quoteQuotaProvider =
     });
 
 /// Fetches the total number of quotes placed by the current user.
-final myQuotesCountProvider = FutureProvider.autoDispose<int>((ref) async {
+final myQuotesCountProvider = StreamProvider.autoDispose<int>((ref) async* {
+  final viewerId = await _viewerIdFromRef(ref);
+  final cache = ref.read(quotesCacheProvider);
+  final cached = viewerId.isEmpty
+      ? null
+      : await cache.getPlacedQuoteCount(viewerId: viewerId);
+  if (cached != null) {
+    yield cached.value;
+  }
   final repo = ref.watch(gigRepositoryProvider);
   final result = await repo.getMyQuotes(page: 1, pageSize: 1);
   if (!result.isSuccess || result.data == null) {
-    return 0;
+    if (cached == null) {
+      yield 0;
+    }
+    return;
   }
-  return result.data!.pagination.totalItems.toInt();
+  final totalCount = result.data!.pagination.totalItems.toInt();
+  if (viewerId.isNotEmpty) {
+    await cache.putPlacedQuoteCount(viewerId: viewerId, totalCount: totalCount);
+  }
+  yield totalCount;
 });
 
 /// Fetches quotes for a gig (for poster: list of quotes with Accept/Reject/Hire).
@@ -45,9 +62,11 @@ class MyQuotesState {
     this.selectedTab = MyQuotesTab.all,
     this.allQuotes = const [],
     this.visibleQuotes = const [],
+    this.totalCount = 0,
     this.page = 1,
     this.hasMore = true,
     this.isLoading = false,
+    this.isRefreshing = false,
     this.isLoadingMore = false,
     this.error,
     this.withdrawingQuoteIds = const <String>{},
@@ -56,9 +75,11 @@ class MyQuotesState {
   final MyQuotesTab selectedTab;
   final List<gigv1.Quote> allQuotes;
   final List<gigv1.Quote> visibleQuotes;
+  final int totalCount;
   final int page;
   final bool hasMore;
   final bool isLoading;
+  final bool isRefreshing;
   final bool isLoadingMore;
   final String? error;
   final Set<String> withdrawingQuoteIds;
@@ -67,9 +88,11 @@ class MyQuotesState {
     MyQuotesTab? selectedTab,
     List<gigv1.Quote>? allQuotes,
     List<gigv1.Quote>? visibleQuotes,
+    int? totalCount,
     int? page,
     bool? hasMore,
     bool? isLoading,
+    bool? isRefreshing,
     bool? isLoadingMore,
     String? error,
     bool clearError = false,
@@ -79,9 +102,11 @@ class MyQuotesState {
       selectedTab: selectedTab ?? this.selectedTab,
       allQuotes: allQuotes ?? this.allQuotes,
       visibleQuotes: visibleQuotes ?? this.visibleQuotes,
+      totalCount: totalCount ?? this.totalCount,
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
+      isRefreshing: isRefreshing ?? this.isRefreshing,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       error: clearError ? null : (error ?? this.error),
       withdrawingQuoteIds: withdrawingQuoteIds ?? this.withdrawingQuoteIds,
@@ -95,20 +120,50 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
 
   @override
   MyQuotesState build() {
-    Future.microtask(refresh);
+    Future.microtask(_bootstrap);
     return const MyQuotesState(isLoading: true);
+  }
+
+  Future<void> _bootstrap() async {
+    final token = ++_requestEpoch;
+    final viewerId = await _viewerId;
+    final cache = ref.read(quotesCacheProvider);
+    final cached = viewerId.isEmpty
+        ? null
+        : await cache.getPlacedQuotes(viewerId: viewerId);
+    if (token != _requestEpoch) {
+      return;
+    }
+    if (cached != null) {
+      final restoredQuotes = List<gigv1.Quote>.from(cached.value.quotes)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      state = state.copyWith(
+        allQuotes: restoredQuotes,
+        visibleQuotes: _filterQuotes(restoredQuotes, state.selectedTab),
+        totalCount: cached.value.totalCount,
+        page: cached.value.page,
+        hasMore: cached.value.hasMore,
+        isLoading: false,
+        isRefreshing: false,
+        isLoadingMore: false,
+        clearError: true,
+      );
+    }
+    await refresh();
   }
 
   Future<void> refresh() async {
     ref.invalidate(quoteQuotaProvider);
     ref.invalidate(myQuotesCountProvider);
     final token = ++_requestEpoch;
+    final hasVisibleData = state.allQuotes.isNotEmpty;
     state = state.copyWith(
-      allQuotes: const [],
-      visibleQuotes: const [],
-      page: 1,
-      hasMore: true,
-      isLoading: true,
+      allQuotes: hasVisibleData ? state.allQuotes : const [],
+      visibleQuotes: hasVisibleData ? state.visibleQuotes : const [],
+      page: hasVisibleData ? state.page : 1,
+      hasMore: hasVisibleData ? state.hasMore : true,
+      isLoading: !hasVisibleData,
+      isRefreshing: hasVisibleData,
       isLoadingMore: false,
       clearError: true,
     );
@@ -121,6 +176,7 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
     state = state.copyWith(
       selectedTab: tab,
       visibleQuotes: _filterQuotes(state.allQuotes, tab),
+      isRefreshing: false,
       clearError: true,
     );
     await _primeFilteredView();
@@ -190,6 +246,7 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
       withdrawingQuoteIds: afterWithdrawing,
       clearError: true,
     );
+    await _invalidateQuotesCaches();
     ref.invalidate(quoteQuotaProvider);
     ref.invalidate(myQuotesCountProvider);
     unawaited(refresh());
@@ -222,17 +279,23 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
       state = state.copyWith(
         allQuotes: merged,
         visibleQuotes: _filterQuotes(merged, state.selectedTab),
+        totalCount: response.pagination.totalItems.toInt(),
         page: page + 1,
         hasMore: hasNext,
         isLoading: false,
+        isRefreshing: false,
         isLoadingMore: false,
         clearError: true,
+      );
+      await _persistSnapshot(
+        totalCount: response.pagination.totalItems.toInt(),
       );
       return;
     }
 
     state = state.copyWith(
       isLoading: false,
+      isRefreshing: false,
       isLoadingMore: false,
       error: result.error ?? 'Failed to load quotes',
     );
@@ -293,9 +356,49 @@ class MyQuotesNotifier extends Notifier<MyQuotesState> {
     return status == gigv1.QuoteStatus.QUOTE_STATUS_PENDING ||
         status == gigv1.QuoteStatus.QUOTE_STATUS_ACCEPTED;
   }
+
+  Future<void> _persistSnapshot({required int totalCount}) async {
+    final viewerId = await _viewerId;
+    if (viewerId.isEmpty) {
+      return;
+    }
+    await ref
+        .read(quotesCacheProvider)
+        .putPlacedQuotes(
+          viewerId: viewerId,
+          snapshot: PlacedQuotesCacheSnapshot(
+            quotes: state.allQuotes.take(_pageSize).toList(growable: false),
+            totalCount: totalCount,
+            page: 2,
+            hasMore: state.hasMore || totalCount > _pageSize,
+          ),
+        );
+  }
+
+  Future<void> _invalidateQuotesCaches() async {
+    final viewerId = await _viewerId;
+    if (viewerId.isEmpty) {
+      return;
+    }
+    await ref
+        .read(quotesCacheProvider)
+        .invalidateAllForViewer(viewerId: viewerId);
+  }
+
+  Future<String> get _viewerId => _viewerIdFromRef(ref);
 }
 
 final myQuotesProvider =
     NotifierProvider.autoDispose<MyQuotesNotifier, MyQuotesState>(
       MyQuotesNotifier.new,
     );
+
+Future<String> _viewerIdFromRef(Ref ref) async {
+  final authState =
+      ref.read(authStateProvider).value ??
+      await ref.read(authStateProvider.future);
+  if (authState?.status != AuthStatus.authenticated) {
+    return '';
+  }
+  return authState?.user?.id.trim() ?? '';
+}
