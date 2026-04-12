@@ -1815,9 +1815,6 @@ class AppLocalizationsMl extends AppLocalizations {
   String get viewQuoteTitle => 'ക്വോട്ട് കാണുക';
 
   @override
-  String get viewQuoteSeeOriginal => 'അസൽ കാണുക';
-
-  @override
   String get viewQuoteQuotedPrice => 'ക്വോട്ട് ചെയ്ത വില';
 
   @override

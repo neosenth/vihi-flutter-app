@@ -607,7 +607,6 @@
   "alertActionMessage": "संदेश",
   "alertActionFollowBack": "फॉलो बॅक",
   "viewQuoteTitle": "कोट पहा",
-  "viewQuoteSeeOriginal": "मूळ पहा",
   "viewQuoteQuotedPrice": "कोट केलेली किंमत",
   "viewQuoteWithdrawn": "मागे घेतले",
   "@alertSubtitleNewFollowerActor": {

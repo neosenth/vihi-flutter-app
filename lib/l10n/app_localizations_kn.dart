@@ -1807,9 +1807,6 @@ class AppLocalizationsKn extends AppLocalizations {
   String get viewQuoteTitle => 'ಕೋಟ್ ನೋಡಿ';
 
   @override
-  String get viewQuoteSeeOriginal => 'ಮೂಲವನ್ನು ನೋಡಿ';
-
-  @override
   String get viewQuoteQuotedPrice => 'ಉಲ್ಲೇಖಿತ ಬೆಲೆ';
 
   @override

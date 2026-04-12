@@ -245,40 +245,6 @@ class ReceivedQuoteGigScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (canOpenOriginal)
-                Positioned(
-                  top: 198,
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: () => context.push(
-                      AppRoutes.chatSharedVideoFeedWith(gig.contentId),
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2F333A),
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        'See Original',
-                        style: context.appTypography.bodyLarge.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           );
         },

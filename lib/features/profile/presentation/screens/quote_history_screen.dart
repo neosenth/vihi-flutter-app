@@ -760,17 +760,25 @@ class _QuoteCard extends ConsumerWidget {
                   foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   minimumSize: const Size(0, 32),
-                  textStyle: TextStyle(
-                    fontFamily: context.appFontScheme.bodyFontFamily,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    height: 1.5,
-                    letterSpacing: 0.42, // 3% of 14px
-                    decoration: TextDecoration.underline,
-                  ),
                 ),
                 onPressed: gig == null ? null : () => onViewDetails?.call(gig),
-                child: Text(context.l10n.quotesViewDetails),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      context.l10n.quotesViewDetails,
+                      style: TextStyle(
+                        fontFamily: context.appFontScheme.bodyFontFamily,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                        letterSpacing: 0.42, // 3% of 14px
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.open_in_new_rounded, size: 16),
+                  ],
+                ),
               ),
               const Spacer(),
               if (canCancel)

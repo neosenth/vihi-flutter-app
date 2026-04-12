@@ -243,36 +243,6 @@ class VideoPlayerChrome extends ConsumerWidget {
               ),
             ),
           ),
-
-        // See Original Button
-        Positioned(
-          top: 138,
-          right: 0,
-          child: Container(
-            width: 110,
-            height: 29,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.horizontal(left: Radius.circular(20)),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.translate, color: Colors.black, size: 12),
-                SizedBox(width: 4),
-                Text(
-                  'See original',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
         if (hasGigCta)
           Positioned(
             left: 16.0, // Replaced AppSpacing.lg

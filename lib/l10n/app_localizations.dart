@@ -3382,12 +3382,6 @@ abstract class AppLocalizations {
   /// **'View Quote'**
   String get viewQuoteTitle;
 
-  /// No description provided for @viewQuoteSeeOriginal.
-  ///
-  /// In en, this message translates to:
-  /// **'See Original'**
-  String get viewQuoteSeeOriginal;
-
   /// No description provided for @viewQuoteQuotedPrice.
   ///
   /// In en, this message translates to:

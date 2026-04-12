@@ -1791,9 +1791,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get viewQuoteTitle => 'কোট দেখুন';
 
   @override
-  String get viewQuoteSeeOriginal => 'মূলটি দেখুন';
-
-  @override
   String get viewQuoteQuotedPrice => 'কোট করা মূল্য';
 
   @override

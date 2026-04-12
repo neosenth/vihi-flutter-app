@@ -1124,6 +1124,74 @@ void main() {
     expect(pricePillSize.width, greaterThan(72));
   });
 
+  testWidgets(
+    'quote alert shows skeletons while amount and thumbnail hydration are pending',
+    (tester) async {
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final state = NotificationsState(
+        alerts: [
+          _quoteThread(
+            id: 'quote-pending-1',
+            quoteId: 'quote-pending-1',
+            gigId: 'gig-pending-1',
+            kind: notification
+                .NotificationKind
+                .NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+            state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+            actorId: 'worker-2',
+            presentation: _presentation(
+              messageKey: 'quote_received',
+              actorPreviews: [
+                _actor(
+                  userId: 'worker-2',
+                  username: 'savinay',
+                  displayName: 'Savinay',
+                ),
+              ],
+              lastActivityAt: now - 300,
+            ),
+            badges: const [],
+            price: 0,
+          ),
+        ],
+        quoteViews: {
+          'quote-pending-1': _quoteView(
+            quoteId: 'quote-pending-1',
+            gigId: 'gig-pending-1',
+            state: gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+            quoterId: 'worker-2',
+            quoterName: 'Savinay',
+            price: 0,
+            contentId: 'content-pending-1',
+          ),
+        },
+        isLoading: false,
+        hasMore: false,
+      );
+
+      await tester.pumpWidget(_notificationsHarness(state));
+      await tester.pumpAndSettle();
+
+      expect(find.text('—'), findsNothing);
+      expect(
+        find.byKey(
+          const ValueKey<String>('notification-quote-price-pill-skeleton'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>(
+            'notification-trailing-thumbnail-skeleton:quote-pending-1',
+          ),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('activity card tap opens video and quote avatar opens profile', (
     tester,
   ) async {

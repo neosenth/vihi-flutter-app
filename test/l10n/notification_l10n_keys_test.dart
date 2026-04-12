@@ -53,7 +53,6 @@ void main() {
     'alertGenericSentAQuote',
     'alertGenericSharedYourVideo',
     'viewQuoteTitle',
-    'viewQuoteSeeOriginal',
     'viewQuoteQuotedPrice',
     'viewQuoteWithdrawn',
   ];

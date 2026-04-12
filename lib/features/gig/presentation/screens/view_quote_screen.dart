@@ -178,15 +178,6 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
                       ],
                     ),
                   ),
-                  if (view.contentId.trim().isNotEmpty)
-                    Positioned(
-                      top: 150,
-                      right: 16,
-                      child: GestureDetector(
-                        onTap: () => _openOriginal(view.contentId),
-                        child: _overlayPill(context.l10n.viewQuoteSeeOriginal),
-                      ),
-                    ),
                 ],
               );
             },
@@ -531,31 +522,6 @@ class _ViewQuoteScreenState extends ConsumerState<ViewQuoteScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       fontSize: 13,
       iconSize: 15,
-    );
-  }
-
-  Widget _overlayPill(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2F333A),
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
     );
   }
 

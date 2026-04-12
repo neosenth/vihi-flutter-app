@@ -1787,9 +1787,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewQuoteTitle => 'View Quote';
 
   @override
-  String get viewQuoteSeeOriginal => 'See Original';
-
-  @override
   String get viewQuoteQuotedPrice => 'Quoted Price';
 
   @override

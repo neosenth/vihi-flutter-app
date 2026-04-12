@@ -377,6 +377,7 @@ void main() {
       await _pumpUntilFound(tester, find.text('Sink Repair Job'));
 
       expect(find.text('Sink Repair Job'), findsOneWidget);
+      expect(find.byIcon(Icons.open_in_new_rounded), findsOneWidget);
     },
   );
 

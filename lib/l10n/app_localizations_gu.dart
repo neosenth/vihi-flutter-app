@@ -1792,9 +1792,6 @@ class AppLocalizationsGu extends AppLocalizations {
   String get viewQuoteTitle => 'ક્વોટ જુઓ';
 
   @override
-  String get viewQuoteSeeOriginal => 'મૂળ જુઓ';
-
-  @override
   String get viewQuoteQuotedPrice => 'ક્વોટેડ કિંમત';
 
   @override

@@ -1816,9 +1816,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get viewQuoteTitle => 'கோட்டை பார்க்க';
 
   @override
-  String get viewQuoteSeeOriginal => 'அசலை பார்க்க';
-
-  @override
   String get viewQuoteQuotedPrice => 'கோட் செய்யப்பட்ட விலை';
 
   @override

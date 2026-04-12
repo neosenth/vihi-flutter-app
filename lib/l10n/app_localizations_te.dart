@@ -1803,9 +1803,6 @@ class AppLocalizationsTe extends AppLocalizations {
   String get viewQuoteTitle => 'కోట్ చూడండి';
 
   @override
-  String get viewQuoteSeeOriginal => 'మూలాన్ని చూడండి';
-
-  @override
   String get viewQuoteQuotedPrice => 'కోట్ చేసిన ధర';
 
   @override

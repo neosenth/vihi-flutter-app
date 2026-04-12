@@ -1796,9 +1796,6 @@ class AppLocalizationsMr extends AppLocalizations {
   String get viewQuoteTitle => 'कोट पहा';
 
   @override
-  String get viewQuoteSeeOriginal => 'मूळ पहा';
-
-  @override
   String get viewQuoteQuotedPrice => 'कोट केलेली किंमत';
 
   @override

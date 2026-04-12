@@ -607,7 +607,6 @@
   "alertActionMessage": "സന്ദേശം",
   "alertActionFollowBack": "തിരികെ പിന്തുടരുക",
   "viewQuoteTitle": "ക്വോട്ട് കാണുക",
-  "viewQuoteSeeOriginal": "അസൽ കാണുക",
   "viewQuoteQuotedPrice": "ക്വോട്ട് ചെയ്ത വില",
   "viewQuoteWithdrawn": "പിൻവലിച്ചു",
   "@alertSubtitleNewFollowerActor": {

@@ -369,7 +369,6 @@
   "alertActionMessage": "বার্তা",
   "alertActionFollowBack": "ফলো ব্যাক",
   "viewQuoteTitle": "কোট দেখুন",
-  "viewQuoteSeeOriginal": "মূলটি দেখুন",
   "viewQuoteQuotedPrice": "কোট করা মূল্য",
   "viewQuoteWithdrawn": "প্রত্যাহৃত",
   "@alertSubtitleNewFollowerActor": {

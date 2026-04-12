@@ -27,6 +27,7 @@ import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_report_bottom_sheet.dart';
 import '../../core/playback_lifecycle_coordinator.dart';
+import '../../core/video_playback_preload_service.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../feed/domain/content_comment.dart';
 import '../../../interaction/presentation/content_interaction_overrides.dart';
@@ -45,6 +46,7 @@ import 'video_player_page.dart';
 import '../../../interaction/data/repositories/interaction_repository.dart'
     show
         BufferedContentEvent,
+        InteractionRepository,
         InteractionResult,
         LikeResult,
         TrackContentViewResult,
@@ -239,11 +241,23 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
   final Object _shutdownHookToken = Object();
   bool _commentOpenTrackedForActiveView = false;
   bool _skipTrackedForActiveView = false;
+  late final InteractionRepository _interactionRepository;
+  late final ContentBehavioralTracker _behavioralTracker;
+  late final ContentInteractionOverridesNotifier _contentInteractionOverrides;
+  late final VideoPlaybackPreloadService _videoPlaybackPreloadService;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _interactionRepository = ref.read(interactionRepositoryProvider);
+    _behavioralTracker = ref.read(contentBehavioralTrackerProvider);
+    _contentInteractionOverrides = ref.read(
+      contentInteractionOverridesProvider.notifier,
+    );
+    _videoPlaybackPreloadService = ref.read(
+      videoPlaybackPreloadServiceProvider,
+    );
     _pageController = PageController(
       initialPage: widget.initialIndex.clamp(0, 999999),
     );
@@ -428,9 +442,11 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       );
       _pool.assign(videos, clampedIndex, ownerId: widget.poolOwnerId);
       if (videos.isNotEmpty) {
-        ref
-            .read(videoPlaybackPreloadServiceProvider)
-            .preloadAhead(videos, clampedIndex, count: 4);
+        _videoPlaybackPreloadService.preloadAhead(
+          videos,
+          clampedIndex,
+          count: 4,
+        );
       }
       if (videos.isEmpty) {
         _lastPreloadedIndex = -1;
@@ -549,8 +565,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     final sessionId = _uuid.v4();
     _pendingBehavioralSessionId = sessionId;
 
-    final interactionRepository = ref.read(interactionRepositoryProvider);
-    final result = await interactionRepository.trackContentView(
+    final result = await _interactionRepository.trackContentView(
       contentId,
       sessionId: sessionId,
       source: _viewTrackingSource(),
@@ -589,9 +604,10 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     _skipTrackedForActiveView = false;
 
     if (response.isNewView) {
-      ref
-          .read(contentInteractionOverridesProvider.notifier)
-          .incrementViewCount(contentId, currentCount: video.viewCount);
+      _contentInteractionOverrides.incrementViewCount(
+        contentId,
+        currentCount: video.viewCount,
+      );
     }
 
     _scheduleViewTrackingSync();
@@ -617,8 +633,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     if (staleViewId.isEmpty) {
       return;
     }
-    final interactionRepository = ref.read(interactionRepositoryProvider);
-    await interactionRepository.completeViewSession(
+    await _interactionRepository.completeViewSession(
       staleViewId,
       finalWatchTimeMs: 0,
       finalWatchPercentage: 0,
@@ -664,8 +679,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       );
     }
 
-    final interactionRepository = ref.read(interactionRepositoryProvider);
-    await interactionRepository.completeViewSession(
+    await _interactionRepository.completeViewSession(
       activeViewId,
       finalWatchTimeMs: position.inMilliseconds,
       finalWatchPercentage: _watchPercentage(position, duration),
@@ -765,8 +779,7 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     Duration? dedupeWindow,
     bool flushImmediately = false,
   }) async {
-    final tracker = ref.read(contentBehavioralTrackerProvider);
-    tracker.recordEvent(
+    _behavioralTracker.recordEvent(
       BufferedContentEvent(
         contentId: contentId,
         sessionId: sessionId,
@@ -781,12 +794,12 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
       flushImmediately: flushImmediately,
     );
     if (flushImmediately) {
-      unawaited(tracker.flush());
+      unawaited(_behavioralTracker.flush());
     }
   }
 
   Future<void> _flushBehavioralTracker() {
-    return ref.read(contentBehavioralTrackerProvider).flush();
+    return _behavioralTracker.flush();
   }
 
   void _maybeUpdateTrackedViewProgress({
@@ -805,16 +818,14 @@ class _FullScreenVideoPlayerState extends ConsumerState<FullScreenVideoPlayer>
     }
     _lastReportedViewPosition = position;
     unawaited(
-      ref
-          .read(interactionRepositoryProvider)
-          .updateViewProgress(
-            activeViewId,
-            watchTimeMs: position.inMilliseconds,
-            mediaDurationMs: duration.inMilliseconds,
-            watchPercentage: _watchPercentage(position, duration),
-            isSoundOn: true,
-            isFullscreen: true,
-          ),
+      _interactionRepository.updateViewProgress(
+        activeViewId,
+        watchTimeMs: position.inMilliseconds,
+        mediaDurationMs: duration.inMilliseconds,
+        watchPercentage: _watchPercentage(position, duration),
+        isSoundOn: true,
+        isFullscreen: true,
+      ),
     );
   }
 

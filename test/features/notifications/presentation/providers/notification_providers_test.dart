@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectrpc/connect.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +90,34 @@ class _FakeNotificationRepository extends NotificationRepository {
       return NotificationResult.failure('No queued list response');
     }
     return NotificationResult.success(_listResponses.removeAt(0));
+  }
+}
+
+class _DelayedNotificationRepository extends NotificationRepository {
+  _DelayedNotificationRepository({
+    required List<notification.ListNotificationsResponse> immediateResponses,
+    required this.delayedResponse,
+  }) : _immediateResponses =
+           List<notification.ListNotificationsResponse>.from(immediateResponses),
+       super(_NoopTransport());
+
+  final List<notification.ListNotificationsResponse> _immediateResponses;
+  final Completer<notification.ListNotificationsResponse> delayedResponse;
+  int listCalls = 0;
+
+  @override
+  Future<NotificationResult<notification.ListNotificationsResponse>>
+  listNotifications({
+    int pageSize = 20,
+    String cursor = '',
+    bool unreadOnly = false,
+    notification.NotificationKind? kindFilter,
+  }) async {
+    listCalls++;
+    if (_immediateResponses.isNotEmpty) {
+      return NotificationResult.success(_immediateResponses.removeAt(0));
+    }
+    return NotificationResult.success(await delayedResponse.future);
   }
 }
 
@@ -643,6 +673,136 @@ void main() {
         ['fresh-1'],
       );
       expect(container.read(notificationsNotifierProvider).unreadCount, 1);
+    },
+  );
+
+  test(
+    'filter switch keeps hydrated quote and content data while refresh is pending',
+    () async {
+      final quoteThread = notification.NotificationThread(
+        id: 'quote-alert-1',
+        kind:
+            notification.NotificationKind.NOTIFICATION_KIND_GIG_QUOTE_RECEIVED,
+        state: notification.NotificationState.NOTIFICATION_STATE_INFO,
+        isRead: false,
+        createdAt: Int64(1730000000),
+        updatedAt: Int64(1730000001),
+        presentation: notification.NotificationPresentation(
+          messageKey: 'quote_received',
+          actorPreviews: [
+            notification.NotificationActor(
+              userId: 'worker-1',
+              username: 'anuj',
+              displayName: 'Anuj',
+            ),
+          ],
+          groupedCount: 1,
+          lastActivityAt: Int64(1730000001),
+        ),
+        navigationTarget: notification.AlertNavigationTarget(
+          routeType: notification
+              .AlertRouteTargetType
+              .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL,
+          userId: 'worker-1',
+          gigId: 'gig-1',
+          quoteId: 'quote-1',
+        ),
+        quoteCard: notification.AlertQuoteCard(
+          quoteId: 'quote-1',
+          gigId: 'gig-1',
+          canOpenQuoteDetail: true,
+        ),
+      );
+      final delayedResponse =
+          Completer<notification.ListNotificationsResponse>();
+      final repository = _DelayedNotificationRepository(
+        immediateResponses: [
+          notification.ListNotificationsResponse(
+            notifications: [quoteThread],
+            unreadCount: 1,
+          ),
+        ],
+        delayedResponse: delayedResponse,
+      );
+      final hydrationRepository = _FakeNotificationHydrationRepository(
+        quoteViews: [
+          gigv1.QuoteNotificationView(
+            quoteId: 'quote-1',
+            gigId: 'gig-1',
+            viewerId: 'viewer-1',
+            state: gigv1
+                .QuoteNotificationViewState
+                .QUOTE_NOTIFICATION_VIEW_STATE_PENDING,
+            price: Int64(10000),
+            currency: 'INR',
+            contentId: 'content-1',
+            canOpenQuoteDetail: true,
+          ),
+        ],
+        contentViews: [
+          contentv1.NotificationContentView(
+            contentId: 'content-1',
+            thumbnailUrl: 'https://cdn.example.com/thumb.jpg',
+          ),
+        ],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          authStateProvider.overrideWith(
+            () => _StaticAuthNotifier(
+              AuthState(
+                status: AuthStatus.authenticated,
+                user: User(id: 'viewer-1', username: 'viewer'),
+              ),
+            ),
+          ),
+          notificationRepositoryProvider.overrideWith((ref) => repository),
+          notificationHydrationRepositoryProvider.overrideWith(
+            (ref) => hydrationRepository,
+          ),
+          notificationsRealtimeSessionProvider.overrideWith(
+            () => _TestNotificationsRealtimeNotifier(
+              const NotificationsRealtimeState(unreadCount: 0),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.listen(notificationsNotifierProvider, (_, _) {});
+      container.read(notificationsNotifierProvider);
+      await _pumpAsync(12);
+
+      expect(
+        container.read(notificationsNotifierProvider).quoteViews['quote-1'],
+        isNotNull,
+      );
+      expect(
+        container.read(notificationsNotifierProvider).contentViews['content-1'],
+        isNotNull,
+      );
+
+      final filterFuture = container
+          .read(notificationsNotifierProvider.notifier)
+          .setFilter(NotificationsFilter.quotes);
+      await Future<void>.delayed(Duration.zero);
+
+      final interim = container.read(notificationsNotifierProvider);
+      expect(interim.filter, NotificationsFilter.quotes);
+      expect(interim.alerts.map((item) => item.id), ['quote-alert-1']);
+      expect(interim.quoteViews['quote-1']?.price.toInt(), 10000);
+      expect(
+        interim.contentViews['content-1']?.thumbnailUrl,
+        'https://cdn.example.com/thumb.jpg',
+      );
+
+      delayedResponse.complete(
+        notification.ListNotificationsResponse(
+          notifications: [quoteThread],
+          unreadCount: 1,
+        ),
+      );
+      await filterFuture;
     },
   );
 }

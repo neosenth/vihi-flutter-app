@@ -1793,9 +1793,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get viewQuoteTitle => 'कोट देखें';
 
   @override
-  String get viewQuoteSeeOriginal => 'मूल देखें';
-
-  @override
   String get viewQuoteQuotedPrice => 'कोट की गई कीमत';
 
   @override

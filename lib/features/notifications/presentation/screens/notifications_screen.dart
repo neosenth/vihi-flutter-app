@@ -145,7 +145,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   Widget _buildBody(BuildContext context, NotificationsState state) {
     if (state.isLoading && state.alerts.isEmpty) {
-      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+      return ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        itemCount: 4,
+        itemBuilder: (context, index) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: _NotificationCardSkeleton(),
+          );
+        },
+      );
     }
 
     if (state.alerts.isEmpty) {
@@ -231,6 +241,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       item.hasQuoteCard() ? item.quoteCard.currency : '',
     );
     final priceLabel = _priceLabel(resolvedPrice, resolvedCurrency);
+    final isPricePending =
+        resolvedPrice <= 0 && _isQuotePricePending(item, quoteView);
     final badgeLabels = _quoteBadgeLabels(context, quoteView, item);
 
     return VihiPressable(
@@ -342,7 +354,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  _pricePill(priceLabel),
+                  _pricePill(priceLabel, isSkeleton: isPricePending),
                   const SizedBox(height: 8),
                   _thumbnail(state, item, quoteView: quoteView),
                 ],
@@ -737,6 +749,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   Widget _actorAvatar(_ResolvedActor? actor, {required double radius}) {
+    final shouldShowSkeleton =
+        actor != null &&
+        actor.userId.isNotEmpty &&
+        actor.avatarUrl.trim().isEmpty &&
+        actor.name.trim().isEmpty &&
+        actor.titleName.trim().isEmpty;
+    if (shouldShowSkeleton) {
+      return _circleSkeleton(radius: radius);
+    }
     final mediaToken = ref.watch(mediaTokenProvider);
     final sanitized = SafeUrl.sanitizeNetworkUrl(actor?.avatarUrl ?? '');
     final resolved = sanitized == null
@@ -759,10 +780,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     bool compact = false,
   }) {
     final mediaToken = ref.watch(mediaTokenProvider);
+    final contentThumbnailUrl = _contentThumbnailUrl(
+      state,
+      item,
+      quoteView: quoteView,
+    );
     final rawUrl = _firstNonEmpty(
       quoteView?.mediaUrl,
       item.hasMedia() ? item.media.thumbnailUrl : '',
-      _contentThumbnailUrl(state, item, quoteView: quoteView),
+      contentThumbnailUrl,
     );
     final sanitized = SafeUrl.sanitizeNetworkUrl(rawUrl);
     final resolved = sanitized == null
@@ -770,10 +796,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         : _resolveMediaUrl(sanitized, mediaToken);
     final width = compact ? 60.0 : 60.0;
     final height = compact ? 60.0 : 68.0;
+    final isPending = _isThumbnailPending(
+      item,
+      quoteView,
+      resolvedContentThumbnailUrl: contentThumbnailUrl,
+    );
 
     Widget child;
     if (resolved == null) {
-      child = Container(
+      child = isPending
+          ? _thumbnailSkeleton(
+              item.id,
+              width: width,
+              height: height,
+            )
+          : Container(
         key: ValueKey<String>('notification-trailing-thumbnail:${item.id}'),
         width: width,
         height: height,
@@ -791,12 +828,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: SizedBox(
           width: width,
           height: height,
-          child: VihiImage(
+          child: Image(
             key: ValueKey<String>('notification-thumbnail:$resolved'),
-            url: resolved,
+            image: VihiImage.provider(resolved),
             fit: BoxFit.cover,
-            placeholder: (_, _) => Container(color: AppColors.border),
-            errorWidget: (_, _, _) => Container(
+            gaplessPlayback: true,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded || frame != null) {
+                return child;
+              }
+              return _thumbnailSkeleton(
+                item.id,
+                width: width,
+                height: height,
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => Container(
               color: AppColors.border,
               alignment: Alignment.center,
               child: const Icon(Icons.image_not_supported_outlined),
@@ -838,7 +885,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 .ALERT_ROUTE_TARGET_TYPE_QUOTE_DETAIL;
   }
 
-  Widget _pricePill(String label) {
+  Widget _pricePill(String label, {bool isSkeleton = false}) {
+    if (isSkeleton) {
+      return const _PricePillSkeleton();
+    }
     return Container(
       key: const ValueKey<String>('notification-quote-price-pill'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -857,6 +907,33 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
+      ),
+    );
+  }
+
+  Widget _thumbnailSkeleton(
+    String itemId, {
+    required double width,
+    required double height,
+  }) {
+    return Container(
+      key: ValueKey<String>('notification-trailing-thumbnail-skeleton:$itemId'),
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(14),
+      ),
+    );
+  }
+
+  Widget _circleSkeleton({required double radius}) {
+    return Container(
+      width: radius * 2,
+      height: radius * 2,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        shape: BoxShape.circle,
       ),
     );
   }
@@ -1422,9 +1499,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   String _priceLabel(int amount, String currency) {
     if (amount <= 0) {
-      return '—';
+      return '';
     }
     return formatMinorCurrencyAmount(amount, currency);
+  }
+
+  bool _isQuotePricePending(
+    notification.NotificationThread item,
+    gigv1.QuoteNotificationView? quoteView,
+  ) {
+    if (!_isQuoteThread(item)) {
+      return false;
+    }
+    if (item.hasQuoteCard() && item.quoteCard.price > 0) {
+      return false;
+    }
+    final quoteId = _quoteId(item);
+    if (quoteId.isEmpty) {
+      return false;
+    }
+    return quoteView == null || quoteView.price <= 0;
   }
 
   List<String> _quoteBadgeLabels(
@@ -1510,6 +1604,39 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
     return state.contentViews[contentId]?.thumbnailUrl.trim() ?? '';
   }
+
+  bool _isThumbnailPending(
+    notification.NotificationThread item,
+    gigv1.QuoteNotificationView? quoteView, {
+    required String resolvedContentThumbnailUrl,
+  }) {
+    final quoteMediaUrl = quoteView?.mediaUrl.trim() ?? '';
+    if (quoteMediaUrl.isNotEmpty) {
+      return false;
+    }
+    if (item.hasMedia() && item.media.thumbnailUrl.trim().isNotEmpty) {
+      return false;
+    }
+    if (resolvedContentThumbnailUrl.trim().isNotEmpty) {
+      return false;
+    }
+    final quoteContentId = quoteView?.contentId.trim() ?? '';
+    if (quoteContentId.isNotEmpty) {
+      return true;
+    }
+    if (!item.hasNavigationTarget()) {
+      return false;
+    }
+    final contentId = item.navigationTarget.contentId.trim();
+    if (contentId.isNotEmpty &&
+        (item.navigationTarget.routeType ==
+                notification.AlertRouteTargetType
+                    .ALERT_ROUTE_TARGET_TYPE_VIDEO ||
+            _isQuoteThread(item))) {
+      return true;
+    }
+    return _isQuoteThread(item) && _quoteId(item).isNotEmpty && quoteView == null;
+  }
 }
 
 class _NotificationListEntry {
@@ -1581,4 +1708,112 @@ class _ActivityMessage {
 
   final TextSpan primary;
   final TextSpan? secondary;
+}
+
+class _NotificationCardSkeleton extends StatelessWidget {
+  const _NotificationCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: const [
+          _AvatarSkeleton(),
+          SizedBox(width: 12),
+          Expanded(child: _NotificationTextSkeleton()),
+          SizedBox(width: 10),
+          _ThumbnailSkeletonBox(),
+        ],
+      ),
+    );
+  }
+}
+
+class _AvatarSkeleton extends StatelessWidget {
+  const _AvatarSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 58,
+      height: 58,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class _ThumbnailSkeletonBox extends StatelessWidget {
+  const _ThumbnailSkeletonBox();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(14),
+      ),
+    );
+  }
+}
+
+class _NotificationTextSkeleton extends StatelessWidget {
+  const _NotificationTextSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _skeletonLine(width: 170),
+        const SizedBox(height: 8),
+        _skeletonLine(width: 132),
+      ],
+    );
+  }
+
+  Widget _skeletonLine({required double width}) {
+    return Container(
+      width: width,
+      height: 16,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(999),
+      ),
+    );
+  }
+}
+
+class _PricePillSkeleton extends StatelessWidget {
+  const _PricePillSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('notification-quote-price-pill-skeleton'),
+      width: 78,
+      height: 32,
+      decoration: BoxDecoration(
+        color: AppColors.shimmer.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(999),
+      ),
+    );
+  }
 }
