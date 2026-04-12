@@ -169,6 +169,7 @@ class ProfileFeedGrid extends ConsumerWidget {
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
             viewCountLabel: _formatViewCount(video.viewCount),
+            showGigPill: video.isGigPost,
             onTap: () {
               if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
                 unawaited(

@@ -8,6 +8,7 @@ import '../../../../core/util/safe_url.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../../../../shared/widgets/vihi_pressable.dart';
+import '../../../../shared/widgets/vihi_gig_pill.dart';
 import '../../../feed/domain/feed_content.dart';
 import '../../../gig/domain/gig_type.dart';
 import '../../../video_player/presentation/feed_distance_badge.dart';
@@ -385,7 +386,12 @@ class DiscoverSearchVideoTile extends StatelessWidget {
                   ),
                 ),
                 if (_isGigContentType(video.contentType))
-                  const Positioned(top: 8, right: 8, child: _GigPill()),
+                  const Positioned.fill(
+                    child: VihiGigPillOverlay(
+                      thumbnailWidth: 92,
+                      thumbnailHeight: 110,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -494,7 +500,12 @@ class DiscoverFeedVideoTile extends StatelessWidget {
                   ),
                 ),
                 if (video.isGigPost)
-                  const Positioned(top: 8, right: 8, child: _GigPill()),
+                  const Positioned.fill(
+                    child: VihiGigPillOverlay(
+                      thumbnailWidth: 92,
+                      thumbnailHeight: 110,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -617,7 +628,12 @@ class DiscoverRailCard extends StatelessWidget {
                 ),
               ),
             if (video.isGigPost)
-              const Positioned(top: 10, right: 10, child: _GigPill()),
+              const Positioned.fill(
+                child: VihiGigPillOverlay(
+                  thumbnailWidth: 170,
+                  thumbnailHeight: 210,
+                ),
+              ),
             const Positioned.fill(
               child: Center(
                 child: CircleAvatar(
@@ -645,7 +661,7 @@ class DiscoverRailCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -700,7 +716,7 @@ class DiscoverGridVideoTile extends StatelessWidget {
             ),
           ),
           if (video.isGigPost)
-            const Positioned(top: 10, right: 10, child: _GigPill()),
+            const Positioned.fill(child: VihiGigPillOverlay()),
           if (badgeText != null)
             Positioned(
               top: 10,
@@ -794,29 +810,6 @@ class _BadgePill extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _GigPill extends StatelessWidget {
-  const _GigPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        AppLocalizations.of(context)!.gigLabel,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }

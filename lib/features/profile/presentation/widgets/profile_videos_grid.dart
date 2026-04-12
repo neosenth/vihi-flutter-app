@@ -8,6 +8,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
+import '../../../../shared/widgets/vihi_gig_pill.dart';
 import '../../../../shared/widgets/vihi_image.dart';
 import '../providers/profile_video_player_pool_provider.dart';
 import '../providers/user_feed_contents_provider.dart';
@@ -40,11 +41,13 @@ class ProfileVideosGrid extends ConsumerWidget {
   static Widget buildVideoGridCell({
     required String? thumbnailUrl,
     required String viewCountLabel,
+    bool showGigPill = false,
     required VoidCallback onTap,
   }) {
     return _VideoGridCell(
       thumbnailUrl: thumbnailUrl,
       viewCountLabel: viewCountLabel,
+      showGigPill: showGigPill,
       onTap: onTap,
     );
   }
@@ -115,6 +118,7 @@ class ProfileVideosGrid extends ConsumerWidget {
                 ? SafeUrl.sanitizeNetworkUrl(thumbnailUrl)
                 : null,
             viewCountLabel: _formatViewCount(video.viewCount),
+            showGigPill: video.isGigPost,
             onTap: () {
               if (video.hlsUrl != null && video.hlsUrl!.isNotEmpty) {
                 unawaited(
@@ -145,12 +149,14 @@ class _VideoGridCell extends StatelessWidget {
   const _VideoGridCell({
     required this.thumbnailUrl,
     required this.viewCountLabel,
+    required this.showGigPill,
     required this.onTap,
   });
 
   /// Thumbnail URL from feed proto (GetCreatorFeed); null shows placeholder.
   final String? thumbnailUrl;
   final String viewCountLabel;
+  final bool showGigPill;
   final VoidCallback onTap;
 
   @override
@@ -192,6 +198,7 @@ class _VideoGridCell extends StatelessWidget {
                   color: Colors.white54,
                 ),
               ),
+            if (showGigPill) const Positioned.fill(child: VihiGigPillOverlay()),
             Positioned(
               bottom: 8,
               left: 8,

@@ -189,9 +189,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: VihiScrollableEmptyState(
-            title: context.l10n.discoverPeopleEmptyMessage,
-            icon: Iconsax.search_normal_copy,
+          child: _DiscoverEmptyState(
+            message: context.l10n.discoverPeopleEmptyMessage,
           ),
         ),
       ];
@@ -226,9 +225,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: VihiScrollableEmptyState(
-            title: context.l10n.discoverTopicsEmptyMessage,
-            icon: Iconsax.search_normal_copy,
+          child: _DiscoverEmptyState(
+            message: context.l10n.discoverTopicsEmptyMessage,
           ),
         ),
       ];

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
@@ -95,28 +97,70 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
   }
 }
 
-class _PostReadyTopBar extends StatelessWidget {
+class _PostReadyTopBar extends StatefulWidget {
   const _PostReadyTopBar({required this.username, this.thumbnailUrl});
 
   final String username;
   final String? thumbnailUrl;
 
   @override
+  State<_PostReadyTopBar> createState() => _PostReadyTopBarState();
+}
+
+class _PostReadyTopBarState extends State<_PostReadyTopBar> {
+  bool _showBanner = true;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-      child: FeedUploadStatusBanner(
-        title: buildFeedStatusBannerTitle(
-          username: username,
-          isCompleted: true,
-        ),
-        message: buildFeedStatusBannerMessage(
-          isUploading: false,
-          isProcessing: false,
-          isCompleted: true,
-        ),
-        thumbnailUrl: thumbnailUrl,
-        isCompleted: true,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Iconsax.arrow_left_2_copy,
+                  color: Colors.white,
+                ),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  }
+                },
+              ),
+            ],
+          ),
+          if (_showBanner) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Dismissible(
+                key: const ValueKey('post-ready-status-banner-dismissible'),
+                direction: DismissDirection.horizontal,
+                resizeDuration: const Duration(milliseconds: 180),
+                movementDuration: const Duration(milliseconds: 180),
+                onDismissed: (_) {
+                  setState(() => _showBanner = false);
+                },
+                child: FeedUploadStatusBanner(
+                  title: buildFeedStatusBannerTitle(
+                    username: widget.username,
+                    isCompleted: true,
+                  ),
+                  message: buildFeedStatusBannerMessage(
+                    isUploading: false,
+                    isProcessing: false,
+                    isCompleted: true,
+                  ),
+                  thumbnailUrl: widget.thumbnailUrl,
+                  isCompleted: true,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
