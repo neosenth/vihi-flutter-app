@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:iconsax_flutter/iconsax_flutter.dart';
 
+import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../video_player/presentation/providers/global_video_player_pool_provider.dart';
+import '../../../video_player/presentation/widgets/content_comment_bar.dart';
 import '../../../video_player/presentation/widgets/full_screen_video_player.dart';
+import '../../../interaction/presentation/video_interaction_callbacks.dart';
 import '../../domain/feed_content.dart';
+import '../widgets/feed_upload_status_banner.dart';
 
 class PostReadyVideoOverlayArgs {
   const PostReadyVideoOverlayArgs({required this.video});
@@ -30,6 +32,10 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pool = ref.watch(globalVideoPlayerPoolProvider);
+    final callbacks = ref.watch(videoInteractionCallbacksProvider);
+    final authState = ref.watch(authStateProvider).value;
+    final username = authState?.username ?? args.video.username;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: _overlayStyle,
       child: Scaffold(
@@ -39,7 +45,50 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
           poolOwnerId: 'post_ready',
           initialIndex: 0,
           reusePool: pool,
-          topBar: _PostReadyTopBar(onClose: () => context.pop()),
+          onLike: (video) => callbacks.onLike(context, video),
+          onShare: callbacks.onShare,
+          onSave: (video) => callbacks.onSave(context, video),
+          onReport: (context, video, reason, {details}) =>
+              callbacks.onReportContent(
+                context,
+                video.contentId,
+                reason: reason,
+                details: details,
+              ),
+          onReportComment: (context, commentId, reason, {details}) =>
+              callbacks.onReportComment(
+                context,
+                commentId,
+                reason: reason,
+                details: details,
+              ),
+          fetchComments: callbacks.fetchComments,
+          fetchReplies: callbacks.fetchReplies,
+          fetchAuthoritativeCommentCount:
+              callbacks.fetchAuthoritativeCommentCount,
+          postComment: callbacks.postComment,
+          updateComment: callbacks.updateComment,
+          deleteComment: (context, commentId, videoId, {amount}) =>
+              callbacks.deleteComment(
+                context,
+                commentId,
+                videoId: videoId,
+                amount: amount,
+              ),
+          onLikeComment: (comment) async {
+            await callbacks.onLikeComment(comment);
+            return null;
+          },
+          currentUsername: username,
+          topBar: _PostReadyTopBar(
+            username: username,
+            thumbnailUrl: args.video.thumbnailUrl,
+          ),
+          bottomCommentBarBuilder: (content, openComments) => ContentCommentBar(
+            content: content,
+            username: username.isNotEmpty ? username : content.username,
+            onTap: openComments,
+          ),
         ),
       ),
     );
@@ -47,40 +96,27 @@ class PostReadyVideoOverlayScreen extends ConsumerWidget {
 }
 
 class _PostReadyTopBar extends StatelessWidget {
-  const _PostReadyTopBar({required this.onClose});
+  const _PostReadyTopBar({required this.username, this.thumbnailUrl});
 
-  final VoidCallback onClose;
+  final String username;
+  final String? thumbnailUrl;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Iconsax.close_circle_copy, color: Colors.white),
-            onPressed: onClose,
-          ),
-          const SizedBox(width: 4),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Post ready',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'Your processed video is now live.',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      child: FeedUploadStatusBanner(
+        title: buildFeedStatusBannerTitle(
+          username: username,
+          isCompleted: true,
+        ),
+        message: buildFeedStatusBannerMessage(
+          isUploading: false,
+          isProcessing: false,
+          isCompleted: true,
+        ),
+        thumbnailUrl: thumbnailUrl,
+        isCompleted: true,
       ),
     );
   }

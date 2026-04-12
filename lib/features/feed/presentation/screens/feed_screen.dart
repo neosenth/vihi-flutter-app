@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../../../app.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/router/app_router.dart' show currentRoutePathProvider;
 import '../../../../core/router/shell_path_holder.dart';
@@ -360,6 +359,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
   @override
   Widget build(BuildContext context) {
     final uploadState = ref.watch(videoPostProvider);
+    final draft = ref.watch(createPostDraftProvider);
     final authState = ref.watch(authStateProvider).value;
     final mode = ref.watch(feedModeProvider);
     final videosAsync = ref.watch(feedVideosProvider(mode));
@@ -407,14 +407,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
       final isNowDone = !next.isPostInProgress;
       if (wasInProgress && isNowDone) {
         if (next.isSuccess) {
-          if (isFeedTabVisible) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(context.l10n.postUploadedSuccess),
-                backgroundColor: Colors.green,
-              ),
-            );
-          }
           if (isFeedTabVisible &&
               next.gigCreateFailed &&
               next.gigFailureMessage != null) {
@@ -575,8 +567,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     uploadState.isUploading || uploadState.isProcessing,
                 isUploading: uploadState.isUploading,
                 isProcessing: uploadState.isProcessing,
+                username: authState?.username,
                 stage: uploadState.uploadStage ?? uploadState.processingMessage,
                 progress: uploadState.uploadProgress,
+                thumbnailUrl: uploadState.thumbnailUrl,
+                thumbnailFilePath:
+                    draft.selectedThumbnailFile?.path ??
+                    draft.previewThumbnailFile?.path ??
+                    (draft.compositionThumbnails != null &&
+                            draft.compositionThumbnails!.isNotEmpty
+                        ? draft.compositionThumbnails!.first.path
+                        : null),
               ),
             ),
           ],
