@@ -43,6 +43,7 @@ import '../../features/search/presentation/screens/discover_screen.dart';
 import '../../features/search/presentation/screens/discover_search_overlay_screen.dart';
 import '../../features/search/presentation/screens/discover_section_screen.dart';
 import '../../features/search/presentation/discover_route_args.dart';
+import '../../features/interaction/presentation/screens/shared_short_link_route_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/shared_profile_route_screen.dart';
@@ -391,10 +392,14 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // Onboarding routes
       final isOnboardingRoute = currentPath.startsWith('/onboarding');
+      final isPublicShareRoute =
+          currentPath.startsWith('/v/') ||
+          currentPath.startsWith('/u/') ||
+          currentPath.startsWith('/s/');
 
       // If unauthenticated, only allow auth routes
       if (status == AuthStatus.unauthenticated) {
-        if (!isAuthRoute) {
+        if (!isAuthRoute && !isPublicShareRoute) {
           // Always show splash first for unauthenticated users
           return AppRoutes.splash;
         }
@@ -403,7 +408,7 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
 
       // If in onboarding, only allow onboarding routes
       if (status == AuthStatus.onboarding) {
-        if (!isOnboardingRoute && !isAuthRoute) {
+        if (!isOnboardingRoute && !isAuthRoute && !isPublicShareRoute) {
           return AppRoutes.onboardingName;
         }
         if (isAuthRoute) {
@@ -894,6 +899,18 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((ref) {
             context: context,
             state: state,
             child: SharedProfileRouteScreen(username: username),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.sharedShortLinkPath,
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (context, state) {
+          final shortCode = state.pathParameters['shortCode'] ?? '';
+          return buildSlideTransition(
+            context: context,
+            state: state,
+            child: SharedShortLinkRouteScreen(shortCode: shortCode),
           );
         },
       ),

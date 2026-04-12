@@ -63,6 +63,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/u/" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="vihi.neosenth.com" android:pathPrefix="/s/" />
+            </intent-filter>
             <!-- App Links (dev): open https://dev.vihi.neosenth.com/v/:videoId in app -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -75,6 +81,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/u/" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="dev.vihi.neosenth.com" android:pathPrefix="/s/" />
             </intent-filter>
             <!-- Custom scheme deep link for store-fallback flow from share preview page -->
             <intent-filter>
@@ -89,6 +101,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/u/" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vihi" android:host="vihi.neosenth.com" android:pathPrefix="/s/" />
+            </intent-filter>
             <!-- Custom scheme deep link (dev) for store-fallback flow -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -101,6 +119,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/u/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vihi" android:host="dev.vihi.neosenth.com" android:pathPrefix="/s/" />
             </intent-filter>
             <!-- Custom scheme deep link for shared profile preview page -->
             <intent-filter>

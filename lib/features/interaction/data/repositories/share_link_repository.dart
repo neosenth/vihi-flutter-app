@@ -18,6 +18,26 @@ class CreateShortLinkResult {
   final String shortUrl;
 }
 
+class ResolveShortLinkResult {
+  const ResolveShortLinkResult({
+    required this.shortCode,
+    required this.targetType,
+    required this.redirectUrl,
+    required this.appPath,
+    this.targetId,
+    this.contentId,
+    this.username,
+  });
+
+  final String shortCode;
+  final String targetType;
+  final String redirectUrl;
+  final String appPath;
+  final String? targetId;
+  final String? contentId;
+  final String? username;
+}
+
 /// Calls share-link-service POST /api/short-links to get a short URL for sharing.
 /// Optional: use shortUrl in share sheet instead of canonical URL.
 class ShareLinkRepository {
@@ -25,13 +45,16 @@ class ShareLinkRepository {
     required String baseUrl,
     String? createdByUserId,
     Future<String?> Function()? getAccessToken,
+    http.Client? client,
   }) : _baseUrl = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
        _createdByUserId = createdByUserId,
-       _getAccessToken = getAccessToken;
+       _getAccessToken = getAccessToken,
+       _client = client ?? http.Client();
 
   final String _baseUrl;
   final String? _createdByUserId;
   final Future<String?> Function()? _getAccessToken;
+  final http.Client _client;
 
   /// Creates a short link for a shareable post identity.
   Future<CreateShortLinkResult?> createShortLink(String contentId) async {
@@ -68,7 +91,7 @@ class ShareLinkRepository {
       if (accessToken != null && accessToken.isNotEmpty) {
         headers['Authorization'] = 'Bearer $accessToken';
       }
-      final response = await http
+      final response = await _client
           .post(uri, headers: headers, body: jsonEncode(body))
           .timeout(const Duration(seconds: 8));
       if (response.statusCode != 201) return null;
@@ -80,6 +103,44 @@ class ShareLinkRepository {
       return CreateShortLinkResult(
         shortCode: shortCode ?? '',
         shortUrl: shortUrl,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<ResolveShortLinkResult?> resolveShortLink(String shortCode) async {
+    final code = shortCode.trim();
+    if (code.isEmpty) {
+      return null;
+    }
+
+    final uri = Uri.parse('${_baseUrl}api/short-links/$code/resolve');
+    try {
+      final response = await _client
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) {
+        return null;
+      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>?;
+      if (data == null) {
+        return null;
+      }
+      final targetType = (data['target_type'] as String?)?.trim() ?? '';
+      final appPath = (data['app_path'] as String?)?.trim() ?? '';
+      final redirectUrl = (data['redirect_url'] as String?)?.trim() ?? '';
+      if (targetType.isEmpty || appPath.isEmpty || redirectUrl.isEmpty) {
+        return null;
+      }
+      return ResolveShortLinkResult(
+        shortCode: (data['short_code'] as String?)?.trim() ?? code,
+        targetType: targetType,
+        targetId: (data['target_id'] as String?)?.trim(),
+        contentId: (data['content_id'] as String?)?.trim(),
+        username: (data['username'] as String?)?.trim(),
+        redirectUrl: redirectUrl,
+        appPath: appPath,
       );
     } catch (_) {
       return null;

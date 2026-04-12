@@ -102,6 +102,11 @@ class AppRoutes {
   static String sharedProfileWith(String username) =>
       '/u/${Uri.encodeComponent(username)}';
 
+  /// Deep link: shared short code that resolves to content or profile.
+  static const String sharedShortLinkPath = '/s/:shortCode';
+  static String sharedShortLinkWith(String shortCode) =>
+      '/s/${Uri.encodeComponent(shortCode)}';
+
   /// User profile videos full-screen player. Pass [userId] and [initialIndex] via [userVideosWith].
   /// Extra: {'initialIndex': int}.
   static const String userVideosPath = '/user/:userId/videos';
