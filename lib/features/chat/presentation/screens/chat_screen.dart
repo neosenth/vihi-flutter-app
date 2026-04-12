@@ -67,6 +67,7 @@ import '../providers/chat_session_notifier.dart';
 import '../providers/in_app_chat_notification_provider.dart';
 import '../providers/inbox_state_notifier.dart';
 import '../providers/presence_store.dart';
+import '../review_auto_prompt.dart';
 import '../../domain/presence_state.dart';
 import '../widgets/message_bubbles/image_message_bubble.dart';
 import '../widgets/message_bubbles/location_message_bubble.dart';
@@ -278,6 +279,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   int _sendingMediaCurrent = 0;
   int _sendingMediaTotal = 0;
   final Set<String> _preloadedContentIds = <String>{};
+  final Set<String> _autoShownReviewWorkflowKeys = <String>{};
+  bool _autoReviewPromptArmed = false;
+  bool _isRatingDialogOpen = false;
 
   // Defensive normalization for already-stored bad URLs (e.g. https://https://...).
   static String? _normalizeMediaUrl(String? url) {
@@ -2505,69 +2509,131 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         normalized.contains('not found');
   }
 
-  Future<void> _showRatingDialog([String? gigId]) async {
-    final jid = gigId ?? widget.args.gigId;
-    if (jid == null || jid.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No gig context found for rating')),
-        );
-      }
+  void _maybeAutoPromptForCompletedReview(
+    ChatSessionState previous,
+    ChatSessionState next,
+  ) {
+    if (_isRatingDialogOpen ||
+        next.messages.length <= previous.messages.length) {
       return;
     }
 
-    final existingReviewResult = await ref
-        .read(reviewsRepositoryProvider)
-        .getMyReviewForGig(jid);
-    if (!mounted) {
+    final appendedMessages = next.messages.skip(previous.messages.length);
+    for (final message in appendedMessages) {
+      final candidate = reviewAutoPromptCandidateForMessage(
+        message: message,
+        workflowViews: next.workflowViews,
+      );
+      if (candidate == null ||
+          _autoShownReviewWorkflowKeys.contains(candidate.workflowKey)) {
+        continue;
+      }
+
+      _autoShownReviewWorkflowKeys.add(candidate.workflowKey);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        unawaited(_showRatingDialog(candidate.gigId));
+      });
       return;
     }
-    final existingReview = existingReviewResult.isSuccess
-        ? existingReviewResult.data
-        : null;
-    if (!existingReviewResult.isSuccess) {
+  }
+
+  void _maybeAutoPromptForUnreadCompletedReview(ChatSessionState session) {
+    if (_isRatingDialogOpen) {
+      return;
+    }
+
+    final candidate = reviewAutoPromptCandidateForUnreadMessages(
+      messages: session.messages,
+      workflowViews: session.workflowViews,
+    );
+    if (candidate == null ||
+        _autoShownReviewWorkflowKeys.contains(candidate.workflowKey)) {
+      return;
+    }
+
+    _autoShownReviewWorkflowKeys.add(candidate.workflowKey);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_showRatingDialog(candidate.gigId));
+    });
+  }
+
+  Future<void> _showRatingDialog([String? gigId]) async {
+    if (_isRatingDialogOpen) {
+      return;
+    }
+    _isRatingDialogOpen = true;
+    try {
+      final jid = gigId ?? widget.args.gigId;
+      if (jid == null || jid.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No gig context found for rating')),
+          );
+        }
+        return;
+      }
+
+      final existingReviewResult = await ref
+          .read(reviewsRepositoryProvider)
+          .getMyReviewForGig(jid);
+      if (!mounted) {
+        return;
+      }
+      final existingReview = existingReviewResult.isSuccess
+          ? existingReviewResult.data
+          : null;
+      if (!existingReviewResult.isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              existingReviewResult.error ??
+                  'Could not load your previous review. You can still submit a new one.',
+            ),
+          ),
+        );
+      }
+      final submittedReview = await showDialog<Review>(
+        context: context,
+        builder: (context) => ReviewComposerDialog(
+          engineerName: _peerTitleName,
+          gigId: jid,
+          ratedUserId: existingReview?.ratedUserId.trim().isNotEmpty == true
+              ? existingReview!.ratedUserId
+              : _peerUserId,
+          existingReview: existingReview,
+        ),
+      );
+      if (submittedReview == null || !mounted) {
+        return;
+      }
+
+      final ratedUserId = submittedReview.ratedUserId.trim().isNotEmpty
+          ? submittedReview.ratedUserId.trim()
+          : _peerUserId.trim();
+      await invalidateReviewData(ref, ratedUserId: ratedUserId, gigId: jid);
+      await _invalidateWorkflowViews(jid);
+      await _chatSn.refreshWorkflowViews();
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            existingReviewResult.error ??
-                'Could not load your previous review. You can still submit a new one.',
+            existingReview == null
+                ? 'Thanks for your feedback!'
+                : 'Review updated successfully',
           ),
         ),
       );
+    } finally {
+      _isRatingDialogOpen = false;
     }
-    final submittedReview = await showDialog<Review>(
-      context: context,
-      builder: (context) => ReviewComposerDialog(
-        engineerName: _peerTitleName,
-        gigId: jid,
-        ratedUserId: existingReview?.ratedUserId.trim().isNotEmpty == true
-            ? existingReview!.ratedUserId
-            : _peerUserId,
-        existingReview: existingReview,
-      ),
-    );
-    if (submittedReview == null || !mounted) {
-      return;
-    }
-
-    final ratedUserId = submittedReview.ratedUserId.trim().isNotEmpty
-        ? submittedReview.ratedUserId.trim()
-        : _peerUserId.trim();
-    await invalidateReviewData(ref, ratedUserId: ratedUserId, gigId: jid);
-    await _invalidateWorkflowViews(jid);
-    await _chatSn.refreshWorkflowViews();
-    if (!mounted) {
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          existingReview == null
-              ? 'Thanks for your feedback!'
-              : 'Review updated successfully',
-        ),
-      ),
-    );
   }
 
   void _showScheduleDialog() {
@@ -2726,7 +2792,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       next,
     ) {
       if (!mounted) return;
+      final wasAutoReviewPromptArmed = _autoReviewPromptArmed;
       final wasAtBottom = _isAtBottom();
+      var messagesAppendedAtTail = false;
       if (prev?.resolvedConversationId == null &&
           next.resolvedConversationId != null) {
         ref
@@ -2744,25 +2812,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             next.messages.isNotEmpty &&
             prev.messages.last.id != null &&
             prev.messages.last.id == next.messages.last.id) {
-          return;
-        }
-        final nNew = next.messages.length - prev.messages.length;
-        final appendedMessages = next.messages.skip(prev.messages.length);
-        final inboundNewCount = appendedMessages.where((m) => !m.isMe).length;
-        if (nNew > 1) {
-          if (wasAtBottom) {
-            _scheduleScrollToBottom(animated: false);
-          } else {
-            _incrementPendingNewMessages(inboundNewCount);
-          }
+          messagesAppendedAtTail = false;
         } else {
-          final last = next.messages.last;
-          if (last.isMe) {
-            _scheduleScrollToBottom();
-          } else if (wasAtBottom) {
-            _scheduleScrollToBottom();
+          messagesAppendedAtTail = true;
+          final nNew = next.messages.length - prev.messages.length;
+          final appendedMessages = next.messages.skip(prev.messages.length);
+          final inboundNewCount = appendedMessages.where((m) => !m.isMe).length;
+          if (nNew > 1) {
+            if (wasAtBottom) {
+              _scheduleScrollToBottom(animated: false);
+            } else {
+              _incrementPendingNewMessages(inboundNewCount);
+            }
           } else {
-            _incrementPendingNewMessages(1);
+            final last = next.messages.last;
+            if (last.isMe) {
+              _scheduleScrollToBottom();
+            } else if (wasAtBottom) {
+              _scheduleScrollToBottom();
+            } else {
+              _incrementPendingNewMessages(1);
+            }
           }
         }
       } else if (prev != null &&
@@ -2779,6 +2849,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           : next.activeWorkflowViews.length - 1;
       if (_ribbonIndex > maxRibbonIndex) {
         setState(() => _ribbonIndex = maxRibbonIndex);
+      }
+      if (prev != null && wasAutoReviewPromptArmed && messagesAppendedAtTail) {
+        _maybeAutoPromptForCompletedReview(prev, next);
+      }
+      if (!wasAutoReviewPromptArmed &&
+          next.loadedFromApi &&
+          !next.isLoadingMessagesInBackground) {
+        _autoReviewPromptArmed = true;
+        _maybeAutoPromptForUnreadCompletedReview(next);
       }
     });
 
