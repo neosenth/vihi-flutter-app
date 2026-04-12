@@ -4,9 +4,15 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterActivity() {
   private val configChannelName = "com.neosenth.vihi/app_config"
@@ -85,10 +91,19 @@ class MainActivity : FlutterActivity() {
         continue
       }
       val label = match.loadLabel(packageManager)?.toString()?.trim().orEmpty()
+      if (isClipboardTarget(targetPackageName, label)) {
+        continue
+      }
+      val iconBase64 = try {
+        drawableToPngBase64(match.loadIcon(packageManager))
+      } catch (_: Exception) {
+        ""
+      }
       targets += mapOf(
         "packageName" to targetPackageName,
         "label" to if (label.isEmpty()) targetPackageName else label,
-        "brandKey" to knownBrandKey(targetPackageName)
+        "brandKey" to knownBrandKey(targetPackageName),
+        "iconBase64" to iconBase64
       )
     }
     return targets.take(8)
@@ -159,5 +174,31 @@ class MainActivity : FlutterActivity() {
       pkg.contains("threads") -> "threads"
       else -> ""
     }
+  }
+
+  private fun isClipboardTarget(packageName: String, label: String): Boolean {
+    val pkg = packageName.lowercase()
+    val normalizedLabel = label.lowercase()
+    return pkg.contains("clipboard") ||
+      normalizedLabel.contains("copy to clipboard") ||
+      normalizedLabel == "clipboard"
+  }
+
+  private fun drawableToPngBase64(drawable: Drawable): String {
+    val bitmap = when (drawable) {
+      is BitmapDrawable -> drawable.bitmap
+      else -> {
+        val width = drawable.intrinsicWidth.takeIf { it > 0 } ?: 96
+        val height = drawable.intrinsicHeight.takeIf { it > 0 } ?: 96
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
+          val canvas = Canvas(bitmap)
+          drawable.setBounds(0, 0, canvas.width, canvas.height)
+          drawable.draw(canvas)
+        }
+      }
+    }
+    val output = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+    return Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)
   }
 }

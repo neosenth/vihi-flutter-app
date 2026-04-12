@@ -494,16 +494,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     return Align(
       alignment: alignment,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 160),
+        constraints: const BoxConstraints(maxWidth: 148),
         child: SizedBox(
-          width: double.infinity,
           height: 36,
           child: FilledButton(
             style: _compactFilledButtonStyle(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
             ),
             onPressed: followActionBusy
                 ? null

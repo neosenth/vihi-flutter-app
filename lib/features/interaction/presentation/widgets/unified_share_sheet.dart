@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:vihi_api/chat/v1/chat.pb.dart' as chatv1;
 import 'package:vihi_api/search/v1/search.pb.dart';
 
 import '../../../../app.dart';
-import '../../../../core/router/app_routes.dart';
-import '../../../../core/router/chat_route_args.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/util/safe_url.dart';
 import '../../../../shared/providers/auth_state_provider.dart';
 import '../../../../shared/widgets/vihi_empty_state.dart';
 import '../../../../shared/widgets/vihi_image.dart';
+import '../../../chat/data/repositories/chat_repository.dart';
 import '../../../chat/domain/chat_participant_helpers.dart';
 import '../../../chat/domain/chat_user_display.dart';
 import '../../../chat/presentation/providers/inbox_state_notifier.dart';
@@ -68,10 +68,13 @@ class UnifiedShareSheet extends ConsumerStatefulWidget {
 class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
+  final Map<String, _ShareRecipient> _selectedRecipientsById =
+      <String, _ShareRecipient>{};
   String _query = '';
   int _searchGeneration = 0;
   bool _isSearching = false;
   bool _isResolvingLink = false;
+  bool _isSendingRecipients = false;
   List<UserSearchResult> _searchResults = const [];
   List<NativeShareTarget> _nativeTargets = const [];
 
@@ -130,6 +133,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     setState(() {
       _isSearching = true;
     });
+    final currentUserId = ref.read(authStateProvider).value?.user?.id.trim() ?? '';
     final result = await ref
         .read(searchRepositoryProvider)
         .searchPage(
@@ -144,6 +148,9 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     if (result.isSuccess && result.data != null) {
       for (final item in result.data!.items) {
         if (item is DiscoverResultUser) {
+          if (item.user.id.trim() == currentUserId) {
+            continue;
+          }
           users.add(item.user);
         }
       }
@@ -168,65 +175,143 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
   }
 
   Future<void> _copyLink() async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final copiedMessage = context.l10n.linkCopied;
     final url = await _resolveShareUrl();
     await Clipboard.setData(ClipboardData(text: url));
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(context).pop();
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
+    navigator.pop();
+    messenger.showSnackBar(SnackBar(content: Text(copiedMessage)));
   }
 
   Future<void> _shareMore() async {
+    final navigator = Navigator.of(context);
     final url = await _resolveShareUrl();
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(context).pop();
+    navigator.pop();
     await SharePlus.instance.share(ShareParams(text: url));
   }
 
   Future<void> _shareToTarget(NativeShareTarget target) async {
+    final navigator = Navigator.of(context);
+    final shareTargetsService = ref.read(shareTargetsServiceProvider);
     final url = await _resolveShareUrl();
-    if (!mounted) {
-      return;
-    }
-    Navigator.of(context).pop();
-    final didShare = await ref
-        .read(shareTargetsServiceProvider)
-        .shareTextToTarget(packageName: target.packageName, text: url);
+    navigator.pop();
+    final didShare = await shareTargetsService.shareTextToTarget(
+      packageName: target.packageName,
+      text: url,
+    );
     if (!didShare) {
       await SharePlus.instance.share(ShareParams(text: url));
     }
   }
 
-  Future<void> _shareToRecipient(_ShareRecipient recipient) async {
+  void _toggleRecipientSelection(_ShareRecipient recipient) {
     if (recipient.userId.isEmpty) {
       return;
     }
-    if (!mounted) {
+    if (_isSendingRecipients) {
       return;
     }
-    Navigator.of(context).pop();
-    context.push(
-      AppRoutes.chat,
-      extra: ChatRouteArgs(
-        conversationId: recipient.conversationId?.isNotEmpty == true
-            ? recipient.conversationId
-            : null,
-        otherUserId: recipient.userId,
-        hintDisplayName: recipient.displayName,
-        hintAvatarUrl: recipient.avatarUrl,
-        shareContentId: widget.item.kind == ShareableItemKind.content
-            ? widget.item.contentId
-            : null,
-        shareProfileUserId: widget.item.kind == ShareableItemKind.profile
-            ? widget.item.userId
-            : null,
-      ),
-    );
+
+    final key = recipient.dedupeKey;
+    if (key.isEmpty) {
+      return;
+    }
+
+    setState(() {
+      if (_selectedRecipientsById.containsKey(key)) {
+        _selectedRecipientsById.remove(key);
+      } else {
+        _selectedRecipientsById[key] = recipient;
+      }
+    });
+  }
+
+  bool _isRecipientSelected(_ShareRecipient recipient) {
+    return _selectedRecipientsById.containsKey(recipient.dedupeKey);
+  }
+
+  Future<void> _sendToSelectedRecipients() async {
+    if (_selectedRecipientsById.isEmpty || _isSendingRecipients) {
+      return;
+    }
+
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final chatRepository = ref.read(chatRepositoryProvider);
+    final genericError = context.l10n.errorGeneric;
+    final recipients = _selectedRecipientsById.values.toList(growable: false);
+
+    setState(() {
+      _isSendingRecipients = true;
+    });
+
+    try {
+      int successCount = 0;
+      String? firstError;
+
+      for (final recipient in recipients) {
+        String conversationId = recipient.conversationId?.trim() ?? '';
+        if (conversationId.isEmpty) {
+          final conversationResult = await chatRepository.getOrCreateConversation(
+            recipient.userId,
+          );
+          if (!conversationResult.isSuccess || conversationResult.data == null) {
+            firstError ??= conversationResult.error ?? genericError;
+            continue;
+          }
+          conversationId = conversationResult.data!.conversation.id.trim();
+        }
+
+        final sendResult = await chatRepository.sendMessage(
+          conversationId: conversationId,
+          content: '',
+          messageType: widget.item.kind == ShareableItemKind.content
+              ? chatv1.MessageType.MESSAGE_TYPE_CONTENT_SHARE
+              : chatv1.MessageType.MESSAGE_TYPE_PROFILE_SHARE,
+          contentShareId: widget.item.kind == ShareableItemKind.content
+              ? widget.item.contentId
+              : null,
+          profileShareUserId: widget.item.kind == ShareableItemKind.profile
+              ? widget.item.userId
+              : null,
+        );
+
+        if (!sendResult.isSuccess) {
+          firstError ??= sendResult.error ?? genericError;
+          continue;
+        }
+
+        successCount += 1;
+      }
+
+      if (successCount == 0) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(firstError ?? genericError)),
+        );
+        return;
+      }
+
+      container.invalidate(inboxStateNotifierProvider);
+      container.invalidate(inboxMergedProvider);
+      if (mounted) {
+        navigator.pop();
+      }
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            successCount == 1 ? 'Message sent' : 'Messages sent separately',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSendingRecipients = false;
+        });
+      }
+    }
   }
 
   @override
@@ -241,22 +326,24 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
     final filteredRecent = _filterRecentRecipients(recentRecipients, _query);
     final visibleRecipients = _query.isEmpty
         ? filteredRecent
-        : _mergeSearchRecipients(filteredRecent, _searchResults);
+        : _mergeSearchRecipients(
+            filteredRecent,
+            _searchResults,
+            currentUserId,
+          );
     final hasRecipientSection = visibleRecipients.isNotEmpty || _query.isNotEmpty;
-    final initialSheetSize = hasRecipientSection ? 0.7 : 0.42;
-    final minSheetSize = 0.42;
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: initialSheetSize,
-        minChildSize: minSheetSize,
-        maxChildSize: 0.9,
-        builder: (context, scrollController) {
-          return DecoratedBox(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: DecoratedBox(
             decoration: const BoxDecoration(
               color: Color(0xFF1E1E1E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -264,6 +351,7 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
             child: SafeArea(
               top: false,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const SizedBox(height: 12),
                   Container(
@@ -292,28 +380,77 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                   ],
                   if (hasRecipientSection) ...[
                     const SizedBox(height: 14),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
+                    if (_query.isEmpty)
+                      Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        children: [
-                          if (_query.isEmpty)
-                            _RecentRecipientsRow(
-                              recipients: visibleRecipients,
-                              onTap: _shareToRecipient,
-                            )
-                          else
+                        child: _RecentRecipientsRow(
+                          recipients: visibleRecipients,
+                          onTap: _toggleRecipientSelection,
+                          isDisabled: _isSendingRecipients,
+                          isSelected: _isRecipientSelected,
+                        ),
+                      )
+                    else
+                      Flexible(
+                        fit: FlexFit.loose,
+                        child: ListView(
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          children: [
                             _SearchResultsSection(
                               isSearching: _isSearching,
                               recipients: visibleRecipients,
-                              onTap: _shareToRecipient,
+                              onTap: _toggleRecipientSelection,
+                              isDisabled: _isSendingRecipients,
+                              isSelected: _isRecipientSelected,
                             ),
-                          const SizedBox(height: 12),
-                        ],
+                            const SizedBox(height: 12),
+                          ],
+                        ),
                       ),
-                    ),
                   ] else
                     const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton(
+                        onPressed: _selectedRecipientsById.isEmpty || _isSendingRecipients
+                            ? null
+                            : _sendToSelectedRecipients,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          disabledBackgroundColor: const Color(0xFF3A3A3A),
+                          foregroundColor: Colors.white,
+                          disabledForegroundColor: Colors.white54,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        child: _isSendingRecipients
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(
+                                _selectedRecipientsById.length <= 1
+                                    ? context.l10n.send
+                                    : 'Send Separately',
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 16,
+                                    ),
+                              ),
+                      ),
+                    ),
+                  ),
                   const Divider(color: Colors.white12, height: 1),
                   _ExternalShareTargetsRow(
                     nativeTargets: _nativeTargets,
@@ -324,8 +461,8 @@ class _UnifiedShareSheetState extends ConsumerState<UnifiedShareSheet> {
                 ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -427,6 +564,7 @@ List<_ShareRecipient> _filterRecentRecipients(
 List<_ShareRecipient> _mergeSearchRecipients(
   List<_ShareRecipient> matchingRecent,
   List<UserSearchResult> searchResults,
+  String currentUserId,
 ) {
   final merged = <_ShareRecipient>[];
   final seen = <String>{};
@@ -437,7 +575,11 @@ List<_ShareRecipient> _mergeSearchRecipients(
   }
   for (final user in searchResults) {
     final key = user.id.trim();
-    if (key.isEmpty || !seen.add(key)) {
+    if (
+      key.isEmpty ||
+      key == currentUserId.trim() ||
+      !seen.add(key)
+    ) {
       continue;
     }
     merged.add(
@@ -511,10 +653,14 @@ class _RecentRecipientsRow extends StatelessWidget {
   const _RecentRecipientsRow({
     required this.recipients,
     required this.onTap,
+    required this.isDisabled,
+    required this.isSelected,
   });
 
   final List<_ShareRecipient> recipients;
-  final Future<void> Function(_ShareRecipient) onTap;
+  final void Function(_ShareRecipient) onTap;
+  final bool isDisabled;
+  final bool Function(_ShareRecipient) isSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -529,7 +675,12 @@ class _RecentRecipientsRow extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 16),
         itemBuilder: (context, index) {
           final recipient = recipients[index];
-          return _ShareRecipientChip(recipient: recipient, onTap: onTap);
+          return _ShareRecipientChip(
+            recipient: recipient,
+            onTap: onTap,
+            isDisabled: isDisabled,
+            isSelected: isSelected(recipient),
+          );
         },
       ),
     );
@@ -541,11 +692,15 @@ class _SearchResultsSection extends StatelessWidget {
     required this.isSearching,
     required this.recipients,
     required this.onTap,
+    required this.isDisabled,
+    required this.isSelected,
   });
 
   final bool isSearching;
   final List<_ShareRecipient> recipients;
-  final Future<void> Function(_ShareRecipient) onTap;
+  final void Function(_ShareRecipient) onTap;
+  final bool isDisabled;
+  final bool Function(_ShareRecipient) isSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -591,7 +746,12 @@ class _SearchResultsSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         ...recipients.map(
-          (recipient) => _SearchRecipientTile(recipient: recipient, onTap: onTap),
+          (recipient) => _SearchRecipientTile(
+            recipient: recipient,
+            onTap: onTap,
+            isDisabled: isDisabled,
+            isSelected: isSelected(recipient),
+          ),
         ),
       ],
     );
@@ -602,24 +762,32 @@ class _ShareRecipientChip extends StatelessWidget {
   const _ShareRecipientChip({
     required this.recipient,
     required this.onTap,
+    required this.isDisabled,
+    required this.isSelected,
   });
 
   final _ShareRecipient recipient;
-  final Future<void> Function(_ShareRecipient) onTap;
+  final void Function(_ShareRecipient) onTap;
+  final bool isDisabled;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 82,
       child: InkWell(
-        onTap: () => unawaited(onTap(recipient)),
+        onTap: isDisabled ? null : () => onTap(recipient),
         borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _RecipientAvatar(recipient: recipient, radius: 34),
+              _RecipientAvatar(
+                recipient: recipient,
+                radius: 34,
+                isSelected: isSelected,
+              ),
               const SizedBox(height: 8),
               Text(
                 recipient.displayName,
@@ -643,21 +811,29 @@ class _SearchRecipientTile extends StatelessWidget {
   const _SearchRecipientTile({
     required this.recipient,
     required this.onTap,
+    required this.isDisabled,
+    required this.isSelected,
   });
 
   final _ShareRecipient recipient;
-  final Future<void> Function(_ShareRecipient) onTap;
+  final void Function(_ShareRecipient) onTap;
+  final bool isDisabled;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => unawaited(onTap(recipient)),
+      onTap: isDisabled ? null : () => onTap(recipient),
       borderRadius: BorderRadius.circular(18),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            _RecipientAvatar(recipient: recipient, radius: 26),
+            _RecipientAvatar(
+              recipient: recipient,
+              radius: 26,
+              isSelected: isSelected,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -684,7 +860,6 @@ class _SearchRecipientTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Iconsax.send_2_copy, color: Colors.white54, size: 18),
           ],
         ),
       ),
@@ -696,29 +871,59 @@ class _RecipientAvatar extends StatelessWidget {
   const _RecipientAvatar({
     required this.recipient,
     required this.radius,
+    required this.isSelected,
   });
 
   final _ShareRecipient recipient;
   final double radius;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
     final safeUrl = SafeUrl.sanitizeNetworkUrl(recipient.avatarUrl);
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: const Color(0xFF343A40),
-      backgroundImage: safeUrl != null ? VihiImage.provider(safeUrl) : null,
-      child: safeUrl == null
-          ? Text(
-              recipient.displayName.isNotEmpty
-                  ? recipient.displayName.characters.first.toUpperCase()
-                  : '?',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white70,
-                fontWeight: FontWeight.w700,
+    return SizedBox(
+      width: radius * 2,
+      height: radius * 2,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            radius: radius,
+            backgroundColor: const Color(0xFF343A40),
+            backgroundImage: safeUrl != null ? VihiImage.provider(safeUrl) : null,
+            child: safeUrl == null
+                ? Text(
+                    recipient.displayName.isNotEmpty
+                        ? recipient.displayName.characters.first.toUpperCase()
+                        : '?',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  )
+                : null,
+          ),
+          if (isSelected)
+            Positioned(
+              right: -1,
+              bottom: -1,
+              child: Container(
+                width: radius <= 28 ? 18 : 20,
+                height: radius <= 28 ? 18 : 20,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF1E1E1E), width: 2),
+                ),
+                child: const Icon(
+                  Icons.check,
+                  color: Colors.white,
+                  size: 12,
+                ),
               ),
-            )
-          : null,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -764,6 +969,7 @@ class _ExternalShareTargetsRow extends StatelessWidget {
                   final spec = shareTargetVisualSpecFor(target);
                   return _ShareAppButton(
                     icon: spec.icon,
+                    iconBytes: target.iconBytes,
                     label: spec.label,
                     color: spec.color,
                     onTap: () => unawaited(onNativeTargetTap(target)),
@@ -787,13 +993,15 @@ class _ExternalShareTargetsRow extends StatelessWidget {
 
 class _ShareAppButton extends StatelessWidget {
   const _ShareAppButton({
-    required this.icon,
+    this.icon,
+    this.iconBytes,
     required this.label,
     required this.color,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final Uint8List? iconBytes;
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -814,7 +1022,18 @@ class _ShareAppButton extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Icon(icon, color: Colors.white, size: 22),
+                child: iconBytes != null
+                    ? ClipOval(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Image.memory(
+                            iconBytes!,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.medium,
+                          ),
+                        ),
+                      )
+                    : Icon(icon ?? Iconsax.share_copy, color: Colors.white, size: 22),
               ),
               const SizedBox(height: 6),
               Text(

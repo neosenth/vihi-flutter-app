@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,17 +12,21 @@ class NativeShareTarget {
     required this.packageName,
     required this.label,
     this.brandKey,
+    this.iconBytes,
   });
 
   final String packageName;
   final String label;
   final String? brandKey;
+  final Uint8List? iconBytes;
 
   factory NativeShareTarget.fromMap(Map<dynamic, dynamic> map) {
+    final iconBase64 = (map['iconBase64'] as String? ?? '').trim();
     return NativeShareTarget(
       packageName: (map['packageName'] as String? ?? '').trim(),
       label: (map['label'] as String? ?? '').trim(),
       brandKey: (map['brandKey'] as String?)?.trim(),
+      iconBytes: iconBase64.isEmpty ? null : base64Decode(iconBase64),
     );
   }
 }
@@ -59,7 +64,9 @@ class ShareTargetsService {
           .map(NativeShareTarget.fromMap)
           .where(
             (target) =>
-                target.packageName.isNotEmpty && target.label.isNotEmpty,
+                target.packageName.isNotEmpty &&
+                target.label.isNotEmpty &&
+                !_isClipboardLikeTarget(target),
           )
           .toList(growable: false);
     } catch (_) {
@@ -91,6 +98,14 @@ class ShareTargetsService {
 final shareTargetsServiceProvider = Provider<ShareTargetsService>((ref) {
   return ShareTargetsService();
 });
+
+bool _isClipboardLikeTarget(NativeShareTarget target) {
+  final packageName = target.packageName.toLowerCase();
+  final label = target.label.toLowerCase();
+  return packageName.contains('clipboard') ||
+      label.contains('copy to clipboard') ||
+      label == 'clipboard';
+}
 
 ShareTargetVisualSpec shareTargetVisualSpecFor(NativeShareTarget target) {
   final packageName = target.packageName.toLowerCase();
