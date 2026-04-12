@@ -2,32 +2,45 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
 import '../services/app_update_models.dart';
+import '../../l10n/app_localizations.dart';
 
-import '../../app.dart';
-
-Future<RestartPromptAction> showRestartUpdateBottomSheet(
+Future<PatchRestartPromptAction> showRestartUpdateBottomSheet(
   BuildContext context, {
-  required AppUpdateRestartType restartType,
+  required AppPatchRelaunchMode relaunchMode,
+  required bool allowRemindLater,
 }) async {
-  if (!context.mounted) return RestartPromptAction.dismissed;
-  final result = await showModalBottomSheet<RestartPromptAction>(
+  if (!context.mounted) return PatchRestartPromptAction.dismissed;
+  final result = await showModalBottomSheet<PatchRestartPromptAction>(
     context: context,
     backgroundColor: Colors.transparent,
-    isDismissible: true,
-    enableDrag: true,
-    builder: (ctx) => _RestartUpdateSheetContent(restartType: restartType),
+    isDismissible: allowRemindLater,
+    enableDrag: allowRemindLater,
+    builder: (ctx) => _RestartUpdateSheetContent(
+      relaunchMode: relaunchMode,
+      allowRemindLater: allowRemindLater,
+    ),
   );
-  return result ?? RestartPromptAction.dismissed;
+  return result ?? PatchRestartPromptAction.dismissed;
 }
 
 class _RestartUpdateSheetContent extends StatelessWidget {
-  const _RestartUpdateSheetContent({required this.restartType});
+  const _RestartUpdateSheetContent({
+    required this.relaunchMode,
+    required this.allowRemindLater,
+  });
 
-  final AppUpdateRestartType restartType;
+  final AppPatchRelaunchMode relaunchMode;
+  final bool allowRemindLater;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final l10n = AppLocalizations.of(context)!;
+    final primaryLabel = relaunchMode == AppPatchRelaunchMode.automatic
+        ? l10n.restartNow
+        : l10n.appUpdateCloseAppToApply;
+    final message = relaunchMode == AppPatchRelaunchMode.automatic
+        ? l10n.appUpdatePatchReadyAutoRestartMessage
+        : l10n.appUpdateReopenManuallyMessage;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -65,22 +78,22 @@ class _RestartUpdateSheetContent extends StatelessWidget {
               ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.updateReadyMessage,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(message, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.xl),
             ElevatedButton(
               onPressed: () =>
-                  Navigator.of(context).pop(RestartPromptAction.restartNow),
-              child: Text(l10n.restartNow),
+                  Navigator.of(context).pop(PatchRestartPromptAction.applyNow),
+              child: Text(primaryLabel),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            TextButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(RestartPromptAction.remindLater),
-              child: Text(l10n.remindMeIn5Min),
-            ),
+            if (allowRemindLater) ...[
+              const SizedBox(height: AppSpacing.sm),
+              TextButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).pop(PatchRestartPromptAction.remindLater),
+                child: Text(l10n.remindMeIn5Min),
+              ),
+            ],
           ],
         ),
       ),

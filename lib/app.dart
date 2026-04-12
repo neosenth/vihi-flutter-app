@@ -19,6 +19,7 @@ import 'core/services/app_realtime_supervisor.dart';
 import 'core/services/app_shutdown_coordinator.dart';
 import 'core/services/app_update_coordinator.dart';
 import 'core/services/app_update_models.dart';
+import 'core/services/app_update_policy.dart';
 import 'core/services/app_update_service.dart';
 import 'core/services/background_media_queue.dart';
 import 'core/services/foreground_sync_coordinator.dart';
@@ -151,7 +152,7 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
       );
     }
 
-    // App update checks: interval from APP_UPDATE_CHECK_INTERVAL_MINUTES (default 30)
+    // App update checks: Remote Config policy first, with optional .env override for local testing.
     if (state == AppLifecycleState.resumed &&
         !shutdownCoordinator.isShuttingDown) {
       _updateCheckTimer?.cancel();
@@ -169,10 +170,14 @@ class _VihiAppState extends ConsumerState<VihiApp> with WidgetsBindingObserver {
   }
 
   int _updateCheckIntervalMinutes() {
+    final policyMinutes = ref
+        .read(appUpdatePolicySourceProvider)
+        .currentConfig
+        .backgroundCheckIntervalMinutes;
     final raw = dotenv.env['APP_UPDATE_CHECK_INTERVAL_MINUTES']?.trim();
-    if (raw == null || raw.isEmpty) return 30;
+    if (raw == null || raw.isEmpty) return policyMinutes;
     final parsed = int.tryParse(raw);
-    if (parsed == null || parsed < 1) return 30;
+    if (parsed == null || parsed < 1) return policyMinutes;
     return parsed.clamp(1, 1440); // 1 min to 24 hours
   }
 

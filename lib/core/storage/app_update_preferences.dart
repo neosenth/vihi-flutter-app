@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../db/app_database.dart';
 
 /// Persists "last dismissed at" timestamps for update prompts (5-min throttle).
@@ -9,6 +11,7 @@ class AppUpdatePreferences {
       'play_store_update_available_dismissed_at';
   static const String keyRestartPromptDismissedAt =
       'restart_prompt_dismissed_at';
+  static const String keyPatchRolloutBucket = 'shorebird_patch_rollout_bucket';
 
   static const Duration _defaultCooldown = Duration(minutes: 5);
 
@@ -36,5 +39,22 @@ class AppUpdatePreferences {
     final last = await getLastDismissedAt(key);
     if (last == null) return true;
     return DateTime.now().difference(last) >= cooldown;
+  }
+
+  static Future<int> getOrCreatePatchRolloutBucket() async {
+    final row = await appDatabaseSingleton.preferencesDao.getEntry(
+      keyPatchRolloutBucket,
+    );
+    final existing = row?.intValue;
+    if (existing != null && existing >= 1 && existing <= 100) {
+      return existing;
+    }
+
+    final bucket = Random().nextInt(100) + 1;
+    await appDatabaseSingleton.preferencesDao.setInt(
+      keyPatchRolloutBucket,
+      bucket,
+    );
+    return bucket;
   }
 }

@@ -41,6 +41,7 @@ class _FakeSearchRepository extends SearchRepository {
     int pageSize = 20,
     List<SearchType> types = const [],
     bool includeAllTypeSummary = false,
+    bool skipAnalytics = false,
   }) async {
     includeSummaryCalls.add(includeAllTypeSummary);
     final type = types.isEmpty ? SearchType.SEARCH_TYPE_CONTENT : types.first;
@@ -108,6 +109,7 @@ class _DelayedSearchRepository extends SearchRepository {
     int pageSize = 20,
     List<SearchType> types = const [],
     bool includeAllTypeSummary = false,
+    bool skipAnalytics = false,
   }) {
     includeSummaryCalls.add(includeAllTypeSummary);
     return completer.future;
@@ -132,6 +134,7 @@ class _PartialSummarySearchRepository extends SearchRepository {
     int pageSize = 20,
     List<SearchType> types = const [],
     bool includeAllTypeSummary = false,
+    bool skipAnalytics = false,
   }) async {
     final type = types.isEmpty ? SearchType.SEARCH_TYPE_CONTENT : types.first;
     final summary = includeAllTypeSummary
@@ -385,7 +388,10 @@ void main() {
 
       await warmContainer.read(authStateProvider.future);
       final warmNotifier = warmContainer.read(searchOverlayProvider.notifier);
-      await warmNotifier.submitSearch(query: 'savinay', tab: DiscoverTab.people);
+      await warmNotifier.submitSearch(
+        query: 'savinay',
+        tab: DiscoverTab.people,
+      );
       await warmNotifier.setActiveTab(DiscoverTab.topics);
 
       final delayedRepo = _DelayedSearchRepository();
@@ -419,7 +425,11 @@ void main() {
           const SearchPage<List<DiscoverResultItem>>(
             items: [
               DiscoverResultHashtag(
-                HashtagSearchResult(id: 'tag-1', name: 'savinay', useCount: 156),
+                HashtagSearchResult(
+                  id: 'tag-1',
+                  name: 'savinay',
+                  useCount: 156,
+                ),
               ),
             ],
             summary: SearchPageSummary(

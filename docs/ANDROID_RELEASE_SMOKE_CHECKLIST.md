@@ -16,6 +16,7 @@ Use this checklist on a release build (`--release`) before Play Internal rollout
 - [ ] `flutter analyze` passes.
 - [ ] `flutter test` passes.
 - [ ] Notification permission prompt appears as expected (first-time install).
+- [ ] Remote Config defaults are published or verified for app update policy keys.
 
 ## Core functionality
 
@@ -24,6 +25,15 @@ Use this checklist on a release build (`--release`) before Play Internal rollout
 - [ ] Feed loads videos and scroll playback behaves correctly.
 - [ ] Create post flow works (camera/gallery permissions, upload completion).
 - [ ] Profile screen loads and edits persist.
+
+## Update system
+
+- [ ] Play Store release takes priority over Shorebird patching for the installed build.
+- [ ] If Play reports a newer build, the app never offers a Shorebird patch for the older build.
+- [ ] Required Play Store updates use the mandatory flow and cannot be deferred via "remind me later".
+- [ ] If a Shorebird patch is downloaded on Android, tapping apply closes and relaunches the app automatically.
+- [ ] If Android auto-relaunch scheduling fails, the app shows manual reopen copy instead of promising a restart.
+- [ ] Once a newer mandatory Play build exists, Shorebird patching for the older release train is frozen.
 
 ## Chat and realtime
 

@@ -1,23 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:in_app_update/in_app_update.dart';
 
+import 'app_update_policy.dart';
+
 enum UpdateCheckSource { backgroundPrompt, manualScreen }
 
 enum AppUpdateOperation {
   none,
   refreshing,
-  startingPlayStoreUpdate,
-  openingPlayStoreListing,
-  completingPlayStoreUpdate,
+  startingRequiredStoreUpdate,
+  openingStoreListing,
+  completingStoreUpdate,
   downloadingShorebirdPatch,
-  restartingForShorebirdPatch,
+  relaunchingForShorebirdPatch,
+  closingForShorebirdPatch,
 }
 
-enum AppUpdateRestartType { playStore, shorebird }
+enum UpdateAvailablePromptAction { updateNow, remindLater, dismissed }
 
-enum UpdateAvailablePromptAction { dismissed, updateNow, remindLater }
+enum RequiredStorePromptAction { updateNow, retry }
 
-enum RestartPromptAction { dismissed, restartNow, remindLater }
+enum PatchRestartPromptAction { applyNow, remindLater, dismissed }
+
+enum AppPatchRelaunchMode { automatic, manual }
+
+enum AppResolvedUpdateDecision {
+  checking,
+  storeMandatory,
+  storeInProgress,
+  storeDownloaded,
+  patchAvailable,
+  patchRestartReady,
+  upToDate,
+  unsupportedBuild,
+  iosStoreManaged,
+  error,
+}
 
 enum PlayStoreChannelStatus {
   notChecked,
@@ -44,6 +62,7 @@ enum ShorebirdChannelStatus {
 class PlayStoreUpdateState {
   const PlayStoreUpdateState({
     required this.status,
+    this.immediateUpdateAllowed = false,
     this.flexibleUpdateAllowed = false,
     this.updateAvailability,
     this.installStatus,
@@ -64,6 +83,7 @@ class PlayStoreUpdateState {
       );
 
   final PlayStoreChannelStatus status;
+  final bool immediateUpdateAllowed;
   final bool flexibleUpdateAllowed;
   final UpdateAvailability? updateAvailability;
   final InstallStatus? installStatus;
@@ -77,6 +97,7 @@ class PlayStoreUpdateState {
 
   PlayStoreUpdateState copyWith({
     PlayStoreChannelStatus? status,
+    bool? immediateUpdateAllowed,
     bool? flexibleUpdateAllowed,
     Object? updateAvailability = _unset,
     Object? installStatus = _unset,
@@ -90,6 +111,8 @@ class PlayStoreUpdateState {
   }) {
     return PlayStoreUpdateState(
       status: status ?? this.status,
+      immediateUpdateAllowed:
+          immediateUpdateAllowed ?? this.immediateUpdateAllowed,
       flexibleUpdateAllowed:
           flexibleUpdateAllowed ?? this.flexibleUpdateAllowed,
       updateAvailability: updateAvailability == _unset
@@ -170,8 +193,11 @@ class ShorebirdUpdateState {
 class AppUpdateState {
   const AppUpdateState({
     required this.platform,
+    required this.policy,
     required this.playStore,
     required this.shorebird,
+    required this.resolvedDecision,
+    required this.patchRelaunchMode,
     this.version = '',
     this.buildNumber = '',
     this.versionLabel = '',
@@ -186,13 +212,23 @@ class AppUpdateState {
   AppUpdateState.initial({required TargetPlatform platform})
     : this(
         platform: platform,
+        policy: const UpdatePolicyConfig.defaults(),
         playStore: PlayStoreUpdateState.initial(platform: platform),
         shorebird: const ShorebirdUpdateState.initial(),
+        resolvedDecision: platform == TargetPlatform.iOS
+            ? AppResolvedUpdateDecision.iosStoreManaged
+            : AppResolvedUpdateDecision.checking,
+        patchRelaunchMode: platform == TargetPlatform.android
+            ? AppPatchRelaunchMode.automatic
+            : AppPatchRelaunchMode.manual,
       );
 
   final TargetPlatform platform;
+  final UpdatePolicyConfig policy;
   final PlayStoreUpdateState playStore;
   final ShorebirdUpdateState shorebird;
+  final AppResolvedUpdateDecision resolvedDecision;
+  final AppPatchRelaunchMode patchRelaunchMode;
   final String version;
   final String buildNumber;
   final String versionLabel;
@@ -207,8 +243,11 @@ class AppUpdateState {
 
   AppUpdateState copyWith({
     TargetPlatform? platform,
+    UpdatePolicyConfig? policy,
     PlayStoreUpdateState? playStore,
     ShorebirdUpdateState? shorebird,
+    AppResolvedUpdateDecision? resolvedDecision,
+    AppPatchRelaunchMode? patchRelaunchMode,
     String? version,
     String? buildNumber,
     String? versionLabel,
@@ -221,8 +260,11 @@ class AppUpdateState {
   }) {
     return AppUpdateState(
       platform: platform ?? this.platform,
+      policy: policy ?? this.policy,
       playStore: playStore ?? this.playStore,
       shorebird: shorebird ?? this.shorebird,
+      resolvedDecision: resolvedDecision ?? this.resolvedDecision,
+      patchRelaunchMode: patchRelaunchMode ?? this.patchRelaunchMode,
       version: version ?? this.version,
       buildNumber: buildNumber ?? this.buildNumber,
       versionLabel: versionLabel ?? this.versionLabel,

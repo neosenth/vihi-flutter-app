@@ -36,6 +36,13 @@ flutter build apk --release \
 - Record failures with severity and owner.
 - Fix blockers before rollout.
 
+## 3.1) Update rollout policy
+
+- Store binary always wins over code-push. If Play has a newer build, do not publish Shorebird patches for the older build line.
+- Treat every Play release as mandatory on Android. The app should prefer immediate in-app update, then fall back to the Play Store listing if needed.
+- Publish Shorebird patches only for the latest store binary already installed by testers.
+- Keep Remote Config app-update policy keys in sync with the rollout plan so the baked defaults and server-side policy agree.
+
 ## 4) Deploy to Play Internal
 
 CI path (recommended):
@@ -66,6 +73,11 @@ If critical regression is found:
 - Keep internal release in draft/unpublished state when possible.
 - Revert to last known good tag and produce a new internal build.
 - Re-run smoke checklist on the rollback build before redistributing.
+
+If the regression is patch-only:
+- Roll back or stop the Shorebird patch first.
+- Do not resume patching the older binary if a newer mandatory Play build is already rolling out.
+- Confirm the app now routes testers back to the Play Store path instead of the old patch path.
 
 ## 7) Promotion exit criteria
 

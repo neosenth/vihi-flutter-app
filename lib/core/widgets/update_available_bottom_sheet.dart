@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
 import '../services/app_update_models.dart';
-
-import '../../app.dart';
+import '../../l10n/app_localizations.dart';
 
 Future<UpdateAvailablePromptAction> showUpdateAvailableBottomSheet(
   BuildContext context,
@@ -24,7 +23,7 @@ class _UpdateAvailableSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl),

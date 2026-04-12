@@ -1,5 +1,7 @@
 package com.neosenth.vihi
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
 import io.flutter.embedding.android.FlutterActivity
@@ -9,6 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
   private val configChannelName = "com.neosenth.vihi/app_config"
   private val shareTargetsChannelName = "com.neosenth.vihi/share_targets"
+  private val appUpdateNativeChannelName = "com.neosenth.vihi/app_update_native"
   private var videoExportPlugin: VideoExportPlugin? = null
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -56,6 +59,13 @@ class MainActivity : FlutterActivity() {
           else -> result.notImplemented()
         }
       }
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appUpdateNativeChannelName)
+      .setMethodCallHandler { call, result ->
+        when (call.method) {
+          "scheduleAppRelaunch" -> result.success(scheduleAppRelaunch())
+          else -> result.notImplemented()
+        }
+      }
   }
 
   private fun getShareTargets(): List<Map<String, String>> {
@@ -99,6 +109,36 @@ class MainActivity : FlutterActivity() {
     }
     return try {
       startActivity(intent)
+      true
+    } catch (_: Exception) {
+      false
+    }
+  }
+
+  private fun scheduleAppRelaunch(): Boolean {
+    return try {
+      val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return false
+      val componentName = launchIntent.component ?: return false
+      val restartIntent = Intent.makeRestartActivityTask(componentName).apply {
+        launchIntent.extras?.let { putExtras(it) }
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TASK
+        )
+      }
+      val pendingIntent = PendingIntent.getActivity(
+        this,
+        2049,
+        restartIntent,
+        PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      )
+      val alarmManager = getSystemService(ALARM_SERVICE) as? AlarmManager ?: return false
+      alarmManager.set(
+        AlarmManager.RTC,
+        System.currentTimeMillis() + 250,
+        pendingIntent
+      )
       true
     } catch (_: Exception) {
       false

@@ -2,60 +2,76 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
 import '../storage/app_update_preferences.dart';
-import 'app_shutdown_coordinator.dart';
 import 'app_update_adapters.dart';
 import 'app_update_models.dart';
+import 'app_update_policy.dart';
 import 'app_update_service.dart';
+import 'telemetry_service.dart';
 
-final appUpdateClockProvider = Provider<DateTime Function()>(
-  (ref) => DateTime.now,
-);
+const Duration _manualRefreshCooldown = Duration(seconds: 15);
 
-final appUpdatePlatformProvider = Provider<TargetPlatform>(
-  (ref) => defaultTargetPlatform,
-);
+final appUpdateClockProvider = Provider<DateTime Function()>((ref) {
+  return DateTime.now;
+});
 
-final appUpdateSupportsDirectPlayStoreChecksProvider = Provider<bool>(
-  (ref) => kReleaseMode,
-);
+final appUpdatePlatformProvider = Provider<TargetPlatform>((ref) {
+  return defaultTargetPlatform;
+});
 
-final appUpdateSuppressAutomaticPromptsProvider = Provider<bool>(
-  (ref) => kDebugMode,
-);
+final appUpdateSupportsDirectPlayStoreChecksProvider = Provider<bool>((ref) {
+  final platform = ref.read(appUpdatePlatformProvider);
+  if (platform != TargetPlatform.android) {
+    return false;
+  }
+  return !kDebugMode ||
+      const bool.fromEnvironment('ENFORCE_RELEASE_CHECKS', defaultValue: false);
+});
 
-final appPackageInfoAdapterProvider = Provider<AppPackageInfoAdapter>(
-  (ref) => const PackageInfoPlusAdapter(),
-);
+final appUpdateSuppressAutomaticPromptsProvider = Provider<bool>((ref) {
+  return false;
+});
 
-final playStoreUpdateAdapterProvider = Provider<PlayStoreUpdateAdapter>(
-  (ref) => const InAppPlayStoreUpdateAdapter(),
-);
+final appPackageInfoAdapterProvider = Provider<AppPackageInfoAdapter>((ref) {
+  return const PackageInfoPlusAdapter();
+});
 
-final shorebirdUpdateAdapterProvider = Provider<ShorebirdUpdateAdapter>(
-  (ref) => ShorebirdCodePushAdapter(),
-);
+final storeUpdateAdapterProvider = Provider<StoreUpdateAdapter>((ref) {
+  final platform = ref.read(appUpdatePlatformProvider);
+  return switch (platform) {
+    TargetPlatform.android => const AndroidPlayStoreUpdateAdapter(),
+    TargetPlatform.iOS => const IosStoreUpdateAdapterStub(),
+    _ => const IosStoreUpdateAdapterStub(),
+  };
+});
 
-final appUpdatePromptStoreProvider = Provider<AppUpdatePromptStore>(
-  (ref) => const PreferencesAppUpdatePromptStore(),
-);
+final shorebirdUpdateAdapterProvider = Provider<ShorebirdUpdateAdapter>((ref) {
+  return ShorebirdCodePushAdapter();
+});
 
-final appUpdatePromptPresenterProvider = Provider<AppUpdatePromptPresenter>(
-  (ref) => const ModalBottomSheetAppUpdatePromptPresenter(),
-);
+final appUpdatePromptStoreProvider = Provider<AppUpdatePromptStore>((ref) {
+  return const PreferencesAppUpdatePromptStore();
+});
 
-final externalStoreLauncherProvider = Provider<ExternalStoreLauncher>(
-  (ref) => const UrlLauncherExternalStoreLauncher(),
-);
+final appUpdatePromptPresenterProvider = Provider<AppUpdatePromptPresenter>((
+  ref,
+) {
+  return const ModalBottomSheetAppUpdatePromptPresenter();
+});
 
-final appRestartAdapterProvider = Provider<AppRestartAdapter>(
-  (ref) => const ProcessExitAppRestartAdapter(),
-);
+final externalStoreLauncherProvider = Provider<ExternalStoreLauncher>((ref) {
+  return const UrlLauncherExternalStoreLauncher();
+});
+
+final appRestartAdapterProvider = Provider<AppRestartAdapter>((ref) {
+  final platform = ref.read(appUpdatePlatformProvider);
+  return PlatformAwareAppRestartAdapter(platform: platform);
+});
 
 final appUpdateCoordinatorProvider =
     NotifierProvider<AppUpdateCoordinator, AppUpdateState>(
@@ -63,23 +79,23 @@ final appUpdateCoordinatorProvider =
     );
 
 class AppUpdateCoordinator extends Notifier<AppUpdateState> {
-  static const Duration manualCheckCooldown = Duration(seconds: 15);
-
-  late final DateTime Function() _clock;
-  late final TargetPlatform _platform;
-  late final bool _supportsDirectPlayStoreChecks;
-  late final bool _suppressAutomaticPrompts;
-  late final AppPackageInfoAdapter _packageInfoAdapter;
-  late final PlayStoreUpdateAdapter _playStoreAdapter;
-  late final ShorebirdUpdateAdapter _shorebirdAdapter;
-  late final AppUpdatePromptStore _promptStore;
-  late final AppUpdatePromptPresenter _promptPresenter;
-  late final ExternalStoreLauncher _externalStoreLauncher;
-  late final AppRestartAdapter _restartAdapter;
-
   StreamSubscription<InstallStatus>? _installStatusSubscription;
-  bool _installListenerInitialized = false;
-  bool _promptOpen = false;
+  Future<void>? _initializationFuture;
+  Future<void>? _refreshInFlight;
+  bool _disposed = false;
+
+  late DateTime Function() _clock;
+  late TargetPlatform _platform;
+  late bool _supportsDirectPlayStoreChecks;
+  late bool _suppressAutomaticPrompts;
+  late AppPackageInfoAdapter _packageInfoAdapter;
+  late StoreUpdateAdapter _storeUpdateAdapter;
+  late ShorebirdUpdateAdapter _shorebirdUpdateAdapter;
+  late AppUpdatePolicySource _policySource;
+  late AppUpdatePromptStore _promptStore;
+  late AppUpdatePromptPresenter _promptPresenter;
+  late ExternalStoreLauncher _externalStoreLauncher;
+  late AppRestartAdapter _restartAdapter;
 
   @override
   AppUpdateState build() {
@@ -92,170 +108,169 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       appUpdateSuppressAutomaticPromptsProvider,
     );
     _packageInfoAdapter = ref.read(appPackageInfoAdapterProvider);
-    _playStoreAdapter = ref.read(playStoreUpdateAdapterProvider);
-    _shorebirdAdapter = ref.read(shorebirdUpdateAdapterProvider);
+    _storeUpdateAdapter = ref.read(storeUpdateAdapterProvider);
+    _shorebirdUpdateAdapter = ref.read(shorebirdUpdateAdapterProvider);
+    _policySource = ref.read(appUpdatePolicySourceProvider);
     _promptStore = ref.read(appUpdatePromptStoreProvider);
     _promptPresenter = ref.read(appUpdatePromptPresenterProvider);
     _externalStoreLauncher = ref.read(externalStoreLauncherProvider);
     _restartAdapter = ref.read(appRestartAdapterProvider);
 
-    ref.onDispose(() {
-      _installStatusSubscription?.cancel();
-      _installStatusSubscription = null;
-    });
-
-    if (!_installListenerInitialized) {
-      _installListenerInitialized = true;
-      _listenToInstallStatus();
-      unawaited(_loadInstalledAppInfo());
+    _installStatusSubscription?.cancel();
+    if (_platform == TargetPlatform.android) {
+      _installStatusSubscription = _storeUpdateAdapter.installStatusStream
+          .listen(
+            _handleInstallStatus,
+            onError: (Object error, StackTrace stackTrace) {
+              unawaited(
+                TelemetryService.instance.recordNonFatal(
+                  error,
+                  stackTrace,
+                  reason: 'app_update_install_status_listener_failed',
+                ),
+              );
+            },
+          );
     }
 
-    return AppUpdateState.initial(platform: _platform);
+    ref.onDispose(() {
+      _disposed = true;
+      _installStatusSubscription?.cancel();
+    });
+
+    unawaited(_ensureInitialized());
+
+    return AppUpdateState.initial(
+      platform: _platform,
+    ).copyWith(patchRelaunchMode: _restartAdapter.patchRelaunchMode);
   }
 
-  void setUpdatePageVisible(bool isVisible) {
-    state = state.copyWith(isUpdatePageVisible: isVisible);
+  void setUpdatePageVisible(bool visible) {
+    state = state.copyWith(isUpdatePageVisible: visible);
   }
 
   Future<void> refresh({
     required UpdateCheckSource source,
     BuildContext? promptContext,
   }) async {
-    if (AppShutdownCoordinator.instance.isShuttingDown) {
-      return;
-    }
-    if (state.isBusy) return;
-    if (source == UpdateCheckSource.manualScreen && _isManualCooldownActive()) {
+    await _ensureInitialized();
+
+    if (source == UpdateCheckSource.manualScreen &&
+        !_canRunManualRefresh(now: _clock())) {
       return;
     }
 
-    final now = _clock();
-    final promptContextGetter = promptContext == null
-        ? null
-        : () => promptContext.mounted ? promptContext : null;
-    final currentPlayStore = _platform == TargetPlatform.android
-        ? state.playStore.copyWith(
-            status: PlayStoreChannelStatus.checking,
-            errorMessage: null,
-          )
-        : state.playStore;
-    final currentShorebird = state.shorebird.copyWith(
-      status: ShorebirdChannelStatus.checking,
-      errorMessage: null,
-    );
-    state = state.copyWith(
-      playStore: currentPlayStore,
-      shorebird: currentShorebird,
-      activeOperation: AppUpdateOperation.refreshing,
-      latestError: null,
-    );
+    final existing = _refreshInFlight;
+    if (existing != null) {
+      return existing;
+    }
 
+    // ignore: use_build_context_synchronously
+    final future = _runRefresh(source: source, promptContext: promptContext);
+    _refreshInFlight = future;
     try {
-      final playStore = await _fetchPlayStoreState();
-      final shorebird = await _fetchShorebirdState(
-        actionsBlockedByPlayStore: playStore.blocksShorebirdActions,
-      );
-      state = state.copyWith(
-        playStore: playStore,
-        shorebird: shorebird,
-        activeOperation: AppUpdateOperation.none,
-        latestError: null,
-        lastManualCheckAt: source == UpdateCheckSource.manualScreen
-            ? now
-            : state.lastManualCheckAt,
-        nextManualCheckAllowedAt: source == UpdateCheckSource.manualScreen
-            ? now.add(manualCheckCooldown)
-            : state.nextManualCheckAllowedAt,
-      );
-      if (source == UpdateCheckSource.backgroundPrompt) {
-        await _maybeShowBackgroundPrompt(promptContextGetter);
+      await future;
+    } finally {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
       }
-    } catch (error) {
-      state = state.copyWith(
-        activeOperation: AppUpdateOperation.none,
-        latestError: _errorMessage(error),
-        lastManualCheckAt: source == UpdateCheckSource.manualScreen
-            ? now
-            : state.lastManualCheckAt,
-        nextManualCheckAllowedAt: source == UpdateCheckSource.manualScreen
-            ? now.add(manualCheckCooldown)
-            : state.nextManualCheckAllowedAt,
-      );
     }
   }
 
-  Future<void> startPlayStoreFlexibleUpdate() async {
-    if (state.isBusy || _platform != TargetPlatform.android) return;
+  Future<void> startRequiredStoreUpdate() async {
+    await _ensureInitialized();
 
-    if (state.playStore.status == PlayStoreChannelStatus.fallbackToStore) {
-      await _openPlayStoreListing(blocksShorebirdActions: true);
-      return;
+    if (state.resolvedDecision == AppResolvedUpdateDecision.storeDownloaded) {
+      return completeStoreUpdate();
     }
-    if (state.playStore.status != PlayStoreChannelStatus.updateAvailable) {
+
+    final packageName = _resolvedPackageName();
+    if (_platform != TargetPlatform.android ||
+        !_supportsDirectPlayStoreChecks ||
+        state.playStore.status == PlayStoreChannelStatus.fallbackToStore ||
+        state.playStore.requiresStoreOwnership ||
+        !state.playStore.immediateUpdateAllowed) {
+      await _openStoreListing(packageName: packageName);
       return;
     }
 
     state = state.copyWith(
-      activeOperation: AppUpdateOperation.startingPlayStoreUpdate,
+      activeOperation: AppUpdateOperation.startingRequiredStoreUpdate,
       latestError: null,
     );
-    try {
-      final result = await _playStoreAdapter.startFlexibleUpdate();
-      if (result == AppUpdateResult.success) {
-        state = state.copyWith(
-          playStore: state.playStore.copyWith(
-            status: PlayStoreChannelStatus.inProgress,
-            installStatus: InstallStatus.pending,
-            errorMessage: null,
-            blocksShorebirdActions: true,
-          ),
-          activeOperation: AppUpdateOperation.none,
-        );
-        return;
-      }
 
-      if (result == AppUpdateResult.userDeniedUpdate) {
+    try {
+      final result = await _storeUpdateAdapter.startImmediateUpdate();
+      await _logAction(
+        'start_required_store_update',
+        extra: <String, Object?>{'result': result.name},
+      );
+      if (result == AppUpdateResult.success) {
         state = state.copyWith(activeOperation: AppUpdateOperation.none);
         return;
       }
-
-      await _openPlayStoreListing(blocksShorebirdActions: true);
-    } catch (error) {
-      await _openPlayStoreListing(
-        blocksShorebirdActions: true,
-        errorMessage: _errorMessage(error),
+    } on PlatformException catch (error, stackTrace) {
+      await _recordPlayStoreError(
+        error,
+        stackTrace,
+        reason: 'start_required_store_update_failed',
+      );
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'start_required_store_update_failed',
       );
     }
+
+    state = state.copyWith(activeOperation: AppUpdateOperation.none);
+    await _openStoreListing(packageName: packageName);
   }
 
-  Future<void> completePlayStoreUpdate() async {
-    if (state.isBusy ||
-        state.playStore.status != PlayStoreChannelStatus.downloaded) {
-      return;
-    }
-
+  Future<void> completeStoreUpdate() async {
+    await _ensureInitialized();
     state = state.copyWith(
-      activeOperation: AppUpdateOperation.completingPlayStoreUpdate,
+      activeOperation: AppUpdateOperation.completingStoreUpdate,
       latestError: null,
     );
     try {
-      await _playStoreAdapter.completeFlexibleUpdate();
-      state = state.copyWith(activeOperation: AppUpdateOperation.none);
-    } catch (error) {
-      final message = _errorMessage(error);
+      await _storeUpdateAdapter.completeFlexibleUpdate();
+      await _logAction('complete_store_update');
       state = state.copyWith(
-        playStore: state.playStore.copyWith(errorMessage: message),
         activeOperation: AppUpdateOperation.none,
-        latestError: message,
+        playStore: state.playStore.copyWith(
+          status: PlayStoreChannelStatus.inProgress,
+          blocksShorebirdActions: true,
+        ),
+        resolvedDecision: AppResolvedUpdateDecision.storeInProgress,
       );
+    } on PlatformException catch (error, stackTrace) {
+      await _recordPlayStoreError(
+        error,
+        stackTrace,
+        reason: 'complete_store_update_failed',
+      );
+      _setLatestError(error.message);
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'complete_store_update_failed',
+      );
+      _setLatestError(error.toString());
+    } finally {
+      state = state.copyWith(activeOperation: AppUpdateOperation.none);
     }
   }
 
+  Future<void> openStoreListing() async {
+    await _ensureInitialized();
+    await _openStoreListing(packageName: _resolvedPackageName());
+  }
+
   Future<void> downloadShorebirdPatch() async {
-    if (state.isBusy ||
-        state.shorebird.actionsBlockedByPlayStore ||
-        state.platform == TargetPlatform.iOS ||
-        state.shorebird.status != ShorebirdChannelStatus.outdated) {
+    await _ensureInitialized();
+    if (state.shorebird.actionsBlockedByPlayStore) {
       return;
     }
 
@@ -263,282 +278,373 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
       activeOperation: AppUpdateOperation.downloadingShorebirdPatch,
       latestError: null,
     );
+
     try {
-      await _shorebirdAdapter.downloadUpdate();
-      final refreshed = await _fetchShorebirdState(
-        actionsBlockedByPlayStore: state.playStore.blocksShorebirdActions,
+      final track = await _resolveShorebirdTrack(state.policy);
+      await _shorebirdUpdateAdapter.downloadUpdate(track: track);
+      final refreshedShorebird = await _fetchShorebirdState(
+        policy: state.policy,
+        playStore: state.playStore,
+      );
+      final decision = _resolveDecision(
+        platform: _platform,
+        playStore: state.playStore,
+        shorebird: refreshedShorebird,
       );
       state = state.copyWith(
-        shorebird: refreshed,
         activeOperation: AppUpdateOperation.none,
+        shorebird: refreshedShorebird,
+        resolvedDecision: decision,
       );
-    } catch (error) {
-      final message = _errorMessage(error);
-      state = state.copyWith(
-        shorebird: state.shorebird.copyWith(errorMessage: message),
-        activeOperation: AppUpdateOperation.none,
-        latestError: message,
+      await _logAction(
+        'download_shorebird_patch',
+        extra: <String, Object?>{'track': track.name},
       );
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'download_shorebird_patch_failed',
+      );
+      _setLatestError(error.toString());
+      state = state.copyWith(activeOperation: AppUpdateOperation.none);
     }
   }
 
-  Future<void> restartForDownloadedUpdate({
-    AppUpdateRestartType? restartType,
-  }) async {
-    final effectiveRestartType =
-        restartType ??
-        (state.playStore.status == PlayStoreChannelStatus.downloaded
-            ? AppUpdateRestartType.playStore
-            : state.shorebird.status == ShorebirdChannelStatus.restartRequired
-            ? AppUpdateRestartType.shorebird
-            : null);
-    if (effectiveRestartType == null || state.isBusy) return;
+  Future<void> applyDownloadedPatchUpdate() async {
+    await _ensureInitialized();
+    if (state.shorebird.actionsBlockedByPlayStore) {
+      return;
+    }
 
-    if (effectiveRestartType == AppUpdateRestartType.playStore) {
-      await completePlayStoreUpdate();
+    if (state.patchRelaunchMode == AppPatchRelaunchMode.manual) {
+      state = state.copyWith(
+        activeOperation: AppUpdateOperation.closingForShorebirdPatch,
+      );
+      await _logAction('close_for_downloaded_patch');
+      await _restartAdapter.closeAppForDownloadedShorebirdPatch();
       return;
     }
 
     state = state.copyWith(
-      activeOperation: AppUpdateOperation.restartingForShorebirdPatch,
+      activeOperation: AppUpdateOperation.relaunchingForShorebirdPatch,
+    );
+    final didRestart = await _restartAdapter
+        .restartForDownloadedShorebirdPatch();
+    if (didRestart) {
+      await _logAction('restart_for_downloaded_patch');
+      return;
+    }
+
+    await _logAction('restart_for_downloaded_patch_fallback_to_manual');
+    state = state.copyWith(
+      activeOperation: AppUpdateOperation.none,
+      patchRelaunchMode: AppPatchRelaunchMode.manual,
+      resolvedDecision: AppResolvedUpdateDecision.patchRestartReady,
       latestError: null,
     );
-    try {
-      await _restartAdapter.restartForDownloadedShorebirdPatch();
-      state = state.copyWith(activeOperation: AppUpdateOperation.none);
-    } catch (error) {
-      final message = _errorMessage(error);
+  }
+
+  Future<void> restartForDownloadedUpdate() {
+    return applyDownloadedPatchUpdate();
+  }
+
+  Future<void> _runRefresh({
+    required UpdateCheckSource source,
+    BuildContext? promptContext,
+  }) async {
+    final now = _clock();
+    if (source == UpdateCheckSource.manualScreen) {
       state = state.copyWith(
-        shorebird: state.shorebird.copyWith(errorMessage: message),
-        activeOperation: AppUpdateOperation.none,
-        latestError: message,
+        lastManualCheckAt: now,
+        nextManualCheckAllowedAt: now.add(_manualRefreshCooldown),
       );
+    }
+
+    state = state.copyWith(
+      activeOperation: AppUpdateOperation.refreshing,
+      latestError: null,
+      resolvedDecision: AppResolvedUpdateDecision.checking,
+      patchRelaunchMode: _restartAdapter.patchRelaunchMode,
+      playStore: state.playStore.copyWith(
+        status: PlayStoreChannelStatus.checking,
+      ),
+      shorebird: state.shorebird.copyWith(
+        status: ShorebirdChannelStatus.checking,
+      ),
+    );
+
+    final policy = await _refreshPolicyConfig();
+    final playStore = await _fetchStoreState(policy: policy);
+    final shorebird = await _fetchShorebirdState(
+      policy: policy,
+      playStore: playStore,
+    );
+    final decision = _resolveDecision(
+      platform: _platform,
+      playStore: playStore,
+      shorebird: shorebird,
+    );
+
+    state = state.copyWith(
+      policy: policy,
+      playStore: playStore,
+      shorebird: shorebird,
+      resolvedDecision: decision,
+      activeOperation: AppUpdateOperation.none,
+    );
+
+    await _logDecision();
+    // ignore: use_build_context_synchronously
+    await _maybeShowAutomaticPrompt(
+      source: source,
+      // ignore: use_build_context_synchronously
+      promptContext: promptContext,
+      decision: decision,
+    );
+  }
+
+  Future<void> _maybeShowAutomaticPrompt({
+    required UpdateCheckSource source,
+    required BuildContext? promptContext,
+    required AppResolvedUpdateDecision decision,
+  }) async {
+    if (source != UpdateCheckSource.backgroundPrompt ||
+        _suppressAutomaticPrompts ||
+        state.isUpdatePageVisible) {
+      return;
+    }
+
+    final context = AppUpdateService.resolveContext(promptContext);
+    if (context == null) {
+      return;
+    }
+
+    switch (decision) {
+      case AppResolvedUpdateDecision.storeMandatory:
+      case AppResolvedUpdateDecision.storeInProgress:
+      case AppResolvedUpdateDecision.storeDownloaded:
+        final action = await _promptPresenter.showRequiredStorePrompt(
+          context,
+          installReady: decision == AppResolvedUpdateDecision.storeDownloaded,
+        );
+        await _logAction(
+          'required_store_prompt',
+          extra: <String, Object?>{'action': action.name},
+        );
+        if (action == RequiredStorePromptAction.updateNow) {
+          if (decision == AppResolvedUpdateDecision.storeDownloaded) {
+            await completeStoreUpdate();
+          } else {
+            await startRequiredStoreUpdate();
+          }
+        }
+        return;
+      case AppResolvedUpdateDecision.patchRestartReady:
+        final canPrompt = await _promptStore.canShowPromptAgain(
+          AppUpdatePreferences.keyRestartPromptDismissedAt,
+        );
+        if (!canPrompt) {
+          return;
+        }
+        // ignore: use_build_context_synchronously
+        final action = await _promptPresenter.showPatchRestartPrompt(
+          // ignore: use_build_context_synchronously
+          context,
+          relaunchMode: state.patchRelaunchMode,
+        );
+        await _logAction(
+          'patch_restart_prompt',
+          extra: <String, Object?>{'action': action.name},
+        );
+        if (action == PatchRestartPromptAction.applyNow) {
+          await applyDownloadedPatchUpdate();
+          return;
+        }
+        if (action == PatchRestartPromptAction.remindLater ||
+            action == PatchRestartPromptAction.dismissed) {
+          await _promptStore.setDismissedNow(
+            AppUpdatePreferences.keyRestartPromptDismissedAt,
+          );
+        }
+        return;
+      default:
+        return;
     }
   }
 
-  bool _isManualCooldownActive() {
-    final nextAllowedAt = state.nextManualCheckAllowedAt;
-    if (nextAllowedAt == null) return false;
-    return _clock().isBefore(nextAllowedAt);
+  Future<void> _ensureInitialized() {
+    return _initializationFuture ??= _prime();
   }
 
-  Future<void> _loadInstalledAppInfo() async {
+  Future<void> _prime() async {
+    final policy = await _primePolicyConfig();
+    final packageInfo = await _safeLoadPackageInfo();
+    if (_disposed) {
+      return;
+    }
+
+    state = state.copyWith(
+      policy: policy,
+      version: packageInfo?.version ?? state.version,
+      buildNumber: packageInfo?.buildNumber ?? state.buildNumber,
+      packageName: packageInfo?.packageName ?? state.packageName,
+      versionLabel: _buildVersionLabel(
+        version: packageInfo?.version ?? state.version,
+        buildNumber: packageInfo?.buildNumber ?? state.buildNumber,
+      ),
+      patchRelaunchMode: _restartAdapter.patchRelaunchMode,
+      resolvedDecision: _platform == TargetPlatform.iOS
+          ? AppResolvedUpdateDecision.iosStoreManaged
+          : state.resolvedDecision,
+    );
+  }
+
+  Future<UpdatePolicyConfig> _primePolicyConfig() async {
     try {
-      final packageInfo = await _packageInfoAdapter.load();
-      if (!ref.mounted) return;
-      final versionLabel = packageInfo.version.isEmpty
-          ? ''
-          : packageInfo.buildNumber.isEmpty
-          ? 'v${packageInfo.version}'
-          : 'v${packageInfo.version}+${packageInfo.buildNumber}';
-      state = state.copyWith(
-        version: packageInfo.version,
-        buildNumber: packageInfo.buildNumber,
-        versionLabel: versionLabel,
-        packageName: packageInfo.packageName,
-        playStore: state.playStore.copyWith(
-          packageName: packageInfo.packageName.isEmpty
-              ? state.playStore.packageName
-              : packageInfo.packageName,
-        ),
-      );
+      return await _policySource.prime();
     } catch (_) {
-      // Best effort only; update actions still work with partial state.
+      return _policySource.currentConfig;
     }
   }
 
-  void _listenToInstallStatus() {
-    if (_platform != TargetPlatform.android) return;
-    _installStatusSubscription?.cancel();
-    _installStatusSubscription = _playStoreAdapter.installStatusStream.listen((
-      status,
-    ) {
-      if (!ref.mounted) return;
-      switch (status) {
-        case InstallStatus.pending:
-        case InstallStatus.downloading:
-        case InstallStatus.installing:
-          state = state.copyWith(
-            playStore: state.playStore.copyWith(
-              status: PlayStoreChannelStatus.inProgress,
-              installStatus: status,
-              errorMessage: null,
-              blocksShorebirdActions: true,
-            ),
-          );
-          break;
-        case InstallStatus.downloaded:
-          state = state.copyWith(
-            playStore: state.playStore.copyWith(
-              status: PlayStoreChannelStatus.downloaded,
-              installStatus: status,
-              errorMessage: null,
-              blocksShorebirdActions: true,
-            ),
-          );
-          unawaited(_maybeShowBackgroundPrompt());
-          break;
-        case InstallStatus.canceled:
-          state = state.copyWith(
-            playStore: state.playStore.copyWith(
-              status: PlayStoreChannelStatus.updateAvailable,
-              installStatus: status,
-              errorMessage: null,
-              blocksShorebirdActions: true,
-            ),
-          );
-          break;
-        case InstallStatus.failed:
-          state = state.copyWith(
-            playStore: state.playStore.copyWith(
-              status: PlayStoreChannelStatus.fallbackToStore,
-              installStatus: status,
-              errorMessage: 'Play Store update failed.',
-              blocksShorebirdActions: true,
-            ),
-            latestError: 'Play Store update failed.',
-          );
-          break;
-        case InstallStatus.installed:
-          state = state.copyWith(
-            playStore: state.playStore.copyWith(
-              status: PlayStoreChannelStatus.upToDate,
-              installStatus: status,
-              errorMessage: null,
-              blocksShorebirdActions: false,
-            ),
-          );
-          break;
-        case InstallStatus.unknown:
-          break;
-      }
-    });
+  Future<UpdatePolicyConfig> _refreshPolicyConfig() async {
+    try {
+      return await _policySource.refreshInBackground();
+    } catch (_) {
+      return _policySource.currentConfig;
+    }
   }
 
-  Future<PlayStoreUpdateState> _fetchPlayStoreState() async {
+  Future<AppPackageInfoData?> _safeLoadPackageInfo() async {
+    try {
+      return await _packageInfoAdapter.load();
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'load_app_package_info_failed',
+      );
+      return null;
+    }
+  }
+
+  Future<PlayStoreUpdateState> _fetchStoreState({
+    required UpdatePolicyConfig policy,
+  }) async {
     if (_platform != TargetPlatform.android) {
       return const PlayStoreUpdateState(
         status: PlayStoreChannelStatus.unsupported,
       );
     }
 
+    final packageName = _resolvedPackageName();
     if (!_supportsDirectPlayStoreChecks) {
-      return state.playStore.copyWith(
+      return PlayStoreUpdateState(
         status: PlayStoreChannelStatus.fallbackToStore,
-        errorMessage: null,
-        packageName: state.packageName.isEmpty
-            ? state.playStore.packageName
-            : state.packageName,
-        blocksShorebirdActions: false,
+        packageName: packageName,
+        blocksShorebirdActions: true,
         requiresStoreOwnership: true,
       );
     }
 
     try {
-      final result = await _playStoreAdapter.checkForUpdate();
-      final packageName = result.packageName.isEmpty
-          ? state.packageName
-          : result.packageName;
-      if (result.installStatus == InstallStatus.downloaded) {
-        return PlayStoreUpdateState(
-          status: PlayStoreChannelStatus.downloaded,
-          flexibleUpdateAllowed: result.flexibleUpdateAllowed,
-          updateAvailability: result.updateAvailability,
-          installStatus: result.installStatus,
-          availableVersionCode: result.availableVersionCode,
-          clientVersionStalenessDays: result.clientVersionStalenessDays,
-          updatePriority: result.updatePriority,
-          packageName: packageName,
-          blocksShorebirdActions: true,
-          requiresStoreOwnership: false,
-        );
-      }
-
-      final inProgress =
-          result.updateAvailability ==
-              UpdateAvailability.developerTriggeredUpdateInProgress ||
-          result.installStatus == InstallStatus.pending ||
-          result.installStatus == InstallStatus.downloading ||
-          result.installStatus == InstallStatus.installing;
-      if (inProgress) {
-        return PlayStoreUpdateState(
-          status: PlayStoreChannelStatus.inProgress,
-          flexibleUpdateAllowed: result.flexibleUpdateAllowed,
-          updateAvailability: result.updateAvailability,
-          installStatus: result.installStatus,
-          availableVersionCode: result.availableVersionCode,
-          clientVersionStalenessDays: result.clientVersionStalenessDays,
-          updatePriority: result.updatePriority,
-          packageName: packageName,
-          blocksShorebirdActions: true,
-          requiresStoreOwnership: false,
-        );
-      }
-
-      if (result.updateAvailability == UpdateAvailability.updateAvailable) {
-        final status = result.flexibleUpdateAllowed
-            ? PlayStoreChannelStatus.updateAvailable
-            : PlayStoreChannelStatus.fallbackToStore;
-        return PlayStoreUpdateState(
-          status: status,
-          flexibleUpdateAllowed: result.flexibleUpdateAllowed,
-          updateAvailability: result.updateAvailability,
-          installStatus: result.installStatus,
-          availableVersionCode: result.availableVersionCode,
-          clientVersionStalenessDays: result.clientVersionStalenessDays,
-          updatePriority: result.updatePriority,
-          packageName: packageName,
-          blocksShorebirdActions: true,
-          requiresStoreOwnership: false,
-        );
-      }
-
+      final result = await _storeUpdateAdapter.checkForUpdate();
+      final status = _mapStoreStatus(result);
       return PlayStoreUpdateState(
-        status: PlayStoreChannelStatus.upToDate,
+        status: status,
+        immediateUpdateAllowed: result.immediateUpdateAllowed,
         flexibleUpdateAllowed: result.flexibleUpdateAllowed,
         updateAvailability: result.updateAvailability,
         installStatus: result.installStatus,
         availableVersionCode: result.availableVersionCode,
         clientVersionStalenessDays: result.clientVersionStalenessDays,
         updatePriority: result.updatePriority,
-        packageName: packageName,
-        blocksShorebirdActions: false,
-        requiresStoreOwnership: false,
+        packageName: result.packageName.isNotEmpty
+            ? result.packageName
+            : packageName,
+        blocksShorebirdActions: _storeBlocksShorebird(status, policy: policy),
       );
-    } catch (error) {
-      final requiresStoreOwnership = _isPlayStoreOwnershipError(error);
-      return state.playStore.copyWith(
-        status: PlayStoreChannelStatus.fallbackToStore,
-        errorMessage: requiresStoreOwnership ? null : _errorMessage(error),
-        packageName: state.packageName.isEmpty
-            ? state.playStore.packageName
-            : state.packageName,
-        blocksShorebirdActions: false,
-        requiresStoreOwnership: requiresStoreOwnership,
+    } on PlatformException catch (error, stackTrace) {
+      await _recordPlayStoreError(
+        error,
+        stackTrace,
+        reason: 'check_play_store_update_failed',
+      );
+      if (_isPlayStoreOwnershipError(error)) {
+        return PlayStoreUpdateState(
+          status: PlayStoreChannelStatus.fallbackToStore,
+          packageName: packageName,
+          blocksShorebirdActions: true,
+          requiresStoreOwnership: true,
+          errorMessage: error.message,
+        );
+      }
+      return PlayStoreUpdateState(
+        status: PlayStoreChannelStatus.error,
+        packageName: packageName,
+        errorMessage: error.message ?? error.code,
+      );
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'check_play_store_update_failed',
+      );
+      return PlayStoreUpdateState(
+        status: PlayStoreChannelStatus.error,
+        packageName: packageName,
+        errorMessage: error.toString(),
       );
     }
   }
 
   Future<ShorebirdUpdateState> _fetchShorebirdState({
-    required bool actionsBlockedByPlayStore,
+    required UpdatePolicyConfig policy,
+    required PlayStoreUpdateState playStore,
   }) async {
-    final isAvailable = _shorebirdAdapter.isAvailable;
+    final actionsBlockedByPlayStore = _shouldBlockShorebirdActions(
+      playStore: playStore,
+      policy: policy,
+    );
+
     int? currentPatchNumber;
     int? nextPatchNumber;
-
-    if (isAvailable) {
-      try {
-        currentPatchNumber = await _shorebirdAdapter.readCurrentPatchNumber();
-      } catch (_) {}
-      try {
-        nextPatchNumber = await _shorebirdAdapter.readNextPatchNumber();
-      } catch (_) {}
+    try {
+      currentPatchNumber = await _shorebirdUpdateAdapter
+          .readCurrentPatchNumber();
+      nextPatchNumber = await _shorebirdUpdateAdapter.readNextPatchNumber();
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'read_shorebird_patch_state_failed',
+      );
     }
 
-    if (!isAvailable) {
+    if (!_shorebirdUpdateAdapter.isAvailable) {
       return ShorebirdUpdateState(
         status: ShorebirdChannelStatus.unavailable,
-        isAvailable: false,
+        currentPatchNumber: currentPatchNumber,
+        nextPatchNumber: nextPatchNumber,
+        actionsBlockedByPlayStore: actionsBlockedByPlayStore,
+      );
+    }
+
+    if (nextPatchNumber != null && nextPatchNumber != currentPatchNumber) {
+      return ShorebirdUpdateState(
+        status: ShorebirdChannelStatus.restartRequired,
+        isAvailable: true,
+        currentPatchNumber: currentPatchNumber,
+        nextPatchNumber: nextPatchNumber,
+        actionsBlockedByPlayStore: actionsBlockedByPlayStore,
+      );
+    }
+
+    if (!policy.isShorebirdEnabled(_platform) || actionsBlockedByPlayStore) {
+      return ShorebirdUpdateState(
+        status: ShorebirdChannelStatus.upToDate,
+        isAvailable: true,
         currentPatchNumber: currentPatchNumber,
         nextPatchNumber: nextPatchNumber,
         actionsBlockedByPlayStore: actionsBlockedByPlayStore,
@@ -546,220 +652,283 @@ class AppUpdateCoordinator extends Notifier<AppUpdateState> {
     }
 
     try {
-      final status = await _shorebirdAdapter.checkForUpdate();
-      final mappedStatus = switch (status) {
-        UpdateStatus.upToDate => ShorebirdChannelStatus.upToDate,
+      final track = await _resolveShorebirdTrack(policy);
+      final updateStatus = await _shorebirdUpdateAdapter.checkForUpdate(
+        track: track,
+      );
+      final mapped = switch (updateStatus) {
         UpdateStatus.outdated => ShorebirdChannelStatus.outdated,
         UpdateStatus.restartRequired => ShorebirdChannelStatus.restartRequired,
         UpdateStatus.unavailable => ShorebirdChannelStatus.unavailable,
+        UpdateStatus.upToDate => ShorebirdChannelStatus.upToDate,
       };
       return ShorebirdUpdateState(
-        status: mappedStatus,
-        isAvailable: isAvailable,
+        status: mapped,
+        isAvailable: updateStatus != UpdateStatus.unavailable,
         currentPatchNumber: currentPatchNumber,
         nextPatchNumber: nextPatchNumber,
-        actionsBlockedByPlayStore: actionsBlockedByPlayStore,
+        actionsBlockedByPlayStore: false,
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      await TelemetryService.instance.recordNonFatal(
+        error,
+        stackTrace,
+        reason: 'check_shorebird_update_failed',
+      );
       return ShorebirdUpdateState(
         status: ShorebirdChannelStatus.error,
-        isAvailable: isAvailable,
         currentPatchNumber: currentPatchNumber,
         nextPatchNumber: nextPatchNumber,
-        errorMessage: _errorMessage(error),
+        errorMessage: error.toString(),
         actionsBlockedByPlayStore: actionsBlockedByPlayStore,
       );
     }
   }
 
-  Future<void> _maybeShowBackgroundPrompt([
-    BuildContext? Function()? promptContextGetter,
-  ]) async {
-    if (AppShutdownCoordinator.instance.isShuttingDown) {
-      return;
+  AppResolvedUpdateDecision _resolveDecision({
+    required TargetPlatform platform,
+    required PlayStoreUpdateState playStore,
+    required ShorebirdUpdateState shorebird,
+  }) {
+    if (playStore.status == PlayStoreChannelStatus.fallbackToStore ||
+        playStore.requiresStoreOwnership) {
+      return AppResolvedUpdateDecision.unsupportedBuild;
     }
-    if (_suppressAutomaticPrompts ||
-        state.isUpdatePageVisible ||
-        state.isBusy ||
-        _promptOpen) {
-      return;
+    if (playStore.status == PlayStoreChannelStatus.downloaded) {
+      return AppResolvedUpdateDecision.storeDownloaded;
     }
-
-    if (state.playStore.status == PlayStoreChannelStatus.downloaded) {
-      final canShow = await _promptStore.canShowPromptAgain(
-        AppUpdatePreferences.keyRestartPromptDismissedAt,
-      );
-      if (!canShow) return;
-      final context = AppUpdateService.resolveContext(
-        promptContextGetter?.call(),
-      );
-      if (context == null) return;
-      if (!context.mounted) return;
-      await _showRestartPrompt(
-        context,
-        restartType: AppUpdateRestartType.playStore,
-      );
-      return;
+    if (playStore.status == PlayStoreChannelStatus.inProgress) {
+      return AppResolvedUpdateDecision.storeInProgress;
     }
-
-    if (state.playStore.status == PlayStoreChannelStatus.updateAvailable) {
-      final canShow = await _promptStore.canShowPromptAgain(
-        AppUpdatePreferences.keyPlayStoreUpdateAvailableDismissedAt,
-      );
-      if (!canShow) return;
-      final context = AppUpdateService.resolveContext(
-        promptContextGetter?.call(),
-      );
-      if (context == null) return;
-      if (!context.mounted) return;
-      await _showUpdateAvailablePrompt(context);
-      return;
+    if (playStore.status == PlayStoreChannelStatus.updateAvailable) {
+      return AppResolvedUpdateDecision.storeMandatory;
     }
-
-    if (state.playStore.blocksShorebirdActions) {
-      return;
+    if (playStore.status == PlayStoreChannelStatus.error) {
+      return AppResolvedUpdateDecision.error;
     }
-
-    if (state.shorebird.status == ShorebirdChannelStatus.restartRequired) {
-      final canShow = await _promptStore.canShowPromptAgain(
-        AppUpdatePreferences.keyRestartPromptDismissedAt,
-      );
-      if (!canShow) return;
-      final context = AppUpdateService.resolveContext(
-        promptContextGetter?.call(),
-      );
-      if (context == null) return;
-      if (!context.mounted) return;
-      await _showRestartPrompt(
-        context,
-        restartType: AppUpdateRestartType.shorebird,
-      );
+    if (shorebird.status == ShorebirdChannelStatus.restartRequired &&
+        !shorebird.actionsBlockedByPlayStore) {
+      return AppResolvedUpdateDecision.patchRestartReady;
     }
+    if (shorebird.status == ShorebirdChannelStatus.outdated &&
+        !shorebird.actionsBlockedByPlayStore) {
+      return AppResolvedUpdateDecision.patchAvailable;
+    }
+    if (shorebird.status == ShorebirdChannelStatus.error) {
+      return AppResolvedUpdateDecision.error;
+    }
+    if (platform == TargetPlatform.iOS) {
+      return AppResolvedUpdateDecision.iosStoreManaged;
+    }
+    return AppResolvedUpdateDecision.upToDate;
   }
 
-  Future<void> _showUpdateAvailablePrompt(BuildContext context) async {
-    if (AppShutdownCoordinator.instance.isShuttingDown) return;
-    if (!context.mounted) return;
-    _promptOpen = true;
-    try {
-      final action = await _promptPresenter.showUpdateAvailablePrompt(context);
-      switch (action) {
-        case UpdateAvailablePromptAction.updateNow:
-          await startPlayStoreFlexibleUpdate();
-          break;
-        case UpdateAvailablePromptAction.remindLater:
-          await _promptStore.setDismissedNow(
-            AppUpdatePreferences.keyPlayStoreUpdateAvailableDismissedAt,
-          );
-          break;
-        case UpdateAvailablePromptAction.dismissed:
-          break;
-      }
-    } finally {
-      _promptOpen = false;
+  Future<UpdateTrack> _resolveShorebirdTrack(UpdatePolicyConfig policy) async {
+    final rolloutPercent = policy.patchBetaRolloutPercent(_platform);
+    if (rolloutPercent <= 0) {
+      return UpdateTrack.stable;
     }
+    final bucket = await AppUpdatePreferences.getOrCreatePatchRolloutBucket();
+    return bucket <= rolloutPercent ? UpdateTrack.beta : UpdateTrack.stable;
   }
 
-  Future<void> _showRestartPrompt(
-    BuildContext context, {
-    required AppUpdateRestartType restartType,
-  }) async {
-    if (AppShutdownCoordinator.instance.isShuttingDown) return;
-    if (!context.mounted) return;
-    _promptOpen = true;
-    try {
-      final action = await _promptPresenter.showRestartPrompt(
-        context,
-        restartType: restartType,
-      );
-      switch (action) {
-        case RestartPromptAction.restartNow:
-          await restartForDownloadedUpdate(restartType: restartType);
-          break;
-        case RestartPromptAction.remindLater:
-          await _promptStore.setDismissedNow(
-            AppUpdatePreferences.keyRestartPromptDismissedAt,
-          );
-          break;
-        case RestartPromptAction.dismissed:
-          break;
-      }
-    } finally {
-      _promptOpen = false;
-    }
-  }
-
-  Future<void> _openPlayStoreListing({
-    required bool blocksShorebirdActions,
-    String? errorMessage,
-  }) async {
-    final packageName = state.packageName.isNotEmpty
-        ? state.packageName
-        : state.playStore.packageName;
-    if (packageName == null || packageName.isEmpty) {
-      final message = errorMessage ?? 'Unable to open the Play Store.';
-      state = state.copyWith(
-        playStore: state.playStore.copyWith(
-          status: PlayStoreChannelStatus.error,
-          errorMessage: message,
-          blocksShorebirdActions: blocksShorebirdActions,
-        ),
-        activeOperation: AppUpdateOperation.none,
-        latestError: message,
-      );
+  Future<void> _openStoreListing({required String packageName}) async {
+    if (packageName.trim().isEmpty) {
       return;
     }
 
     state = state.copyWith(
-      activeOperation: AppUpdateOperation.openingPlayStoreListing,
+      activeOperation: AppUpdateOperation.openingStoreListing,
       latestError: null,
     );
-    bool didOpen;
-    try {
-      didOpen = await _externalStoreLauncher.openPlayStore(
-        packageName: packageName,
-      );
-    } catch (error) {
-      didOpen = false;
-      errorMessage ??= _errorMessage(error);
-    }
-    final message = didOpen
-        ? errorMessage
-        : (errorMessage ?? 'Unable to open the Play Store.');
-    state = state.copyWith(
-      playStore: state.playStore.copyWith(
-        status: didOpen
-            ? PlayStoreChannelStatus.fallbackToStore
-            : PlayStoreChannelStatus.error,
-        errorMessage: message,
-        packageName: packageName,
-        blocksShorebirdActions: blocksShorebirdActions,
-      ),
-      activeOperation: AppUpdateOperation.none,
-      latestError: didOpen ? null : message,
+    final opened = await _externalStoreLauncher.openStore(
+      platform: _platform,
+      packageName: packageName,
+    );
+    await _logAction(
+      'open_store_listing',
+      extra: <String, Object?>{'opened': opened},
+    );
+    state = state.copyWith(activeOperation: AppUpdateOperation.none);
+  }
+
+  Future<void> _recordPlayStoreError(
+    PlatformException error,
+    StackTrace stackTrace, {
+    required String reason,
+  }) {
+    return TelemetryService.instance.recordNonFatal(
+      error,
+      stackTrace,
+      reason: reason,
     );
   }
 
-  String _errorMessage(Object error) {
-    if (error is UpdateException) {
-      return error.message.trim().isEmpty ? error.reason.name : error.message;
-    }
-    if (error is ReadPatchException) {
-      return error.message;
-    }
-    return error.toString();
+  Future<void> _logDecision() {
+    return TelemetryService.instance.logEvent(
+      'app_update_decision',
+      parameters: <String, Object?>{
+        'platform': _platform.name,
+        'policy_version': state.policy.policyVersion,
+        'decision': state.resolvedDecision.name,
+        'build_number': state.buildNumber,
+        'current_patch': state.shorebird.currentPatchNumber,
+        'next_patch': state.shorebird.nextPatchNumber,
+        'play_store_status': state.playStore.status.name,
+        'shorebird_status': state.shorebird.status.name,
+      },
+    );
   }
 
-  bool _isPlayStoreOwnershipError(Object error) {
-    if (error is! PlatformException) return false;
-    final details = <String>[
-      error.code,
-      if (error.message != null) error.message!,
-      if (error.details != null) error.details.toString(),
-    ].join(' ').toLowerCase();
-    return details.contains('error_app_not_owned') ||
-        details.contains('app_not_owned') ||
-        details.contains('not owned') ||
-        details.contains('install error(-10)');
+  Future<void> _logAction(
+    String action, {
+    Map<String, Object?> extra = const <String, Object?>{},
+  }) {
+    return TelemetryService.instance.logEvent(
+      'app_update_action',
+      parameters: <String, Object?>{
+        'action': action,
+        'platform': _platform.name,
+        'decision': state.resolvedDecision.name,
+        'policy_version': state.policy.policyVersion,
+        ...extra,
+      },
+    );
+  }
+
+  void _handleInstallStatus(InstallStatus installStatus) {
+    if (_disposed || _platform != TargetPlatform.android) {
+      return;
+    }
+
+    late final PlayStoreUpdateState nextPlayStore;
+    switch (installStatus) {
+      case InstallStatus.downloaded:
+        nextPlayStore = state.playStore.copyWith(
+          status: PlayStoreChannelStatus.downloaded,
+          installStatus: installStatus,
+          blocksShorebirdActions: true,
+        );
+        break;
+      case InstallStatus.pending:
+      case InstallStatus.downloading:
+      case InstallStatus.installing:
+        nextPlayStore = state.playStore.copyWith(
+          status: PlayStoreChannelStatus.inProgress,
+          installStatus: installStatus,
+          blocksShorebirdActions: true,
+        );
+        break;
+      case InstallStatus.installed:
+        nextPlayStore = state.playStore.copyWith(
+          status: PlayStoreChannelStatus.upToDate,
+          installStatus: installStatus,
+          blocksShorebirdActions: false,
+        );
+        break;
+      case InstallStatus.failed:
+      case InstallStatus.canceled:
+        nextPlayStore = state.playStore.copyWith(
+          status: PlayStoreChannelStatus.error,
+          installStatus: installStatus,
+          blocksShorebirdActions: false,
+        );
+        break;
+      case InstallStatus.unknown:
+        nextPlayStore = state.playStore.copyWith(installStatus: installStatus);
+        break;
+    }
+
+    state = state.copyWith(
+      playStore: nextPlayStore,
+      resolvedDecision: _resolveDecision(
+        platform: _platform,
+        playStore: nextPlayStore,
+        shorebird: state.shorebird,
+      ),
+    );
+  }
+
+  bool _canRunManualRefresh({required DateTime now}) {
+    final nextAllowedAt = state.nextManualCheckAllowedAt;
+    if (nextAllowedAt == null) {
+      return true;
+    }
+    return !nextAllowedAt.isAfter(now);
+  }
+
+  bool _storeBlocksShorebird(
+    PlayStoreChannelStatus status, {
+    required UpdatePolicyConfig policy,
+  }) {
+    if (!policy.blocksShorebirdWhenStoreUpdateAvailable(_platform)) {
+      return false;
+    }
+    return status == PlayStoreChannelStatus.updateAvailable ||
+        status == PlayStoreChannelStatus.inProgress ||
+        status == PlayStoreChannelStatus.downloaded ||
+        status == PlayStoreChannelStatus.fallbackToStore;
+  }
+
+  bool _shouldBlockShorebirdActions({
+    required PlayStoreUpdateState playStore,
+    required UpdatePolicyConfig policy,
+  }) {
+    if (playStore.status == PlayStoreChannelStatus.error) {
+      return true;
+    }
+    return _storeBlocksShorebird(playStore.status, policy: policy);
+  }
+
+  String _buildVersionLabel({
+    required String version,
+    required String buildNumber,
+  }) {
+    if (version.isEmpty) {
+      return '';
+    }
+    if (buildNumber.isEmpty) {
+      return 'v$version';
+    }
+    return 'v$version+$buildNumber';
+  }
+
+  String _resolvedPackageName() {
+    if (state.packageName.trim().isNotEmpty) {
+      return state.packageName.trim();
+    }
+    final playStorePackageName = state.playStore.packageName?.trim() ?? '';
+    return playStorePackageName;
+  }
+
+  void _setLatestError(String? message) {
+    state = state.copyWith(
+      latestError: message?.trim().isEmpty ?? true ? null : message?.trim(),
+    );
+  }
+
+  PlayStoreChannelStatus _mapStoreStatus(StoreUpdateCheckResult result) {
+    if (result.installStatus == InstallStatus.downloaded) {
+      return PlayStoreChannelStatus.downloaded;
+    }
+    switch (result.updateAvailability) {
+      case UpdateAvailability.updateAvailable:
+        return PlayStoreChannelStatus.updateAvailable;
+      case UpdateAvailability.developerTriggeredUpdateInProgress:
+        return PlayStoreChannelStatus.inProgress;
+      case UpdateAvailability.updateNotAvailable:
+      case UpdateAvailability.unknown:
+        return PlayStoreChannelStatus.upToDate;
+    }
+  }
+
+  bool _isPlayStoreOwnershipError(PlatformException error) {
+    final code = error.code.toLowerCase();
+    final message = (error.message ?? '').toLowerCase();
+    return code.contains('app_not_owned') ||
+        message.contains('app not owned') ||
+        message.contains('not owned') ||
+        message.contains('not available for this app') ||
+        message.contains('no suitable app stores');
   }
 }

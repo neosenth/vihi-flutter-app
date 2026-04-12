@@ -1768,6 +1768,24 @@ abstract class AppLocalizations {
   /// **'Update now'**
   String get appUpdateDownloadPatch;
 
+  /// No description provided for @appUpdateInstallNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Install now'**
+  String get appUpdateInstallNow;
+
+  /// No description provided for @appUpdateRequiredFromPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Required from Play Store'**
+  String get appUpdateRequiredFromPlayStore;
+
+  /// No description provided for @appUpdatePatchForCurrentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Patch for current version'**
+  String get appUpdatePatchForCurrentVersion;
+
   /// No description provided for @appUpdateShorebirdOutdated.
   ///
   /// In en, this message translates to:
@@ -1822,6 +1840,24 @@ abstract class AppLocalizations {
   /// **'A newer version of the app is ready. Update now to keep everything current.'**
   String get appUpdateAvailableMessageSimple;
 
+  /// No description provided for @appUpdateStoreRequiredCardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.'**
+  String get appUpdateStoreRequiredCardMessage;
+
+  /// No description provided for @appUpdateStoreInProgressCardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The required Play Store update is already in progress. Keep the app open until it finishes.'**
+  String get appUpdateStoreInProgressCardMessage;
+
+  /// No description provided for @appUpdateStoreInstallReadyCardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The required Play Store update is ready to finish installing.'**
+  String get appUpdateStoreInstallReadyCardMessage;
+
   /// No description provided for @appUpdateInProgressMessage.
   ///
   /// In en, this message translates to:
@@ -1834,11 +1870,59 @@ abstract class AppLocalizations {
   /// **'The update has been downloaded. Restart the app to finish installing it.'**
   String get appUpdateReadyMessage;
 
+  /// No description provided for @appUpdatePatchAvailableMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A patch is available for the version already installed on this device.'**
+  String get appUpdatePatchAvailableMessage;
+
+  /// No description provided for @appUpdatePatchReadyAutoRestartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The patch is ready. Restart now and the app will relaunch automatically.'**
+  String get appUpdatePatchReadyAutoRestartMessage;
+
+  /// No description provided for @appUpdateCloseAppToApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Close app to apply'**
+  String get appUpdateCloseAppToApply;
+
+  /// No description provided for @appUpdateReopenManuallyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded. Close and reopen the app to apply it.'**
+  String get appUpdateReopenManuallyMessage;
+
   /// No description provided for @appUpdateOpenStoreMessage.
   ///
   /// In en, this message translates to:
   /// **'Get the latest version from the Play Store.'**
   String get appUpdateOpenStoreMessage;
+
+  /// No description provided for @appUpdateStoreRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Required from Play Store'**
+  String get appUpdateStoreRequiredTitle;
+
+  /// No description provided for @appUpdateStoreRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.'**
+  String get appUpdateStoreRequiredMessage;
+
+  /// No description provided for @appUpdateStoreInstallRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish required Play Store update'**
+  String get appUpdateStoreInstallRequiredTitle;
+
+  /// No description provided for @appUpdateStoreInstallRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.'**
+  String get appUpdateStoreInstallRequiredMessage;
 
   /// No description provided for @appUpdateUnsupportedBuildTitle.
   ///

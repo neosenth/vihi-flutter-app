@@ -8,6 +8,8 @@ import 'package:vihi/core/l10n/locale_provider.dart';
 import 'package:vihi/core/router/app_routes.dart';
 import 'package:vihi/core/services/app_update_adapters.dart';
 import 'package:vihi/core/services/app_update_coordinator.dart';
+import 'package:vihi/core/services/app_update_models.dart';
+import 'package:vihi/core/services/app_update_policy.dart';
 import 'package:vihi/features/profile/presentation/providers/app_version_provider.dart';
 import 'package:vihi/features/profile/presentation/screens/app_update_screen.dart';
 import 'package:vihi/features/profile/presentation/screens/settings_screen.dart';
@@ -18,90 +20,135 @@ import '../../../../helpers/fake_app_update.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Android update screen shows manual cooldown and download CTA', (
+  testWidgets(
+    'Android update screen shows Play Store first when store update exists',
+    (tester) async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateAvailable,
+          immediateUpdateAllowed: true,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      addTearDown(storeAdapter.dispose);
+
+      await tester.pumpWidget(
+        _wrapWithProviders(
+          storeAdapter: storeAdapter,
+          shorebirdAdapter: FakeShorebirdUpdateAdapter(
+            nextStatus: UpdateStatus.outdated,
+            currentPatchNumber: 7,
+          ),
+          child: const AppUpdateScreen(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Required from Play Store'), findsOneWidget);
+      expect(find.text('Update available'), findsOneWidget);
+      expect(
+        find.textContaining('store releases always stay ahead of patches'),
+        findsOneWidget,
+      );
+      expect(find.text('Current patch: 7'), findsOneWidget);
+      expect(find.text('Patch available for current version'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Android update screen shows patch path only when store build is current',
+    (tester) async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateNotAvailable,
+          immediateUpdateAllowed: false,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      addTearDown(storeAdapter.dispose);
+
+      await tester.pumpWidget(
+        _wrapWithProviders(
+          storeAdapter: storeAdapter,
+          shorebirdAdapter: FakeShorebirdUpdateAdapter(
+            nextStatus: UpdateStatus.outdated,
+            currentPatchNumber: 7,
+          ),
+          child: const AppUpdateScreen(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Patch for current version'), findsOneWidget);
+      expect(find.text('Patch available'), findsOneWidget);
+      expect(
+        find.textContaining('version already installed on this device'),
+        findsOneWidget,
+      );
+      expect(find.text('Required from Play Store'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Android patch restart state shows manual close wording when auto relaunch is unavailable',
+    (tester) async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateNotAvailable,
+          immediateUpdateAllowed: false,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      addTearDown(storeAdapter.dispose);
+
+      await tester.pumpWidget(
+        _wrapWithProviders(
+          storeAdapter: storeAdapter,
+          shorebirdAdapter: FakeShorebirdUpdateAdapter(
+            currentPatchNumber: 7,
+            nextPatchNumber: 8,
+            nextStatus: UpdateStatus.restartRequired,
+          ),
+          restartAdapter: FakeAppRestartAdapter(
+            patchRelaunchMode: AppPatchRelaunchMode.manual,
+          ),
+          child: const AppUpdateScreen(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      expect(find.text('Patch for current version'), findsOneWidget);
+      expect(find.text('Update ready'), findsOneWidget);
+      expect(
+        find.text('Update downloaded. Close and reopen the app to apply it.'),
+        findsOneWidget,
+      );
+      expect(find.text('Close app to apply'), findsOneWidget);
+      expect(find.text('Restart Now'), findsNothing);
+    },
+  );
+
+  testWidgets('iOS update screen shows placeholder and no Play Store CTA', (
     tester,
   ) async {
-    final playStoreAdapter = FakePlayStoreUpdateAdapter(
-      nextCheckResult: const PlayStoreUpdateCheckResult(
-        updateAvailability: UpdateAvailability.updateAvailable,
-        flexibleUpdateAllowed: true,
-        installStatus: InstallStatus.unknown,
-        packageName: 'com.neosenth.vihi',
-      ),
-    );
-    addTearDown(playStoreAdapter.dispose);
+    final storeAdapter = FakeStoreUpdateAdapter();
+    addTearDown(storeAdapter.dispose);
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appUpdatePlatformProvider.overrideWith(
-            (ref) => TargetPlatform.android,
-          ),
-          appUpdateSupportsDirectPlayStoreChecksProvider.overrideWith(
-            (ref) => true,
-          ),
-          appPackageInfoAdapterProvider.overrideWith(
-            (ref) => FakePackageInfoAdapter(),
-          ),
-          playStoreUpdateAdapterProvider.overrideWith(
-            (ref) => playStoreAdapter,
-          ),
-          shorebirdUpdateAdapterProvider.overrideWith(
-            (ref) => FakeShorebirdUpdateAdapter(
-              nextStatus: UpdateStatus.upToDate,
-              currentPatchNumber: 7,
-            ),
-          ),
-        ],
-        child: MaterialApp(
-          home: const AppUpdateScreen(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Update'), findsOneWidget);
-    expect(find.text('Update available'), findsOneWidget);
-    expect(
-      find.textContaining('A newer version of the app is ready'),
-      findsOneWidget,
-    );
-    expect(find.text('Current patch: 7'), findsOneWidget);
-    expect(find.textContaining('Check again in'), findsOneWidget);
-    expect(find.text('Play Store'), findsNothing);
-    expect(find.text('Shorebird'), findsNothing);
-    expect(find.text('com.neosenth.vihi'), findsNothing);
-  });
-
-  testWidgets('iOS update screen shows placeholder and no store CTA', (
-    tester,
-  ) async {
-    final playStoreAdapter = FakePlayStoreUpdateAdapter();
-    addTearDown(playStoreAdapter.dispose);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appUpdatePlatformProvider.overrideWith((ref) => TargetPlatform.iOS),
-          appPackageInfoAdapterProvider.overrideWith(
-            (ref) =>
-                FakePackageInfoAdapter(packageName: 'com.neosenth.vihi.ios'),
-          ),
-          playStoreUpdateAdapterProvider.overrideWith(
-            (ref) => playStoreAdapter,
-          ),
-          shorebirdUpdateAdapterProvider.overrideWith(
-            (ref) => FakeShorebirdUpdateAdapter(isAvailable: false),
-          ),
-        ],
-        child: MaterialApp(
-          home: const AppUpdateScreen(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
+      _wrapWithProviders(
+        platform: TargetPlatform.iOS,
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: FakeShorebirdUpdateAdapter(isAvailable: false),
+        child: const AppUpdateScreen(),
       ),
     );
 
@@ -112,39 +159,21 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Open Play Store'), findsNothing);
-    expect(find.text('Shorebird'), findsNothing);
+    expect(find.text('Required from Play Store'), findsNothing);
   });
 
-  testWidgets('development builds show a friendly store-install message', (
+  testWidgets('development builds show a friendly Play Store install message', (
     tester,
   ) async {
-    final playStoreAdapter = FakePlayStoreUpdateAdapter();
-    addTearDown(playStoreAdapter.dispose);
+    final storeAdapter = FakeStoreUpdateAdapter();
+    addTearDown(storeAdapter.dispose);
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appUpdatePlatformProvider.overrideWith(
-            (ref) => TargetPlatform.android,
-          ),
-          appUpdateSupportsDirectPlayStoreChecksProvider.overrideWith(
-            (ref) => false,
-          ),
-          appPackageInfoAdapterProvider.overrideWith(
-            (ref) => FakePackageInfoAdapter(),
-          ),
-          playStoreUpdateAdapterProvider.overrideWith(
-            (ref) => playStoreAdapter,
-          ),
-          shorebirdUpdateAdapterProvider.overrideWith(
-            (ref) => FakeShorebirdUpdateAdapter(isAvailable: false),
-          ),
-        ],
-        child: MaterialApp(
-          home: const AppUpdateScreen(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-        ),
+      _wrapWithProviders(
+        supportsDirectPlayStoreChecks: false,
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: FakeShorebirdUpdateAdapter(isAvailable: false),
+        child: const AppUpdateScreen(),
       ),
     );
 
@@ -156,7 +185,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Open Play Store'), findsOneWidget);
-    expect(find.textContaining('PlatformException'), findsNothing);
   });
 
   testWidgets('settings row navigates to app update screen', (tester) async {
@@ -208,4 +236,39 @@ void main() {
 
     expect(find.text('Update destination'), findsOneWidget);
   });
+}
+
+Widget _wrapWithProviders({
+  required FakeStoreUpdateAdapter storeAdapter,
+  required FakeShorebirdUpdateAdapter shorebirdAdapter,
+  required Widget child,
+  TargetPlatform platform = TargetPlatform.android,
+  bool supportsDirectPlayStoreChecks = true,
+  FakeAppRestartAdapter? restartAdapter,
+}) {
+  return ProviderScope(
+    overrides: [
+      appUpdatePlatformProvider.overrideWith((ref) => platform),
+      appUpdateSupportsDirectPlayStoreChecksProvider.overrideWith(
+        (ref) => supportsDirectPlayStoreChecks,
+      ),
+      appUpdateSuppressAutomaticPromptsProvider.overrideWith((ref) => true),
+      appPackageInfoAdapterProvider.overrideWith(
+        (ref) => FakePackageInfoAdapter(),
+      ),
+      storeUpdateAdapterProvider.overrideWith((ref) => storeAdapter),
+      shorebirdUpdateAdapterProvider.overrideWith((ref) => shorebirdAdapter),
+      appUpdatePolicySourceProvider.overrideWith(
+        (ref) => FakeAppUpdatePolicySource(),
+      ),
+      appRestartAdapterProvider.overrideWith(
+        (ref) => restartAdapter ?? FakeAppRestartAdapter(),
+      ),
+    ],
+    child: MaterialApp(
+      home: child,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    ),
+  );
 }

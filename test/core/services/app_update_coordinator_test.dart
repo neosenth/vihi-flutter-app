@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,221 +6,248 @@ import 'package:shorebird_code_push/shorebird_code_push.dart';
 import 'package:vihi/core/services/app_update_adapters.dart';
 import 'package:vihi/core/services/app_update_coordinator.dart';
 import 'package:vihi/core/services/app_update_models.dart';
-import 'package:vihi/core/services/app_update_service.dart';
-import 'package:vihi/core/storage/app_update_preferences.dart';
+import 'package:vihi/core/services/app_update_policy.dart';
 
 import '../../helpers/fake_app_update.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  tearDown(() {
-    AppUpdateService.rootContextGetter = null;
-  });
-
-  testWidgets('manual refresh is single-flight and respects cooldown', (
-    tester,
-  ) async {
-    var now = DateTime(2026, 3, 25, 10, 0, 0);
-    final checkCompleter = Completer<PlayStoreUpdateCheckResult>();
-    final playStoreAdapter = FakePlayStoreUpdateAdapter(
-      onCheck: () => checkCompleter.future,
-    );
-    final shorebirdAdapter = FakeShorebirdUpdateAdapter(
-      nextStatus: UpdateStatus.upToDate,
-    );
-    final promptStore = MemoryAppUpdatePromptStore(() => now);
-    final promptPresenter = FakeAppUpdatePromptPresenter();
-    final storeLauncher = FakeExternalStoreLauncher();
-    final restartAdapter = FakeAppRestartAdapter();
-
-    final container = _createContainer(
-      now: () => now,
-      playStoreAdapter: playStoreAdapter,
-      shorebirdAdapter: shorebirdAdapter,
-      promptStore: promptStore,
-      promptPresenter: promptPresenter,
-      storeLauncher: storeLauncher,
-      restartAdapter: restartAdapter,
-    );
-    addTearDown(container.dispose);
-    addTearDown(playStoreAdapter.dispose);
-
-    final notifier = container.read(appUpdateCoordinatorProvider.notifier);
-    await tester.pump();
-
-    final firstRefresh = notifier.refresh(
-      source: UpdateCheckSource.manualScreen,
-    );
-    final secondRefresh = notifier.refresh(
-      source: UpdateCheckSource.manualScreen,
-    );
-
-    expect(playStoreAdapter.checkCount, 1);
-
-    checkCompleter.complete(
-      const PlayStoreUpdateCheckResult(
-        updateAvailability: UpdateAvailability.updateNotAvailable,
-        flexibleUpdateAllowed: false,
-        installStatus: InstallStatus.unknown,
-        packageName: 'com.neosenth.vihi',
-      ),
-    );
-
-    await Future.wait([firstRefresh, secondRefresh]);
-
-    final firstState = container.read(appUpdateCoordinatorProvider);
-    expect(
-      firstState.nextManualCheckAllowedAt,
-      now.add(const Duration(seconds: 15)),
-    );
-
-    now = now.add(const Duration(seconds: 10));
-    await notifier.refresh(source: UpdateCheckSource.manualScreen);
-    expect(playStoreAdapter.checkCount, 1);
-
-    now = now.add(const Duration(seconds: 6));
-    await notifier.refresh(source: UpdateCheckSource.manualScreen);
-    expect(playStoreAdapter.checkCount, 2);
-  });
-
-  testWidgets(
-    'background prompt respects cooldown while manual check bypasses it',
-    (tester) async {
-      var now = DateTime(2026, 3, 25, 11, 0, 0);
-      final playStoreAdapter = FakePlayStoreUpdateAdapter(
-        nextCheckResult: const PlayStoreUpdateCheckResult(
+  test(
+    'Play Store update available wins over Shorebird patch availability',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
           updateAvailability: UpdateAvailability.updateAvailable,
-          flexibleUpdateAllowed: true,
+          immediateUpdateAllowed: true,
+          flexibleUpdateAllowed: false,
           installStatus: InstallStatus.unknown,
           packageName: 'com.neosenth.vihi',
         ),
       );
       final shorebirdAdapter = FakeShorebirdUpdateAdapter(
-        nextStatus: UpdateStatus.upToDate,
+        nextStatus: UpdateStatus.outdated,
+        currentPatchNumber: 2,
       );
-      final promptStore = MemoryAppUpdatePromptStore(() => now);
-      final promptPresenter = FakeAppUpdatePromptPresenter(
-        nextUpdateAvailableAction: UpdateAvailablePromptAction.remindLater,
-      );
-      final storeLauncher = FakeExternalStoreLauncher();
-      final restartAdapter = FakeAppRestartAdapter();
 
       final container = _createContainer(
-        now: () => now,
-        playStoreAdapter: playStoreAdapter,
+        storeAdapter: storeAdapter,
         shorebirdAdapter: shorebirdAdapter,
-        promptStore: promptStore,
-        promptPresenter: promptPresenter,
-        storeLauncher: storeLauncher,
-        restartAdapter: restartAdapter,
       );
       addTearDown(container.dispose);
-      addTearDown(playStoreAdapter.dispose);
-
-      BuildContext? promptContext;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) {
-              promptContext = context;
-              return const SizedBox.shrink();
-            },
-          ),
-        ),
-      );
-      expect(promptContext, isNotNull);
+      addTearDown(storeAdapter.dispose);
 
       final notifier = container.read(appUpdateCoordinatorProvider.notifier);
-      await tester.pump();
-
-      await notifier.refresh(
-        source: UpdateCheckSource.backgroundPrompt,
-        promptContext: promptContext,
-      );
-      expect(promptPresenter.updatePromptCount, 1);
-      expect(
-        promptStore.dismissedAt.containsKey(
-          AppUpdatePreferences.keyPlayStoreUpdateAvailableDismissedAt,
-        ),
-        isTrue,
-      );
-
-      now = now.add(const Duration(minutes: 1));
-      await notifier.refresh(
-        source: UpdateCheckSource.backgroundPrompt,
-        promptContext: promptContext,
-      );
-      expect(promptPresenter.updatePromptCount, 1);
-
-      final checkCountBeforeManual = playStoreAdapter.checkCount;
-      await notifier.refresh(source: UpdateCheckSource.manualScreen);
-      expect(playStoreAdapter.checkCount, checkCountBeforeManual + 1);
-    },
-  );
-
-  testWidgets(
-    'manual refresh treats development builds as requiring the Play Store app',
-    (tester) async {
-      final playStoreAdapter = FakePlayStoreUpdateAdapter();
-      final shorebirdAdapter = FakeShorebirdUpdateAdapter(isAvailable: false);
-      final promptStore = MemoryAppUpdatePromptStore(DateTime.now);
-      final promptPresenter = FakeAppUpdatePromptPresenter();
-      final storeLauncher = FakeExternalStoreLauncher();
-      final restartAdapter = FakeAppRestartAdapter();
-
-      final container = _createContainer(
-        now: DateTime.now,
-        playStoreAdapter: playStoreAdapter,
-        shorebirdAdapter: shorebirdAdapter,
-        promptStore: promptStore,
-        promptPresenter: promptPresenter,
-        storeLauncher: storeLauncher,
-        restartAdapter: restartAdapter,
-        supportsDirectPlayStoreChecks: false,
-      );
-      addTearDown(container.dispose);
-      addTearDown(playStoreAdapter.dispose);
-
-      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
-      await tester.pump();
       await notifier.refresh(source: UpdateCheckSource.manualScreen);
 
       final state = container.read(appUpdateCoordinatorProvider);
-      expect(playStoreAdapter.checkCount, 0);
-      expect(state.playStore.status, PlayStoreChannelStatus.fallbackToStore);
-      expect(state.playStore.requiresStoreOwnership, isTrue);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
+      expect(state.playStore.blocksShorebirdActions, isTrue);
+      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
+      expect(shorebirdAdapter.checkCount, 0);
+
+      await notifier.startRequiredStoreUpdate();
+      expect(storeAdapter.startImmediateUpdateCount, 1);
+    },
+  );
+
+  test(
+    'Play Store in-progress and downloaded states beat Shorebird restart-ready',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability:
+              UpdateAvailability.developerTriggeredUpdateInProgress,
+          immediateUpdateAllowed: true,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.downloading,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        currentPatchNumber: 4,
+        nextPatchNumber: 5,
+      );
+
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.backgroundPrompt);
+
+      var state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeInProgress);
+      expect(state.shorebird.status, ShorebirdChannelStatus.restartRequired);
+      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
+
+      storeAdapter.nextCheckResult = const StoreUpdateCheckResult(
+        updateAvailability: UpdateAvailability.updateAvailable,
+        immediateUpdateAllowed: false,
+        flexibleUpdateAllowed: true,
+        installStatus: InstallStatus.downloaded,
+        packageName: 'com.neosenth.vihi',
+      );
+      await notifier.refresh(source: UpdateCheckSource.backgroundPrompt);
+
+      state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeDownloaded);
+      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
+    },
+  );
+
+  test(
+    'Shorebird patch is allowed only when Play Store is already up to date',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateNotAvailable,
+          immediateUpdateAllowed: false,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        nextStatus: UpdateStatus.outdated,
+        currentPatchNumber: 7,
+      );
+
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      final state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.patchAvailable);
+      expect(state.shorebird.actionsBlockedByPlayStore, isFalse);
+      expect(shorebirdAdapter.checkCount, 1);
+    },
+  );
+
+  test(
+    'Downloaded patch is suppressed once a newer Play Store build appears',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateNotAvailable,
+          immediateUpdateAllowed: false,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        currentPatchNumber: 9,
+        nextPatchNumber: 10,
+        nextStatus: UpdateStatus.restartRequired,
+      );
+
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      var state = container.read(appUpdateCoordinatorProvider);
+      expect(
+        state.resolvedDecision,
+        AppResolvedUpdateDecision.patchRestartReady,
+      );
+
+      storeAdapter.nextCheckResult = const StoreUpdateCheckResult(
+        updateAvailability: UpdateAvailability.updateAvailable,
+        immediateUpdateAllowed: true,
+        flexibleUpdateAllowed: false,
+        installStatus: InstallStatus.unknown,
+        packageName: 'com.neosenth.vihi',
+      );
+      await notifier.refresh(source: UpdateCheckSource.backgroundPrompt);
+
+      state = container.read(appUpdateCoordinatorProvider);
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
+      expect(state.shorebird.status, ShorebirdChannelStatus.restartRequired);
+      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
+    },
+  );
+
+  test(
+    'Remote Config refresh failure falls back to baked defaults and keeps store-first policy',
+    () async {
+      final storeAdapter = FakeStoreUpdateAdapter(
+        nextCheckResult: const StoreUpdateCheckResult(
+          updateAvailability: UpdateAvailability.updateAvailable,
+          immediateUpdateAllowed: true,
+          flexibleUpdateAllowed: false,
+          installStatus: InstallStatus.unknown,
+          packageName: 'com.neosenth.vihi',
+        ),
+      );
+      final shorebirdAdapter = FakeShorebirdUpdateAdapter(
+        nextStatus: UpdateStatus.outdated,
+      );
+      final policySource = FakeAppUpdatePolicySource(throwOnRefresh: true);
+
+      final container = _createContainer(
+        storeAdapter: storeAdapter,
+        shorebirdAdapter: shorebirdAdapter,
+        policySource: policySource,
+      );
+      addTearDown(container.dispose);
+      addTearDown(storeAdapter.dispose);
+
+      final notifier = container.read(appUpdateCoordinatorProvider.notifier);
+      await notifier.refresh(source: UpdateCheckSource.manualScreen);
+
+      final state = container.read(appUpdateCoordinatorProvider);
+      expect(state.policy.androidStoreUpdateRequired, isTrue);
+      expect(
+        state.policy.androidBlockShorebirdWhenStoreUpdateAvailable,
+        isTrue,
+      );
+      expect(state.resolvedDecision, AppResolvedUpdateDecision.storeMandatory);
+      expect(state.shorebird.actionsBlockedByPlayStore, isTrue);
     },
   );
 }
 
 ProviderContainer _createContainer({
-  required DateTime Function() now,
-  required FakePlayStoreUpdateAdapter playStoreAdapter,
+  required FakeStoreUpdateAdapter storeAdapter,
   required FakeShorebirdUpdateAdapter shorebirdAdapter,
-  required MemoryAppUpdatePromptStore promptStore,
-  required FakeAppUpdatePromptPresenter promptPresenter,
-  required FakeExternalStoreLauncher storeLauncher,
-  required FakeAppRestartAdapter restartAdapter,
-  bool supportsDirectPlayStoreChecks = true,
+  FakeAppUpdatePolicySource? policySource,
+  FakeAppRestartAdapter? restartAdapter,
 }) {
   return ProviderContainer(
     overrides: [
-      appUpdateClockProvider.overrideWith((ref) => now),
+      appUpdateClockProvider.overrideWith((ref) => DateTime.now),
       appUpdatePlatformProvider.overrideWith((ref) => TargetPlatform.android),
       appUpdateSupportsDirectPlayStoreChecksProvider.overrideWith(
-        (ref) => supportsDirectPlayStoreChecks,
+        (ref) => true,
       ),
-      appUpdateSuppressAutomaticPromptsProvider.overrideWith((ref) => false),
+      appUpdateSuppressAutomaticPromptsProvider.overrideWith((ref) => true),
       appPackageInfoAdapterProvider.overrideWith(
         (ref) => FakePackageInfoAdapter(),
       ),
-      playStoreUpdateAdapterProvider.overrideWith((ref) => playStoreAdapter),
+      storeUpdateAdapterProvider.overrideWith((ref) => storeAdapter),
       shorebirdUpdateAdapterProvider.overrideWith((ref) => shorebirdAdapter),
-      appUpdatePromptStoreProvider.overrideWith((ref) => promptStore),
-      appUpdatePromptPresenterProvider.overrideWith((ref) => promptPresenter),
-      externalStoreLauncherProvider.overrideWith((ref) => storeLauncher),
-      appRestartAdapterProvider.overrideWith((ref) => restartAdapter),
+      appUpdatePolicySourceProvider.overrideWith(
+        (ref) => policySource ?? FakeAppUpdatePolicySource(),
+      ),
+      appRestartAdapterProvider.overrideWith(
+        (ref) => restartAdapter ?? FakeAppRestartAdapter(),
+      ),
     ],
   );
 }

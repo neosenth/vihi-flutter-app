@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
-import '../../../../app.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/router/app_routes.dart';
@@ -53,7 +52,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(appUpdateCoordinatorProvider);
     final notifier = ref.read(appUpdateCoordinatorProvider.notifier);
     final remainingCooldown = _remainingManualCooldown(state);
@@ -102,6 +101,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
                 title: l10n.appUpdateInstalledVersion,
                 versionLabel: _currentVersionLabel(state),
                 patchLabel: _currentPatchLabel(state, l10n),
+                nextPatchLabel: _nextPatchLabel(state, l10n),
               ),
               const SizedBox(height: AppSpacing.lg),
               VihiButton(
@@ -122,6 +122,7 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
               _UpdateStatusCard(
                 icon: presentation.icon,
                 iconColor: presentation.iconColor,
+                sourceLabel: presentation.sourceLabel,
                 title: presentation.title,
                 message: presentation.message,
                 action: presentation.action,
@@ -135,7 +136,9 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
 
   Duration _remainingManualCooldown(AppUpdateState state) {
     final nextAllowedAt = state.nextManualCheckAllowedAt;
-    if (nextAllowedAt == null) return Duration.zero;
+    if (nextAllowedAt == null) {
+      return Duration.zero;
+    }
     final remaining = nextAllowedAt.difference(DateTime.now());
     if (remaining.isNegative || remaining == Duration.zero) {
       return Duration.zero;
@@ -161,248 +164,154 @@ class _AppUpdateScreenState extends ConsumerState<AppUpdateScreen> {
     return l10n.appUpdateCurrentPatch(patchNumber);
   }
 
+  String? _nextPatchLabel(AppUpdateState state, AppLocalizations l10n) {
+    final nextPatchNumber = state.shorebird.nextPatchNumber;
+    final currentPatchNumber = state.shorebird.currentPatchNumber;
+    if (nextPatchNumber == null || nextPatchNumber == currentPatchNumber) {
+      return null;
+    }
+    return l10n.appUpdateNextPatch(nextPatchNumber);
+  }
+
   _UpdatePresentation _buildPresentation(
     AppUpdateState state,
     AppUpdateCoordinator notifier,
     AppLocalizations l10n,
   ) {
-    final playStoreAction = _playStoreAction(state, notifier, l10n);
-    final shorebirdAction = _shorebirdAction(state, notifier, l10n);
-
-    if (state.platform == TargetPlatform.iOS &&
-        state.shorebird.status != ShorebirdChannelStatus.restartRequired) {
-      return _UpdatePresentation(
-        icon: Icons.info_outline_rounded,
-        iconColor: AppColors.info,
-        title: l10n.appUpdateIosTitle,
-        message: l10n.appUpdateIosPlaceholder,
-      );
-    }
-
-    if (state.activeOperation == AppUpdateOperation.refreshing ||
-        state.playStore.status == PlayStoreChannelStatus.checking ||
-        state.shorebird.status == ShorebirdChannelStatus.checking) {
-      return _UpdatePresentation(
-        icon: Icons.sync_rounded,
-        iconColor: AppColors.info,
-        title: l10n.appUpdateStatusChecking,
-        message: l10n.appUpdateCheckingMessage,
-      );
-    }
-
-    if (state.playStore.blocksShorebirdActions) {
-      return _playStorePresentation(state, playStoreAction, l10n);
-    }
-
-    if (state.shorebird.status == ShorebirdChannelStatus.restartRequired ||
-        state.activeOperation ==
-            AppUpdateOperation.restartingForShorebirdPatch) {
-      return _UpdatePresentation(
-        icon: Icons.system_update_alt_rounded,
-        iconColor: AppColors.primary,
-        title: l10n.appUpdateStatusDownloaded,
-        message: l10n.appUpdateReadyMessage,
-        action: shorebirdAction,
-      );
-    }
-
-    if (state.activeOperation == AppUpdateOperation.downloadingShorebirdPatch) {
-      return _UpdatePresentation(
-        icon: Icons.downloading_rounded,
-        iconColor: AppColors.info,
-        title: l10n.appUpdateStatusInProgress,
-        message: l10n.appUpdateInProgressMessage,
-      );
-    }
-
-    if (state.shorebird.status == ShorebirdChannelStatus.outdated) {
-      return _UpdatePresentation(
-        icon: Icons.system_update_alt_rounded,
-        iconColor: AppColors.primary,
-        title: l10n.appUpdateStatusAvailable,
-        message: l10n.appUpdateAvailableMessageSimple,
-        action: shorebirdAction,
-      );
-    }
-
-    if (state.playStore.requiresStoreOwnership) {
-      return _UpdatePresentation(
-        icon: Icons.storefront_outlined,
-        iconColor: AppColors.warning,
-        title: l10n.appUpdateUnsupportedBuildTitle,
-        message: l10n.appUpdateUnsupportedBuildMessage,
-        action: playStoreAction,
-      );
-    }
-
-    if (state.playStore.status == PlayStoreChannelStatus.fallbackToStore) {
-      return _UpdatePresentation(
-        icon: Icons.system_update_alt_rounded,
-        iconColor: AppColors.primary,
-        title: l10n.appUpdateStatusAvailable,
-        message: l10n.appUpdateOpenStoreMessage,
-        action: playStoreAction,
-      );
-    }
-
-    if (state.playStore.status == PlayStoreChannelStatus.error ||
-        state.shorebird.status == ShorebirdChannelStatus.error ||
-        (state.latestError != null && state.latestError!.trim().isNotEmpty)) {
-      return _UpdatePresentation(
-        icon: Icons.error_outline_rounded,
-        iconColor: AppColors.error,
-        title: l10n.appUpdateStatusError,
-        message: l10n.appUpdateErrorMessage,
-      );
-    }
-
-    return _UpdatePresentation(
-      icon: Icons.verified_rounded,
-      iconColor: AppColors.success,
-      title: l10n.appUpdateStatusUpToDate,
-      message: l10n.appUpdateUpToDateMessage,
-    );
-  }
-
-  _UpdatePresentation _playStorePresentation(
-    AppUpdateState state,
-    _UpdateAction? playStoreAction,
-    AppLocalizations l10n,
-  ) {
-    switch (state.playStore.status) {
-      case PlayStoreChannelStatus.downloaded:
+    switch (state.resolvedDecision) {
+      case AppResolvedUpdateDecision.checking:
+        return _UpdatePresentation(
+          icon: Icons.sync_rounded,
+          iconColor: AppColors.info,
+          title: l10n.appUpdateStatusChecking,
+          message: l10n.appUpdateCheckingMessage,
+        );
+      case AppResolvedUpdateDecision.storeMandatory:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
           iconColor: AppColors.primary,
-          title: l10n.appUpdateStatusDownloaded,
-          message: l10n.appUpdateReadyMessage,
-          action: playStoreAction,
+          sourceLabel: l10n.appUpdateRequiredFromPlayStore,
+          title: l10n.appUpdateStatusAvailable,
+          message: l10n.appUpdateStoreRequiredCardMessage,
+          action: _UpdateAction(
+            label: l10n.update,
+            onPressed: () {
+              unawaited(notifier.startRequiredStoreUpdate());
+            },
+            isLoading:
+                state.activeOperation ==
+                    AppUpdateOperation.startingRequiredStoreUpdate ||
+                state.activeOperation == AppUpdateOperation.openingStoreListing,
+          ),
         );
-      case PlayStoreChannelStatus.inProgress:
+      case AppResolvedUpdateDecision.storeInProgress:
         return _UpdatePresentation(
           icon: Icons.downloading_rounded,
           iconColor: AppColors.info,
+          sourceLabel: l10n.appUpdateRequiredFromPlayStore,
           title: l10n.appUpdateStatusInProgress,
-          message: l10n.appUpdateInProgressMessage,
+          message: l10n.appUpdateStoreInProgressCardMessage,
         );
-      case PlayStoreChannelStatus.updateAvailable:
+      case AppResolvedUpdateDecision.storeDownloaded:
         return _UpdatePresentation(
           icon: Icons.system_update_alt_rounded,
           iconColor: AppColors.primary,
-          title: l10n.appUpdateStatusAvailable,
-          message: l10n.appUpdateAvailableMessageSimple,
-          action: playStoreAction,
+          sourceLabel: l10n.appUpdateRequiredFromPlayStore,
+          title: l10n.appUpdateStatusDownloaded,
+          message: l10n.appUpdateStoreInstallReadyCardMessage,
+          action: _UpdateAction(
+            label: l10n.appUpdateInstallNow,
+            onPressed: () {
+              unawaited(notifier.completeStoreUpdate());
+            },
+            isLoading:
+                state.activeOperation ==
+                AppUpdateOperation.completingStoreUpdate,
+          ),
         );
-      case PlayStoreChannelStatus.fallbackToStore:
+      case AppResolvedUpdateDecision.patchAvailable:
         return _UpdatePresentation(
-          icon: Icons.storefront_outlined,
+          icon: Icons.system_update_alt_rounded,
           iconColor: AppColors.primary,
-          title: l10n.appUpdateStatusAvailable,
-          message: l10n.appUpdateOpenStoreMessage,
-          action: playStoreAction,
+          sourceLabel: l10n.appUpdatePatchForCurrentVersion,
+          title: l10n.appUpdateShorebirdOutdated,
+          message: l10n.appUpdatePatchAvailableMessage,
+          action: _UpdateAction(
+            label: l10n.appUpdateDownloadPatch,
+            onPressed: () {
+              unawaited(notifier.downloadShorebirdPatch());
+            },
+            isLoading:
+                state.activeOperation ==
+                AppUpdateOperation.downloadingShorebirdPatch,
+          ),
         );
-      case PlayStoreChannelStatus.error:
+      case AppResolvedUpdateDecision.patchRestartReady:
+        final isAutomatic =
+            state.patchRelaunchMode == AppPatchRelaunchMode.automatic;
         return _UpdatePresentation(
-          icon: Icons.error_outline_rounded,
-          iconColor: AppColors.error,
-          title: l10n.appUpdateStatusError,
-          message: l10n.appUpdateErrorMessage,
+          icon: Icons.system_update_alt_rounded,
+          iconColor: AppColors.primary,
+          sourceLabel: l10n.appUpdatePatchForCurrentVersion,
+          title: l10n.updateReadyTitle,
+          message: isAutomatic
+              ? l10n.appUpdatePatchReadyAutoRestartMessage
+              : l10n.appUpdateReopenManuallyMessage,
+          action: _UpdateAction(
+            label: isAutomatic
+                ? l10n.restartNow
+                : l10n.appUpdateCloseAppToApply,
+            onPressed: () {
+              unawaited(notifier.applyDownloadedPatchUpdate());
+            },
+            isLoading:
+                state.activeOperation ==
+                    AppUpdateOperation.relaunchingForShorebirdPatch ||
+                state.activeOperation ==
+                    AppUpdateOperation.closingForShorebirdPatch,
+          ),
         );
-      default:
+      case AppResolvedUpdateDecision.upToDate:
         return _UpdatePresentation(
           icon: Icons.verified_rounded,
           iconColor: AppColors.success,
           title: l10n.appUpdateStatusUpToDate,
           message: l10n.appUpdateUpToDateMessage,
         );
-    }
-  }
-
-  _UpdateAction? _playStoreAction(
-    AppUpdateState state,
-    AppUpdateCoordinator notifier,
-    AppLocalizations l10n,
-  ) {
-    final playStore = state.playStore;
-    switch (playStore.status) {
-      case PlayStoreChannelStatus.updateAvailable:
-        return _UpdateAction(
-          label: l10n.update,
-          onPressed: () {
-            unawaited(notifier.startPlayStoreFlexibleUpdate());
-          },
-          isLoading:
-              state.activeOperation ==
-              AppUpdateOperation.startingPlayStoreUpdate,
+      case AppResolvedUpdateDecision.unsupportedBuild:
+        return _UpdatePresentation(
+          icon: Icons.storefront_outlined,
+          iconColor: AppColors.warning,
+          sourceLabel: l10n.appUpdateRequiredFromPlayStore,
+          title: l10n.appUpdateUnsupportedBuildTitle,
+          message: l10n.appUpdateUnsupportedBuildMessage,
+          action: _UpdateAction(
+            label: l10n.appUpdateOpenPlayStore,
+            onPressed: () {
+              unawaited(notifier.openStoreListing());
+            },
+            variant: VihiButtonVariant.outlined,
+            isLoading:
+                state.activeOperation == AppUpdateOperation.openingStoreListing,
+          ),
         );
-      case PlayStoreChannelStatus.downloaded:
-        return _UpdateAction(
-          label: l10n.appUpdateRestartToInstall,
-          onPressed: () {
-            unawaited(notifier.completePlayStoreUpdate());
-          },
-          isLoading:
-              state.activeOperation ==
-              AppUpdateOperation.completingPlayStoreUpdate,
+      case AppResolvedUpdateDecision.iosStoreManaged:
+        return _UpdatePresentation(
+          icon: Icons.info_outline_rounded,
+          iconColor: AppColors.info,
+          title: l10n.appUpdateIosTitle,
+          message: l10n.appUpdateIosPlaceholder,
         );
-      case PlayStoreChannelStatus.fallbackToStore:
-        if (state.platform != TargetPlatform.android) return null;
-        if (!_hasPackageName(state)) return null;
-        return _UpdateAction(
-          label: l10n.appUpdateOpenPlayStore,
-          onPressed: () {
-            unawaited(notifier.startPlayStoreFlexibleUpdate());
-          },
-          variant: VihiButtonVariant.outlined,
-          isLoading:
-              state.activeOperation ==
-              AppUpdateOperation.openingPlayStoreListing,
+      case AppResolvedUpdateDecision.error:
+        return _UpdatePresentation(
+          icon: Icons.error_outline_rounded,
+          iconColor: AppColors.error,
+          title: l10n.appUpdateStatusError,
+          message: state.latestError?.trim().isNotEmpty ?? false
+              ? state.latestError!.trim()
+              : l10n.appUpdateErrorMessage,
         );
-      default:
-        return null;
     }
-  }
-
-  _UpdateAction? _shorebirdAction(
-    AppUpdateState state,
-    AppUpdateCoordinator notifier,
-    AppLocalizations l10n,
-  ) {
-    final shorebird = state.shorebird;
-    if (shorebird.actionsBlockedByPlayStore) {
-      return null;
-    }
-    if (shorebird.status == ShorebirdChannelStatus.restartRequired) {
-      return _UpdateAction(
-        label: l10n.appUpdateRestartToInstall,
-        onPressed: () {
-          unawaited(notifier.restartForDownloadedUpdate());
-        },
-        isLoading:
-            state.activeOperation ==
-            AppUpdateOperation.restartingForShorebirdPatch,
-      );
-    }
-    if (state.platform == TargetPlatform.iOS) {
-      return null;
-    }
-    if (shorebird.status == ShorebirdChannelStatus.outdated) {
-      return _UpdateAction(
-        label: l10n.update,
-        onPressed: () {
-          unawaited(notifier.downloadShorebirdPatch());
-        },
-        isLoading:
-            state.activeOperation ==
-            AppUpdateOperation.downloadingShorebirdPatch,
-      );
-    }
-    return null;
-  }
-
-  bool _hasPackageName(AppUpdateState state) {
-    return state.packageName.isNotEmpty ||
-        (state.playStore.packageName?.isNotEmpty ?? false);
   }
 }
 
@@ -411,11 +320,13 @@ class _SummaryCard extends StatelessWidget {
     required this.title,
     required this.versionLabel,
     this.patchLabel,
+    this.nextPatchLabel,
   });
 
   final String title;
   final String versionLabel;
   final String? patchLabel;
+  final String? nextPatchLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -463,6 +374,17 @@ class _SummaryCard extends StatelessWidget {
               ),
             ),
           ],
+          if (nextPatchLabel != null && nextPatchLabel!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              nextPatchLabel!,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -475,6 +397,7 @@ class _UpdateStatusCard extends StatelessWidget {
     required this.iconColor,
     required this.title,
     required this.message,
+    this.sourceLabel,
     this.action,
   });
 
@@ -482,6 +405,7 @@ class _UpdateStatusCard extends StatelessWidget {
   final Color iconColor;
   final String title;
   final String message;
+  final String? sourceLabel;
   final _UpdateAction? action;
 
   @override
@@ -513,6 +437,27 @@ class _UpdateStatusCard extends StatelessWidget {
             child: Icon(icon, color: iconColor, size: 28),
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (sourceLabel != null && sourceLabel!.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                sourceLabel!,
+                style: TextStyle(
+                  color: iconColor,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
           Text(
             title,
             style: const TextStyle(
@@ -525,7 +470,7 @@ class _UpdateStatusCard extends StatelessWidget {
           Text(
             message,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               height: 1.5,
               color: AppColors.textSecondary,
             ),
@@ -551,6 +496,7 @@ class _UpdatePresentation {
     required this.iconColor,
     required this.title,
     required this.message,
+    this.sourceLabel,
     this.action,
   });
 
@@ -558,6 +504,7 @@ class _UpdatePresentation {
   final Color iconColor;
   final String title;
   final String message;
+  final String? sourceLabel;
   final _UpdateAction? action;
 }
 

@@ -908,6 +908,15 @@ class AppLocalizationsTa extends AppLocalizations {
   String get appUpdateDownloadPatch => 'இப்போதே புதுப்பிக்கவும்';
 
   @override
+  String get appUpdateInstallNow => 'Install now';
+
+  @override
+  String get appUpdateRequiredFromPlayStore => 'Required from Play Store';
+
+  @override
+  String get appUpdatePatchForCurrentVersion => 'Patch for current version';
+
+  @override
   String get appUpdateShorebirdOutdated => 'பேச் கிடைக்கிறது';
 
   @override
@@ -940,6 +949,18 @@ class AppLocalizationsTa extends AppLocalizations {
       'ஆப்பின் புதிய பதிப்பு தயாராக உள்ளது. அனைத்தும் புதுப்பித்த நிலையில் இருக்க இப்போதே புதுப்பிக்கவும்.';
 
   @override
+  String get appUpdateStoreRequiredCardMessage =>
+      'A newer required version is available in the Play Store. Install it now so store releases always stay ahead of patches.';
+
+  @override
+  String get appUpdateStoreInProgressCardMessage =>
+      'The required Play Store update is already in progress. Keep the app open until it finishes.';
+
+  @override
+  String get appUpdateStoreInstallReadyCardMessage =>
+      'The required Play Store update is ready to finish installing.';
+
+  @override
   String get appUpdateInProgressMessage =>
       'உங்கள் புதுப்பிப்பு தயாராகிக் கொண்டிருக்கிறது. அது முடியும் வரை ஆப்பை திறந்தே வைத்திருங்கள்.';
 
@@ -948,8 +969,38 @@ class AppLocalizationsTa extends AppLocalizations {
       'புதுப்பிப்பு பதிவிறக்கம் செய்யப்பட்டுள்ளது. நிறுவலை முடிக்க ஆப்பை மீண்டும் தொடங்கவும்.';
 
   @override
+  String get appUpdatePatchAvailableMessage =>
+      'A patch is available for the version already installed on this device.';
+
+  @override
+  String get appUpdatePatchReadyAutoRestartMessage =>
+      'The patch is ready. Restart now and the app will relaunch automatically.';
+
+  @override
+  String get appUpdateCloseAppToApply => 'Close app to apply';
+
+  @override
+  String get appUpdateReopenManuallyMessage =>
+      'Update downloaded. Close and reopen the app to apply it.';
+
+  @override
   String get appUpdateOpenStoreMessage =>
       'பிளே ஸ்டோரிலிருந்து ஆப்பின் சமீபத்திய பதிப்பைப் பெறுங்கள்.';
+
+  @override
+  String get appUpdateStoreRequiredTitle => 'Required from Play Store';
+
+  @override
+  String get appUpdateStoreRequiredMessage =>
+      'A newer store version is required before this app can keep receiving the right updates. Update from Google Play to continue.';
+
+  @override
+  String get appUpdateStoreInstallRequiredTitle =>
+      'Finish required Play Store update';
+
+  @override
+  String get appUpdateStoreInstallRequiredMessage =>
+      'The required Play Store update is ready to install. Finish installing it now so this device stays on the latest supported version.';
 
   @override
   String get appUpdateUnsupportedBuildTitle =>

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../storage/app_update_preferences.dart';
+import '../widgets/required_store_update_dialog.dart';
 import '../widgets/restart_update_bottom_sheet.dart';
-import '../widgets/update_available_bottom_sheet.dart';
 import 'app_shutdown_coordinator.dart';
 import 'app_update_models.dart';
 
@@ -40,9 +41,10 @@ class PackageInfoPlusAdapter implements AppPackageInfoAdapter {
   }
 }
 
-class PlayStoreUpdateCheckResult {
-  const PlayStoreUpdateCheckResult({
+class StoreUpdateCheckResult {
+  const StoreUpdateCheckResult({
     required this.updateAvailability,
+    required this.immediateUpdateAllowed,
     required this.flexibleUpdateAllowed,
     required this.installStatus,
     required this.packageName,
@@ -52,6 +54,7 @@ class PlayStoreUpdateCheckResult {
   });
 
   final UpdateAvailability updateAvailability;
+  final bool immediateUpdateAllowed;
   final bool flexibleUpdateAllowed;
   final InstallStatus installStatus;
   final String packageName;
@@ -60,28 +63,31 @@ class PlayStoreUpdateCheckResult {
   final int? updatePriority;
 }
 
-abstract class PlayStoreUpdateAdapter {
+abstract class StoreUpdateAdapter {
   Stream<InstallStatus> get installStatusStream;
 
-  Future<PlayStoreUpdateCheckResult> checkForUpdate();
+  Future<StoreUpdateCheckResult> checkForUpdate();
+
+  Future<AppUpdateResult> startImmediateUpdate();
 
   Future<AppUpdateResult> startFlexibleUpdate();
 
   Future<void> completeFlexibleUpdate();
 }
 
-class InAppPlayStoreUpdateAdapter implements PlayStoreUpdateAdapter {
-  const InAppPlayStoreUpdateAdapter();
+class AndroidPlayStoreUpdateAdapter implements StoreUpdateAdapter {
+  const AndroidPlayStoreUpdateAdapter();
 
   @override
   Stream<InstallStatus> get installStatusStream =>
       InAppUpdate.installUpdateListener;
 
   @override
-  Future<PlayStoreUpdateCheckResult> checkForUpdate() async {
+  Future<StoreUpdateCheckResult> checkForUpdate() async {
     final info = await InAppUpdate.checkForUpdate();
-    return PlayStoreUpdateCheckResult(
+    return StoreUpdateCheckResult(
       updateAvailability: info.updateAvailability,
+      immediateUpdateAllowed: info.immediateUpdateAllowed,
       flexibleUpdateAllowed: info.flexibleUpdateAllowed,
       installStatus: info.installStatus,
       packageName: info.packageName,
@@ -92,13 +98,51 @@ class InAppPlayStoreUpdateAdapter implements PlayStoreUpdateAdapter {
   }
 
   @override
+  Future<void> completeFlexibleUpdate() {
+    return InAppUpdate.completeFlexibleUpdate();
+  }
+
+  @override
   Future<AppUpdateResult> startFlexibleUpdate() {
     return InAppUpdate.startFlexibleUpdate();
   }
 
   @override
-  Future<void> completeFlexibleUpdate() {
-    return InAppUpdate.completeFlexibleUpdate();
+  Future<AppUpdateResult> startImmediateUpdate() {
+    return InAppUpdate.performImmediateUpdate();
+  }
+}
+
+class IosStoreUpdateAdapterStub implements StoreUpdateAdapter {
+  const IosStoreUpdateAdapterStub();
+
+  @override
+  Stream<InstallStatus> get installStatusStream => const Stream.empty();
+
+  @override
+  Future<StoreUpdateCheckResult> checkForUpdate() async {
+    // TODO(iOS-updates): Query the App Store for the latest public version and
+    // compare it with the installed bundle version once iOS rollout is enabled.
+    return const StoreUpdateCheckResult(
+      updateAvailability: UpdateAvailability.updateNotAvailable,
+      immediateUpdateAllowed: false,
+      flexibleUpdateAllowed: false,
+      installStatus: InstallStatus.unknown,
+      packageName: '',
+    );
+  }
+
+  @override
+  Future<void> completeFlexibleUpdate() async {}
+
+  @override
+  Future<AppUpdateResult> startFlexibleUpdate() async {
+    return AppUpdateResult.inAppUpdateFailed;
+  }
+
+  @override
+  Future<AppUpdateResult> startImmediateUpdate() async {
+    return AppUpdateResult.inAppUpdateFailed;
   }
 }
 
@@ -109,9 +153,9 @@ abstract class ShorebirdUpdateAdapter {
 
   Future<int?> readNextPatchNumber();
 
-  Future<UpdateStatus> checkForUpdate();
+  Future<UpdateStatus> checkForUpdate({UpdateTrack? track});
 
-  Future<void> downloadUpdate();
+  Future<void> downloadUpdate({UpdateTrack? track});
 }
 
 class ShorebirdCodePushAdapter implements ShorebirdUpdateAdapter {
@@ -124,13 +168,13 @@ class ShorebirdCodePushAdapter implements ShorebirdUpdateAdapter {
   bool get isAvailable => _updater.isAvailable;
 
   @override
-  Future<UpdateStatus> checkForUpdate() {
-    return _updater.checkForUpdate();
+  Future<UpdateStatus> checkForUpdate({UpdateTrack? track}) {
+    return _updater.checkForUpdate(track: track);
   }
 
   @override
-  Future<void> downloadUpdate() {
-    return _updater.update();
+  Future<void> downloadUpdate({UpdateTrack? track}) {
+    return _updater.update(track: track);
   }
 
   @override
@@ -170,13 +214,14 @@ class PreferencesAppUpdatePromptStore implements AppUpdatePromptStore {
 }
 
 abstract class AppUpdatePromptPresenter {
-  Future<UpdateAvailablePromptAction> showUpdateAvailablePrompt(
-    BuildContext context,
-  );
-
-  Future<RestartPromptAction> showRestartPrompt(
+  Future<RequiredStorePromptAction> showRequiredStorePrompt(
     BuildContext context, {
-    required AppUpdateRestartType restartType,
+    required bool installReady,
+  });
+
+  Future<PatchRestartPromptAction> showPatchRestartPrompt(
+    BuildContext context, {
+    required AppPatchRelaunchMode relaunchMode,
   });
 }
 
@@ -185,54 +230,113 @@ class ModalBottomSheetAppUpdatePromptPresenter
   const ModalBottomSheetAppUpdatePromptPresenter();
 
   @override
-  Future<RestartPromptAction> showRestartPrompt(
+  Future<PatchRestartPromptAction> showPatchRestartPrompt(
     BuildContext context, {
-    required AppUpdateRestartType restartType,
+    required AppPatchRelaunchMode relaunchMode,
   }) {
-    return showRestartUpdateBottomSheet(context, restartType: restartType);
+    return showRestartUpdateBottomSheet(
+      context,
+      relaunchMode: relaunchMode,
+      allowRemindLater: true,
+    );
   }
 
   @override
-  Future<UpdateAvailablePromptAction> showUpdateAvailablePrompt(
-    BuildContext context,
-  ) {
-    return showUpdateAvailableBottomSheet(context);
+  Future<RequiredStorePromptAction> showRequiredStorePrompt(
+    BuildContext context, {
+    required bool installReady,
+  }) {
+    return showRequiredStoreUpdateDialog(context, installReady: installReady);
   }
 }
 
 abstract class ExternalStoreLauncher {
-  Future<bool> openPlayStore({required String packageName});
+  Future<bool> openStore({
+    required TargetPlatform platform,
+    required String packageName,
+  });
 }
 
 class UrlLauncherExternalStoreLauncher implements ExternalStoreLauncher {
   const UrlLauncherExternalStoreLauncher();
 
   @override
-  Future<bool> openPlayStore({required String packageName}) async {
-    final marketUri = Uri.parse('market://details?id=$packageName');
-    if (await launchUrl(
-      marketUri,
-      mode: LaunchMode.externalNonBrowserApplication,
-    )) {
-      return true;
+  Future<bool> openStore({
+    required TargetPlatform platform,
+    required String packageName,
+  }) async {
+    switch (platform) {
+      case TargetPlatform.android:
+        final marketUri = Uri.parse('market://details?id=$packageName');
+        if (await launchUrl(
+          marketUri,
+          mode: LaunchMode.externalNonBrowserApplication,
+        )) {
+          return true;
+        }
+        final httpsUri = Uri.parse(
+          'https://play.google.com/store/apps/details?id=$packageName',
+        );
+        return launchUrl(httpsUri, mode: LaunchMode.externalApplication);
+      case TargetPlatform.iOS:
+        // TODO(iOS-updates): Replace the placeholder URL with the production
+        // App Store item URL once the iOS app ID is available.
+        return false;
+      default:
+        return false;
     }
-
-    final httpsUri = Uri.parse(
-      'https://play.google.com/store/apps/details?id=$packageName',
-    );
-    return launchUrl(httpsUri, mode: LaunchMode.externalApplication);
   }
 }
 
 abstract class AppRestartAdapter {
-  Future<void> restartForDownloadedShorebirdPatch();
+  AppPatchRelaunchMode get patchRelaunchMode;
+
+  Future<bool> restartForDownloadedShorebirdPatch();
+
+  Future<void> closeAppForDownloadedShorebirdPatch();
 }
 
-class ProcessExitAppRestartAdapter implements AppRestartAdapter {
-  const ProcessExitAppRestartAdapter();
+class PlatformAwareAppRestartAdapter implements AppRestartAdapter {
+  PlatformAwareAppRestartAdapter({required TargetPlatform platform})
+    : _platform = platform;
+
+  static const MethodChannel _channel = MethodChannel(
+    'com.neosenth.vihi/app_update_native',
+  );
+
+  final TargetPlatform _platform;
 
   @override
-  Future<void> restartForDownloadedShorebirdPatch() async {
+  AppPatchRelaunchMode get patchRelaunchMode =>
+      _platform == TargetPlatform.android
+      ? AppPatchRelaunchMode.automatic
+      : AppPatchRelaunchMode.manual;
+
+  @override
+  Future<void> closeAppForDownloadedShorebirdPatch() async {
     await AppShutdownCoordinator.instance.requestAppExit();
+  }
+
+  @override
+  Future<bool> restartForDownloadedShorebirdPatch() async {
+    if (_platform != TargetPlatform.android) {
+      // TODO(iOS-updates): Keep the patch flow in manual close-and-reopen mode
+      // until a production-safe iOS relaunch strategy is introduced.
+      return false;
+    }
+
+    try {
+      final didSchedule = await _channel.invokeMethod<bool>(
+        'scheduleAppRelaunch',
+      );
+      if (didSchedule != true) {
+        return false;
+      }
+    } on PlatformException {
+      return false;
+    }
+
+    await AppShutdownCoordinator.instance.requestAppExit();
+    return true;
   }
 }
